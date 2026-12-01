@@ -1,0 +1,58 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-junit-framework-6281-12f9a3a2a496-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6281 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/6281 on the pinned landed change",
+        "description": "Jupiter should honor cancellation between setup callbacks and the test body while still executing cleanup.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-junit-framework-6281-12f9a3a2a496",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-junit-framework-6281-59713803"
+          },
+          {
+            "job": "20261201-081310-resolve-90234648adde-junit-framework-628"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d cc9295162656b8d705b3ac5b0636eb242d01de20d9125c37d21adbbced189991"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

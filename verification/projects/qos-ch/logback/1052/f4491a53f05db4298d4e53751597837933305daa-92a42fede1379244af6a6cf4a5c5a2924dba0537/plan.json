@@ -1,0 +1,127 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/qos-ch/logback/pull/1052",
+  "revisions": {
+    "parent": "f4491a53f05db4298d4e53751597837933305daa",
+    "fix": "92a42fede1379244af6a6cf4a5c5a2924dba0537"
+  },
+  "summary": "Starting a layout-wrapping encoder without a layout should report that configuration error before an event needs formatting.",
+  "entry": "Give a fresh LayoutWrappingEncoder<String> its own ContextBase, explicitly select UTF-8 and leave layout unset. Record error statuses from that context and the result or exception of encode(\"one\"). Catch the exception per call so later observations still execute.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "qos-ch/logback#1052.1",
+      "role": "Intent",
+      "statement": "Parent starts without a missing-layout ERROR, then encode throws NullPointerException. Merge records a missing-layout ERROR at start; encode returns null.",
+      "domain": "Call start, read statuses, then encode.",
+      "basis": "Configuration failure can be diagnosed before traffic. An encoder with no layout has no event representation.",
+      "falsifier": "A merged exception, non-null payload or missing startup ERROR.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,NullPointerException"
+        },
+        "fix": {
+          "return": "1,null"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "qos-ch/logback#1052.2",
+      "role": "Variation",
+      "statement": "Parent throws on encode, then start adds no missing-layout ERROR. Merge returns null from encode before any missing-layout ERROR; start subsequently adds that ERROR.",
+      "domain": "Reverse only start and encode. Read statuses after each operation.",
+      "basis": "The null guard belongs to encode while reporting belongs to start. Reversing calls separates their effects.",
+      "falsifier": "An ERROR during the merged pre-start encode, a non-null result, or no ERROR on subsequent start.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException,0,0"
+        },
+        "fix": {
+          "return": "null,0,1"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "qos-ch/logback#1052.3",
+      "role": "Control",
+      "statement": "Both yield UTF-8 bytes 6F 6E 65 with no missing-layout ERROR.",
+      "domain": "Install a layout that returns the event string, then use the original call order.",
+      "basis": "The echo layout maps one to itself and the charset is fixed.",
+      "falsifier": "Different bytes, an exception or a spurious missing-layout error.",
+      "control": "Independent expected readback: The echo layout maps one to itself and the charset is fixed.",
+      "expected": {
+        "parent": {
+          "return": "0,6f6e65"
+        },
+        "fix": {
+          "return": "0,6f6e65"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "qos-ch/logback#1052.4",
+      "role": "Challenge",
+      "statement": "Parent throws twice without a missing-layout ERROR. Merge returns null twice and has exactly one missing-layout ERROR after both events.",
+      "domain": "On the original unset receiver, call start once and encode two different events consecutively.",
+      "basis": "A single setup fault should be reported at start and each event should produce no bytes.",
+      "falsifier": "An event adds a duplicate missing-layout ERROR, emits bytes or throws on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,NullPointerException,NullPointerException,0"
+        },
+        "fix": {
+          "return": "1,null,null,1"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "qos-ch/logback#1052.5",
+      "role": "Remaining defect",
+      "statement": "Both should still report true. Before, the event throws; after, it silently produces null despite the true lifecycle flag and recorded ERROR.",
+      "domain": "Call start on the invalid encoder; check isStarted(), then attempt encoding a known event whenever it reports true.",
+      "basis": "A client that treats started encoders as ready cannot rely on the flag alone. The landed error branch falls through to the unconditional started assignment.",
+      "falsifier": "The merge reports false on the invalid encoder, or a caller relying on true obtains the event bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,0,NullPointerException"
+        },
+        "fix": {
+          "return": "true,1,null"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Starting a layout-wrapping encoder without a layout should report that configuration error before an event needs formatting.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #1046 reports logging loss in a conditional-configuration scenario. LayoutWrappingEncoderTest exercises a missing and a present layout. The startup flag is a separate prediction about what a readiness check can actually infer.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[LayoutWrappingEncoder.java](https://github.com/qos-ch/logback/blob/92a42fede1379244af6a6cf4a5c5a2924dba0537/logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java) · [LayoutWrappingEncoderTest.java](https://github.com/qos-ch/logback/blob/92a42fede1379244af6a6cf4a5c5a2924dba0537/logback-core/src/test/java/ch/qos/logback/core/encoder/LayoutWrappingEncoderTest.java) · [pom.xml](https://github.com/qos-ch/logback/blob/92a42fede1379244af6a6cf4a5c5a2924dba0537/logback-core/pom.xml) · [Issue #1046](https://github.com/qos-ch/logback/issues/1046) · [Parent LayoutWrappingEncoder.java](https://github.com/qos-ch/logback/blob/f4491a53f05db4298d4e53751597837933305daa/logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/public",
+    "setupTask": "landed-tests",
+    "provider": "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "logback-1052"
+  }
+}

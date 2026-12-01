@@ -1,0 +1,387 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-lang/pull/1749",
+  "kind": "landed",
+  "summary": "Reading a bit field that includes the sign bit should return its unsigned field value where the return type can represent it.",
+  "revisions": {
+    "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
+    "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa"
+  },
+  "compare": "https://github.com/apache/commons-lang/compare/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c...98dc24990bf93234cf63ed5c5dd43a4f07847baa",
+  "submittedHead": "6c75e5c10050a013fcecc3909b3f76ecd18b809a",
+  "targetTip": "89f5c4df4064536b4090a65b1127e317a3382e30",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-lang#1749.1",
+      "role": "Intent",
+      "statement": "Before, `-1`. After, `255`.",
+      "domain": "Use holder `0xFF123456`.",
+      "basis": "The selected bit string is eight ones. Its magnitude is 255 independent of the other 24 bits.",
+      "falsifier": "Either answer differs from its predicted value.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1"
+        },
+        "fix": {
+          "return": "255"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "255"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/change-plan/receipts/22e6ed68dd6cc857ff9eb78837f6788f063c3d9a7e852c3a17ff31d8ecfc3048.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-lang#1749.2",
+      "role": "Variation",
+      "statement": "Both return `127`.",
+      "domain": "Change only the holder’s top bit from 1 to 0 (`0x7F123456`).",
+      "basis": "The seven surviving ones give 127, and the sign bit is clear.",
+      "falsifier": "Either returns a negative result or any value other than 127.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "127"
+        },
+        "fix": {
+          "return": "127"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "127"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "127"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/3d6ae1955371de542f28254927ab2a88b729d4aea80797a06e4ee92cee3551ad.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-lang#1749.3",
+      "role": "Control",
+      "statement": "Both return `255L`.",
+      "domain": "Use the corresponding positive `long` holder `0xFF123456L` with the original int-mask receiver.",
+      "basis": "The int-mask constructor zero-extends the mask to `long`. The selected field is below bit 63.",
+      "falsifier": "The long overload disagrees with the unsigned octet value.",
+      "control": "Independent expected readback: The int-mask constructor zero-extends the mask to `long`. The selected field is below bit 63.",
+      "expected": {
+        "parent": {
+          "return": "255"
+        },
+        "fix": {
+          "return": "255"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "255"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "255"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/f895dc5356da139ef6120fd5e62a51a694c65e6bba435d25cadbb296bfc561fd.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-lang#1749.4",
+      "role": "Challenge",
+      "statement": "Both produce holder `0xF000000000001234L`. The parent reads `-1L`. The merge reads `15L`.",
+      "domain": "With `new BitField(0xF000000000000000L)`, write `15L` using `setValue(0x1234L,15L)`, then read `getValue(long)`.",
+      "basis": "Packing four ones cannot change the low bits. Extracting the selected nibble should undo the write.",
+      "falsifier": "A changed low suffix, a different packed holder, or an incorrect signed/unsigned readback.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "f000000000001234,-1"
+        },
+        "fix": {
+          "return": "f000000000001234,15"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "f000000000001234,-1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "f000000000001234,15"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/6ae010d966ff91e0bba72ae3e14a6f464d146e40564da6d9be83ace71889c2a5.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Reading a bit field that includes the sign bit should return its unsigned field value where the return type can represent it.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`BitFieldTest.testGetValueTopBit` supplies both holder widths and a setter round trip. Comparing only `getRawValue` never executes the shift responsible for sign extension. All predicted outputs are bit arithmetic, not measurements.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "678a2a17491441fd9ee6631ff0df795d9fd99b61",
+      "finishedAt": "2026-12-01T08:03:03+00:00",
+      "receiptSha256": "c0786bcf0ca60eb7df1fcca7f1f5497d96664145b0b0e196bd07c7cc2f0d4bba",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/execution.json",
+      "openPairedClaims": {
+        "q1": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/receipts/47fb928e7197aac8adf5fa41b6db5231f0f17fb6eebb3298d1c78d7465c35bd5.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        },
+        "q2": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/receipts/1c666327d57de11fd7acb266328201e75f4d2ee2b6bc366cb3a76e7958420826.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        },
+        "q3": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/receipts/1e0a4e19d1a2024507099441b3d85f3a729d7ba96d670153af74a3e728026aa0.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        },
+        "q4": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/receipts/bb8a25d1ea19fd7da566f7b84adbd1d3d6789726b6e61ac00787c6d3d4904d71.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        }
+      }
+    },
+    {
+      "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "0be626cc568da34e0e2f242a899541a78a785d64",
+      "finishedAt": "2026-12-01T08:28:32+00:00",
+      "receiptSha256": "4c1862efb8af35aa923c97ecd6c5e9b071843a393c8773aa3ee1456374e15120",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/execution.json",
+      "openPairedClaims": {
+        "q1": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/receipts/4f8edbeeb8afd4ab3a53a7ea31e2e92f8515582e17b03c10d884c95fb424dee2.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-94749bad/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider: PublicCaller, expected /tmp/fast-follow-job-5h05bza5/client.jar, observed [], load records ['[0.114s][info   ][class,load ] PublicCaller source: file:/tmp/fast-follow-job-5h05bza5/client.jar']"
+        }
+      }
+    },
+    {
+      "job": "20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "c095aeab45d5fe421ea41184e054afad71faf42f",
+      "finishedAt": "2026-12-01T08:36:27+00:00",
+      "receiptSha256": "37dcc58bcf058b981a8dfb49d7396130de31bd0b50bb96248efba856bbc9248a",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1749-a7b22777/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4.json",
+        "job": "20261201-043000-java-pr-fast-follow-commons-lang-1749-la-1fbd3d43",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1034.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

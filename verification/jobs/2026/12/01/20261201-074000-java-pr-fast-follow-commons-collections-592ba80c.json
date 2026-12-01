@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+  "title": "Review https://github.com/apache/commons-collections/pull/702 on the pinned landed change",
+  "description": "An ordered properties object should keep its key enumeration consistent with its mappings when a computation removes a key.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-commons-collect-702-9834961f2b2a",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "commons-collections-702",
+    "work": "592ba80c136a0e6261e4ec6704dd601cdee21b173baaf060eaaaac033449b4c5"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf 9030a0050c2c3e8683e2e85b9a3b64c78b7525a2c5c275072f6b739c6f8817f3"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf/runs"
+  ]
+}

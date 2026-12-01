@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1839",
+  "revisions": {
+    "parent": "3665a997cb889329f6c263013b24344ce4f8f902",
+    "fix": "2c6141a9916040d9013e0490d0d7859b63c11f76"
+  },
+  "summary": "A filtering generator should expose the correct child filter for each array element when the caller starts an object.",
+  "entry": "Use a Jackson 3 FilteringGeneratorDelegate over an in-memory JsonFactory generator, JsonPointerBasedFilter(\"/1\"), INCLUDE_ALL_AND_PATH and multiple matches enabled. Write an array of two empty objects. Supply a distinct caller-owned marker A or B through writeStartObject(marker) and record the label and active filter immediately after entry using ((TokenFilterContext) gen.getFilterContext()).getFilter(). Close each object before opening its sibling. The fixture contains no object properties.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1839.1",
+      "role": "Intent",
+      "statement": "Parent: A has a non-null inherited filter, B has TokenFilter.INCLUDE_ALL. Merge: A has null, B has INCLUDE_ALL. The output represents one empty object in a one-element array on both.",
+      "domain": "Enter empty A then empty B and record their filter states.",
+      "basis": "The pointer selects index 1. An excluded object context has no remaining descendant match; the selected second object has no further path segment to check.",
+      "falsifier": "The merged A context retains a filter, B is disabled, or either merged object changes the expected output.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A=inherited, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        },
+        "fix": {
+          "return": "[A=none, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1839.2",
+      "role": "Variation",
+      "statement": "Parent: B has the inherited filter, A has INCLUDE_ALL. Merge: B has null, A has INCLUDE_ALL. The output remains [ {} ] on both.",
+      "domain": "Reverse only the order of the two object markers.",
+      "basis": "Array selection is positional and independent of the application’s marker identity.",
+      "falsifier": "Filter assignment follows an object label instead of its current index.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[B=inherited, A=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        },
+        "fix": {
+          "return": "[B=none, A=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1839.3",
+      "role": "Control",
+      "statement": "Both give INCLUDE_ALL to A then B and output two empty objects in that order.",
+      "domain": "Use a root TokenFilter.INCLUDE_ALL with the original order of empty markers.",
+      "basis": "Selecting the entire array selects each element directly.",
+      "falsifier": "A child loses its filter, or an element is dropped.",
+      "control": "Independent expected readback: Selecting the entire array selects each element directly.",
+      "expected": {
+        "parent": {
+          "return": "[A=all, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, START_OBJECT, END_OBJECT, END_ARRAY]"
+        },
+        "fix": {
+          "return": "[A=all, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, START_OBJECT, END_OBJECT, END_ARRAY]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1839.4",
+      "role": "Challenge",
+      "statement": "Expect the parent to omit the empty a object, while the merge returns an object with a present, empty a object, matching the no-size overload.",
+      "domain": "Exercise the size-hint overload on the included path: use INCLUDE_NON_NULL, pointer /a/x, and write an object containing an empty object under a, starting that inner object with writeStartObject(marker,0). Read the output with a fresh parser.",
+      "basis": "Supplying an accurate size hint cannot change inclusion of a live path. An independent reader can distinguish an absent property from a present empty object.",
+      "falsifier": "The merge omits a, supplies a scalar, or differs from the no-size overload.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|[START_OBJECT, END_OBJECT]"
+        },
+        "fix": {
+          "return": "[]|[START_OBJECT, a, START_OBJECT, END_OBJECT, END_OBJECT]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A filtering generator should expose the correct child filter for each array element when the caller starts an object.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR and JsonPointerGeneratorFilteringTest identify a stale enclosing filter and three object-start overloads. The context observation checks the decision at entry, using empty elements. Merely parsing a well-formed output would miss an incorrect child filter.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[FilteringGeneratorDelegate.java](https://github.com/FasterXML/jackson-core/blob/2c6141a9916040d9013e0490d0d7859b63c11f76/src/main/java/tools/jackson/core/filter/FilteringGeneratorDelegate.java) · [JsonPointerGeneratorFilteringTest.java](https://github.com/FasterXML/jackson-core/blob/2c6141a9916040d9013e0490d0d7859b63c11f76/src/test/java/tools/jackson/core/unittest/filter/JsonPointerGeneratorFilteringTest.java) · [pom.xml](https://github.com/FasterXML/jackson-core/blob/2c6141a9916040d9013e0490d0d7859b63c11f76/pom.xml) · [TokenFilterContext.java](https://github.com/FasterXML/jackson-core/blob/2c6141a9916040d9013e0490d0d7859b63c11f76/src/main/java/tools/jackson/core/filter/TokenFilterContext.java) · [Parent FilteringGeneratorDelegate.java](https://github.com/FasterXML/jackson-core/blob/3665a997cb889329f6c263013b24344ce4f8f902/src/main/java/tools/jackson/core/filter/FilteringGeneratorDelegate.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1839/3665a997cb889329f6c263013b24344ce4f8f902-2c6141a9916040d9013e0490d0d7859b63c11f76/public",
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.core.filter.FilteringGeneratorDelegate",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-core-1839"
+  }
+}

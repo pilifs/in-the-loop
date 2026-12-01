@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/junit-team/junit-framework/pull/5852",
+  "revisions": {
+    "parent": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f",
+    "fix": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441"
+  },
+  "entry": "org.junit.jupiter.params.provider.CsvArgumentsProvider",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Supply `@CsvSource({\"a, 'b\", \"c', d\"})`.",
+      "prediction": "Parent invokes once with `[a, b\\nc, d]` (three fields). Merge invokes twice with `[a,b]`, then `[c',d]`.",
+      "basis": "The parent joins the source strings with LF. A parser reset between documents ends the unterminated quote after `b`. The quote after unquoted `c` is literal.",
+      "refutation": "The merge combines invocations, drops a field, changes its text, or reports a different order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1/0|[[a, b\nc, d]]"
+        },
+        "fix": {
+          "return": "2/0|[[a, b], [c', d]]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the two `value[]` elements.",
+      "prediction": "Both invoke twice, first `[c',d]`, then `[a,b]`.",
+      "basis": "The trailing unmatched opening quote is now at the end of the aggregate input as well as at the end of its own document.",
+      "refutation": "Either revision produces a cross-record newline or changes row order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2/0|[[c', d], [a, b]]"
+        },
+        "fix": {
+          "return": "2/0|[[c', d], [a, b]]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use two balanced values `\"a, 'b'\"` and `\"c, d\"`.",
+      "prediction": "Both invoke twice with `[a,b]`, then `[c,d]`.",
+      "basis": "A closed quote ends before the boundary under either scope rule.",
+      "refutation": "Rows combine, reorder or retain quote delimiters.",
+      "control": "Independent expected readback: A closed quote ends before the boundary under either scope rule.",
+      "expected": {
+        "parent": {
+          "return": "2/0|[[a, b], [c, d]]"
+        },
+        "fix": {
+          "return": "2/0|[[a, b], [c, d]]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Place the original character sequence in a single `value[]` element `\"a, 'b\\nc', d\"`.",
+      "prediction": "Both invoke once with `[a, b\\nc, d]`.",
+      "basis": "Here the newline is inside one quoted field in one document. No annotation-element boundary interrupts it.",
+      "refutation": "The merge splits at LF inside a single quoted value, rejects it, or loses a column.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1/0|[[a, b\nc, d]]"
+        },
+        "fix": {
+          "return": "1/0|[[a, b\nc, d]]"
+        }
+      }
+    }
+  ]
+}

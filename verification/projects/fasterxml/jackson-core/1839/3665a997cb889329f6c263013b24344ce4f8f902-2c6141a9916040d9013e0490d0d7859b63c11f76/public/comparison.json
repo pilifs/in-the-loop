@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1839",
+  "revisions": {
+    "parent": "3665a997cb889329f6c263013b24344ce4f8f902",
+    "fix": "2c6141a9916040d9013e0490d0d7859b63c11f76"
+  },
+  "entry": "tools.jackson.core.filter.FilteringGeneratorDelegate",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Enter empty A then empty B and record their filter states.",
+      "prediction": "Parent: A has a non-null inherited filter, B has TokenFilter.INCLUDE_ALL. Merge: A has null, B has INCLUDE_ALL. The output represents one empty object in a one-element array on both.",
+      "basis": "The pointer selects index 1. An excluded object context has no remaining descendant match; the selected second object has no further path segment to check.",
+      "refutation": "The merged A context retains a filter, B is disabled, or either merged object changes the expected output.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A=inherited, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        },
+        "fix": {
+          "return": "[A=none, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of the two object markers.",
+      "prediction": "Parent: B has the inherited filter, A has INCLUDE_ALL. Merge: B has null, A has INCLUDE_ALL. The output remains [ {} ] on both.",
+      "basis": "Array selection is positional and independent of the application’s marker identity.",
+      "refutation": "Filter assignment follows an object label instead of its current index.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[B=inherited, A=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        },
+        "fix": {
+          "return": "[B=none, A=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use a root TokenFilter.INCLUDE_ALL with the original order of empty markers.",
+      "prediction": "Both give INCLUDE_ALL to A then B and output two empty objects in that order.",
+      "basis": "Selecting the entire array selects each element directly.",
+      "refutation": "A child loses its filter, or an element is dropped.",
+      "control": "Independent expected readback: Selecting the entire array selects each element directly.",
+      "expected": {
+        "parent": {
+          "return": "[A=all, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, START_OBJECT, END_OBJECT, END_ARRAY]"
+        },
+        "fix": {
+          "return": "[A=all, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, START_OBJECT, END_OBJECT, END_ARRAY]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Exercise the size-hint overload on the included path: use INCLUDE_NON_NULL, pointer /a/x, and write an object containing an empty object under a, starting that inner object with writeStartObject(marker,0). Read the output with a fresh parser.",
+      "prediction": "Expect the parent to omit the empty a object, while the merge returns an object with a present, empty a object, matching the no-size overload.",
+      "basis": "Supplying an accurate size hint cannot change inclusion of a live path. An independent reader can distinguish an absent property from a present empty object.",
+      "refutation": "The merge omits a, supplies a scalar, or differs from the no-size overload.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|[START_OBJECT, END_OBJECT]"
+        },
+        "fix": {
+          "return": "[]|[START_OBJECT, a, START_OBJECT, END_OBJECT, END_OBJECT]"
+        }
+      }
+    }
+  ]
+}

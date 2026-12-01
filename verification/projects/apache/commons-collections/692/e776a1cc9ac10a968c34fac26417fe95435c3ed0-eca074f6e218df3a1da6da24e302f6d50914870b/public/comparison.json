@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-collections/pull/692",
+  "revisions": {
+    "parent": "e776a1cc9ac10a968c34fac26417fe95435c3ed0",
+    "fix": "eca074f6e218df3a1da6da24e302f6d50914870b"
+  },
+  "entry": "org.apache.commons.collections4.bag.HashBag",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Apply A.retainAll(B).",
+      "prediction": "Parent reports true and leaves A empty. Landed reports false and leaves both copies in A. B keeps five on both.",
+      "basis": "Multiset intersection keeps min(2,5) = 2. No entry needs removal in A.",
+      "refutation": "A count of zero, or a true change flag with the original merged multiplicity.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,0,0,5"
+        },
+        "fix": {
+          "return": "false,2,2,5"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the direction, calling B.retainAll(A) with the same initial bags.",
+      "prediction": "Both report true, leaving B with two and A with two.",
+      "basis": "min(5,2) is still two, but this receiver must lose three copies.",
+      "refutation": "A false change flag, or either count differs from two.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,2,2,2"
+        },
+        "fix": {
+          "return": "true,2,2,2"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Start A with two copies and retain against an empty bag.",
+      "prediction": "Both report true and leave an empty receiver.",
+      "basis": "The intersection with zero copies has zero copies.",
+      "refutation": "Either keeps a copy or reports false.",
+      "control": "Independent expected readback: The intersection with zero copies has zero copies.",
+      "expected": {
+        "parent": {
+          "return": "true,0,0,0"
+        },
+        "fix": {
+          "return": "true,0,0,0"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use an ordinary List containing five \"p\" values as the retainAll argument. Read A’s count and size after the call and the original list length.",
+      "prediction": "Parent reports true with count and size zero. Landed reports false with count and size two. The list still contains five entries.",
+      "basis": "The Collection overload constructs its counted argument. Supplying equal multiplicities through another public collection must agree with the bag case.",
+      "refutation": "A result depends on the concrete type of the argument, or the argument is modified.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,0,0,5"
+        },
+        "fix": {
+          "return": "false,2,2,5"
+        }
+      }
+    }
+  ]
+}

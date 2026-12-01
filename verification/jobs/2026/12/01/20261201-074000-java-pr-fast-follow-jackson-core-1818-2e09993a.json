@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1818 on the pinned landed change",
+  "description": "Reading a decimal token as a float should leave the original precision available to a later double getter.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-jackson-core-1818-0fa0f04bd6d1",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "jackson-core-1818",
+    "work": "2e09993a579bdbe93edd720076dd1df055e5dc14ac364cca651b52549d63371d"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-jackson-core-1818-la-d9580b0a"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789 55f8815217c66037d8d61e62b5b419a94bd9a1e0fb32e8f45a74a9af2725f180"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/runs"
+  ]
+}

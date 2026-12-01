@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-assertj-4423-3284eb6e919c-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/assertj/assertj/pull/4423 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/assertj/assertj/pull/4423 on the pinned landed change",
+        "description": "Moving URI assertions to the shared base class should preserve fragment matching, assertion failures and the returned chaining receiver.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-assertj-4423-3284eb6e919c",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-assertj-4423-landed-aa057055"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3 5919f8d8df5ac286da357d6b6b07e127fd4bea2226a83ee61b5caf97a0b0ff81"
+          }
+        ],
+        "outputs": [
+          "verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

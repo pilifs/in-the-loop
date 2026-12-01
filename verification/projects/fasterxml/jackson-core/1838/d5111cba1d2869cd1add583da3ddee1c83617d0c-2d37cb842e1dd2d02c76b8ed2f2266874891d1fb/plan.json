@@ -1,0 +1,127 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1838",
+  "revisions": {
+    "parent": "d5111cba1d2869cd1add583da3ddee1c83617d0c",
+    "fix": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb"
+  },
+  "summary": "A generator using a custom quote delimiter should request the underlying text from a pre-serialized name or value so it can apply that delimiter.",
+  "entry": "Use Jackson 3 JsonFactory with a single-quote delimiter and a generator over StringWriter. For the benign scalar `green`, supply a recording SerializableString that delegates every method and return value to a normal SerializedString. Record whether the generator obtains raw text or asks the caller for an already quoted representation. Compare final output with writeString(\"green\") from the same factory.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1838.1",
+      "role": "Intent",
+      "statement": "Both produce the single-quoted scalar green. Before, the generator requests the quoted character representation; after, it obtains getValue() and does not request pre-quoted data.",
+      "domain": "Write the recording value once, then close the generator.",
+      "basis": "The public SerializableString API offers raw and pre-quoted forms. Only the generator knows which delimiter this factory selected.",
+      "falsifier": "The merge uses the pre-quoted form for this custom delimiter or differs from its String overload.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "'green'|true|none,quoted"
+        },
+        "fix": {
+          "return": "'green'|true|none,raw"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1838.2",
+      "role": "Variation",
+      "statement": "Both emit the ordinary double-quoted scalar and use the pre-quoted character path.",
+      "domain": "Change only the factory delimiter to the ordinary double quote.",
+      "basis": "The cached representation is designed for the ordinary JSON convention.",
+      "falsifier": "The ordinary writer loses the fast path or either output differs from the String overload.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"green\"|true|none,quoted"
+        },
+        "fix": {
+          "return": "\"green\"|true|none,quoted"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1838.3",
+      "role": "Control",
+      "statement": "Both emit the same five letters enclosed in the configured delimiters.",
+      "domain": "Keep the custom delimiter and write the ordinary Java String overload without the recording wrapper.",
+      "basis": "The value contains no characters needing escapes and supplies an independent byte-for-character oracle.",
+      "falsifier": "Letters, delimiters or resulting length differ.",
+      "control": "Independent expected readback: The value contains no characters needing escapes and supplies an independent byte-for-character oracle.",
+      "expected": {
+        "parent": {
+          "return": "'green'|true|none,none"
+        },
+        "fix": {
+          "return": "'green'|true|none,none"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1838.4",
+      "role": "Challenge",
+      "statement": "Before, expect both wrappers to receive pre-quoted UTF-8 requests. After, both supply getValue() with no pre-quoted request. On both, decoded output equals the equivalent ordinary String name/value object, in that order.",
+      "domain": "Keep the same benign text and custom delimiter. In a ByteArrayOutputStream generator, write an object with separate recording wrappers for the name green and value green. Compare to both ordinary String overloads and decode as UTF-8.",
+      "basis": "A byte destination selects the shipped UTF8JsonGenerator instead of WriterBasedJsonGenerator; both public slots use the factory delimiter.",
+      "falsifier": "Only one slot honors the raw-text route after the fix, the field/value pair changes, or the encoded object differs from its ordinary-string control.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "{'green':'green'}|true|quoted,quoted"
+        },
+        "fix": {
+          "return": "{'green':'green'}|true|raw,raw"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "statement": "On the UTF-8 object history both wrappers receive a pre-quoted request on the parent, and both use raw text alone on the fix, yielding the same ordinary-string output.",
+      "domain": "Keep the same benign text and custom delimiter. In a ByteArrayOutputStream generator, write an object with separate recording wrappers for the name green and value green. Compare to both ordinary String overloads and decode as UTF-8.",
+      "basis": "Receiving a pre-quoted request allows the parent to consult the raw field name for context bookkeeping as well. The original exact-trace prediction is retained separately.",
+      "control": "q3",
+      "falsifier": "A wrapper sees no pre-quoted request on the parent, a pre-quoted request on the fix, or the object differs from its ordinary-string control.",
+      "follows": "q4",
+      "expected": {
+        "parent": {
+          "return": "{'green':'green'}|true|quoted,quoted"
+        },
+        "fix": {
+          "return": "{'green':'green'}|true|raw,raw"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A generator using a custom quote delimiter should request the underlying text from a pre-serialized name or value so it can apply that delimiter.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The landed CustomQuoteCharTest covers both generator backends. A simple-output equality test on these benign values would miss the change in which representation the caller supplies. Callback choice is a source prediction for these implementations.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[UTF8JsonGenerator.java](https://github.com/FasterXML/jackson-core/blob/2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/src/main/java/tools/jackson/core/json/UTF8JsonGenerator.java) · [WriterBasedJsonGenerator.java](https://github.com/FasterXML/jackson-core/blob/2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/src/main/java/tools/jackson/core/json/WriterBasedJsonGenerator.java) · [CustomQuoteCharTest.java](https://github.com/FasterXML/jackson-core/blob/2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/src/test/java/tools/jackson/core/unittest/json/CustomQuoteCharTest.java) · [pom.xml](https://github.com/FasterXML/jackson-core/blob/2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/pom.xml) · [SerializableString.java](https://github.com/FasterXML/jackson-core/blob/2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/src/main/java/tools/jackson/core/SerializableString.java) · [Parent UTF8JsonGenerator.java](https://github.com/FasterXML/jackson-core/blob/d5111cba1d2869cd1add583da3ddee1c83617d0c/src/main/java/tools/jackson/core/json/UTF8JsonGenerator.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1838/d5111cba1d2869cd1add583da3ddee1c83617d0c-2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/public",
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.core.json.JsonFactory",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-core-1838"
+  }
+}

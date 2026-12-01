@@ -1,0 +1,294 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1846",
+  "kind": "landed",
+  "summary": "A filtering parser retaining non-null path elements should expose each included scalar under its correct property name.",
+  "revisions": {
+    "parent": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+    "fix": "7083c4c1f292bd285a083f493739ee3f4e42a006"
+  },
+  "compare": "https://github.com/FasterXML/jackson-core/compare/2c6141a9916040d9013e0490d0d7859b63c11f76...7083c4c1f292bd285a083f493739ee3f4e42a006",
+  "submittedHead": "f6abe5a75cc525b460535d68411d1203336040c0",
+  "targetTip": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1846.1",
+      "role": "Intent",
+      "statement": "Parent yields `[START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT]` then EOF. Merge yields `[START_OBJECT, PROPERTY_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT]` then EOF.",
+      "domain": "Read `{\"a\":1,\"b\":2}`.",
+      "basis": "JSON requires a name for each object value. Filtering out `a` leaves exactly the `b` member.",
+      "falsifier": "The parent already emits `b`, or the merge loses or reorders any surviving token.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/receipts/94dbce56bcbb18db26f0d875d48d825646c3f8254270196eb3863bd2bb9dd496.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1846.2",
+      "role": "Variation",
+      "statement": "Both emit `[START_OBJECT, PROPERTY_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT]` then EOF.",
+      "domain": "Reverse only input member order to `{\"b\":2,\"a\":1}`.",
+      "basis": "A first matching property uses the main token path on both pins. The projected object is the same.",
+      "falsifier": "Either stream contains `a`, omits `b`, or changes its position relative to `2`.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/receipts/d8d775c2cb91f9905d9a85452c009229cc0b3bf4b90783f0dbe0866b946ec011.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1846.3",
+      "role": "Control",
+      "statement": "Both produce the same four-token, named `b` projection and EOF.",
+      "domain": "For the original object use `INCLUDE_ALL_AND_PATH`.",
+      "basis": "This inclusion policy already preserves the path to a fully included value.",
+      "falsifier": "The parent or merge yields a bare integer.",
+      "control": "Independent expected readback: This inclusion policy already preserves the path to a fully included value.",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/receipts/32de14f0bc34fd9620fdf4ec1cfbd9eae6e06e344be7e9d0cd3bd0cb370fe0e8.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1846.4",
+      "role": "Challenge",
+      "statement": "Parent fails when asked to write `2` into the open object before a name. Merge closes successfully and reparses as one `b` property with integer `2`.",
+      "domain": "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again.",
+      "basis": "An independent JSON writer enforces object structure, and the reader checks the retained property’s value.",
+      "falsifier": "A valid parent result or an unwritable or differently populated merged object.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "writer rejected"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "writer rejected"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/receipts/10063fa1cb8033c83e4c74074268fcb5a3df2ae2464fd1f8091e561245cb48da.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A filtering parser retaining non-null path elements should expose each included scalar under its correct property name.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR attributes the missing property name to the secondary token loop after an excluded sibling. `BasicParserFilteringTest` checks the exact merge tokens and a parser-to-writer copy. Comparing returned scalar values alone would accept the malformed parent stream.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "83a47f2f7dfca6bc9121eff4daf7783e17ad8a91",
+      "finishedAt": "2026-12-01T08:12:07+00:00",
+      "receiptSha256": "072c1171f9713efe7bfac6c0a049e3ff5e4b1bd1203ee3d7f0cbbc9faa7968c8",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/ac58c27b2d1d5e0f423eeea36d721ac0688749f3fe4d1b83a2e4f25a75eccee1.json",
+        "job": "20261201-043000-java-pr-fast-follow-jackson-core-1846-la-42c244c1",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1578.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

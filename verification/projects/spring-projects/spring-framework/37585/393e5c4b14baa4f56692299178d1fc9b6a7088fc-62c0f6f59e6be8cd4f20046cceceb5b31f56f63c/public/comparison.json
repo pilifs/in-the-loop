@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37585",
+  "revisions": {
+    "parent": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
+    "fix": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c"
+  },
+  "entry": "org.springframework.core.SimpleAliasRegistry",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Register the two bindings in that order and rewrite the target.",
+      "prediction": "Parent installs the target without invoking the hook. Merge records exactly [(bean,a)] before installation. Both canonical names become bean.",
+      "basis": "A target rewrite changes the registered edge into bean→a in registerAlias argument order. A subclass can observe whether it receives the new pair for validation.",
+      "refutation": "Wrong or repeated arguments, no merged call, or either canonical read losing the bean binding.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],bean,bean,false"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the registration calls, clear the log at the same point and repeat.",
+      "prediction": "Parent trace is still empty; merged trace remains [(bean,a)]. Both yield bean for a and b.",
+      "basis": "The two registrations lead to the same starting mapping; a is the only alias whose target needs replacement.",
+      "refutation": "Registration order changes validation, its arguments or the terminal name.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],bean,bean,false"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "On a fresh instance register (bean,a) directly and read canonicalName(a).",
+      "prediction": "Both record exactly [(bean,a)] and return bean.",
+      "basis": "The existing public registration path validates a new target/name binding before storing it.",
+      "refutation": "Either pin skips or duplicates validation, or reports a different canonical name.",
+      "control": "Independent expected readback: The existing public registration path validates a new target/name binding before storing it.",
+      "expected": {
+        "parent": {
+          "return": "[bean/a],bean"
+        },
+        "fix": {
+          "return": "[bean/a],bean"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b).",
+      "prediction": "The parent installs bean without the hook and both reads yield bean. The merge propagates the identical veto before mutation and both reads still yield slot.",
+      "basis": "A validation veto can show precisely when the proposed binding becomes externally visible.",
+      "refutation": "The merge swallows the veto, replaces the binding despite it or reports a different terminal name.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],slot,slot,true"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean→middle, middle→final and all other strings to themselves; then call canonicalName(a).",
+      "prediction": "Predict X returns final but Y returns middle on both pins, despite exactly the same pre-call binding. X visits alias a twice after the prior successful target-only rewrite.",
+      "basis": "The target-change path appends the already registered alias to the traversal list. The second visit resolves the intermediate result again within one public call.",
+      "refutation": "Both registries finish at middle on the merge, or X never visits the intermediate target.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "final,middle"
+        },
+        "fix": {
+          "return": "final,middle"
+        }
+      }
+    }
+  ]
+}

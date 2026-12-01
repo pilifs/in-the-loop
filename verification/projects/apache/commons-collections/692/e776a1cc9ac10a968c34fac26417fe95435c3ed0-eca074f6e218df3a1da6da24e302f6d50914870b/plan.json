@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-collections/pull/692",
+  "revisions": {
+    "parent": "e776a1cc9ac10a968c34fac26417fe95435c3ed0",
+    "fix": "eca074f6e218df3a1da6da24e302f6d50914870b"
+  },
+  "summary": "Retaining against a bag containing more copies should preserve every copy already in the receiver and report that it did not change.",
+  "entry": "Create two mutable HashBag<String> instances, A with two copies of \"p\" and B with five. Hold them through the public Bag interface. Read the retainAll return, receiver count and size, and the unchanged argument count after each call on fresh bags.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-collections#692.1",
+      "role": "Intent",
+      "statement": "Parent reports true and leaves A empty. Landed reports false and leaves both copies in A. B keeps five on both.",
+      "domain": "Apply A.retainAll(B).",
+      "basis": "Multiset intersection keeps min(2,5) = 2. No entry needs removal in A.",
+      "falsifier": "A count of zero, or a true change flag with the original merged multiplicity.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,0,0,5"
+        },
+        "fix": {
+          "return": "false,2,2,5"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-collections#692.2",
+      "role": "Variation",
+      "statement": "Both report true, leaving B with two and A with two.",
+      "domain": "Reverse only the direction, calling B.retainAll(A) with the same initial bags.",
+      "basis": "min(5,2) is still two, but this receiver must lose three copies.",
+      "falsifier": "A false change flag, or either count differs from two.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,2,2,2"
+        },
+        "fix": {
+          "return": "true,2,2,2"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-collections#692.3",
+      "role": "Control",
+      "statement": "Both report true and leave an empty receiver.",
+      "domain": "Start A with two copies and retain against an empty bag.",
+      "basis": "The intersection with zero copies has zero copies.",
+      "falsifier": "Either keeps a copy or reports false.",
+      "control": "Independent expected readback: The intersection with zero copies has zero copies.",
+      "expected": {
+        "parent": {
+          "return": "true,0,0,0"
+        },
+        "fix": {
+          "return": "true,0,0,0"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-collections#692.4",
+      "role": "Challenge",
+      "statement": "Parent reports true with count and size zero. Landed reports false with count and size two. The list still contains five entries.",
+      "domain": "Use an ordinary List containing five \"p\" values as the retainAll argument. Read A’s count and size after the call and the original list length.",
+      "basis": "The Collection overload constructs its counted argument. Supplying equal multiplicities through another public collection must agree with the bag case.",
+      "falsifier": "A result depends on the concrete type of the argument, or the argument is modified.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,0,0,5"
+        },
+        "fix": {
+          "return": "false,2,2,5"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Retaining against a bag containing more copies should preserve every copy already in the receiver and report that it did not change.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The pinned AbstractBagTest checks counts for two different entries with larger multiplicity in the argument. A contains-only check misses a loss of one copy or a wrong change flag.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[AbstractMapBag.java](https://github.com/apache/commons-collections/blob/eca074f6e218df3a1da6da24e302f6d50914870b/src/main/java/org/apache/commons/collections4/bag/AbstractMapBag.java) · [AbstractBagTest.java](https://github.com/apache/commons-collections/blob/eca074f6e218df3a1da6da24e302f6d50914870b/src/test/java/org/apache/commons/collections4/bag/AbstractBagTest.java) · [pom.xml](https://github.com/apache/commons-collections/blob/eca074f6e218df3a1da6da24e302f6d50914870b/pom.xml) · [Bag.java](https://github.com/apache/commons-collections/blob/eca074f6e218df3a1da6da24e302f6d50914870b/src/main/java/org/apache/commons/collections4/Bag.java) · [Parent AbstractMapBag.java](https://github.com/apache/commons-collections/blob/e776a1cc9ac10a968c34fac26417fe95435c3ed0/src/main/java/org/apache/commons/collections4/bag/AbstractMapBag.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-collections/692/e776a1cc9ac10a968c34fac26417fe95435c3ed0-eca074f6e218df3a1da6da24e302f6d50914870b/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.collections4.bag.HashBag",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-collections-692"
+  }
+}

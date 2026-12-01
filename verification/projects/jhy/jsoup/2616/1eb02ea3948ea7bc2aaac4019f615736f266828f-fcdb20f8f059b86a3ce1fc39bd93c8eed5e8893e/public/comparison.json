@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/jhy/jsoup/pull/2616",
+  "revisions": {
+    "parent": "1eb02ea3948ea7bc2aaac4019f615736f266828f",
+    "fix": "fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e"
+  },
+  "entry": "org.jsoup.Jsoup",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Put LF then the letter A immediately inside textarea.",
+      "prediction": "Parent returns LF,A; merge returns A.",
+      "basis": "HTML’s textarea insertion rule ignores the first LF character token immediately following the start tag.",
+      "refutation": "A leading LF remains on the merge, or A disappears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[10, 65]"
+        },
+        "fix": {
+          "return": "[65]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of those two input characters, giving A then LF.",
+      "prediction": "Both return A,LF.",
+      "basis": "After the first non-LF character the special start-tag rule no longer applies.",
+      "refutation": "The trailing newline disappears or moves.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[65, 10]"
+        },
+        "fix": {
+          "return": "[65, 10]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Put a NUL between a and b in a body paragraph, and separately between a and b in an SVG g element in HTML. Inspect each wholeText.",
+      "prediction": "Both yield ab in the paragraph and a,U+FFFD,b in SVG, in that order.",
+      "basis": "HTML body rules ignore a NUL token; foreign content replaces it. The surrounding letters keep a text node on both sides.",
+      "refutation": "A literal NUL on either pin, a missing letter, or the wrong replacement behavior in either context.",
+      "control": "Independent expected readback: HTML body rules ignore a NUL token; foreign content replaces it. The surrounding letters keep a text node on both sides.",
+      "expected": {
+        "parent": {
+          "return": "[97, 98]|[97, 65533, 98]"
+        },
+        "fix": {
+          "return": "[97, 98]|[97, 65533, 98]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Create an HTML pre element with one TextNode containing LF,A. Serialize and reparse; read wholeText.",
+      "prediction": "Parent writes one LF immediately after the opening tag; reparsing yields A. Merge writes two LFs; reparsing yields LF,A.",
+      "basis": "The first serialized LF is consumed by the HTML parser. Preserving the DOM text across that boundary requires one additional LF.",
+      "refutation": "The merged spelling has only one LF, or the round trip changes the two text code points.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,1,[65]"
+        },
+        "fix": {
+          "return": "1,2,[10, 65]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Split the same pre text into two adjacent TextNodes containing the empty string and LF,A. Confirm childNodeSize()==2, then repeat the serialization round trip.",
+      "prediction": "Predict both pins serialize one LF and reparse to A. The merge succeeds for the single-node control but loses the leading LF with the empty first node.",
+      "basis": "Both DOMs contain exactly the same visible text. Printer consults only the first child when deciding to emit a protective LF; the first node here serializes to zero characters.",
+      "refutation": "The merge produces LF,A after reparsing the two-node form, or the two-node fixture does not retain its node boundary.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,1,[65]"
+        },
+        "fix": {
+          "return": "2,1,[65]"
+        }
+      }
+    }
+  ]
+}

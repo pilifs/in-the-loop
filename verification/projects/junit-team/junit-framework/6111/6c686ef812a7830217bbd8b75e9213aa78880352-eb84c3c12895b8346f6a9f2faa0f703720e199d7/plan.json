@@ -1,0 +1,134 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6111",
+  "revisions": {
+    "parent": "6c686ef812a7830217bbd8b75e9213aa78880352",
+    "fix": "eb84c3c12895b8346f6a9f2faa0f703720e199d7"
+  },
+  "summary": "The pool-size validation diagnostic should identify the actual rejected dynamic maximum factor.",
+  "entry": "Call `DefaultParallelExecutionConfigurationStrategy.DYNAMIC.createConfiguration(parameters)` with an in-memory ConfigurationParameters mapping containing `dynamic.factor=2` and `dynamic.max-pool-size-factor=0.5`. Inspect the exception type and message at the strategy boundary.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "junit-team/junit-framework#6111.1",
+      "role": "Intent",
+      "statement": "Both throw PreconditionViolationException naming dynamic.max-pool-size-factor and the lower bound 1. The parent reports offending factor '2'; the merge reports '0.5'.",
+      "domain": "Supply 0.5 for the maximum factor.",
+      "basis": "0.5 is the supplied value below 1. The independent dynamic.factor is positive and valid.",
+      "falsifier": "The merge names 2, omits the offending key/value, or accepts the settings.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,key,bound"
+        },
+        "fix": {
+          "return": "0.5,key,bound"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "junit-team/junit-framework#6111.2",
+      "role": "Variation",
+      "statement": "The same exception on both. Parent still prints '2'; merge prints '0.25'.",
+      "domain": "Change only the maximum factor to 0.25.",
+      "basis": "Only the invalid argument changed. Its diagnostic must follow that change.",
+      "falsifier": "A constant or stale offending factor on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,key,bound"
+        },
+        "fix": {
+          "return": "0.25,key,bound"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "junit-team/junit-framework#6111.3",
+      "role": "Control",
+      "statement": "Both return a ParallelExecutionConfiguration whose max pool size equals its parallelism.",
+      "domain": "Change the maximum factor to exactly 1.",
+      "basis": "The maximum multiplier has an inclusive lower bound and multiplication by one leaves parallelism unchanged.",
+      "falsifier": "Boundary rejection or different max and parallel values.",
+      "control": "Independent expected readback: The maximum multiplier has an inclusive lower bound and multiplication by one leaves parallelism unchanged.",
+      "expected": {
+        "parent": {
+          "return": "equal,true"
+        },
+        "fix": {
+          "return": "equal,true"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "junit-team/junit-framework#6111.4",
+      "role": "Challenge",
+      "statement": "The parent’s error changes from '2' to '3'; both merged errors identify '0.5' and the maximum-factor key.",
+      "domain": "Hold the rejected 0.5 maximum fixed while changing the valid dynamic.factor from 2 to 3.",
+      "basis": "An otherwise valid factor cannot change which maximum multiplier was rejected.",
+      "falsifier": "The merged diagnostic varies with the unrelated valid input.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,key,bound|3,key,bound"
+        },
+        "fix": {
+          "return": "0.5,key,bound|0.5,key,bound"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "junit-team/junit-framework#6111.5",
+      "role": "Remaining defect",
+      "statement": "Both should accept the factor as at least one, yet return a zero maximum with positive parallelism.",
+      "domain": "Set dynamic.factor to 2 and supply 4294967296 for the maximum factor. Call the same configuration factory and compare getMaxPoolSize() with getParallelism().",
+      "basis": "Multiplying 2³² by a positive integer gives a multiple of 2³². BigDecimal.intValue() returns its low 32 bits. A positive requested maximum factor must not produce a maximum smaller than parallelism.",
+      "falsifier": "The merge rejects the unrepresentable product or returns a maximum at least equal to parallelism.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,true"
+        },
+        "fix": {
+          "return": "0,true"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "The pool-size validation diagnostic should identify the actual rejected dynamic maximum factor.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The changed validation expression and DefaultParallelExecutionConfigurationStrategyTests single out which BigDecimal is interpolated. Catching any initialization exception would pass on both pins.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[DefaultParallelExecutionConfigurationStrategy.java](https://github.com/junit-team/junit-framework/blob/eb84c3c12895b8346f6a9f2faa0f703720e199d7/junit-platform-engine/src/main/java/org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy.java) · [DefaultParallelExecutionConfigurationStrategyTests.java](https://github.com/junit-team/junit-framework/blob/eb84c3c12895b8346f6a9f2faa0f703720e199d7/platform-tests/src/test/java/org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategyTests.java) · [junit-platform-engine.gradle.kts](https://github.com/junit-team/junit-framework/blob/eb84c3c12895b8346f6a9f2faa0f703720e199d7/junit-platform-engine/junit-platform-engine.gradle.kts) · [Preconditions.java](https://github.com/junit-team/junit-framework/blob/eb84c3c12895b8346f6a9f2faa0f703720e199d7/junit-platform-commons/src/main/java/org/junit/platform/commons/util/Preconditions.java) · [Parent DefaultParallelExecutionConfigurationStrategy.java](https://github.com/junit-team/junit-framework/blob/6c686ef812a7830217bbd8b75e9213aa78880352/junit-platform-engine/src/main/java/org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7/public",
+    "setupTask": "landed-tests",
+    "provider": "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "cef6c155fe9c6ed78f180c796df5166cb97bf6aaec09e62a505e063a0b9ab5ee",
+      "job": "20261201-081310-resolve-cef6c155fe9c-junit-framework-611",
+      "receipt": "verification/readiness/receipts/cef6c155fe9c6ed78f180c796df5166cb97bf6aaec09e62a505e063a0b9ab5ee.json",
+      "sha256": "545f5cfa090b83113cc65c35d05d0c8ec84925381082eba8b083d2f3b1bf322e"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-6111"
+  }
+}

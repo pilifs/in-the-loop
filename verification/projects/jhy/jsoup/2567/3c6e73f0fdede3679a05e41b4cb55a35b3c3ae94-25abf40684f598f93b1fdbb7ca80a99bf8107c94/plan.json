@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2567",
+  "revisions": {
+    "parent": "3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94",
+    "fix": "25abf40684f598f93b1fdbb7ca80a99bf8107c94"
+  },
+  "summary": "Inserting one node at multiple selected DOM positions should give each target the intended content and preserve observable sibling order.",
+  "entry": "Parse `<main><p id=a></p><p id=b></p></main><aside><i>x</i></aside>`. Select both p elements and retain the attached i node from aside. Apply Elements.before(Node) and inspect main's child list by index, the node identities, both parent links and the source in aside. Record overload availability on each revision.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "jhy/jsoup#2567.1",
+      "role": "Intent",
+      "statement": "Before, the Node overload is absent on Elements. After, main has [i(x),p#a,i(x),p#b]; the i nodes are distinct clones and the original remains under aside.",
+      "domain": "Call before(source) on the two paragraphs.",
+      "basis": "A DOM node has one parent. One reference cannot remain under aside and occupy both sibling positions.",
+      "falsifier": "The merge moves the original, duplicates at only one position, changes order or shares a clone.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "xaxb,x,true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "jhy/jsoup#2567.2",
+      "role": "Variation",
+      "statement": "Before, this overload is also absent. After, the order is [p#a,i(x),p#b,i(x)] with the same ownership and distinctness.",
+      "domain": "Reverse only the relative insertion direction, using after(source) on the same selection in a fresh document.",
+      "basis": "The insertion direction fixes which side of each target receives its new sibling.",
+      "falsifier": "A clone appears before either target or parentage differs from the first observation.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "axbx,x,true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "jhy/jsoup#2567.3",
+      "role": "Control",
+      "statement": "Both produce [i(x),p#a,i(x),p#b] and leave the aside child untouched.",
+      "domain": "Use the established before(String) overload with \"<i>x</i>\" on both paragraphs.",
+      "basis": "Markup insertion is a rendered-content control for this literal element.",
+      "falsifier": "Either revision produces a different sibling sequence.",
+      "control": "Independent expected readback: Markup insertion is a rendered-content control for this literal element.",
+      "expected": {
+        "parent": {
+          "return": "xaxb,x,true"
+        },
+        "fix": {
+          "return": "xaxb,x,true"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "jhy/jsoup#2567.4",
+      "role": "Challenge",
+      "statement": "Before, the Node overload is absent. After, texts in observation order [first clone,second clone,original] are [y,x,x] and all three keep their post-insertion parents.",
+      "domain": "Change the first clone’s text to y. Verify the second clone and original by identity and child text.",
+      "basis": "Independent deep copies preserve child ownership as well as top-level element identity.",
+      "falsifier": "Mutating one clone changes another text or detaches another node.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "yaxb,x,true"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Inserting one node at multiple selected DOM positions should give each target the intended content and preserve observable sibling order.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #953 describes the former outerHtml workaround. ElementsTest adds Node-overload cases. Equal serialization alone cannot establish source ownership or independence of the inserted subtrees.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[Elements.java](https://github.com/jhy/jsoup/blob/25abf40684f598f93b1fdbb7ca80a99bf8107c94/src/main/java/org/jsoup/select/Elements.java) · [ElementsTest.java](https://github.com/jhy/jsoup/blob/25abf40684f598f93b1fdbb7ca80a99bf8107c94/src/test/java/org/jsoup/select/ElementsTest.java) · [pom.xml](https://github.com/jhy/jsoup/blob/25abf40684f598f93b1fdbb7ca80a99bf8107c94/pom.xml) · [Issue #953](https://github.com/jhy/jsoup/issues/953) · [Parent Elements.java](https://github.com/jhy/jsoup/blob/3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94/src/main/java/org/jsoup/select/Elements.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/jhy/jsoup/2567/3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94-25abf40684f598f93b1fdbb7ca80a99bf8107c94/public",
+    "setupTask": "landed-tests",
+    "provider": "org.jsoup.Jsoup",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jsoup-2567"
+  }
+}

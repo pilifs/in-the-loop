@@ -103,18 +103,83 @@ def finite(directory, row, plan, raw, observations):
             "observation": row["outcome"], "receipt": f"runs/{raw['job']}/observations.json"}
 
 
+def current_public_caller(root, asset, observations, revision):
+    registered = {**observations["inputs"], "comparison.json": observations["comparisonSha256"]}
+    current = True
+    for name, sha in registered.items():
+        path = within(asset, name)
+        if path.is_file() and digest(path.read_bytes()) == sha:
+            continue
+        source = job_setup.shown(revision, str(path.relative_to(root)))
+        if source is None or digest(source) != sha:
+            raise Problem("finite JVM evidence does not match the caller in its job source")
+        current = False
+    return current
+
+
+def paired_claims(root, path, directory, plan, raw, observations):
+    """Check a collected application change plan against this caller's independent original-JVM evidence."""
+    from targets import change_plan
+    measured = load(path)
+    if (measured.get("schema") != change_plan.SCHEMA or measured.get("change") != plan["url"]
+            or measured.get("executionState") != "complete"):
+        raise Problem("the change plan does not cover the registered project comparison")
+    change_plan.saved_bindings(measured, path.parent)
+    questions = {row["id"]: row for row in load(within(root, plan["route"]["asset"]) / "comparison.json")["questions"]}
+    actual = {(r["id"], r["side"]): r["outcome"] for r in observations["deployments"]["pins"]["observations"]}
+    for side, key in (("parent", "old"), ("fix", "new")):
+        launch = measured["launches"][key]["production"]
+        roots = {r["deploymentPath"]: r["sha256"] for r in launch["classpath"]}
+        bound = [roots[name] for name in launch["orderedRoots"]]
+        if (launch["commit"] != plan["revisions"][side] or launch["clientIndex"] != 0
+                or bound[1:] != [a["sha256"] for a in raw["classpath"]["pins"][side]]):
+            raise Problem("change plan used a different original classpath or revision")
+    if set(questions) != {r["id"] for r in measured["claims"]} or len(questions) != len(measured["claims"]):
+        raise Problem("the change plan's claims differ from the frozen public questions")
+    results = {}
+    for node in measured["claims"]:
+        ident = node["id"]
+        question = questions[ident]
+        old, new = (question["expected"][s] for s in ("parent", "fix"))
+        expected_intent = "preserve" if old == new else {"allowedChanges": [{"input": 0, "expectedNew": new}]}
+        if (node["domain"] != [{"args": question["args"], "expected": old}] or node["intent"] != expected_intent
+                or node["statement"] != question["history"] or node["scope"] != question["basis"]):
+            raise Problem("change-plan domain or prediction differs from the registered question")
+        status = node["status"]
+        if status in ("established", "refuted"):
+            children = node.get("children", [])
+            if (len(children) != 1 or not node.get("receipt")
+                    or any(children[0].get(key) != actual[ident, side]
+                           for side, key in (("parent", "old"), ("fix", "new")))):
+                raise Problem("qualified change-plan readbacks disagree with the independent public caller")
+        receipt = node.get("receipt")
+        evidence = within(path.parent, receipt["path"]) if receipt else path
+        results[ident] = {"status": status, "job": raw["job"], "receipt": relative(evidence, directory),
+                          "changePlan": relative(path, directory)}
+        if status == "open":
+            detail = node.get("reason")
+            for child in node.get("children", []):
+                if not detail and child.get("old") is not None and child["old"] != old:
+                    detail = (f"Compare the parent readback for {child['arguments']} with the registered prediction. "
+                              f"Expected {old}, observed {child['old']}")
+            results[ident]["firstOperation"] = str(detail or "qualify both original JVM readbacks")
+    return results
+
+
 def collect(root, pair, view):
     directory = root / folder(pair)
     plan = registered_plan(directory, pair)
     handoff = load(directory / "handoff.json") if (directory / "handoff.json").is_file() else None
     current = {j["id"]: j for j in view["jobs"]}
-    batch = root / "verification/batches" / (pair["entry"] + "-proof.json")
-    history = load(batch)["rows"]["review"]["history"] if batch.exists() else []
+    selection = plan.get("verificationBatch", {"name": pair["entry"] + "-proof", "row": "review"})
+    batch = within(root / "verification/batches", selection["name"] + ".json")
+    history = load(batch)["rows"].get(selection["row"], {}).get("history", []) if batch.exists() else []
     attempts, conclusions = [], {}
     pending = False
     first_useful = None
     inventory = None
     fresh_builds = []
+    paired = {}
     for item in history:
         job = item["job"]
         state = current.get(job, {})
@@ -128,6 +193,8 @@ def collect(root, pair, view):
             continue
         evidence = JobOutput(root, job, state["result"])
         receipt = evidence.receipt
+        if "verificationBatch" in plan and receipt["job"]["spec"].get("case") != pair["entry"]:
+            raise Problem("the selected batch row belongs to another project comparison")
         attempt.update(status=receipt["status"], execution=receipt.get("execution"), fulfillment=receipt.get("fulfillment"),
                        sourceCommit=receipt["sourceCommit"], finishedAt=receipt["finishedAt"], receiptSha256=digest(evidence.raw),
                        specification=relative(root / receipt["job"]["path"], directory))
@@ -149,6 +216,12 @@ def collect(root, pair, view):
         raw = load(path)
         if raw.get("blocker"):
             attempt["blocker"] = raw["blocker"]
+        first_stop = out / "first-stop.json"
+        if first_stop.is_file():
+            attempt["firstStopReceipt"] = relative(first_stop, directory)
+        change_path = out / "change-plan/result.json"
+        if change_path.is_file():
+            attempt["changePlan"] = relative(change_path, directory)
         if raw.get("job") != job or raw["url"] != pair["url"] or raw["revisions"] != plan["revisions"]:
             raise Problem("the collected job output belongs to a different project comparison")
         if (raw["planSha256"] != digest((directory / "plan.json").read_bytes()) or not handoff
@@ -170,10 +243,13 @@ def collect(root, pair, view):
         if observations:
             asset = within(root, plan["route"]["asset"])
             runtime = load(out / "runtime.json")
-            if (observations["comparisonSha256"] != digest((asset / "comparison.json").read_bytes())
-                    or observations["runtimeSha256"] != digest((out / "runtime.json").read_bytes())
-                    or any(digest(within(asset, name).read_bytes()) != sha for name, sha in observations["inputs"].items())):
-                raise Problem("finite JVM observations do not bind the registered caller, comparison and runtime")
+            if observations["runtimeSha256"] != digest((out / "runtime.json").read_bytes()):
+                raise Problem("finite JVM observations do not bind the executed runtime")
+            if not current_public_caller(root, asset, observations, receipt["sourceCommit"]):
+                attempt["previousRegistration"] = "earlier caller or finite comparison, verified at the original job revision"
+                if first_useful is None:
+                    first_useful = receipt["finishedAt"]
+                continue
             task = next(t for t in handoff["tasks"] if t["task"] == plan["route"]["setupTask"])
             originals = original_jars(handoff, task)
             changes = load(out / "fresh-builds.json") if raw.get("freshBuilds") else []
@@ -195,6 +271,16 @@ def collect(root, pair, view):
                             raise Problem("the observed public provider is not the setup-bound original")
             if changes:
                 fresh_builds.append(relative(out / "fresh-builds.json", directory))
+            if change_path.is_file():
+                next_pairs = paired_claims(root, change_path, directory, plan, raw, observations)
+                attempt["openPairedClaims"] = {k: v for k, v in next_pairs.items() if v["status"] == "open"}
+                for ident, answer in next_pairs.items():
+                    previous = paired.get(ident)
+                    if previous and previous["status"] != "open":
+                        if answer["status"] not in (previous["status"], "open"):
+                            raise Problem("two completed attempts disagree on the registered paired claim")
+                    else:
+                        paired[ident] = answer
         if raw.get("inventory"):
             inventory = {**load(out / "inventory.json"), "receipt": relative(out / "inventory.json", directory)}
         for row in raw["rows"]:
@@ -234,10 +320,12 @@ def collect(root, pair, view):
             sides[side] = conclusions.get((claim["id"], side)) or {"kind": "open", "conclusion": "open",
                 "blocker": claim.get("blocker") or plan.get("blocker") or (attempts[-1].get("blocker") if attempts else None)
                            or "prepare and run the registered claim on its original deployment"}
-        claims.append({**claim, "sides": sides})
+        claims.append({**claim, "sides": sides, **({"paired": paired[claim["id"]]} if claim["id"] in paired else {})})
     totals = Counter(s["kind"] for c in claims for s in c["sides"].values())
     elapsed = (datetime.fromisoformat(first_useful) - datetime.fromisoformat(pair["submittedAt"])).total_seconds() if first_useful else None
     state = "waiting for jobs" if pending else "reported"
+    if attempts and attempts[-1].get("previousRegistration") and not pending:
+        state = "awaiting verification job"
     if not history and not plan.get("blocker") and not all(c.get("blocker") for c in claims):
         state = "awaiting verification job" if handoff else "awaiting setup"
     return {"schema": "project-pr-review/v1", "workflow": "Proof Workflow", "url": pair["url"], "kind": pair["kind"],
@@ -268,8 +356,9 @@ def render(review):
             lines.append("- " + (question["question"] if isinstance(question, dict) else question))
         lines.append("")
     if primary:
+        labels = {"parent": "Parent", "fix": "Landed revision" if review["kind"] == "landed" else "Submitted revision"}
         for side, row in primary["sides"].items():
-            label = "Parent" if side == "parent" else "Submitted revision"
+            label = f"{labels[side]} `{review['revisions'][side][:12]}`"
             if row["kind"] == "qualified counterexample":
                 witness = next(iter(row.get("witness") or []), {})
                 lines.append(f"**{label}.** The checker found a counterexample at `{witness.get('input', 'the recorded input')}`. "
@@ -282,6 +371,9 @@ def render(review):
             else:
                 lines.append(f"**{label}.** Open. {row.get('blocker', '')}")
             lines.append("")
+    if extra := review.get("runtimeSetup"):
+        lines += [f"The additional runtime on both original revisions passed its offline setup operation "
+                  f"`{extra['key'][:12]}`. [Runtime setup and artifact digests]({extra['record']})", ""]
     setup_link = (" · [Setup and original bytes](handoff.json)" if review.get("setup") else
                   f" · [Recorded setup]({review['setupRecord']})" if review.get("setupRecord") else "")
     lines += [
@@ -289,6 +381,14 @@ def render(review):
              "[Registered plan](plan.json)" + setup_link, "", "## Caller claims", ""]
     for claim in review["claims"]:
         lines += [f"### {claim['role']} · {claim['id']}", "", claim["statement"], "", claim["domain"], "", claim["basis"], ""]
+        if claim.get("falsifier"):
+            lines += [f"Falsifier — {claim['falsifier']}", ""]
+        if claim.get("control"):
+            lines += [f"Independent control — {claim['control']}", ""]
+        if paired := claim.get("paired"):
+            stop = f" First unresolved operation — {paired['firstOperation']}." if paired.get("firstOperation") else ""
+            lines += [f"The change plan reports **{paired['status']}** for this enumerated pair of caller histories.{stop} "
+                      f"[Qualification receipt]({paired['receipt']}) · [Change plan]({paired['changePlan']})", ""]
         for side, row in claim["sides"].items():
             detail = row.get("blocker")
             if "observation" in row:
@@ -333,10 +433,24 @@ def render(review):
     for attempt in review["attempts"]:
         if why := attempt.get("blocker"):
             lines += ["", f"Earlier stop in `{attempt['job']}`. {why}"]
+        if attempt.get("previousRegistration") and attempt.get("evidence"):
+            lines += ["", f"Attempt `{attempt['job']}` used an earlier registration. "
+                      f"[Original execution]({attempt['evidence']})"]
+        if attempt.get("firstStopReceipt"):
+            lines += ["", f"[First failed operation]({attempt['firstStopReceipt']})"]
+        if attempt.get("openPairedClaims"):
+            first = next(iter(attempt["openPairedClaims"].values()))
+            lines += ["", f"The change-plan attempt `{attempt['job']}` first stopped at {first['firstOperation']}. "
+                      f"[Original receipt]({first['receipt']})"]
+        elif attempt.get("changePlan"):
+            lines += ["", f"[Change-plan attempt {attempt['job']}]({attempt['changePlan']})"]
         if attempt.get("specification"):
             lines += ["", f"[`{attempt['job']}` job specification]({attempt['specification']})"]
     for path in review.get("freshBuilds", []):
         lines += ["", f"The rerun recorded the exact rebuilt archives used by the caller and checked their changed classes. [Build differences]({path})"]
+    if limitation := review.get("setupLimitation"):
+        lines += ["", "## Setup limitation", "", limitation["operation"], ""]
+        lines.extend(f"- [{item['title']}]({item['path']})" for item in limitation["receipts"])
     for attempt in reversed(review["attempts"]):
         if attempt.get("status") == "passed" and attempt.get("evidence"):
             lines += ["", f"[Execution record and original classpath]({attempt['evidence']})"]
@@ -351,6 +465,30 @@ def publish(root, pair, view):
     directory = root / folder(pair)
     review = collect(root, pair, view)
     plan = load(directory / "plan.json")
+    if extra := plan.get("route", {}).get("runtimeReceipt"):
+        job = next((j for j in view["jobs"] if j["id"] == extra["job"]), {})
+        resolution = JobOutput(root, extra["job"], job.get("result"))
+        public = resolution.output(extra["receipt"])
+        if digest(public) != extra["sha256"]:
+            raise Problem("additional runtime receipt differs from the frozen registration")
+        receipt = json.loads(public)
+        subject = receipt["operation"]["describes"]
+        if (job_setup.shows_ready(receipt, extra["key"], "builds") or subject["revisions"] != plan["revisions"]
+                or subject["case"] != pair["setup"]["case"] or receipt["resolvedBy"]["job"] != extra["job"]):
+            raise Problem("additional runtime receipt does not qualify this comparison")
+        projection = {**extra, "jobReceiptSha256": digest(resolution.raw), "case": subject["case"],
+                      "revisions": subject["revisions"], "level": receipt["level"], "state": receipt["state"],
+                      "lock": receipt["lock"], "outputs": receipt["offline"]["outputs"]}
+        write(directory / "runtime-setup.json", projection)
+        review["runtimeSetup"] = {"key": extra["key"], "record": "runtime-setup.json"}
+    if limitation := plan.get("setupLimitation"):
+        refs = []
+        for item in limitation.get("receipts", []):
+            path = within(root, item["path"])
+            if not path.is_file():
+                raise Problem("the setup limitation references a missing receipt")
+            refs.append({"title": item["title"], "path": relative(path, directory), "sha256": digest(path.read_bytes())})
+        review["setupLimitation"] = {"operation": limitation["operation"], "receipts": refs}
     if review["setup"] and plan.get("route"):
         try:
             order = ordered_inputs(root, pair, plan, load(directory / "handoff.json"))

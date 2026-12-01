@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-commons-lang-1729-e836b9b9",
+  "title": "Review https://github.com/apache/commons-lang/pull/1729 on the pinned landed change",
+  "description": "Filtering for decimal digits should retain supplementary Unicode digits as whole code points in encounter order.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-commons-lang-1729-2a02688854cd",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "commons-lang-1729",
+    "work": "e836b9b9634373d8970e9b9674a93b061ff631f4d7ff6af1bd190c121ffd1afb"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-commons-lang-1729-la-37c54174"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Repeat incomplete JVM class-origin observations and retain the exact loader diagnostic",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-lang/1729/ae9c787a68a7a97aead7d2d7e02e78aed56922c9-7e29cde71c6c1673c2dd1d7f88f58416582d7158 05af3cc8e277fe7f9cd90b938903119e4ac4b4fb0f5ccac184c3e1648c9d2e2b"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-lang/1729/ae9c787a68a7a97aead7d2d7e02e78aed56922c9-7e29cde71c6c1673c2dd1d7f88f58416582d7158/runs"
+  ],
+  "supersedes": "20261201-074000-java-pr-fast-follow-commons-lang-1729-399d98d9"
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/google/gson/pull/3130",
+  "revisions": {
+    "parent": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
+    "fix": "c616243d1d78c0466b53be39f893094ebb7c6918"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "gson-3130",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/fb0453e21bd77c5efd8df5b04e086b649f61de1cb27101a98282420beec4a20a.json",
+      "receipt": "verification/readiness/receipts/fb0453e21bd77c5efd8df5b04e086b649f61de1cb27101a98282420beec4a20a.json",
+      "receiptKey": "fb0453e21bd77c5efd8df5b04e086b649f61de1cb27101a98282420beec4a20a",
+      "job": "20261201-043000-java-pr-fast-follow-gson-3130-landed-tes-1137e51c",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "9f5eb9b840caa20ff39e915d7c36274014f09d09620b8370a887fabf7767dd7d",
+      "testsExecuted": 53,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests/artifacts-fix.json",
+          "sha256": "23a4b81e2886fca1cc2f352a5d87fb95e6b6b5c4ae89e9801191e649e9b25fe5",
+          "contents": {
+            "case": "gson-3130",
+            "changedSources": [
+              "com/google/gson/internal/bind/TreeTypeAdapter"
+            ],
+            "jars": [
+              {
+                "bytes": 326581,
+                "changedClasses": {
+                  "com/google/gson/internal/bind/TreeTypeAdapter$1.class": "b9ace403be818a1ded565d429a4ddb69da247c1a4a3133c4e318e3b066f81222",
+                  "com/google/gson/internal/bind/TreeTypeAdapter$GsonContextImpl.class": "808fb9bb7938250366a1db842d72668f27921b9ff8f5851b0c008b8ef8726f57",
+                  "com/google/gson/internal/bind/TreeTypeAdapter$SingleTypeFactory.class": "d707afb480f7b2a3fca4a76fa9504b897b72d2beda83ce04fbcb5bd2e0edc583",
+                  "com/google/gson/internal/bind/TreeTypeAdapter.class": "b96dfec057388a20f1547036785dc3f0d224de5d66f5a12a331c6ac8298e4747"
+                },
+                "name": "gson-2.15.1-SNAPSHOT.jar",
+                "sha256": "aa629add97a204c8890a07bd4d14a422c478763228965f6a89afe0eb6a048bc0"
+              }
+            ],
+            "revision": "c616243d1d78c0466b53be39f893094ebb7c6918",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests/artifacts-parent.json",
+          "sha256": "b2c8bb04d0e9978c69ad0288faac555f1d59f02a567130d0cd603618e2f7b4af",
+          "contents": {
+            "case": "gson-3130",
+            "changedSources": [
+              "com/google/gson/internal/bind/TreeTypeAdapter"
+            ],
+            "jars": [
+              {
+                "bytes": 326448,
+                "changedClasses": {
+                  "com/google/gson/internal/bind/TreeTypeAdapter$1.class": "b9ace403be818a1ded565d429a4ddb69da247c1a4a3133c4e318e3b066f81222",
+                  "com/google/gson/internal/bind/TreeTypeAdapter$GsonContextImpl.class": "6f18935fb6f193cbc601d84135ff65789775e801fe73ab315b8a40cca5731366",
+                  "com/google/gson/internal/bind/TreeTypeAdapter$SingleTypeFactory.class": "bdfbb0c2d791201eb3e4475b88eac690ccb21211fc316ec18a484f61833fb432",
+                  "com/google/gson/internal/bind/TreeTypeAdapter.class": "437d2d342c1b7a7e3194fc93c2a860f176acc0b7122948b00b86b34631945d11"
+                },
+                "name": "gson-2.15.1-SNAPSHOT.jar",
+                "sha256": "70b8152442f05d878475e7130d987cfd437405f8c4b15a028b58d36321da73fb"
+              }
+            ],
+            "revision": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

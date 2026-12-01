@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/vavr-io/vavr/pull/3358",
+  "revisions": {
+    "parent": "5c05d6b53a805d3c52c2832c78475b22b00b8cba",
+    "fix": "b4a639f209547a80834125a67274649392fcdb32"
+  },
+  "summary": "Deduplicating a priority queue by a supplied equivalence comparator should preserve the receiver’s ordering among the retained representatives.",
+  "entry": "Build a Vavr `PriorityQueue<Integer>` containing `1,2,3,4` in natural priority order. Call `distinctBy(Comparator.comparingInt(i -> i % 2))`, then inspect `toList()` in dequeue order. The parity comparator defines ties for this operation. The queue already defines its priority.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "vavr-io/vavr#3358.1",
+      "role": "Intent",
+      "statement": "Parent yields `[2,1]`. Merge yields `[1,2]`.",
+      "domain": "Deduplicate the natural-order queue by parity.",
+      "basis": "Natural iteration first encounters odd `1` and even `2`. Sorting representatives by parity puts even first, while the original queue gives priority to the smaller integer.",
+      "falsifier": "Either the representatives or their dequeue order disagree.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2, 1]"
+        },
+        "fix": {
+          "return": "[1, 2]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "vavr-io/vavr#3358.2",
+      "role": "Variation",
+      "statement": "Both yield `[4,3]`.",
+      "domain": "Reverse only the original queue’s priority comparator. Insert the same four values in the same order and use the same parity comparator.",
+      "basis": "Descending iteration chooses `4` and `3` as the first representatives. Both even-before-odd and descending priority order these representatives as 4,3.",
+      "falsifier": "Either returns a smaller duplicate or a different order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[4, 3]"
+        },
+        "fix": {
+          "return": "[4, 3]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "vavr-io/vavr#3358.3",
+      "role": "Control",
+      "statement": "Both `toList()` results are `[1,2,3,4]`.",
+      "domain": "Use natural order for both queue priority and the deduplication comparator.",
+      "basis": "All four values belong to different equivalence classes in natural order.",
+      "falsifier": "Either loses an element or changes the priority sequence.",
+      "control": "Independent expected readback: All four values belong to different equivalence classes in natural order.",
+      "expected": {
+        "parent": {
+          "return": "[1, 2, 3, 4]"
+        },
+        "fix": {
+          "return": "[1, 2, 3, 4]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "vavr-io/vavr#3358.4",
+      "role": "Challenge",
+      "statement": "Before, the new queue drains `[2,1]`. After, it drains `[1,2]`. The original singleton still drains `[1]`.",
+      "domain": "Use a natural queue holding just `1`, apply `distinctBy(Comparator.reverseOrder())`, then `enqueue(2)` on the resulting queue.",
+      "basis": "The singleton has no ordering ambiguity until a later insertion. The queue is persistent and its original priority governs future elements.",
+      "falsifier": "Either later order disagrees or enqueue mutates the original.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2, 1]|[1]"
+        },
+        "fix": {
+          "return": "[1, 2]|[1]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Deduplicating a priority queue by a supplied equivalence comparator should preserve the receiver’s ordering among the retained representatives.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`PriorityQueueTest` checks the natural-order parity example and a singleton followed by insertion. The PR reports both regressions failing before the change. Looking only at cardinality or set membership cannot reveal comparator replacement.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[PriorityQueue.java](https://github.com/vavr-io/vavr/blob/b4a639f209547a80834125a67274649392fcdb32/vavr/src/main/java/io/vavr/collection/PriorityQueue.java) · [PriorityQueueTest.java](https://github.com/vavr-io/vavr/blob/b4a639f209547a80834125a67274649392fcdb32/vavr/src/test/java/io/vavr/collection/PriorityQueueTest.java) · [pom.xml](https://github.com/vavr-io/vavr/blob/b4a639f209547a80834125a67274649392fcdb32/vavr/pom.xml) · [Issue #3357](https://github.com/vavr-io/vavr/issues/3357) · [Parent PriorityQueue.java](https://github.com/vavr-io/vavr/blob/5c05d6b53a805d3c52c2832c78475b22b00b8cba/vavr/src/main/java/io/vavr/collection/PriorityQueue.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/vavr-io/vavr/3358/5c05d6b53a805d3c52c2832c78475b22b00b8cba-b4a639f209547a80834125a67274649392fcdb32/public",
+    "setupTask": "landed-tests",
+    "provider": "io.vavr.collection.PriorityQueue",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "vavr-3358"
+  }
+}

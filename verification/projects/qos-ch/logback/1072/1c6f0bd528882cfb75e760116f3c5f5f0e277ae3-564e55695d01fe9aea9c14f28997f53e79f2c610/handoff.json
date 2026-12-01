@@ -1,0 +1,80 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/qos-ch/logback/pull/1072",
+  "revisions": {
+    "parent": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
+    "fix": "564e55695d01fe9aea9c14f28997f53e79f2c610"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "logback-1072",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43.json",
+      "receipt": "verification/readiness/receipts/123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43.json",
+      "receiptKey": "123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43",
+      "job": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "1f3cf2a09d28f562d0250b5f6669b93da090de511d6da4356c617f9928a79166",
+      "testsExecuted": 2,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-fix.json",
+          "sha256": "1535340f90ce1705ffc2acc5e905737a737e9348c0d0df42c61ef482f67884c4",
+          "contents": {
+            "case": "logback-1072",
+            "changedSources": [
+              "ch/qos/logback/core/OutputStreamAppender"
+            ],
+            "jars": [
+              {
+                "bytes": 659187,
+                "changedClasses": {
+                  "ch/qos/logback/core/OutputStreamAppender.class": "ac6c45c088494bc5d3ca3e9c0c23678d4d7f7494da32ddc5fde528431bd226a0"
+                },
+                "name": "logback-core-1.7.0-rc0-SNAPSHOT.jar",
+                "sha256": "5a33b3ad2f706ee98fb7efdca7909272149ee7b7ccf82c6ae41976a5b11f0d9b"
+              }
+            ],
+            "revision": "564e55695d01fe9aea9c14f28997f53e79f2c610",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-parent.json",
+          "sha256": "2a70f9760c5a6a953db3de909a507ec777fb5190a8dd8b32418abbea26a09183",
+          "contents": {
+            "case": "logback-1072",
+            "changedSources": [
+              "ch/qos/logback/core/OutputStreamAppender"
+            ],
+            "jars": [
+              {
+                "bytes": 659116,
+                "changedClasses": {
+                  "ch/qos/logback/core/OutputStreamAppender.class": "a5436e5d3706b986883acf904e985475365a4dd38e5a0a18f880a86a0fdfeaa2"
+                },
+                "name": "logback-core-1.7.0-rc0-SNAPSHOT.jar",
+                "sha256": "a38f582426f2b21d6d343682596f18a907ccc98b7010b11e1238ba9e4902a838"
+              }
+            ],
+            "revision": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

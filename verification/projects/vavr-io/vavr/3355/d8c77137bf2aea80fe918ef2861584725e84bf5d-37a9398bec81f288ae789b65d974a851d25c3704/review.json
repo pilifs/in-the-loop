@@ -1,0 +1,294 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/vavr-io/vavr/pull/3355",
+  "kind": "landed",
+  "summary": "Difference and intersection results should remain usable as persistent ordered sets through subsequent removals and unions.",
+  "revisions": {
+    "parent": "d8c77137bf2aea80fe918ef2861584725e84bf5d",
+    "fix": "37a9398bec81f288ae789b65d974a851d25c3704"
+  },
+  "compare": "https://github.com/vavr-io/vavr/compare/d8c77137bf2aea80fe918ef2861584725e84bf5d...37a9398bec81f288ae789b65d974a851d25c3704",
+  "submittedHead": "20706f6f7a6d0e793ea6769c46496bcb29939115",
+  "targetTip": "d8c77137bf2aea80fe918ef2861584725e84bf5d",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "vavr-io/vavr#3355.1",
+      "role": "Intent",
+      "statement": "Both initially enumerate [6,10,11,20,23,28,31,42,56]. The PR reports IllegalStateException during removal before the fix. The merge completes with zero elements.",
+      "domain": "Take A minus B, then remove each value encountered in the difference.",
+      "basis": "A and B are disjoint. Removing each member once must exhaust the result without damaging the original.",
+      "falsifier": "Different traversal, an exception on the merge, or any remaining element.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|IllegalStateException"
+        },
+        "fix": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|IllegalStateException"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/1eec9148c3af9ea89992fd002e4e6a111f5c95f017c1336f91b646b3fd23eb4b.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "vavr-io/vavr#3355.2",
+      "role": "Variation",
+      "statement": "Expect both revisions to enumerate [19,32] and reach empty. The smaller result avoids the malformed nine-element tree in the reported direction.",
+      "domain": "Reverse only the difference operands to B minus A, preserving insertion histories, comparator and removal procedure.",
+      "basis": "The same disjoint-set identity now retains precisely B, whose comparator orders 19 before 32.",
+      "falsifier": "Losing a member, returning them out of order, or failing while removing them.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[19, 32]|true|[19, 32]"
+        },
+        "fix": {
+          "return": "[19, 32]|true|[19, 32]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[19, 32]|true|[19, 32]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[19, 32]|true|[19, 32]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/7df2f609c9a77bf67adcf1d04559dd8a0101fe4860b947862213a8e1a45948c9.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "vavr-io/vavr#3355.3",
+      "role": "Control",
+      "statement": "Both enumerate [6,10,11,20,23,28,31,42,56], end empty and leave the original A intact.",
+      "domain": "Run the same removal history on A directly.",
+      "basis": "The immutable set’s ordinary insertion/removal operations do not construct a difference.",
+      "falsifier": "Any change to A or a failure deleting its values.",
+      "control": "Independent expected readback: The immutable set’s ordinary insertion/removal operations do not construct a difference.",
+      "expected": {
+        "parent": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+        },
+        "fix": {
+          "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/615d5ac2f273b38d1bad9828165465e0538f0aed8a637584733f0c97a312f3a0.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "vavr-io/vavr#3355.4",
+      "role": "Challenge",
+      "statement": "The PR reports ClassCastException before. The merge gives [0,6,10,11,20,23,28,31,42,56] and the receiver still has the original nine in order. The PR also reports a parent ClassCastException on intersection with that singleton. The merge should produce an empty set.",
+      "domain": "From a fresh A.diff(B) call `union(TreeSet.of(c,0))`, then enumerate both the union and its receiver. Independently call intersect(TreeSet.of(c,0)) on another freshly constructed difference.",
+      "basis": "Zero is absent, so the intersection is empty. The union adds exactly one first member under this comparator; persistent union leaves its operand unchanged.",
+      "falsifier": "The merge throws, mutates its receiver or gives a different sequence.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException|[6, 10, 11, 20, 23, 28, 31, 42, 56]|ClassCastException"
+        },
+        "fix": {
+          "return": "[0, 6, 10, 11, 20, 23, 28, 31, 42, 56]|[6, 10, 11, 20, 23, 28, 31, 42, 56]|[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "ClassCastException|[6, 10, 11, 20, 23, 28, 31, 42, 56]|ClassCastException"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 6, 10, 11, 20, 23, 28, 31, 42, 56]|[6, 10, 11, 20, 23, 28, 31, 42, 56]|[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/receipts/6a09aced9139527f0999691826eafbf9e77fd375358b802425b091ef26f8eaa1.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Difference and intersection results should remain usable as persistent ordered sets through subsequent removals and unions.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR gives the insertion order, removal exception and subsequent union failure. RedBlackTreeTest also checks internal invariants. Iteration of the initial difference alone already yields the right elements on the broken revision.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+      "finishedAt": "2026-12-01T08:20:37+00:00",
+      "receiptSha256": "d425311e6909dabe403d999c213f346a2da85cc6dccd49ff7c0bef7a88781f55",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-vavr-3355-2661a22b/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/587a008f289e20031429236d6e418be27d2a44e701c01164a4dab76d6ff8f477.json",
+        "job": "20261201-043000-java-pr-fast-follow-vavr-3355-landed-tes-9f6becf7",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2088.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

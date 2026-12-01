@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538",
+  "title": "Review https://github.com/fasterxml/jackson-databind/pull/6454 on the pinned landed change",
+  "description": "Filtering the only member of a singleton container should leave an empty array when singleton unwrapping is enabled.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-jackson-databin-6454-2a3c12354e28",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "jackson-databind-6454",
+    "work": "d300853867bc3054c3f22d824d1a45f8dbeb7be83cec186e61c2e99814b850b1"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-jackson-databind-645-64e34c35"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6454/e47547ce754ca3f2bb2d588e72f93ead778038e6-b63b8749041d31159c24d46018559bdcc23dc3a9 af6a247266bdd12ec2861daf85caf06ed453f6e24ddbc421ff67e428d82d532c"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-databind/6454/e47547ce754ca3f2bb2d588e72f93ead778038e6-b63b8749041d31159c24d46018559bdcc23dc3a9/runs"
+  ]
+}

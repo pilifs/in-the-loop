@@ -286,6 +286,9 @@ class UpgradeReviewTest(unittest.TestCase):
         client, library = Path("/original/client.jar"), Path("/original/library.jar")
         entry = "app.Client#read()Ljava/lang/String;"
         origins = "[Loaded app.Client from file:/original/client.jar]\n[0.01s][info][class,load] dep.Reader source: file:/original/library.jar\n"
+        padded = "[0.108s][info   ][class,load ] app.Client source: file:/original/client.jar\n"
+        self.assertEqual(upgrade_replay.class_origins(padded), {"app.Client": {client}})
+        self.assertEqual(upgrade_replay.class_origins(padded.replace("class,load ", "class,unload ")), {})
         value = "\ud800\0"
         raw = base64.b64encode(value.encode("utf-16-be", "surrogatepass")).decode()
         self.assertEqual(upgrade_replay.parse_output(origins + "UPGRADE-OBSERVATION return " + raw,

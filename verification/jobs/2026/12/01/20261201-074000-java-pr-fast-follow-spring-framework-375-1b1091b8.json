@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8",
+  "title": "Review https://github.com/spring-projects/spring-framework/pull/37585 on the pinned landed change",
+  "description": "Resolving an alias to a different target should validate the new binding through the registry’s existing alias check.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-spring-framewor-37585-f6a9e1a8cdee",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "spring-framework-37585",
+    "work": "1b1091b80475993f0bbb31f57373d3d16e8a0616320263ded8a223ee34ce6296"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c 999b7795ace656b328232c5eafedfdc417db2734affcb93a16413345aaf1237c"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs"
+  ]
+}

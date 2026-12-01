@@ -1,0 +1,87 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/assertj/assertj/pull/4423",
+  "revisions": {
+    "parent": "01230a16a2812f8596974c09b4fee9a128c556c0",
+    "fix": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "assertj-4423",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/78580f59413c0933c104d49081ebe6513792d5f6b96fe215b53a6cae1150b259.json",
+      "receipt": "verification/readiness/receipts/78580f59413c0933c104d49081ebe6513792d5f6b96fe215b53a6cae1150b259.json",
+      "receiptKey": "78580f59413c0933c104d49081ebe6513792d5f6b96fe215b53a6cae1150b259",
+      "job": "20261201-043000-java-pr-fast-follow-assertj-4423-landed-aa057055",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "d9db3991d0abc8d335179aeb766f9d4f26e6d90d81c7cac068b2ff2e9684451c",
+      "testsExecuted": 226,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/artifacts-fix.json",
+          "sha256": "84c79f26af28714fcb7ae8d3ab23ddbbf019fca21697c5b895f0d7b29c9489ba",
+          "contents": {
+            "case": "assertj-4423",
+            "changedSources": [
+              "org/assertj/core/api/AbstractUriAssert",
+              "org/assertj/core/internal/Uris",
+              "org/assertj/core/internal/Urls"
+            ],
+            "jars": [
+              {
+                "bytes": 1423916,
+                "changedClasses": {
+                  "org/assertj/core/api/AbstractUriAssert.class": "6cd6377841557c31fb4aea4a421ee86e28154c0c06c3ac1ea4af90b93a1ba453",
+                  "org/assertj/core/internal/Urls.class": "3bb54726c8e4a406f3ff76c5d366d44cd86cc31b041b03aba481a5e330390d23"
+                },
+                "name": "assertj-core-3.27.8-SNAPSHOT.jar",
+                "sha256": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb"
+              }
+            ],
+            "revision": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/artifacts-parent.json",
+          "sha256": "0b39cf2b1cc3af1c1407192824ee8cc701bda200dd8c224e251eae706ce71ce2",
+          "contents": {
+            "case": "assertj-4423",
+            "changedSources": [
+              "org/assertj/core/api/AbstractUriAssert",
+              "org/assertj/core/internal/Uris",
+              "org/assertj/core/internal/Urls"
+            ],
+            "jars": [
+              {
+                "bytes": 1424413,
+                "changedClasses": {
+                  "org/assertj/core/api/AbstractUriAssert.class": "7872f097eb6a139f4ddb5e38489ba04e2b5d58902170ecff7f545f94f5782f5b",
+                  "org/assertj/core/internal/Uris.class": "4eda8fee2b357c31191f7705bfc7d64757d77df22beb07b832cc9dce50a0c0d9",
+                  "org/assertj/core/internal/Urls.class": "3a4713bd593deb4959a3654ba1686300bee03c3df28af763086c82f832e41829"
+                },
+                "name": "assertj-core-3.27.8-SNAPSHOT.jar",
+                "sha256": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283"
+              }
+            ],
+            "revision": "01230a16a2812f8596974c09b4fee9a128c556c0",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

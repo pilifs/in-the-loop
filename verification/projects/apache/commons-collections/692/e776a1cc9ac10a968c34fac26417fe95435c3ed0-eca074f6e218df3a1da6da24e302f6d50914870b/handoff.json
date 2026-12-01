@@ -1,0 +1,84 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-collections/pull/692",
+  "revisions": {
+    "parent": "e776a1cc9ac10a968c34fac26417fe95435c3ed0",
+    "fix": "eca074f6e218df3a1da6da24e302f6d50914870b"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "commons-collections-692",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/70755baf481b1252fbc568c6588a1e6349e3d064a08634e7d0189f8aea651a1c.json",
+      "receipt": "verification/readiness/receipts/70755baf481b1252fbc568c6588a1e6349e3d064a08634e7d0189f8aea651a1c.json",
+      "receiptKey": "70755baf481b1252fbc568c6588a1e6349e3d064a08634e7d0189f8aea651a1c",
+      "job": "20261201-043000-java-pr-fast-follow-commons-collections-e27c5c22",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "8df4e4861d5ee8ee2c2e46a7655064b532672873f9a64fb880286a5942b03701",
+      "testsExecuted": 1411,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/artifacts-fix.json",
+          "sha256": "471742aacfa8739ff617893ff5db27621e78be7adad5e770ee9d5d8380fab442",
+          "contents": {
+            "case": "commons-collections-692",
+            "changedSources": [
+              "org/apache/commons/collections4/bag/AbstractMapBag"
+            ],
+            "jars": [
+              {
+                "bytes": 904511,
+                "changedClasses": {
+                  "org/apache/commons/collections4/bag/AbstractMapBag$BagIterator.class": "db04c60dac212949056b6c4725e3e13c4a76453adc61137019e40b6d88c1827b",
+                  "org/apache/commons/collections4/bag/AbstractMapBag$MutableInteger.class": "6414eb080f3c17e0637917ff920c174adb333d5786718f3ae5cc05e0932b3309",
+                  "org/apache/commons/collections4/bag/AbstractMapBag.class": "4f2a593dacd489848247d4ed90d842306d00816bf6df888a82d9b18eaa5df8cf"
+                },
+                "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
+                "sha256": "fd6018636303761aff7fd874eda9a90b4763cf120a0ab49604cf57b72173f380"
+              }
+            ],
+            "revision": "eca074f6e218df3a1da6da24e302f6d50914870b",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/artifacts-parent.json",
+          "sha256": "8ed7b18492ec9340590d144c959a2ee05fbb097c642d46473508e87401bc4c9b",
+          "contents": {
+            "case": "commons-collections-692",
+            "changedSources": [
+              "org/apache/commons/collections4/bag/AbstractMapBag"
+            ],
+            "jars": [
+              {
+                "bytes": 904499,
+                "changedClasses": {
+                  "org/apache/commons/collections4/bag/AbstractMapBag$BagIterator.class": "db04c60dac212949056b6c4725e3e13c4a76453adc61137019e40b6d88c1827b",
+                  "org/apache/commons/collections4/bag/AbstractMapBag$MutableInteger.class": "6414eb080f3c17e0637917ff920c174adb333d5786718f3ae5cc05e0932b3309",
+                  "org/apache/commons/collections4/bag/AbstractMapBag.class": "b819062ddc36f84fc22addf9828b7860470ff858bfce3e91dba375ffa030dada"
+                },
+                "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
+                "sha256": "9390c99a05b418f54e6a0f310396f36a95f40cb4cc3683446145d582f7e3ed51"
+              }
+            ],
+            "revision": "e776a1cc9ac10a968c34fac26417fe95435c3ed0",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

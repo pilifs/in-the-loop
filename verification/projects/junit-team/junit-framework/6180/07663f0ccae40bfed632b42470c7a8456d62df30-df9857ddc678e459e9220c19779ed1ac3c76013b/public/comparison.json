@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/junit-team/junit-framework/pull/6180",
+  "revisions": {
+    "parent": "07663f0ccae40bfed632b42470c7a8456d62df30",
+    "fix": "df9857ddc678e459e9220c19779ed1ac3c76013b"
+  },
+  "entry": "org.junit.jupiter.api.util.DefaultLocale",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use the baseline-setting order described above.",
+      "prediction": "Both should expose German defaults during the test. Before, expect [US,US,US] afterward; after, [US,FRANCE,JAPAN] in ordinary/DISPLAY/FORMAT order.",
+      "basis": "Setting an ordinary default overwrites both categories, whereas category-specific setters can make the three defaults differ.",
+      "refutation": "The merge loses either category or leaves the annotated locale installed.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|0"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of setDefault(US) and setDefault(DISPLAY,FRANCE), keeping the FORMAT call last.",
+      "prediction": "Both still see German defaults inside. Before, [US,US,US] afterward. After, [US,US,JAPAN], exactly the baseline at launch.",
+      "basis": "The later ordinary setter supersedes the earlier DISPLAY setter; FORMAT remains distinct.",
+      "refutation": "The fix restores FRANCE here or loses JAPAN.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,ja-JP|0"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Start with all defaults US and apply the same annotation.",
+      "prediction": "Both see the annotated locale during the test and all US afterward.",
+      "basis": "When all defaults coincide, saving the ordinary default suffices.",
+      "refutation": "A category diverges after an otherwise successful test.",
+      "control": "Independent expected readback: When all defaults coincide, saving the ordinary default suffices.",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep the original three distinct defaults, but make the annotated test fail intentionally after recording all three. Observe the launcher summary and process state.",
+      "prediction": "Both report a failed test. Before, cleanup leaves [US,US,US]. After, cleanup restores [US,FRANCE,JAPAN].",
+      "basis": "Teardown must restore shared process state even after a test assertion fails.",
+      "refutation": "The failure disappears or any landed locale leaks after execute returns.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|1"
+        },
+        "fix": {
+          "return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|1"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6427",
+  "revisions": {
+    "parent": "7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb",
+    "fix": "d26cb644d4d9f914106462f77952e7d3e0af041c"
+  },
+  "summary": "A delegating varargs creator should receive the deserialized array as its fixed argument with element boundaries intact.",
+  "entry": "Use a Jackson 3 mapper and a public class whose sole creator is a public constructor annotated `@JsonCreator(mode = DELEGATING)` taking `Object... args`. Store that array in a field. Call `readValue` on a two-element JSON array and inspect the field's length, each element's runtime type and its value.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6427.1",
+      "role": "Intent",
+      "statement": "Before, expect one argument whose value is an array containing string \"a\" then integer 1. After, expect two arguments, the string followed by the integer.",
+      "domain": "Read `[\"a\",1]` as the class above.",
+      "basis": "Java varargs can receive an existing array as a single fixed-arity argument. Its length and indexed elements identify whether another array was wrapped around it.",
+      "falsifier": "The landed field has length one, contains a nested array, or changes a type, value or position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,String=a,Integer=1"
+        },
+        "fix": {
+          "return": "2,String=a,Integer=1"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6427.2",
+      "role": "Variation",
+      "statement": "Before, expect the same extra layer with integer then string inside. After, the two top-level arguments must be integer 1 then string \"a\".",
+      "domain": "Reverse only the JSON element order to `[1,\"a\"]`.",
+      "basis": "A JSON array preserves positions even when the constructor uses varargs.",
+      "falsifier": "Either revision normalizes the order, or only one landed ordering has the right depth.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,Integer=1,String=a"
+        },
+        "fix": {
+          "return": "2,Integer=1,String=a"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6427.3",
+      "role": "Control",
+      "statement": "Both return id 7 and exactly the sequence [\"a\",\"b\"].",
+      "domain": "Use a properties-based creator with two named parameters, integer id and trailing string varargs; read `{\"id\":7,\"args\":[\"a\",\"b\"]}`.",
+      "basis": "Property names identify the two constructor arguments and the JSON array gives the second argument its order.",
+      "falsifier": "An exception, lost id or nested/reordered strings on either pin.",
+      "control": "Independent expected readback: Property names identify the two constructor arguments and the JSON array gives the second argument its order.",
+      "expected": {
+        "parent": {
+          "return": "7,[a, b]"
+        },
+        "fix": {
+          "return": "7,[a, b]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6427.4",
+      "role": "Challenge",
+      "statement": "Before, expect a mapping failure adapting the array to a single String. After, the factory receives a non-null zero-length array.",
+      "domain": "Keep the delegating mode, use an annotated public static factory accepting `String...`, and read `[]`. Inspect the array supplied to the factory.",
+      "basis": "A typed delegate both exposes an erroneous cast and distinguishes no elements from one null element.",
+      "falsifier": "The old factory receives an empty array or the landed one fails or receives a different shape.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "mapping failure"
+        },
+        "fix": {
+          "return": "length=0"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A delegating varargs creator should receive the deserialized array as its fixed argument with element boundaries intact.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports both the typed failure and the silent Object-array nesting. `DelegatingVarargsCreator6426Test` covers delegating constructors, factories and unaffected multi-argument paths. Merely obtaining a non-null instance misses an extra array level. The predictions use the arguments retained by the created object.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[UnreflectHandleSupplier.java](https://github.com/FasterXML/jackson-databind/blob/d26cb644d4d9f914106462f77952e7d3e0af041c/src/main/java/tools/jackson/databind/util/internal/UnreflectHandleSupplier.java) · [DelegatingVarargsCreator6426Test.java](https://github.com/FasterXML/jackson-databind/blob/d26cb644d4d9f914106462f77952e7d3e0af041c/src/test/java/tools/jackson/databind/deser/creators/DelegatingVarargsCreator6426Test.java) · [pom.xml](https://github.com/FasterXML/jackson-databind/blob/d26cb644d4d9f914106462f77952e7d3e0af041c/pom.xml) · [Parent UnreflectHandleSupplier.java](https://github.com/FasterXML/jackson-databind/blob/7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb/src/main/java/tools/jackson/databind/util/internal/UnreflectHandleSupplier.java) · [Original varargs report #6426](https://github.com/FasterXML/jackson-databind/issues/6426)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-databind/6427/7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb-d26cb644d4d9f914106462f77952e7d3e0af041c/public",
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.databind.json.JsonMapper",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-databind-6427"
+  }
+}

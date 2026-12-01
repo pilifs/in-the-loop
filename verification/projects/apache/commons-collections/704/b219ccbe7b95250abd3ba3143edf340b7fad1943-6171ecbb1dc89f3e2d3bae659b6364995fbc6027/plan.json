@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-collections/pull/704",
+  "revisions": {
+    "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+    "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027"
+  },
+  "summary": "Reading an integer with a default function should preserve the full 32-bit value, including when a map entry is present.",
+  "entry": "Call the Function overload of `MapUtils.getIntValue(map, \"k\", fallback)`. Use an Integer-valued map and a recording fallback that returns Integer.MAX_VALUE. Observe the primitive int and the list of keys passed to the fallback.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-collections#704.1",
+      "role": "Intent",
+      "statement": "Parent returns −24; merge returns 1000. The callback log is empty on both.",
+      "domain": "Use one mapping k → 1000.",
+      "basis": "1000 modulo 256 is 232, which sign-extends from byte to −24. The entry already supplies the int.",
+      "falsifier": "A truncated merged return, or any call to the default function.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-24,[]"
+        },
+        "fix": {
+          "return": "1000,[]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-collections#704.2",
+      "role": "Variation",
+      "statement": "Parent returns 24; merge returns −1000. Neither invokes the callback.",
+      "domain": "Change only the map value to −1000.",
+      "basis": "The low eight bits of −1000 denote signed byte 24.",
+      "falsifier": "A merged positive result or a callback invocation.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "24,[]"
+        },
+        "fix": {
+          "return": "-1000,[]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-collections#704.3",
+      "role": "Control",
+      "statement": "Both return 127 with an empty callback log.",
+      "domain": "Use 127 as the map value.",
+      "basis": "127 fits both byte and int unchanged.",
+      "falsifier": "Either loses the value or requests a default.",
+      "control": "Independent expected readback: 127 fits both byte and int unchanged.",
+      "expected": {
+        "parent": {
+          "return": "127,[]"
+        },
+        "fix": {
+          "return": "127,[]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-collections#704.4",
+      "role": "Challenge",
+      "statement": "Parent returns −1; merge returns 2147483647. Both log exactly [k].",
+      "domain": "Remove the entry. Retain the recording function returning Integer.MAX_VALUE.",
+      "basis": "The callback value has low byte FF and is an already-valid full int. Its key is independently visible.",
+      "falsifier": "A repeated or wrong key, or truncation of the default on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,[k]"
+        },
+        "fix": {
+          "return": "2147483647,[k]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Reading an integer with a default function should preserve the full 32-bit value, including when a map entry is present.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR and MapUtilsTest distinguish stored and default-function values. A test using key → 0 exercises the function overload while concealing its narrowing.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[MapUtils.java](https://github.com/apache/commons-collections/blob/6171ecbb1dc89f3e2d3bae659b6364995fbc6027/src/main/java/org/apache/commons/collections4/MapUtils.java) · [MapUtilsTest.java](https://github.com/apache/commons-collections/blob/6171ecbb1dc89f3e2d3bae659b6364995fbc6027/src/test/java/org/apache/commons/collections4/MapUtilsTest.java) · [pom.xml](https://github.com/apache/commons-collections/blob/6171ecbb1dc89f3e2d3bae659b6364995fbc6027/pom.xml) · [Parent MapUtils.java](https://github.com/apache/commons-collections/blob/b219ccbe7b95250abd3ba3143edf340b7fad1943/src/main/java/org/apache/commons/collections4/MapUtils.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.collections4.MapUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-collections-704"
+  }
+}

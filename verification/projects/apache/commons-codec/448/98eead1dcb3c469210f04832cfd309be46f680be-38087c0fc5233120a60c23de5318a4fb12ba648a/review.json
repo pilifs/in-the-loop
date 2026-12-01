@@ -1,0 +1,340 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-codec/pull/448",
+  "kind": "landed",
+  "summary": "Comparing a name that loses every character during cleaning should produce a phonetic comparison result without indexing an empty string.",
+  "revisions": {
+    "parent": "98eead1dcb3c469210f04832cfd309be46f680be",
+    "fix": "38087c0fc5233120a60c23de5318a4fb12ba648a"
+  },
+  "compare": "https://github.com/apache/commons-codec/compare/98eead1dcb3c469210f04832cfd309be46f680be...38087c0fc5233120a60c23de5318a4fb12ba648a",
+  "submittedHead": "36f838ef96a9237ac47e5800052ca4465a630b5d",
+  "targetTip": "98eead1dcb3c469210f04832cfd309be46f680be",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-codec#448.1",
+      "role": "Intent",
+      "statement": "Parent throws `StringIndexOutOfBoundsException`. Merge returns `false`.",
+      "domain": "Compare `\"--\"` with `\"Smith\"`.",
+      "basis": "Cleaning two hyphens leaves an empty string. The parent’s vowel step takes its first character.",
+      "falsifier": "The parent returns normally, or the merge throws or returns `true`.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "StringIndexOutOfBoundsException"
+        },
+        "fix": {
+          "return": "false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "StringIndexOutOfBoundsException"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/receipts/77146392ee77dffe4b06eef86555230bde1907b7851f69e678e506e680621a04.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-codec#448.2",
+      "role": "Variation",
+      "statement": "Parent throws the same exception on the second cleaned name. Merge returns `false`.",
+      "domain": "Reverse only the positions of those two names.",
+      "basis": "An absence of phonetic content cannot become a match by exchanging the two arguments.",
+      "falsifier": "An exception survives on the merge or reversal changes the merged answer.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "StringIndexOutOfBoundsException"
+        },
+        "fix": {
+          "return": "false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "StringIndexOutOfBoundsException"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/receipts/2b2a904497e74472dca97d6c06322962a770035e92f7fecfad76b63defe32ed0.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-codec#448.3",
+      "role": "Control",
+      "statement": "Both return `true`.",
+      "domain": "Compare `\"Smith\"` with `\"SMITH\"`.",
+      "basis": "The MRA comparison accepts two equal names ignoring case after its trivial-input exclusions.",
+      "falsifier": "Either revision rejects this ordinary case.",
+      "control": "Independent expected readback: The MRA comparison accepts two equal names ignoring case after its trivial-input exclusions.",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/receipts/31fb24071e46b92a21ffdb19a442c3d34f24248daa7b9d3977f5ae54b9b01112.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-codec#448.4",
+      "role": "Challenge",
+      "statement": "Both encoders return the empty string for both names. The comparison throws on the parent and returns `false` on the merge.",
+      "domain": "Compare `\"--\"` with `\".,\"` and independently read `encode` for each.",
+      "basis": "Two different spellings that both encode to nothing supply no positive match evidence.",
+      "falsifier": "The merged comparison returns `true` or fails despite both encodings being empty.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "StringIndexOutOfBoundsException||"
+        },
+        "fix": {
+          "return": "false||"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "StringIndexOutOfBoundsException||"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false||"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/receipts/77f5c82cc201e35deb8ff6f4a1f870b673a58ed214faa52993dd246e065bb310.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/commons-codec#448.5",
+      "role": "Remaining defect",
+      "statement": "Both revisions are predicted to return `true` with an empty encoding. This leaves a discrepancy if the domain requires every name cleaned to empty to be unmatchable.",
+      "domain": "Compare `\"--\"` with itself. Also read its encoding.",
+      "basis": "The raw case-insensitive equality shortcut still precedes cleaning. Ordinary raw empty-string comparisons already return `false`.",
+      "falsifier": "The merge returns `false` for the identical punctuation pair or its encoding is nonempty.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true||"
+        },
+        "fix": {
+          "return": "true||"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true||"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true||"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/receipts/b81776ca1317d034ac32ffaf3751190e3d2a52ef940c6388b8c6303c84ba0944.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Comparing a name that loses every character during cleaning should produce a phonetic comparison result without indexing an empty string.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The CODEC-347 regression asserts both argument positions and differently spelled cleaned-empty pairs. The PR scopes its fix to non-identical names. The identical-punctuation prediction exposes the remaining policy choice separately from that stated scope.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "678a2a17491441fd9ee6631ff0df795d9fd99b61",
+      "finishedAt": "2026-12-01T08:03:10+00:00",
+      "receiptSha256": "b8bf7cbf29446040a65be7aebab839bc62b91bd3fab1ef70b5c9acfa6f1efa84",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json",
+        "job": "20261201-043000-java-pr-fast-follow-commons-codec-448-la-5dd2b7ab",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1041.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

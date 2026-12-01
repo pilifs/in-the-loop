@@ -1,0 +1,116 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37776",
+  "revisions": {
+    "parent": "fe4f1859749febef72762b4b86e1ffff5d2d989c",
+    "fix": "ee247528d86f68ec5bbd1c3321275e212e82731d"
+  },
+  "summary": "Determining whether a pointcut applies should reuse class-filter results within a method scan and preserve the result of the union.",
+  "entry": "Give a test class four distinct public methods. Construct two pointcuts A and B with separate counting ClassFilters that accept this class, and separate MethodMatchers that reject every method. Call `AopUtils.canApply(Pointcuts.union(A,B), TestClass.class)` once with fresh counters. Record the boolean and append the class-filter labels to one trace; m counts calls to A’s rejecting method predicate. Each predicate returns the same answer throughout one call.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37776.1",
+      "role": "Intent",
+      "statement": "Both return false. The parent’s class-filter trace is [A] followed by m repetitions of [A,B], with m at least four. The merged trace is exactly [A,A,B].",
+      "domain": "Compose A then B.",
+      "basis": "The disjunction of two false method matches is false. Class eligibility is constant for the target; the outer union may also check class eligibility.",
+      "falsifier": "Any true result, or either merged filter called once per declared method.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false,per-method"
+        },
+        "fix": {
+          "return": "false,[A, A, B]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37776.2",
+      "role": "Variation",
+      "statement": "Both return false. The parent’s trace is [B] followed by m repetitions of [B,A]; the merged trace is [B,B,A].",
+      "domain": "Reverse only the operands to `Pointcuts.union(B,A)`.",
+      "basis": "Exchanging pure branches preserves disjunction. The outer class-filter short circuit now starts with B.",
+      "falsifier": "Order changes applicability, or per-method class checks return in the reversed union.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false,per-method"
+        },
+        "fix": {
+          "return": "false,[B, B, A]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37776.3",
+      "role": "Control",
+      "statement": "Both return false and query A’s class filter once.",
+      "domain": "Use A alone with its original class and method predicates.",
+      "basis": "A single pointcut first admits the class and then tests its methods.",
+      "falsifier": "A false method predicate yields true, or A’s class filter runs more than once.",
+      "control": "Independent expected readback: A single pointcut first admits the class and then tests its methods.",
+      "expected": {
+        "parent": {
+          "return": "false,[A]"
+        },
+        "fix": {
+          "return": "false,[A]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37776.4",
+      "role": "Challenge",
+      "statement": "For both revisions the two results, in order, are false then true.",
+      "domain": "Keep both method predicates rejecting except A matches method `hit`; compare a call with A’s class filter false to a second call with it true, on the same target declaring `hit`. B stays eligible and never matches.",
+      "basis": "A method contributes only when its own branch’s class filter accepts. B’s class admission cannot lend eligibility to A.",
+      "falsifier": "A false positive with A ineligible or failure to find `hit` with A eligible.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false,true"
+        },
+        "fix": {
+          "return": "false,true"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Determining whether a pointcut applies should reuse class-filter results within a method scan and preserve the result of the union.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR attributes repeated class-filter evaluations to MethodMatchers within the method scan. Its application startup measurements do not determine results for this fixture. Returning the same boolean without counting filter calls would miss the optimization.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[AopUtils.java](https://github.com/spring-projects/spring-framework/blob/ee247528d86f68ec5bbd1c3321275e212e82731d/spring-aop/src/main/java/org/springframework/aop/support/AopUtils.java) · [MethodMatchers.java](https://github.com/spring-projects/spring-framework/blob/ee247528d86f68ec5bbd1c3321275e212e82731d/spring-aop/src/main/java/org/springframework/aop/support/MethodMatchers.java) · [AopUtilsTests.java](https://github.com/spring-projects/spring-framework/blob/ee247528d86f68ec5bbd1c3321275e212e82731d/spring-aop/src/test/java/org/springframework/aop/support/AopUtilsTests.java) · [spring-aop.gradle](https://github.com/spring-projects/spring-framework/blob/ee247528d86f68ec5bbd1c3321275e212e82731d/spring-aop/spring-aop.gradle) · [Pointcuts.java](https://github.com/spring-projects/spring-framework/blob/ee247528d86f68ec5bbd1c3321275e212e82731d/spring-aop/src/main/java/org/springframework/aop/support/Pointcuts.java) · [ClassFilters.java](https://github.com/spring-projects/spring-framework/blob/ee247528d86f68ec5bbd1c3321275e212e82731d/spring-aop/src/main/java/org/springframework/aop/support/ClassFilters.java) · [ComposablePointcut.java](https://github.com/spring-projects/spring-framework/blob/ee247528d86f68ec5bbd1c3321275e212e82731d/spring-aop/src/main/java/org/springframework/aop/support/ComposablePointcut.java) · [Issue #37769](https://github.com/spring-projects/spring-framework/issues/37769) · [Parent AopUtils.java](https://github.com/spring-projects/spring-framework/blob/fe4f1859749febef72762b4b86e1ffff5d2d989c/spring-aop/src/main/java/org/springframework/aop/support/AopUtils.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37776/fe4f1859749febef72762b4b86e1ffff5d2d989c-ee247528d86f68ec5bbd1c3321275e212e82731d/public",
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.aop.support.AopUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "9232ebef5fc431c5696cfbf1414ebf276d183038ba4bf0354228e0de1f552588",
+      "job": "20261201-083355-resolve-9232ebef5fc4-spring-framework-37",
+      "receipt": "verification/readiness/receipts/9232ebef5fc431c5696cfbf1414ebf276d183038ba4bf0354228e0de1f552588.json",
+      "sha256": "6e7b018be236e935295cd3b5f936f9b6358f1daec26d7725c7dc4528b729e256"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "spring-framework-37776"
+  }
+}

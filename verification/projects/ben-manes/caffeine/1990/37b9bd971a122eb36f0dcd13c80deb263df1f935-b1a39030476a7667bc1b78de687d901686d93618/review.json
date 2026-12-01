@@ -1,0 +1,167 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/ben-manes/caffeine/pull/1990",
+  "kind": "landed",
+  "summary": "Printing a simulator report to the console should flush the completed report and leave the process output stream usable.",
+  "revisions": {
+    "parent": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+    "fix": "b1a39030476a7667bc1b78de687d901686d93618"
+  },
+  "compare": "https://github.com/ben-manes/caffeine/compare/37b9bd971a122eb36f0dcd13c80deb263df1f935...b1a39030476a7667bc1b78de687d901686d93618",
+  "submittedHead": "a082f5dabb610e9b038a022f27c1fed1fa555ea5",
+  "targetTip": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "ben-manes/caffeine#1990.1",
+      "role": "Intent",
+      "statement": "Before, expect report bytes only, one close and an error on the later write. After, expect the identical report, an additional platform line separator, then [done], zero closes and a clear error flag.",
+      "domain": "Print the report, then write the marker.",
+      "basis": "The process supplies the console and retains the right to append bytes after the report.",
+      "falsifier": "The landed reporter swallows the marker, changes its position or closes the stream.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "ben-manes/caffeine#1990.2",
+      "role": "Variation",
+      "statement": "Both sinks contain [done] followed by the report. Before, the reporter then closes the stream once. After, it adds a line separator and stays open.",
+      "domain": "Reverse only the order of the report and marker writes, retaining the same marker flush.",
+      "basis": "The marker precedes any possible close in this ordering.",
+      "falsifier": "A missing or displaced leading marker, or a landed close.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "ben-manes/caffeine#1990.3",
+      "role": "Control",
+      "statement": "Both produce the same headers and test row, in the same column order. Compare those records independently of the final separator.",
+      "domain": "Capture the first report with the same fixture and no later writer.",
+      "basis": "Changing stream ownership should preserve the visible report columns and data.",
+      "falsifier": "Different rendered data, missing headers or a truncated first report.",
+      "control": "Independent expected readback: Changing stream ownership should preserve the visible report columns and data.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "ben-manes/caffeine#1990.4",
+      "role": "Challenge",
+      "statement": "Before, expect just the first report. After, expect two adjacent complete copies in call order and no close.",
+      "domain": "Call print(List.of(stats)) twice on the same reporter, emitting no marker between calls.",
+      "basis": "Each report should equal the single-report control.",
+      "falsifier": "Only the first copy is visible after the fix, or the second differs from the first.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Printing a simulator report to the console should flush the completed report and leave the process output stream usable.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR names the later simulator timing line as lost output. Its second submitted commit explicitly adds println before flush, which accounts for the extra separator. TextReporterTest records stream closure. The first report can render successfully on both revisions, so it alone cannot establish continued ownership.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "setupRecord": "../../../../../setups/java-pr-fast-follow/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 10
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "setupLimitation": {
+    "operation": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.",
+    "receipts": [
+      {
+        "title": "Input lock",
+        "path": "../../../../../setups/java-pr-fast-follow/input-lock.json",
+        "sha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f"
+      },
+      {
+        "title": "Setup decisions and withheld inputs",
+        "path": "../../../../../setups/java-pr-fast-follow/setup-record.json",
+        "sha256": "45d073dcf219aaf7bb83ba280a41478254c56900c0905dc585dd21ae05591076"
+      }
+    ]
+  }
+}

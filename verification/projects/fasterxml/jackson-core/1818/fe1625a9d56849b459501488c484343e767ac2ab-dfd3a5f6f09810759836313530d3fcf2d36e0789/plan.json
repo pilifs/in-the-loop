@@ -1,0 +1,163 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1818",
+  "revisions": {
+    "parent": "fe1625a9d56849b459501488c484343e767ac2ab",
+    "fix": "dfd3a5f6f09810759836313530d3fcf2d36e0789"
+  },
+  "summary": "Reading a decimal token as a float should leave the original precision available to a later double getter.",
+  "entry": "Create a fresh parser with new JsonFactory().createParser(\"0.1\"), advance once to VALUE_NUMBER_FLOAT and call the two getters on that same token. Do not call getNumberType() first. Compare the raw IEEE 754 bits to Float.parseFloat(\"0.1\") and Double.parseDouble(\"0.1\") independently.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1818.1",
+      "role": "Intent",
+      "statement": "Both give 0.1f first. Parent then returns 0.10000000149011612, the widened float. Landed returns the correctly rounded double, 0.1.",
+      "domain": "Call getFloatValue(), then getDoubleValue().",
+      "basis": "The decimal lies between binary floats. Rounding to binary32 and then widening differs from rounding the original text to binary64.",
+      "falsifier": "The merged double has the widened-float bits, or the first getter disagrees with the JDK float parser.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,3fb99999a0000000"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1818.2",
+      "role": "Variation",
+      "statement": "Both return binary64 0.1 first, then binary32 0.1f.",
+      "domain": "Reverse only the two getter calls.",
+      "basis": "A fresh parser has the original characters available for the first conversion. For this decimal the expected float is the same in either access order.",
+      "falsifier": "A different double or float bit pattern on either revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,3fb999999999999a"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1818.3",
+      "role": "Control",
+      "statement": "Expect BIG_INTEGER, the JDK BigInteger.doubleValue() approximation, then the exact original BigInteger on both pins.",
+      "domain": "Use the integer literal 123456789012345678901234567890. Call getNumberType(), getDoubleValue(), then getBigIntegerValue().",
+      "basis": "The pinned parent already protects the character buffer for a deferred BigInteger. Issue #1814 describes an earlier failure on this history.",
+      "falsifier": "A missing-state exception or changed integer digits on either pin.",
+      "control": "Independent expected readback: The pinned parent already protects the character buffer for a deferred BigInteger. Issue #1814 describes an earlier failure on this history.",
+      "expected": {
+        "parent": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        },
+        "fix": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1818.4",
+      "role": "Challenge",
+      "statement": "First-token results follow the intent row. Both pins must return negative zero at both precisions on the second token, then END_ARRAY.",
+      "domain": "Parse [0.1,-0.0]. Use the intent getter order on the first token. Advance, repeat on the second token and read END_ARRAY.",
+      "basis": "The second token supplies its own sign and numeric text. The sign bits distinguish it from the first token and positive zero.",
+      "falsifier": "A stale approximation, positive-zero sign bit, or incorrect token transition.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,3fb99999a0000000,80000000,8000000000000000,END_ARRAY"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a,80000000,8000000000000000,END_ARRAY"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "FasterXML/jackson-core#1818.5",
+      "role": "Remaining defect",
+      "statement": "Predict NumberFormatException on direct conversion, versus int 0 followed by BigInteger.ZERO on both revisions.",
+      "domain": "Enable JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS for NaN. Compare fresh parsers calling getBigIntegerValue() directly or after getIntValue().",
+      "basis": "The PR explicitly leaves this order dependence open. NaN has no integral value; an earlier getter cannot change the token.",
+      "falsifier": "The two histories give the same conversion result or exception on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NumberFormatException,0,0"
+        },
+        "fix": {
+          "return": "NumberFormatException,0,0"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "FasterXML/jackson-core#1818.6",
+      "role": "Remaining defect",
+      "statement": "Both decimal getters preserve the literal. Parent then yields 9007199254740993L. Predict the merge yields 9007199254740992L.",
+      "domain": "Parse 9007199254740993.0. Force the exact decimal with getDecimalValue() before getLongValue().",
+      "basis": "The parent compares and converts the cached decimal. The merge’s floating-token path parses the text as a double first, which cannot represent 2⁵³+1.",
+      "falsifier": "The landed long equals the exact cached decimal’s longValueExact(), or the parent also rounds it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740993"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "FasterXML/jackson-core#1818.7",
+      "role": "Remaining defect",
+      "statement": "Parent should signal numeric overflow. Predict the merge returns Long.MAX_VALUE after binary64 comparison and narrowing.",
+      "domain": "Repeat that decimal-first history with 9223372036854775808.0, exactly 2⁶³.",
+      "basis": "The exact decimal exceeds Long.MAX_VALUE by one. The double upper bound rounds to 2⁶³, so the greater-than test can miss equality there.",
+      "falsifier": "The merge rejects the out-of-range token when the decimal has been read first.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,overflow"
+        },
+        "fix": {
+          "return": "true,9223372036854775807"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Reading a decimal token as a float should leave the original precision available to a later double getter.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #1814 predates this parent’s BigInteger safeguard. Its original history is a preservation control. The submitted PR documents the 0.1 widening and the unresolved NaN case. NumberDeferredAccess1814Test exercises accessor permutations on blocking and async parsers. The two exact-decimal boundary outcomes are independent predictions from both pinned conversion paths.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[ParserBase.java](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/main/java/com/fasterxml/jackson/core/base/ParserBase.java) · [NumberDeferredAccess1814Test.java](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/test/java/com/fasterxml/jackson/core/read/NumberDeferredAccess1814Test.java) · [pom.xml](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/pom.xml) · [ParserMinimalBase.java](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/main/java/com/fasterxml/jackson/core/base/ParserMinimalBase.java) · [Issue #1814](https://github.com/FasterXML/jackson-core/issues/1814) · [Parent ParserBase.java](https://github.com/FasterXML/jackson-core/blob/fe1625a9d56849b459501488c484343e767ac2ab/src/main/java/com/fasterxml/jackson/core/base/ParserBase.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/public",
+    "setupTask": "landed-tests",
+    "provider": "com.fasterxml.jackson.core.JsonFactory",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-core-1818"
+  }
+}

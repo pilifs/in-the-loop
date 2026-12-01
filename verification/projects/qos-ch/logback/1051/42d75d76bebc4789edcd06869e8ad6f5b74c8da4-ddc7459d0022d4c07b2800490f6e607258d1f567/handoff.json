@@ -1,0 +1,86 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/qos-ch/logback/pull/1051",
+  "revisions": {
+    "parent": "42d75d76bebc4789edcd06869e8ad6f5b74c8da4",
+    "fix": "ddc7459d0022d4c07b2800490f6e607258d1f567"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "logback-1051",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/53fd7a7ddf66db0bb2be89f1b0fe5b7c16669e4714bf9612569fbfccd944112e.json",
+      "receipt": "verification/readiness/receipts/53fd7a7ddf66db0bb2be89f1b0fe5b7c16669e4714bf9612569fbfccd944112e.json",
+      "receiptKey": "53fd7a7ddf66db0bb2be89f1b0fe5b7c16669e4714bf9612569fbfccd944112e",
+      "job": "20261201-043000-java-pr-fast-follow-logback-1051-landed-aa4edfa5",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "811aa10cb0321c0fa5e774d32a40c1cc7d8bcf2bda79161b1bec1a91d4d009b4",
+      "testsExecuted": 19,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests/artifacts-fix.json",
+          "sha256": "5f2dfe57eb8acd4c5050e8b01df71ad8b712a2ccb17dbae0f9594ded9d3ac31c",
+          "contents": {
+            "case": "logback-1051",
+            "changedSources": [
+              "ch/qos/logback/core/rolling/helper/PeriodicityType",
+              "ch/qos/logback/core/rolling/helper/RollingCalendar"
+            ],
+            "jars": [
+              {
+                "bytes": 658480,
+                "changedClasses": {
+                  "ch/qos/logback/core/rolling/helper/PeriodicityType.class": "26b6376adf9caa15f0015a20be4a3c631087156b5c3aca6c320b2796b41b0fdf",
+                  "ch/qos/logback/core/rolling/helper/RollingCalendar$1.class": "53410af8836f1f0d1477a5e588cc86dd213bace4d05f9955542ed38d54ce60a2",
+                  "ch/qos/logback/core/rolling/helper/RollingCalendar.class": "32e82aca3f8063aae86cda9b61fd98fd284e4ffc1eb16b92161e16be39b8c73a"
+                },
+                "name": "logback-core-1.6.4-SNAPSHOT.jar",
+                "sha256": "016903112c4844d300d3bc85ba43849586317450ea50fb97d90fc071b3693db0"
+              }
+            ],
+            "revision": "ddc7459d0022d4c07b2800490f6e607258d1f567",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests/artifacts-parent.json",
+          "sha256": "ae16cc759c9e010d9024e3303c8546d87d3e3f03ff6c7a62171abc0f60be94f7",
+          "contents": {
+            "case": "logback-1051",
+            "changedSources": [
+              "ch/qos/logback/core/rolling/helper/PeriodicityType",
+              "ch/qos/logback/core/rolling/helper/RollingCalendar"
+            ],
+            "jars": [
+              {
+                "bytes": 658387,
+                "changedClasses": {
+                  "ch/qos/logback/core/rolling/helper/PeriodicityType.class": "bd5291974f69e7fc5ff331d0b6d4e421c31b6fe5469cfd50e6e433455dbd603a",
+                  "ch/qos/logback/core/rolling/helper/RollingCalendar$1.class": "90fdc26689c2af17b258da30fe0762eaa39fc98c6fa8852b4d05246892245933",
+                  "ch/qos/logback/core/rolling/helper/RollingCalendar.class": "52c753d480ec2373fd86f2113dbece2d7de46293ba7040c1b9621a45c7bcf06b"
+                },
+                "name": "logback-core-1.6.4-SNAPSHOT.jar",
+                "sha256": "004b811229bba03cf09e6cb1d6f44e0d327b28305d9ae19f0c3c4811da68de67"
+              }
+            ],
+            "revision": "42d75d76bebc4789edcd06869e8ad6f5b74c8da4",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

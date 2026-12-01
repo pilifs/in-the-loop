@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1718",
+  "revisions": {
+    "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+    "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+  },
+  "summary": "A reverse search in a floating-point array should locate the last eligible NaN within the requested start bound.",
+  "entry": "Call `ArrayUtils.lastIndexOf(double[], Double.NaN, 3)` on the four-element fixture below. The third argument is an int index. Observe the returned position and, for nonnegative positions, inspect the actual element with Double.isNaN.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-lang#1718.1",
+      "role": "Intent",
+      "statement": "Parent returns −1; merge returns 2 and the element there is NaN.",
+      "domain": "Use [NaN,4,NaN,9].",
+      "basis": "Eligible indices are 0 through 3. The largest NaN index is 2. Primitive == never matches NaN.",
+      "falsifier": "A missing or earlier match on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "2,true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-lang#1718.2",
+      "role": "Variation",
+      "statement": "Parent returns −1; merge returns 3.",
+      "domain": "Reverse only array order to [9,NaN,4,NaN].",
+      "basis": "The same two values are NaNs at indices 1 and 3 after reversal; backward search encounters 3 first.",
+      "falsifier": "The returned merged index is 1, −1 or outside the array.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "3,true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-lang#1718.3",
+      "role": "Control",
+      "statement": "Both return 1.",
+      "domain": "Search for finite 4 on the original array from index 3.",
+      "basis": "There is one exact ordinary match in range.",
+      "falsifier": "Either revision changes the finite match.",
+      "control": "Independent expected readback: There is one exact ordinary match in range.",
+      "expected": {
+        "parent": {
+          "return": "1,false"
+        },
+        "fix": {
+          "return": "1,false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-lang#1718.4",
+      "role": "Challenge",
+      "statement": "Parent returns (−1,−1); merge returns (0,0).",
+      "domain": "Search the original array for NaN from index 1 through the double overload with tolerance 0.0, then replay its values as floats with the same integral start index.",
+      "basis": "On both representations only index 0 is a NaN in [0,1]. Zero tolerance leaves exact finite matches unchanged and the NaN path identifies NaNs explicitly.",
+      "falsifier": "The merge searches past the start index or disagrees across the float and tolerant double APIs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,-1"
+        },
+        "fix": {
+          "return": "0,0"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A reverse search in a floating-point array should locate the last eligible NaN within the requested start bound.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports disagreement with indexOf. ArrayUtilsTest pins bounded reverse search and both infinities. Testing a single occurrence would miss forward traversal; using `0.0` instead of an int as the third argument selects a different overload.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[ArrayUtils.java](https://github.com/apache/commons-lang/blob/3e50a7f9cf103357d781483d41ec9c9386e69e9d/src/main/java/org/apache/commons/lang3/ArrayUtils.java) · [ArrayUtilsTest.java](https://github.com/apache/commons-lang/blob/3e50a7f9cf103357d781483d41ec9c9386e69e9d/src/test/java/org/apache/commons/lang3/ArrayUtilsTest.java) · [pom.xml](https://github.com/apache/commons-lang/blob/3e50a7f9cf103357d781483d41ec9c9386e69e9d/pom.xml) · [Parent ArrayUtils.java](https://github.com/apache/commons-lang/blob/034fea0a8d8b87cd3bacdf52334186d3ec74aa97/src/main/java/org/apache/commons/lang3/ArrayUtils.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.lang3.ArrayUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-lang-1718"
+  }
+}

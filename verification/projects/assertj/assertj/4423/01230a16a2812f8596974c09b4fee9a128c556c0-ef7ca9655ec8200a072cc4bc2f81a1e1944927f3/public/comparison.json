@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/assertj/assertj/pull/4423",
+  "revisions": {
+    "parent": "01230a16a2812f8596974c09b4fee9a128c556c0",
+    "fix": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3"
+  },
+  "entry": "org.assertj.core.api.AbstractUriAssert",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Call hasFragment(\"part\") followed by hasNoFragment() on the returned receiver.",
+      "prediction": "Both pins return the same receiver from the first call, then throw AssertionError on the second.",
+      "basis": "The JDK URI reports fragment \"part\"; successful fluent assertions continue with the same object.",
+      "refutation": "The positive check throws, the fluent chain loses its receiver or the absence check passes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absence,true"
+        },
+        "fix": {
+          "return": "absence,true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of those two assertions on a fresh equivalent receiver.",
+      "prediction": "Both throw on hasNoFragment() first. The positive assertion is never reached.",
+      "basis": "Sequential assertion chains stop on their first failure.",
+      "refutation": "The second call executes, the first succeeds or either revision throws a different exception type.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absence,false"
+        },
+        "fix": {
+          "return": "absence,false"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use the same URI without the #part suffix and call hasNoFragment().",
+      "prediction": "Both return the same assertion object.",
+      "basis": "URI.getFragment() is null for an omitted fragment.",
+      "refutation": "The assertion fails or returns a different receiver.",
+      "control": "Independent expected readback: URI.getFragment() is null for an omitted fragment.",
+      "expected": {
+        "parent": {
+          "return": "same=true"
+        },
+        "fix": {
+          "return": "same=true"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Hold the decoded fragment fixed and encode its p as %70. Call hasFragment(\"part\") and hasFragment(\"%70art\") independently.",
+      "prediction": "Both accept \"part\" and reject \"%70art\" with AssertionError.",
+      "basis": "URI.getFragment() decodes escaped octets, while getRawFragment() exposes the spelling.",
+      "refutation": "The raw spelling is accepted, or only one pin accepts the decoded spelling.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "decoded=true,raw rejected"
+        },
+        "fix": {
+          "return": "decoded=true,raw rejected"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Read AbstractUriAssert.class.getDeclaredField(\"uris\") and inspect its modifiers and declared type when it exists.",
+      "prediction": "Parent exposes a protected field of type org.assertj.core.internal.Uris. Predict NoSuchFieldException on the merge. Subclasses referring to that inherited member lose that access.",
+      "basis": "The move removes the field and its internal support class. The parent marked the field VisibleForTesting. This is a subclass compatibility risk outside the supported fluent-method claim.",
+      "refutation": "The protected member still resolves on the merge with the same declaring class, name and descriptor.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,org.assertj.core.internal.Uris"
+        },
+        "fix": {
+          "return": "absent"
+        }
+      }
+    }
+  ]
+}

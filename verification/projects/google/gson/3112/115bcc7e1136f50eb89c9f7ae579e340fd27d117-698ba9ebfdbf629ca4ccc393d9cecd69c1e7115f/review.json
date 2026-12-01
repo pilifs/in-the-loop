@@ -1,0 +1,340 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/google/gson/pull/3112",
+  "kind": "landed",
+  "summary": "Collection serialization should consider the runtime adapter when the declared element type is a wildcard.",
+  "revisions": {
+    "parent": "115bcc7e1136f50eb89c9f7ae579e340fd27d117",
+    "fix": "698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f"
+  },
+  "compare": "https://github.com/google/gson/compare/115bcc7e1136f50eb89c9f7ae579e340fd27d117...698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f",
+  "submittedHead": "584305034c3db5755e595d84edde8bc06f58f619",
+  "targetTip": "b3f4ca20087f9066de4c340522ff84e0558e1ad1",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "google/gson#3112.1",
+      "role": "Intent",
+      "statement": "The PR reports two empty JSON objects before. Expect two JSON strings [\"s\",\"t\"] after.",
+      "domain": "Serialize the list in the order [String(s), StringBuilder(t)].",
+      "basis": "Both runtime types have built-in text adapters. A wildcard upper bound does not change the two values or list order.",
+      "falsifier": "An object, missing element or incorrect string in either merged slot.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[{},{}]"
+        },
+        "fix": {
+          "return": "[\"s\",\"t\"]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[{},{}]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"s\",\"t\"]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/bbe43314bd5b2e359fbfdb24a3bfed87aa100dac3012b82263d684b55ec748fb.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "google/gson#3112.2",
+      "role": "Variation",
+      "statement": "Before, expect two empty objects again. After, expect [\"t\",\"s\"].",
+      "domain": "Reverse only the two list elements.",
+      "basis": "A JSON array preserves encounter order and both elements remain text.",
+      "falsifier": "The merge changes the strings’ order or loses the second runtime type.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[{},{}]"
+        },
+        "fix": {
+          "return": "[\"t\",\"s\"]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[{},{}]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"t\",\"s\"]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/c883d8beee54b8507f2b6745266b3d55dfda5ec1100d76eb9c2272bfe03520a1.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "google/gson#3112.3",
+      "role": "Control",
+      "statement": "Both return [\"s\",\"t\"].",
+      "domain": "Keep the original values and give toJson the explicit type List<CharSequence>.",
+      "basis": "A plain declared bound already permits dispatch to the same runtime adapters.",
+      "falsifier": "Any empty object or text mismatch.",
+      "control": "Independent expected readback: A plain declared bound already permits dispatch to the same runtime adapters.",
+      "expected": {
+        "parent": {
+          "return": "[\"s\",\"t\"]"
+        },
+        "fix": {
+          "return": "[\"s\",\"t\"]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"s\",\"t\"]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[\"s\",\"t\"]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/12f66df58b014655e3d60ae6853592678aa6dfdfbad931967c3df627f11bfe18.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "google/gson#3112.4",
+      "role": "Challenge",
+      "statement": "Parent should omit extra and retain base=1. Merge should expose both named integers.",
+      "domain": "Pass a map with a single key `k` and a subclass instance with numeric fields base=1, extra=2; declare its type as Map<String, ? extends Base>. Parse the value at k and read the named extra member.",
+      "basis": "Map values carry their own declared type. The runtime object has both fields under ordinary reflection and no field-exclusion policy.",
+      "falsifier": "The list case passes but the mapped subclass field is absent or wrong.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,null"
+        },
+        "fix": {
+          "return": "1,2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,null"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/0a76e14c04b0b0ebc77d206adb6bdc689fe269be6af38e7eebb9ea494680e7c2.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "google/gson#3112.5",
+      "role": "Remaining defect",
+      "statement": "Predict both pins honor the adapter on the concrete declaration. On both the wildcard declaration still produces an object instead of the registered string.",
+      "domain": "Register an exact TypeAdapter<Base> writing the string `custom`; serialize the same Sub value through List<Base> and List<? extends Base>.",
+      "basis": "The PR explicitly leaves exact-bound adapter lookup unresolved. The concrete declaration with the same value separates lookup from adapter execution.",
+      "falsifier": "The wildcard list emits [\"custom\"] on the merge, or the concrete control fails to use the adapter.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"custom\",true"
+        },
+        "fix": {
+          "return": "\"custom\",true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "\"custom\",true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "\"custom\",true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/receipts/9df01a5a81dda9dccaf439eaef487bf9fdc0c7418608a7502843753186958e1b.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Collection serialization should consider the runtime adapter when the declared element type is a wildcard.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #1870 describes a missing subclass field. The PR gives the two CharSequence outputs and separately identifies the registered-adapter limitation. Deserializing into the base type could conceal lost subclass data; inspect the JSON itself.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+      "finishedAt": "2026-12-01T08:07:09+00:00",
+      "receiptSha256": "207c34068c95386c96133dff23780ecc4ea61031892f92987e7f002ada77b938",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-gson-3112-b6c9e7ae/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/b6540b285b970dae60522fbba8ce7a780fd7d678dcc11ae3fc409e98ebc2049c.json",
+        "job": "20261201-043000-java-pr-fast-follow-gson-3112-landed-tes-1f4bfb91",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1280.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/junit-team/junit-framework/pull/6111",
+  "revisions": {
+    "parent": "6c686ef812a7830217bbd8b75e9213aa78880352",
+    "fix": "eb84c3c12895b8346f6a9f2faa0f703720e199d7"
+  },
+  "entry": "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Supply 0.5 for the maximum factor.",
+      "prediction": "Both throw PreconditionViolationException naming dynamic.max-pool-size-factor and the lower bound 1. The parent reports offending factor '2'; the merge reports '0.5'.",
+      "basis": "0.5 is the supplied value below 1. The independent dynamic.factor is positive and valid.",
+      "refutation": "The merge names 2, omits the offending key/value, or accepts the settings.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,key,bound"
+        },
+        "fix": {
+          "return": "0.5,key,bound"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the maximum factor to 0.25.",
+      "prediction": "The same exception on both. Parent still prints '2'; merge prints '0.25'.",
+      "basis": "Only the invalid argument changed. Its diagnostic must follow that change.",
+      "refutation": "A constant or stale offending factor on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,key,bound"
+        },
+        "fix": {
+          "return": "0.25,key,bound"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Change the maximum factor to exactly 1.",
+      "prediction": "Both return a ParallelExecutionConfiguration whose max pool size equals its parallelism.",
+      "basis": "The maximum multiplier has an inclusive lower bound and multiplication by one leaves parallelism unchanged.",
+      "refutation": "Boundary rejection or different max and parallel values.",
+      "control": "Independent expected readback: The maximum multiplier has an inclusive lower bound and multiplication by one leaves parallelism unchanged.",
+      "expected": {
+        "parent": {
+          "return": "equal,true"
+        },
+        "fix": {
+          "return": "equal,true"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Hold the rejected 0.5 maximum fixed while changing the valid dynamic.factor from 2 to 3.",
+      "prediction": "The parent’s error changes from '2' to '3'; both merged errors identify '0.5' and the maximum-factor key.",
+      "basis": "An otherwise valid factor cannot change which maximum multiplier was rejected.",
+      "refutation": "The merged diagnostic varies with the unrelated valid input.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,key,bound|3,key,bound"
+        },
+        "fix": {
+          "return": "0.5,key,bound|0.5,key,bound"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Set dynamic.factor to 2 and supply 4294967296 for the maximum factor. Call the same configuration factory and compare getMaxPoolSize() with getParallelism().",
+      "prediction": "Both should accept the factor as at least one, yet return a zero maximum with positive parallelism.",
+      "basis": "Multiplying 2³² by a positive integer gives a multiple of 2³². BigDecimal.intValue() returns its low 32 bits. A positive requested maximum factor must not produce a maximum smaller than parallelism.",
+      "refutation": "The merge rejects the unrepresentable product or returns a maximum at least equal to parallelism.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,true"
+        },
+        "fix": {
+          "return": "0,true"
+        }
+      }
+    }
+  ]
+}

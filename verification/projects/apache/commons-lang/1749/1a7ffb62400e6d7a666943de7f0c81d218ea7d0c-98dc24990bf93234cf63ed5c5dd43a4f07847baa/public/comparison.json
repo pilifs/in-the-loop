@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-lang/pull/1749",
+  "revisions": {
+    "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
+    "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa"
+  },
+  "entry": "org.apache.commons.lang3.BitField",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use holder `0xFF123456`.",
+      "prediction": "Before, `-1`. After, `255`.",
+      "basis": "The selected bit string is eight ones. Its magnitude is 255 independent of the other 24 bits.",
+      "refutation": "Either answer differs from its predicted value.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1"
+        },
+        "fix": {
+          "return": "255"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the holder’s top bit from 1 to 0 (`0x7F123456`).",
+      "prediction": "Both return `127`.",
+      "basis": "The seven surviving ones give 127, and the sign bit is clear.",
+      "refutation": "Either returns a negative result or any value other than 127.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "127"
+        },
+        "fix": {
+          "return": "127"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use the corresponding positive `long` holder `0xFF123456L` with the original int-mask receiver.",
+      "prediction": "Both return `255L`.",
+      "basis": "The int-mask constructor zero-extends the mask to `long`. The selected field is below bit 63.",
+      "refutation": "The long overload disagrees with the unsigned octet value.",
+      "control": "Independent expected readback: The int-mask constructor zero-extends the mask to `long`. The selected field is below bit 63.",
+      "expected": {
+        "parent": {
+          "return": "255"
+        },
+        "fix": {
+          "return": "255"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "With `new BitField(0xF000000000000000L)`, write `15L` using `setValue(0x1234L,15L)`, then read `getValue(long)`.",
+      "prediction": "Both produce holder `0xF000000000001234L`. The parent reads `-1L`. The merge reads `15L`.",
+      "basis": "Packing four ones cannot change the low bits. Extracting the selected nibble should undo the write.",
+      "refutation": "A changed low suffix, a different packed holder, or an incorrect signed/unsigned readback.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "f000000000001234,-1"
+        },
+        "fix": {
+          "return": "f000000000001234,15"
+        }
+      }
+    }
+  ]
+}

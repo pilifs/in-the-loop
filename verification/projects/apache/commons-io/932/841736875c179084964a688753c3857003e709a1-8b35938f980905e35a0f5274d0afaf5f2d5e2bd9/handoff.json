@@ -1,0 +1,80 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-io/pull/932",
+  "revisions": {
+    "parent": "841736875c179084964a688753c3857003e709a1",
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "commons-io-932",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098.json",
+      "receipt": "verification/readiness/receipts/93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098.json",
+      "receiptKey": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098",
+      "job": "20261201-043000-java-pr-fast-follow-commons-io-932-lande-40147b10",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "491f8104fc68387df15e2a663857a9bdaa273e5a49f886b58e6ee7e55fc41b30",
+      "testsExecuted": 34,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/artifacts-fix.json",
+          "sha256": "9be3476e7f5095590fb4a7b66665664f1583367e1b392cb61635f04d8c0bc29a",
+          "contents": {
+            "case": "commons-io-932",
+            "changedSources": [
+              "org/apache/commons/io/input/CharSequenceReader"
+            ],
+            "jars": [
+              {
+                "bytes": 627266,
+                "changedClasses": {
+                  "org/apache/commons/io/input/CharSequenceReader.class": "303259ea0d13d363dc6e8e547b338ea626b860dfc239e20260e52cffbab9c292"
+                },
+                "name": "commons-io-2.23.0-SNAPSHOT.jar",
+                "sha256": "8c6c58147a47262680a40c4b8946050d9982a1d707bafde938512006c057b751"
+              }
+            ],
+            "revision": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/artifacts-parent.json",
+          "sha256": "c1ff2619e2343312711039c873747633b850d0174f98e7ee44a6146a4192ddc9",
+          "contents": {
+            "case": "commons-io-932",
+            "changedSources": [
+              "org/apache/commons/io/input/CharSequenceReader"
+            ],
+            "jars": [
+              {
+                "bytes": 627281,
+                "changedClasses": {
+                  "org/apache/commons/io/input/CharSequenceReader.class": "87a9ad8021ae66a23248f423f25a4c64886cd2245e58478cc48f601a2f6d57a6"
+                },
+                "name": "commons-io-2.23.0-SNAPSHOT.jar",
+                "sha256": "3bbbbfb5d3eed3e5028f70b565f2ff8b619041e440ab16de906edacc7f515bc6"
+              }
+            ],
+            "revision": "841736875c179084964a688753c3857003e709a1",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

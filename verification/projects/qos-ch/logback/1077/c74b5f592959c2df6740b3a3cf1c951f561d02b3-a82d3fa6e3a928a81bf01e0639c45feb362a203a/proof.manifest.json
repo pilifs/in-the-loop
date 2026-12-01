@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-logback-1077-4a95f77511d4-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/qos-ch/logback/pull/1077 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/qos-ch/logback/pull/1077 on the pinned landed change",
+        "description": "Punctuation in literal filename components should match itself in the regular expression that recognizes an archive and extracts its index.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-logback-1077-4a95f77511d4",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a fb2ebf8e30fac496b9465f43353be390ec6c29a5aec9120057ce20f046ea9df2"
+          }
+        ],
+        "outputs": [
+          "verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

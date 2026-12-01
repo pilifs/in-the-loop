@@ -1,0 +1,82 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/google/gson/pull/3035",
+  "revisions": {
+    "parent": "c22b2dcf2a287da45d1d341dc3144cbdfa26fafc",
+    "fix": "fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "gson-3035",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/21758f18de9cd6282f2d0ac827066c14847a766ef0c9f4f5f28ff411d96824e5.json",
+      "receipt": "verification/readiness/receipts/21758f18de9cd6282f2d0ac827066c14847a766ef0c9f4f5f28ff411d96824e5.json",
+      "receiptKey": "21758f18de9cd6282f2d0ac827066c14847a766ef0c9f4f5f28ff411d96824e5",
+      "job": "20261201-043000-java-pr-fast-follow-gson-3035-landed-tes-d776c14f",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "6f037d60a2fefd11488c2e0b2417bb863355899e4605fab3a4243d7ed542a609",
+      "testsExecuted": 100,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests/artifacts-fix.json",
+          "sha256": "0231394573bd3cc694aa83884c6d5cd9cbb41122a66b8bf3d50f6fd0287f0b01",
+          "contents": {
+            "case": "gson-3035",
+            "changedSources": [
+              "com/google/gson/internal/bind/JsonTreeWriter"
+            ],
+            "jars": [
+              {
+                "bytes": 331090,
+                "changedClasses": {
+                  "com/google/gson/internal/bind/JsonTreeWriter$1.class": "7409ff5de42e872ad388211c5913c76f50676158efe5b0a1efb069a2881cd822",
+                  "com/google/gson/internal/bind/JsonTreeWriter.class": "00993a3e4487a5a1efb293b8d561014fce3b15737fb4681e23c32f9c5bfc1beb"
+                },
+                "name": "gson-2.15.1-SNAPSHOT.jar",
+                "sha256": "70bf00f319360ac9da14fbe7514fc26036b1de3d9c8cff175550c386a824ec34"
+              }
+            ],
+            "revision": "fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests/artifacts-parent.json",
+          "sha256": "c64c33de2b526eb8942aee6e310b93c3dec22cbaf743fc418599dfcb79fb6df8",
+          "contents": {
+            "case": "gson-3035",
+            "changedSources": [
+              "com/google/gson/internal/bind/JsonTreeWriter"
+            ],
+            "jars": [
+              {
+                "bytes": 331045,
+                "changedClasses": {
+                  "com/google/gson/internal/bind/JsonTreeWriter$1.class": "35314df8c4acc4afe922abd0eb17de73da380bd8114767ed6044856de3ea9195",
+                  "com/google/gson/internal/bind/JsonTreeWriter.class": "6cf32234878ab12792a206a0fce306f4cde2fb79132fc720924d81dfdc882e65"
+                },
+                "name": "gson-2.15.1-SNAPSHOT.jar",
+                "sha256": "0b3c57a0d444723c288307b464279c90907383bf54d3b8c1642fdf4e5e00b48e"
+              }
+            ],
+            "revision": "c22b2dcf2a287da45d1d341dc3144cbdfa26fafc",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

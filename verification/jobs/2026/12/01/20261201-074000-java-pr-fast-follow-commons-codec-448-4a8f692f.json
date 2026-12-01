@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f",
+  "title": "Review https://github.com/apache/commons-codec/pull/448 on the pinned landed change",
+  "description": "Comparing a name that loses every character during cleaning should produce a phonetic comparison result without indexing an empty string.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-commons-codec-448-b9141867ff27",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "commons-codec-448",
+    "work": "4a8f692fde38afc4578f025ca92d96811d4efefbf67c17a99c1a09b2934a2bab"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-commons-codec-448-la-5dd2b7ab"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-codec/448/98eead1dcb3c469210f04832cfd309be46f680be-38087c0fc5233120a60c23de5318a4fb12ba648a 36fc5609fa077a813e93c078839ecc1b9f67b665acc0e669690104f07b96e15b"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-codec/448/98eead1dcb3c469210f04832cfd309be46f680be-38087c0fc5233120a60c23de5318a4fb12ba648a/runs"
+  ]
+}

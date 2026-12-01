@@ -139,5 +139,13 @@
     "why": "Every claim in the brief is an observation through a public API of a module whose jars each receipt shows built at both pins, with the landed test classes run offline at the fix and the parent's own at the parent; the domain agent's fixtures compile against those jars and the inputs the operation holds. A further readiness level would add nothing a claim reads. What remains withheld needs a JDK 26 (J11) or a release that does not exist (J13), neither of which setup can supply; using jcache 3.3.1 for the fix side would be evidence about the fix's file on another release's classes, not a comparison of the two pins.",
     "rely": "may",
     "at": "2026-12-01T07:32:04+00:00"
+  },
+  {
+    "by": "Proof Workflow domain agent",
+    "what": "For 41 public callers the landed-test deployment supplies the runtime. Five JUnit cases and Spring AOP also require a same-revision Gradle runtime export. Caffeine #1982, #1990 and #2028 still lack a complete exact pair.",
+    "why": "Compiling the changed module and running its upstream tests retained only the changed module JAR. The independent launcher and AOP callers also load companion modules. Their separate builds report the ordered runtime and JAR digests at each pin. A JDK 26 or a qualifying exact release for the missing Caffeine side is still required.",
+    "rely": "may",
+    "supersedes": 20,
+    "at": "2026-12-01T08:37:56+00:00"
   }
 ]

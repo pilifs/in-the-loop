@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/jhy/jsoup/pull/2596",
+  "revisions": {
+    "parent": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+    "fix": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d"
+  },
+  "entry": "org.jsoup.parser.Parser",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Pass `\"&copy-\"`.",
+      "prediction": "Parent returns the literal `&copy-`. Landed returns `©-`.",
+      "basis": "HTML’s historical attribute exception for a missing semicolon applies before an ASCII alphanumeric or equals sign. A hyphen satisfies neither condition.",
+      "refutation": "The reference remains spelled out on the merge or the hyphen disappears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "&copy-"
+        },
+        "fix": {
+          "return": "©-"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Replace only the following hyphen with underscore.",
+      "prediction": "Parent returns `&copy_`. Landed returns `©_`.",
+      "basis": "Underscore is likewise outside the attribute exception.",
+      "refutation": "The two punctuation cases disagree about decoding.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "&copy_"
+        },
+        "fix": {
+          "return": "©_"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use `\"&copy=\"` as the full attribute value.",
+      "prediction": "Both preserve the literal `&copy=`.",
+      "basis": "Equals triggers the semicolonless attribute exception.",
+      "refutation": "Either call yields a copyright sign.",
+      "control": "Independent expected readback: Equals triggers the semicolonless attribute exception.",
+      "expected": {
+        "parent": {
+          "return": "&copy="
+        },
+        "fix": {
+          "return": "&copy="
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Parse `<a title=\"&copy-\">&copy-</a>` with Jsoup.parse, then read attr(\"title\") and text() in that order.",
+      "prediction": "Parent gives [`&copy-`, `©-`]. Landed gives [`©-`, `©-`].",
+      "basis": "Text context has no attribute exception. Reading the parsed DOM checks tokenizer state and both consumers.",
+      "refutation": "Decoding only works through the standalone unescaper or damages the text node.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "&copy-|©-"
+        },
+        "fix": {
+          "return": "©-|©-"
+        }
+      }
+    }
+  ]
+}

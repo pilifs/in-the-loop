@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-lang/pull/1729",
+  "revisions": {
+    "parent": "ae9c787a68a7a97aead7d2d7e02e78aed56922c9",
+    "fix": "7e29cde71c6c1673c2dd1d7f88f58416582d7158"
+  },
+  "entry": "org.apache.commons.lang3.StringUtils",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use the input \"a\" + D + \"9\".",
+      "prediction": "Before, expect [U+0039] of length 1. After, expect [U+1D7CF,U+0039] of UTF-16 length 3.",
+      "basis": "D is one decimal digit encoded in two UTF-16 code units. Filtering preserves the full digit and encounter order.",
+      "refutation": "The landed output loses a surrogate, substitutes ASCII 1 or emits the wrong order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[57],1"
+        },
+        "fix": {
+          "return": "[120783, 57],3"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of the two digit tokens, using \"a9\" + D.",
+      "prediction": "Before, still [U+0039]. After, [U+0039,U+1D7CF], again of UTF-16 length 3.",
+      "basis": "The retention predicate stays identical and only the matching positions change.",
+      "refutation": "The merge sorts the digits or drops D in this position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[57],1"
+        },
+        "fix": {
+          "return": "[57, 120783],3"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Pass \"a\" followed by Devanagari digit U+0967 and ASCII 9.",
+      "prediction": "Both return [U+0967,U+0039].",
+      "basis": "Both code points are decimal digits in the BMP, each represented by a single char.",
+      "refutation": "Either disappears or is normalized to a different digit.",
+      "control": "Independent expected readback: Both code points are decimal digits in the BMP, each represented by a single char.",
+      "expected": {
+        "parent": {
+          "return": "[2407, 57],2"
+        },
+        "fix": {
+          "return": "[2407, 57],2"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Insert a stray high surrogate separated from D by x immediately before D in the main input.",
+      "prediction": "Before, expect only ASCII 9. After, expect precisely [U+1D7CF,U+0039] with no isolated surrogate.",
+      "basis": "A standalone surrogate is not a decimal digit and cannot consume the following valid pair.",
+      "refutation": "A stray surrogate survives or the adjacent valid digit is skipped.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[57],1"
+        },
+        "fix": {
+          "return": "[120783, 57],3"
+        }
+      }
+    }
+  ]
+}

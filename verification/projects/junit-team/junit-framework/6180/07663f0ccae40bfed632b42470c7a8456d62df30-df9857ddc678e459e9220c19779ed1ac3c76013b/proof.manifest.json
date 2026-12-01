@@ -1,0 +1,58 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-junit-framework-6180-bdd77a1c4aa8-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6180 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/6180 on the pinned landed change",
+        "description": "A Jupiter locale override should restore the original general, DISPLAY and FORMAT defaults after test execution.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-junit-framework-6180-bdd77a1c4aa8",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-junit-framework-6180-c99044a8"
+          },
+          {
+            "job": "20261201-081310-resolve-39c0aab23aa6-junit-framework-618"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b 2a0c6c11b8874c65db8efe0ed6359662d9b24a7885aff880cd853714183ef777"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

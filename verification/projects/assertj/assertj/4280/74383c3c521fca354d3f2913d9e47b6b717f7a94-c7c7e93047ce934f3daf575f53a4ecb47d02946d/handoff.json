@@ -1,0 +1,118 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/assertj/assertj/pull/4280",
+  "revisions": {
+    "parent": "74383c3c521fca354d3f2913d9e47b6b717f7a94",
+    "fix": "c7c7e93047ce934f3daf575f53a4ecb47d02946d"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "assertj-4280",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/8ae5da1ad657727f6abd752fc72e7095d202efaa0609bcf0e68c04c75a62811e.json",
+      "receipt": "verification/readiness/receipts/8ae5da1ad657727f6abd752fc72e7095d202efaa0609bcf0e68c04c75a62811e.json",
+      "receiptKey": "8ae5da1ad657727f6abd752fc72e7095d202efaa0609bcf0e68c04c75a62811e",
+      "job": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "29059792ed18f7415f459aace33fbafa5f945b109ca4ae8110197e6c60c9ec7a",
+      "testsExecuted": 45,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-fix.json",
+          "sha256": "a05371db50be3113fed915179d91fa46e1568103675a75dd6a49495048b9c543",
+          "contents": {
+            "case": "assertj-4280",
+            "changedSources": [
+              "org/assertj/core/api/AbstractIterableAssert",
+              "org/assertj/core/api/AbstractMapAssert",
+              "org/assertj/core/api/AbstractObjectArrayAssert",
+              "org/assertj/core/api/AbstractObjectAssert",
+              "org/assertj/core/api/AbstractOptionalAssert",
+              "org/assertj/core/api/RecursiveAssertionAssert",
+              "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration",
+              "org/assertj/core/api/recursive/assertion/RecursiveAssertionDriver"
+            ],
+            "jars": [
+              {
+                "bytes": 1439199,
+                "changedClasses": {
+                  "org/assertj/core/api/AbstractIterableAssert$FactoryBasedAssert.class": "4e450b7925dae5771295acf881fb3cb9669a02b4b4ecd6f44438c6041375cfee",
+                  "org/assertj/core/api/AbstractIterableAssert.class": "043c2bf10956fc8e5ef1698c5d4654e1f5ef0a3464fbed9f44cc768a79f33101",
+                  "org/assertj/core/api/AbstractMapAssert.class": "290b6259b310de3c59626365ee3246b20268be0649965ce936a9c54f2bbbcc0f",
+                  "org/assertj/core/api/AbstractObjectArrayAssert.class": "84f836ee668448bd6e58cd85533397d64d40e94e45ed322283eeb0b5e7adf1c6",
+                  "org/assertj/core/api/AbstractObjectAssert.class": "7e948622ecc8cd755c187a26ff3a632921ea68da61bfa4ea2e4267c6feab1150",
+                  "org/assertj/core/api/AbstractOptionalAssert.class": "35bc0b6a03aac8f76e106b7997196ec9c4bf9d005ad42c4e466329d4d99e5009",
+                  "org/assertj/core/api/RecursiveAssertionAssert.class": "8e92deb19d8af340f57a27e9813264a36ab893fa196700353283e0fd1e366d10",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration$Builder.class": "b42038e4335c3165305b2c739361635ba21189d84deeef7403c1406d39a85eda",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration$IterableAssertionPolicy.class": "159817817f269aad11b4400e4269b4ab7bd3036194c15ca0a1435f2bb5d53c1a",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration$MapAssertionPolicy.class": "38af50692ccd37cb75aae5b5d60eedc4305b866101f3b08af48666a1a8acf447",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration$OptionalAssertionPolicy.class": "c50ebe655bdca66128a04790479decd9d724bd0731d6f9c237d3a0ad28ed0dfd",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration.class": "c7c3e04179aed7b10e988104695720ac0611916f60f2cb4b9d3b7784f9e6b4a6",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionDriver.class": "10e240fa06aef53e23f2a2f3144406f79bf3dfd89c4ee439191146d5c2ed82b8"
+                },
+                "name": "assertj-core-4.0.0-SNAPSHOT.jar",
+                "sha256": "a5f36f202a1c9abc65e05bb7a14ea55a7315b3dca48f0c3783326f6c0033ee62"
+              }
+            ],
+            "revision": "c7c7e93047ce934f3daf575f53a4ecb47d02946d",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-parent.json",
+          "sha256": "d8b9f6c7cde8b4a1f562c26848d0bb83293d7a650b2a9c7cfdf4c1d79f877e2a",
+          "contents": {
+            "case": "assertj-4280",
+            "changedSources": [
+              "org/assertj/core/api/AbstractIterableAssert",
+              "org/assertj/core/api/AbstractMapAssert",
+              "org/assertj/core/api/AbstractObjectArrayAssert",
+              "org/assertj/core/api/AbstractObjectAssert",
+              "org/assertj/core/api/AbstractOptionalAssert",
+              "org/assertj/core/api/RecursiveAssertionAssert",
+              "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration",
+              "org/assertj/core/api/recursive/assertion/RecursiveAssertionDriver"
+            ],
+            "jars": [
+              {
+                "bytes": 1439239,
+                "changedClasses": {
+                  "org/assertj/core/api/AbstractIterableAssert$FactoryBasedAssert.class": "4e450b7925dae5771295acf881fb3cb9669a02b4b4ecd6f44438c6041375cfee",
+                  "org/assertj/core/api/AbstractIterableAssert.class": "043c2bf10956fc8e5ef1698c5d4654e1f5ef0a3464fbed9f44cc768a79f33101",
+                  "org/assertj/core/api/AbstractMapAssert.class": "290b6259b310de3c59626365ee3246b20268be0649965ce936a9c54f2bbbcc0f",
+                  "org/assertj/core/api/AbstractObjectArrayAssert.class": "84f836ee668448bd6e58cd85533397d64d40e94e45ed322283eeb0b5e7adf1c6",
+                  "org/assertj/core/api/AbstractObjectAssert.class": "7e948622ecc8cd755c187a26ff3a632921ea68da61bfa4ea2e4267c6feab1150",
+                  "org/assertj/core/api/AbstractOptionalAssert.class": "35bc0b6a03aac8f76e106b7997196ec9c4bf9d005ad42c4e466329d4d99e5009",
+                  "org/assertj/core/api/RecursiveAssertionAssert.class": "226dd78b4503cd74c4177331b71f3cff9cb16f1ee4a2f8ba8bc40a6dc1d31fc3",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration$Builder.class": "1f7b166a0f5d7a2c5b36bb409c14621935274a0eec19b1c6ea8659eeb3992dda",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration$CollectionAssertionPolicy.class": "784fbd0136ccb888336902e20d03a6d4b841d23f5c99f2a7d1572f3d604f74e0",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration$MapAssertionPolicy.class": "d0268ef3b44712bab7a12d8242a6f461e5e499fcd138517c865e195c930a2e41",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration$OptionalAssertionPolicy.class": "052e3a2b0b394e00c1eda3e3e752695d5628e5772e8945d59ca531c28c7ddc6a",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration.class": "9600a4c1cf5c0f16af5061036d87e6fbea6a2012a7f8bfe4e24ffdc465d850e6",
+                  "org/assertj/core/api/recursive/assertion/RecursiveAssertionDriver.class": "9083bb2c2cad539c62788c133d7f220d9e2b0d565ee5136cc7025af85e4931c3"
+                },
+                "name": "assertj-core-4.0.0-SNAPSHOT.jar",
+                "sha256": "ebadf3c14b8f603fa00c06e3e21478709a48c0afd865598301164b18174b1a6c"
+              }
+            ],
+            "revision": "74383c3c521fca354d3f2913d9e47b6b717f7a94",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

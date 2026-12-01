@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc",
+  "title": "Review https://github.com/vavr-io/vavr/pull/3353 on the pinned landed change",
+  "description": "Searching for the last occurrence of a slice should acquire the slice only once, including for a one-shot Iterable.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-vavr-3353-8d6f0470009d",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "vavr-3353",
+    "work": "56cb01dcbee1d5302e984c94396023235de98782cb901ee80564fdfcfaeab2fe"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-vavr-3353-landed-tes-418b553c"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/vavr-io/vavr/3353/607177756008736c272fc42bd371c0761eb3ab07-6d4ac13c448599ebfe36512a4cae7c00c6f861fe 3fb059ddb58d3ae42332b523b9d16118e02c2e95ab6428bed9f57bf23f2aee6a"
+    }
+  ],
+  "outputs": [
+    "verification/projects/vavr-io/vavr/3353/607177756008736c272fc42bd371c0761eb3ab07-6d4ac13c448599ebfe36512a4cae7c00c6f861fe/runs"
+  ],
+  "supersedes": "20261201-074000-java-pr-fast-follow-vavr-3353-bcd0be69"
+}

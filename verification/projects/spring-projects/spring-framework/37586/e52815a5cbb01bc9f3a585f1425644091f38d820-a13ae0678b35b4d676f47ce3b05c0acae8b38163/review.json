@@ -1,0 +1,294 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37586",
+  "kind": "landed",
+  "summary": "Converting a floating-point number to an integral target should reject a value that falls outside the target’s range.",
+  "revisions": {
+    "parent": "e52815a5cbb01bc9f3a585f1425644091f38d820",
+    "fix": "a13ae0678b35b4d676f47ce3b05c0acae8b38163"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/e52815a5cbb01bc9f3a585f1425644091f38d820...a13ae0678b35b4d676f47ce3b05c0acae8b38163",
+  "submittedHead": "afc046f2a912314fc97be869814e442d5f3e84f0",
+  "targetTip": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37586.1",
+      "role": "Intent",
+      "statement": "Before, expect Long.MAX_VALUE. After, expect IllegalArgumentException.",
+      "domain": "Use x = 0x1.0p63, exactly +2^63.",
+      "basis": "The largest signed long is 2^63 − 1. Narrowing via Double.longValue() saturates at that limit.",
+      "falsifier": "The positive boundary returns a Long on the merge or raises no overflow signal.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "Long/9223372036854775807"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Long/9223372036854775807"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalArgumentException"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/change-plan/receipts/90af7a52008fcc40a65503872eb56d14e5b4a4935e57728ffc57c06c66ec1b93.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37586.2",
+      "role": "Variation",
+      "statement": "Both return Long.MIN_VALUE exactly.",
+      "domain": "Change only the sign, x = -0x1.0p63.",
+      "basis": "The signed range includes its negative endpoint. Rejection at both endpoints would lose one legal value.",
+      "falsifier": "The merge rejects or rounds the negative endpoint.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "Long/-9223372036854775808"
+        },
+        "fix": {
+          "return": "Long/-9223372036854775808"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Long/-9223372036854775808"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Long/-9223372036854775808"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/change-plan/receipts/12f66aef09058af2ac0db3c591836dc6099929e8887ceba8578edf8162fa45b2.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37586.3",
+      "role": "Control",
+      "statement": "Both return Long(-1).",
+      "domain": "Use -1.75 with the same target.",
+      "basis": "In-range conversion truncates towards zero.",
+      "falsifier": "Either returns -2, a different type or an exception.",
+      "control": "Independent expected readback: In-range conversion truncates towards zero.",
+      "expected": {
+        "parent": {
+          "return": "Long/-1"
+        },
+        "fix": {
+          "return": "Long/-1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Long/-1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Long/-1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/change-plan/receipts/355522d9fa02ce1e6f19241cf53ee3d0e46aa892a850c0fb0f7b98eba32a70a5.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37586.4",
+      "role": "Challenge",
+      "statement": "Before, expect BigInteger.valueOf(Long.MAX_VALUE). After, expect the integer 100000000000000000000.",
+      "domain": "At public DefaultConversionService.convert, hold the source 1.0e20 fixed and target BigInteger.class.",
+      "basis": "10^20 lies beyond signed long yet is exactly representable as this double and has an integral BigInteger representation.",
+      "falsifier": "The service clips the result on the merge, throws for this finite input or drops decimal places.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "9223372036854775807"
+        },
+        "fix": {
+          "return": "100000000000000000000"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9223372036854775807"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "100000000000000000000"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/change-plan/receipts/3ac1db3dd86cfed90e9dee1687e1f41be1c319f37a66086933edb40952d77bca.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Converting a floating-point number to an integral target should reject a value that falls outside the target’s range.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports both saturation and the conversion-service case. NumberUtilsTests covers range handling. Asserting that a conversion merely succeeds would lose the large integer silently.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "bfe1e311a1a05fa6cd27c2a8e7bbc62b71ddf7bc",
+      "finishedAt": "2026-12-01T08:18:24+00:00",
+      "receiptSha256": "343babe0761bc3847d0353c1295381126710a4389f6c615f5bbda9d9d1170b24",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/db083046aca7c59d11df273a944c247009f8a103a55fa67eaa63291580012a90.json",
+        "job": "20261201-043000-java-pr-fast-follow-spring-framework-375-de286c89",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1955.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

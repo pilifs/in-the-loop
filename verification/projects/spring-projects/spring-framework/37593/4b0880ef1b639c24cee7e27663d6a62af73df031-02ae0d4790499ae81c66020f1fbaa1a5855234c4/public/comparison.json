@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37593",
+  "revisions": {
+    "parent": "4b0880ef1b639c24cee7e27663d6a62af73df031",
+    "fix": "02ae0d4790499ae81c66020f1fbaa1a5855234c4"
+  },
+  "entry": "org.springframework.core.env.Profiles",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use `\"dev &\"`.",
+      "prediction": "Parent constructs a predicate with results [true,false]. Landed rejects the expression during construction.",
+      "basis": "A binary conjunction requires a right operand. The parent merges a single parsed predicate unchanged.",
+      "refutation": "A landed predicate, or a parent predicate with a different truth table.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,false"
+        },
+        "fix": {
+          "return": "rejected,0"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the token order to `\"& dev\"`.",
+      "prediction": "Parent again yields [true,false]. Landed rejects the missing left operand at construction.",
+      "basis": "Moving the same operator exchanges the missing operand’s side.",
+      "refutation": "Either revision treats the reversed case differently from this prediction.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,false"
+        },
+        "fix": {
+          "return": "rejected,0"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use `\"dev & !prod\"`.",
+      "prediction": "Both construct a predicate and yield [true,false]. With dev and prod both active it returns false.",
+      "basis": "The truth table follows conjunction and negation.",
+      "refutation": "Rejection or any different truth value.",
+      "control": "Independent expected readback: The truth table follows conjunction and negation.",
+      "expected": {
+        "parent": {
+          "return": "true,false,false"
+        },
+        "fix": {
+          "return": "true,false,false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use `\"dev !prod\"`, then, if constructed, pass a predicate that never reports an active profile.",
+      "prediction": "Parent returns true because it implicitly combines alternatives. Landed rejects before the supplied predicate can be called.",
+      "basis": "With both names false, dev OR NOT prod is true. An explicit operator is required between operands.",
+      "refutation": "The merged expression participates in selection or the parent yields false.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "rejected,0"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Use `\"dev &&& prod\"`, with both names active.",
+      "prediction": "Predict both accept and match. The landed parser deliberately accepts the doubled operator, but the same branch also admits a third adjacent operator.",
+      "basis": "Three ampersands exceed both the documented single operator and the doubled spelling covered by the test.",
+      "refutation": "A construction-time rejection on the merge refutes this residual grammar prediction.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      }
+    }
+  ]
+}

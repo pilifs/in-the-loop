@@ -1,0 +1,294 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6427",
+  "kind": "landed",
+  "summary": "A delegating varargs creator should receive the deserialized array as its fixed argument with element boundaries intact.",
+  "revisions": {
+    "parent": "7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb",
+    "fix": "d26cb644d4d9f914106462f77952e7d3e0af041c"
+  },
+  "compare": "https://github.com/FasterXML/jackson-databind/compare/7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb...d26cb644d4d9f914106462f77952e7d3e0af041c",
+  "submittedHead": "af0f0d7e15f413eaa6102014433800d3d00c9108",
+  "targetTip": "7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6427.1",
+      "role": "Intent",
+      "statement": "Before, expect one argument whose value is an array containing string \"a\" then integer 1. After, expect two arguments, the string followed by the integer.",
+      "domain": "Read `[\"a\",1]` as the class above.",
+      "basis": "Java varargs can receive an existing array as a single fixed-arity argument. Its length and indexed elements identify whether another array was wrapped around it.",
+      "falsifier": "The landed field has length one, contains a nested array, or changes a type, value or position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,String=a,Integer=1"
+        },
+        "fix": {
+          "return": "2,String=a,Integer=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,String=a,Integer=1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2,String=a,Integer=1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/change-plan/receipts/7dc9d043caaa5f350e388e82a74f2ba8a37dc14bb20d703fd27a958c2c34ed64.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6427.2",
+      "role": "Variation",
+      "statement": "Before, expect the same extra layer with integer then string inside. After, the two top-level arguments must be integer 1 then string \"a\".",
+      "domain": "Reverse only the JSON element order to `[1,\"a\"]`.",
+      "basis": "A JSON array preserves positions even when the constructor uses varargs.",
+      "falsifier": "Either revision normalizes the order, or only one landed ordering has the right depth.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,Integer=1,String=a"
+        },
+        "fix": {
+          "return": "2,Integer=1,String=a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,Integer=1,String=a"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2,Integer=1,String=a"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/change-plan/receipts/f3cd6d85cf0bf1311b07d9891ce963ef346ff2a925c7f93f9c26e5d408310a0f.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6427.3",
+      "role": "Control",
+      "statement": "Both return id 7 and exactly the sequence [\"a\",\"b\"].",
+      "domain": "Use a properties-based creator with two named parameters, integer id and trailing string varargs; read `{\"id\":7,\"args\":[\"a\",\"b\"]}`.",
+      "basis": "Property names identify the two constructor arguments and the JSON array gives the second argument its order.",
+      "falsifier": "An exception, lost id or nested/reordered strings on either pin.",
+      "control": "Independent expected readback: Property names identify the two constructor arguments and the JSON array gives the second argument its order.",
+      "expected": {
+        "parent": {
+          "return": "7,[a, b]"
+        },
+        "fix": {
+          "return": "7,[a, b]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "7,[a, b]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "7,[a, b]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/change-plan/receipts/a273ca48ee0d167b509a833d613dadf4d3aef363686ad509c2612b8ff2cb702a.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6427.4",
+      "role": "Challenge",
+      "statement": "Before, expect a mapping failure adapting the array to a single String. After, the factory receives a non-null zero-length array.",
+      "domain": "Keep the delegating mode, use an annotated public static factory accepting `String...`, and read `[]`. Inspect the array supplied to the factory.",
+      "basis": "A typed delegate both exposes an erroneous cast and distinguishes no elements from one null element.",
+      "falsifier": "The old factory receives an empty array or the landed one fails or receives a different shape.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "mapping failure"
+        },
+        "fix": {
+          "return": "length=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "mapping failure"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "length=0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/change-plan/receipts/3d3b85fb6870f834fc653d8249b93ad4bf3a967a7112b548b186f81f4d27919a.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A delegating varargs creator should receive the deserialized array as its fixed argument with element boundaries intact.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports both the typed failure and the silent Object-array nesting. `DelegatingVarargsCreator6426Test` covers delegating constructors, factories and unaffected multi-argument paths. Merely obtaining a non-null instance misses an extra array level. The predictions use the arguments retained by the created object.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "83a47f2f7dfca6bc9121eff4daf7783e17ad8a91",
+      "finishedAt": "2026-12-01T08:12:20+00:00",
+      "receiptSha256": "88e179038b3e338e7cfeedabd01a8bcad172acd0631b6f085777a3818e1eabde",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/e49bee8233c6274f44e5e84c510c9a034215b9359514698cc1f5bc7d9d632633.json",
+        "job": "20261201-043000-java-pr-fast-follow-jackson-databind-642-7e31c772",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1591.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

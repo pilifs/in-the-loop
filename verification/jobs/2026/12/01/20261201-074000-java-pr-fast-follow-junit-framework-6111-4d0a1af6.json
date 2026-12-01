@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-junit-framework-6111-4d0a1af6",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6111 on the pinned landed change",
+  "description": "The pool-size validation diagnostic should identify the actual rejected dynamic maximum factor.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-junit-framework-6111-9be78bc41c6d",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-6111",
+    "work": "4d0a1af614f8d0aa852feeaf9c80909afc8376bac4a9a16a2e7b3f2930649f47"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-junit-framework-6111-2b83d0e1"
+    },
+    {
+      "job": "20261201-081310-resolve-cef6c155fe9c-junit-framework-611"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7 76626833badb94bbb000899622bc629bdf1ce15d0758957650538e9b8e7d0f47"
+    }
+  ],
+  "outputs": [
+    "verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7/runs"
+  ]
+}

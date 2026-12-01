@@ -1,0 +1,376 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/qos-ch/logback/pull/1052",
+  "kind": "landed",
+  "summary": "Starting a layout-wrapping encoder without a layout should report that configuration error before an event needs formatting.",
+  "revisions": {
+    "parent": "f4491a53f05db4298d4e53751597837933305daa",
+    "fix": "92a42fede1379244af6a6cf4a5c5a2924dba0537"
+  },
+  "compare": "https://github.com/qos-ch/logback/compare/f4491a53f05db4298d4e53751597837933305daa...92a42fede1379244af6a6cf4a5c5a2924dba0537",
+  "submittedHead": "9aefe055ca00e28f761bf00d96fb8ec4ef218d02",
+  "targetTip": "94ba1a07acb6ebfa15043c1bbf701b4c3a634616",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "qos-ch/logback#1052.1",
+      "role": "Intent",
+      "statement": "Parent starts without a missing-layout ERROR, then encode throws NullPointerException. Merge records a missing-layout ERROR at start; encode returns null.",
+      "domain": "Call start, read statuses, then encode.",
+      "basis": "Configuration failure can be diagnosed before traffic. An encoder with no layout has no event representation.",
+      "falsifier": "A merged exception, non-null payload or missing startup ERROR.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,NullPointerException"
+        },
+        "fix": {
+          "return": "1,null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,NullPointerException"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,null"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/25e1cc96aa3e834d2e8c90b2159286676323c74a06e5b183c1e62d2f6a37a8cf.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "qos-ch/logback#1052.2",
+      "role": "Variation",
+      "statement": "Parent throws on encode, then start adds no missing-layout ERROR. Merge returns null from encode before any missing-layout ERROR; start subsequently adds that ERROR.",
+      "domain": "Reverse only start and encode. Read statuses after each operation.",
+      "basis": "The null guard belongs to encode while reporting belongs to start. Reversing calls separates their effects.",
+      "falsifier": "An ERROR during the merged pre-start encode, a non-null result, or no ERROR on subsequent start.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException,0,0"
+        },
+        "fix": {
+          "return": "null,0,1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException,0,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,0,1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1052-f8349546",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/change-plan/receipts/153a360084f66556066b13e813773c65c73d1b2bf7f43258abd0871946d97044.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "qos-ch/logback#1052.3",
+      "role": "Control",
+      "statement": "Both yield UTF-8 bytes 6F 6E 65 with no missing-layout ERROR.",
+      "domain": "Install a layout that returns the event string, then use the original call order.",
+      "basis": "The echo layout maps one to itself and the charset is fixed.",
+      "falsifier": "Different bytes, an exception or a spurious missing-layout error.",
+      "control": "Independent expected readback: The echo layout maps one to itself and the charset is fixed.",
+      "expected": {
+        "parent": {
+          "return": "0,6f6e65"
+        },
+        "fix": {
+          "return": "0,6f6e65"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,6f6e65"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,6f6e65"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/f0c820a63322f5caa811c5e5bffab7680dcc886c3fb7816b8e76bd394e7eab16.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "qos-ch/logback#1052.4",
+      "role": "Challenge",
+      "statement": "Parent throws twice without a missing-layout ERROR. Merge returns null twice and has exactly one missing-layout ERROR after both events.",
+      "domain": "On the original unset receiver, call start once and encode two different events consecutively.",
+      "basis": "A single setup fault should be reported at start and each event should produce no bytes.",
+      "falsifier": "An event adds a duplicate missing-layout ERROR, emits bytes or throws on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,NullPointerException,NullPointerException,0"
+        },
+        "fix": {
+          "return": "1,null,null,1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,NullPointerException,NullPointerException,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,null,null,1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/4aa9ea9f9ce5ee0f7d49b408c5aeb8d0c1a50c10be953c4bf4c05e4806f01225.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "qos-ch/logback#1052.5",
+      "role": "Remaining defect",
+      "statement": "Both should still report true. Before, the event throws; after, it silently produces null despite the true lifecycle flag and recorded ERROR.",
+      "domain": "Call start on the invalid encoder; check isStarted(), then attempt encoding a known event whenever it reports true.",
+      "basis": "A client that treats started encoders as ready cannot rely on the flag alone. The landed error branch falls through to the unconditional started assignment.",
+      "falsifier": "The merge reports false on the invalid encoder, or a caller relying on true obtains the event bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,0,NullPointerException"
+        },
+        "fix": {
+          "return": "true,1,null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,0,NullPointerException"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,1,null"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/f807065e16dbb09ba563cd72c7b96fa2d9c623df46af57d86c8f7c017e8dd534.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Starting a layout-wrapping encoder without a layout should report that configuration error before an event needs formatting.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #1046 reports logging loss in a conditional-configuration scenario. LayoutWrappingEncoderTest exercises a missing and a present layout. The startup flag is a separate prediction about what a readiness check can actually infer.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "83a47f2f7dfca6bc9121eff4daf7783e17ad8a91",
+      "finishedAt": "2026-12-01T08:12:22+00:00",
+      "receiptSha256": "81096dd9831402314b5435005ef2ec5e30f7d52ac7ca581f20025033d152bd03",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-logback-1052-209f0647.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/execution.json",
+      "openPairedClaims": {
+        "q2": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/caee2762340d1941887ffbbfd2075c27eeab1187cc24fdf621e0d914c9de3933.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        }
+      }
+    },
+    {
+      "job": "20261201-074000-java-pr-fast-follow-logback-1052-f8349546",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "0be626cc568da34e0e2f242a899541a78a785d64",
+      "finishedAt": "2026-12-01T08:32:21+00:00",
+      "receiptSha256": "78acc2810c622d956f413776b46369854f3c9f752248fee80bb943b65af38df7",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-logback-1052-f8349546.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-logback-1052-f8349546/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/bce09553d641eb62d14c21a85df64a28b3418c7ac44dd698f9d680dda864338a.json",
+        "job": "20261201-043000-java-pr-fast-follow-logback-1052-landed-9b98099c",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1593.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

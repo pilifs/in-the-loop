@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/google/gson/pull/3035",
+  "revisions": {
+    "parent": "c22b2dcf2a287da45d1d341dc3144cbdfa26fafc",
+    "fix": "fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab"
+  },
+  "entry": "com.google.gson.TypeAdapter",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Pass `new BigDecimal(\"1E400\")` to the adapter.",
+      "prediction": "Parent throws IllegalArgumentException during the write. Landed returns a numeric primitive exactly equal in value to 10⁴⁰⁰, with text `1E+400`.",
+      "basis": "The decimal is finite by construction. Only its double conversion is infinite.",
+      "refutation": "Rejection on the merge, a quoted string, or any loss of magnitude.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "rejected"
+        },
+        "fix": {
+          "return": "true,true,1E+400"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the exponent from 400 to 308.",
+      "prediction": "Both return a number with text `1E+308` and the exact decimal magnitude.",
+      "basis": "10³⁰⁸ fits within the finite double range.",
+      "refutation": "Either pin rejects or returns a rounded decimal.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,true,1E+308"
+        },
+        "fix": {
+          "return": "true,true,1E+308"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Supply Double.POSITIVE_INFINITY in STRICT mode.",
+      "prediction": "Both throw IllegalArgumentException.",
+      "basis": "Infinity has no JSON number literal.",
+      "refutation": "Either call returns a tree number.",
+      "control": "Independent expected readback: Infinity has no JSON number literal.",
+      "expected": {
+        "parent": {
+          "return": "rejected"
+        },
+        "fix": {
+          "return": "rejected"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use BigInteger.TEN.pow(400). Write it through both the tree and text APIs and parse the resulting numbers as BigInteger.",
+      "prediction": "The text path preserves the integer on both. The parent tree rejects it. On the merge both readbacks equal the original integer.",
+      "basis": "Integer exponentiation supplies the exact reader-independent oracle.",
+      "refutation": "The merged tree returns a string or differs from the integer parsed from the text.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "rejected,true"
+        },
+        "fix": {
+          "return": "true,true,true"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Use a custom Number with mathematical value 10⁴⁰⁰, `toString()` returning `\"1e400\"`, and doubleValue returning positive infinity. Compare strict text and tree writes.",
+      "prediction": "Predict both revisions accept the finite numeric literal on the text path and reject it on the tree path.",
+      "basis": "The streaming writer validates other Number subclasses by their textual grammar. The tree exemption names just two classes.",
+      "refutation": "The tree accepts the custom number or the strict text writer rejects this valid literal.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "rejected,true"
+        },
+        "fix": {
+          "return": "rejected,true"
+        }
+      }
+    }
+  ]
+}

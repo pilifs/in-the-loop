@@ -1,0 +1,131 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-databind/pull/6454",
+  "revisions": {
+    "parent": "e47547ce754ca3f2bb2d588e72f93ead778038e6",
+    "fix": "b63b8749041d31159c24d46018559bdcc23dc3a9"
+  },
+  "entry": "tools.jackson.databind.json.JsonMapper",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Request property order [a,v].",
+      "prediction": "Before, the issue reports a property name v with no value and the reader rejects the document. After, expect an object with numeric a=1 followed by v=[], closing object, then end of input.",
+      "basis": "Filtering removes all candidate values. The PR retains the container and the JSON grammar requires each emitted name to have one value.",
+      "refutation": "The merge omits v, emits null, leaves malformed output or changes property order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "read error"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the requested property order to [v,a].",
+      "prediction": "Before, the issue reports a write error on the next property because v lacks a value. After, expect v=[], then numeric a=1, closing object and end of input.",
+      "basis": "A complete empty array satisfies the outstanding value before the next name, whichever property runs first.",
+      "refutation": "The write still fails after the merge or completes with a different sequence.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "write error"
+        },
+        "fix": {
+          "return": "[START_OBJECT, v, START_ARRAY, END_ARRAY, a, 1, END_OBJECT]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Keep the first property order and set v to a singleton containing \"x\".",
+      "prediction": "Both serialize a=1 followed by v as the scalar string x.",
+      "basis": "One retained element is eligible for singleton unwrapping.",
+      "refutation": "The kept singleton is lost or unnecessarily wrapped.",
+      "control": "Independent expected readback: One retained element is eligible for singleton unwrapping.",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use v=[\"x\",\"\"] with the first property order, then parse the output independently.",
+      "prediction": "Both serialize a=1 followed by an array v with sole element x.",
+      "basis": "Unwrapping is determined from an original singleton. A two-element input remains an array even when one value is filtered.",
+      "refutation": "v becomes a scalar, both inputs survive, or input ends before the array/object closing tokens.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Replace the inclusion filter with a contentFilter whose equals(\"x\") throws an identifiable exception. Give v one x, specify value inclusion ALWAYS and inspect the public mapping exception path.",
+      "prediction": "Before, predict the path identifies v and element index 0. After, predict failure while checking emptiness carries the property but loses index 0.",
+      "basis": "Indexed container serialization ordinarily identifies the element causing a failure. The PR notes the new preliminary check propagates the filter error without the element-index wrapper.",
+      "refutation": "The landed diagnostic still retains index 0 for this early failure, or the old path already lacks that index.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "path=true,true"
+        },
+        "fix": {
+          "return": "path=true,false"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "args": [
+        "6"
+      ],
+      "history": "Keep both flags and content NON_EMPTY. Serialize v declared Iterable<String>, backed by an Iterable whose iterator() always returns the same iterator initially holding just x. Make v the last property and keep property inclusion ALWAYS.",
+      "prediction": "Before, expect no complete value for v. After, predict v=[] instead of the scalar x.",
+      "basis": "The retained element is the only value and passes the filter. hasSingleElement consumes it before the serializer obtains an iterator again; IterableSerializer documents this re-iteration assumption.",
+      "refutation": "The merge writes exactly one scalar x and a complete object from this single-pass source.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "read error"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+        }
+      }
+    }
+  ]
+}

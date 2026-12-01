@@ -1,0 +1,340 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/qos-ch/logback/pull/1077",
+  "kind": "landed",
+  "summary": "Punctuation in literal filename components should match itself in the regular expression that recognizes an archive and extracts its index.",
+  "revisions": {
+    "parent": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
+    "fix": "a82d3fa6e3a928a81bf01e0639c45feb362a203a"
+  },
+  "compare": "https://github.com/qos-ch/logback/compare/c74b5f592959c2df6740b3a3cf1c951f561d02b3...a82d3fa6e3a928a81bf01e0639c45feb362a203a",
+  "submittedHead": "05595f7f1ac209dded4bf688cc58dfef3871cf5c",
+  "targetTip": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "qos-ch/logback#1077.1",
+      "role": "Intent",
+      "statement": "Before, no match. After, a match with exactly one capture whose value is `7`.",
+      "domain": "Match `app.(7).log`.",
+      "basis": "The two parentheses are literal filename characters. Only `%i` contributes a numeric capture.",
+      "falsifier": "The parent matches it or the merge rejects it, changes the capture number, or returns punctuation in the captured index.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "miss"
+        },
+        "fix": {
+          "return": "1,7"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "miss"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,7"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/receipts/db6d82b71999ac0c89ad4a7d97b1012ce640491fe1c18451dbe9c47edfd86896.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "qos-ch/logback#1077.2",
+      "role": "Variation",
+      "statement": "Before, a match with group 1 equal to `7`. After, no match.",
+      "domain": "Change only the candidate basename to `app.7.log`.",
+      "basis": "Unescaped parentheses become regex grouping, consuming no characters in the old pattern. Literal parentheses must consume both.",
+      "falsifier": "The merged regex accepts the filename missing both parentheses.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,7"
+        },
+        "fix": {
+          "return": "miss"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2,7"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "miss"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/receipts/dc5e92b4995a4fb5619bb5e52413be914ad292e107cbc95c33847e1830734d06.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "qos-ch/logback#1077.3",
+      "role": "Control",
+      "statement": "Both match with one capture containing `7`.",
+      "domain": "Use `app-%i-log` and candidate `app-7-log`.",
+      "basis": "The literal hyphens have no regex meaning outside a character class.",
+      "falsifier": "Either rejects the filename or shifts the numeric capture.",
+      "control": "Independent expected readback: The literal hyphens have no regex meaning outside a character class.",
+      "expected": {
+        "parent": {
+          "return": "1,7"
+        },
+        "fix": {
+          "return": "1,7"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,7"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,7"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/receipts/3c14032421fde18e824f3a5fd1c54b2c5d7285a9adb9355e6f1e5c7921c8f646.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "qos-ch/logback#1077.4",
+      "role": "Challenge",
+      "statement": "Before, compiling the unbalanced directory parenthesis fails with `PatternSyntaxException`. After, both full patterns match `dir(x/foo+[2003.05.20].(7).txt`, and the fixed-date capture is `7`.",
+      "domain": "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename.",
+      "basis": "The renderer supplies a real producible path. Matching it tests the separate generic, fixed-date and formatting APIs together.",
+      "falsifier": "A merged regex cannot compile, fails to match that rendering, or gives a wrong fixed-date counter.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "PatternSyntaxException"
+        },
+        "fix": {
+          "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "PatternSyntaxException"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/receipts/d57c288071c8304b8eb2ca142d326c658f35d70f34bc775e254c1991042ff4b6.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "qos-ch/logback#1077.5",
+      "role": "Remaining defect",
+      "statement": "The generic regex is predicted to miss the real name on both pins. The fixed-date regex should miss it on the parent but match and capture `7` on the merge.",
+      "domain": "Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`.",
+      "basis": "Generic `toRegex()` delegates the whole date to its own formatter. The new fixed-date branch escapes the already formatted string. A plus used as a date separator must survive literally.",
+      "falsifier": "The generic merged regex also matches the rendered plus-separated name, or the fixed-date readback differs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "r-2003+05-7|false|miss"
+        },
+        "fix": {
+          "return": "r-2003+05-7|false|1,7"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "r-2003+05-7|false|miss"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "r-2003+05-7|false|1,7"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/receipts/cc75a1c7344dcc3431aafe0184a75ffe8357241ddc8ba4fd5a9bb08636dde63f.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Punctuation in literal filename components should match itself in the regular expression that recognizes an archive and extracts its index.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`FileNamePatternTest` checks metacharacters and the capture. The linked issues report failures during appender startup, archive cleanup and restart. The public regex and formatter reveal the naming error without rolling or overwriting files. The date-format-plus case extends beyond the merged regression.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "83a47f2f7dfca6bc9121eff4daf7783e17ad8a91",
+      "finishedAt": "2026-12-01T08:17:13+00:00",
+      "receiptSha256": "6606d259a67bf2a978f1fb419a6cc1a6e9f5b14403e27d57594bba310d8c1dbf",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-logback-1077-474b7dd7/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/5fc4e0ccd5bbad8d8786242e071a010327de4235390fa5a59d025ad9153b35f1.json",
+        "job": "20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1884.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

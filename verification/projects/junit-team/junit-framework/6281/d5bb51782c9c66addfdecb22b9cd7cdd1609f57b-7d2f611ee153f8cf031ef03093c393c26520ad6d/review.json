@@ -1,0 +1,377 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/junit-team/junit-framework/pull/6281",
+  "kind": "landed",
+  "summary": "Jupiter should honor cancellation between setup callbacks and the test body while still executing cleanup.",
+  "revisions": {
+    "parent": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
+    "fix": "7d2f611ee153f8cf031ef03093c393c26520ad6d"
+  },
+  "compare": "https://github.com/junit-team/junit-framework/compare/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b...7d2f611ee153f8cf031ef03093c393c26520ad6d",
+  "submittedHead": "b75a16864d729478169212d91e3e94022e267d5f",
+  "targetTip": "df9857ddc678e459e9220c19779ed1ac3c76013b",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "junit-team/junit-framework#6281.1",
+      "role": "Intent",
+      "statement": "Parent should record [A-in,A-out,B,test,after]. Merge should record [A-in,A-out,after].",
+      "domain": "Register A then B.",
+      "basis": "Cancellation is cooperative. The callback already executing can finish. The next before callback and test body should be skipped while cleanup still runs.",
+      "falsifier": "The merge cuts off A, enters B or the test, or omits cleanup.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, after]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[A-in, A-out, B, test, after]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "return": "[A-in, A-out]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json"
+        }
+      },
+      "paired": {
+        "status": "refuted",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/5b8f169d56df35356b2797fac039ed853d2749e3aa1ada508ec318be20698ca4.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "junit-team/junit-framework#6281.2",
+      "role": "Variation",
+      "statement": "Parent should record [B,A-in,A-out,test,after]; merge [B,A-in,A-out,after].",
+      "domain": "Reverse only the @ExtendWith registration order to B then A.",
+      "basis": "Declarative registration fixes extension order; B is already complete when A cancels.",
+      "falsifier": "The merge drops the earlier B, admits the test, or puts cleanup before A-out.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[B, A-in, A-out, test, after]"
+        },
+        "fix": {
+          "return": "[B, A-in, A-out, after]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[B, A-in, A-out, test, after]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "return": "[B, A-in, A-out]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json"
+        }
+      },
+      "paired": {
+        "status": "refuted",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/e8364874198958658f171922860e048f68ff3f3654f60c60540742ec643c66fc.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "junit-team/junit-framework#6281.3",
+      "role": "Control",
+      "statement": "Both record [A-in,A-out,B,test,after].",
+      "domain": "Use the A-then-B registration with A recording the same two markers but leaving the token untouched.",
+      "basis": "Normal lifecycle order supplies the baseline and checks the fixture can execute the body.",
+      "falsifier": "Missing or reordered events on either pin.",
+      "control": "Independent expected readback: Normal lifecycle order supplies the baseline and checks the fixture can execute the body.",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, B, test, after]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[A-in, A-out, B, test, after]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[A-in, A-out, B, test, after]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/c336dbdbf8a35b28591cb0c85c29e220128e3fd64044ffae1564be9147b86e77.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "junit-team/junit-framework#6281.4",
+      "role": "Challenge",
+      "statement": "Both should record [A-in,A-out,B,T-in,T-out,after].",
+      "domain": "Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup.",
+      "basis": "A late request cannot roll back completed setup or interrupt a running method. Cleanup is still owed.",
+      "falsifier": "A skipped marker or cleanup on either pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, T-in, T-out, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, B, T-in, T-out, after]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[A-in, A-out, B, T-in, T-out, after]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[A-in, A-out, B, T-in, T-out, after]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/f6890a3274aeb60bb1ad4b9585d3b71006c0419c46723cf1067cac0ed397e8cd.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "statement": "An extension AfterEachCallback still runs after a BeforeEachCallback cancels the test. The annotated AfterEach method and extension callback have distinct positions in the landed execution.",
+      "domain": "The A-then-B cancellation history, with an AfterEachCallback on the same extension A and a separately observable annotated AfterEach method.",
+      "basis": "TestMethodTestDescriptor invokes extension after-each callbacks outside its shouldContinue guard. The annotated after-each methods are inside the outer guard. This predicts different callback traces.",
+      "falsifier": "The landed extension cleanup is omitted, the annotated method runs, or the current before callback stops before its return marker.",
+      "control": "q3",
+      "follows": "q1",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after, after-callback]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, after-callback]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[A-in, A-out, B, test, after, after-callback]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[A-in, A-out, after-callback]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/receipts/018c47903df32d464a72361f38b7220bdc9311bb40c53a58308f46cd9a8c3861.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Jupiter should honor cancellation between setup callbacks and the test body while still executing cleanup.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR and issue #6268 distinguish cancellation before node preparation from cancellation inside a running lifecycle. ExecutionCancellationTests exercise user lifecycle stages. A successful launcher return alone cannot show which callbacks ran.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "1aa3aaaea680e8baaaa313c230c8e32d479061a1",
+      "finishedAt": "2026-12-01T08:42:49+00:00",
+      "receiptSha256": "286a48c2a5077feaf897df2ecd835ccda81aa4d7a4a4c4ec8669840ace606287",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/change-plan/result.json",
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/execution.json"
+    },
+    {
+      "job": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "144307e5dc4ca4e3eb8b2a863a8971e8d497396a",
+      "finishedAt": "2026-12-01T08:53:14+00:00",
+      "receiptSha256": "bb38b1f73520e0e186624fc2a4561e24da60cf088fe4baa1f7b8bcbf9eb2a969",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14/fresh-builds.json"
+  ],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/9fcd93dd7b5f5cf0971abfa7c2de0f9c843c26cc151c61509c47c9000342ac0b.json",
+        "job": "20261201-043000-java-pr-fast-follow-junit-framework-6281-59713803",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [
+      "q1",
+      "q2"
+    ],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 3420.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

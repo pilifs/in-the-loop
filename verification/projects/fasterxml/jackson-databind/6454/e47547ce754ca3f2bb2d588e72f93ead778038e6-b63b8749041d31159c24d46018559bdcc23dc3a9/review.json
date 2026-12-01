@@ -1,0 +1,386 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6454",
+  "kind": "landed",
+  "summary": "Filtering the only member of a singleton container should leave an empty array when singleton unwrapping is enabled.",
+  "revisions": {
+    "parent": "e47547ce754ca3f2bb2d588e72f93ead778038e6",
+    "fix": "b63b8749041d31159c24d46018559bdcc23dc3a9"
+  },
+  "compare": "https://github.com/FasterXML/jackson-databind/compare/e47547ce754ca3f2bb2d588e72f93ead778038e6...b63b8749041d31159c24d46018559bdcc23dc3a9",
+  "submittedHead": "cbadc05a45bd114e1d4f150266171e657268f767",
+  "targetTip": "e47547ce754ca3f2bb2d588e72f93ead778038e6",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6454.1",
+      "role": "Intent",
+      "statement": "Before, the issue reports a property name v with no value and the reader rejects the document. After, expect an object with numeric a=1 followed by v=[], closing object, then end of input.",
+      "domain": "Request property order [a,v].",
+      "basis": "Filtering removes all candidate values. The PR retains the container and the JSON grammar requires each emitted name to have one value.",
+      "falsifier": "The merge omits v, emits null, leaves malformed output or changes property order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "read error"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "read error"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/receipts/85a742a452b3242e3c698b1540e7ff135dee32d06f8c71d223e3b1e3a8d31940.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6454.2",
+      "role": "Variation",
+      "statement": "Before, the issue reports a write error on the next property because v lacks a value. After, expect v=[], then numeric a=1, closing object and end of input.",
+      "domain": "Reverse only the requested property order to [v,a].",
+      "basis": "A complete empty array satisfies the outstanding value before the next name, whichever property runs first.",
+      "falsifier": "The write still fails after the merge or completes with a different sequence.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "write error"
+        },
+        "fix": {
+          "return": "[START_OBJECT, v, START_ARRAY, END_ARRAY, a, 1, END_OBJECT]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "write error"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, v, START_ARRAY, END_ARRAY, a, 1, END_OBJECT]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/receipts/b856e24e5566fcebd44fee875f5c7f4ff622cadf8701ef594f8e4553f31b49b7.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6454.3",
+      "role": "Control",
+      "statement": "Both serialize a=1 followed by v as the scalar string x.",
+      "domain": "Keep the first property order and set v to a singleton containing \"x\".",
+      "basis": "One retained element is eligible for singleton unwrapping.",
+      "falsifier": "The kept singleton is lost or unnecessarily wrapped.",
+      "control": "Independent expected readback: One retained element is eligible for singleton unwrapping.",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/receipts/5e710348bf61abf383a6c089dd6bd3a62c2ff4ac164d1e187493d6fb86d8299a.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6454.4",
+      "role": "Challenge",
+      "statement": "Both serialize a=1 followed by an array v with sole element x.",
+      "domain": "Use v=[\"x\",\"\"] with the first property order, then parse the output independently.",
+      "basis": "Unwrapping is determined from an original singleton. A two-element input remains an array even when one value is filtered.",
+      "falsifier": "v becomes a scalar, both inputs survive, or input ends before the array/object closing tokens.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/receipts/2e3208275f9775de073246af256c654ed08d6e4c1fb0dd0313ab8429adfd706e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "FasterXML/jackson-databind#6454.5",
+      "role": "Remaining defect",
+      "statement": "Before, predict the path identifies v and element index 0. After, predict failure while checking emptiness carries the property but loses index 0.",
+      "domain": "Replace the inclusion filter with a contentFilter whose equals(\"x\") throws an identifiable exception. Give v one x, specify value inclusion ALWAYS and inspect the public mapping exception path.",
+      "basis": "Indexed container serialization ordinarily identifies the element causing a failure. The PR notes the new preliminary check propagates the filter error without the element-index wrapper.",
+      "falsifier": "The landed diagnostic still retains index 0 for this early failure, or the old path already lacks that index.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "path=true,true"
+        },
+        "fix": {
+          "return": "path=true,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "path=true,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "path=true,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/receipts/10d31834cb9334842995e9836abc43a00e3d290b60e29ba9f8c242a4e0c5c14d.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "FasterXML/jackson-databind#6454.6",
+      "role": "Remaining defect",
+      "statement": "Before, expect no complete value for v. After, predict v=[] instead of the scalar x.",
+      "domain": "Keep both flags and content NON_EMPTY. Serialize v declared Iterable<String>, backed by an Iterable whose iterator() always returns the same iterator initially holding just x. Make v the last property and keep property inclusion ALWAYS.",
+      "basis": "The retained element is the only value and passes the filter. hasSingleElement consumes it before the serializer obtains an iterator again; IterableSerializer documents this re-iteration assumption.",
+      "falsifier": "The merge writes exactly one scalar x and a complete object from this single-pass source.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "read error"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "read error"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/receipts/0b1720e160425252f2da33c68d1022cbc52a775e44cdab23fbd781f7667429ab.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Filtering the only member of a singleton container should leave an empty array when singleton unwrapping is enabled.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #6299 reports malformed output for v last and a generator exception for v first. JsonIncludeUnwrapSingle6299Test exercises multiple serializers. Success from the writer alone cannot establish the token shape. The failure-path prediction is distinct from filtering a valid value.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "83a47f2f7dfca6bc9121eff4daf7783e17ad8a91",
+      "finishedAt": "2026-12-01T08:12:31+00:00",
+      "receiptSha256": "d7fea77e9cf0047785a0a47e5b30c5f00f079fb577eb2a9a19c30c285db413ff",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/1a884ae510a47c821be3207aad57b5e84b7229f4c144c471b59e6382d6383bcc.json",
+        "job": "20261201-043000-java-pr-fast-follow-jackson-databind-645-64e34c35",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1602.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

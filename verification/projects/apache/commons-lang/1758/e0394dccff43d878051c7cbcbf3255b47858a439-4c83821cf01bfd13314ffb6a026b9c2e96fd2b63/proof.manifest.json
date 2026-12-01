@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-lang-1758-6e56fb0d1ead-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/apache/commons-lang/pull/1758 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-lang/pull/1758 on the pinned landed change",
+        "description": "Middle abbreviation should avoid splitting UTF-16 surrogate pairs at either retained boundary.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-lang-1758-6e56fb0d1ead",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-commons-lang-1758-la-2965c34a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 aa5ca4c285a1a5c230f60482714c648e2bdf0e068281e0373ba6fd5ae851a6c9"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

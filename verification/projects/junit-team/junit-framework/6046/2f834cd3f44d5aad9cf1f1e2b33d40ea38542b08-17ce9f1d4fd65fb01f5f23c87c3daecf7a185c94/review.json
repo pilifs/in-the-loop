@@ -1,0 +1,397 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/junit-team/junit-framework/pull/6046",
+  "kind": "landed",
+  "summary": "Single-pass placeholder expansion should preserve the contents and left-to-right order of the output directory selected for a launcher request.",
+  "revisions": {
+    "parent": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
+    "fix": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94"
+  },
+  "compare": "https://github.com/junit-team/junit-framework/compare/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08...17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+  "submittedHead": "8c7ac37f54214b1c326feaa50ba7a5f10e7de0ee",
+  "targetTip": "e3c0973468b1f683c8700afb490b3a869e75a771",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "junit-team/junit-framework#6046.1",
+      "role": "Intent",
+      "statement": "Both create and return `left-17/right-29-$literal` under the root.",
+      "domain": "Use the two draws in the order `17,29`.",
+      "basis": "The first path placeholder consumes the first draw. The second consumes the next. `$literal` belongs to the path.",
+      "falsifier": "Both draws appear but in different components, a literal changes, or the returned directory is missing.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "left-17/right-29-$literal,true,2"
+        },
+        "fix": {
+          "return": "left-17/right-29-$literal,true,2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "left-17/right-29-$literal,true,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "left-17/right-29-$literal,true,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/receipts/7e21903313a0ed4159f0f3a8ce106b4257171c532e0e36b8fb0e0f9af48ed7b3.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "junit-team/junit-framework#6046.2",
+      "role": "Variation",
+      "statement": "Both create and return `left-29/right-17-$literal`.",
+      "domain": "Reverse only the supplied draw sequence to `29,17`.",
+      "basis": "Independent left-to-right draws change labels when the input stream reverses.",
+      "falsifier": "Only one component changes, or the first draw reaches the second placeholder.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "left-29/right-17-$literal,true,2"
+        },
+        "fix": {
+          "return": "left-29/right-17-$literal,true,2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "left-29/right-17-$literal,true,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "left-29/right-17-$literal,true,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/receipts/0b6087591401e804e3110b6b48c64df6fc67857e6cb84c63bcac44c1c2ef6677.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "junit-team/junit-framework#6046.3",
+      "role": "Control",
+      "statement": "Both create and return the exact path and consume zero draws for placeholder substitution.",
+      "domain": "Use literal `left/right-$literal` with the same recording source.",
+      "basis": "There is no match for the placeholder pattern.",
+      "falsifier": "An expansion draw occurs or `$literal` is interpreted.",
+      "control": "Independent expected readback: There is no match for the placeholder pattern.",
+      "expected": {
+        "parent": {
+          "return": "left/right-$literal,true,0"
+        },
+        "fix": {
+          "return": "left/right-$literal,true,0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "left/right-$literal,true,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "left/right-$literal,true,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/receipts/2c968a92045081d04a5fa51673e1459aaf309260396600246d6edde623265e02.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "junit-team/junit-framework#6046.4",
+      "role": "Challenge",
+      "statement": "Both return the identical two-draw path on the second lookup, consume zero additional expansion draws, and see the marker bytes.",
+      "domain": "Within one built request ask the same creator for its root a second time. Read a marker file created under the first returned path through the second.",
+      "basis": "One request’s reporting root must remain usable by successive consumers.",
+      "falsifier": "A new root, new expansion, or missing marker on the repeated lookup.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "left-17/right-29-$literal,true,2,true,owned fixture,2"
+        },
+        "fix": {
+          "return": "left-17/right-29-$literal,true,2,true,owned fixture,2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "left-17/right-29-$literal,true,2,true,owned fixture,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "left-17/right-29-$literal,true,2,true,owned fixture,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/receipts/7c2e29428bb7af0254bdbe39f2ef5e8a9e4df8c7aa78b1b920937f4c651dd016.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "junit-team/junit-framework#6046.5",
+      "role": "Remaining defect",
+      "statement": "Both are predicted to reuse the first directory and expose the old marker in the second. Independent random draws permit collisions despite the placeholder’s advertised uniqueness.",
+      "domain": "Use two fresh discovery requests with the same one-placeholder template and deliberately repeat the first draw. Leave a marker file in the first returned directory.",
+      "basis": "No exclusive reservation or collision retry appears in the creator. Reuse of an existing path is directly observable without waiting for a random collision.",
+      "falsifier": "The second request picks a distinct directory or refuses the collision.",
+      "control": "q3",
+      "blocker": "The independent-request directory-isolation claim is open. The retained fixture verifies expansion and repeated reads by one owning request.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The independent-request directory-isolation claim is open. The retained fixture verifies expansion and repeated reads by one owning request."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The independent-request directory-isolation claim is open. The retained fixture verifies expansion and repeated reads by one owning request."
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Narrower obligation",
+      "statement": "Two requests using distinct fixture draws create separate output roots in this private test directory.",
+      "domain": "Two fresh launcher requests with successive distinct draws 17 and 29, each expanding one placeholder.",
+      "basis": "Different decimal components give distinct paths under the same private directory. A marker written only in the first directory must be absent from the second.",
+      "falsifier": "The directories coincide, the second directory is absent, either spelling is wrong, or the first marker appears in the second directory.",
+      "control": "q3",
+      "follows": "q5",
+      "expected": {
+        "parent": {
+          "return": "owned-17,owned-29,true,true,false"
+        },
+        "fix": {
+          "return": "owned-17,owned-29,true,true,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "owned-17,owned-29,true,true,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/observations.json"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "owned-17,owned-29,true,true,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/receipts/c2a5b94d4ce3341ffbd81d39f0c019c98e37599e4ae329adf9c9b3b82b4575ba.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Single-pass placeholder expansion should preserve the contents and left-to-right order of the output directory selected for a launcher request.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`OutputDirTests` validates the real filesystem path and checks two random values are unequal in its sample. Two draws can coincide. The refactor preserves independent expansion. `LauncherConstants` describes a unique number for each run. The collision observation tests whether a second request can reuse an existing root. No speedup for an application is claimed.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-junit-framework-6046-7dbee9f6",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "1aa3aaaea680e8baaaa313c230c8e32d479061a1",
+      "finishedAt": "2026-12-01T08:40:46+00:00",
+      "receiptSha256": "491bda0580887b22c359a9836e7d7a36936a4eb0968ff95a094b235b2aa94bff",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-junit-framework-6046-7dbee9f6.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-7dbee9f6/change-plan/result.json",
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-7dbee9f6/execution.json"
+    },
+    {
+      "job": "20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "144307e5dc4ca4e3eb8b2a863a8971e8d497396a",
+      "finishedAt": "2026-12-01T08:52:59+00:00",
+      "receiptSha256": "9fbeaa57677b433752be487df9a3fb7564dee6385db17f34b87af5881c95b724",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f/fresh-builds.json"
+  ],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/ac36aeaed5065ebad8227ccd2abf073fb7799b61b04b338ab484d21615901ff1.json",
+        "job": "20261201-043000-java-pr-fast-follow-junit-framework-6046-efe25728",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 4
+    },
+    "timeToFirstUsefulSeconds": 3297.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

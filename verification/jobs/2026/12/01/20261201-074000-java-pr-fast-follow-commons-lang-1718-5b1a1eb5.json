@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-commons-lang-1718-5b1a1eb5",
+  "title": "Review https://github.com/apache/commons-lang/pull/1718 on the pinned landed change",
+  "description": "A reverse search in a floating-point array should locate the last eligible NaN within the requested start bound.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-commons-lang-1718-7023e34d455b",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "commons-lang-1718",
+    "work": "5b1a1eb5d0a7abaaa662b6b3eaf927c61e3b1031d168684dbff41c0851082400"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-commons-lang-1718-la-0d051405"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d 9b41e5a960ba7c4d90c01fe4c3c9564cdd0f5e085f4a279cc593f8285102cdef"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/runs"
+  ]
+}

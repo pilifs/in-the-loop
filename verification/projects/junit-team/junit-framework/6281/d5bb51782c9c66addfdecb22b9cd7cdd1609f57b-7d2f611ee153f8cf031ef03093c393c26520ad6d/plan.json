@@ -1,0 +1,134 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6281",
+  "revisions": {
+    "parent": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
+    "fix": "7d2f611ee153f8cf031ef03093c393c26520ad6d"
+  },
+  "summary": "Jupiter should honor cancellation between setup callbacks and the test body while still executing cleanup.",
+  "entry": "Use a synchronous Jupiter launcher selecting exactly one fixture method. Supply a fresh CancellationToken on the public LauncherExecutionRequest. Register two BeforeEachCallback extensions with @ExtendWith({A.class,B.class}). A appends A-in, calls token.cancel(), then appends A-out. B appends B. The test appends test and a single @AfterEach appends after. Keep a list for this execution only.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "junit-team/junit-framework#6281.1",
+      "role": "Intent",
+      "statement": "Parent should record [A-in,A-out,B,test,after]. Merge should record [A-in,A-out,after].",
+      "domain": "Register A then B.",
+      "basis": "Cancellation is cooperative. The callback already executing can finish. The next before callback and test body should be skipped while cleanup still runs.",
+      "falsifier": "The merge cuts off A, enters B or the test, or omits cleanup.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, after]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "junit-team/junit-framework#6281.2",
+      "role": "Variation",
+      "statement": "Parent should record [B,A-in,A-out,test,after]; merge [B,A-in,A-out,after].",
+      "domain": "Reverse only the @ExtendWith registration order to B then A.",
+      "basis": "Declarative registration fixes extension order; B is already complete when A cancels.",
+      "falsifier": "The merge drops the earlier B, admits the test, or puts cleanup before A-out.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[B, A-in, A-out, test, after]"
+        },
+        "fix": {
+          "return": "[B, A-in, A-out, after]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "junit-team/junit-framework#6281.3",
+      "role": "Control",
+      "statement": "Both record [A-in,A-out,B,test,after].",
+      "domain": "Use the A-then-B registration with A recording the same two markers but leaving the token untouched.",
+      "basis": "Normal lifecycle order supplies the baseline and checks the fixture can execute the body.",
+      "falsifier": "Missing or reordered events on either pin.",
+      "control": "Independent expected readback: Normal lifecycle order supplies the baseline and checks the fixture can execute the body.",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, B, test, after]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "junit-team/junit-framework#6281.4",
+      "role": "Challenge",
+      "statement": "Both should record [A-in,A-out,B,T-in,T-out,after].",
+      "domain": "Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup.",
+      "basis": "A late request cannot roll back completed setup or interrupt a running method. Cleanup is still owed.",
+      "falsifier": "A skipped marker or cleanup on either pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, T-in, T-out, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, B, T-in, T-out, after]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "statement": "An extension AfterEachCallback still runs after a BeforeEachCallback cancels the test. The annotated AfterEach method and extension callback have distinct positions in the landed execution.",
+      "domain": "The A-then-B cancellation history, with an AfterEachCallback on the same extension A and a separately observable annotated AfterEach method.",
+      "basis": "TestMethodTestDescriptor invokes extension after-each callbacks outside its shouldContinue guard. The annotated after-each methods are inside the outer guard. This predicts different callback traces.",
+      "falsifier": "The landed extension cleanup is omitted, the annotated method runs, or the current before callback stops before its return marker.",
+      "control": "q3",
+      "follows": "q1",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after, after-callback]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, after-callback]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Jupiter should honor cancellation between setup callbacks and the test body while still executing cleanup.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR and issue #6268 distinguish cancellation before node preparation from cancellation inside a running lifecycle. ExecutionCancellationTests exercise user lifecycle stages. A successful launcher return alone cannot show which callbacks ran.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[JupiterTestEngine.java](https://github.com/junit-team/junit-framework/blob/7d2f611ee153f8cf031ef03093c393c26520ad6d/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/JupiterTestEngine.java) · [ExecutionCancellationTests.java](https://github.com/junit-team/junit-framework/blob/7d2f611ee153f8cf031ef03093c393c26520ad6d/jupiter-tests/src/test/java/org/junit/jupiter/engine/ExecutionCancellationTests.java) · [junit-jupiter-engine.gradle.kts](https://github.com/junit-team/junit-framework/blob/7d2f611ee153f8cf031ef03093c393c26520ad6d/junit-jupiter-engine/junit-jupiter-engine.gradle.kts) · [UsingTheLauncherDemo.java](https://github.com/junit-team/junit-framework/blob/7d2f611ee153f8cf031ef03093c393c26520ad6d/documentation/src/test/java/example/UsingTheLauncherDemo.java) · [Issue #6268](https://github.com/junit-team/junit-framework/issues/6268) · [Parent JupiterTestEngine.java](https://github.com/junit-team/junit-framework/blob/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/JupiterTestEngine.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/public",
+    "setupTask": "landed-tests",
+    "provider": "org.junit.jupiter.engine.JupiterTestEngine",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf",
+      "job": "20261201-081310-resolve-90234648adde-junit-framework-628",
+      "receipt": "verification/readiness/receipts/90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf.json",
+      "sha256": "a28e25996882f8248f04a4f5e24a3b98abeb6293c1cf07f6d2d86170dbe2df42"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-6281"
+  }
+}

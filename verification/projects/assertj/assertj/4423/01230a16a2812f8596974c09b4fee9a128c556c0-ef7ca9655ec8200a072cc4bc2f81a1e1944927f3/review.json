@@ -1,0 +1,340 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/assertj/assertj/pull/4423",
+  "kind": "landed",
+  "summary": "Moving URI assertions to the shared base class should preserve fragment matching, assertion failures and the returned chaining receiver.",
+  "revisions": {
+    "parent": "01230a16a2812f8596974c09b4fee9a128c556c0",
+    "fix": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3"
+  },
+  "compare": "https://github.com/assertj/assertj/compare/01230a16a2812f8596974c09b4fee9a128c556c0...ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
+  "submittedHead": "3cc8c278c4c9256904195355d7e9a68ceaabd6b4",
+  "targetTip": "01230a16a2812f8596974c09b4fee9a128c556c0",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "assertj/assertj#4423.1",
+      "role": "Intent",
+      "statement": "Both pins return the same receiver from the first call, then throw AssertionError on the second.",
+      "domain": "Call hasFragment(\"part\") followed by hasNoFragment() on the returned receiver.",
+      "basis": "The JDK URI reports fragment \"part\"; successful fluent assertions continue with the same object.",
+      "falsifier": "The positive check throws, the fluent chain loses its receiver or the absence check passes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absence,true"
+        },
+        "fix": {
+          "return": "absence,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absence,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absence,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/receipts/d0a9b5e450143c988500d708b7e7aa46538491017a64f63716f98bbe06d92ca3.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "assertj/assertj#4423.2",
+      "role": "Variation",
+      "statement": "Both throw on hasNoFragment() first. The positive assertion is never reached.",
+      "domain": "Reverse only the order of those two assertions on a fresh equivalent receiver.",
+      "basis": "Sequential assertion chains stop on their first failure.",
+      "falsifier": "The second call executes, the first succeeds or either revision throws a different exception type.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absence,false"
+        },
+        "fix": {
+          "return": "absence,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absence,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absence,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/receipts/07ad8079c945cde4bc53cf487050546574b2b947d9a571c5e41c8ae940984fbf.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "assertj/assertj#4423.3",
+      "role": "Control",
+      "statement": "Both return the same assertion object.",
+      "domain": "Use the same URI without the #part suffix and call hasNoFragment().",
+      "basis": "URI.getFragment() is null for an omitted fragment.",
+      "falsifier": "The assertion fails or returns a different receiver.",
+      "control": "Independent expected readback: URI.getFragment() is null for an omitted fragment.",
+      "expected": {
+        "parent": {
+          "return": "same=true"
+        },
+        "fix": {
+          "return": "same=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "same=true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "same=true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/receipts/d9e946c17a0b3037c8d73a80f526637422fe2c4f3c4b53134d0774365a82f899.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "assertj/assertj#4423.4",
+      "role": "Challenge",
+      "statement": "Both accept \"part\" and reject \"%70art\" with AssertionError.",
+      "domain": "Hold the decoded fragment fixed and encode its p as %70. Call hasFragment(\"part\") and hasFragment(\"%70art\") independently.",
+      "basis": "URI.getFragment() decodes escaped octets, while getRawFragment() exposes the spelling.",
+      "falsifier": "The raw spelling is accepted, or only one pin accepts the decoded spelling.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "decoded=true,raw rejected"
+        },
+        "fix": {
+          "return": "decoded=true,raw rejected"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decoded=true,raw rejected"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "decoded=true,raw rejected"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/receipts/3afa673eafacfffb05e62531f953af1e2ca55abfa414838d3de5e5f1a861ff87.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "assertj/assertj#4423.5",
+      "role": "Remaining defect",
+      "statement": "Parent exposes a protected field of type org.assertj.core.internal.Uris. Predict NoSuchFieldException on the merge. Subclasses referring to that inherited member lose that access.",
+      "domain": "Read AbstractUriAssert.class.getDeclaredField(\"uris\") and inspect its modifiers and declared type when it exists.",
+      "basis": "The move removes the field and its internal support class. The parent marked the field VisibleForTesting. This is a subclass compatibility risk outside the supported fluent-method claim.",
+      "falsifier": "The protected member still resolves on the merge with the same declaring class, name and descriptor.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,org.assertj.core.internal.Uris"
+        },
+        "fix": {
+          "return": "absent"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,org.assertj.core.internal.Uris"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absent"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/receipts/ea90aff88ba30e9d685308b0d3a6800aa6b9ac5b832ecfaa9b3942b5be32ed1b.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Moving URI assertions to the shared base class should preserve fragment matching, assertion failures and the returned chaining receiver.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR relocates URI checks and their tests. UriAssert_hasFragment_Test and UriAssert_hasNoFragment_Test illustrate the public contract. Calling an internal helper would miss a broken fluent bridge. Percent encoding and call order are independent extensions.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "bfe1e311a1a05fa6cd27c2a8e7bbc62b71ddf7bc",
+      "finishedAt": "2026-12-01T08:07:11+00:00",
+      "receiptSha256": "9603e466039881fb87ce63ffbe1044f9df55f91e31f063dbb7f471ae5c830471",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/78580f59413c0933c104d49081ebe6513792d5f6b96fe215b53a6cae1150b259.json",
+        "job": "20261201-043000-java-pr-fast-follow-assertj-4423-landed-aa057055",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1282.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

@@ -1,0 +1,151 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/qos-ch/logback/pull/1072",
+  "revisions": {
+    "parent": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
+    "fix": "564e55695d01fe9aea9c14f28997f53e79f2c610"
+  },
+  "entry": "ch.qos.logback.core.OutputStreamAppender",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Stop the appender first, then explicitly stop the encoder.",
+      "prediction": "The appender stop emits `F` then closes on both. Before, its return leaves appender stopped and encoder started. The explicit stop releases it. After, appender stop itself releases the encoder following close, leaving both stopped at return. Final bytes are `HXF`.",
+      "basis": "A footer must still be writable before closing. An independent lifecycle read between the calls identifies the owner of cleanup.",
+      "refutation": "Merged appender stop returns with an active encoder, stops it before close, or changes byte order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,true,[footer, close]|HXF,false,false,[footer, close, stop:true]"
+        },
+        "fix": {
+          "return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the two stop calls: explicitly stop encoder first, then appender.",
+      "prediction": "Both record effective encoder stop, footer, then stream close. The merged appender adds zero encoder-stop calls to an already stopped encoder. Both flags end false and bytes are `HXF`.",
+      "basis": "The encoder supplies its fixed footer even when inactive. Its prior public state makes the guard observable.",
+      "refutation": "Either merged order differs or the appender calls the inactive encoder’s stop again.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,false,[stop:true, footer, close]"
+        },
+        "fix": {
+          "return": "HXF,false,false,[stop:true, footer, close]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "After start and one append, inspect state before either stop.",
+      "prediction": "Both expose emitted bytes `HX`, both flags true, and zero closes and encoder-stop calls.",
+      "basis": "Stopping semantics should not change ordinary event encoding or ownership while open.",
+      "refutation": "A missing header/event or a premature stop or close.",
+      "control": "Independent expected readback: Stopping semantics should not change ordinary event encoding or ownership while open.",
+      "expected": {
+        "parent": {
+          "return": "HX,true,true,[]"
+        },
+        "fix": {
+          "return": "HX,true,true,[]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "After appender stop call appender stop again, without explicitly stopping the encoder.",
+      "prediction": "Before, no encoder stop and one close in total. After, one encoder stop and one close in total. Both retain `HXF`.",
+      "basis": "Repeated stop on the stopped appender should not append a second footer or repeat cleanup.",
+      "refutation": "The second stop changes the output or callback counts.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,true,[footer, close]"
+        },
+        "fix": {
+          "return": "HXF,false,false,[footer, close, stop:true]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Make the stream throw `IOException` only when writing event byte `X`. Leave header/footer/close operational. Append once, then call `appender.stop()`.",
+      "prediction": "Both are predicted to mark the appender stopped on the write error and return from stop with the stream still unclosed and encoder still started.",
+      "basis": "`subAppend` clears the started flag on I/O failure. The subsequent public stop checks that flag before performing either cleanup.",
+      "refutation": "The merge releases both resources after this write failure.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "H,false,true,[]"
+        },
+        "fix": {
+          "return": "H,false,true,[]"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "args": [
+        "6"
+      ],
+      "history": "Instead have `footerBytes()` throw an unchecked `IllegalStateException` while the encoder and appender are running. Invoke appender stop once.",
+      "prediction": "On both pins the exception is predicted to escape, with the stream open and encoder and appender still started.",
+      "basis": "Footer generation precedes close and lifecycle transitions. The exception handling there covers `IOException` only.",
+      "refutation": "The exception is handled or resource readbacks show successful cleanup.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|HX,true,true,[footer]"
+        },
+        "fix": {
+          "return": "IllegalStateException|HX,true,true,[footer]"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Remaining defect",
+      "args": [
+        "7"
+      ],
+      "history": "Have the first close() throw IOException without closing the recording stream. A second close would succeed. Call appender.stop() twice, then inspect getOutputStream(), status events and close count.",
+      "prediction": "Predict one close attempt and a reported failure on both, with the stream still retained and open. The parent leaves the encoder running. The merge stops the encoder despite the unclosed stream.",
+      "basis": "The stream field is cleared only after successful close. Once the appender is stopped its guard suppresses another cleanup attempt.",
+      "refutation": "A successful retry through stop(), a released stream, or a different final lifecycle state.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,true,[footer, close]|true,true"
+        },
+        "fix": {
+          "return": "HXF,false,false,[footer, close, stop:true]|true,true"
+        }
+      }
+    }
+  ]
+}

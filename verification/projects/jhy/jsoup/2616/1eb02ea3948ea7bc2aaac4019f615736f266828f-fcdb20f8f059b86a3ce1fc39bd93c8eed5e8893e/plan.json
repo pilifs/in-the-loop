@@ -1,0 +1,127 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2616",
+  "revisions": {
+    "parent": "1eb02ea3948ea7bc2aaac4019f615736f266828f",
+    "fix": "fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e"
+  },
+  "summary": "Parsing and serializing HTML should respect the element-specific initial newline and null-character rules at the DOM boundary.",
+  "entry": "Parse a literal textarea with Jsoup.parse, select it using expectFirst and inspect wholeText() as code points. Separately, for serialization, attach the element to a document with HTML syntax and prettyPrint(false), then reparse outerHtml(). LF denotes U+000A; NUL denotes a literal U+0000.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "jhy/jsoup#2616.1",
+      "role": "Intent",
+      "statement": "Parent returns LF,A; merge returns A.",
+      "domain": "Put LF then the letter A immediately inside textarea.",
+      "basis": "HTML’s textarea insertion rule ignores the first LF character token immediately following the start tag.",
+      "falsifier": "A leading LF remains on the merge, or A disappears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[10, 65]"
+        },
+        "fix": {
+          "return": "[65]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "jhy/jsoup#2616.2",
+      "role": "Variation",
+      "statement": "Both return A,LF.",
+      "domain": "Reverse only the order of those two input characters, giving A then LF.",
+      "basis": "After the first non-LF character the special start-tag rule no longer applies.",
+      "falsifier": "The trailing newline disappears or moves.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[65, 10]"
+        },
+        "fix": {
+          "return": "[65, 10]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "jhy/jsoup#2616.3",
+      "role": "Control",
+      "statement": "Both yield ab in the paragraph and a,U+FFFD,b in SVG, in that order.",
+      "domain": "Put a NUL between a and b in a body paragraph, and separately between a and b in an SVG g element in HTML. Inspect each wholeText.",
+      "basis": "HTML body rules ignore a NUL token; foreign content replaces it. The surrounding letters keep a text node on both sides.",
+      "falsifier": "A literal NUL on either pin, a missing letter, or the wrong replacement behavior in either context.",
+      "control": "Independent expected readback: HTML body rules ignore a NUL token; foreign content replaces it. The surrounding letters keep a text node on both sides.",
+      "expected": {
+        "parent": {
+          "return": "[97, 98]|[97, 65533, 98]"
+        },
+        "fix": {
+          "return": "[97, 98]|[97, 65533, 98]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "jhy/jsoup#2616.4",
+      "role": "Challenge",
+      "statement": "Parent writes one LF immediately after the opening tag; reparsing yields A. Merge writes two LFs; reparsing yields LF,A.",
+      "domain": "Create an HTML pre element with one TextNode containing LF,A. Serialize and reparse; read wholeText.",
+      "basis": "The first serialized LF is consumed by the HTML parser. Preserving the DOM text across that boundary requires one additional LF.",
+      "falsifier": "The merged spelling has only one LF, or the round trip changes the two text code points.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,1,[65]"
+        },
+        "fix": {
+          "return": "1,2,[10, 65]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "jhy/jsoup#2616.5",
+      "role": "Remaining defect",
+      "statement": "Predict both pins serialize one LF and reparse to A. The merge succeeds for the single-node control but loses the leading LF with the empty first node.",
+      "domain": "Split the same pre text into two adjacent TextNodes containing the empty string and LF,A. Confirm childNodeSize()==2, then repeat the serialization round trip.",
+      "basis": "Both DOMs contain exactly the same visible text. Printer consults only the first child when deciding to emit a protective LF; the first node here serializes to zero characters.",
+      "falsifier": "The merge produces LF,A after reparsing the two-node form, or the two-node fixture does not retain its node boundary.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,1,[65]"
+        },
+        "fix": {
+          "return": "2,1,[65]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Parsing and serializing HTML should respect the element-specific initial newline and null-character rules at the DOM boundary.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "HtmlTextHandlingTest covers initial newlines, reparsing and NUL in several contexts. Its null-only body fixture requires zero child nodes: the old insertion path could append an empty TextNode after removing the NUL. A normalized text() comparison would erase whitespace differences, and wholeText alone cannot distinguish a ghost empty child from no child.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[Printer.java](https://github.com/jhy/jsoup/blob/fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e/src/main/java/org/jsoup/nodes/Printer.java) · [HtmlTextHandlingTest.java](https://github.com/jhy/jsoup/blob/fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e/src/test/java/org/jsoup/parser/HtmlTextHandlingTest.java) · [pom.xml](https://github.com/jhy/jsoup/blob/fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e/pom.xml) · [Parent Printer.java](https://github.com/jhy/jsoup/blob/1eb02ea3948ea7bc2aaac4019f615736f266828f/src/main/java/org/jsoup/nodes/Printer.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/jhy/jsoup/2616/1eb02ea3948ea7bc2aaac4019f615736f266828f-fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e/public",
+    "setupTask": "landed-tests",
+    "provider": "org.jsoup.Jsoup",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jsoup-2616"
+  }
+}

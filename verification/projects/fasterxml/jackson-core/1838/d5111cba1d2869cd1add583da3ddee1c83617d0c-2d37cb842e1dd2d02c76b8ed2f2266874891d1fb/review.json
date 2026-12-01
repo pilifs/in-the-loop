@@ -1,0 +1,379 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1838",
+  "kind": "landed",
+  "summary": "A generator using a custom quote delimiter should request the underlying text from a pre-serialized name or value so it can apply that delimiter.",
+  "revisions": {
+    "parent": "d5111cba1d2869cd1add583da3ddee1c83617d0c",
+    "fix": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb"
+  },
+  "compare": "https://github.com/FasterXML/jackson-core/compare/d5111cba1d2869cd1add583da3ddee1c83617d0c...2d37cb842e1dd2d02c76b8ed2f2266874891d1fb",
+  "submittedHead": "e04e4c0e8287742a622c1d3a9cf160a30fbc0ae2",
+  "targetTip": "d5111cba1d2869cd1add583da3ddee1c83617d0c",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1838.1",
+      "role": "Intent",
+      "statement": "Both produce the single-quoted scalar green. Before, the generator requests the quoted character representation; after, it obtains getValue() and does not request pre-quoted data.",
+      "domain": "Write the recording value once, then close the generator.",
+      "basis": "The public SerializableString API offers raw and pre-quoted forms. Only the generator knows which delimiter this factory selected.",
+      "falsifier": "The merge uses the pre-quoted form for this custom delimiter or differs from its String overload.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "'green'|true|none,quoted"
+        },
+        "fix": {
+          "return": "'green'|true|none,raw"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "'green'|true|none,quoted"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "'green'|true|none,raw"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/e7ddbdb148cde04776c32a94eb2882b8b55907272d61a0ccc0e95bdf2a3d154e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1838.2",
+      "role": "Variation",
+      "statement": "Both emit the ordinary double-quoted scalar and use the pre-quoted character path.",
+      "domain": "Change only the factory delimiter to the ordinary double quote.",
+      "basis": "The cached representation is designed for the ordinary JSON convention.",
+      "falsifier": "The ordinary writer loses the fast path or either output differs from the String overload.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"green\"|true|none,quoted"
+        },
+        "fix": {
+          "return": "\"green\"|true|none,quoted"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "\"green\"|true|none,quoted"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "\"green\"|true|none,quoted"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/95cc8934675c3280912874672ed5fa6814c107a1966a91ac15ffbf1629152116.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1838.3",
+      "role": "Control",
+      "statement": "Both emit the same five letters enclosed in the configured delimiters.",
+      "domain": "Keep the custom delimiter and write the ordinary Java String overload without the recording wrapper.",
+      "basis": "The value contains no characters needing escapes and supplies an independent byte-for-character oracle.",
+      "falsifier": "Letters, delimiters or resulting length differ.",
+      "control": "Independent expected readback: The value contains no characters needing escapes and supplies an independent byte-for-character oracle.",
+      "expected": {
+        "parent": {
+          "return": "'green'|true|none,none"
+        },
+        "fix": {
+          "return": "'green'|true|none,none"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "'green'|true|none,none"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "'green'|true|none,none"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/d829fdaadd9a0aaa419bb3f95dbb4f701f9116a7db8983a29478c41a195a6aa9.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1838.4",
+      "role": "Challenge",
+      "statement": "Before, expect both wrappers to receive pre-quoted UTF-8 requests. After, both supply getValue() with no pre-quoted request. On both, decoded output equals the equivalent ordinary String name/value object, in that order.",
+      "domain": "Keep the same benign text and custom delimiter. In a ByteArrayOutputStream generator, write an object with separate recording wrappers for the name green and value green. Compare to both ordinary String overloads and decode as UTF-8.",
+      "basis": "A byte destination selects the shipped UTF8JsonGenerator instead of WriterBasedJsonGenerator; both public slots use the factory delimiter.",
+      "falsifier": "Only one slot honors the raw-text route after the fix, the field/value pair changes, or the encoded object differs from its ordinary-string control.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "{'green':'green'}|true|quoted,quoted"
+        },
+        "fix": {
+          "return": "{'green':'green'}|true|raw,raw"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "return": "{'green':'green'}|true|both,quoted"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "{'green':'green'}|true|raw,raw"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json"
+        }
+      },
+      "paired": {
+        "status": "open",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/221d4a332f4f848ecc8bd9478e4123b456edc32fec73705be03610f2272f5ea6.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json",
+        "firstOperation": "Compare the parent readback for ['4'] with the registered prediction. Expected {'return': \"{'green':'green'}|true|quoted,quoted\"}, observed {'return': \"{'green':'green'}|true|both,quoted\"}"
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "statement": "On the UTF-8 object history both wrappers receive a pre-quoted request on the parent, and both use raw text alone on the fix, yielding the same ordinary-string output.",
+      "domain": "Keep the same benign text and custom delimiter. In a ByteArrayOutputStream generator, write an object with separate recording wrappers for the name green and value green. Compare to both ordinary String overloads and decode as UTF-8.",
+      "basis": "Receiving a pre-quoted request allows the parent to consult the raw field name for context bookkeeping as well. The original exact-trace prediction is retained separately.",
+      "control": "q3",
+      "falsifier": "A wrapper sees no pre-quoted request on the parent, a pre-quoted request on the fix, or the object differs from its ordinary-string control.",
+      "follows": "q4",
+      "expected": {
+        "parent": {
+          "return": "{'green':'green'}|true|quoted,quoted"
+        },
+        "fix": {
+          "return": "{'green':'green'}|true|raw,raw"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "{'green':'green'}|true|quoted,quoted"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "{'green':'green'}|true|raw,raw"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/d114dc2c2f7dbe31a4a7479f238ae888c2b1335562cdc8eba774f4ab38dbfcf7.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A generator using a custom quote delimiter should request the underlying text from a pre-serialized name or value so it can apply that delimiter.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The landed CustomQuoteCharTest covers both generator backends. A simple-output equality test on these benign values would miss the change in which representation the caller supplies. Callback choice is a source prediction for these implementations.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "83a47f2f7dfca6bc9121eff4daf7783e17ad8a91",
+      "finishedAt": "2026-12-01T08:11:44+00:00",
+      "receiptSha256": "05dff431960a8e8b643ed0db904fdab301d871de2495ff55323ad6f7cc78c480",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/result.json",
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/execution.json"
+    },
+    {
+      "job": "20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "f576b433b0f6f3bdfe08caa557cfc7bd262a9257",
+      "finishedAt": "2026-12-01T08:29:58+00:00",
+      "receiptSha256": "b968d7f9273dce47a032316285e2399e3143e550e04d4abc56b56e86a983c267",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/execution.json",
+      "openPairedClaims": {
+        "q4": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/221d4a332f4f848ecc8bd9478e4123b456edc32fec73705be03610f2272f5ea6.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json",
+          "firstOperation": "Compare the parent readback for ['4'] with the registered prediction. Expected {'return': \"{'green':'green'}|true|quoted,quoted\"}, observed {'return': \"{'green':'green'}|true|both,quoted\"}"
+        }
+      }
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/106692fc5d46ae450b15375b872a0b434c22c2f2ff040be52102a8b91ad74559.json",
+        "job": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-ce7eebc3",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [
+      "q4"
+    ],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1555.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

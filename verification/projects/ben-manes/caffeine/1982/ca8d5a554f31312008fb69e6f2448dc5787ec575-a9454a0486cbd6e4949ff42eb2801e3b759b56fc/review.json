@@ -1,0 +1,189 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/ben-manes/caffeine/pull/1982",
+  "kind": "landed",
+  "summary": "Weighted eviction accounting should keep the full sum when individually valid item weights together exceed the signed-int limit.",
+  "revisions": {
+    "parent": "ca8d5a554f31312008fb69e6f2448dc5787ec575",
+    "fix": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc"
+  },
+  "compare": "https://github.com/ben-manes/caffeine/compare/ca8d5a554f31312008fb69e6f2448dc5787ec575...a9454a0486cbd6e4949ff42eb2801e3b759b56fc",
+  "submittedHead": "72ef16742c1a8dd8a4f69d6d38dad10be486b1a5",
+  "targetTip": "3035438d7d702929938faf4941dd55f0946c24b0",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "ben-manes/caffeine#1982.1",
+      "role": "Intent",
+      "statement": "For both policies the parent cumulative counts are `[0,0,0,0]`. On the merge they are `[0,0,0,1]`.",
+      "domain": "Record keys `[0,1,2,3]`.",
+      "basis": "Three entries exactly fill the budget. Admitting the fourth needs precisely one equal-weight eviction. A signed `int` wraps before the comparison.",
+      "falsifier": "Either series differs, including an eviction on the third access.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "ben-manes/caffeine#1982.2",
+      "role": "Variation",
+      "statement": "Both policies give `[0,0,0,0]` before and `[0,0,0,1]` after in this encounter order too.",
+      "domain": "Reverse only the key sequence to `[3,2,1,0]`, starting from empty policies.",
+      "basis": "Four distinct keys with the same weights require the same eviction schedule in either direction.",
+      "falsifier": "The merge’s first eviction changes position or count when only key order changes.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "ben-manes/caffeine#1982.3",
+      "role": "Control",
+      "statement": "Both policies and both revisions yield `[0,0,0,0]`.",
+      "domain": "Set the uniform weight to `100` with the same four keys and capacity.",
+      "basis": "Their total weight is 400, far below the budget.",
+      "falsifier": "An eviction occurs on this non-overflow trace.",
+      "control": "Independent expected readback: Their total weight is 400, far below the budget.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "ben-manes/caffeine#1982.4",
+      "role": "Challenge",
+      "statement": "Before, CAMP throws `IllegalStateException` when checking the resident sum and GD-Wheel returns normally despite zero evictions. On the merge both return normally after one eviction.",
+      "domain": "From fresh policies, run the original four events then call public `finished()`.",
+      "basis": "CAMP already summed resident weights in a long. The parent GD-Wheel sum and size both wrap together, so a passing self-check need not mean the budget held.",
+      "falsifier": "The reported shutdown behavior or the associated eviction counts differ.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "ben-manes/caffeine#1982.5",
+      "role": "Remaining defect",
+      "statement": "Both pins are predicted to evict only one older unit entry, leaving resident weight 4, and throw `IllegalStateException` on completion.",
+      "domain": "On CAMP alone use capacity 3, insert keys `[0,1,2]` of weight 1, then hit key `2` with weight 3. Call `finished()`.",
+      "basis": "The hit moves key 2 to the back of its equal-cost queue. Increasing it by two requires eviction of both older unit entries. The hit path calls `evict()` only once.",
+      "falsifier": "CAMP finishes within the bound or the readback contradicts the predicted single eviction.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain."
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Weighted eviction accounting should keep the full sum when individually valid item weights together exceed the signed-int limit.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`WeightedSizeOverflowTest` checks that both policies evict at least once. The PR reports CAMP’s shutdown failure and GD-Wheel’s silent over-retention. The exact counter sequence and small growing-hit trace are independent predictions.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain. The public-input obligation remains open."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "setupRecord": "../../../../../setups/java-pr-fast-follow/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 12
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "setupLimitation": {
+    "operation": "Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.",
+    "receipts": [
+      {
+        "title": "Input lock",
+        "path": "../../../../../setups/java-pr-fast-follow/input-lock.json",
+        "sha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f"
+      },
+      {
+        "title": "Setup decisions and withheld inputs",
+        "path": "../../../../../setups/java-pr-fast-follow/setup-record.json",
+        "sha256": "45d073dcf219aaf7bb83ba280a41478254c56900c0905dc585dd21ae05591076"
+      }
+    ]
+  }
+}

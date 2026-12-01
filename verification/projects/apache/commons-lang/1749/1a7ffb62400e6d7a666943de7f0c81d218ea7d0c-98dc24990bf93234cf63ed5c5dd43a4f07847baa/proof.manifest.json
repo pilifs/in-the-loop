@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-lang-1749-4caa4f713644-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/apache/commons-lang/pull/1749 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-lang/pull/1749 on the pinned landed change",
+        "description": "Reading a bit field that includes the sign bit should return its unsigned field value where the return type can represent it.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-lang-1749-4caa4f713644",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-commons-lang-1749-la-1fbd3d43"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Qualify the registered change plan with HotSpot padded class-load tags",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa 7f96e4cab64164b6074eed7e6f9cd573ac50079587fe59573db3393b6c276839"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6281 on the pinned landed change",
+  "description": "Jupiter should honor cancellation between setup callbacks and the test body while still executing cleanup.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-junit-framework-6281-12f9a3a2a496",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-6281",
+    "work": "7976ad14276fba9c84ed1c30b4f0b7bfa312cc91f4477f776404a9317cbe8443"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-junit-framework-6281-59713803"
+    },
+    {
+      "job": "20261201-081310-resolve-90234648adde-junit-framework-628"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d cc9295162656b8d705b3ac5b0636eb242d01de20d9125c37d21adbbced189991"
+    }
+  ],
+  "outputs": [
+    "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs"
+  ],
+  "supersedes": "20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7"
+}

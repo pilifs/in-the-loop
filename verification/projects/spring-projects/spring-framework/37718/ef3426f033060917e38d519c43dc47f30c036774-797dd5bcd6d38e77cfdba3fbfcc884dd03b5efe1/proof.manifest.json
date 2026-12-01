@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-spring-framewor-37718-de6b8f20d83d-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/spring-projects/spring-framework/pull/37718 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-framework/pull/37718 on the pinned landed change",
+        "description": "Copying a file onto itself should return zero without truncating the source, including when the two paths name the same file.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-spring-framewor-37718-de6b8f20d83d",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-spring-framework-377-efc8d0ce"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37718/ef3426f033060917e38d519c43dc47f30c036774-797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1 e460361517e2cf34518b6afb26901a0875898657766fda9828f92e9e06449c34"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-framework/37718/ef3426f033060917e38d519c43dc47f30c036774-797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

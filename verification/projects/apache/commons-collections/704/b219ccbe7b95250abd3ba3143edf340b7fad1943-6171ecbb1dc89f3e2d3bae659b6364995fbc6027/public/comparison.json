@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-collections/pull/704",
+  "revisions": {
+    "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+    "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027"
+  },
+  "entry": "org.apache.commons.collections4.MapUtils",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use one mapping k → 1000.",
+      "prediction": "Parent returns −24; merge returns 1000. The callback log is empty on both.",
+      "basis": "1000 modulo 256 is 232, which sign-extends from byte to −24. The entry already supplies the int.",
+      "refutation": "A truncated merged return, or any call to the default function.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-24,[]"
+        },
+        "fix": {
+          "return": "1000,[]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the map value to −1000.",
+      "prediction": "Parent returns 24; merge returns −1000. Neither invokes the callback.",
+      "basis": "The low eight bits of −1000 denote signed byte 24.",
+      "refutation": "A merged positive result or a callback invocation.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "24,[]"
+        },
+        "fix": {
+          "return": "-1000,[]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use 127 as the map value.",
+      "prediction": "Both return 127 with an empty callback log.",
+      "basis": "127 fits both byte and int unchanged.",
+      "refutation": "Either loses the value or requests a default.",
+      "control": "Independent expected readback: 127 fits both byte and int unchanged.",
+      "expected": {
+        "parent": {
+          "return": "127,[]"
+        },
+        "fix": {
+          "return": "127,[]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Remove the entry. Retain the recording function returning Integer.MAX_VALUE.",
+      "prediction": "Parent returns −1; merge returns 2147483647. Both log exactly [k].",
+      "basis": "The callback value has low byte FF and is an already-valid full int. Its key is independently visible.",
+      "refutation": "A repeated or wrong key, or truncation of the default on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,[k]"
+        },
+        "fix": {
+          "return": "2147483647,[k]"
+        }
+      }
+    }
+  ]
+}

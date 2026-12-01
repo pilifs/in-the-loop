@@ -1,0 +1,145 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6046",
+  "revisions": {
+    "parent": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
+    "fix": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94"
+  },
+  "summary": "Single-pass placeholder expansion should preserve the contents and left-to-right order of the output directory selected for a launcher request.",
+  "entry": "Use `LauncherDiscoveryRequestBuilder.request().configurationParameter(LauncherConstants.OUTPUT_DIR_PROPERTY_NAME, path).build().getOutputDirectoryCreator().getRootDirectory()`. Pass an absolute path under a fresh temporary root, with the relative suffix `left-{uniqueNumber}/right-{uniqueNumber}-$literal`. For a reproducible order check make the default `SecureRandom` supply successive known longs `17,29` for the expansion, resetting the sequence between observations. Read the returned path and the directories that exist.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "junit-team/junit-framework#6046.1",
+      "role": "Intent",
+      "statement": "Both create and return `left-17/right-29-$literal` under the root.",
+      "domain": "Use the two draws in the order `17,29`.",
+      "basis": "The first path placeholder consumes the first draw. The second consumes the next. `$literal` belongs to the path.",
+      "falsifier": "Both draws appear but in different components, a literal changes, or the returned directory is missing.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "left-17/right-29-$literal,true,2"
+        },
+        "fix": {
+          "return": "left-17/right-29-$literal,true,2"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "junit-team/junit-framework#6046.2",
+      "role": "Variation",
+      "statement": "Both create and return `left-29/right-17-$literal`.",
+      "domain": "Reverse only the supplied draw sequence to `29,17`.",
+      "basis": "Independent left-to-right draws change labels when the input stream reverses.",
+      "falsifier": "Only one component changes, or the first draw reaches the second placeholder.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "left-29/right-17-$literal,true,2"
+        },
+        "fix": {
+          "return": "left-29/right-17-$literal,true,2"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "junit-team/junit-framework#6046.3",
+      "role": "Control",
+      "statement": "Both create and return the exact path and consume zero draws for placeholder substitution.",
+      "domain": "Use literal `left/right-$literal` with the same recording source.",
+      "basis": "There is no match for the placeholder pattern.",
+      "falsifier": "An expansion draw occurs or `$literal` is interpreted.",
+      "control": "Independent expected readback: There is no match for the placeholder pattern.",
+      "expected": {
+        "parent": {
+          "return": "left/right-$literal,true,0"
+        },
+        "fix": {
+          "return": "left/right-$literal,true,0"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "junit-team/junit-framework#6046.4",
+      "role": "Challenge",
+      "statement": "Both return the identical two-draw path on the second lookup, consume zero additional expansion draws, and see the marker bytes.",
+      "domain": "Within one built request ask the same creator for its root a second time. Read a marker file created under the first returned path through the second.",
+      "basis": "One request’s reporting root must remain usable by successive consumers.",
+      "falsifier": "A new root, new expansion, or missing marker on the repeated lookup.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "left-17/right-29-$literal,true,2,true,owned fixture,2"
+        },
+        "fix": {
+          "return": "left-17/right-29-$literal,true,2,true,owned fixture,2"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "junit-team/junit-framework#6046.5",
+      "role": "Remaining defect",
+      "statement": "Both are predicted to reuse the first directory and expose the old marker in the second. Independent random draws permit collisions despite the placeholder’s advertised uniqueness.",
+      "domain": "Use two fresh discovery requests with the same one-placeholder template and deliberately repeat the first draw. Leave a marker file in the first returned directory.",
+      "basis": "No exclusive reservation or collision retry appears in the creator. Reuse of an existing path is directly observable without waiting for a random collision.",
+      "falsifier": "The second request picks a distinct directory or refuses the collision.",
+      "control": "q3",
+      "blocker": "The independent-request directory-isolation claim is open. The retained fixture verifies expansion and repeated reads by one owning request."
+    },
+    {
+      "id": "q6",
+      "role": "Narrower obligation",
+      "statement": "Two requests using distinct fixture draws create separate output roots in this private test directory.",
+      "domain": "Two fresh launcher requests with successive distinct draws 17 and 29, each expanding one placeholder.",
+      "basis": "Different decimal components give distinct paths under the same private directory. A marker written only in the first directory must be absent from the second.",
+      "falsifier": "The directories coincide, the second directory is absent, either spelling is wrong, or the first marker appears in the second directory.",
+      "control": "q3",
+      "follows": "q5",
+      "expected": {
+        "parent": {
+          "return": "owned-17,owned-29,true,true,false"
+        },
+        "fix": {
+          "return": "owned-17,owned-29,true,true,false"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Single-pass placeholder expansion should preserve the contents and left-to-right order of the output directory selected for a launcher request.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`OutputDirTests` validates the real filesystem path and checks two random values are unequal in its sample. Two draws can coincide. The refactor preserves independent expansion. `LauncherConstants` describes a unique number for each run. The collision observation tests whether a second request can reuse an existing root. No speedup for an application is claimed.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[OutputDir.java](https://github.com/junit-team/junit-framework/blob/17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/junit-platform-launcher/src/main/java/org/junit/platform/launcher/listeners/OutputDir.java) · [OutputDirTests.java](https://github.com/junit-team/junit-framework/blob/17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/platform-tests/src/test/java/org/junit/platform/launcher/listeners/OutputDirTests.java) · [junit-platform-launcher.gradle.kts](https://github.com/junit-team/junit-framework/blob/17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/junit-platform-launcher/junit-platform-launcher.gradle.kts) · [LauncherDiscoveryRequestBuilder.java](https://github.com/junit-team/junit-framework/blob/17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/junit-platform-launcher/src/main/java/org/junit/platform/launcher/core/LauncherDiscoveryRequestBuilder.java) · [HierarchicalOutputDirectoryCreator.java](https://github.com/junit-team/junit-framework/blob/17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/junit-platform-launcher/src/main/java/org/junit/platform/launcher/core/HierarchicalOutputDirectoryCreator.java) · [LauncherConstants.java](https://github.com/junit-team/junit-framework/blob/17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/junit-platform-launcher/src/main/java/org/junit/platform/launcher/LauncherConstants.java) · [Parent OutputDir.java](https://github.com/junit-team/junit-framework/blob/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08/junit-platform-launcher/src/main/java/org/junit/platform/launcher/listeners/OutputDir.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/public",
+    "setupTask": "landed-tests",
+    "provider": "org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16",
+      "job": "20261201-081310-resolve-1e954b02dc92-junit-framework-604",
+      "receipt": "verification/readiness/receipts/1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16.json",
+      "sha256": "bc7b84fbf0b5ee6f0741ec9f0974ca2ff788bb9b690082c86897e99634198327"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "junit-framework-6046"
+  }
+}

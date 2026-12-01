@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37586",
+  "revisions": {
+    "parent": "e52815a5cbb01bc9f3a585f1425644091f38d820",
+    "fix": "a13ae0678b35b4d676f47ce3b05c0acae8b38163"
+  },
+  "entry": "org.springframework.util.NumberUtils",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use x = 0x1.0p63, exactly +2^63.",
+      "prediction": "Before, expect Long.MAX_VALUE. After, expect IllegalArgumentException.",
+      "basis": "The largest signed long is 2^63 − 1. Narrowing via Double.longValue() saturates at that limit.",
+      "refutation": "The positive boundary returns a Long on the merge or raises no overflow signal.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "Long/9223372036854775807"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the sign, x = -0x1.0p63.",
+      "prediction": "Both return Long.MIN_VALUE exactly.",
+      "basis": "The signed range includes its negative endpoint. Rejection at both endpoints would lose one legal value.",
+      "refutation": "The merge rejects or rounds the negative endpoint.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "Long/-9223372036854775808"
+        },
+        "fix": {
+          "return": "Long/-9223372036854775808"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use -1.75 with the same target.",
+      "prediction": "Both return Long(-1).",
+      "basis": "In-range conversion truncates towards zero.",
+      "refutation": "Either returns -2, a different type or an exception.",
+      "control": "Independent expected readback: In-range conversion truncates towards zero.",
+      "expected": {
+        "parent": {
+          "return": "Long/-1"
+        },
+        "fix": {
+          "return": "Long/-1"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "At public DefaultConversionService.convert, hold the source 1.0e20 fixed and target BigInteger.class.",
+      "prediction": "Before, expect BigInteger.valueOf(Long.MAX_VALUE). After, expect the integer 100000000000000000000.",
+      "basis": "10^20 lies beyond signed long yet is exactly representable as this double and has an integral BigInteger representation.",
+      "refutation": "The service clips the result on the merge, throws for this finite input or drops decimal places.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "9223372036854775807"
+        },
+        "fix": {
+          "return": "100000000000000000000"
+        }
+      }
+    }
+  ]
+}

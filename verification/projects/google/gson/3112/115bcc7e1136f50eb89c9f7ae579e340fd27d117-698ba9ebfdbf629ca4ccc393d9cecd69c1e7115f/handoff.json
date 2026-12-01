@@ -1,0 +1,80 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/google/gson/pull/3112",
+  "revisions": {
+    "parent": "115bcc7e1136f50eb89c9f7ae579e340fd27d117",
+    "fix": "698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "gson-3112",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/b6540b285b970dae60522fbba8ce7a780fd7d678dcc11ae3fc409e98ebc2049c.json",
+      "receipt": "verification/readiness/receipts/b6540b285b970dae60522fbba8ce7a780fd7d678dcc11ae3fc409e98ebc2049c.json",
+      "receiptKey": "b6540b285b970dae60522fbba8ce7a780fd7d678dcc11ae3fc409e98ebc2049c",
+      "job": "20261201-043000-java-pr-fast-follow-gson-3112-landed-tes-1f4bfb91",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "24b76db9498f5bc95d877d3c29c5e9a806533111e6da981a2bbb754b438855cc",
+      "testsExecuted": 16,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests/artifacts-fix.json",
+          "sha256": "298d7011731fc642c8e9f31b25ec608f2c3cae125bd9b94c09e3a5723b94fc08",
+          "contents": {
+            "case": "gson-3112",
+            "changedSources": [
+              "com/google/gson/internal/bind/TypeAdapterRuntimeTypeWrapper"
+            ],
+            "jars": [
+              {
+                "bytes": 318547,
+                "changedClasses": {
+                  "com/google/gson/internal/bind/TypeAdapterRuntimeTypeWrapper.class": "67ea338ab31cc56c7e129bda3a95157422aca9d5597e13008ddf325a060f2c52"
+                },
+                "name": "gson-2.14.1-SNAPSHOT.jar",
+                "sha256": "6dff7278b3b9777948151ea567614237c654aaa1db9c73cc761792c67682dbb5"
+              }
+            ],
+            "revision": "698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests/artifacts-parent.json",
+          "sha256": "fe002b6a16b468fdd59cebf7a2d8e002dd47d0ec2eaf9cfef9b0477a5a115c84",
+          "contents": {
+            "case": "gson-3112",
+            "changedSources": [
+              "com/google/gson/internal/bind/TypeAdapterRuntimeTypeWrapper"
+            ],
+            "jars": [
+              {
+                "bytes": 318447,
+                "changedClasses": {
+                  "com/google/gson/internal/bind/TypeAdapterRuntimeTypeWrapper.class": "dde780ba02537e893905a27c5a724013ff55580c543f160c215c5cfd42f7aa71"
+                },
+                "name": "gson-2.14.1-SNAPSHOT.jar",
+                "sha256": "386a20c49ae65b70af0d6bf15e88e6233fe65fb3f3477fc196b64a9d90c1eb3e"
+              }
+            ],
+            "revision": "115bcc7e1136f50eb89c9f7ae579e340fd27d117",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

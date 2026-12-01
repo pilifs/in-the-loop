@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-spring-framework-375-4c53b2dd",
+  "title": "Review https://github.com/spring-projects/spring-framework/pull/37593 on the pinned landed change",
+  "description": "Profile expressions missing an operand or an operator should fail during construction, before they can select a component.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-spring-framewor-37593-c96768579000",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "spring-framework-37593",
+    "work": "4c53b2dd554f4c93087c7cb7e3c5a84039c2c3df6d93efe544f8eb8099af80b4"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-spring-framework-375-1d298b9f"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37593/4b0880ef1b639c24cee7e27663d6a62af73df031-02ae0d4790499ae81c66020f1fbaa1a5855234c4 f49bb9f6343dbabcbe03b770650ec95e2a21838306bffcad2419db74479b3230"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-framework/37593/4b0880ef1b639c24cee7e27663d6a62af73df031-02ae0d4790499ae81c66020f1fbaa1a5855234c4/runs"
+  ]
+}

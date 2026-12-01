@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37718",
+  "revisions": {
+    "parent": "ef3426f033060917e38d519c43dc47f30c036774",
+    "fix": "797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1"
+  },
+  "entry": "org.springframework.util.FileCopyUtils",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Set destination to `src` itself.",
+      "prediction": "Both return 0. The parent leaves `src` empty. The merge preserves all three original bytes.",
+      "basis": "An output stream opened on the input truncates the underlying file. The landed Javadoc defines self-copy as doing no work.",
+      "refutation": "Either return differs from 0, or the parent retains or the merge loses any original byte.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,[],[]"
+        },
+        "fix": {
+          "return": "0,[65, 0, 66],[65, 0, 66]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the destination spelling to `sub/../src`, with `sub` already present.",
+      "prediction": "Parent returns 0 and empties the file. Merge returns 0 and both spellings still read `41 00 42`.",
+      "basis": "Traversing an existing directory then its parent resolves to the original file.",
+      "refutation": "The result or final bytes depend on the alias on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,[],[]"
+        },
+        "fix": {
+          "return": "0,[65, 0, 66],[65, 0, 66]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Set destination to a distinct, initially absent `dst`.",
+      "prediction": "Both return 3 and both paths read `41 00 42`.",
+      "basis": "A normal copy transfers exactly the independently known three-byte payload.",
+      "refutation": "Either destination is absent or different, the source changes, or the count is wrong.",
+      "control": "Independent expected readback: A normal copy transfers exactly the independently known three-byte payload.",
+      "expected": {
+        "parent": {
+          "return": "3,[65, 0, 66],[65, 0, 66]"
+        },
+        "fix": {
+          "return": "3,[65, 0, 66],[65, 0, 66]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Set destination to a separate hard link to `src` in the same temporary filesystem. Verify identity with `Files.isSameFile` before calling.",
+      "prediction": "Parent returns 0 and both names become empty. Merge returns 0 and both retain the original bytes.",
+      "basis": "The two names identify one underlying file even though normalizing their paths leaves two different strings.",
+      "refutation": "On a filesystem supporting hard links, the merge changes either name’s contents.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,[],[]"
+        },
+        "fix": {
+          "return": "0,[65, 0, 66],[65, 0, 66]"
+        }
+      }
+    }
+  ]
+}

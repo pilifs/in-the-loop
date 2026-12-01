@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-collect-692-10d12a6d5b0b-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/apache/commons-collections/pull/692 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-collections/pull/692 on the pinned landed change",
+        "description": "Retaining against a bag containing more copies should preserve every copy already in the receiver and report that it did not change.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-collect-692-10d12a6d5b0b",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-commons-collections-e27c5c22"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Repeat incomplete JVM class-origin observations and retain the exact loader diagnostic",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-collections/692/e776a1cc9ac10a968c34fac26417fe95435c3ed0-eca074f6e218df3a1da6da24e302f6d50914870b a398596484e15d7cf1f3134f3682234f0697036b39814a712d64f65eaab05eaa"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-collections/692/e776a1cc9ac10a968c34fac26417fe95435c3ed0-eca074f6e218df3a1da6da24e302f6d50914870b/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

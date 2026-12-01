@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a",
+  "title": "Review https://github.com/google/gson/pull/3130 on the pinned landed change",
+  "description": "A stream failure while reading a registered tree deserializer’s input should reach the adapter caller as the original checked IOException.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-gson-3130-6176b6ea6bb4",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "gson-3130",
+    "work": "9b812e6a82d43455e30a5aeb9b362ab31c9a3834d03bb30a9b74b368d9571756"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-gson-3130-landed-tes-1137e51c"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/gson/3130/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4-c616243d1d78c0466b53be39f893094ebb7c6918 6f1a431e5d054dbda19ae1943707ad990f572f5868cb5ec59b986fd41ca4df4f"
+    }
+  ],
+  "outputs": [
+    "verification/projects/google/gson/3130/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4-c616243d1d78c0466b53be39f893094ebb7c6918/runs"
+  ]
+}

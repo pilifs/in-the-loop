@@ -1,0 +1,86 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6111",
+  "revisions": {
+    "parent": "6c686ef812a7830217bbd8b75e9213aa78880352",
+    "fix": "eb84c3c12895b8346f6a9f2faa0f703720e199d7"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "junit-framework-6111",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/b97fbdcaf02d94a798c2683a8ec59859a48976dc5647e2214762c6474afe3141.json",
+      "receipt": "verification/readiness/receipts/b97fbdcaf02d94a798c2683a8ec59859a48976dc5647e2214762c6474afe3141.json",
+      "receiptKey": "b97fbdcaf02d94a798c2683a8ec59859a48976dc5647e2214762c6474afe3141",
+      "job": "20261201-043000-java-pr-fast-follow-junit-framework-6111-2b83d0e1",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "7d14ff15a366af3002a31a11fc2a132834b050be559c3063c2a36efec4a83b5f",
+      "testsExecuted": 35,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests/artifacts-fix.json",
+          "sha256": "4f6ea7452fdf9c022836cc7df6b5808a18bd515fd72c5d6015d32bf114144ff2",
+          "contents": {
+            "case": "junit-framework-6111",
+            "changedSources": [
+              "org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy"
+            ],
+            "jars": [
+              {
+                "bytes": 325534,
+                "changedClasses": {
+                  "org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy$1.class": "646fdc7fac3850ec87b20784b291433b7c51b46dbc13556f480253d4606dcade",
+                  "org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy$2.class": "d67d2b16d5a2e519b18631a7a9accbc30f206fdd47a281c71f93a1d71f10a295",
+                  "org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy$3.class": "fddd7634a4e0d3b28079db1ef2dcba8c5b70e6684df6e00032fdb9221df223bc",
+                  "org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy.class": "eb8eaf82238877530faf007ef1be96fc2310512a4a5a08150ad4dd38630e0e7d"
+                },
+                "name": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
+                "sha256": "3d9be4ab5506d661e259eaf474d11b4d753ebe7e1803055ff70bbf64cb57eed9"
+              }
+            ],
+            "revision": "eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests/artifacts-parent.json",
+          "sha256": "d44ec9821c84d3858c1569e9dc0309b406697b5472061787520c1ca7022f5f2e",
+          "contents": {
+            "case": "junit-framework-6111",
+            "changedSources": [
+              "org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy"
+            ],
+            "jars": [
+              {
+                "bytes": 325540,
+                "changedClasses": {
+                  "org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy$1.class": "646fdc7fac3850ec87b20784b291433b7c51b46dbc13556f480253d4606dcade",
+                  "org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy$2.class": "849d96c8c6958b400a6f45d0c1491ab0cf82f67d913359f796e256bd49c4e1dc",
+                  "org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy$3.class": "fddd7634a4e0d3b28079db1ef2dcba8c5b70e6684df6e00032fdb9221df223bc",
+                  "org/junit/platform/engine/support/hierarchical/DefaultParallelExecutionConfigurationStrategy.class": "eb8eaf82238877530faf007ef1be96fc2310512a4a5a08150ad4dd38630e0e7d"
+                },
+                "name": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
+                "sha256": "57534fd03526a944eb26a9cec28c96e0b72f23d0a572df51c028ae145f19ed67"
+              }
+            ],
+            "revision": "6c686ef812a7830217bbd8b75e9213aa78880352",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

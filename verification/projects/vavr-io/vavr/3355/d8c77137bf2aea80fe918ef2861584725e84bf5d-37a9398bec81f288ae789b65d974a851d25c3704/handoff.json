@@ -1,0 +1,84 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/vavr-io/vavr/pull/3355",
+  "revisions": {
+    "parent": "d8c77137bf2aea80fe918ef2861584725e84bf5d",
+    "fix": "37a9398bec81f288ae789b65d974a851d25c3704"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "vavr-3355",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/587a008f289e20031429236d6e418be27d2a44e701c01164a4dab76d6ff8f477.json",
+      "receipt": "verification/readiness/receipts/587a008f289e20031429236d6e418be27d2a44e701c01164a4dab76d6ff8f477.json",
+      "receiptKey": "587a008f289e20031429236d6e418be27d2a44e701c01164a4dab76d6ff8f477",
+      "job": "20261201-043000-java-pr-fast-follow-vavr-3355-landed-tes-9f6becf7",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "425107ced4de135b8b38b2c7ce9e4eb3ed1e2737d9c94054e9ab7432584a7e4e",
+      "testsExecuted": 68,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests/artifacts-fix.json",
+          "sha256": "3da59082c778ae6fd5cee478d1cf85ffaf2284cfb946fe093f21e00d785df8d1",
+          "contents": {
+            "case": "vavr-3355",
+            "changedSources": [
+              "io/vavr/collection/RedBlackTree"
+            ],
+            "jars": [
+              {
+                "bytes": 1081128,
+                "changedClasses": {
+                  "io/vavr/collection/RedBlackTree$1.class": "06f805953032bca9ef1a9bfdf4fa82bfc1da75b99b3352803334a60fd76e6ea4",
+                  "io/vavr/collection/RedBlackTree$Color.class": "386beea3fb59a43e2abeac0bda35ced0cb76e0c1ccdc821ffaab25dc3f087d83",
+                  "io/vavr/collection/RedBlackTree.class": "dd9f6560a998857a3d9ca3f3dc3b8dc71e465895c90633763627dd1575538e1c"
+                },
+                "name": "vavr-2.0.0-SNAPSHOT.jar",
+                "sha256": "21f4e577da0fd404c7bdf6a5d58c0047f1fc1320b95d320cc9ae7cc75adb9745"
+              }
+            ],
+            "revision": "37a9398bec81f288ae789b65d974a851d25c3704",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests/artifacts-parent.json",
+          "sha256": "137d6a3f1afcd21970ab1699ba30205ff844ffadc573c5d08b95a8fa1aa3670a",
+          "contents": {
+            "case": "vavr-3355",
+            "changedSources": [
+              "io/vavr/collection/RedBlackTree"
+            ],
+            "jars": [
+              {
+                "bytes": 1081826,
+                "changedClasses": {
+                  "io/vavr/collection/RedBlackTree$1.class": "06f805953032bca9ef1a9bfdf4fa82bfc1da75b99b3352803334a60fd76e6ea4",
+                  "io/vavr/collection/RedBlackTree$Color.class": "386beea3fb59a43e2abeac0bda35ced0cb76e0c1ccdc821ffaab25dc3f087d83",
+                  "io/vavr/collection/RedBlackTree.class": "dd9f6560a998857a3d9ca3f3dc3b8dc71e465895c90633763627dd1575538e1c"
+                },
+                "name": "vavr-2.0.0-SNAPSHOT.jar",
+                "sha256": "1b5ab71c2a720d4b94aea71f939109a9e5333bdb8cbdb24cb7086f542475ac3a"
+              }
+            ],
+            "revision": "d8c77137bf2aea80fe918ef2861584725e84bf5d",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

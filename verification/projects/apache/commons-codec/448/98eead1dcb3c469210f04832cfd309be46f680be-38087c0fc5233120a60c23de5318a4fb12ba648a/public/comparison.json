@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-codec/pull/448",
+  "revisions": {
+    "parent": "98eead1dcb3c469210f04832cfd309be46f680be",
+    "fix": "38087c0fc5233120a60c23de5318a4fb12ba648a"
+  },
+  "entry": "org.apache.commons.codec.language.MatchRatingApproachEncoder",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Compare `\"--\"` with `\"Smith\"`.",
+      "prediction": "Parent throws `StringIndexOutOfBoundsException`. Merge returns `false`.",
+      "basis": "Cleaning two hyphens leaves an empty string. The parent’s vowel step takes its first character.",
+      "refutation": "The parent returns normally, or the merge throws or returns `true`.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "StringIndexOutOfBoundsException"
+        },
+        "fix": {
+          "return": "false"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the positions of those two names.",
+      "prediction": "Parent throws the same exception on the second cleaned name. Merge returns `false`.",
+      "basis": "An absence of phonetic content cannot become a match by exchanging the two arguments.",
+      "refutation": "An exception survives on the merge or reversal changes the merged answer.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "StringIndexOutOfBoundsException"
+        },
+        "fix": {
+          "return": "false"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Compare `\"Smith\"` with `\"SMITH\"`.",
+      "prediction": "Both return `true`.",
+      "basis": "The MRA comparison accepts two equal names ignoring case after its trivial-input exclusions.",
+      "refutation": "Either revision rejects this ordinary case.",
+      "control": "Independent expected readback: The MRA comparison accepts two equal names ignoring case after its trivial-input exclusions.",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Compare `\"--\"` with `\".,\"` and independently read `encode` for each.",
+      "prediction": "Both encoders return the empty string for both names. The comparison throws on the parent and returns `false` on the merge.",
+      "basis": "Two different spellings that both encode to nothing supply no positive match evidence.",
+      "refutation": "The merged comparison returns `true` or fails despite both encodings being empty.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "StringIndexOutOfBoundsException||"
+        },
+        "fix": {
+          "return": "false||"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Compare `\"--\"` with itself. Also read its encoding.",
+      "prediction": "Both revisions are predicted to return `true` with an empty encoding. This leaves a discrepancy if the domain requires every name cleaned to empty to be unmatchable.",
+      "basis": "The raw case-insensitive equality shortcut still precedes cleaning. Ordinary raw empty-string comparisons already return `false`.",
+      "refutation": "The merge returns `false` for the identical punctuation pair or its encoding is nonempty.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true||"
+        },
+        "fix": {
+          "return": "true||"
+        }
+      }
+    }
+  ]
+}

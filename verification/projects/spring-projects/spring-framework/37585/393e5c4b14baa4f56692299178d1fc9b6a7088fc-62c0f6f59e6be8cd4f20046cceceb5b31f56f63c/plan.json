@@ -1,0 +1,127 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37585",
+  "revisions": {
+    "parent": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
+    "fix": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c"
+  },
+  "summary": "Resolving an alias to a different target should validate the new binding through the registry’s existing alias check.",
+  "entry": "Use a SimpleAliasRegistry subclass whose protected checkForAliasCircle(name,alias) records its arguments, then delegates to super. Register (`slot`,a) and (`a`,b); clear the registration log. Through the public resolveAliases call rewrite only slot to bean. Read the trace of the subclass’s existing validation hook, then the canonical names of a and b. All specified bindings are acyclic.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37585.1",
+      "role": "Intent",
+      "statement": "Parent installs the target without invoking the hook. Merge records exactly [(bean,a)] before installation. Both canonical names become bean.",
+      "domain": "Register the two bindings in that order and rewrite the target.",
+      "basis": "A target rewrite changes the registered edge into bean→a in registerAlias argument order. A subclass can observe whether it receives the new pair for validation.",
+      "falsifier": "Wrong or repeated arguments, no merged call, or either canonical read losing the bean binding.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],bean,bean,false"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37585.2",
+      "role": "Variation",
+      "statement": "Parent trace is still empty; merged trace remains [(bean,a)]. Both yield bean for a and b.",
+      "domain": "Reverse only the registration calls, clear the log at the same point and repeat.",
+      "basis": "The two registrations lead to the same starting mapping; a is the only alias whose target needs replacement.",
+      "falsifier": "Registration order changes validation, its arguments or the terminal name.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],bean,bean,false"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37585.3",
+      "role": "Control",
+      "statement": "Both record exactly [(bean,a)] and return bean.",
+      "domain": "On a fresh instance register (bean,a) directly and read canonicalName(a).",
+      "basis": "The existing public registration path validates a new target/name binding before storing it.",
+      "falsifier": "Either pin skips or duplicates validation, or reports a different canonical name.",
+      "control": "Independent expected readback: The existing public registration path validates a new target/name binding before storing it.",
+      "expected": {
+        "parent": {
+          "return": "[bean/a],bean"
+        },
+        "fix": {
+          "return": "[bean/a],bean"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37585.4",
+      "role": "Challenge",
+      "statement": "The parent installs bean without the hook and both reads yield bean. The merge propagates the identical veto before mutation and both reads still yield slot.",
+      "domain": "Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b).",
+      "basis": "A validation veto can show precisely when the proposed binding becomes externally visible.",
+      "falsifier": "The merge swallows the veto, replaces the binding despite it or reports a different terminal name.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],slot,slot,true"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "spring-projects/spring-framework#37585.5",
+      "role": "Remaining defect",
+      "statement": "Predict X returns final but Y returns middle on both pins, despite exactly the same pre-call binding. X visits alias a twice after the prior successful target-only rewrite.",
+      "domain": "Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean→middle, middle→final and all other strings to themselves; then call canonicalName(a).",
+      "basis": "The target-change path appends the already registered alias to the traversal list. The second visit resolves the intermediate result again within one public call.",
+      "falsifier": "Both registries finish at middle on the merge, or X never visits the intermediate target.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "final,middle"
+        },
+        "fix": {
+          "return": "final,middle"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Resolving an alias to a different target should validate the new binding through the registry’s existing alias check.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The merged SimpleAliasRegistryTests cover validation of a target-only rewrite. The public callback trace and controlled veto extend that evidence to the argument order and post-call binding. Checking only the final bean name on successful resolution would miss the change.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[SimpleAliasRegistry.java](https://github.com/spring-projects/spring-framework/blob/62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/spring-core/src/main/java/org/springframework/core/SimpleAliasRegistry.java) · [SimpleAliasRegistryTests.java](https://github.com/spring-projects/spring-framework/blob/62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/spring-core/src/test/java/org/springframework/core/SimpleAliasRegistryTests.java) · [spring-core.gradle](https://github.com/spring-projects/spring-framework/blob/62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/spring-core/spring-core.gradle) · [Parent SimpleAliasRegistry.java](https://github.com/spring-projects/spring-framework/blob/393e5c4b14baa4f56692299178d1fc9b6a7088fc/spring-core/src/main/java/org/springframework/core/SimpleAliasRegistry.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/public",
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.core.SimpleAliasRegistry",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "spring-framework-37585"
+  }
+}

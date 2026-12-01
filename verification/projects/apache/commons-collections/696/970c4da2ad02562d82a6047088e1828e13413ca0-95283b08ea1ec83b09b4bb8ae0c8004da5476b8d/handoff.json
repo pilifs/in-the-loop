@@ -1,0 +1,80 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-collections/pull/696",
+  "revisions": {
+    "parent": "970c4da2ad02562d82a6047088e1828e13413ca0",
+    "fix": "95283b08ea1ec83b09b4bb8ae0c8004da5476b8d"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "commons-collections-696",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/8184957b945550c3af0b7493b90b57aa9e7d6cec09aa44fe80dcec9a7a051dcf.json",
+      "receipt": "verification/readiness/receipts/8184957b945550c3af0b7493b90b57aa9e7d6cec09aa44fe80dcec9a7a051dcf.json",
+      "receiptKey": "8184957b945550c3af0b7493b90b57aa9e7d6cec09aa44fe80dcec9a7a051dcf",
+      "job": "20261201-043000-java-pr-fast-follow-commons-collections-c3034f91",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "2fe4fffeb6a4e13b5d45a0b0f6ad1195cd8148699edacc80a8bdea70fa1bff9c",
+      "testsExecuted": 1,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/artifacts-fix.json",
+          "sha256": "528b5ac402c22419b97ba1bd27cdafc5ab84152d08a97efd9ae1819d22243d4f",
+          "contents": {
+            "case": "commons-collections-696",
+            "changedSources": [
+              "org/apache/commons/collections4/functors/SwitchTransformer"
+            ],
+            "jars": [
+              {
+                "bytes": 904778,
+                "changedClasses": {
+                  "org/apache/commons/collections4/functors/SwitchTransformer.class": "cd72803de5694962370cec3118bc1f43f3b510feabfc1084b4bbc66fa385a20f"
+                },
+                "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
+                "sha256": "0bde4030684b2c808cebb808631a7ecf52e5bfbda354eaec5d798b2bfccd7720"
+              }
+            ],
+            "revision": "95283b08ea1ec83b09b4bb8ae0c8004da5476b8d",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/artifacts-parent.json",
+          "sha256": "976fd675192ed3e2b6852490727b8580983136761687bf28c598882a1709ffae",
+          "contents": {
+            "case": "commons-collections-696",
+            "changedSources": [
+              "org/apache/commons/collections4/functors/SwitchTransformer"
+            ],
+            "jars": [
+              {
+                "bytes": 904708,
+                "changedClasses": {
+                  "org/apache/commons/collections4/functors/SwitchTransformer.class": "7ed353f95a103c8cfc6b5331d07840d57efc8eec846f081b9db0485930e39110"
+                },
+                "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
+                "sha256": "35d624ac2f97982b1fd27db4d1fa872cb16322dd025a614213597a53925da776"
+              }
+            ],
+            "revision": "970c4da2ad02562d82a6047088e1828e13413ca0",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

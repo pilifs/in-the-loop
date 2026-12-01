@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-io/pull/932",
+  "revisions": {
+    "parent": "841736875c179084964a688753c3857003e709a1",
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+  },
+  "summary": "A reader positioned partway through a sequence should skip at most the characters still available, even when the request is the largest positive long.",
+  "entry": "Construct a fresh `CharSequenceReader(\"abc\")`, read `a` then `b`, and call `mark(0)`. Record the return from `skip(n)`, the next character or EOF, and the character read after `reset()`.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-io#932.1",
+      "role": "Intent",
+      "statement": "Parent: −1 skipped, then `b`. Landed: 1 skipped, then EOF. Reset yields `c` on both.",
+      "domain": "Use `n = Long.MAX_VALUE` at index 2.",
+      "basis": "Only one character remains. On the parent, adding the request to index 2 wraps and narrowing the result yields index 1.",
+      "falsifier": "A different count, next character, or restored position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,98,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-io#932.2",
+      "role": "Variation",
+      "statement": "Parent: −2 skipped, then `a`. Landed: 1 skipped, then EOF. Reset still yields `c`.",
+      "domain": "Change only the request to `Long.MAX_VALUE - 1`.",
+      "basis": "The overflowing parent sum now narrows to zero. The remaining extent stays one.",
+      "falsifier": "The parent returns −1 again, or the landed reader rewinds.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-2,97,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-io#932.3",
+      "role": "Control",
+      "statement": "Both return 1, reach EOF and reset to `c`.",
+      "domain": "From the same mark request exactly 1.",
+      "basis": "The exact remaining distance fits in both arithmetic types.",
+      "falsifier": "A wrong count or position on either pin.",
+      "control": "Independent expected readback: The exact remaining distance fits in both arithmetic types.",
+      "expected": {
+        "parent": {
+          "return": "1,-1,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-io#932.4",
+      "role": "Challenge",
+      "statement": "Both return 0 while the cursor lies beyond the current end. After regrowth the next character is `c`.",
+      "domain": "Back the reader with `StringBuilder(\"abc\")`. After marking at index 2 shrink it to length 1, request the maximum skip, then restore `bc` and read.",
+      "basis": "Changing the backing length does not move the saved cursor. Regrowth makes its position observable.",
+      "falsifier": "A zero count followed by `b` or EOF after regrowth.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,99"
+        },
+        "fix": {
+          "return": "0,99"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A reader positioned partway through a sequence should skip at most the characters still available, even when the request is the largest positive long.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports the maximum-count example. The pinned tests exercise large requests, subsequences, reset, and a shrinking sequence. The adjacent-count parent result follows from Java long and int arithmetic. A count assertion alone misses cursor corruption.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[CharSequenceReader.java](https://github.com/apache/commons-io/blob/8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/src/main/java/org/apache/commons/io/input/CharSequenceReader.java) · [CharSequenceReaderTest.java](https://github.com/apache/commons-io/blob/8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/src/test/java/org/apache/commons/io/input/CharSequenceReaderTest.java) · [pom.xml](https://github.com/apache/commons-io/blob/8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/pom.xml) · [Parent CharSequenceReader.java](https://github.com/apache/commons-io/blob/841736875c179084964a688753c3857003e709a1/src/main/java/org/apache/commons/io/input/CharSequenceReader.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.io.input.CharSequenceReader",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-io-932"
+  }
+}

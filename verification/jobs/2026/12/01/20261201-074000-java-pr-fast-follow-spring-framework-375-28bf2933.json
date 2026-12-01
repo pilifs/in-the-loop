@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933",
+  "title": "Review https://github.com/spring-projects/spring-framework/pull/37586 on the pinned landed change",
+  "description": "Converting a floating-point number to an integral target should reject a value that falls outside the target’s range.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-spring-framewor-37586-22449d3d159b",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "spring-framework-37586",
+    "work": "28bf29337ebc8f81c7d336dba2e867cc78188b72e6706be7b4b76ca6619d0786"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-spring-framework-375-de286c89"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37586/e52815a5cbb01bc9f3a585f1425644091f38d820-a13ae0678b35b4d676f47ce3b05c0acae8b38163 38bd257ac4e1d297764e6a06889aa9b153181c257c748984dfe9b9671d1d63a7"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-framework/37586/e52815a5cbb01bc9f3a585f1425644091f38d820-a13ae0678b35b4d676f47ce3b05c0acae8b38163/runs"
+  ]
+}

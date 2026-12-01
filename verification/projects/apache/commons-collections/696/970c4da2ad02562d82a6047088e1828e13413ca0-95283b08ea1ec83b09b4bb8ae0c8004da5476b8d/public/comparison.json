@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-collections/pull/696",
+  "revisions": {
+    "parent": "970c4da2ad02562d82a6047088e1828e13413ca0",
+    "fix": "95283b08ea1ec83b09b4bb8ae0c8004da5476b8d"
+  },
+  "entry": "org.apache.commons.collections4.functors.SwitchTransformer",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Insert entries in order A, B, null.",
+      "prediction": "Both produce [\"A\",\"D\"]. The parent leaves keys [A,B]. The merge leaves [A,B,null] with the identical default transformer.",
+      "basis": "LinkedHashMap preserves insertion order. A switch dispatches to the first match and treats null as the fallback.",
+      "refutation": "A different selection, missing merged entry or replaced fallback.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A,D,AB,false"
+        },
+        "fix": {
+          "return": "A,D,ABD,true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of the two ordinary entries.",
+      "prediction": "Results become [\"B\",\"D\"] on both. Keys after construction are [B,A] on the parent and [B,A,null] on the merge.",
+      "basis": "Only first-match priority changed.",
+      "refutation": "B fails to win or the merged map changes order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "B,D,BA,false"
+        },
+        "fix": {
+          "return": "B,D,BAD,true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use an empty mutable LinkedHashMap.",
+      "prediction": "Both construct a transformer returning null on \"x\", leaving the map empty.",
+      "basis": "There is neither a selected case nor a default.",
+      "refutation": "An exception, an added entry, or a non-null result.",
+      "control": "Independent expected readback: There is neither a selected case nor a default.",
+      "expected": {
+        "parent": {
+          "return": "null,null,,false"
+        },
+        "fix": {
+          "return": "null,null,,false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Pass Collections.unmodifiableMap over the original ordered map.",
+      "prediction": "Parent throws UnsupportedOperationException during construction. Merged construction and both transformations succeed and the underlying keys remain [A,B,null].",
+      "basis": "Changing writability changes neither mapping nor iteration order.",
+      "refutation": "The merge requires remove support, or accepts the map but loses its default.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "UnsupportedOperationException"
+        },
+        "fix": {
+          "return": "A,D,ABD,true"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Use a TreeMap with a null-safe comparator sorting two distinct predicates by ID 1 then 2. Both match \"x\" and compare equal by Object.equals/hashCode. Entries map to \"first\" and \"second\".",
+      "prediction": "Parent iterates both ordered keys and returns \"first\". Predict the merge returns \"second\" because copying into LinkedHashMap coalesces these keys.",
+      "basis": "TreeMap identifies keys by its comparator and defines that iteration order even when inconsistent with equals. Hash-based copies use equals.",
+      "refutation": "Both original mappings survive switch construction and the merged call returns \"first\".",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "first"
+        },
+        "fix": {
+          "return": "second"
+        }
+      }
+    }
+  ]
+}

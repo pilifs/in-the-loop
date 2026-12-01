@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/google/gson/pull/3130",
+  "revisions": {
+    "parent": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
+    "fix": "c616243d1d78c0466b53be39f893094ebb7c6918"
+  },
+  "entry": "com.google.gson.GsonBuilder",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use the incomplete prefix `{\"value\":` and then the sentinel.",
+      "prediction": "Parent throws JsonIOException whose cause is the sentinel. Landed throws the identical checked sentinel. The deserializer receives no tree on either.",
+      "basis": "The failure occurs while reading the tree. The Reader and public adapter both declare IOException.",
+      "refutation": "Any replacement exception, dropped cause, or invocation of the deserializer on incomplete input.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "JsonIOException/sentinel,0"
+        },
+        "fix": {
+          "return": "sentinel,0"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the prefix to the empty string, keeping the throwing Reader.",
+      "prediction": "Parent wraps the same sentinel. Landed throws it directly, with zero deserializer calls on both.",
+      "basis": "A read failure before the first token is still an I/O failure. It is distinct from a successful EOF read.",
+      "refutation": "The merge returns null as if the Reader had reached normal EOF.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "JsonIOException/sentinel,0"
+        },
+        "fix": {
+          "return": "sentinel,0"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use an ordinary StringReader containing only `[`, ending normally.",
+      "prediction": "Both throw JsonSyntaxException with an EOFException cause while reading the unfinished array.",
+      "basis": "Truncated syntax is classified separately from the stream’s sentinel failure.",
+      "refutation": "Either returns a tree, or the merged adapter leaks the raw EOFException here.",
+      "control": "Independent expected readback: Truncated syntax is classified separately from the stream’s sentinel failure.",
+      "expected": {
+        "parent": {
+          "return": "JsonSyntaxException/EOFException,0"
+        },
+        "fix": {
+          "return": "JsonSyntaxException/EOFException,0"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Supply valid input `1`; let the registered deserializer throw its own JsonIOException wrapping an IOException.",
+      "prediction": "Both propagate the identical application-created JsonIOException, after exactly one callback.",
+      "basis": "The operation that failed is the user callback, after tree reading completed.",
+      "refutation": "The merge unwraps or replaces this exception as well.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "callback,1"
+        },
+        "fix": {
+          "return": "callback,1"
+        }
+      }
+    }
+  ]
+}

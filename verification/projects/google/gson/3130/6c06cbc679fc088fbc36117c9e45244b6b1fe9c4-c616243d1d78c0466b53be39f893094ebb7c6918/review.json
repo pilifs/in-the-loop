@@ -1,0 +1,351 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/google/gson/pull/3130",
+  "kind": "landed",
+  "summary": "A stream failure while reading a registered tree deserializer’s input should reach the adapter caller as the original checked IOException.",
+  "revisions": {
+    "parent": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
+    "fix": "c616243d1d78c0466b53be39f893094ebb7c6918"
+  },
+  "compare": "https://github.com/google/gson/compare/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4...c616243d1d78c0466b53be39f893094ebb7c6918",
+  "submittedHead": "add7f8cffed473729588325eae3451659448e535",
+  "targetTip": "854c8255b625cf1e13c701a83ea9ccb4caaa576a",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "google/gson#3130.1",
+      "role": "Intent",
+      "statement": "Parent throws JsonIOException whose cause is the sentinel. Landed throws the identical checked sentinel. The deserializer receives no tree on either.",
+      "domain": "Use the incomplete prefix `{\"value\":` and then the sentinel.",
+      "basis": "The failure occurs while reading the tree. The Reader and public adapter both declare IOException.",
+      "falsifier": "Any replacement exception, dropped cause, or invocation of the deserializer on incomplete input.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "JsonIOException/sentinel,0"
+        },
+        "fix": {
+          "return": "sentinel,0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JsonIOException/sentinel,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "sentinel,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/receipts/2f8beb3b8a8fdd713db4806689b4fe13cb4a8654d003c73e778e0cb7df8f1b69.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "google/gson#3130.2",
+      "role": "Variation",
+      "statement": "Parent wraps the same sentinel. Landed throws it directly, with zero deserializer calls on both.",
+      "domain": "Change only the prefix to the empty string, keeping the throwing Reader.",
+      "basis": "A read failure before the first token is still an I/O failure. It is distinct from a successful EOF read.",
+      "falsifier": "The merge returns null as if the Reader had reached normal EOF.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "JsonIOException/sentinel,0"
+        },
+        "fix": {
+          "return": "sentinel,0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JsonIOException/sentinel,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "sentinel,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/receipts/922e49468f94dd5e1b525ad06c9ddf0db97e4e25db3c0be24928b50df50c5c41.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "google/gson#3130.3",
+      "role": "Control",
+      "statement": "Both throw JsonSyntaxException with an EOFException cause while reading the unfinished array.",
+      "domain": "Use an ordinary StringReader containing only `[`, ending normally.",
+      "basis": "Truncated syntax is classified separately from the stream’s sentinel failure.",
+      "falsifier": "Either returns a tree, or the merged adapter leaks the raw EOFException here.",
+      "control": "Independent expected readback: Truncated syntax is classified separately from the stream’s sentinel failure.",
+      "expected": {
+        "parent": {
+          "return": "JsonSyntaxException/EOFException,0"
+        },
+        "fix": {
+          "return": "JsonSyntaxException/EOFException,0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JsonSyntaxException/EOFException,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JsonSyntaxException/EOFException,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/receipts/9ec4cc9c4a43d31f66f5c7fa3c4759542661288edbca7f4dc755d5c561563041.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "google/gson#3130.4",
+      "role": "Challenge",
+      "statement": "Both propagate the identical application-created JsonIOException, after exactly one callback.",
+      "domain": "Supply valid input `1`; let the registered deserializer throw its own JsonIOException wrapping an IOException.",
+      "basis": "The operation that failed is the user callback, after tree reading completed.",
+      "falsifier": "The merge unwraps or replaces this exception as well.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "callback,1"
+        },
+        "fix": {
+          "return": "callback,1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "callback,1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "callback,1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/receipts/a7b99583102df9afe0053158dce1087aef796d23a1756318a5ebf58868d4f605.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A stream failure while reading a registered tree deserializer’s input should reach the adapter caller as the original checked IOException.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #1907 identifies the checked exception expected at the adapter boundary. TreeTypeAdaptersTest records empty and partial prefixes, syntax EOF, and a callback failure. A catch-all checking only that a read failed cannot classify these outcomes.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+      "finishedAt": "2026-12-01T08:06:58+00:00",
+      "receiptSha256": "7c5ac9f644f5c0649fd5a7bc07619484bad2e2b985a9300a324c055c57b1dba6",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/execution.json",
+      "openPairedClaims": {
+        "q1": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/receipts/8c42cea86ba6ea5053b157c6a42fe8f9c921e1427c925b7e095c3886799b2a55.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        },
+        "q2": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/receipts/f6b59f9de212e97d95d8581143d11ebfc791a87f4a6758ca36478b0b12f12041.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        },
+        "q3": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/receipts/d9afff279ccc2f80c1c807380ca1f9b57e5accd5e311f5f7c6d883b1256b4887.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        },
+        "q4": {
+          "status": "open",
+          "job": "20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a",
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/receipts/c6f650d54f0aa99135287e3aa66a9ae1e234489940aea8b363c6f14e83d3ceed.json",
+          "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3130-9b812e6a/change-plan/result.json",
+          "firstOperation": "the JVM did not load the declared caller from the bound entry provider"
+        }
+      }
+    },
+    {
+      "job": "20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "0be626cc568da34e0e2f242a899541a78a785d64",
+      "finishedAt": "2026-12-01T08:29:10+00:00",
+      "receiptSha256": "2209c1be19cc3fa1b8f8f1c7599526bd7f0007d0983f922e392b5a224fa18fdc",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-gson-3130-c4519dc3/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/fb0453e21bd77c5efd8df5b04e086b649f61de1cb27101a98282420beec4a20a.json",
+        "job": "20261201-043000-java-pr-fast-follow-gson-3130-landed-tes-1137e51c",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1269.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

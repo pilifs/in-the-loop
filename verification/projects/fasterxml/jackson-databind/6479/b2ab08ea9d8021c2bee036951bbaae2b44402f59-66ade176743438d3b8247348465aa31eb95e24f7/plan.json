@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6479",
+  "revisions": {
+    "parent": "b2ab08ea9d8021c2bee036951bbaae2b44402f59",
+    "fix": "66ade176743438d3b8247348465aa31eb95e24f7"
+  },
+  "summary": "A POJO node wrapping a JDK integral Number should expose its exact decimal value on conversion.",
+  "entry": "Wrap an `AtomicLong` in `new POJONode(counter)` and call `asDecimal()`. Compare by numeric value with a decimal constructed from the written integer string. Hold the counter fixed during each call.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6479.1",
+      "role": "Intent",
+      "statement": "Before, `9007199254740992`. After, `9007199254740993`.",
+      "domain": "Set the counter to `9007199254740993` (2⁵³+1).",
+      "basis": "Binary64 cannot represent the odd integer between the two neighboring even numbers. Decimal and `long` both can.",
+      "falsifier": "The parent preserves the odd value or the merge rounds it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740993"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6479.2",
+      "role": "Variation",
+      "statement": "Both return exactly `9007199254740992`.",
+      "domain": "Change only the counter value to `9007199254740992` (2⁵³).",
+      "basis": "A power of two is exactly representable in binary64.",
+      "falsifier": "Either result differs numerically.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740992"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6479.3",
+      "role": "Control",
+      "statement": "Both return `2.5`.",
+      "domain": "Wrap a custom `Number` whose `doubleValue()` is `2.5` and `longValue()` is `2`.",
+      "basis": "The fractional half is observable and exactly representable.",
+      "falsifier": "Either truncates the result to `2`.",
+      "control": "Independent expected readback: The fractional half is observable and exactly representable.",
+      "expected": {
+        "parent": {
+          "return": "2.5"
+        },
+        "fix": {
+          "return": "2.5"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6479.4",
+      "role": "Challenge",
+      "statement": "On the parent both give the rounded value from Intent, with a present optional. On the merge both give the exact odd value, also present.",
+      "domain": "At 2⁵³+1 read the same node via `asDecimal(BigDecimal.ZERO)` and `asDecimalOpt()`.",
+      "basis": "A supported non-null number should produce the same value through all three accessors.",
+      "falsifier": "The default is returned, the optional is empty, or the decimal depends on the accessor.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992,true,9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740993,true,9007199254740993"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A POJO node wrapping a JDK integral Number should expose its exact decimal value on conversion.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR’s historical `Long.MAX_VALUE` example and `POJONodeTest`’s atomic and adder examples locate the precision loss. Successful conversion or agreement between two rounded results misses the lost unit. The paired observations remain predictions.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[POJONode.java](https://github.com/FasterXML/jackson-databind/blob/66ade176743438d3b8247348465aa31eb95e24f7/src/main/java/tools/jackson/databind/node/POJONode.java) · [POJONodeTest.java](https://github.com/FasterXML/jackson-databind/blob/66ade176743438d3b8247348465aa31eb95e24f7/src/test/java/tools/jackson/databind/node/POJONodeTest.java) · [pom.xml](https://github.com/FasterXML/jackson-databind/blob/66ade176743438d3b8247348465aa31eb95e24f7/pom.xml) · [Issue #6476](https://github.com/FasterXML/jackson-databind/issues/6476) · [Parent POJONode.java](https://github.com/FasterXML/jackson-databind/blob/b2ab08ea9d8021c2bee036951bbaae2b44402f59/src/main/java/tools/jackson/databind/node/POJONode.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-databind/6479/b2ab08ea9d8021c2bee036951bbaae2b44402f59-66ade176743438d3b8247348465aa31eb95e24f7/public",
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.databind.node.POJONode",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-databind-6479"
+  }
+}

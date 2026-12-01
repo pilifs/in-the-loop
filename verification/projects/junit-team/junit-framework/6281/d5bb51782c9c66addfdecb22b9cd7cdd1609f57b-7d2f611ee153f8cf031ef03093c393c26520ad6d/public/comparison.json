@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/junit-team/junit-framework/pull/6281",
+  "revisions": {
+    "parent": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
+    "fix": "7d2f611ee153f8cf031ef03093c393c26520ad6d"
+  },
+  "entry": "org.junit.jupiter.engine.JupiterTestEngine",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Register A then B.",
+      "prediction": "Parent should record [A-in,A-out,B,test,after]. Merge should record [A-in,A-out,after].",
+      "basis": "Cancellation is cooperative. The callback already executing can finish. The next before callback and test body should be skipped while cleanup still runs.",
+      "refutation": "The merge cuts off A, enters B or the test, or omits cleanup.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, after]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the @ExtendWith registration order to B then A.",
+      "prediction": "Parent should record [B,A-in,A-out,test,after]; merge [B,A-in,A-out,after].",
+      "basis": "Declarative registration fixes extension order; B is already complete when A cancels.",
+      "refutation": "The merge drops the earlier B, admits the test, or puts cleanup before A-out.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[B, A-in, A-out, test, after]"
+        },
+        "fix": {
+          "return": "[B, A-in, A-out, after]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use the A-then-B registration with A recording the same two markers but leaving the token untouched.",
+      "prediction": "Both record [A-in,A-out,B,test,after].",
+      "basis": "Normal lifecycle order supplies the baseline and checks the fixture can execute the body.",
+      "refutation": "Missing or reordered events on either pin.",
+      "control": "Independent expected readback: Normal lifecycle order supplies the baseline and checks the fixture can execute the body.",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, B, test, after]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup.",
+      "prediction": "Both should record [A-in,A-out,B,T-in,T-out,after].",
+      "basis": "A late request cannot roll back completed setup or interrupt a running method. Cleanup is still owed.",
+      "refutation": "A skipped marker or cleanup on either pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, T-in, T-out, after]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, B, T-in, T-out, after]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "args": [
+        "5"
+      ],
+      "history": "The A-then-B cancellation history, with an AfterEachCallback on the same extension A and a separately observable annotated AfterEach method.",
+      "prediction": "An extension AfterEachCallback still runs after a BeforeEachCallback cancels the test. The annotated AfterEach method and extension callback have distinct positions in the landed execution.",
+      "basis": "TestMethodTestDescriptor invokes extension after-each callbacks outside its shouldContinue guard. The annotated after-each methods are inside the outer guard. This predicts different callback traces.",
+      "refutation": "The landed extension cleanup is omitted, the annotated method runs, or the current before callback stops before its return marker.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A-in, A-out, B, test, after, after-callback]"
+        },
+        "fix": {
+          "return": "[A-in, A-out, after-callback]"
+        }
+      }
+    }
+  ]
+}

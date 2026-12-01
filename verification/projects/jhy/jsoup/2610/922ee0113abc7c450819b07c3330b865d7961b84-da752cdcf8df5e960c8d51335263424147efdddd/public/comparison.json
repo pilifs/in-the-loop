@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/jhy/jsoup/pull/2610",
+  "revisions": {
+    "parent": "922ee0113abc7c450819b07c3330b865d7961b84",
+    "fix": "da752cdcf8df5e960c8d51335263424147efdddd"
+  },
+  "entry": "org.jsoup.Jsoup",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use the fixture in the stated sibling order.",
+      "prediction": "Parent returns `[]`. Merge returns `[a]`.",
+      "basis": "`+ div` chooses the next element sibling of `a`. Its descendant `span` satisfies the rest of the relative selector.",
+      "refutation": "The parent selects `a`, or the merge misses or duplicates it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[a]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the two top-level elements.",
+      "prediction": "Both return `[]`.",
+      "basis": "The only `div` is now a preceding sibling.",
+      "refutation": "Either revision selects `a`.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "On the original DOM remove only the descendant term from the query and select `article:has(+ div)`.",
+      "prediction": "Both return `[a]`.",
+      "basis": "The adjacent sibling itself satisfies the existing simple relative selector.",
+      "refutation": "The simple selector misses `a` on either revision.",
+      "control": "Independent expected readback: The adjacent sibling itself satisfies the existing simple relative selector.",
+      "expected": {
+        "parent": {
+          "return": "[a]"
+        },
+        "fix": {
+          "return": "[a]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Append another identical pair with anchor ID `b`. Select using `article:has(> missing, + div span)`, then reuse the query with its two alternatives exchanged.",
+      "prediction": "Parent is predicted to return `[]` for both queries. Merge must return `[a,b]` for both in document order.",
+      "basis": "A disjunction gains no witness from `> missing`. The matching article precedes its own neighbor in each pair. Reversing selector alternatives cannot reorder results.",
+      "refutation": "Either merged result loses a branch match, orders IDs differently, or emits a duplicate.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|[]"
+        },
+        "fix": {
+          "return": "[a, b]|[a, b]"
+        }
+      }
+    }
+  ]
+}

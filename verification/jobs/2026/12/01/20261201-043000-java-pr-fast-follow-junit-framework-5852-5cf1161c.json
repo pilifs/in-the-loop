@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c",
+  "title": "junit-framework-5852: caller-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bca94f21da3a0bf4cc56f61dc96d47f8b743e06baf281775aa2c56256ab59350.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "junit-framework-5852",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "junit-framework-5852-caller-runtime",
+    "work": "5cf1161cca5f91087923fa00d75ec82631c357ae4ffc6af528264318cb063699"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "bca94f21da3a0bf4cc56f61dc96d47f8b743e06baf281775aa2c56256ab59350"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-5852 fix 9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441 junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-5852 parent 4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-parent.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-junit-framework-5852-d3021407"
+}

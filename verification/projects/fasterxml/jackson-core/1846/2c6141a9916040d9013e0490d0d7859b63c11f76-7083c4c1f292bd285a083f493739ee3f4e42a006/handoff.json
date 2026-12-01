@@ -1,0 +1,80 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1846",
+  "revisions": {
+    "parent": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+    "fix": "7083c4c1f292bd285a083f493739ee3f4e42a006"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "jackson-core-1846",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/ac58c27b2d1d5e0f423eeea36d721ac0688749f3fe4d1b83a2e4f25a75eccee1.json",
+      "receipt": "verification/readiness/receipts/ac58c27b2d1d5e0f423eeea36d721ac0688749f3fe4d1b83a2e4f25a75eccee1.json",
+      "receiptKey": "ac58c27b2d1d5e0f423eeea36d721ac0688749f3fe4d1b83a2e4f25a75eccee1",
+      "job": "20261201-043000-java-pr-fast-follow-jackson-core-1846-la-42c244c1",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "2a20f7263ffca33edb3f79d2cdb23d4e6aca6d2f61db4e06ee8a5b2bdbda624c",
+      "testsExecuted": 97,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests/artifacts-fix.json",
+          "sha256": "fac5b4b5f0bd094f3d14ccfc05539f568a0d1edf1981057f2247a934f2f457ec",
+          "contents": {
+            "case": "jackson-core-1846",
+            "changedSources": [
+              "tools/jackson/core/filter/FilteringParserDelegate"
+            ],
+            "jars": [
+              {
+                "bytes": 610318,
+                "changedClasses": {
+                  "tools/jackson/core/filter/FilteringParserDelegate.class": "970f9a8d2b9b26c08d88a310c22eb72af667bd2e74a29f3f2c009cba265c689c"
+                },
+                "name": "jackson-core-3.1.10-SNAPSHOT.jar",
+                "sha256": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497"
+              }
+            ],
+            "revision": "7083c4c1f292bd285a083f493739ee3f4e42a006",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests/artifacts-parent.json",
+          "sha256": "e5ef4f106879ef8f7525b2a6b918bbebb48be6837eb2e2ad4c18972b082f3a9d",
+          "contents": {
+            "case": "jackson-core-1846",
+            "changedSources": [
+              "tools/jackson/core/filter/FilteringParserDelegate"
+            ],
+            "jars": [
+              {
+                "bytes": 610315,
+                "changedClasses": {
+                  "tools/jackson/core/filter/FilteringParserDelegate.class": "c7393f37ff7b769b4fc2ef8e099493cd46a6e135bf91bfc8a68c35272c9355b8"
+                },
+                "name": "jackson-core-3.1.10-SNAPSHOT.jar",
+                "sha256": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de"
+              }
+            ],
+            "revision": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

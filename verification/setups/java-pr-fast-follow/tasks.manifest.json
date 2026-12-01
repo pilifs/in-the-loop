@@ -1291,6 +1291,46 @@
       }
     },
     {
+      "row": "junit-framework-6046-caller-runtime",
+      "override": {
+        "title": "junit-framework-6046: caller-runtime on the prepared inputs",
+        "case": "junit-framework-6046",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6046 fix 17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 junit-platform-launcher",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6046 parent 2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08 junit-platform-launcher",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "logback-1077-landed-tests",
       "override": {
         "title": "logback-1077: landed-tests on the prepared inputs",
@@ -1418,6 +1458,46 @@
         "requires": [],
         "stopOnFailure": false,
         "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "junit-framework-5852-caller-runtime",
+      "override": {
+        "title": "junit-framework-5852: caller-runtime on the prepared inputs",
+        "case": "junit-framework-5852",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bca94f21da3a0bf4cc56f61dc96d47f8b743e06baf281775aa2c56256ab59350.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "bca94f21da3a0bf4cc56f61dc96d47f8b743e06baf281775aa2c56256ab59350"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-5852 fix 9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441 junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-5852 parent 4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     },
     {
@@ -1800,6 +1880,46 @@
         "requires": [],
         "stopOnFailure": false,
         "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "junit-framework-6180-caller-runtime",
+      "override": {
+        "title": "junit-framework-6180: caller-runtime on the prepared inputs",
+        "case": "junit-framework-6180",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/39c0aab23aa690c71452cf3d5227d8e94a9e97734e58fbeb7d322c895ca2a83e.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "39c0aab23aa690c71452cf3d5227d8e94a9e97734e58fbeb7d322c895ca2a83e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6180/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6180/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6180 fix df9857ddc678e459e9220c19779ed1ac3c76013b junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6180/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6180/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6180 parent 07663f0ccae40bfed632b42470c7a8456d62df30 junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6180/caller-runtime/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6180/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     },
     {
@@ -2380,6 +2500,46 @@
       }
     },
     {
+      "row": "spring-framework-37776-caller-runtime",
+      "override": {
+        "title": "spring-framework-37776: caller-runtime on the prepared inputs",
+        "case": "spring-framework-37776",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9232ebef5fc431c5696cfbf1414ebf276d183038ba4bf0354228e0de1f552588.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "9232ebef5fc431c5696cfbf1414ebf276d183038ba4bf0354228e0de1f552588"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/spring-framework-37776/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/spring-framework-37776/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh spring-framework-37776 fix ee247528d86f68ec5bbd1c3321275e212e82731d spring-aop",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/spring-framework-37776/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/spring-framework-37776/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh spring-framework-37776 parent fe4f1859749febef72762b4b86e1ffff5d2d989c spring-aop",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37776/caller-runtime/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37776/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "jackson-core-1839-landed-tests",
       "override": {
         "title": "jackson-core-1839: landed-tests on the prepared inputs",
@@ -2507,6 +2667,46 @@
         "requires": [],
         "stopOnFailure": false,
         "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "junit-framework-6111-caller-runtime",
+      "override": {
+        "title": "junit-framework-6111: caller-runtime on the prepared inputs",
+        "case": "junit-framework-6111",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cef6c155fe9c6ed78f180c796df5166cb97bf6aaec09e62a505e063a0b9ab5ee.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "cef6c155fe9c6ed78f180c796df5166cb97bf6aaec09e62a505e063a0b9ab5ee"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6111/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6111/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6111 fix eb84c3c12895b8346f6a9f2faa0f703720e199d7 junit-platform-engine",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6111/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6111/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6111 parent 6c686ef812a7830217bbd8b75e9213aa78880352 junit-platform-engine",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6111/caller-runtime/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6111/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     },
     {
@@ -2954,6 +3154,46 @@
         "requires": [],
         "stopOnFailure": false,
         "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "junit-framework-6281-caller-runtime",
+      "override": {
+        "title": "junit-framework-6281: caller-runtime on the prepared inputs",
+        "case": "junit-framework-6281",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6281 fix 7d2f611ee153f8cf031ef03093c393c26520ad6d junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6281 parent d5bb51782c9c66addfdecb22b9cd7cdd1609f57b junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6281/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     },
     {

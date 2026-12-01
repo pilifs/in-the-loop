@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647",
+  "title": "Review https://github.com/qos-ch/logback/pull/1052 on the pinned landed change",
+  "description": "Starting a layout-wrapping encoder without a layout should report that configuration error before an event needs formatting.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-logback-1052-de50c75931ad",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "logback-1052",
+    "work": "209f0647b51eac743be4eb058fab66b8a01dd4109235f8e11ee9d83efdca9c99"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-logback-1052-landed-9b98099c"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537 42f51c423823e8b5f1b03cdde4861bc53141c924f415668eee27009185b000d2"
+    }
+  ],
+  "outputs": [
+    "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs"
+  ]
+}

@@ -1,0 +1,368 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/vavr-io/vavr/pull/3353",
+  "kind": "landed",
+  "summary": "Searching for the last occurrence of a slice should acquire the slice only once, including for a one-shot Iterable.",
+  "revisions": {
+    "parent": "607177756008736c272fc42bd371c0761eb3ab07",
+    "fix": "6d4ac13c448599ebfe36512a4cae7c00c6f861fe"
+  },
+  "compare": "https://github.com/vavr-io/vavr/compare/607177756008736c272fc42bd371c0761eb3ab07...6d4ac13c448599ebfe36512a4cae7c00c6f861fe",
+  "submittedHead": "60e82350dc1812e90fccbb6d1cdafa7c014db387",
+  "targetTip": "607177756008736c272fc42bd371c0761eb3ab07",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "vavr-io/vavr#3353.1",
+      "role": "Intent",
+      "statement": "Before, expect IllegalStateException on acquiring a second iterator. After, one acquisition and index 3.",
+      "domain": "Search for [1,2] in the vector.",
+      "basis": "Candidate starts for [1,2] are 0 and 3; a last-index search must return 3.",
+      "falsifier": "The merge traverses twice, throws or returns the earlier index.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException,2"
+        },
+        "fix": {
+          "return": "3,1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalStateException,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "3,1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/receipts/50fc4e7a54ac61b489edd551c61eae9e3aa966c4105a7228d33b24ba09b19f10.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "vavr-io/vavr#3353.2",
+      "role": "Variation",
+      "statement": "Before, expect the same second-acquisition failure. After, one acquisition and −1.",
+      "domain": "Reverse only the slice element order to [2,1].",
+      "basis": "The fixed vector contains no adjacent pair [2,1].",
+      "falsifier": "A reordered match is invented or only the no-match path still acquires twice.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException,2"
+        },
+        "fix": {
+          "return": "-1,1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalStateException,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1,1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/receipts/7fc1f1395f61b0a27655452d347f6bc34f7080997847aa73c2c75b7f0849afe9.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "vavr-io/vavr#3353.3",
+      "role": "Control",
+      "statement": "Both return 3.",
+      "domain": "Use the ordinary repeatable Vavr List.of(1,2) as slice.",
+      "basis": "Repeatability changes the acquisition constraint but preserves the slice contents.",
+      "falsifier": "A different index on either revision.",
+      "control": "Independent expected readback: Repeatability changes the acquisition constraint but preserves the slice contents.",
+      "expected": {
+        "parent": {
+          "return": "3"
+        },
+        "fix": {
+          "return": "3"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "3"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "3"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/receipts/c20e9fe1b90c3a5420954347216e7cd272028e8084911ba3aa34e2b291b6fc3e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "vavr-io/vavr#3353.4",
+      "role": "Challenge",
+      "statement": "Before, expect the same acquisition failure. After, expect Some(3) and exactly one acquisition.",
+      "domain": "Use a linear Vavr List receiver with the same five elements and call lastIndexOfSliceOption with a fresh one-shot [1,2].",
+      "basis": "A linear representation and an Option return type do not change the ordered last match.",
+      "falsifier": "The alternate receiver returns None, changes position or reacquires the slice.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException,2"
+        },
+        "fix": {
+          "return": "Some(3),1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalStateException,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Some(3),1"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/receipts/7c8df859e0e3ab89a6671d5e65165a2605065297693e425b170bff8ca9ccfcd0.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "vavr-io/vavr#3353.5",
+      "role": "Remaining defect",
+      "statement": "Predict −1 on both. The parent may probe hasNext but consumes zero items. The merge materializes [7,8] and consumes both in that order.",
+      "domain": "Use Vector.empty() as receiver, end 0, and a finite, non-Collection Iterable [7,8] with a fresh recording iterator. Inspect how many next() calls lastIndexOfSlice makes.",
+      "basis": "A nonempty slice cannot occur in an empty receiver. The landed IndexedSeq and LinearSeq branches materialize the slice before asking whether the receiver is empty.",
+      "falsifier": "The merged Vector returns without consuming the elements, or the parent consumes them too.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,0"
+        },
+        "fix": {
+          "return": "-1,2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1,2"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/receipts/bd3977235fbe579f804d6be48bc8c12d3f218dec2673ad6747af3112e529365b.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Searching for the last occurrence of a slice should acquire the slice only once, including for a one-shot Iterable.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR gives the failing stream-supplier call and reports the new AbstractSeqTest on several sequence types. An ordinary List input hides the defect because it tolerates repeated acquisition.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-vavr-3353-bcd0be69",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+      "finishedAt": "2026-12-01T08:20:40+00:00",
+      "receiptSha256": "5828ef0f681e3285593cd0ef51d556536cacd7ef4aa6950dd699803fd634ed7f",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-vavr-3353-bcd0be69.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-bcd0be69/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-bcd0be69/execution.json",
+      "previousRegistration": "earlier caller or finite comparison, verified at the original job revision"
+    },
+    {
+      "job": "20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "f576b433b0f6f3bdfe08caa557cfc7bd262a9257",
+      "finishedAt": "2026-12-01T08:32:52+00:00",
+      "receiptSha256": "5dc2a29d91249dd9112dda247dd4eec4c836439f26e49b40ff369e10a425793d",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-vavr-3353-56cb01dc/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/fe036e08c224718628f21870bb395e04e438bdd92af246dfed6a7ecbb600e309.json",
+        "job": "20261201-043000-java-pr-fast-follow-vavr-3353-landed-tes-418b553c",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2091.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

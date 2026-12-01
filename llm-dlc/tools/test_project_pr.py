@@ -201,6 +201,45 @@ class ProjectComparison(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem, "another archive"):
             project_evidence.ordered_inputs(project_evidence.ROOT, pair, plan, handoff)
 
+    def test_paired_claims_require_the_registered_classpath_and_independent_observation(self):
+        root = project_evidence.ROOT
+        directory, = (root / "verification/projects/apache/commons-codec/448").glob("*")
+        path, = (directory / "runs").glob("*4a8f692f/change-plan/result.json")
+        plan = project_evidence.load(directory / "plan.json")
+        execution = project_evidence.load(path.parents[1] / "execution.json")
+        observations = project_evidence.load(path.parents[1] / "observations.json")
+        def read():
+            return project_review.paired_claims(root, path, directory, plan, execution, observations)
+        self.assertEqual(read()["q3"]["status"], "established")
+        archive = execution["classpath"]["pins"]["fix"][0]
+        digest = archive["sha256"]
+        archive["sha256"] = "0" * 64
+        with self.assertRaisesRegex(project_pr.Problem, "different original classpath"):
+            read()
+        archive["sha256"] = digest
+        observations["deployments"]["pins"]["observations"][0]["outcome"] = {"return": "unrelated"}
+        with self.assertRaisesRegex(project_pr.Problem, "independent public caller"):
+            read()
+
+    def test_a_corrected_caller_keeps_only_attributable_earlier_observations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            asset = root / "public"
+            asset.mkdir()
+            (asset / "comparison.json").write_bytes(b"question")
+            caller = asset / "Caller.java"
+            caller.write_bytes(b"first caller")
+            record = {"inputs": {"Caller.java": project_evidence.digest(caller.read_bytes())},
+                      "comparisonSha256": project_evidence.digest(b"question")}
+            self.assertTrue(project_review.current_public_caller(root, asset, record, A))
+            caller.write_bytes(b"corrected caller")
+            with patch.object(project_review.job_setup, "shown", return_value=b"first caller") as stored:
+                self.assertFalse(project_review.current_public_caller(root, asset, record, A))
+                stored.assert_called_once_with(A, "public/Caller.java")
+            with patch.object(project_review.job_setup, "shown", return_value=b"unrelated caller"):
+                with self.assertRaisesRegex(project_pr.Problem, "job source"):
+                    project_review.current_public_caller(root, asset, record, A)
+
 
 if __name__ == "__main__":
     unittest.main()

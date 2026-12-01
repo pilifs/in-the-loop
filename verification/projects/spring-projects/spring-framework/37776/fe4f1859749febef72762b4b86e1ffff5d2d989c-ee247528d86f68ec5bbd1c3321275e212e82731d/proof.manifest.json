@@ -1,0 +1,58 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-spring-framewor-37776-c8bd07611c2f-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/spring-projects/spring-framework/pull/37776 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-framework/pull/37776 on the pinned landed change",
+        "description": "Determining whether a pointcut applies should reuse class-filter results within a method scan and preserve the result of the union.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-spring-framewor-37776-c8bd07611c2f",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-spring-framework-377-fb42a638"
+          },
+          {
+            "job": "20261201-083355-resolve-9232ebef5fc4-spring-framework-37"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37776/fe4f1859749febef72762b4b86e1ffff5d2d989c-ee247528d86f68ec5bbd1c3321275e212e82731d 0dd3c2fe15d68c23ec92a9304008dade07ece01b5346530774d6be21d0c1133d"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-framework/37776/fe4f1859749febef72762b4b86e1ffff5d2d989c-ee247528d86f68ec5bbd1c3321275e212e82731d/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

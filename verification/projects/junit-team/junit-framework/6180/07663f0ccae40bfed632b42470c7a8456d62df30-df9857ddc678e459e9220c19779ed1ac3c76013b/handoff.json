@@ -1,0 +1,81 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6180",
+  "revisions": {
+    "parent": "07663f0ccae40bfed632b42470c7a8456d62df30",
+    "fix": "df9857ddc678e459e9220c19779ed1ac3c76013b"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "junit-framework-6180",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/4781a0ff64d90da05951ceeee605a6eced28c912d8ea1cef5c762c0f74489e63.json",
+      "receipt": "verification/readiness/receipts/4781a0ff64d90da05951ceeee605a6eced28c912d8ea1cef5c762c0f74489e63.json",
+      "receiptKey": "4781a0ff64d90da05951ceeee605a6eced28c912d8ea1cef5c762c0f74489e63",
+      "job": "20261201-043000-java-pr-fast-follow-junit-framework-6180-c99044a8",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "65ec17c82ba0f7c02a37275fa68687b0633831dcd5ad8da0f26bfd5edd1ce64e",
+      "testsExecuted": 51,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/artifacts-fix.json",
+          "sha256": "cc21dd073966aa484acf35180296ec9f68cfaac169d1780cb27eb5786128bd3b",
+          "contents": {
+            "case": "junit-framework-6180",
+            "changedSources": [
+              "org/junit/jupiter/api/util/DefaultLocaleExtension"
+            ],
+            "jars": [
+              {
+                "bytes": 332949,
+                "changedClasses": {
+                  "org/junit/jupiter/api/util/DefaultLocaleExtension$DefaultLocales.class": "57ab87f6ec11d56719b2460ab4c15248bef6bbdb59b9a976acaea004d82ebef0",
+                  "org/junit/jupiter/api/util/DefaultLocaleExtension.class": "43fe2aa1a36859e877b541cc32a17b1ef5fe70b8283391e99552576084013638"
+                },
+                "name": "junit-jupiter-api-6.2.0-SNAPSHOT.jar",
+                "sha256": "62a08afab0da1a32f4f3b5a1cba3116456e35d7530a52db315c94aba029a5df5"
+              }
+            ],
+            "revision": "df9857ddc678e459e9220c19779ed1ac3c76013b",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/artifacts-parent.json",
+          "sha256": "b1e0a3c53b4409eeb1014b39745d0c4b4ac6a2f09694bd0e322ca253dc2a9f49",
+          "contents": {
+            "case": "junit-framework-6180",
+            "changedSources": [
+              "org/junit/jupiter/api/util/DefaultLocaleExtension"
+            ],
+            "jars": [
+              {
+                "bytes": 331212,
+                "changedClasses": {
+                  "org/junit/jupiter/api/util/DefaultLocaleExtension.class": "4c0f2530e209593f22468b1b019fe4e68737c4346cd46cf603c0008e86dc1314"
+                },
+                "name": "junit-jupiter-api-6.2.0-SNAPSHOT.jar",
+                "sha256": "da9a1e30b97593c951821ae330bb06a255fe80368cc1001788fbbca9b6e38c21"
+              }
+            ],
+            "revision": "07663f0ccae40bfed632b42470c7a8456d62df30",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2596",
+  "revisions": {
+    "parent": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+    "fix": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "jsoup-2596",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/51ff1c6ad8c682869e24455aac69b09d43f71f4676e7c86bef87eb8f63837403.json",
+      "receipt": "verification/readiness/receipts/51ff1c6ad8c682869e24455aac69b09d43f71f4676e7c86bef87eb8f63837403.json",
+      "receiptKey": "51ff1c6ad8c682869e24455aac69b09d43f71f4676e7c86bef87eb8f63837403",
+      "job": "20261201-043000-java-pr-fast-follow-jsoup-2596-landed-te-e65a4846",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "43b6cc285e8e28e6745158863e15692e21812e6d27f8578a540ce09c8f55d0eb",
+      "testsExecuted": 524,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/artifacts-fix.json",
+          "sha256": "fd5989430d6bdbd4e4d19dcad2a15d5b19b4103c8210a27357c645c81b8e7123",
+          "contents": {
+            "case": "jsoup-2596",
+            "changedSources": [
+              "org/jsoup/parser/Tokeniser"
+            ],
+            "jars": [
+              {
+                "bytes": 532135,
+                "changedClasses": {
+                  "org/jsoup/parser/Tokeniser.class": "6befb70382dcbefe26d29af0e4e142299f83b6bb544e9f23b97a76b69dfc6f4a"
+                },
+                "name": "jsoup-1.24.1-SNAPSHOT-examples.jar",
+                "sha256": "90b53c2935dc5b06b5fd72774752a2ef183761de4c0606e2be3bf465f759368d"
+              },
+              {
+                "bytes": 540656,
+                "changedClasses": {
+                  "org/jsoup/parser/Tokeniser.class": "6befb70382dcbefe26d29af0e4e142299f83b6bb544e9f23b97a76b69dfc6f4a"
+                },
+                "name": "jsoup-1.24.1-SNAPSHOT.jar",
+                "sha256": "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59"
+              }
+            ],
+            "revision": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/artifacts-parent.json",
+          "sha256": "d1fca725eb7674ae157b2c241a7ac494f51469a7962845a53ec6574b10d7da1c",
+          "contents": {
+            "case": "jsoup-2596",
+            "changedSources": [
+              "org/jsoup/parser/Tokeniser"
+            ],
+            "jars": [
+              {
+                "bytes": 532159,
+                "changedClasses": {
+                  "org/jsoup/parser/Tokeniser.class": "46373c3be4665d9d6f646c812f1681f33d8767094d1a4724bce123f2734851c1"
+                },
+                "name": "jsoup-1.24.1-SNAPSHOT-examples.jar",
+                "sha256": "17a5b2de9630b1b70a976e8761b679e18ee32ce803be8715d28acb14c9f81f2b"
+              },
+              {
+                "bytes": 540680,
+                "changedClasses": {
+                  "org/jsoup/parser/Tokeniser.class": "46373c3be4665d9d6f646c812f1681f33d8767094d1a4724bce123f2734851c1"
+                },
+                "name": "jsoup-1.24.1-SNAPSHOT.jar",
+                "sha256": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c"
+              }
+            ],
+            "revision": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

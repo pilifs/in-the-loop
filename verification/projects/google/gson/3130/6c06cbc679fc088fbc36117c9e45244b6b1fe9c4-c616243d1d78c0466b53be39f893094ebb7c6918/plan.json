@@ -1,0 +1,109 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/google/gson/pull/3130",
+  "revisions": {
+    "parent": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
+    "fix": "c616243d1d78c0466b53be39f893094ebb7c6918"
+  },
+  "summary": "A stream failure while reading a registered tree deserializer’s input should reach the adapter caller as the original checked IOException.",
+  "entry": "Register a JsonDeserializer for a marker class with GsonBuilder, obtain its TypeAdapter via getAdapter, and count deserializer calls. Feed adapter.fromJson(Reader) a Reader that serves a short prefix and then throws the same preallocated SocketTimeoutException on every read.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "google/gson#3130.1",
+      "role": "Intent",
+      "statement": "Parent throws JsonIOException whose cause is the sentinel. Landed throws the identical checked sentinel. The deserializer receives no tree on either.",
+      "domain": "Use the incomplete prefix `{\"value\":` and then the sentinel.",
+      "basis": "The failure occurs while reading the tree. The Reader and public adapter both declare IOException.",
+      "falsifier": "Any replacement exception, dropped cause, or invocation of the deserializer on incomplete input.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "JsonIOException/sentinel,0"
+        },
+        "fix": {
+          "return": "sentinel,0"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "google/gson#3130.2",
+      "role": "Variation",
+      "statement": "Parent wraps the same sentinel. Landed throws it directly, with zero deserializer calls on both.",
+      "domain": "Change only the prefix to the empty string, keeping the throwing Reader.",
+      "basis": "A read failure before the first token is still an I/O failure. It is distinct from a successful EOF read.",
+      "falsifier": "The merge returns null as if the Reader had reached normal EOF.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "JsonIOException/sentinel,0"
+        },
+        "fix": {
+          "return": "sentinel,0"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "google/gson#3130.3",
+      "role": "Control",
+      "statement": "Both throw JsonSyntaxException with an EOFException cause while reading the unfinished array.",
+      "domain": "Use an ordinary StringReader containing only `[`, ending normally.",
+      "basis": "Truncated syntax is classified separately from the stream’s sentinel failure.",
+      "falsifier": "Either returns a tree, or the merged adapter leaks the raw EOFException here.",
+      "control": "Independent expected readback: Truncated syntax is classified separately from the stream’s sentinel failure.",
+      "expected": {
+        "parent": {
+          "return": "JsonSyntaxException/EOFException,0"
+        },
+        "fix": {
+          "return": "JsonSyntaxException/EOFException,0"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "google/gson#3130.4",
+      "role": "Challenge",
+      "statement": "Both propagate the identical application-created JsonIOException, after exactly one callback.",
+      "domain": "Supply valid input `1`; let the registered deserializer throw its own JsonIOException wrapping an IOException.",
+      "basis": "The operation that failed is the user callback, after tree reading completed.",
+      "falsifier": "The merge unwraps or replaces this exception as well.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "callback,1"
+        },
+        "fix": {
+          "return": "callback,1"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "A stream failure while reading a registered tree deserializer’s input should reach the adapter caller as the original checked IOException.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #1907 identifies the checked exception expected at the adapter boundary. TreeTypeAdaptersTest records empty and partial prefixes, syntax EOF, and a callback failure. A catch-all checking only that a read failed cannot classify these outcomes.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-fast-follow-brief.md",
+  "sourceEvidence": "[TreeTypeAdapter.java](https://github.com/google/gson/blob/c616243d1d78c0466b53be39f893094ebb7c6918/gson/src/main/java/com/google/gson/internal/bind/TreeTypeAdapter.java) · [TreeTypeAdaptersTest.java](https://github.com/google/gson/blob/c616243d1d78c0466b53be39f893094ebb7c6918/gson/src/test/java/com/google/gson/functional/TreeTypeAdaptersTest.java) · [pom.xml](https://github.com/google/gson/blob/c616243d1d78c0466b53be39f893094ebb7c6918/gson/pom.xml) · [Issue #1907](https://github.com/google/gson/issues/1907) · [Parent TreeTypeAdapter.java](https://github.com/google/gson/blob/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4/gson/src/main/java/com/google/gson/internal/bind/TreeTypeAdapter.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/google/gson/3130/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4-c616243d1d78c0466b53be39f893094ebb7c6918/public",
+    "setupTask": "landed-tests",
+    "provider": "com.google.gson.GsonBuilder",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "gson-3130"
+  }
+}
