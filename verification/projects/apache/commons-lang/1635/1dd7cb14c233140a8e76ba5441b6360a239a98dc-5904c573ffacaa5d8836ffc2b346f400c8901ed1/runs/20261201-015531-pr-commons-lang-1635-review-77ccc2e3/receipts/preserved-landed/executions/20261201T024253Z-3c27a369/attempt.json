@@ -1,0 +1,44 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261201T024253Z-3c27a369",
+  "task": "preserved-landed",
+  "claimKey": "b5f0874cc73601d9",
+  "revisions": [
+    "landed"
+  ],
+  "startedAt": "2026-12-01T02:42:53.246394+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 120
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261201-015531-pr-commons-lang-1635-review-77ccc2e3",
+  "sourceCommit": "05533a5fa9a4c9ff5985d097b2763fc32d6cd1a3",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    }
+  ],
+  "status": "refused",
+  "lastCompletedStage": "planned",
+  "refusal": {
+    "interface": "prepare",
+    "owner": "example-targets-runtime",
+    "reason": "revision landed is failed, not artifacts-ready",
+    "stage": "toolchain",
+    "diagnostic": "no JDK to build with: JAVA_HOME is unset and no javac is on PATH"
+  },
+  "injected": false,
+  "endedAt": "2026-12-01T02:42:53.248708+00:00"
+}

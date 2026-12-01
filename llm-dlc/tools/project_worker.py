@@ -59,6 +59,11 @@ def rebuilt(handoff, task, work, fresh=False):
 
 def run_targets(plan, handoff, task, asset, out, work, result):
     example, target = load(asset / "example.json"), load(asset / "target.json")
+    jdk = Path(handoff["jdk"]["path"]).expanduser().resolve()
+    if not (jdk / "bin/javac").is_file():
+        raise Problem("the pinned setup JDK does not contain its original compiler")
+    os.environ.update(JAVA_HOME=str(jdk), TARGETS_JDK_HOME=str(jdk),
+                      PATH=str(jdk / "bin") + os.pathsep + os.environ.get("PATH", ""))
     jars = original_jars(handoff, task)
     cache = runtime_maven.Cache()
     if not all(cache.path(a["sha256"]).is_file() for entries in jars.values() for a in entries):

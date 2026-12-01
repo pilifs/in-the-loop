@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T02:41:39.950Z",
-  "duration_seconds": 592249,
+  "ended": "2026-12-01T02:47:48.730Z",
+  "duration_seconds": 592618,
   "stats": {
     "turns": 53,
-    "api_calls": 8806,
-    "tool_calls": 21369,
-    "tool_errors": 453,
+    "api_calls": 8829,
+    "tool_calls": 21414,
+    "tool_errors": 454,
     "compactions": 37,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 11678661,
-      "output_tokens": 5167213,
-      "cache_read_input_tokens": 2404468736,
+      "input_tokens": 11688536,
+      "output_tokens": 5179274,
+      "cache_read_input_tokens": 2413550976,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11566,
-    "exec": 8382,
-    "apply_patch": 1136,
+    "Bash": 11586,
+    "exec": 8405,
+    "apply_patch": 1138,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -208,6 +208,7 @@
     "examples/tools/targets/recorded_comparison.py",
     "examples/tools/targets/replay_candidate.py",
     "examples/tools/targets/resource_workflows.py",
+    "examples/tools/targets/runtime_jdk.py",
     "examples/tools/targets/startup_facts.py",
     "examples/tools/targets/test_change_plan.py",
     "examples/tools/targets/test_observer_generation.py",
@@ -1348,24 +1349,24 @@
     {
       "index": 37,
       "started": "2026-11-30T01:26:13.455Z",
-      "ended": "2026-12-01T02:41:39.950Z",
+      "ended": "2026-12-01T02:47:48.730Z",
       "turns": 2,
-      "api_calls": 285,
+      "api_calls": 308,
       "usage": {
-        "input_tokens": 324419,
-        "output_tokens": 132197,
-        "cache_read_input_tokens": 74915712,
+        "input_tokens": 334294,
+        "output_tokens": 144258,
+        "cache_read_input_tokens": 83997952,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 384068
+      "peak_context_tokens": 404427
     }
   ],
   "log": {
-    "sha256": "4f727a53b3938e15cac4acf4d4695e628923c048e73e9a0c061a4cae845b382b",
-    "bytes": 142085777,
-    "lines": 69186,
-    "gzip_bytes": 25835113,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/4f727a53b3938e15cac4acf4d4695e628923c048e73e9a0c061a4cae845b382b.jsonl.gz"
+    "sha256": "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4",
+    "bytes": 142342973,
+    "lines": 69356,
+    "gzip_bytes": 25876948,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5130,20 +5131,28 @@
       "log_sha256": "88950fde9e31c92415d06782f476611c35b7571261bbf71b8355003b0a1fcbb8"
     },
     {
-      "change_id": "ovtvoupwvvokluurppmzmzxmvkswrnrz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "4f727a53b3938e15cac4acf4d4695e628923c048e73e9a0c061a4cae845b382b"
-    },
-    {
       "change_id": "rpolkrpvnllkpywzxrkukqlnllvmxyuk",
       "commit_id": null,
       "immutable": false,
       "summary": "Release the original Eclipse Collections proof (verification pending)",
       "body": "The checked readiness task compiled the public BooleanArrayList caller on both original deployments, binding four captured implementation and API JARs. The per-project setup handoff verified the regenerated lock, receipt and deployment order. The normal project worker manifest now asks fresh strict native and original-JVM checks for insertion and its ordinary-index control. Job 20261201-015531-pr-eclipse-collect-1-review-7d51e2e5 belongs to this PR's domain generation.",
       "log_sha256": "4f727a53b3938e15cac4acf4d4695e628923c048e73e9a0c061a4cae845b382b"
+    },
+    {
+      "change_id": "uskpmmokuqvtlmmqkqkppkknkkrrmzrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4"
+    },
+    {
+      "change_id": "uowlrxkvyqllxztvzzlwmpvnzzlyqmup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give prepared native checks their bound JDK (verification pending)",
+      "body": "The initial Commons Lang and Eclipse Collections checks ran on their prepared inputs but returned four open sides each because PATH in the isolated job home contained no compiler. The numbered project worker now supplies the JDK selected and hashed by setup for compilation and replay. A focused test resolves JDK 21 from that explicit home and refuses an unprepared JDK 17. All eight project regressions passed. Jobs 20261201-015531-pr-commons-lang-1635-review-ed72bfcb and 20261201-015531-pr-eclipse-collect-1-review-78c8f944 rerun the frozen claims with the same input bytes.",
+      "log_sha256": "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4"
     }
   ],
   "logs": {
@@ -6112,6 +6121,12 @@
       "lines": 55529,
       "gzip_bytes": 20408136,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/b4b9df396653d6e7fe6c8774ccd84248aea2966ce30cb68b86f12c5d6e953ebf.jsonl.gz"
+    },
+    "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4": {
+      "bytes": 142342973,
+      "lines": 69356,
+      "gzip_bytes": 25876948,
+      "url": null
     },
     "b6916ead65f9011b7ebb53e90e4b7a3d9d4467d7f3f3c0751ddb3935eccca615": {
       "bytes": 90868769,

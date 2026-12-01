@@ -1,0 +1,147 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-lang/pull/1635",
+  "kind": "landed",
+  "summary": "NumberUtils.createNumber(String): Float shortcut can bypass exact decimal parsing",
+  "revisions": {
+    "parent": "1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+    "fix": "5904c573ffacaa5d8836ffc2b346f400c8901ed1"
+  },
+  "compare": "https://github.com/apache/commons-lang/compare/1dd7cb14c233140a8e76ba5441b6360a239a98dc...5904c573ffacaa5d8836ffc2b346f400c8901ed1",
+  "submittedHead": "7ffbaa8903bcfd6e8f8898b3dde18de61e0e4794",
+  "targetTip": "1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "precise",
+      "role": "intent",
+      "statement": "The runtime class is BigDecimal, with the signed lexical coefficient and scale 18.",
+      "domain": "code >= 0 && code < 3",
+      "basis": "Previously registered independent caller and controls of example 375, claims/precise.json.",
+      "tasks": {
+        "parent": "precise-parent",
+        "fix": "precise-landed"
+      },
+      "sides": {
+        "parent": {
+          "claim": "precise",
+          "side": "parent",
+          "task": "precise-parent",
+          "execution": "20261201T024253Z-38a04dab",
+          "kind": "open",
+          "blocker": "unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready",
+          "conclusion": "open"
+        },
+        "fix": {
+          "claim": "precise",
+          "side": "fix",
+          "task": "precise-landed",
+          "execution": "20261201T024253Z-3a2d2693",
+          "kind": "open",
+          "blocker": "unsupported: prepare (example-targets-runtime): revision landed is failed, not artifacts-ready",
+          "conclusion": "open"
+        }
+      }
+    },
+    {
+      "id": "preserved",
+      "role": "control",
+      "statement": "The short decimals return the expected Float bits, 17 returns Integer, and 1eE throws NumberFormatException.",
+      "domain": "code >= 0 && code < 3",
+      "basis": "Previously registered independent caller and controls of example 375, claims/preserved.json.",
+      "tasks": {
+        "parent": "preserved-parent",
+        "fix": "preserved-landed"
+      },
+      "sides": {
+        "parent": {
+          "claim": "preserved",
+          "side": "parent",
+          "task": "preserved-parent",
+          "execution": "20261201T024253Z-3b4196b3",
+          "kind": "open",
+          "blocker": "unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready",
+          "conclusion": "open"
+        },
+        "fix": {
+          "claim": "preserved",
+          "side": "fix",
+          "task": "preserved-landed",
+          "execution": "20261201T024253Z-3c27a369",
+          "kind": "open",
+          "blocker": "unsupported: prepare (example-targets-runtime): revision landed is failed, not artifacts-ready",
+          "conclusion": "open"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-015531-pr-commons-lang-1635-review-77ccc2e3",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "05533a5fa9a4c9ff5985d097b2763fc32d6cd1a3",
+      "finishedAt": "2026-12-01T02:42:53+00:00",
+      "receiptSha256": "89a3bd7f72386e18b428acdda340f5f4efedf11452f182b6f160126d7c58cb33",
+      "specification": "../../../../../jobs/2026/12/01/20261201-015531-pr-commons-lang-1635-review-77ccc2e3.json",
+      "evidence": "runs/20261201-015531-pr-commons-lang-1635-review-77ccc2e3/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/assembly-commons-lang-1635/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "original-callers",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json",
+        "job": "20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "preserved"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 4
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

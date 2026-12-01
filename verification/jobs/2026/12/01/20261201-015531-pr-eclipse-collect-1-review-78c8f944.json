@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-015531-pr-eclipse-collect-1-review-78c8f944",
+  "title": "Review https://github.com/eclipse-collections/eclipse-collections/pull/1434 on the pinned landed change",
+  "description": "Fixed a bug in addAllAtIndex method. Closes #1433.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "target:replay"
+    ],
+    "proof-line": [
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4"
+    ],
+    "proof-generation": [
+      "a1b7688218056669ff91cca3af7f45c24c8e724917710c602c9df5444bd0c911"
+    ],
+    "proof-producer": [
+      "pr-eclipse-collect-1434-d3be70b705ed-brief"
+    ],
+    "proof-setup": [
+      "verification/setups/assembly-eclipse-collections-1434"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-eclipse-collect-1434-d3be70b705ed",
+  "batch": {
+    "id": "pr-eclipse-collect-1434-d3be70b705ed-proof",
+    "row": "review",
+    "work": "78c8f944954251250882368999c9ec72d4b1b8854fd4469cbd002299f100cebc"
+  },
+  "submitted": {
+    "at": "2026-12-01T01:55:31+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4 ba6c9e185d401a29d0b0ba7f1cbe58c8f11a88ac77371ec4ef43a80ea2331f08",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs"
+  ],
+  "supersedes": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5"
+}
