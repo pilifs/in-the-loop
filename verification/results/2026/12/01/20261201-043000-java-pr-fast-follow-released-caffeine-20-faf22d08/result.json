@@ -1,0 +1,257 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08",
+  "title": "Match released inputs for caffeine-2028 of the setup java-pr-fast-follow",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1.8s, peak 42.6 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (match) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08.json",
+    "sha256": "47f3b5a5673fda50941ff3a7b6014b637133345055f15cbdcf878c463f389749",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08",
+      "title": "Match released inputs for caffeine-2028 of the setup java-pr-fast-follow",
+      "description": "A released-input job of the setup request verification/setups/java-pr-fast-follow/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "caffeine-2028",
+      "batch": {
+        "id": "java-pr-fast-follow-pin",
+        "row": "released-caffeine-2028",
+        "work": "faf22d08e353aba41ecf4b4d7fa833f4dcf4ed2983da1dfebd9aaab2a96cd6df"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261201-043000-java-pr-fast-follow-pin-a2f21d98"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/java-pr-fast-follow/request.json --case caffeine-2028 --run --out verification/setups/java-pr-fast-follow/released-caffeine-2028.json --inputs 578fec3be8ee8e08b4a459411eba8027d8b2667592794b3a28e3fd11780d598a"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/released-caffeine-2028.json"
+      ]
+    }
+  },
+  "sourceCommit": "39338ce46a7f0e7dfc0da0d624d985035e8d5ad0",
+  "startedAt": "2026-12-01T04:43:05+00:00",
+  "finishedAt": "2026-12-01T04:43:17+00:00",
+  "wallSeconds": 12.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1501117,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 44703744,
+    "wallSeconds": 1.8,
+    "cpuSeconds": 0.2,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-fast-follow/request.json --case caffeine-2028 --run --out verification/setups/java-pr-fast-follow/released-caffeine-2028.json --inputs 578fec3be8ee8e08b4a459411eba8027d8b2667592794b3a28e3fd11780d598a",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 1.804,
+      "cpuSeconds": 0.185,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 44703744,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 1,
+        "bytes": 137,
+        "sha256": "1a90b13680d93ea74c4a82349eabac5d488b5e6f7c2cf1e6f6161a644e83e314",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "no-match: com.github.ben-manes.caffeine:jcache:3.3.2 unreadable (0 of 1); com.github.ben-manes.caffeine:jcache:3.3.3 unreadable (0 of 1)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/released-caffeine-2028.json",
+      "change": "added",
+      "bytes": 1532,
+      "sha256": "fd37e2ce07fad1e5c06623b8325ce6cc2488860fed29198e58fafd97a262dfb0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T04:45:11+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/java-pr-fast-follow/released-caffeine-2028.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "0fe3a797788af4a70f6d72454f8ff38827aaaac9225773d0dc71e8f5683cc55b"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08.001.c96a67",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08/001-c96a67",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.2,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/released-caffeine-2028.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08.001.c96a67"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "match",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 785.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 12.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 1.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T044317Z-823724fb932e89dc",
+      "outputs": "20261201T044317Z-8549440d73156ee0",
+      "diff": "20261201T044317Z-884349abb6e3195e",
+      "workdir": "20261201T044336Z-492756201c2e4877"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08/001-c96a67/work"
+}
