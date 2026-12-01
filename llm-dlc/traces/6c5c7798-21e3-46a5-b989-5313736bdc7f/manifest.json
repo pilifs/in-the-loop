@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T07:56:05.122Z",
-  "duration_seconds": 1348118,
+  "ended": "2026-12-01T07:59:07.338Z",
+  "duration_seconds": 1348301,
   "stats": {
     "turns": 2230,
-    "api_calls": 9402,
-    "tool_calls": 8207,
+    "api_calls": 9409,
+    "tool_calls": 8215,
     "tool_errors": 94,
     "compactions": 21,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 23472,
-      "output_tokens": 3757415,
-      "cache_read_input_tokens": 3084629964,
-      "cache_creation_input_tokens": 13239454
+      "input_tokens": 23488,
+      "output_tokens": 3760563,
+      "cache_read_input_tokens": 3086735670,
+      "cache_creation_input_tokens": 13245319
     }
   },
   "tools": {
-    "Bash": 7841,
-    "SendMessage": 167,
+    "Bash": 7848,
+    "SendMessage": 168,
     "Edit": 59,
     "ToolSearch": 30,
     "Read": 28,
@@ -385,24 +385,24 @@
     {
       "index": 21,
       "started": "2026-12-01T04:00:00.690Z",
-      "ended": "2026-12-01T07:56:05.122Z",
+      "ended": "2026-12-01T07:59:07.338Z",
       "turns": 56,
-      "api_calls": 192,
+      "api_calls": 199,
       "usage": {
-        "input_tokens": 502,
-        "output_tokens": 64771,
-        "cache_read_input_tokens": 45474325,
-        "cache_creation_input_tokens": 269971
+        "input_tokens": 518,
+        "output_tokens": 67919,
+        "cache_read_input_tokens": 47580031,
+        "cache_creation_input_tokens": 275836
       },
-      "peak_context_tokens": 298493
+      "peak_context_tokens": 304358
     }
   ],
   "log": {
-    "sha256": "3cf9f22b2b37e7c5ad21a4095041b1d32508fb83d06f311fe537c86b5bbbb1cb",
-    "bytes": 141955785,
-    "lines": 83837,
-    "gzip_bytes": 21806161,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3cf9f22b2b37e7c5ad21a4095041b1d32508fb83d06f311fe537c86b5bbbb1cb.jsonl.gz"
+    "sha256": "e37e77aad27f76ce7e337acc155124acf7367355a92bdd8157c2882bcc1a51ed",
+    "bytes": 142049294,
+    "lines": 83915,
+    "gzip_bytes": 21817801,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e37e77aad27f76ce7e337acc155124acf7367355a92bdd8157c2882bcc1a51ed.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -21367,14 +21367,6 @@
       "log_sha256": "0516a3bbfc6929a97d99e1b957f37fa8682e64725b822669f8963ebd17aed7c0"
     },
     {
-      "change_id": "qpylsqovxmmwltynstporzyrwzptzmmv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the Java fast-follow setup as complete: the last eight tasks are ready at tests-run",
-      "body": "The eight tasks asked for again (JUnit #5852, #6046, #6111, #6180, #6281; Spring #37593, #37718; Logback #1077) all came back ready at tests-run after the fixes of J16-J19, each in one fetch run and one offline run (104, 17, 35, 51, 38, 94, 27 and 75 tests executed). None fetched from a new source. With them all 47 landed-tests tasks of the batch are ready by their receipts, and Caffeine #2028's parent keeps its released inputs (jcache 3.3.1 and 3.3.0).\n\nWithheld: Caffeine #2028 as a comparison (its fix has no release, J13) and Caffeine #1982 and #1990 (no task, J11), all for want of a JDK 26 on the machine. J20 records the decision to stop here: tests-run receipts are enough for the brief's claims, and the nearest jcache release is not used for #2028's fix side. The setup record was written by setup.py record into the setup page and the batch's folder; the jobs' results are in the result collector's commits e3577e66c8a4 and b8dcac5cedab.",
-      "log_sha256": "0516a3bbfc6929a97d99e1b957f37fa8682e64725b822669f8963ebd17aed7c0"
-    },
-    {
       "change_id": "ssmnkovyzmpmkmvrlkxyzwqqsxorxquq",
       "commit_id": null,
       "immutable": false,
@@ -21863,6 +21855,14 @@
       "log_sha256": "0516a3bbfc6929a97d99e1b957f37fa8682e64725b822669f8963ebd17aed7c0"
     },
     {
+      "change_id": "qpylsqovxmmwltynstporzyrwzptzmmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Java fast-follow setup as complete: the last eight tasks are ready at tests-run",
+      "body": "The eight tasks asked for again (JUnit #5852, #6046, #6111, #6180, #6281; Spring #37593, #37718; Logback #1077) all came back ready at tests-run after the fixes of J16-J19, each in one fetch run and one offline run (104, 17, 35, 51, 38, 94, 27 and 75 tests executed). None fetched from a new source. With them all 47 landed-tests tasks of the batch are ready by their receipts, and Caffeine #2028's parent keeps its released inputs (jcache 3.3.1 and 3.3.0).\n\nWithheld: Caffeine #2028 as a comparison (its fix has no release, J13) and Caffeine #1982 and #1990 (no task, J11), all for want of a JDK 26 on the machine. J20 records the decision to stop here: tests-run receipts are enough for the brief's claims, and the nearest jcache release is not used for #2028's fix side. The setup record was written by setup.py record into the setup page and the batch's folder; the jobs' results are in the result collector's commits e3577e66c8a4 and b8dcac5cedab.",
+      "log_sha256": "0516a3bbfc6929a97d99e1b957f37fa8682e64725b822669f8963ebd17aed7c0"
+    },
+    {
       "change_id": "mopstpmtqvkmvzqkzoqwltuxqrwxzytl",
       "commit_id": null,
       "immutable": false,
@@ -21917,6 +21917,14 @@
       "summary": "Record verification results for 4 job(s)",
       "body": "Outputs applied for 0 of the 4 job(s); 4 kept under outputs/, not applied (the job didn't pass). 20261201-075050-resolve-923867f18651-junit-framework-604: failed: 1 failed step(s) in 2m14s, peak 2.0 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed 20261201-075050-resolve-988d542fe514-junit-framework-628: failed: 1 failed step(s) in 2m12s, peak 2.0 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed 20261201-075050-resolve-a53607c4632b-junit-framework-618: failed: 1 failed step(s) in 2m12s, peak 1.9 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed 20261201-075050-resolve-f79c58132390-junit-framework-611: failed: 1 failed step(s) in 2m12s, peak 2.0 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-fast-follow-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "3cf9f22b2b37e7c5ad21a4095041b1d32508fb83d06f311fe537c86b5bbbb1cb"
+    },
+    {
+      "change_id": "pzptqoolvxwnqoksrxrnysrpozwvuwrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 8 job(s)",
+      "body": "Outputs applied for 8 of the 8 job(s). 20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f: passed: 1 passed step(s) in 20.3s, peak 162.9 MiB (estimated 4m00s, 4.0 GiB); 10 output file(s) changed Applied 10 output(s). 20261201-074000-java-pr-fast-follow-commons-collections-54329b19: passed: 1 passed step(s) in 11.0s, peak 161.7 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261201-074000-java-pr-fast-follow-commons-collections-fadf4c27: passed: 1 passed step(s) in 11.4s, peak 164.8 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261201-074000-java-pr-fast-follow-commons-io-932-799417d2: passed: 1 passed step(s) in 12.4s, peak 177.7 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261201-074000-java-pr-fast-follow-commons-lang-1718-5b1a1eb5: passed: 1 passed step(s) in 17.1s, peak 168.2 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261201-074000-java-pr-fast-follow-commons-lang-1729-399d98d9: passed: 1 passed step(s) in 15.7s, peak 159.6 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261201-074000-java-pr-fast-follow-commons-lang-1733-1ba80471: passed: 1 passed step(s) in 11.0s, peak 162.6 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80: passed: 1 passed step(s) in 14.0s, peak 185.9 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). Collected by the watcher of the java-pr-fast-follow-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "e37e77aad27f76ce7e337acc155124acf7367355a92bdd8157c2882bcc1a51ed"
     }
   ],
   "logs": {
@@ -29272,6 +29280,12 @@
       "bytes": 141407288,
       "lines": 83433,
       "gzip_bytes": 21747168,
+      "url": null
+    },
+    "e37e77aad27f76ce7e337acc155124acf7367355a92bdd8157c2882bcc1a51ed": {
+      "bytes": 142049294,
+      "lines": 83915,
+      "gzip_bytes": 21817801,
       "url": null
     },
     "e38b4e2b14fb986487cc34d1c058070ee54fdfe26fe735972941ac3d9fd82f5f": {
