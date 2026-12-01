@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T01:54:43.361Z",
-  "duration_seconds": 1171020,
+  "ended": "2026-12-01T01:59:19.997Z",
+  "duration_seconds": 1171297,
   "stats": {
-    "turns": 421,
-    "api_calls": 4366,
-    "tool_calls": 3809,
+    "turns": 422,
+    "api_calls": 4381,
+    "tool_calls": 3822,
     "tool_errors": 33,
-    "compactions": 13,
+    "compactions": 14,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 109897,
-      "output_tokens": 2699620,
-      "cache_read_input_tokens": 1542809471,
-      "cache_creation_input_tokens": 8740582
+      "input_tokens": 109935,
+      "output_tokens": 2708927,
+      "cache_read_input_tokens": 1549064974,
+      "cache_creation_input_tokens": 8878706
     }
   },
   "tools": {
-    "Bash": 3392,
-    "SendMessage": 148,
+    "Bash": 3403,
+    "SendMessage": 149,
     "Edit": 83,
     "Read": 62,
-    "Write": 45,
+    "Write": 46,
     "ToolSearch": 25,
     "AskUserQuestion": 9,
     "ListAgents": 9,
@@ -81,6 +81,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/java-pr-fast-follow-rationale.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/optimization-backlog-2026-11-27.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/organic-pr-composition-productize.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/redaction-fixtures-at-runtime.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/runs-2026-11-23.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/runs-2026-11-24.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/setup-agent-pass.md",
@@ -303,24 +304,38 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-12-01T01:54:43.361Z",
+      "ended": "2026-12-01T01:58:21.457Z",
       "turns": 30,
-      "api_calls": 456,
+      "api_calls": 464,
       "usage": {
-        "input_tokens": 1138,
-        "output_tokens": 242084,
-        "cache_read_input_tokens": 192464845,
-        "cache_creation_input_tokens": 628760
+        "input_tokens": 1158,
+        "output_tokens": 248414,
+        "cache_read_input_tokens": 197753232,
+        "cache_creation_input_tokens": 636677
       },
-      "peak_context_tokens": 657297
+      "peak_context_tokens": 665816
+    },
+    {
+      "index": 14,
+      "started": "2026-12-01T01:58:22.027Z",
+      "ended": "2026-12-01T01:59:19.997Z",
+      "turns": 1,
+      "api_calls": 7,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 2977,
+        "cache_read_input_tokens": 967116,
+        "cache_creation_input_tokens": 130207
+      },
+      "peak_context_tokens": 158603
     }
   ],
   "log": {
-    "sha256": "4fa873f0239dcef595f54ad8d8214c77e403b1975ab8b8f188aa614bb9699098",
-    "bytes": 72890410,
-    "lines": 36082,
-    "gzip_bytes": 11937115,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/4fa873f0239dcef595f54ad8d8214c77e403b1975ab8b8f188aa614bb9699098.jsonl.gz"
+    "sha256": "e356b95f2b3d94d159d533beafbc1d129d068fedeb81bfa9ed5ac1409ab1a637",
+    "bytes": 74168874,
+    "lines": 36386,
+    "gzip_bytes": 12281316,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e356b95f2b3d94d159d533beafbc1d129d068fedeb81bfa9ed5ac1409ab1a637.jsonl.gz"
   },
   "subagents": [
     {
@@ -18532,27 +18547,35 @@
     },
     {
       "change_id": "xlttloonoxkxsrxrxssqmyvzxzqrmpov",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f543997c4807b665e70a30c65a5256218f89970f",
+      "immutable": true,
       "summary": "Queue a brief to be generated from 50 pull requests: java-pr-fast-follow",
       "body": "The list of pull requests ~/code/scripts/analysis/java-pr-assembly-line-fast-follow-links.md is copied unchanged to llm-dlc/loops/java-pr-assembly-line-fast-follow-links.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/java-pr-fast-follow-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "b1ffb7b33a5ed976cc7737bcc93762c8eced8682ca1d5492b7a0f8679a533cd2"
     },
     {
       "change_id": "vprsspzvwtwnrynqkyowwzyykvoqvnks",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "98ccdbf4a9ca8b3f8f28d4856899087750c32ea2",
+      "immutable": true,
       "summary": "Show an old receipt's reason without its signed URL, build the setup record clean, and leave superseded jobs out of status's default list (VF-088 follow-up)",
       "body": "pipeline.py status still printed the expired signed S3 link of T01's old blocked attempt. Readiness 124e28c83817's receipt was written before VF-088's fix and holds the redirect's full URL in its reason, and Store.check built the scheduler's 'withheld at the … stage' reason from it verbatim. Fix 1: every reason built from a receipt is shown without any URL's query, through readiness.without_queries. That covers Store.check, the resolver's own summary line and the setup record. The record (jobs/setup.py record) now sanitizes each withheld row's why and asked as it is built, so setup-record.json and the Markdown page made from it are both clean. Receipts themselves are not touched; 124e28c83817 stays as it is, at the user's word. Fix 2, display only: status leaves out a job whose supersession chain (supersededBy, followed through) reached a job collected as passed, and prints how many it left out. status --all, the view and status --json still list every job, and the scheduler, which reads the same chain in jobs/scheduling.py, is unchanged. On the live queue, status lists 0 pending and 9 superseded by a pass, and status and status --all both print 0 signed values; preservation's 538 is left out correctly, since its chain passes at de406c21 after a failed superseder. Tests, with made-up values only: Store.check on an old-format receipt prints no query; a setup record built from an old-format receipt, written as setup-record.json and rendered as Markdown, holds no value or X-Amz parameter, and the receipt's bytes are unchanged; status on a small view leaves out exactly the jobs whose chain passed (a failed superseder keeps its job listed, a priority mark is read through), --all lists them, and legacy_rows (status --json) is unchanged. test_costs.py run --changed: 77 of 77 files passed.",
       "log_sha256": "4fa873f0239dcef595f54ad8d8214c77e403b1975ab8b8f188aa614bb9699098"
     },
     {
       "change_id": "mksksuqwlrlmnvtmxyuqmykzrwtxqyms",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d6e25f9411567f5e3f0ba402d9b4547d97c38392",
+      "immutable": true,
       "summary": "Merge the advisor's VF-088 display and record fix into the line",
       "body": "Lands vprsspzv from workspace advisor-notes: a reason built from a readiness receipt prints without any URL's query (Store.check, status, the scheduler and the resolver's summary line), setup.py record sanitizes each withheld row as it builds it, and pipeline.py status leaves out a job whose supersededBy chain reaches a passed job (status --all, view and --json still list every job; scheduling is unchanged). No receipt is touched. Its selected tests passed 77 of 77; the merge had no conflict and only the generated trace files were regenerated.",
       "log_sha256": "4fa873f0239dcef595f54ad8d8214c77e403b1975ab8b8f188aa614bb9699098"
+    },
+    {
+      "change_id": "rswskprokmrvluorvptttqrssmnpzymp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 0 of the 3 job(s); 3 declared or produced none. 20261201-015531-assembly-commons-lan-pin-7caceaec: error: ; not fulfilled: required output verification/setups/assembly-commons-lang-1635/pins.json is not there (never-reached) 20261201-015531-assembly-eclipse-col-pin-81a04f38: error: ; not fulfilled: required output verification/setups/assembly-eclipse-collections-1434/pins.json is not there (never-reached) 20261201-015531-assembly-spring-boot-pin-8f20ad3c: error: ; not fulfilled: required output verification/setups/assembly-spring-boot-51173/pins.json is not there (never-reached) Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "e356b95f2b3d94d159d533beafbc1d129d068fedeb81bfa9ed5ac1409ab1a637"
     }
   ],
   "logs": {
@@ -21103,6 +21126,12 @@
       "lines": 25389,
       "gzip_bytes": 9085652,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e32270db94119a4747114d8d356b1eb7148b26968503632e85c209035ebf0ef1.jsonl.gz"
+    },
+    "e356b95f2b3d94d159d533beafbc1d129d068fedeb81bfa9ed5ac1409ab1a637": {
+      "bytes": 74168874,
+      "lines": 36386,
+      "gzip_bytes": 12281316,
+      "url": null
     },
     "e357cfdbc3d74cc41cebb028d0f42b1872e635381ce516271a38d2cf3227efb7": {
       "bytes": 42694023,
