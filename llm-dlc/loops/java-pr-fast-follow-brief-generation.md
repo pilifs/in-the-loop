@@ -29,7 +29,7 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | junit-team/junit-framework#5852 | written | Read CsvArgumentsProvider’s old LF join, new per-element readers, CsvSource’s document rule and the exact provider regression. Ordered values delivered to an ArgumentsAccessor on both pins remain open. |
 | FasterXML/jackson-databind#6427 | written | Checked the fixed-arity adaptation and the delegating/factory and property fixtures against the PR. Typed failure, array depth and mixed-element order still need public readback. |
 | ben-manes/caffeine#1990 | written | Checked public print(List), the concrete TableReporter test, and the explicit follow-up adding println() before flush(). Console survival, report order and the extra separator remain open. |
-| assertj/assertj#4423 | written | Compared the fragment accessor and assertion failure paths in AbstractUriAssert/Uris and the moved public tests. Decoded form and reversed fluent chain remain open. |
+| assertj/assertj#4423 | written | Compared the fragment accessor and assertion failure paths in AbstractUriAssert/Uris and the moved public tests. Decoded form and reversed fluent chain remain open. The parent declares a protected testing field removed by the refactor; reflective surface compatibility remains unmeasured. |
 | jhy/jsoup#2567 | written | Checked Elements’ per-target cloning and its before/after tests. Sibling order, clone independence and the original parent still need public observation. |
 | apache/commons-lang#1729 | written | Compared the char loop with the code-point traversal and its regression. Reversal, malformed-neighbor handling and exact UTF-16 readback remain open. |
 | spring-projects/spring-framework#37586 | written | Compared checkedLongValue, BigInteger conversion and range tests. Exact endpoint and conversion-service readback remain open. |
@@ -38,17 +38,17 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | google/gson#3144 | written | Read both token branches and DefaultTypeAdaptersTest. Distinguishing the four-character URI, bare null and malformed URL through public Gson remains open. |
 | apache/commons-collections#702 | written | Compared compute/merge null removal with inherited computeIfPresent, keySet, copied entries, and putAll updating ordered keys before value validation. Reinsertion and four residual view-consistency checks remain open. |
 | vavr-io/vavr#3353 | written | Compared both lastIndexOfSlice implementations and the AbstractSeqTest one-shot fixture. Reversal, iterator counts and the linear Option readback remain open. An empty receiver exposes the cost and state change of eager materialization through a recording finite slice. |
-| qos-ch/logback#1051 | written | Compared HALF_DAY detection, Calendar.HOUR_OF_DAY stepping and the int multiplication against the boundary tests. UTC sequence, DST civil noon and large positive periods remain open. |
+| qos-ch/logback#1051 | written | Compared HALF_DAY detection, Calendar.HOUR_OF_DAY stepping and the int multiplication against the boundary tests. UTC sequence, DST civil noon and large positive periods remain open. The weekday and AM/PM pattern also exposes a potential false collision-free result across consecutive Mondays. |
 | jhy/jsoup#2630 | written | Compared the added ForeignNames tables, HTML foreign-content dispatch and parser fixtures. Exact keys, sibling reversal and serialized MathML readback remain open. |
 | FasterXML/jackson-databind#6454 | written | Compared both issue property orders, the unwrap/isEmpty gates, prior indexed exception wrapping and IterableSerializer's repeatability assumption. Token readback, throwing-filter paths and a one-shot retained singleton remain open. |
 | apache/commons-lang#1758 | written | Read the split-boundary logic and regression in StringUtilsAbbreviateTest; derived both UTF-16 outputs and an endpoint-loss prediction even when both endpoints fit. Caller readback remains open. |
 | ben-manes/caffeine#2028 | written | Read the listener configuration and TypesafeConfigurationTest against the PR’s CacheManager report; explicit true and malformed-value public readbacks remain open. The explicit HOCON null case distinguishes permissive defaulting from validation of a present flag. |
 | spring-projects/spring-framework#37776 | written | Read AopUtils, MethodMatchers and AopUtilsTests; extracted the bounded class-filter work from the deterministic union fixture. Counter and boolean readbacks remain open. |
-| FasterXML/jackson-core#1839 | not yet | Await the case review and two-revision observations. |
-| junit-team/junit-framework#6111 | not yet | Await the case review and two-revision observations. |
-| vavr-io/vavr#3355 | not yet | Await the case review and two-revision observations. |
-| apache/commons-collections#704 | not yet | Await the case review and two-revision observations. |
-| google/gson#3112 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-core#1839 | written | Compared all object-start overloads, the filter context accessor and JsonPointerGeneratorFilteringTest. The empty-object states, marker reversal and size-hint check remain public predictions. |
+| junit-team/junit-framework#6111 | written | Compared the failing message’s supplier with its regression and numeric lower bound. The public strategy call and unrelated-parameter challenge remain open. Also checked the int narrowing of the accepted product 2³² × parallelism; the resulting public maximum remains unmeasured. |
+| vavr-io/vavr#3355 | written | Read the deterministic RedBlackTreeTest reproduction and its reported exceptions; ordered reverse difference and union persistence remain public predictions. |
+| apache/commons-collections#704 | written | Read MapUtils.getIntValue and its test; computed signed-byte results for ±1000 and MAX_VALUE. Callback keys and counts remain unmeasured. |
+| google/gson#3112 | written | Read the runtime-wrapper rule, MoreSpecificTypeSerializationTest and #1870. The concrete/wildcard custom-adapter comparison and ordered CharSequence outputs remain open. |
 | qos-ch/logback#1052 | not yet | Await the case review and two-revision observations. |
 | spring-projects/spring-framework#37585 | not yet | Await the case review and two-revision observations. |
 | jhy/jsoup#2616 | not yet | Await the case review and two-revision observations. |
