@@ -812,3 +812,110 @@ Observe what a caller can read from each landed change and its immediate predece
 **Technical notes.** spring-core annotation support. Use distinct runtime values, one annotation per declaration, and Java reflection on the child-declared method. No Spring application context is needed.
 
 **Sources.** [AnnotationsScanner.java](https://github.com/spring-projects/spring-framework/blob/46da05492d831a8b8353e0f311de85d8987ce34b/spring-core/src/main/java/org/springframework/core/annotation/AnnotationsScanner.java) · [AnnotationsScannerTests.java](https://github.com/spring-projects/spring-framework/blob/46da05492d831a8b8353e0f311de85d8987ce34b/spring-core/src/test/java/org/springframework/core/annotation/AnnotationsScannerTests.java)
+
+## apache/lucene#16139 · lucene #16139 — Distinguish signed zero from a nonnegative SPL score
+
+**Change and revisions.** [Merged PR](https://github.com/apache/lucene/pull/16139). The SPL distribution clamps the computed logarithmic score at positive zero. Landed comparison [372b1db88a5614ba3f0a927ab05e858e5087782e → 81b810d73f33367e466c8d2810ee19d6fb736d53](https://github.com/apache/lucene/compare/372b1db88a5614ba3f0a927ab05e858e5087782e...81b810d73f33367e466c8d2810ee19d6fb736d53). Submitted head `c717b59244d024b427ab0f7a9865c39ad84eb6c0`; target tip `372b1db88a5614ba3f0a927ab05e858e5087782e`.
+
+**Public scenario.** Call new DistributionSPL().score(new BasicStats("f",1.0),tfn,lambda) directly. Read Double.doubleToRawLongBits for zero and a numeric tolerance for positive values. All fixtures use positive tfn and lambda different from one.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/lucene#16139.1 · Intent | tfn = 1e−30, lambda = 0.25. | Parent negative zero (raw sign bit set) → landed positive zero (all bits clear). | In binary64, 1+tfn rounds to 1 and q becomes exactly zero. The power is 1, the logarithm of the resulting unit fraction is +0 and unary minus changes its sign. | Different zero bits or any nonzero result. |
+| apache/lucene#16139.2 · Variation | Change only tfn from 1e−30 to 1. | Both scores are ln(3) to within 1e−14. | q becomes 1/2, sqrt(0.25)=0.5, and the fraction is 1/3. | Either revision clamps the ordinary positive score or changes it outside the tolerance. |
+| apache/lucene#16139.3 · Control | Use tfn=1 and lambda=4. | Both score ln(1.5) to within 1e−14. | The fraction is (2−4)/(1−4)=2/3. | A negative score or an inaccurate positive score. |
+| apache/lucene#16139.4 · Challenge | Change only the supplied BasicStats field, boost and corpus counts as a group, keeping the intent tfn and lambda. | Both reproduce their own intent result bit for bit. | This public distribution’s formula consumes the already normalized frequency and lambda, independently of the supplied corpus totals. | Changing stats changes the zero sign or yields a nonzero score. |
+| apache/lucene#16139.5 · Remaining defect | tfn=1 and lambda=Math.nextUp(1.0). | Parent is predicted to yield −0 and landed +0, although the real-valued SPL formula gives approximately ln(2). | At q=1/2, algebra reduces the fraction to sqrt(lambda)/(1+sqrt(lambda)), near one half. Binary64 subtraction around one loses that distinction. | Landed returns a positive value close to ln(2) for this adjacent-to-one input. |
+
+**Evidence and limits.** Issue #16137 reports a negative score from a seeded index test. The new scalar test uses score >= 0, which also accepts negative zero. The signed-zero fixture here is an independently calculated distinction on the actual code. A strictly negative finite parent score at the reported index configuration remains unmeasured.
+
+**Technical notes.** DistributionSPL and BasicStats are public lucene-core types. Calling the actual scoring function avoids an index and randomized synonym query while testing the returned double directly.
+
+**Sources.** [DistributionSPL.java](https://github.com/apache/lucene/blob/81b810d73f33367e466c8d2810ee19d6fb736d53/lucene/core/src/java/org/apache/lucene/search/similarities/DistributionSPL.java) · [DistributionSPL.java (parent)](https://github.com/apache/lucene/blob/372b1db88a5614ba3f0a927ab05e858e5087782e/lucene/core/src/java/org/apache/lucene/search/similarities/DistributionSPL.java) · [TestDistributionSPL.java](https://github.com/apache/lucene/blob/81b810d73f33367e466c8d2810ee19d6fb736d53/lucene/core/src/test/org/apache/lucene/search/similarities/TestDistributionSPL.java) · [BasicStats.java](https://github.com/apache/lucene/blob/81b810d73f33367e466c8d2810ee19d6fb736d53/lucene/core/src/java/org/apache/lucene/search/similarities/BasicStats.java) · [Issue 16137](https://github.com/apache/lucene/issues/16137).
+
+## FasterXML/jackson-databind#6241 · jackson-databind #6241 — Use a getter annotated for both map keys and scalar values in either context
+
+**Change and revisions.** Merged. Fix combined `@JsonKey` and `@JsonValue` on getters. Compare parent `b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44` with landed `a95ad4fc2e30708bfae411e4b313129852d47c51`. Submitted head `356c120bf54e2206a5ea7b311987ffef41d9c15a`. Target tip `b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44`. [PR](https://github.com/FasterXML/jackson-databind/pull/6241) · [Immutable comparison](https://github.com/FasterXML/jackson-databind/compare/b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44...a95ad4fc2e30708bfae411e4b313129852d47c51)
+
+**Public scenario.** Mirror MapKeyAnnotationsTest's OuterWithGetter: one public getter carrying @JsonKey and @JsonValue returns an Inner with annotated key and value strings. There are no other visible outer properties. Create objects A=(ka,va) and B=(kb,vb). Serialize a List of the two with a default ObjectMapper (FAIL_ON_EMPTY_BEANS enabled).
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| FasterXML/jackson-databind#6241.1 · Intent | List [A,B] as ordinary values | Parent fails with InvalidDefinitionException on the first outer value. Landed emits the JSON array of strings ["va","vb"] in order. | @JsonValue selects the nested value accessor and List order is contractual. The PR identifies the getter being registered only for keys. | Empty objects, key strings, a reversed list or rejection on landed. |
+| FasterXML/jackson-databind#6241.2 · Variation | Reverse only the list order to [B,A] | Parent fails on B. Landed yields ["vb","va"]. | The selected scalar belongs to the current instance, including after a serializer has been cached. | Landed repeats the first scalar or retains the original order. |
+| FasterXML/jackson-databind#6241.3 · Control | Serialize a singleton map mapping A to the literal string ok | Both yield the one property ka with string value ok. | @JsonKey already governed the key path before the change. | A field called va or an empty key. |
+| FasterXML/jackson-databind#6241.4 · Challenge | Serialize a LinkedHashMap mapping A→B then B→A. Read its output with an independent streaming parser and record field names and text values in sequence | Parent fails on the first map value. Landed gives (ka,vb) then (kb,va) and the object ends. | One graph uses both key and value accessors on both objects. Field order follows LinkedHashMap with key sorting disabled by default. | Correct root-list result but wrong field/value pairing or an extra property. |
+
+**Evidence and limits.** The PR reports an empty-bean InvalidDefinitionException and gives results for its Java 21 verification. The regression distinguishes root, key, map-value and disabled-annotation cases. Key-only serialization by itself cannot expose the defect.
+
+**Technical notes.** jackson-databind Maven module, Jackson 2.x annotations. Use the same ObjectMapper visibility and empty-bean settings on both revisions. The streaming reader consumes locally generated JSON.
+
+**Sources.** [POJOPropertiesCollector.java](https://github.com/FasterXML/jackson-databind/blob/a95ad4fc2e30708bfae411e4b313129852d47c51/src/main/java/com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector.java) · [MapKeyAnnotationsTest.java](https://github.com/FasterXML/jackson-databind/blob/a95ad4fc2e30708bfae411e4b313129852d47c51/src/test/java/com/fasterxml/jackson/databind/ser/jdk/MapKeyAnnotationsTest.java)
+
+## apache/avro#3765 · avro #3765 — Register a record before resolving its fields while keeping dependency order
+
+**Change and revisions.** Merged. AVRO-4209: [java] Reflect correctly on recursive schemas. Compare parent `e1894b397b1d86c398165a8d31e1a58114498e28` with landed `4502c1ba1c453702fd26966a5e5c10441e0d1384`. Submitted head `51c642b1161796b0d7a482c386598fd96bb36337`. Target tip `892d6997dcb65627560b04bd76c5a3dd97666cdf`. [PR](https://github.com/apache/avro/pull/3765) · [Immutable comparison](https://github.com/apache/avro/compare/e1894b397b1d86c398165a8d31e1a58114498e28...4502c1ba1c453702fd26966a5e5c10441e0d1384)
+
+**Public scenario.** Use a public single-method protocol interface void put(A a,B b). A and B are top-level POJOs with one field child of top-level Leaf, whose one field is int value. Subclass ReflectData and override its protected createFieldSchema(Field,Map<String,Schema>) extension point. For the child fields only, append the declaring class name plus names.containsKey(field.getDeclaringClass().getName()) before delegating unchanged to super. Call getProtocol and also read the names from Protocol.getTypes() in iteration order.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/avro#3765.1 · Intent | Parameters [A,B] sharing Leaf. | Parent hook trace [A:false,B:false] → landed [A:true,B:true]. Both return named types [Leaf,A,B] with request types [A,B]. | A schema must be available by name while its fields are being resolved. Its completed definition belongs after the definitions it depends on. | No registration is visible on the merge, or the type list moves Leaf after either container. |
+| apache/avro#3765.2 · Variation | Reverse only the parameter order in the same one-method protocol. | Parent [B:false,A:false] → landed [B:true,A:true]. Both return types [Leaf,B,A] and request [B,A]. | The resolver visits parameters in declaration order while emitting each shared type once. | Registration occurs for only the first argument, the type list is sorted by class name, or Leaf appears twice. |
+| apache/avro#3765.3 · Control | Obtain getSchema(int.class) through the same extension instance with an empty recording list. | Both return INT and the hook trace stays empty. | A primitive declares no record fields. | An unexpected callback or record type. |
+| apache/avro#3765.4 · Challenge | Through the ordinary uninstrumented ReflectData read the original protocol. Fetch the field schema for each containing type by public field lookup and inspect both child types. | Both give the same named Leaf definition with value of type INT and the protocol still enumerates [Leaf,A,B]. | The extension only observed the registry. Independent consumers must still receive complete field definitions and a usable order. | A child points at an empty, incomplete or differently named schema. |
+
+**Evidence and limits.** AVRO-4209 reports the historical failure on recursive POJOs. The pinned TestReflect checks nullable child branches point to the root. The trace above observes the changed registration timing directly on a bounded acyclic schema, with no recursion needed. A successful getProtocol alone would miss that timing.
+
+**Technical notes.** lang/java/avro ReflectData. createSchema calls the protected field hook after creating the record. The landed implementation removes and reinserts the completed record to restore LinkedHashMap order. A single method avoids dependence on JVM method enumeration.
+
+**Sources.** [ReflectData.java](https://github.com/apache/avro/blob/4502c1ba1c453702fd26966a5e5c10441e0d1384/lang/java/avro/src/main/java/org/apache/avro/reflect/ReflectData.java) · [TestReflect.java](https://github.com/apache/avro/blob/4502c1ba1c453702fd26966a5e5c10441e0d1384/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java) · [AVRO-4209](https://issues.apache.org/jira/browse/AVRO-4209)
+
+## apache/commons-io#875 · commons-io #875 — Return each mapped byte as an unsigned int distinct from EOF
+
+**Change and revisions.** [Merged PR](https://github.com/apache/commons-io/pull/875). The single-byte read masks eight bits instead of sign-extending to a short and masking sixteen. Landed comparison [f9d4c7567f91ac43d50b86116f74ded39efe1165 → b86c46b9df7f86032f8e01344e4a4e4038c2f366](https://github.com/apache/commons-io/compare/f9d4c7567f91ac43d50b86116f74ded39efe1165...b86c46b9df7f86032f8e01344e4a4e4038c2f366). Submitted head `369426d18a95b7aeae27da5a32471acd2c6a035c`; target tip `f720b24227eb6972d4281d330ddb64c1416f81a4`.
+
+**Public scenario.** Write a known byte sequence to a temporary file. Open MemoryMappedFileInputStream.builder().setPath(path).setBufferSize(2).get(), repeatedly call read() through −1 and preserve every int in sequence. Use a fresh stream each time.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-io#875.1 · Intent | File bytes [0x00,0x7F,0x80,0xFF]. | Parent [0,127,65408,65535,−1] → landed [0,127,128,255,−1]. | InputStream.read reserves −1 for EOF and returns 0…255 for data. Sign-extending −128 and −1 to short explains the parent values. | An oversized int, premature EOF, or wrong order. |
+| apache/commons-io#875.2 · Variation | Reverse only the bytes to [0xFF,0x80,0x7F,0x00]. | Parent [65535,65408,127,0,−1] → landed [255,128,127,0,−1]. | The first window now contains the high-bit bytes. The public result still follows file order. | The old order or a sign error tied to the mapped-window boundary. |
+| apache/commons-io#875.3 · Control | Use just [0x00,0x7F]. | Both return [0,127,−1]. | These nonnegative byte values are unchanged by widening. | Either pin changes an ASCII-range value or the final EOF. |
+| apache/commons-io#875.4 · Challenge | Read the original file through fresh streams with readAllBytes() and with individual read() calls. Compare unsigned bulk bytes against the full ints. | Both bulk outputs are [0,127,128,255]. Parent singles disagree at positions 2 and 3; landed singles agree everywhere. | Bulk byte transfer and the known on-disk fixture are independent of widening in the single-byte method. | A landed disagreement or corruption in the bulk path. |
+
+**Evidence and limits.** The seven-byte upstream regression observes high-bit bytes on both sides of a mapping boundary. Converting the single-byte result back to a Java byte before comparison discards exactly the offending high bits.
+
+**Technical notes.** Each of the four observations needs a mappable file. The public builder obtains a FileChannel from its Path and the changed read consumes a mapped buffer; a ByteArrayInputStream would bypass the implementation.
+
+**Sources.** [MemoryMappedFileInputStream.java](https://github.com/apache/commons-io/blob/b86c46b9df7f86032f8e01344e4a4e4038c2f366/src/main/java/org/apache/commons/io/input/MemoryMappedFileInputStream.java) · [MemoryMappedFileInputStream.java (parent)](https://github.com/apache/commons-io/blob/f9d4c7567f91ac43d50b86116f74ded39efe1165/src/main/java/org/apache/commons/io/input/MemoryMappedFileInputStream.java) · [MemoryMappedFileInputStreamTest.java](https://github.com/apache/commons-io/blob/b86c46b9df7f86032f8e01344e4a4e4038c2f366/src/test/java/org/apache/commons/io/input/MemoryMappedFileInputStreamTest.java).
+
+## apache/lucene#16271 · lucene #16271 — Explain filtered and missing-vector documents without changing top-K hits
+
+**Change and revisions.** Merged. Add detail to KNN no-match explanations. Compare parent `8f47440d629058ae1ed85a033eeee702f2e83475` with landed `4b982fffe24f06aed4228645e705afdb1a7b2c80`. Submitted head `39c24d1c431451fe7b17c17a570e28e7f5a6ff50`. Target tip `4856c11d1c00f05c195076f1391587e961c4dd1d`. [PR](https://github.com/apache/lucene/pull/16271) · [Immutable comparison](https://github.com/apache/lucene/compare/8f47440d629058ae1ed85a033eeee702f2e83475...4b982fffe24f06aed4228645e705afdb1a7b2c80)
+
+**Public scenario.** Create one small in-memory Lucene segment in a ByteBuffersDirectory with float vectors [j,j] in field f and an IntPoint tag j for docs 0..4. Doc 5 has tag 1 and no vector. Use Euclidean similarity, query vector [2,3], k=3 and a tag filter from 0 to 2 inclusive. Call IndexSearcher.explain(query,doc) for docs 3 and 5 on one unchanged reader.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/lucene#16271.1 · Intent | Explain doc 3 then 5. Record each isMatch, value and description | Both return two nonmatches of score zero. Parent descriptions both read “not in top 3 docs”. Landed reports “Not in top 3 doc(s): excluded by filter”, then “Not in top 3 doc(s): no vector value in field "f"”. | Doc 3 has a vector but fails the filter; doc 5 passes the filter but has no vector. | A generic description on landed, a swapped explanation, or a nonzero value. |
+| apache/lucene#16271.2 · Variation | Reverse only the order of the two explain calls | Parent repeats the generic reason twice. Landed returns the missing-vector reason for doc 5 first, then the filter reason for doc 3. Both scores remain zero. | Explanations belong to document IDs independently of prior lookups. | Reversing the calls changes a reason for the same document. |
+| apache/lucene#16271.3 · Control | Explain matching doc 2 on the same query | Both report a match with a positive score. Parent says “within top 3 docs”, landed “Within top 3 doc(s)”. | Its squared distance is 1 and it passes the filter. | Matching status, label or score sign is wrong. |
+| apache/lucene#16271.4 · Challenge | Search the same reader, then explain every returned doc from the ordered ScoreDocs | Both return [2,1,0] with descending scores and matching explanations for those IDs. Docs 3 and 5 remain absent. | The eligible squared distances in ranked order are 1,5,13. That ranking is independent of explanation formatting. | An explanation improvement changes membership, ordering or the identity of the best match. |
+| apache/lucene#16271.5 · Remaining defect | Put only doc 5 into a second segment with no f field (prevent merging), with other documents, fields, filter and query unchanged. Explain doc 5 | Parent generic reason as before. Landed is predicted to fall back to “Not in top 3 doc(s)” and lose the missing-vector reason that the single-segment case supplies. | explainNotCollected returns null when FieldInfo is absent from this leaf. The global result and the document's missing vector are unchanged. | The explicit no-vector reason survives the segment split. |
+
+**Evidence and limits.** BaseKnnVectorQueryTestCase exercises filter, missing-value and tie explanations. The branch that returns null for a leaf without FieldInfo is separate from the per-document missing-value branch. The PR's sample wording differs from the landed strings; the predictions use the pinned implementation.
+
+**Technical notes.** lucene/core Gradle module. All five claims require an in-memory vector index and an IndexSearcher because ranking and explanation depend on per-leaf field metadata and the collected top K. No disk or server is needed. Use the ordinary float-vector implementation and keep IDs stable.
+
+**Sources.** [AbstractKnnVectorQuery.java](https://github.com/apache/lucene/blob/4b982fffe24f06aed4228645e705afdb1a7b2c80/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java) · [DocAndScoreQuery.java](https://github.com/apache/lucene/blob/4b982fffe24f06aed4228645e705afdb1a7b2c80/lucene/core/src/java/org/apache/lucene/search/DocAndScoreQuery.java) · [BaseKnnVectorQueryTestCase.java](https://github.com/apache/lucene/blob/4b982fffe24f06aed4228645e705afdb1a7b2c80/lucene/core/src/test/org/apache/lucene/search/BaseKnnVectorQueryTestCase.java)

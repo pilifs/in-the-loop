@@ -42,11 +42,11 @@ The list contains 50 bare URLs. Searches of the case directories in the availabl
 | apache/commons-io#877 | written | Compared builder setters, the mismatched encoder guard and non-default byte assertions. Setter-order readbacks and raw file bytes remain open. |
 | apache/parquet-java#3867 | written | Compared both readPageV1 branches and the four-value regression with the pinned Parquet format rule and issue #3043. Computed two doubles per 16-byte page. Ordered cross-page triples and preserved repeated levels remain open. |
 | spring-projects/spring-framework#37319 | written | Compared AnnotationsScanner's static guards and interfaces-before-superclass traversal to AnnotationsScannerTests. Predicted public MergedAnnotations streams and reversed interface order remain open. |
-| apache/lucene#16139 | not yet | Await the two-revision source review. |
-| FasterXML/jackson-databind#6241 | not yet | Await the two-revision source review. |
-| apache/avro#3765 | not yet | Await the two-revision source review. |
-| apache/commons-io#875 | not yet | Await the two-revision source review. |
-| apache/lucene#16271 | not yet | Await the two-revision source review. |
+| apache/lucene#16139 | written | Compared both final score expressions, issue #16137 and its >=0 regression. Computed the exact zero-sign branch and adjacent-lambda precision case algebraically. Historical index reproduction and public double results remain open. |
+| FasterXML/jackson-databind#6241 | written | Read independent annotation collection and the nested getter/key/value fixtures. Derived different map field and value strings for both insertion orders. Running the two-context serializer remains open. |
+| apache/avro#3765 | written | Read ReflectData's call to createFieldSchema, early registration, completion-order reinsertion, getProtocol and TestReflect. Predicted hook membership before each ordinary acyclic child and final emitted type order remain open. |
+| apache/commons-io#875 | written | Compared Short.toUnsignedInt and the eight-bit mask with the pinned regression. Derived ordered single-byte and bulk readbacks; file-backed runtime results remain open. |
+| apache/lucene#16271 | written | Read the matched and unmatched labels on both pins, the filter and field-presence order, and the six-document regression. The leaf-without-field reason and ordered public hits remain open. |
 | spring-projects/spring-framework#37445 | not yet | Await the two-revision source review. |
 | FasterXML/jackson-core#1821 | not yet | Await the two-revision source review. |
 | apache/logging-log4j2#4419 | not yet | Await the two-revision source review. |
