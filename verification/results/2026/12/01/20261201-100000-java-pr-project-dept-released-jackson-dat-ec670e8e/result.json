@@ -1,0 +1,257 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-100000-java-pr-project-dept-released-jackson-dat-ec670e8e",
+  "title": "Match released inputs for jackson-databind-6048-parent-release of the setup java-pr-project-depth",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 14.0s, peak 59.9 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (match) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-100000-java-pr-project-dept-released-jackson-dat-ec670e8e.json",
+    "sha256": "89997764631fda3709a9db9789b587cbc220ff2ae2732ba75d78d95ff6db253c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-100000-java-pr-project-dept-released-jackson-dat-ec670e8e",
+      "title": "Match released inputs for jackson-databind-6048-parent-release of the setup java-pr-project-depth",
+      "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "jackson-databind-6048-parent-release",
+      "batch": {
+        "id": "java-pr-project-depth-pin",
+        "row": "released-jackson-databind-6048-parent-release",
+        "work": "ec670e8e5a113ede357e00dc3a006f24cee83d9bbb512d6cef6a6790c5283003"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261201-100000-java-pr-project-dept-pin-54d8b76a"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-databind-6048-parent-release --run --out verification/setups/java-pr-project-depth/released-jackson-databind-6048-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-project-depth/released-jackson-databind-6048-parent-release.json"
+      ]
+    }
+  },
+  "sourceCommit": "bf33bfa9f74fbe15061884b2356fc37d4dcfd973",
+  "startedAt": "2026-12-01T13:22:32+00:00",
+  "finishedAt": "2026-12-01T13:23:01+00:00",
+  "wallSeconds": 29.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 159852,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 62828544,
+    "wallSeconds": 14.0,
+    "cpuSeconds": 0.6,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-databind-6048-parent-release --run --out verification/setups/java-pr-project-depth/released-jackson-databind-6048-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 13.984,
+      "cpuSeconds": 0.571,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 62828544,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 1,
+        "bytes": 192,
+        "sha256": "38a41646bde1f9169b6cc86b4596cd6cfbcc84e682c50960f1636013b6b36e03",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "no-match: tools.jackson.core:jackson-databind:3.1.4 no-match (0 of 1); tools.jackson.core:jackson-databind:3.1.5 no-match (0 of 1); tools.jackson.core:jackson-databind:3.1.6 no-match (0 of 1)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth/released-jackson-databind-6048-parent-release.json",
+      "change": "added",
+      "bytes": 5557,
+      "sha256": "aefd6d37b9ce091416bd1c3df98c022107161b47662947e6871bdb8ba49cf6a1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T13:24:14+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/java-pr-project-depth/released-jackson-databind-6048-parent-release.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "1925f4f1e6db7ced22b16a8a7101630e3153ff307333f18057ef7c72338b86ef"
+  },
+  "attempt": {
+    "id": "20261201-100000-java-pr-project-dept-released-jackson-dat-ec670e8e.001.546c16",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-released-jackson-dat-ec670e8e/001-546c16",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 15.3,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth/released-jackson-databind-6048-parent-release.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-released-jackson-dat-ec670e8e.001.546c16"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "match",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 12152.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 29.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 14.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 14.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T132301Z-8923325f631d12fb",
+      "outputs": "20261201T132301Z-91727877faea38e4",
+      "diff": "20261201T132301Z-941836ba12315054",
+      "workdir": "20261201T132350Z-9288247afa5a28d1"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-released-jackson-dat-ec670e8e/001-546c16/work"
+}

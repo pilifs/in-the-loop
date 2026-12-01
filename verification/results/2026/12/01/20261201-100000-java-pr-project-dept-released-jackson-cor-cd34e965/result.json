@@ -1,0 +1,242 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-100000-java-pr-project-dept-released-jackson-cor-cd34e965",
+  "title": "Match released inputs for jackson-core-1695 of the setup java-pr-project-depth",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 13.4s, peak 48.0 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-100000-java-pr-project-dept-released-jackson-cor-cd34e965.json",
+    "sha256": "3a93274e34238fa0d28a7822e0bcbae5d2d02c83bbc17d8bcc50d998d9b77238",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-100000-java-pr-project-dept-released-jackson-cor-cd34e965",
+      "title": "Match released inputs for jackson-core-1695 of the setup java-pr-project-depth",
+      "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "jackson-core-1695",
+      "batch": {
+        "id": "java-pr-project-depth-pin",
+        "row": "released-jackson-core-1695",
+        "work": "cd34e96573c32cab7e742ef4ddc903bce70a2ace8abb9aeb657ea87fcb5d7b4a"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261201-100000-java-pr-project-dept-pin-54d8b76a"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-core-1695 --run --out verification/setups/java-pr-project-depth/released-jackson-core-1695.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-project-depth/released-jackson-core-1695.json"
+      ]
+    }
+  },
+  "sourceCommit": "bf33bfa9f74fbe15061884b2356fc37d4dcfd973",
+  "startedAt": "2026-12-01T13:21:06+00:00",
+  "finishedAt": "2026-12-01T13:21:36+00:00",
+  "wallSeconds": 30.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 159852,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 50331648,
+    "wallSeconds": 13.4,
+    "cpuSeconds": 0.6,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case jackson-core-1695 --run --out verification/setups/java-pr-project-depth/released-jackson-core-1695.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 13.445,
+      "cpuSeconds": 0.551,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 50331648,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 1,
+        "bytes": 177,
+        "sha256": "6685b5429120c0d036d50170701a39cadee1e304f61e45487e8c06a140a2e076",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "matched: tools.jackson.core:jackson-core:3.1.6 no-match (0 of 1); tools.jackson.core:jackson-core:3.1.7 matched (1 of 1); tools.jackson.core:jackson-core:3.1.8 matched (1 of 1)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth/released-jackson-core-1695.json",
+      "change": "added",
+      "bytes": 9830,
+      "sha256": "4ed68c6db29d30d70816efe425127e8dafc8d322a0fc43ef0b2d560571ec559d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T13:24:14+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth/released-jackson-core-1695.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "6ac4acacb6a8c68cea4c7a0a8a52e56cb4b5c781900712cd160d624670743946"
+  },
+  "attempt": {
+    "id": "20261201-100000-java-pr-project-dept-released-jackson-cor-cd34e965.001.329cf0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-released-jackson-cor-cd34e965/001-329cf0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.2,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth/released-jackson-core-1695.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-released-jackson-cor-cd34e965.001.329cf0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 12066.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 30.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 13.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 13.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T132136Z-7175289e2e16e64a",
+      "outputs": "20261201T132136Z-750768bf6d18bbf4",
+      "diff": "20261201T132136Z-774281067b6ba790"
+    }
+  }
+}

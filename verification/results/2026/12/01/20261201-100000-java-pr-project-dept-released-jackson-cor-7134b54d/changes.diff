@@ -1,0 +1,227 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/released-jackson-core-1619-parent-release.json
+@@ -0,0 +1,224 @@
++{
++  "schema": "itl-released-input/v1",
++  "batch": "java-pr-project-depth",
++  "case": "jackson-core-1619-parent-release",
++  "revision": {
++    "as": "parent",
++    "commit": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
++  },
++  "inputs": "c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70",
++  "state": "matched",
++  "matchedAt": "2026-12-01T13:21:37+00:00",
++  "job": "20261201-100000-java-pr-project-dept-released-jackson-cor-7134b54d",
++  "chosen": {
++    "by": "the revision's own diff against fix (479765ba7abd52c283e81ed7a47aee0f09ba3032)"
++  },
++  "files": [
++    {
++      "path": "src/main/java/tools/jackson/core/util/JsonParserDelegate.java",
++      "blob": "3dd4af0eb37623cb290442a6e8eb2499ddfd5f1e"
++    },
++    {
++      "path": "src/main/java/tools/jackson/core/util/JsonParserSequence.java",
++      "blob": "11d621253d710388beaeb8c3dfd615641034a3f6"
++    }
++  ],
++  "candidates": [
++    {
++      "coordinates": "tools.jackson.core:jackson-core:3.1.4",
++      "files": [
++        {
++          "path": "src/main/java/tools/jackson/core/util/JsonParserDelegate.java",
++          "blob": "3dd4af0eb37623cb290442a6e8eb2499ddfd5f1e",
++          "matches": true,
++          "entry": "tools/jackson/core/util/JsonParserDelegate.java",
++          "entryBlob": "3dd4af0eb37623cb290442a6e8eb2499ddfd5f1e",
++          "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4-sources.jar"
++        },
++        {
++          "path": "src/main/java/tools/jackson/core/util/JsonParserSequence.java",
++          "blob": "11d621253d710388beaeb8c3dfd615641034a3f6",
++          "matches": true,
++          "entry": "tools/jackson/core/util/JsonParserSequence.java",
++          "entryBlob": "11d621253d710388beaeb8c3dfd615641034a3f6",
++          "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4-sources.jar"
++        }
++      ],
++      "matched": 2,
++      "of": 2,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4-sources.jar",
++          "sha256": "5aa481c1c120505fc1d204510ec201a40c2bb0bb6bdea24560e0b5fb66484e60",
++          "bytes": 490972,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4.jar",
++          "sha256": "3bda1cd6eff0a8d47bdfcaeae7c2bd5311d6c8ed494ef5f3e51029bb44aa9bdf",
++          "bytes": 598562,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "3D12CA2AC19F3181",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "matched"
++    },
++    {
++      "coordinates": "tools.jackson.core:jackson-core:3.1.5",
++      "files": [
++        {
++          "path": "src/main/java/tools/jackson/core/util/JsonParserDelegate.java",
++          "blob": "3dd4af0eb37623cb290442a6e8eb2499ddfd5f1e",
++          "matches": false,
++          "entry": "tools/jackson/core/util/JsonParserDelegate.java",
++          "entryBlob": "c67f546fe660c7fcd0d8d8292e648776ed71ca17",
++          "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.5/jackson-core-3.1.5-sources.jar"
++        },
++        {
++          "path": "src/main/java/tools/jackson/core/util/JsonParserSequence.java",
++          "blob": "11d621253d710388beaeb8c3dfd615641034a3f6",
++          "matches": false,
++          "entry": "tools/jackson/core/util/JsonParserSequence.java",
++          "entryBlob": "765be598cb3c5184b4933c1bdecc088a394e3164",
++          "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.5/jackson-core-3.1.5-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 2,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.5/jackson-core-3.1.5-sources.jar",
++          "sha256": "a2d65efe5d675802d737d200e4d256db98b2ef7d27ae81fb216759bde90b2a4d",
++          "bytes": 491352,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.5/jackson-core-3.1.5.jar",
++          "sha256": "9431b7fa2673bbb618c11d865fe15e13222fd182a214ff998cb7e56afd8f35d2",
++          "bytes": 598605,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "3D12CA2AC19F3181",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "no-match"
++    },
++    {
++      "coordinates": "tools.jackson.core:jackson-core:3.1.6",
++      "files": [
++        {
++          "path": "src/main/java/tools/jackson/core/util/JsonParserDelegate.java",
++          "blob": "3dd4af0eb37623cb290442a6e8eb2499ddfd5f1e",
++          "matches": false,
++          "entry": "tools/jackson/core/util/JsonParserDelegate.java",
++          "entryBlob": "c67f546fe660c7fcd0d8d8292e648776ed71ca17",
++          "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.6/jackson-core-3.1.6-sources.jar"
++        },
++        {
++          "path": "src/main/java/tools/jackson/core/util/JsonParserSequence.java",
++          "blob": "11d621253d710388beaeb8c3dfd615641034a3f6",
++          "matches": false,
++          "entry": "tools/jackson/core/util/JsonParserSequence.java",
++          "entryBlob": "765be598cb3c5184b4933c1bdecc088a394e3164",
++          "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.6/jackson-core-3.1.6-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 2,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.6/jackson-core-3.1.6-sources.jar",
++          "sha256": "51192f1cc7ed7290edb32a106b9aee5d3f9b55d322681ebf5a77551c0b8f27d4",
++          "bytes": 492147,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.6/jackson-core-3.1.6.jar",
++          "sha256": "d4938937b819b48f273a25929dc4fbc72ac03b0753c9c6398f54c3905caf7d0e",
++          "bytes": 598694,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "3D12CA2AC19F3181",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "no-match"
++    }
++  ],
++  "entries": [
++    {
++      "id": "released:jackson-core-1619-parent-release:tools.jackson.core:jackson-core:3.1.4",
++      "kind": "released-input",
++      "case": "jackson-core-1619-parent-release",
++      "coordinates": "tools.jackson.core:jackson-core:3.1.4",
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4.jar",
++          "sha256": "3bda1cd6eff0a8d47bdfcaeae7c2bd5311d6c8ed494ef5f3e51029bb44aa9bdf",
++          "bytes": 598562,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "3D12CA2AC19F3181",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4-sources.jar",
++          "sha256": "5aa481c1c120505fc1d204510ec201a40c2bb0bb6bdea24560e0b5fb66484e60",
++          "bytes": 490972,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "evidence": {
++        "revision": {
++          "as": "parent",
++          "commit": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
++        },
++        "matched": 2,
++        "of": 2,
++        "chosen": {
++          "by": "the revision's own diff against fix (479765ba7abd52c283e81ed7a47aee0f09ba3032)"
++        },
++        "files": [
++          {
++            "path": "src/main/java/tools/jackson/core/util/JsonParserDelegate.java",
++            "blob": "3dd4af0eb37623cb290442a6e8eb2499ddfd5f1e",
++            "entry": "tools/jackson/core/util/JsonParserDelegate.java",
++            "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4-sources.jar"
++          },
++          {
++            "path": "src/main/java/tools/jackson/core/util/JsonParserSequence.java",
++            "blob": "11d621253d710388beaeb8c3dfd615641034a3f6",
++            "entry": "tools/jackson/core/util/JsonParserSequence.java",
++            "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4-sources.jar"
++          }
++        ],
++        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
++      },
++      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
++      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
++    }
++  ]
++}

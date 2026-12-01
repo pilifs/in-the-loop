@@ -1,0 +1,243 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/released-jackson-core-1695.json
+@@ -0,0 +1,240 @@
++{
++  "schema": "itl-released-input/v1",
++  "batch": "java-pr-project-depth",
++  "case": "jackson-core-1695",
++  "revision": {
++    "as": "fix",
++    "commit": "05ad83b681e60f5724c1a72094065d28a2069f74"
++  },
++  "inputs": "c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70",
++  "state": "matched",
++  "matchedAt": "2026-12-01T13:21:36+00:00",
++  "job": "20261201-100000-java-pr-project-dept-released-jackson-cor-cd34e965",
++  "chosen": {
++    "by": "the revision's own diff against parent (bed91e176ec56a132c08bf55e8377954fdd79670)"
++  },
++  "files": [
++    {
++      "path": "src/main/java/tools/jackson/core/io/UTF8Writer.java",
++      "blob": "203c9bbdbc5bd6c11bb33c0154d6e672c0c1198a"
++    }
++  ],
++  "candidates": [
++    {
++      "coordinates": "tools.jackson.core:jackson-core:3.1.6",
++      "files": [
++        {
++          "path": "src/main/java/tools/jackson/core/io/UTF8Writer.java",
++          "blob": "203c9bbdbc5bd6c11bb33c0154d6e672c0c1198a",
++          "matches": false,
++          "entry": "tools/jackson/core/io/UTF8Writer.java",
++          "entryBlob": "f19cef8ecc910a0ee452a95c1c9d110c297693ce",
++          "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.6/jackson-core-3.1.6-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 1,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.6/jackson-core-3.1.6-sources.jar",
++          "sha256": "51192f1cc7ed7290edb32a106b9aee5d3f9b55d322681ebf5a77551c0b8f27d4",
++          "bytes": 492147,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.6/jackson-core-3.1.6.jar",
++          "sha256": "d4938937b819b48f273a25929dc4fbc72ac03b0753c9c6398f54c3905caf7d0e",
++          "bytes": 598694,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "3D12CA2AC19F3181",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "no-match"
++    },
++    {
++      "coordinates": "tools.jackson.core:jackson-core:3.1.7",
++      "files": [
++        {
++          "path": "src/main/java/tools/jackson/core/io/UTF8Writer.java",
++          "blob": "203c9bbdbc5bd6c11bb33c0154d6e672c0c1198a",
++          "matches": true,
++          "entry": "tools/jackson/core/io/UTF8Writer.java",
++          "entryBlob": "203c9bbdbc5bd6c11bb33c0154d6e672c0c1198a",
++          "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7-sources.jar"
++        }
++      ],
++      "matched": 1,
++      "of": 1,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7-sources.jar",
++          "sha256": "21acf415bed17885780a3be3bbecdbb422b19c3154d34076e167a3e05b4af76f",
++          "bytes": 495984,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar",
++          "sha256": "7608c367fd8a92666d28711519599543c180298259963184ce04d2947a8f71e7",
++          "bytes": 602666,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "3D12CA2AC19F3181",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "matched"
++    },
++    {
++      "coordinates": "tools.jackson.core:jackson-core:3.1.8",
++      "files": [
++        {
++          "path": "src/main/java/tools/jackson/core/io/UTF8Writer.java",
++          "blob": "203c9bbdbc5bd6c11bb33c0154d6e672c0c1198a",
++          "matches": true,
++          "entry": "tools/jackson/core/io/UTF8Writer.java",
++          "entryBlob": "203c9bbdbc5bd6c11bb33c0154d6e672c0c1198a",
++          "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.8/jackson-core-3.1.8-sources.jar"
++        }
++      ],
++      "matched": 1,
++      "of": 1,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.8/jackson-core-3.1.8-sources.jar",
++          "sha256": "25b89def36e8744603f14bb4762670767eb8df52df1ddc79593be3b191a0100a",
++          "bytes": 500967,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.8/jackson-core-3.1.8.jar",
++          "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471",
++          "bytes": 606159,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "3D12CA2AC19F3181",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "matched"
++    }
++  ],
++  "entries": [
++    {
++      "id": "released:jackson-core-1695:tools.jackson.core:jackson-core:3.1.7",
++      "kind": "released-input",
++      "case": "jackson-core-1695",
++      "coordinates": "tools.jackson.core:jackson-core:3.1.7",
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar",
++          "sha256": "7608c367fd8a92666d28711519599543c180298259963184ce04d2947a8f71e7",
++          "bytes": 602666,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "3D12CA2AC19F3181",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7-sources.jar",
++          "sha256": "21acf415bed17885780a3be3bbecdbb422b19c3154d34076e167a3e05b4af76f",
++          "bytes": 495984,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "evidence": {
++        "revision": {
++          "as": "fix",
++          "commit": "05ad83b681e60f5724c1a72094065d28a2069f74"
++        },
++        "matched": 1,
++        "of": 1,
++        "chosen": {
++          "by": "the revision's own diff against parent (bed91e176ec56a132c08bf55e8377954fdd79670)"
++        },
++        "files": [
++          {
++            "path": "src/main/java/tools/jackson/core/io/UTF8Writer.java",
++            "blob": "203c9bbdbc5bd6c11bb33c0154d6e672c0c1198a",
++            "entry": "tools/jackson/core/io/UTF8Writer.java",
++            "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7-sources.jar"
++          }
++        ],
++        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
++      },
++      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
++      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
++    },
++    {
++      "id": "released:jackson-core-1695:tools.jackson.core:jackson-core:3.1.8",
++      "kind": "released-input",
++      "case": "jackson-core-1695",
++      "coordinates": "tools.jackson.core:jackson-core:3.1.8",
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.8/jackson-core-3.1.8.jar",
++          "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471",
++          "bytes": 606159,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "3D12CA2AC19F3181",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.8/jackson-core-3.1.8-sources.jar",
++          "sha256": "25b89def36e8744603f14bb4762670767eb8df52df1ddc79593be3b191a0100a",
++          "bytes": 500967,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "evidence": {
++        "revision": {
++          "as": "fix",
++          "commit": "05ad83b681e60f5724c1a72094065d28a2069f74"
++        },
++        "matched": 1,
++        "of": 1,
++        "chosen": {
++          "by": "the revision's own diff against parent (bed91e176ec56a132c08bf55e8377954fdd79670)"
++        },
++        "files": [
++          {
++            "path": "src/main/java/tools/jackson/core/io/UTF8Writer.java",
++            "blob": "203c9bbdbc5bd6c11bb33c0154d6e672c0c1198a",
++            "entry": "tools/jackson/core/io/UTF8Writer.java",
++            "artifact": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.8/jackson-core-3.1.8-sources.jar"
++          }
++        ],
++        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
++      },
++      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
++      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
++    }
++  ]
++}
