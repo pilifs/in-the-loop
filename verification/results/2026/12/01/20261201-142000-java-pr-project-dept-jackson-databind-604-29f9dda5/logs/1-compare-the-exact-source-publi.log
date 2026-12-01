@@ -1,0 +1,9 @@
+pins parent q101 {'return': '[AB!, CD!]'}
+pins parent q102 {'return': '[CD!, AB!]'}
+pins parent q103 {'return': '[ab, cd]'}
+pins parent q104 {'return': '[AB!, CD!]|[D(ab), D(cd)]'}
+pins fix q101 {'return': '[ab!, cd!]'}
+pins fix q102 {'return': '[cd!, ab!]'}
+pins fix q103 {'return': '[ab, cd]'}
+pins fix q104 {'return': '[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]'}
+change-plan [('q101', 'established'), ('q102', 'established'), ('q103', 'established'), ('q104', 'established')]

@@ -1,0 +1,3183 @@
+--- /dev/null
++++ b/verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/receipts/4050063d30f17b7c4fb9bee24f667cf262a1380df33035033de1ab972d77a312.json
+@@ -0,0 +1,215 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the two measured updates to H, L.",
++  "domainBasis": "The extrema of the fixed values do not depend on which bound was repeated first.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "true|true|true|10,30"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "e6079db9ab9cded591550b9d5953043b41872061",
++      "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++      "callerClassSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++      "classpath": [
++        "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++        "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++        "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++        "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++        "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++        "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++        "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++        "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++        "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++        "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++        "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++        "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++        "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++      ],
++      "dependency": "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "clientArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "25fb767497aa7c2feb71af78c9a37fabf4f7bb48b8e53d26e48bda10defe7790",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "true|true|true|10,30"
++            },
++            {
++              "return": "true|true|true|10,30"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.parquet.column.statistics.BinaryStatistics",
++        "org.apache.parquet.io.api.Binary",
++        "org.apache.parquet.io.api.Binary$ByteArrayBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteArraySliceBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteBufferBackedBinary",
++        "org.apache.parquet.io.api.Binary$FromCharSequenceBinary",
++        "org.apache.parquet.io.api.Binary$FromStringBinary"
++      ]
++    },
++    "new": {
++      "commit": "7b7840097ea5d26332d4290a07479d2c23c1ce54",
++      "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++      "callerClassSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++      "classpath": [
++        "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++        "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++        "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++        "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++        "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++        "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++        "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++        "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++        "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++        "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++        "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++        "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++        "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++      ],
++      "dependency": "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "clientArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "3da5143bcb4fb4a639e5feacd97a1e6b7a6023be44477c08569ef2c206280fca",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "false|true|true|10,30"
++            },
++            {
++              "return": "false|true|true|10,30"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.parquet.column.statistics.BinaryStatistics",
++        "org.apache.parquet.io.api.Binary",
++        "org.apache.parquet.io.api.Binary$ByteArrayBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteArraySliceBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteBufferBackedBinary",
++        "org.apache.parquet.io.api.Binary$FromCharSequenceBinary",
++        "org.apache.parquet.io.api.Binary$FromStringBinary"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 8.524
++}
+--- /dev/null
++++ b/verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/receipts/70d0a59910e6340c4fcd5a809dd698202bdffbe15dd671b95abf940214b02993.json
+@@ -0,0 +1,215 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Update the already-established bounds in order L, H.",
++  "domainBasis": "Reusing the identical bound cannot improve either extremum. The regression checks no interactions before readback.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "true|true|true|10,30"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "e6079db9ab9cded591550b9d5953043b41872061",
++      "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++      "callerClassSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++      "classpath": [
++        "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++        "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++        "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++        "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++        "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++        "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++        "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++        "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++        "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++        "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++        "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++        "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++        "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++      ],
++      "dependency": "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "clientArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "25fb767497aa7c2feb71af78c9a37fabf4f7bb48b8e53d26e48bda10defe7790",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "true|true|true|10,30"
++            },
++            {
++              "return": "true|true|true|10,30"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.parquet.column.statistics.BinaryStatistics",
++        "org.apache.parquet.io.api.Binary",
++        "org.apache.parquet.io.api.Binary$ByteArrayBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteArraySliceBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteBufferBackedBinary",
++        "org.apache.parquet.io.api.Binary$FromCharSequenceBinary",
++        "org.apache.parquet.io.api.Binary$FromStringBinary"
++      ]
++    },
++    "new": {
++      "commit": "7b7840097ea5d26332d4290a07479d2c23c1ce54",
++      "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++      "callerClassSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++      "classpath": [
++        "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++        "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++        "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++        "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++        "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++        "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++        "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++        "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++        "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++        "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++        "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++        "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++        "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++      ],
++      "dependency": "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "clientArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "3da5143bcb4fb4a639e5feacd97a1e6b7a6023be44477c08569ef2c206280fca",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "false|true|true|10,30"
++            },
++            {
++              "return": "false|true|true|10,30"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.parquet.column.statistics.BinaryStatistics",
++        "org.apache.parquet.io.api.Binary",
++        "org.apache.parquet.io.api.Binary$ByteArrayBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteArraySliceBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteBufferBackedBinary",
++        "org.apache.parquet.io.api.Binary$FromCharSequenceBinary",
++        "org.apache.parquet.io.api.Binary$FromStringBinary"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 8.378
++}
+--- /dev/null
++++ b/verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/receipts/e480d355e90fbfb724c9a45a20e6e6fdfaafa39549c7d7ad91425f9a019de8f1.json
+@@ -0,0 +1,213 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Pass one new constant Binary instance with content [10], distinct from L.",
++  "domainBasis": "Byte equality does not replace an existing equal extremum under the strict comparison.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "true|true|true|10,30"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "e6079db9ab9cded591550b9d5953043b41872061",
++      "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++      "callerClassSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++      "classpath": [
++        "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++        "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++        "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++        "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++        "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++        "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++        "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++        "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++        "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++        "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++        "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++        "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++        "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++      ],
++      "dependency": "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "clientArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "25fb767497aa7c2feb71af78c9a37fabf4f7bb48b8e53d26e48bda10defe7790",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "true|true|true|10,30"
++            },
++            {
++              "return": "true|true|true|10,30"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.parquet.column.statistics.BinaryStatistics",
++        "org.apache.parquet.io.api.Binary",
++        "org.apache.parquet.io.api.Binary$ByteArrayBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteArraySliceBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteBufferBackedBinary",
++        "org.apache.parquet.io.api.Binary$FromCharSequenceBinary",
++        "org.apache.parquet.io.api.Binary$FromStringBinary"
++      ]
++    },
++    "new": {
++      "commit": "7b7840097ea5d26332d4290a07479d2c23c1ce54",
++      "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++      "callerClassSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++      "classpath": [
++        "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++        "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++        "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++        "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++        "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++        "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++        "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++        "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++        "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++        "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++        "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++        "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++        "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++      ],
++      "dependency": "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "clientArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "3da5143bcb4fb4a639e5feacd97a1e6b7a6023be44477c08569ef2c206280fca",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "true|true|true|10,30"
++            },
++            {
++              "return": "true|true|true|10,30"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.parquet.column.statistics.BinaryStatistics",
++        "org.apache.parquet.io.api.Binary",
++        "org.apache.parquet.io.api.Binary$ByteArrayBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteArraySliceBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteBufferBackedBinary",
++        "org.apache.parquet.io.api.Binary$FromCharSequenceBinary",
++        "org.apache.parquet.io.api.Binary$FromStringBinary"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 7.767
++}
+--- /dev/null
++++ b/verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/receipts/f308d201e2286c18213a4fd3d3366e27a43051e65f936a0eeb191ab7866b579b.json
+@@ -0,0 +1,213 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again.",
++  "domainBasis": "Reusable storage is copied into the bounds. The second update represents a new value and subsequent caller writes cannot alter either snapshot.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "10,30|10,30"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "e6079db9ab9cded591550b9d5953043b41872061",
++      "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++      "callerClassSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++      "classpath": [
++        "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++        "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++        "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++        "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++        "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++        "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++        "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++        "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++        "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++        "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++        "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++        "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++        "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++      ],
++      "dependency": "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "clientArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "25fb767497aa7c2feb71af78c9a37fabf4f7bb48b8e53d26e48bda10defe7790",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "10,30|10,30"
++            },
++            {
++              "return": "10,30|10,30"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.parquet.column.statistics.BinaryStatistics",
++        "org.apache.parquet.io.api.Binary",
++        "org.apache.parquet.io.api.Binary$ByteArrayBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteArraySliceBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteBufferBackedBinary",
++        "org.apache.parquet.io.api.Binary$FromCharSequenceBinary",
++        "org.apache.parquet.io.api.Binary$FromStringBinary"
++      ]
++    },
++    "new": {
++      "commit": "7b7840097ea5d26332d4290a07479d2c23c1ce54",
++      "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++      "callerClassSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++      "classpath": [
++        "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++        "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++        "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++        "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++        "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++        "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++        "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++        "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++        "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++        "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++        "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++        "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++        "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++      ],
++      "dependency": "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "clientArtifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "3da5143bcb4fb4a639e5feacd97a1e6b7a6023be44477c08569ef2c206280fca",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "10,30|10,30"
++            },
++            {
++              "return": "10,30|10,30"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.parquet.column.statistics.BinaryStatistics",
++        "org.apache.parquet.io.api.Binary",
++        "org.apache.parquet.io.api.Binary$ByteArrayBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteArraySliceBackedBinary",
++        "org.apache.parquet.io.api.Binary$ByteBufferBackedBinary",
++        "org.apache.parquet.io.api.Binary$FromCharSequenceBinary",
++        "org.apache.parquet.io.api.Binary$FromStringBinary"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.06
++}
+--- /dev/null
++++ b/verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/result.json
+@@ -0,0 +1,1898 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/apache/parquet-java/pull/3915",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++            "sha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "parquet-java-3915-exact.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-java-3915-exact.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-java-3915-exact.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-java-3915-exact.jar",
++            "sha256": "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "parquet-column-1.18.2.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-column-1.18.2.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-column-1.18.2.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-column-1.18.2.jar",
++            "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++            "introducedBy": {
++              "root": 2
++            }
++          },
++          {
++            "name": "parquet-common-1.18.2.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-common-1.18.2.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-common-1.18.2.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-common-1.18.2.jar",
++            "sha256": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++            "introducedBy": {
++              "root": 3
++            }
++          },
++          {
++            "name": "parquet-format-structures-1.18.2.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-format-structures-1.18.2.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-format-structures-1.18.2.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-format-structures-1.18.2.jar",
++            "sha256": "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++            "introducedBy": {
++              "root": 4
++            }
++          },
++          {
++            "name": "javax.annotation-api-1.3.2.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/javax.annotation-api-1.3.2.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/javax.annotation-api-1.3.2.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/javax.annotation-api-1.3.2.jar",
++            "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++            "introducedBy": {
++              "root": 5
++            }
++          },
++          {
++            "name": "parquet-encoding-1.18.2.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-encoding-1.18.2.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-encoding-1.18.2.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-encoding-1.18.2.jar",
++            "sha256": "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++            "introducedBy": {
++              "root": 6
++            }
++          },
++          {
++            "name": "slf4j-api-1.7.33.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/slf4j-api-1.7.33.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/slf4j-api-1.7.33.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/slf4j-api-1.7.33.jar",
++            "sha256": "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++            "introducedBy": {
++              "root": 7
++            }
++          },
++          {
++            "name": "jts-core-1.20.0.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/jts-core-1.20.0.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/jts-core-1.20.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/jts-core-1.20.0.jar",
++            "sha256": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++            "introducedBy": {
++              "root": 8
++            }
++          },
++          {
++            "name": "mockito-core-5.18.0.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/mockito-core-5.18.0.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/mockito-core-5.18.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/mockito-core-5.18.0.jar",
++            "sha256": "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++            "introducedBy": {
++              "root": 9
++            }
++          },
++          {
++            "name": "byte-buddy-1.17.5.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-1.17.5.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-1.17.5.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-1.17.5.jar",
++            "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++            "introducedBy": {
++              "root": 10
++            }
++          },
++          {
++            "name": "byte-buddy-agent-1.17.5.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-agent-1.17.5.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-agent-1.17.5.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-agent-1.17.5.jar",
++            "sha256": "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++            "introducedBy": {
++              "root": 11
++            }
++          },
++          {
++            "name": "objenesis-3.3.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/objenesis-3.3.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/objenesis-3.3.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/objenesis-3.3.jar",
++            "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
++            "introducedBy": {
++              "root": 12
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-java-3915-exact.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-column-1.18.2.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-common-1.18.2.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-format-structures-1.18.2.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/javax.annotation-api-1.3.2.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-encoding-1.18.2.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/slf4j-api-1.7.33.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/jts-core-1.20.0.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/mockito-core-5.18.0.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-1.17.5.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-agent-1.17.5.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/parent/objenesis-3.3.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "47b60dc39bbd4344d3da523493f11a661352a2020f0e0a040fca29c2d1e4d629",
++        "commit": "e6079db9ab9cded591550b9d5953043b41872061",
++        "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++              "sha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "selected_by": "rule",
++          "sha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++            "sha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "parquet-java-3915-exact.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-java-3915-exact.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-java-3915-exact.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-java-3915-exact.jar",
++            "sha256": "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "parquet-column-1.18.2.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-column-1.18.2.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-column-1.18.2.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-column-1.18.2.jar",
++            "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++            "introducedBy": {
++              "root": 2
++            }
++          },
++          {
++            "name": "parquet-common-1.18.2.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-common-1.18.2.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-common-1.18.2.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-common-1.18.2.jar",
++            "sha256": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++            "introducedBy": {
++              "root": 3
++            }
++          },
++          {
++            "name": "parquet-format-structures-1.18.2.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-format-structures-1.18.2.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-format-structures-1.18.2.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-format-structures-1.18.2.jar",
++            "sha256": "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++            "introducedBy": {
++              "root": 4
++            }
++          },
++          {
++            "name": "javax.annotation-api-1.3.2.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/javax.annotation-api-1.3.2.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/javax.annotation-api-1.3.2.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/javax.annotation-api-1.3.2.jar",
++            "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++            "introducedBy": {
++              "root": 5
++            }
++          },
++          {
++            "name": "parquet-encoding-1.18.2.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-encoding-1.18.2.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-encoding-1.18.2.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-encoding-1.18.2.jar",
++            "sha256": "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++            "introducedBy": {
++              "root": 6
++            }
++          },
++          {
++            "name": "slf4j-api-1.7.33.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/slf4j-api-1.7.33.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/slf4j-api-1.7.33.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/slf4j-api-1.7.33.jar",
++            "sha256": "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++            "introducedBy": {
++              "root": 7
++            }
++          },
++          {
++            "name": "jts-core-1.20.0.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/jts-core-1.20.0.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/jts-core-1.20.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/jts-core-1.20.0.jar",
++            "sha256": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++            "introducedBy": {
++              "root": 8
++            }
++          },
++          {
++            "name": "mockito-core-5.18.0.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/mockito-core-5.18.0.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/mockito-core-5.18.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/mockito-core-5.18.0.jar",
++            "sha256": "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++            "introducedBy": {
++              "root": 9
++            }
++          },
++          {
++            "name": "byte-buddy-1.17.5.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-1.17.5.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-1.17.5.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-1.17.5.jar",
++            "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++            "introducedBy": {
++              "root": 10
++            }
++          },
++          {
++            "name": "byte-buddy-agent-1.17.5.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-agent-1.17.5.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-agent-1.17.5.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-agent-1.17.5.jar",
++            "sha256": "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++            "introducedBy": {
++              "root": 11
++            }
++          },
++          {
++            "name": "objenesis-3.3.jar",
++            "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/objenesis-3.3.jar",
++            "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/objenesis-3.3.jar",
++            "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/objenesis-3.3.jar",
++            "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
++            "introducedBy": {
++              "root": 12
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-java-3915-exact.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-column-1.18.2.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-common-1.18.2.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-format-structures-1.18.2.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/javax.annotation-api-1.3.2.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-encoding-1.18.2.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/slf4j-api-1.7.33.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/jts-core-1.20.0.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/mockito-core-5.18.0.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-1.17.5.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-agent-1.17.5.jar",
++          "/tmp/fast-follow-job-tni_jgjd/runtime/fix/objenesis-3.3.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "71a57b24e209a55cec853475d030ad00045839d3d3c3e15d08a7a122dc9a1236",
++        "commit": "7b7840097ea5d26332d4290a07479d2c23c1ce54",
++        "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++              "sha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "selected_by": "rule",
++          "sha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 14,
++      "artifacts": {
++        "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e": {
++          "classes": 1,
++          "physicalDefinitions": 1,
++          "skipped": []
++        },
++        "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f": {
++          "classes": 7,
++          "physicalDefinitions": 7,
++          "skipped": []
++        },
++        "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6": {
++          "classes": 1787,
++          "physicalDefinitions": 1787,
++          "skipped": []
++        },
++        "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f": {
++          "classes": 102,
++          "physicalDefinitions": 102,
++          "skipped": []
++        },
++        "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509": {
++          "classes": 504,
++          "physicalDefinitions": 504,
++          "skipped": []
++        },
++        "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b": {
++          "classes": 15,
++          "physicalDefinitions": 15,
++          "skipped": []
++        },
++        "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1": {
++          "classes": 305,
++          "physicalDefinitions": 305,
++          "skipped": []
++        },
++        "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a": {
++          "classes": 34,
++          "physicalDefinitions": 34,
++          "skipped": []
++        },
++        "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf": {
++          "classes": 732,
++          "physicalDefinitions": 732,
++          "skipped": []
++        },
++        "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29": {
++          "classes": 575,
++          "physicalDefinitions": 575,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db": {
++          "classes": 2976,
++          "physicalDefinitions": 5927,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901": {
++          "classes": 72,
++          "physicalDefinitions": 144,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb": {
++          "classes": 43,
++          "physicalDefinitions": 43,
++          "skipped": []
++        },
++        "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450": {
++          "classes": 7,
++          "physicalDefinitions": 7,
++          "skipped": []
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "25fb767497aa7c2feb71af78c9a37fabf4f7bb48b8e53d26e48bda10defe7790": {
++      "schema": "java-entry-binding/v1",
++      "revision": "e6079db9ab9cded591550b9d5953043b41872061",
++      "side": "old",
++      "profile": "production",
++      "graph": "47b60dc39bbd4344d3da523493f11a661352a2020f0e0a040fca29c2d1e4d629",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-tni_jgjd/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++            "sha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++        "selected_by": "rule",
++        "sha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for net/bytebuddy/ByteBuddy$EnumerationImplementation$InitializationAppender.class in provider 10 (/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-1.17.5.jar, JDK 21): the deployed class may be META-INF/versions/9/net/bytebuddy/ByteBuddy$EnumerationImplementation$InitializationAppender.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++      "artifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "artifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++          "entry": "PublicCaller.class",
++          "classSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "3da5143bcb4fb4a639e5feacd97a1e6b7a6023be44477c08569ef2c206280fca": {
++      "schema": "java-entry-binding/v1",
++      "revision": "7b7840097ea5d26332d4290a07479d2c23c1ce54",
++      "side": "new",
++      "profile": "production",
++      "graph": "71a57b24e209a55cec853475d030ad00045839d3d3c3e15d08a7a122dc9a1236",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-tni_jgjd/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++            "sha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++        "selected_by": "rule",
++        "sha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for net/bytebuddy/ByteBuddy$EnumerationImplementation$InitializationAppender.class in provider 10 (/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-1.17.5.jar, JDK 21): the deployed class may be META-INF/versions/9/net/bytebuddy/ByteBuddy$EnumerationImplementation$InitializationAppender.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++      "artifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "artifactSha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++          "entry": "PublicCaller.class",
++          "classSha256": "c4c036db8ca8868d6658fea0ff9748e4f094b16e6b742fbb57f769a0397139fb",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "25fb767497aa7c2feb71af78c9a37fabf4f7bb48b8e53d26e48bda10defe7790": [
++      {
++        "claim": "q101",
++        "receipt": {
++          "path": "receipts/70d0a59910e6340c4fcd5a809dd698202bdffbe15dd671b95abf940214b02993.json",
++          "sha256": "44dd076631fcd26b41fa8af64b9e19b98281e52cccb51772390614a12b549f1e"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q102",
++        "receipt": {
++          "path": "receipts/4050063d30f17b7c4fb9bee24f667cf262a1380df33035033de1ab972d77a312.json",
++          "sha256": "5e63a1863a8e98b0cc62d9d4c43dd17033fe9b20de2d69f716ec62b251930aff"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q103",
++        "receipt": {
++          "path": "receipts/e480d355e90fbfb724c9a45a20e6e6fdfaafa39549c7d7ad91425f9a019de8f1.json",
++          "sha256": "6cf231d21fe67488d125ec2610e4ad59b5aba98bfe46db3bfbe3427e45a49851"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q104",
++        "receipt": {
++          "path": "receipts/f308d201e2286c18213a4fd3d3366e27a43051e65f936a0eeb191ab7866b579b.json",
++          "sha256": "19bafdb091e07161e0c0478b262d64827b58e36a6f8f3fc132ead943188f546e"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "3da5143bcb4fb4a639e5feacd97a1e6b7a6023be44477c08569ef2c206280fca": [
++      {
++        "claim": "q101",
++        "receipt": {
++          "path": "receipts/70d0a59910e6340c4fcd5a809dd698202bdffbe15dd671b95abf940214b02993.json",
++          "sha256": "44dd076631fcd26b41fa8af64b9e19b98281e52cccb51772390614a12b549f1e"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q102",
++        "receipt": {
++          "path": "receipts/4050063d30f17b7c4fb9bee24f667cf262a1380df33035033de1ab972d77a312.json",
++          "sha256": "5e63a1863a8e98b0cc62d9d4c43dd17033fe9b20de2d69f716ec62b251930aff"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q103",
++        "receipt": {
++          "path": "receipts/e480d355e90fbfb724c9a45a20e6e6fdfaafa39549c7d7ad91425f9a019de8f1.json",
++          "sha256": "6cf231d21fe67488d125ec2610e4ad59b5aba98bfe46db3bfbe3427e45a49851"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q104",
++        "receipt": {
++          "path": "receipts/f308d201e2286c18213a4fd3d3366e27a43051e65f936a0eeb191ab7866b579b.json",
++          "sha256": "19bafdb091e07161e0c0478b262d64827b58e36a6f8f3fc132ead943188f546e"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "47b60dc39bbd4344d3da523493f11a661352a2020f0e0a040fca29c2d1e4d629": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "sha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "parquet-java-3915-exact.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-java-3915-exact.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-java-3915-exact.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-java-3915-exact.jar",
++          "sha256": "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "parquet-column-1.18.2.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-column-1.18.2.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-column-1.18.2.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-column-1.18.2.jar",
++          "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++          "introducedBy": {
++            "root": 2
++          }
++        },
++        {
++          "name": "parquet-common-1.18.2.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-common-1.18.2.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-common-1.18.2.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-common-1.18.2.jar",
++          "sha256": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++          "introducedBy": {
++            "root": 3
++          }
++        },
++        {
++          "name": "parquet-format-structures-1.18.2.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-format-structures-1.18.2.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-format-structures-1.18.2.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-format-structures-1.18.2.jar",
++          "sha256": "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++          "introducedBy": {
++            "root": 4
++          }
++        },
++        {
++          "name": "javax.annotation-api-1.3.2.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/javax.annotation-api-1.3.2.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/javax.annotation-api-1.3.2.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/javax.annotation-api-1.3.2.jar",
++          "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++          "introducedBy": {
++            "root": 5
++          }
++        },
++        {
++          "name": "parquet-encoding-1.18.2.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-encoding-1.18.2.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-encoding-1.18.2.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-encoding-1.18.2.jar",
++          "sha256": "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++          "introducedBy": {
++            "root": 6
++          }
++        },
++        {
++          "name": "slf4j-api-1.7.33.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/slf4j-api-1.7.33.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/slf4j-api-1.7.33.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/slf4j-api-1.7.33.jar",
++          "sha256": "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++          "introducedBy": {
++            "root": 7
++          }
++        },
++        {
++          "name": "jts-core-1.20.0.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/jts-core-1.20.0.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/jts-core-1.20.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/jts-core-1.20.0.jar",
++          "sha256": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++          "introducedBy": {
++            "root": 8
++          }
++        },
++        {
++          "name": "mockito-core-5.18.0.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/mockito-core-5.18.0.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/mockito-core-5.18.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/mockito-core-5.18.0.jar",
++          "sha256": "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++          "introducedBy": {
++            "root": 9
++          }
++        },
++        {
++          "name": "byte-buddy-1.17.5.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-1.17.5.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-1.17.5.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-1.17.5.jar",
++          "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++          "introducedBy": {
++            "root": 10
++          }
++        },
++        {
++          "name": "byte-buddy-agent-1.17.5.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-agent-1.17.5.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-agent-1.17.5.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-agent-1.17.5.jar",
++          "sha256": "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++          "introducedBy": {
++            "root": 11
++          }
++        },
++        {
++          "name": "objenesis-3.3.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/objenesis-3.3.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/objenesis-3.3.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/parent/objenesis-3.3.jar",
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
++          "introducedBy": {
++            "root": 12
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-tni_jgjd/client.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-java-3915-exact.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-column-1.18.2.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-common-1.18.2.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-format-structures-1.18.2.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/javax.annotation-api-1.3.2.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/parquet-encoding-1.18.2.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/slf4j-api-1.7.33.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/jts-core-1.20.0.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/mockito-core-5.18.0.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-1.17.5.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/byte-buddy-agent-1.17.5.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/parent/objenesis-3.3.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "47b60dc39bbd4344d3da523493f11a661352a2020f0e0a040fca29c2d1e4d629",
++      "commit": "e6079db9ab9cded591550b9d5953043b41872061",
++      "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "71a57b24e209a55cec853475d030ad00045839d3d3c3e15d08a7a122dc9a1236": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/client.jar",
++          "sha256": "0a5d9443c3f659f84e1b9738614bb6ca335b953269072e75ad7ea6a93694a49e",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "parquet-java-3915-exact.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-java-3915-exact.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-java-3915-exact.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-java-3915-exact.jar",
++          "sha256": "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "parquet-column-1.18.2.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-column-1.18.2.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-column-1.18.2.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-column-1.18.2.jar",
++          "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++          "introducedBy": {
++            "root": 2
++          }
++        },
++        {
++          "name": "parquet-common-1.18.2.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-common-1.18.2.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-common-1.18.2.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-common-1.18.2.jar",
++          "sha256": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++          "introducedBy": {
++            "root": 3
++          }
++        },
++        {
++          "name": "parquet-format-structures-1.18.2.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-format-structures-1.18.2.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-format-structures-1.18.2.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-format-structures-1.18.2.jar",
++          "sha256": "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++          "introducedBy": {
++            "root": 4
++          }
++        },
++        {
++          "name": "javax.annotation-api-1.3.2.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/javax.annotation-api-1.3.2.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/javax.annotation-api-1.3.2.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/javax.annotation-api-1.3.2.jar",
++          "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++          "introducedBy": {
++            "root": 5
++          }
++        },
++        {
++          "name": "parquet-encoding-1.18.2.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-encoding-1.18.2.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-encoding-1.18.2.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-encoding-1.18.2.jar",
++          "sha256": "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++          "introducedBy": {
++            "root": 6
++          }
++        },
++        {
++          "name": "slf4j-api-1.7.33.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/slf4j-api-1.7.33.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/slf4j-api-1.7.33.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/slf4j-api-1.7.33.jar",
++          "sha256": "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++          "introducedBy": {
++            "root": 7
++          }
++        },
++        {
++          "name": "jts-core-1.20.0.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/jts-core-1.20.0.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/jts-core-1.20.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/jts-core-1.20.0.jar",
++          "sha256": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++          "introducedBy": {
++            "root": 8
++          }
++        },
++        {
++          "name": "mockito-core-5.18.0.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/mockito-core-5.18.0.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/mockito-core-5.18.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/mockito-core-5.18.0.jar",
++          "sha256": "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++          "introducedBy": {
++            "root": 9
++          }
++        },
++        {
++          "name": "byte-buddy-1.17.5.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-1.17.5.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-1.17.5.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-1.17.5.jar",
++          "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++          "introducedBy": {
++            "root": 10
++          }
++        },
++        {
++          "name": "byte-buddy-agent-1.17.5.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-agent-1.17.5.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-agent-1.17.5.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-agent-1.17.5.jar",
++          "sha256": "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++          "introducedBy": {
++            "root": 11
++          }
++        },
++        {
++          "name": "objenesis-3.3.jar",
++          "file": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/objenesis-3.3.jar",
++          "originalFile": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/objenesis-3.3.jar",
++          "deploymentPath": "/tmp/fast-follow-job-tni_jgjd/runtime/fix/objenesis-3.3.jar",
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
++          "introducedBy": {
++            "root": 12
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-tni_jgjd/client.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-java-3915-exact.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-column-1.18.2.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-common-1.18.2.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-format-structures-1.18.2.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/javax.annotation-api-1.3.2.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/parquet-encoding-1.18.2.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/slf4j-api-1.7.33.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/jts-core-1.20.0.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/mockito-core-5.18.0.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-1.17.5.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/byte-buddy-agent-1.17.5.jar",
++        "/tmp/fast-follow-job-tni_jgjd/runtime/fix/objenesis-3.3.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "71a57b24e209a55cec853475d030ad00045839d3d3c3e15d08a7a122dc9a1236",
++      "commit": "7b7840097ea5d26332d4290a07479d2c23c1ce54",
++      "sourceSha256": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "c71844832f0c7c97d208dd215d392e936d94d05245a8e4032fc972b09cbbcd76"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q101",
++      "claimKey": "1e99346031b672293bd3e86a183540153364bb7300779945a059517bbc8ed9ce",
++      "executionKey": "9d2503790f4b73be2096e3d992ef835063e1cde58de526c01fcae8bf84589965",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Update the already-established bounds in order L, H.",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "true|true|true|10,30"
++          }
++        }
++      ],
++      "scope": "Reusing the identical bound cannot improve either extremum. The regression checks no interactions before readback.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "false|true|true|10,30"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Update the already-established bounds in order L, H."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "25fb767497aa7c2feb71af78c9a37fabf4f7bb48b8e53d26e48bda10defe7790",
++        "new": "3da5143bcb4fb4a639e5feacd97a1e6b7a6023be44477c08569ef2c206280fca"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "true|true|true|10,30"
++          },
++          "old": {
++            "return": "true|true|true|10,30"
++          },
++          "new": {
++            "return": "false|true|true|10,30"
++          },
++          "intendedChange": {
++            "return": "false|true|true|10,30"
++          },
++          "status": "established",
++          "id": "ed65a4435dfedfc78de30cc32be863d0da87b6933678304682e67c6b26518d54"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "ed65a4435dfedfc78de30cc32be863d0da87b6933678304682e67c6b26518d54",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/70d0a59910e6340c4fcd5a809dd698202bdffbe15dd671b95abf940214b02993.json",
++        "sha256": "44dd076631fcd26b41fa8af64b9e19b98281e52cccb51772390614a12b549f1e"
++      },
++      "observerAndReplaySeconds": 8.378
++    },
++    {
++      "id": "q102",
++      "claimKey": "7ea27ce55c52d13222ba1dde99327d3c2842271a03e5f589bae79810d54b9e70",
++      "executionKey": "26a61554b19abe740ec3c2f44ec1309f1da0e097a8ac9113b64b8d458f460b80",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the two measured updates to H, L.",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "true|true|true|10,30"
++          }
++        }
++      ],
++      "scope": "The extrema of the fixed values do not depend on which bound was repeated first.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "false|true|true|10,30"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the two measured updates to H, L."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "25fb767497aa7c2feb71af78c9a37fabf4f7bb48b8e53d26e48bda10defe7790",
++        "new": "3da5143bcb4fb4a639e5feacd97a1e6b7a6023be44477c08569ef2c206280fca"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "true|true|true|10,30"
++          },
++          "old": {
++            "return": "true|true|true|10,30"
++          },
++          "new": {
++            "return": "false|true|true|10,30"
++          },
++          "intendedChange": {
++            "return": "false|true|true|10,30"
++          },
++          "status": "established",
++          "id": "c7fbd23a4babaa961795fbaa98e60f6752ef180be25e476703718069e6659f57"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "c7fbd23a4babaa961795fbaa98e60f6752ef180be25e476703718069e6659f57",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/4050063d30f17b7c4fb9bee24f667cf262a1380df33035033de1ab972d77a312.json",
++        "sha256": "5e63a1863a8e98b0cc62d9d4c43dd17033fe9b20de2d69f716ec62b251930aff"
++      },
++      "observerAndReplaySeconds": 8.524
++    },
++    {
++      "id": "q103",
++      "claimKey": "edd0e03173846ffa51e6be2bcee8eb978da01e869359410bf4473c37c65cd45a",
++      "executionKey": "f83101682ef688dd248e582768e751aa89a19eda37ce1a998be64a3d08f2e569",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Pass one new constant Binary instance with content [10], distinct from L.",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "true|true|true|10,30"
++          }
++        }
++      ],
++      "scope": "Byte equality does not replace an existing equal extremum under the strict comparison.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Pass one new constant Binary instance with content [10], distinct from L."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "25fb767497aa7c2feb71af78c9a37fabf4f7bb48b8e53d26e48bda10defe7790",
++        "new": "3da5143bcb4fb4a639e5feacd97a1e6b7a6023be44477c08569ef2c206280fca"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "true|true|true|10,30"
++          },
++          "old": {
++            "return": "true|true|true|10,30"
++          },
++          "new": {
++            "return": "true|true|true|10,30"
++          },
++          "status": "established",
++          "id": "7e88f3572df0ea18b8b6026604d1cfa9f1685841c74d886033e8dc9225ab23c3"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "7e88f3572df0ea18b8b6026604d1cfa9f1685841c74d886033e8dc9225ab23c3",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/e480d355e90fbfb724c9a45a20e6e6fdfaafa39549c7d7ad91425f9a019de8f1.json",
++        "sha256": "6cf231d21fe67488d125ec2610e4ad59b5aba98bfe46db3bfbe3427e45a49851"
++      },
++      "observerAndReplaySeconds": 7.767
++    },
++    {
++      "id": "q104",
++      "claimKey": "2ed250132d35a01bb45b3d0d2650bbcf9ad586a0d89000fc0bbb5fc568d6c648",
++      "executionKey": "30c3164764d7d37f06d9ecd023dae96f7b6ba6945c4912491d9934dc66433602",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again.",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "10,30|10,30"
++          }
++        }
++      ],
++      "scope": "Reusable storage is copied into the bounds. The second update represents a new value and subsequent caller writes cannot alter either snapshot.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "25fb767497aa7c2feb71af78c9a37fabf4f7bb48b8e53d26e48bda10defe7790",
++        "new": "3da5143bcb4fb4a639e5feacd97a1e6b7a6023be44477c08569ef2c206280fca"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "10,30|10,30"
++          },
++          "old": {
++            "return": "10,30|10,30"
++          },
++          "new": {
++            "return": "10,30|10,30"
++          },
++          "status": "established",
++          "id": "c4caff2198fee924c7701bba519b7aa17acacc0f82b3811661669b7ace7a32c0"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "c4caff2198fee924c7701bba519b7aa17acacc0f82b3811661669b7ace7a32c0",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/f308d201e2286c18213a4fd3d3366e27a43051e65f936a0eeb191ab7866b579b.json",
++        "sha256": "19bafdb091e07161e0c0478b262d64827b58e36a6f8f3fc132ead943188f546e"
++      },
++      "observerAndReplaySeconds": 4.06
++    }
++  ],
++  "preparationSeconds": 1.524,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "established": 3
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 30.5663,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/apache/parquet-java/pull/3915",
++    "pair": "pair-44ef247138063a5879f29388",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-37bc8dc62538481c3bc7075a",
++        "name": "q101",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "1e99346031b672293bd3e86a183540153364bb7300779945a059517bbc8ed9ce"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-44ef247138063a5879f29388",
++        "claimKey": "1e99346031b672293bd3e86a183540153364bb7300779945a059517bbc8ed9ce",
++        "executionKey": "9d2503790f4b73be2096e3d992ef835063e1cde58de526c01fcae8bf84589965",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "true|true|true|10,30"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Update the already-established bounds in order L, H."
++        ],
++        "observation": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Update the already-established bounds in order L, H.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "false|true|true|10,30"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/70d0a59910e6340c4fcd5a809dd698202bdffbe15dd671b95abf940214b02993.json",
++          "sha256": "44dd076631fcd26b41fa8af64b9e19b98281e52cccb51772390614a12b549f1e"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "true|true|true|10,30"
++            },
++            "old": {
++              "return": "true|true|true|10,30"
++            },
++            "new": {
++              "return": "false|true|true|10,30"
++            },
++            "intendedChange": {
++              "return": "false|true|true|10,30"
++            },
++            "status": "established",
++            "id": "ed65a4435dfedfc78de30cc32be863d0da87b6933678304682e67c6b26518d54"
++          }
++        ]
++      },
++      {
++        "id": "claim-4154e9afef0add7b9b7e355c",
++        "name": "q102",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "7ea27ce55c52d13222ba1dde99327d3c2842271a03e5f589bae79810d54b9e70"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-44ef247138063a5879f29388",
++        "claimKey": "7ea27ce55c52d13222ba1dde99327d3c2842271a03e5f589bae79810d54b9e70",
++        "executionKey": "26a61554b19abe740ec3c2f44ec1309f1da0e097a8ac9113b64b8d458f460b80",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "true|true|true|10,30"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the two measured updates to H, L."
++        ],
++        "observation": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the two measured updates to H, L.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "false|true|true|10,30"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/4050063d30f17b7c4fb9bee24f667cf262a1380df33035033de1ab972d77a312.json",
++          "sha256": "5e63a1863a8e98b0cc62d9d4c43dd17033fe9b20de2d69f716ec62b251930aff"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "true|true|true|10,30"
++            },
++            "old": {
++              "return": "true|true|true|10,30"
++            },
++            "new": {
++              "return": "false|true|true|10,30"
++            },
++            "intendedChange": {
++              "return": "false|true|true|10,30"
++            },
++            "status": "established",
++            "id": "c7fbd23a4babaa961795fbaa98e60f6752ef180be25e476703718069e6659f57"
++          }
++        ]
++      },
++      {
++        "id": "claim-46ee266f42cef26d566f8058",
++        "name": "q103",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "edd0e03173846ffa51e6be2bcee8eb978da01e869359410bf4473c37c65cd45a"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-44ef247138063a5879f29388",
++        "claimKey": "edd0e03173846ffa51e6be2bcee8eb978da01e869359410bf4473c37c65cd45a",
++        "executionKey": "f83101682ef688dd248e582768e751aa89a19eda37ce1a998be64a3d08f2e569",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "true|true|true|10,30"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Pass one new constant Binary instance with content [10], distinct from L."
++        ],
++        "observation": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Pass one new constant Binary instance with content [10], distinct from L.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/e480d355e90fbfb724c9a45a20e6e6fdfaafa39549c7d7ad91425f9a019de8f1.json",
++          "sha256": "6cf231d21fe67488d125ec2610e4ad59b5aba98bfe46db3bfbe3427e45a49851"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "true|true|true|10,30"
++            },
++            "old": {
++              "return": "true|true|true|10,30"
++            },
++            "new": {
++              "return": "true|true|true|10,30"
++            },
++            "status": "established",
++            "id": "7e88f3572df0ea18b8b6026604d1cfa9f1685841c74d886033e8dc9225ab23c3"
++          }
++        ]
++      },
++      {
++        "id": "claim-d235e6089efcdbbbf5ab0852",
++        "name": "q104",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "2ed250132d35a01bb45b3d0d2650bbcf9ad586a0d89000fc0bbb5fc568d6c648"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-44ef247138063a5879f29388",
++        "claimKey": "2ed250132d35a01bb45b3d0d2650bbcf9ad586a0d89000fc0bbb5fc568d6c648",
++        "executionKey": "30c3164764d7d37f06d9ecd023dae96f7b6ba6945c4912491d9934dc66433602",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "10,30|10,30"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again."
++        ],
++        "observation": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/f308d201e2286c18213a4fd3d3366e27a43051e65f936a0eeb191ab7866b579b.json",
++          "sha256": "19bafdb091e07161e0c0478b262d64827b58e36a6f8f3fc132ead943188f546e"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "10,30|10,30"
++            },
++            "old": {
++              "return": "10,30|10,30"
++            },
++            "new": {
++              "return": "10,30|10,30"
++            },
++            "status": "established",
++            "id": "c4caff2198fee924c7701bba519b7aa17acacc0f82b3811661669b7ace7a32c0"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-37bc8dc62538481c3bc7075a",
++          "claim-4154e9afef0add7b9b7e355c",
++          "claim-46ee266f42cef26d566f8058",
++          "claim-d235e6089efcdbbbf5ab0852"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-081333507b09fe5ed0e7d732"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-44ef247138063a5879f29388",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/change-plan/result.preservation.md
+@@ -0,0 +1,69 @@
++## Preservation review
++
++- Registered checks [3 established](#claim-37bc8dc62538481c3bc7075a).
++- Control checks [1 established](#claim-46ee266f42cef26d566f8058).
++- Allowed differences [q101](#claim-37bc8dc62538481c3bc7075a), [q102](#claim-4154e9afef0add7b9b7e355c).
++  [q101](#claim-37bc8dc62538481c3bc7075a) applies {"allowedChanges": [{"expectedNew": {"return": "false|true|true|10,30"}, "input": 0}]}. Source {"kind": "selected claim", "record": "1e99346031b672293bd3e86a183540153364bb7300779945a059517bbc8ed9ce"}.
++  [q102](#claim-4154e9afef0add7b9b7e355c) applies {"allowedChanges": [{"expectedNew": {"return": "false|true|true|10,30"}, "input": 0}]}. Source {"kind": "selected claim", "record": "7ea27ce55c52d13222ba1dde99327d3c2842271a03e5f589bae79810d54b9e70"}.
++- Established [q101](#claim-37bc8dc62538481c3bc7075a). Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Update the already-established bounds in order L, H.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-37bc8dc62538481c3bc7075a"></a>
++**q101** · supplied deployments · established
++
++The observation is Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Update the already-established bounds in order L, H..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "false|true|true|10,30"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "1e99346031b672293bd3e86a183540153364bb7300779945a059517bbc8ed9ce"}.
++The domain is [{"args": ["1"], "expected": {"return": "true|true|true|10,30"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Update the already-established bounds in order L, H."].
++
++[Original evidence](<receipts/70d0a59910e6340c4fcd5a809dd698202bdffbe15dd671b95abf940214b02993.json>).
++
++<a id="claim-4154e9afef0add7b9b7e355c"></a>
++**q102** · supplied deployments · established
++
++The observation is Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the two measured updates to H, L..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "false|true|true|10,30"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "7ea27ce55c52d13222ba1dde99327d3c2842271a03e5f589bae79810d54b9e70"}.
++The domain is [{"args": ["2"], "expected": {"return": "true|true|true|10,30"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the two measured updates to H, L."].
++
++[Original evidence](<receipts/4050063d30f17b7c4fb9bee24f667cf262a1380df33035033de1ab972d77a312.json>).
++
++<a id="claim-46ee266f42cef26d566f8058"></a>
++**q103** · supplied deployments · established
++
++The observation is Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Pass one new constant Binary instance with content [10], distinct from L..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "edd0e03173846ffa51e6be2bcee8eb978da01e869359410bf4473c37c65cd45a"}.
++The domain is [{"args": ["3"], "expected": {"return": "true|true|true|10,30"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Pass one new constant Binary instance with content [10], distinct from L."].
++
++[Original evidence](<receipts/e480d355e90fbfb724c9a45a20e6e6fdfaafa39549c7d7ad91425f9a019de8f1.json>).
++
++<a id="claim-d235e6089efcdbbbf5ab0852"></a>
++**q104** · supplied deployments · established
++
++The observation is Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "2ed250132d35a01bb45b3d0d2650bbcf9ad586a0d89000fc0bbb5fc568d6c648"}.
++The domain is [{"args": ["4"], "expected": {"return": "10,30|10,30"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again."].
++
++[Original evidence](<receipts/f308d201e2286c18213a4fd3d3366e27a43051e65f936a0eeb191ab7866b579b.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-081333507b09fe5ed0e7d732"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/execution.json
+@@ -0,0 +1,182 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/apache/parquet-java/pull/3915",
++  "revisions": {
++    "parent": "e6079db9ab9cded591550b9d5953043b41872061",
++    "fix": "7b7840097ea5d26332d4290a07479d2c23c1ce54"
++  },
++  "job": "20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38",
++  "planSha256": "b555ace2bd3a3cbc059fe4a082688930dc99f9c89c39f2808ecd025980dedfae",
++  "handoffSha256": "471e273f68f47df2968d3ef5664fac15e3541b8f453bea9892aed5b3fb249b1e",
++  "rows": [
++    {
++      "claim": "q101",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "true|true|true|10,30"
++      }
++    },
++    {
++      "claim": "q102",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "true|true|true|10,30"
++      }
++    },
++    {
++      "claim": "q103",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "true|true|true|10,30"
++      }
++    },
++    {
++      "claim": "q104",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "10,30|10,30"
++      }
++    },
++    {
++      "claim": "q101",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "false|true|true|10,30"
++      }
++    },
++    {
++      "claim": "q102",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "false|true|true|10,30"
++      }
++    },
++    {
++      "claim": "q103",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "true|true|true|10,30"
++      }
++    },
++    {
++      "claim": "q104",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "10,30|10,30"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/parquet-java-3915-exact.jar",
++          "sha256": "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f"
++        },
++        {
++          "file": "parent/parquet-column-1.18.2.jar",
++          "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6"
++        },
++        {
++          "file": "parent/parquet-common-1.18.2.jar",
++          "sha256": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f"
++        },
++        {
++          "file": "parent/parquet-format-structures-1.18.2.jar",
++          "sha256": "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509"
++        },
++        {
++          "file": "parent/javax.annotation-api-1.3.2.jar",
++          "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b"
++        },
++        {
++          "file": "parent/parquet-encoding-1.18.2.jar",
++          "sha256": "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1"
++        },
++        {
++          "file": "parent/slf4j-api-1.7.33.jar",
++          "sha256": "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a"
++        },
++        {
++          "file": "parent/jts-core-1.20.0.jar",
++          "sha256": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf"
++        },
++        {
++          "file": "parent/mockito-core-5.18.0.jar",
++          "sha256": "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29"
++        },
++        {
++          "file": "parent/byte-buddy-1.17.5.jar",
++          "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db"
++        },
++        {
++          "file": "parent/byte-buddy-agent-1.17.5.jar",
++          "sha256": "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901"
++        },
++        {
++          "file": "parent/objenesis-3.3.jar",
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/parquet-java-3915-exact.jar",
++          "sha256": "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450"
++        },
++        {
++          "file": "fix/parquet-column-1.18.2.jar",
++          "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6"
++        },
++        {
++          "file": "fix/parquet-common-1.18.2.jar",
++          "sha256": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f"
++        },
++        {
++          "file": "fix/parquet-format-structures-1.18.2.jar",
++          "sha256": "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509"
++        },
++        {
++          "file": "fix/javax.annotation-api-1.3.2.jar",
++          "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b"
++        },
++        {
++          "file": "fix/parquet-encoding-1.18.2.jar",
++          "sha256": "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1"
++        },
++        {
++          "file": "fix/slf4j-api-1.7.33.jar",
++          "sha256": "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a"
++        },
++        {
++          "file": "fix/jts-core-1.20.0.jar",
++          "sha256": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf"
++        },
++        {
++          "file": "fix/mockito-core-5.18.0.jar",
++          "sha256": "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29"
++        },
++        {
++          "file": "fix/byte-buddy-1.17.5.jar",
++          "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db"
++        },
++        {
++          "file": "fix/byte-buddy-agent-1.17.5.jar",
++          "sha256": "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901"
++        },
++        {
++          "file": "fix/objenesis-3.3.jar",
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/observations.json
+@@ -0,0 +1,83 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "f0820948867730951b3bdc83147508335b94b6717d2af0730cd80363b07c902d",
++  "runtimeSha256": "87cfe83ee2a2d17505393a92a0a76e83f876629c7a211f79247bda4b69ebae2b",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "f50a2fbc5f87d32b68a8cd77be6d525ec6613f0cfe70a8e1c832f7ad60522fb5"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "6dfc436c59599aeeb87cb2115d93072aefd0e8600ca41bf583cd2f7cc85a411f",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q101",
++          "outcome": {
++            "return": "true|true|true|10,30"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q102",
++          "outcome": {
++            "return": "true|true|true|10,30"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q103",
++          "outcome": {
++            "return": "true|true|true|10,30"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q104",
++          "outcome": {
++            "return": "10,30|10,30"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q101",
++          "outcome": {
++            "return": "false|true|true|10,30"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q102",
++          "outcome": {
++            "return": "false|true|true|10,30"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q103",
++          "outcome": {
++            "return": "true|true|true|10,30"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q104",
++          "outcome": {
++            "return": "10,30|10,30"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/runs/20261201-142000-java-pr-project-dept-parquet-java-3915-349d7e38/runtime.json
+@@ -0,0 +1,68 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/parquet-java-3915-exact.jar",
++          "parent/parquet-column-1.18.2.jar",
++          "parent/parquet-common-1.18.2.jar",
++          "parent/parquet-format-structures-1.18.2.jar",
++          "parent/javax.annotation-api-1.3.2.jar",
++          "parent/parquet-encoding-1.18.2.jar",
++          "parent/slf4j-api-1.7.33.jar",
++          "parent/jts-core-1.20.0.jar",
++          "parent/mockito-core-5.18.0.jar",
++          "parent/byte-buddy-1.17.5.jar",
++          "parent/byte-buddy-agent-1.17.5.jar",
++          "parent/objenesis-3.3.jar"
++        ],
++        "fix": [
++          "fix/parquet-java-3915-exact.jar",
++          "fix/parquet-column-1.18.2.jar",
++          "fix/parquet-common-1.18.2.jar",
++          "fix/parquet-format-structures-1.18.2.jar",
++          "fix/javax.annotation-api-1.3.2.jar",
++          "fix/parquet-encoding-1.18.2.jar",
++          "fix/slf4j-api-1.7.33.jar",
++          "fix/jts-core-1.20.0.jar",
++          "fix/mockito-core-5.18.0.jar",
++          "fix/byte-buddy-1.17.5.jar",
++          "fix/byte-buddy-agent-1.17.5.jar",
++          "fix/objenesis-3.3.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.parquet.column.statistics.BinaryStatistics": 0
++      }
++    }
++  },
++  "sha256": {
++    "parent/parquet-java-3915-exact.jar": "6061044270a116b7796f48ef60e4f3fed3975aad62537f68bf67698f0658306f",
++    "parent/parquet-column-1.18.2.jar": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++    "parent/parquet-common-1.18.2.jar": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++    "parent/parquet-format-structures-1.18.2.jar": "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++    "parent/javax.annotation-api-1.3.2.jar": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++    "parent/parquet-encoding-1.18.2.jar": "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++    "parent/slf4j-api-1.7.33.jar": "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++    "parent/jts-core-1.20.0.jar": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++    "parent/mockito-core-5.18.0.jar": "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++    "parent/byte-buddy-1.17.5.jar": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++    "parent/byte-buddy-agent-1.17.5.jar": "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++    "parent/objenesis-3.3.jar": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
++    "fix/parquet-java-3915-exact.jar": "1989be23c402da6d816bff03e16c5f039b9dd376c2ed8ee88f900815b1569450",
++    "fix/parquet-column-1.18.2.jar": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6",
++    "fix/parquet-common-1.18.2.jar": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f",
++    "fix/parquet-format-structures-1.18.2.jar": "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509",
++    "fix/javax.annotation-api-1.3.2.jar": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
++    "fix/parquet-encoding-1.18.2.jar": "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1",
++    "fix/slf4j-api-1.7.33.jar": "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a",
++    "fix/jts-core-1.20.0.jar": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
++    "fix/mockito-core-5.18.0.jar": "a3d4e40f7fe66016fe42c00de4e343777d74132afc85018e0f03ac6334a60f29",
++    "fix/byte-buddy-1.17.5.jar": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++    "fix/byte-buddy-agent-1.17.5.jar": "c5b9334ad82e632f6af60df22bbbdbbb62cee04877f4f43c38ba04aed9bd9901",
++    "fix/objenesis-3.3.jar": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++  }
++}

@@ -1,0 +1,87 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "e7a6e64e5af3271eb15f1291f4b4e98730a3bc89466dbf8348051db113f20bcb",
+  "runtimeSha256": "a4828abbb524ca56c504ec650185a4b1ab13e7081d7f51c6b6768bc78359bdd0",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "5aeeccca831c1b3892bafcb64be6f93eab4948d0e5a0de85080c172013169250"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Bean.class": "4d6045839c5e91aacbf5717c8399cc5e4175845f8b61c78c1a3af183c0b6c0f8",
+        "PublicCaller$Control.class": "16104035f9a0ca80b1046d7701c7f8fd3dc9250cbe2d66586a0529d1a0e11e98",
+        "PublicCaller$Decorate.class": "f0ef4ec15bb79f0c0e8e6e1699d576de8d98032f2708f7a21bfd10580b355046",
+        "PublicCaller$Lower.class": "acfe6039d294e2a5cbc40605e6e870bb0d92d10d296f74dfc946213789cc1a1f",
+        "PublicCaller.class": "0a9e1d1698fe0fe50f3d5bf574e0111f3debef81df146af4c2dd869c5cdec04c",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q101",
+          "outcome": {
+            "return": "[AB!, CD!]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q102",
+          "outcome": {
+            "return": "[CD!, AB!]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q103",
+          "outcome": {
+            "return": "[ab, cd]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q104",
+          "outcome": {
+            "return": "[AB!, CD!]|[D(ab), D(cd)]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q101",
+          "outcome": {
+            "return": "[ab!, cd!]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q102",
+          "outcome": {
+            "return": "[cd!, ab!]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q103",
+          "outcome": {
+            "return": "[ab, cd]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q104",
+          "outcome": {
+            "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

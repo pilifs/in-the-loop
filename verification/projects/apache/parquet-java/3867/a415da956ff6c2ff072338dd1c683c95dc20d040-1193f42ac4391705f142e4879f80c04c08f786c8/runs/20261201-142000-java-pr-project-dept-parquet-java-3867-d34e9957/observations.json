@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "b707316a20a7952265bd214278ef8b8ebc7c3cf7c4329c0cd7f919ca3fa3ba98",
+  "runtimeSha256": "0fb8c23fa41c07036dffc811615ecdf91c835e5b759b21666626c9937d4b416b",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "247fb0cab1a698d63ed8016c17a90fe732a4efa52ec03f4988036b100b720450"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "01f92c4cc18d088e468acd558e27081deba26c01a9685afdf2a382c2734464b9",
+        "PublicCaller$2.class": "f6d61cc03869fa939caa50e78c4beaeb1a4f143311538fc24947f60de1a82cf3",
+        "PublicCaller.class": "b08c6ff951c68d23c340f47f1c5acdcccde31bfe7d42e6c68472e76def7763df",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q101",
+          "outcome": {
+            "return": "level-read|[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q102",
+          "outcome": {
+            "return": "level-read|[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q103",
+          "outcome": {
+            "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q104",
+          "outcome": {
+            "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q101",
+          "outcome": {
+            "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q102",
+          "outcome": {
+            "return": "[0,0,14.5, 0,0,15.5, 0,0,12.5, 0,0,13.5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q103",
+          "outcome": {
+            "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q104",
+          "outcome": {
+            "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

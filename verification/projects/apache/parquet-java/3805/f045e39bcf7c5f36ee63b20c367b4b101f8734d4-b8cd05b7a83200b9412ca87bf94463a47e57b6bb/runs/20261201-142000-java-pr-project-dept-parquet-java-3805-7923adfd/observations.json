@@ -1,0 +1,87 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "5c934ae77fbddd598944c83cf25c4d505c3a1f034c6a9223eab5d8f0b820a195",
+  "runtimeSha256": "65084bc9afaff3c939c12f2fd8421542a05694308e8e6df6277ffc8dc1611ed5",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "5fb11074f2cab51257490b528c53808a8d7c6e4cf4ba07ed54227f76f432ac2d"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1$1.class": "74105db9c0050d74c6abaa325a9caff665a578d709751998b0f6cb97cffeb6ff",
+        "PublicCaller$1.class": "aaeef8d3333fbbd08c4bb418c01d717bd710d5dcdc4b67b2cafae0d56b5de449",
+        "PublicCaller$Memory$1.class": "28ab280915fca760b47a970e8e40b39bfbfd7df7d00f41148c53cc5d7a121041",
+        "PublicCaller$Memory.class": "14d0b4850e8be060db12107bb6478f663560d4520ac1c950cda7db074a7af2cc",
+        "PublicCaller.class": "bc3adce8b281d3c9b43816c8fceb2c9e29b41b3f75e3b4e4fa38ef1ee78a3297",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q101",
+          "outcome": {
+            "return": "NullPointerException|[3, 8]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q102",
+          "outcome": {
+            "return": "NullPointerException|[8, 3]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q103",
+          "outcome": {
+            "return": "0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q104",
+          "outcome": {
+            "return": "NullPointerException|[3, 8]|NullPointerException|2|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q101",
+          "outcome": {
+            "return": "exact|[3, 8]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q102",
+          "outcome": {
+            "return": "exact|[8, 3]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q103",
+          "outcome": {
+            "return": "0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q104",
+          "outcome": {
+            "return": "exact|[3, 8]|exact|2|true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

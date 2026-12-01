@@ -1,0 +1,390 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd",
+  "title": "Review https://github.com/apache/parquet-java/pull/3805 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 39.0s, peak 562.9 MiB (estimated 5m00s, 4.0 GiB); 9 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd.json",
+    "sha256": "46792151c4750cc72b6463f1182aba6f2a82d8ed6142cd1eb32d636f92e80f18",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd",
+      "title": "Review https://github.com/apache/parquet-java/pull/3805 on the pinned landed change",
+      "description": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read the finalized Parquet size after its output stream closes",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-parquet-java-3805-37626485ddda",
+      "batch": {
+        "id": "java-pr-project-depth-proofs",
+        "row": "parquet-java-3805",
+        "work": "7923adfd9224bd195d41886363773dfb4a20ee69980d3404b17bb967e3d381f1"
+      },
+      "submitted": {
+        "at": "2026-12-01T14:20:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-144000-java-pr-project-dept-parquet-java-3805-so-58340ace"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "5m",
+        "timeout": "18m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the exact-source public histories on the registered support runtime",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb 9fb4e7417900caa3096ec0af401b93a04902887368647f5fe509deebdf5cc3fe"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs"
+      ]
+    }
+  },
+  "sourceCommit": "eceae15f965a60f76cb0a157f5f9d0a19a738820",
+  "startedAt": "2026-12-01T15:31:16+00:00",
+  "finishedAt": "2026-12-01T15:36:08+00:00",
+  "wallSeconds": 292.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2594240,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1080.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 590237696,
+    "wallSeconds": 39.0,
+    "cpuSeconds": 57.0,
+    "memoryOfEstimate": 0.14,
+    "durationOfEstimate": 0.13
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 219.96,
+      "cpuSeconds": 216.931,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 2620702720,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 239,
+        "sha256": "ca4308d5c6e1baa65d844753e4bded9f3251d2be15d0c427dce73ed7e30488b8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/001-95e2de/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 3m 39s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Compare the exact-source public histories on the registered support runtime",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb 9fb4e7417900caa3096ec0af401b93a04902887368647f5fe509deebdf5cc3fe",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1080.0,
+      "cancelled": false,
+      "wallSeconds": 39.033,
+      "cpuSeconds": 57.05,
+      "cpuThrottledSeconds": 6.834,
+      "peakMemoryBytes": 590237696,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-exact-source-publi.log",
+        "lines": 9,
+        "bytes": 517,
+        "sha256": "afa21670fa5c11e2fc4b6399e1265b3cd064c72ca6aff59d2eb9cb1b842b576e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q101 {'return': 'NullPointerException|[3, 8]'}",
+        "pins parent q102 {'return': 'NullPointerException|[8, 3]'}",
+        "pins parent q103 {'return': '0'}",
+        "pins parent q104 {'return': 'NullPointerException|[3, 8]|NullPointerException|2|true'}",
+        "pins fix q101 {'return': 'exact|[3, 8]'}",
+        "pins fix q102 {'return': 'exact|[8, 3]'}",
+        "pins fix q103 {'return': '0'}",
+        "pins fix q104 {'return': 'exact|[3, 8]|exact|2|true'}",
+        "change-plan [('q101', 'established'), ('q102', 'established'), ('q103', 'established'), ('q104', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/receipts/1e3da8b36f07e84b411b42fa5077f4f3cd5da46f4a820a85236487ddb7ca8244.json",
+      "change": "added",
+      "bytes": 11641,
+      "sha256": "24ca35593fd2ef5481e1e06db87b24e1b412d3c4db4700526c8da702fcf7f8a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/receipts/839baa8cd7122f4b57794c9ff10854ccc4caf105906e95c2ea0981c3186d7bb5.json",
+      "change": "added",
+      "bytes": 11444,
+      "sha256": "e11f10bcccbccebeb414310e51791bc02805ffc37e8065ff26f2c3ee6441528a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/receipts/a3687e0c23999e3a79d08b5cda7043a74fdd30cdc570973b818702c8682523bc.json",
+      "change": "added",
+      "bytes": 11222,
+      "sha256": "64bfa92b1fbfffc8f86e027bd66839d808912eacb42aef88dd0873957e4a8b37",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/receipts/ecd535b2498495bfc46b70921e4eebbb992bcfbb8652e338996655618806578f.json",
+      "change": "added",
+      "bytes": 11392,
+      "sha256": "27980e727df2646f2d726ab2b375154b0da14b47dcc4d6b84b7273105ed01715",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/result.json",
+      "change": "added",
+      "bytes": 93944,
+      "sha256": "675db145b6449b2efeddbbd106d55fdae1f4dc7e58fa96831ed9e0d4444047f2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 6054,
+      "sha256": "40ab0e27e37d091bf99b5215cc89b685501ed2685751784d23890ae589fb7f4c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/execution.json",
+      "change": "added",
+      "bytes": 7604,
+      "sha256": "161f6fa31e2322cbfd6d9daf80f189c390ee6d5534b15b0251e552826746e828",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/observations.json",
+      "change": "added",
+      "bytes": 2640,
+      "sha256": "b10ee979c7ed0f06a3b55bab6f4a12f8b7890e352aaade5f4bf516d9a81574ac",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/runtime.json",
+      "change": "added",
+      "bytes": 5808,
+      "sha256": "65084bc9afaff3c939c12f2fd8421542a05694308e8e6df6277ffc8dc1611ed5",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T15:39:45+00:00",
+    "applied": [
+      "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/receipts/1e3da8b36f07e84b411b42fa5077f4f3cd5da46f4a820a85236487ddb7ca8244.json",
+      "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/receipts/839baa8cd7122f4b57794c9ff10854ccc4caf105906e95c2ea0981c3186d7bb5.json",
+      "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/receipts/a3687e0c23999e3a79d08b5cda7043a74fdd30cdc570973b818702c8682523bc.json",
+      "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/receipts/ecd535b2498495bfc46b70921e4eebbb992bcfbb8652e338996655618806578f.json",
+      "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/result.json",
+      "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/change-plan/result.preservation.md",
+      "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/execution.json",
+      "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/observations.json",
+      "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "2caae835a643d2eb73f8fb1c246ab26c091aec314e5a3131b4b917773e0c1f97"
+  },
+  "attempt": {
+    "id": "20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd.001.95e2de",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd/001-95e2de",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "6f02f0a6bb7eb36922a47c9a85620449078b451c",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 252.7,
+  "declared": [
+    {
+      "path": "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 9
+      },
+      "producer": "20261201-142000-java-pr-project-dept-parquet-java-3805-7923adfd.001.95e2de"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4276.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 292.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 252.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 39.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 57.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 39.0
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T153609Z-050405e4f4445131",
+      "outputs": "20261201T153609Z-27323980e157e539",
+      "diff": "20261201T153609Z-396856dac6baf6b3"
+    }
+  }
+}

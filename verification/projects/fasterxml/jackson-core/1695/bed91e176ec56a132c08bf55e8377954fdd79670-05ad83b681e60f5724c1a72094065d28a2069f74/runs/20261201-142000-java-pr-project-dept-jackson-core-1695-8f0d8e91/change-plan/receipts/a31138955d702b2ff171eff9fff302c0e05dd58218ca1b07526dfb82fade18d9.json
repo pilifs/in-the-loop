@@ -1,0 +1,207 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Let both stream.write and stream.close throw the very same IOException W. Keep the recycler successful.",
+  "domainBasis": "The generated try-with-resources cleanup calls addSuppressed on the primary failure when close also fails. Throwable rejects adding itself. The distinct-W-and-K Challenge cannot expose this case.",
+  "cases": [
+    {
+      "args": [
+        "6"
+      ],
+      "expected": {
+        "return": "[write6162]|[W[]]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "bed91e176ec56a132c08bf55e8377954fdd79670",
+      "sourceSha256": "398cf1a7d589dfa50166846254351583440ca8eeb0b47c1ae72066217de57736",
+      "callerClassSha256": "f970c7738ecee9e2b135d30a3b7865f5d0262334cc0efbb81beeb880344a1fb2",
+      "classpath": [
+        "9dfa640fe75e308e2c01aea8d8d22a5d384a59d2110f3899a78fb0241697611c",
+        "b303cc146802853754eef6da390e3c8a7a2ee6b7f9c68df0317941b9168d9cbf",
+        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      ],
+      "dependency": "b303cc146802853754eef6da390e3c8a7a2ee6b7f9c68df0317941b9168d9cbf",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "9dfa640fe75e308e2c01aea8d8d22a5d384a59d2110f3899a78fb0241697611c",
+      "clientArtifactSha256": "9dfa640fe75e308e2c01aea8d8d22a5d384a59d2110f3899a78fb0241697611c",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "435eb8b869fcc780d2b1ca28a4df479169b54bb5743ec37641c57368aae9b71e",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[write6162]|[W[]]"
+            },
+            {
+              "return": "[write6162]|[W[]]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "tools.jackson.core.ErrorReportConfiguration",
+        "tools.jackson.core.JacksonException",
+        "tools.jackson.core.JsonEncoding",
+        "tools.jackson.core.StreamReadConstraints",
+        "tools.jackson.core.StreamWriteConstraints",
+        "tools.jackson.core.exc.StreamConstraintsException",
+        "tools.jackson.core.io.ContentReference",
+        "tools.jackson.core.io.IOContext",
+        "tools.jackson.core.io.UTF8Writer",
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.ReadConstrainedTextBuffer",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.TextBuffer"
+      ]
+    },
+    "new": {
+      "commit": "05ad83b681e60f5724c1a72094065d28a2069f74",
+      "sourceSha256": "398cf1a7d589dfa50166846254351583440ca8eeb0b47c1ae72066217de57736",
+      "callerClassSha256": "f970c7738ecee9e2b135d30a3b7865f5d0262334cc0efbb81beeb880344a1fb2",
+      "classpath": [
+        "9dfa640fe75e308e2c01aea8d8d22a5d384a59d2110f3899a78fb0241697611c",
+        "e9a7c0a354215cf9b256e542ae85f8d0212d40188ce425b4ca92b3dd2001990b",
+        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      ],
+      "dependency": "e9a7c0a354215cf9b256e542ae85f8d0212d40188ce425b4ca92b3dd2001990b",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "9dfa640fe75e308e2c01aea8d8d22a5d384a59d2110f3899a78fb0241697611c",
+      "clientArtifactSha256": "9dfa640fe75e308e2c01aea8d8d22a5d384a59d2110f3899a78fb0241697611c",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "e54386b1651254ea242c79af865cf284bc0a86b056ca6617b47722bb4d52ce81",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[write6162, close, release]|[IllegalArgumentException[]]"
+            },
+            {
+              "return": "[write6162, close, release]|[IllegalArgumentException[]]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "tools.jackson.core.ErrorReportConfiguration",
+        "tools.jackson.core.JacksonException",
+        "tools.jackson.core.JsonEncoding",
+        "tools.jackson.core.StreamReadConstraints",
+        "tools.jackson.core.StreamWriteConstraints",
+        "tools.jackson.core.exc.StreamConstraintsException",
+        "tools.jackson.core.io.ContentReference",
+        "tools.jackson.core.io.IOContext",
+        "tools.jackson.core.io.UTF8Writer",
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.ReadConstrainedTextBuffer",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.TextBuffer"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.663
+}
