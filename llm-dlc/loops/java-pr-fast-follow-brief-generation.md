@@ -49,10 +49,25 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | vavr-io/vavr#3355 | written | Read the deterministic RedBlackTreeTest reproduction and its reported exceptions; ordered reverse difference and union persistence remain public predictions. |
 | apache/commons-collections#704 | written | Read MapUtils.getIntValue and its test; computed signed-byte results for ±1000 and MAX_VALUE. Callback keys and counts remain unmeasured. |
 | google/gson#3112 | written | Read the runtime-wrapper rule, MoreSpecificTypeSerializationTest and #1870. The concrete/wildcard custom-adapter comparison and ordered CharSequence outputs remain open. |
-| qos-ch/logback#1052 | not yet | Await the case review and two-revision observations. |
-| spring-projects/spring-framework#37585 | not yet | Await the case review and two-revision observations. |
-| jhy/jsoup#2616 | not yet | Await the case review and two-revision observations. |
-| junit-team/junit-framework#6281 | not yet | Await the case review and two-revision observations. |
-| apache/commons-lang#1718 | not yet | Await the case review and two-revision observations. |
+| qos-ch/logback#1052 | written | Read the null encode guard, unconditional started flag and status assertions in LayoutWrappingEncoderTest. Ordering, repeated events and misleading readiness remain unmeasured. |
+| spring-projects/spring-framework#37585 | written | Read the target-only branch, validation hook and alias-name list updates. Both registration orders, pre-mutation veto and duplicate resolution after an acyclic rewrite remain unexecuted. |
+| jhy/jsoup#2616 | written | Read the tokenizer, tree builder, Printer and HtmlTextHandlingTest; derived the first-child serialization discrepancy with a leading empty TextNode. Public reads remain unexecuted. |
+| junit-team/junit-framework#6281 | written | Read ExecutionCancellationTests and the per-callback cancellation gates against issue #6268. Both explicit registration orders and the cleanup traces remain runtime predictions. |
+| apache/commons-lang#1718 | written | Read ArrayUtils and ArrayUtilsTest at the immutable pair, including start-index clamping and the tolerance path. Reversal and cross-overload readbacks remain open. |
 
 Authoring used pinned reads and diffs. No project was built and no runtime claim was measured.
+
+## Final handoff check
+
+On 2026-12-01 all 50 distinct inputs matched their case headings and written rows in order. Every comparison uses a full first-parent ID and landed ID. Each case separately records GitHub’s submitted head and target tip. The 119 submitted commits cover 231 changed paths. All landed path inventories and addition/deletion counts agreed with the PR lists. For all 27 one-parent landings with multiple submitted commits, the complete sequences of added and removed lines matched the submitted patch per path. The two-parent Spring merge’s second parent was the submitted head. The other 22 landings had one submitted commit each.
+
+The audit rehashed all 403 existing before/after changed-file versions against their Git diff object IDs, including the old paths of renamed files. It checked all 241 revision-pinned file citations against saved source. The linked PR and issue records, including CODEC-347, supplied historical examples. Jackson #1818’s earlier BigInteger failure was already fixed in its parent. The updated brief treats it as a control and predicts the historical float/double discrepancy on the actual pins. For Caffeine #2028 the declared Config 1.4.9 version and its hasPath null contract were checked independently. No runtime observations or proof jobs were run. The repository test selector found no applicable tests for the two Markdown files.
+
+| Rule | Audited result |
+|---|---|
+| One changed input | 50 Variation rows, including 35 reversals. Reversals occur at input positions 03, 05, 07, 08, 09, 10, 13, 14, 15, 16, 17, 18, 19, 21, 23, 24, 25, 26, 27, 28, 30, 33, 34, 36, 37, 38, 40, 41, 43, 45, 46, 47, 48, 49, 50. |
+| Defined order | 0 orders left open in the claims. Where order matters, the observations record the ordered values, callback labels, first match, exception boundary, or bytes. |
+| Cheapest observation | 17 rows need more than an ordinary in-process public call with local in-memory state. Spring #37718 uses four filesystem observations and JUnit #6046 uses five real-directory observations. Caffeine #1990 uses four process-wide console substitutions and JUnit #6180 uses four histories changing JVM locale defaults. JUnit launcher fixtures otherwise execute in process as public calls. No observation requires a live database, broker, server or child process. |
+| Remaining defects | 33 separate predictions across 23 PRs. Their input positions are 02, 03, 05, 07, 08, 13, 14, 17, 19, 21, 22, 26, 33, 34, 35, 37, 38, 39, 42, 45, 46, 47, 48. Each has a public observation and refuter. |
+
+The 233 claim rows include one Intent, Variation, Control and Challenge per PR. The outcomes remain open at the public boundary on both revisions. The raw comparisons and pinned reads are in the local authoring cache under `$TMPDIR/fast-follow`; the immutable links in the brief identify the sources independently of that cache.
