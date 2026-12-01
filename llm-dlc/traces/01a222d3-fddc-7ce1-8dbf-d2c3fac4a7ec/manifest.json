@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-11-29T20:05:27.449Z",
-  "duration_seconds": 101977,
+  "ended": "2026-12-01T01:24:32.453Z",
+  "duration_seconds": 207522,
   "stats": {
-    "turns": 15,
-    "api_calls": 270,
-    "tool_calls": 484,
+    "turns": 16,
+    "api_calls": 273,
+    "tool_calls": 490,
     "tool_errors": 10,
     "compactions": 0,
-    "peak_context_tokens": 337865,
+    "peak_context_tokens": 338601,
     "usage": {
-      "input_tokens": 374127,
-      "output_tokens": 82836,
-      "cache_read_input_tokens": 55126912,
+      "input_tokens": 699206,
+      "output_tokens": 83169,
+      "cache_read_input_tokens": 55817088,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 223,
-    "Bash": 217,
+    "exec": 226,
+    "Bash": 220,
     "wait": 29,
     "apply_patch": 12,
     "send_message_to_user_async": 3
@@ -50,24 +50,24 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-11-29T20:05:27.449Z",
-      "turns": 15,
-      "api_calls": 270,
+      "ended": "2026-12-01T01:24:32.453Z",
+      "turns": 16,
+      "api_calls": 273,
       "usage": {
-        "input_tokens": 374127,
-        "output_tokens": 82836,
-        "cache_read_input_tokens": 55126912,
+        "input_tokens": 699206,
+        "output_tokens": 83169,
+        "cache_read_input_tokens": 55817088,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 337865
+      "peak_context_tokens": 338601
     }
   ],
   "log": {
-    "sha256": "5b3f114b29adb30fa3008968b80cba830510e2f4d2df51a3af54272cca1ba38c",
-    "bytes": 3661538,
-    "lines": 1871,
-    "gzip_bytes": 666117,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5b3f114b29adb30fa3008968b80cba830510e2f4d2df51a3af54272cca1ba38c.jsonl.gz"
+    "sha256": "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec",
+    "bytes": 3708164,
+    "lines": 1895,
+    "gzip_bytes": 671515,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -374,9 +374,39 @@
       "summary": "Allow list: Filip Stankovic approved 8d9c7310",
       "body": "Filip Stankovic approved 1 value(s) at their terminal with sync.py allow; the command committed the decision itself.\n\n8d9c7310  long-token  202…s- (53 chars): The 53-character match is the prefix of this setup's job ids, 20261129-063000-spring-boot-t01-t10-tNN-landed-tests- (date, time, batch name, case and task), quoted in this session's summary; no secret",
       "log_sha256": "5b3f114b29adb30fa3008968b80cba830510e2f4d2df51a3af54272cca1ba38c"
+    },
+    {
+      "change_id": "soqyyzyuyrslnrylnlkvsyzkrklnovqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
+      "log_sha256": "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec"
+    },
+    {
+      "change_id": "tvyqrrtorxkuxqwlslownturoqtrswmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-013000-proof-assembly-line-pin-f103621d: passed: 1 passed step(s) in 0.4s, peak 120.0 MiB (estimated 10m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec"
+    },
+    {
+      "change_id": "uwmmllnppkqpvlxrmmssrxwlnqyznuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Note in the Proof Workflow brief where a workspace's submissions went",
+      "body": "At the user's request: brief_queue.py prove adds to the queue of the checkout it runs in, so the domain run's three test submissions landed in its workspace's gitignored queue, which the watcher never reads; their add lines are in the committed log but nothing rebuilds the queue from it. By the user's decision they stay unused. The analysis original is updated to match.",
+      "log_sha256": "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec"
     }
   ],
   "logs": {
+    "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec": {
+      "bytes": 3708164,
+      "lines": 1895,
+      "gzip_bytes": 671515,
+      "url": null
+    },
     "5b3f114b29adb30fa3008968b80cba830510e2f4d2df51a3af54272cca1ba38c": {
       "bytes": 3661538,
       "lines": 1871,

@@ -62,6 +62,10 @@ Ship the Proof Workflow when a maintainer can start from a URL, recover the repo
 
 Deliver the quickstart, the end-to-end evidence, and a short account of which existing components were reused and which handoffs changed. Track time to first useful result, qualified formal claims, finite-only and open claims, and maintainer questions. A shared capability gap should carry the pinned case, claim, first failing operation and evidence into the existing findings process. Keep reusable project hints beside their source and revalidate them on new pins. A measured improvement on the second PR, a profile framework, and a scheduler redesign can each be earned by subsequent briefs.
 
+## After the run: submissions made from a workspace
+
+`brief_queue.py prove` adds its entries to the queue of the checkout it runs in. When the domain run exercised it from its own workspace (`foundation-domain-streams`, 2026-11-30), the three submissions (`pr-commons-cli-443-4dde07de0306`, `pr-commons-io-879-0f0080995bae`, `pr-junit-framework-5839-1c0bc5216158`) went into that workspace's gitignored `llm-dlc/loop-summaries/queue.json`, which the watcher never reads. Their `add` lines also reached the committed log, `llm-dlc/loops/queue.jsonl`, at the landing, but nothing rebuilds the queue from the log. By the user's decision they stay there unused: they were test submissions, and the run had already produced fresh evidence for all three PRs. A maintainer submits from the default checkout. The advisor records the cause as a finding.
+
 ## Setup record
 
 Written by `jobs/setup.py record` from `verification/setups/pr-proof-workflow/request.json`, its input lock and its receipts: write it again rather than edit it.

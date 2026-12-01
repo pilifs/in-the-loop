@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T01:21:39.040Z",
-  "duration_seconds": 1169036,
+  "ended": "2026-12-01T01:24:15.820Z",
+  "duration_seconds": 1169192,
   "stats": {
-    "turns": 416,
-    "api_calls": 4310,
-    "tool_calls": 3750,
+    "turns": 417,
+    "api_calls": 4315,
+    "tool_calls": 3756,
     "tool_errors": 33,
     "compactions": 13,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 109765,
-      "output_tokens": 2658287,
-      "cache_read_input_tokens": 1508341076,
-      "cache_creation_input_tokens": 8663157
+      "input_tokens": 109777,
+      "output_tokens": 2661988,
+      "cache_read_input_tokens": 1511252193,
+      "cache_creation_input_tokens": 8668399
     }
   },
   "tools": {
-    "Bash": 3341,
-    "SendMessage": 143,
+    "Bash": 3346,
+    "SendMessage": 144,
     "Edit": 83,
     "Read": 61,
     "Write": 44,
@@ -302,24 +302,24 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-12-01T01:21:39.040Z",
-      "turns": 25,
-      "api_calls": 400,
+      "ended": "2026-12-01T01:24:15.820Z",
+      "turns": 26,
+      "api_calls": 405,
       "usage": {
-        "input_tokens": 1006,
-        "output_tokens": 200751,
-        "cache_read_input_tokens": 157996450,
-        "cache_creation_input_tokens": 551335
+        "input_tokens": 1018,
+        "output_tokens": 204452,
+        "cache_read_input_tokens": 160907567,
+        "cache_creation_input_tokens": 556577
       },
-      "peak_context_tokens": 579872
+      "peak_context_tokens": 585114
     }
   ],
   "log": {
-    "sha256": "c8d9bbf27b486551b3d10d13d735a91a147631b0212e40841d4babc3edcf8b20",
-    "bytes": 71932667,
-    "lines": 35581,
-    "gzip_bytes": 11798701,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c8d9bbf27b486551b3d10d13d735a91a147631b0212e40841d4babc3edcf8b20.jsonl.gz"
+    "sha256": "0649af12d8378fbc40d5b8d876540f632a607c102e1ff37a91241bea70b834ce",
+    "bytes": 72005886,
+    "lines": 35622,
+    "gzip_bytes": 11808289,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/0649af12d8378fbc40d5b8d876540f632a607c102e1ff37a91241bea70b834ce.jsonl.gz"
   },
   "subagents": [
     {
@@ -18432,6 +18432,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-013000-proof-assembly-line-pin-f103621d: passed: 1 passed step(s) in 0.4s, peak 120.0 MiB (estimated 10m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c8d9bbf27b486551b3d10d13d735a91a147631b0212e40841d4babc3edcf8b20"
+    },
+    {
+      "change_id": "uwmmllnppkqpvlxrmmssrxwlnqyznuzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Note in the Proof Workflow brief where a workspace's submissions went",
+      "body": "At the user's request: brief_queue.py prove adds to the queue of the checkout it runs in, so the domain run's three test submissions landed in its workspace's gitignored queue, which the watcher never reads; their add lines are in the committed log but nothing rebuilds the queue from it. By the user's decision they stay unused. The analysis original is updated to match.",
+      "log_sha256": "0649af12d8378fbc40d5b8d876540f632a607c102e1ff37a91241bea70b834ce"
     }
   ],
   "logs": {
@@ -18469,6 +18477,12 @@
       "bytes": 63465077,
       "lines": 30921,
       "gzip_bytes": 10593702,
+      "url": null
+    },
+    "0649af12d8378fbc40d5b8d876540f632a607c102e1ff37a91241bea70b834ce": {
+      "bytes": 72005886,
+      "lines": 35622,
+      "gzip_bytes": 11808289,
       "url": null
     },
     "06ba1b4f1103ea7e9ad67e320baf772c7a68e945e117a3e51f64f3bcfbc65f6f": {
