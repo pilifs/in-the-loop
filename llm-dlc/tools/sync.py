@@ -4615,6 +4615,11 @@ def cmd_regenerate(args: list[str]) -> int:
     conflicted = conflicted_paths()
     inputs = [p for p in conflicted if (REPO / p).resolve() not in rollups and (REPO / p).resolve() != CHANGES_README
               and (REPO / p).resolve().is_relative_to(TRACES)]
+    from trace_publication import merged_manifests
+    for path, manifest in merged_manifests(REPO, jj, inputs, log_url):
+        write_if_changed(REPO / path, json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+        if path in inputs:
+            inputs.remove(path)
     if inputs:
         print("not regenerated: these session files are in conflict, and the generated files are read from them:",
               *(f"  {p}" for p in inputs), sep="\n", file=sys.stderr)

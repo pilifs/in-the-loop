@@ -40,7 +40,13 @@ import fcntl
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.append(str(Path(__file__).resolve().parent))
+import assembly_records
+import immutable
 
 MANIFEST_SCHEMA = "itl-job-batch/v1"
 MAP_SCHEMA = "itl-job-batch-map/v1"
@@ -80,7 +86,10 @@ def fill(value, variables: dict, where: str, problems: list[str]):
 
 
 def work_identity(job: dict) -> str:
-    return hashlib.sha256(json.dumps({k: job[k] for k in WORK_KEYS if k in job}, sort_keys=True).encode()).hexdigest()
+    work = {k: job[k] for k in WORK_KEYS if k in job}
+    if scope := assembly_records.identity(job):
+        work["assembly"] = scope
+    return hashlib.sha256(json.dumps(work, sort_keys=True).encode()).hexdigest()
 
 
 def stamp(created: str) -> str:
@@ -150,6 +159,8 @@ def expand(manifest: dict, p) -> list[dict]:
                 needs.append(need)
         if needs or "needs" in job:
             job["needs"] = needs
+        if scope := assembly_records.worker(p.ROOT):
+            assembly_records.attach(job, scope)
         work = work_identity(job)
         resolved[row] = job_id(created, batch, row, work, p.slug)
         job["batch"] = {"id": batch, "row": row, "work": work}
@@ -208,6 +219,41 @@ def _locked(root: Path, batch: str):
     return lock
 
 
+def save_view(root, p, document, previous):
+    """A manifest or supersession publishes its handoff before the mutable map is replaced."""
+    folder = root / FOLDER / "history" / document["batch"] / "views"
+    key = immutable.digest(immutable.encoded(document))
+    prev = immutable.digest(immutable.encoded(previous)) if previous else None
+    if key != prev:
+        immutable.publish(folder / (key + ".json"), immutable.encoded({"previous": prev, "map": document}))
+    p.write_json(map_path(root, document["batch"]), document)
+
+
+def rebuild_views(root, p):
+    repaired = []
+    for folder in sorted((root / FOLDER / "history").glob("*/views")):
+        with _locked(root, folder.parent.name):
+            records = {}
+            for path in folder.glob("*.json"):
+                row = json.loads(path.read_bytes())
+                if immutable.digest(immutable.encoded(row["map"])) != path.stem:
+                    raise Problem([f"damaged batch projection {path}"])
+                records[path.stem] = row
+            heads = set(records) - {r["previous"] for r in records.values()}
+            if len(heads) != 1:
+                raise Problem([f"batch {folder.parent.name} has competing successors: {', '.join(sorted(heads))}"])
+            document = records[heads.pop()]["map"]
+            path = map_path(root, document["batch"])
+            try:
+                current = json.loads(path.read_bytes())
+            except (ValueError, OSError):
+                current = None
+            if current != document:
+                p.write_json(path, document)
+                repaired.append(document["batch"])
+    return repaired
+
+
 def submit(manifest: dict, p, dry_run: bool = False) -> dict:
     """Write the batch's jobs and its map, or (dry run) say what would be written. What it did, row by row:
     `written`, `there` (the same work, already a job: left as it is) or `superseded` (the row's work changed: a new
@@ -223,9 +269,21 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
             raise Problem([f"batch {batch} was created {earlier.get('created')}, and this manifest says {manifest['created']}: "
                            f"it is another batch (give it another name), or the manifest's `created` was changed (put it back)"])
         rows, report = dict((earlier or {}).get("rows") or {}), []
+        manifest_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+        journal = root / FOLDER / "history" / batch
+        entry = journal / (manifest_hash + ".json")
+        delivered = json.loads(entry.read_bytes()) if entry.is_file() else None
+        if earlier and delivered and earlier["manifest"] not in (manifest_hash, delivered.get("previous")):
+            # A delivered manifest is immutable. A delayed duplicate cannot withdraw a new row or undo a repair.
+            return {"batch": batch, "created": manifest["created"], "map": map_path(root, batch).relative_to(root).as_posix(),
+                    "rows": [{"row": r, "job": rows[r]["current"], "did": "there"} for r in delivered["rows"]],
+                    "jobs": [rows[r]["current"] for r in delivered["rows"]], "withdrawn": earlier.get("withdrawn", [])}
         for job in jobs:
             row, work = job["batch"]["row"], job["batch"]["work"]
             had = rows.get(row)
+            if had and had["work"] != work and any(h["work"] == work for h in had["history"]):
+                report.append({"row": row, "job": had["current"], "did": "there"})
+                continue
             if had and had["work"] == work:
                 # The row's work is what it was. Its current job may be a later one with the same work (a resubmission).
                 report.append({"row": row, "job": had["current"], "did": "there"})
@@ -239,7 +297,7 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
                     there = json.loads(path.read_text())
                 except ValueError:
                     raise Problem([f"row {row}: {path.relative_to(root)} is there and is not JSON"])
-                if (there.get("batch") or {}) != job["batch"]:
+                if (there.get("batch") or {}) != job["batch"] or work_identity(there) != work:
                     raise Problem([f"row {row}: {path.relative_to(root)} is there and is another job's"])
             if there is None and not dry_run:
                 p.write_json(path, p.ordered({"$schema": p.schema_ref(path, "job.schema.json", True), **job}))
@@ -251,12 +309,16 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
         order = [j["batch"]["row"] for j in jobs]
         gone = [row for row in rows if row not in order]
         document = {"schema": MAP_SCHEMA, "batch": batch, "title": manifest.get("title"), "created": manifest["created"],
-                    "manifest": hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest(),
+                    "manifest": manifest_hash,
                     "rows": {row: rows[row] for row in order + gone},
                     # A row the manifest no longer has keeps its jobs and its history here: nothing is withdrawn silently.
                     **({"withdrawn": sorted(gone)} if gone else {})}
         if not dry_run:
-            p.write_json(map_path(root, batch), document)
+            if not entry.is_file():
+                immutable.publish(entry, immutable.encoded({"manifest": manifest_hash, "batch": batch,
+                                  "previous": (earlier or {}).get("manifest"), "rows": order,
+                                  "jobs": {r: rows[r]["current"] for r in order}}))
+            save_view(root, p, document, earlier)
         return {"batch": batch, "created": manifest["created"], "map": map_path(root, batch).relative_to(root).as_posix(),
                 "rows": report, "jobs": [rows[row]["current"] for row in order], "withdrawn": sorted(gone)}
     finally:
@@ -276,9 +338,10 @@ def follow(root: Path, p, old_job: dict, new_id: str, why: str) -> bool:
         row = (document or {}).get("rows", {}).get(of.get("row"))
         if not row or row["current"] != old_job.get("id"):
             return False
+        previous = copy.deepcopy(document)
         row["history"] = [*row["history"], {"job": new_id, "work": row["work"], "why": why}]
         row["current"] = new_id
-        p.write_json(map_path(root, of["id"]), document)
+        save_view(root, p, document, previous)
         return True
     finally:
         lock.close()

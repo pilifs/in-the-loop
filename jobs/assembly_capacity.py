@@ -1,0 +1,96 @@
+"""One local machine budget shared by the watcher and its verification runner."""
+import contextlib
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+
+
+@contextlib.contextmanager
+def locked(state):
+    state = Path(state)
+    state.mkdir(parents=True, exist_ok=True)
+    with (state / "assembly-budget.lock").open("a") as fp:
+        fcntl.flock(fp, fcntl.LOCK_EX)
+        yield
+
+
+def write(path, data):
+    tmp = path.with_suffix(".partial")
+    tmp.write_text(json.dumps(data, sort_keys=True) + "\n")
+    os.replace(tmp, path)
+
+
+def read(state):
+    path = Path(state) / "assembly-budget.json"
+    return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def configure(state, policy):
+    with locked(state):
+        data = read(state)
+        data.update(policy=policy)
+        data.setdefault("controllers", {})
+        write(Path(state) / "assembly-budget.json", data)
+
+
+def demand(cpu, memory, *, download=0, spool=0):
+    return {"cpus": cpu, "memory": memory, "downloads": download, "spool": spool}
+
+
+def reason(state, data, request, reserve=False):
+    if not data:
+        return None
+    p = data["policy"]
+    usage = list(data["controllers"].values())
+    for claim in (Path(state) / "claims").glob("*"):
+        try:
+            record = json.loads(claim.read_bytes())
+        except FileNotFoundError:
+            continue
+        except ValueError:
+            return "a runner claim is being published"
+        if "resources" not in record:
+            return "an earlier runner has an unpriced claim; waiting for its job boundary"
+        usage.append(record["resources"])
+    limits = {"cpus": p["cpus"], "memory": p["memoryGiB"] * 2**30, "downloads": p["downloads"],
+              "spool": p["spoolGiB"] * 2**30}
+    if reserve:
+        limits["cpus"] -= p["proofReserveCPUs"]
+        limits["memory"] -= p["proofReserveGiB"] * 2**30
+    for key, limit in limits.items():
+        if request[key] > limit:
+            return f"requires {request[key]} {key} above the local limit {limit}; needs a larger budget or host"
+        if request[key] + sum(u[key] for u in usage) > limit:
+            return f"waiting for shared {key} capacity"
+    free = shutil.disk_usage(state).free
+    if free < request["spool"]:
+        return "waiting for free spool space"
+    # The normal runner also enforces its physical memory floor while jobs run.
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemAvailable:") and int(line.split()[1]) * 1024 < p["memoryFloorGiB"] * 2**30 + request["memory"]:
+            return "waiting for the physical memory floor"
+    return None
+
+
+def reserve(state, owner, request, speculative=False):
+    with locked(state):
+        data = read(state)
+        if not data:
+            return "the host has no assembly budget"
+        if owner in data["controllers"]:
+            return None if data["controllers"][owner] == request else "controller reservation identity changed"
+        why = reason(state, data, request, speculative)
+        if why is None:
+            data["controllers"][owner] = request
+            write(Path(state) / "assembly-budget.json", data)
+        return why
+
+
+def release(state, owner):
+    with locked(state):
+        data = read(state)
+        if owner in data.get("controllers", {}):
+            del data["controllers"][owner]
+            write(Path(state) / "assembly-budget.json", data)

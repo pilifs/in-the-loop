@@ -447,6 +447,18 @@ def in_a_job(what: str) -> None:
 
 
 def obtain(source: dict, commits: list[str], problems_: list[str], allow, local) -> dict:
+    """Serialize initialization/fetch of one mutable mirror. A complete mirror can be read without a write."""
+    mirror = Path(source["mirror"]).expanduser()
+    if (mirror / "HEAD").is_file() and all(git(mirror, "cat-file", "-e", f"{c}^{{tree}}", check=False).returncode == 0 for c in commits):
+        return _obtain(source, commits, problems_, allow, local)
+    import fcntl
+    mirror.parent.mkdir(parents=True, exist_ok=True)
+    with (mirror.parent / ("." + mirror.name + ".pin.lock")).open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _obtain(source, commits, problems_, allow, local)
+
+
+def _obtain(source: dict, commits: list[str], problems_: list[str], allow, local) -> dict:
     """The bare mirror of one source, holding every commit asked for. The machine's own mirror is taken as it is.
     The online path is for a mirror the machine does not have yet, or one that lacks a commit: `git clone --mirror`
     once, or a fetch of the commit, from the source's `url`, which is an outside source like any other: one this
@@ -480,7 +492,11 @@ def obtain(source: dict, commits: list[str], problems_: list[str], allow, local)
         if not allowed():
             return entry
         mirror.parent.mkdir(parents=True, exist_ok=True)
-        ran = subprocess.run(["git", *alone, "clone", "--quiet", "--mirror", source["url"], str(mirror)], capture_output=True, env=quiet)
+        with tempfile.TemporaryDirectory(dir=mirror.parent, prefix=".pin-") as tmp:
+            prepared = Path(tmp) / "mirror"
+            ran = subprocess.run(["git", *alone, "clone", "--quiet", "--mirror", source["url"], str(prepared)], capture_output=True, env=quiet)
+            if ran.returncode == 0:
+                prepared.rename(mirror)
         if ran.returncode != 0:
             problems_.append(f"source {source['name']}: git clone --mirror {source['url']} failed: {ran.stderr.decode(errors='replace').strip()[:300]}")
             return entry
@@ -1530,6 +1546,17 @@ def cmd_tasks(args) -> int:
 
 
 def cmd_add(args) -> int:
+    return edit_request(args, _add)
+
+
+def edit_request(args, edit):
+    import assembly_records
+    path = Path(args.request).resolve()
+    with assembly_records.collector_lock(ROOT / "verification/.state/setup-edits" / sha256(str(path).encode())):
+        return edit(args)
+
+
+def _add(args) -> int:
     """One more task for a case, asked mid-proof: the case, the task, and what the agent is missing."""
     path = Path(args.request)
     request = load(path)
@@ -1542,15 +1569,22 @@ def cmd_add(args) -> int:
         raise Problem(f"--task: not a task: {e}")
     if not isinstance(task, dict):
         raise Problem("--task: a task is one object: {\"name\", \"level\", \"steps\", ...}")
+    task = {**task, "missing": one_line(args.missing), "askedBy": one_line(args.by)}
+    if task in (case.get("tasks") or []):
+        print(json.dumps({"request": rel(path), "case": args.case, "task": task["name"], "already": True}))
+        return 0
     if any(t.get("name") == task.get("name") for t in case.get("tasks") or []) and not args.replace:
         raise Problem(f"case {args.case} already has a task {task.get('name')!r}: give this one a name of its own, or say --replace to put it in the other's "
                       "place (the other's job is then superseded)")
-    task = {**task, "missing": one_line(args.missing), "askedBy": one_line(args.by)}
     changed = {**request, "cases": [{**c, "tasks": [t for t in c.get("tasks") or [] if t.get("name") != task.get("name")] + [task]} if c is case else c
                                     for c in request["cases"]]}
     wrong = problems(changed)
     if wrong:
         raise Problem("with that task the request is not one:\n  " + "\n  ".join(wrong))
+    import immutable
+    addition = {"case": args.case, "task": task, "previous": next((t for t in case.get("tasks", []) if t["name"] == task["name"]), None)}
+    event = immutable.encoded(addition)
+    immutable.publish(path.parent / "task-additions" / (immutable.digest(event) + ".json"), event)
     write_json(path, changed)
     print(json.dumps({"request": rel(path), "case": args.case, "task": task["name"], "next": [f"python3 jobs/setup.py tasks {rel(path)}"]}, indent=1))
     return 0
@@ -1564,9 +1598,21 @@ def read_judgments(request: dict) -> list[dict]:
 
 
 def cmd_judge(args) -> int:
+    return edit_request(args, _judge)
+
+
+def _judge(args) -> int:
     request = load(args.request)
     target = ROOT / folder_of(request) / "judgments.json"
     calls = read_judgments(request)
+    import immutable
+    fields = {"by": one_line(args.by), "what": one_line(args.what), "why": one_line(args.why),
+              **({"case": args.case} if args.case else {}), **({"rely": args.rely} if args.rely else {}),
+              **({"supersedes": args.supersedes} if args.supersedes is not None else {})}
+    duplicate = next((n for n,c in enumerate(calls, 1) if {k:v for k,v in c.items() if k != "at"} == fields), None)
+    if duplicate:
+        print(json.dumps({"judgments": rel(target), "number": f"J{duplicate}", "already": True}))
+        return 0
     if args.supersedes is not None:
         # A call is withdrawn by the one that replaces it, never by deleting it: the record keeps both, and the old one
         # is marked and no longer counted under what may or may not be relied on.
@@ -1576,8 +1622,10 @@ def cmd_judge(args) -> int:
         taken = next((n for n, c in enumerate(calls, 1) if c.get("supersedes") == args.supersedes), None)
         if taken:
             raise Problem(f"J{args.supersedes} is superseded already, by J{taken}: supersede J{taken} instead")
-    call = {"by": one_line(args.by), "what": one_line(args.what), "why": one_line(args.why), **({"case": args.case} if args.case else {}),
-            **({"rely": args.rely} if args.rely else {}), **({"supersedes": args.supersedes} if args.supersedes is not None else {}), "at": now()}
+    identity = immutable.digest(immutable.encoded(fields))
+    event = target.parent / "judgment-events" / (identity + ".json")
+    call = load(event) if event.is_file() else {**fields, "at": now()}
+    immutable.publish(event, immutable.encoded(call))
     write_json(target, [*calls, call])
     print(json.dumps({"judgments": rel(target), "number": f"J{len(calls) + 1}", "recorded": call}, indent=1))
     return 0

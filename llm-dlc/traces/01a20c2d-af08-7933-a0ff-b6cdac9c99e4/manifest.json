@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T02:01:02.852Z",
-  "duration_seconds": 589812,
+  "ended": "2026-12-01T02:23:05.856Z",
+  "duration_seconds": 591135,
   "stats": {
     "turns": 53,
-    "api_calls": 8647,
-    "tool_calls": 21065,
-    "tool_errors": 441,
+    "api_calls": 8740,
+    "tool_calls": 21245,
+    "tool_errors": 451,
     "compactions": 37,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 11616324,
-      "output_tokens": 5091632,
-      "cache_read_input_tokens": 2353096576,
+      "input_tokens": 11657310,
+      "output_tokens": 5134068,
+      "cache_read_input_tokens": 2380335360,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11445,
-    "exec": 8223,
-    "apply_patch": 1112,
+    "Bash": 11515,
+    "exec": 8315,
+    "apply_patch": 1130,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -219,6 +219,7 @@
     "examples/tools/test_build.py",
     "examples/tools/validate_example.py",
     "jobs/README.md",
+    "jobs/assembly_records.py",
     "jobs/batch.py",
     "jobs/immutable.py",
     "jobs/pipeline.py",
@@ -430,8 +431,11 @@
     "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/project_worker.py",
     "llm-dlc/tools/proof_line.py",
+    "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_project_pr.py",
+    "llm-dlc/tools/trace_publication.py",
     "llm-dlc/tools/watch.py",
     "verification/batches/pr-commons-io-879-0f0080995bae-proof.json",
     "verification/beyond-jbmc/integer-codecs/RESULTS.md",
@@ -1344,24 +1348,24 @@
     {
       "index": 37,
       "started": "2026-11-30T01:26:13.455Z",
-      "ended": "2026-12-01T02:01:02.852Z",
+      "ended": "2026-12-01T02:23:05.856Z",
       "turns": 2,
-      "api_calls": 126,
+      "api_calls": 219,
       "usage": {
-        "input_tokens": 262082,
-        "output_tokens": 56616,
-        "cache_read_input_tokens": 23543552,
+        "input_tokens": 303068,
+        "output_tokens": 99052,
+        "cache_read_input_tokens": 50782336,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 257611
+      "peak_context_tokens": 334331
     }
   ],
   "log": {
-    "sha256": "f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273",
-    "bytes": 140393979,
-    "lines": 68056,
-    "gzip_bytes": 25557864,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273.jsonl.gz"
+    "sha256": "18c448ab3695ffe171ff3f5f64328537317d2095aebb815069e3e08dddf8d8fd",
+    "bytes": 141402789,
+    "lines": 68702,
+    "gzip_bytes": 25713683,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/18c448ab3695ffe171ff3f5f64328537317d2095aebb815069e3e08dddf8d8fd.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5102,20 +5106,20 @@
       "log_sha256": "2e20e3a97bd76f7b967cc719db72ff33ce725008d2fc7a7e445a481637a3396f"
     },
     {
-      "change_id": "mxsxwpwmsrwlvquknlkrwymzmoxozwxo",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273"
-    },
-    {
       "change_id": "ypzvnllosxkrnssuqsyxwqrntytvklpw",
       "commit_id": null,
       "immutable": false,
       "summary": "Bind each pin job to the clean request tree (verification pending)",
       "body": "The runner correctly refused three jobs before execution because their submission commit held a conflict. The requests and build recipe already exist together in clean commit 87dd6c80b4cd. Set that exact execution source on each replacement. The compiler, source pairs and requested evidence are identical. The three validated job IDs end in 330a8915, 9d52d115 and 7d149ff1.",
       "log_sha256": "f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273"
+    },
+    {
+      "change_id": "kpopzpkunztmqsovnxqtulnlryvqrpmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Dispatch independent project phases on one host (verification pending)",
+      "body": "Keep each Proof Workflow comparison on its own generation, workspace, frozen brief and exact setup receipts. The watcher admits stages within one host budget and can park, resume or drain. The result collector retains scoped attempt bytes, patch bases and per-origin notices. Late manifests cannot resurrect older work. The trace writer reconciles publication URLs with a continuing session. The original serial path still handles product briefs.\n\nThe real queue controller with simulated phase durations delivered all three fixture cases at tick 20 versus 30 serial, with identical outcomes. The ten-pair Spring Boot replay released T04 while T10 was withheld and served a late prerequisite with the speculative buffer full. Six focused assembly tests, seven project tests, nine batch tests, an actual frozen jj merge, and the inventory tests passed. The affected selection passed 82 of 83 suites initially and the eighth script-inventory test set passed after the new replay was included.\n\nThe registered mixed experiment now asks job 20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10 to compile a caller at each prepared revision. The first Eclipse pin found both commits absent from its retained mirror. Replacement 20261201-015531-assembly-eclipse-col-pin-f62696a9 authorizes the pin task to ask the named public upstream.",
+      "log_sha256": "18c448ab3695ffe171ff3f5f64328537317d2095aebb815069e3e08dddf8d8fd"
     }
   ],
   "logs": {
@@ -5202,6 +5206,12 @@
       "lines": 44400,
       "gzip_bytes": 16514134,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/18396ef8559e719c4e0294fc242334c444cfb2aa3b8a6f4f7974007c88fb12f8.jsonl.gz"
+    },
+    "18c448ab3695ffe171ff3f5f64328537317d2095aebb815069e3e08dddf8d8fd": {
+      "bytes": 141402789,
+      "lines": 68702,
+      "gzip_bytes": 25713683,
+      "url": null
     },
     "199054453c47ac20c10d7c29899902eaa78bd04ed479c96aadb5cdd420bfac80": {
       "bytes": 130171775,

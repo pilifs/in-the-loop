@@ -1,0 +1,74 @@
+{
+  "schema": "itl-input-lock/v1",
+  "batch": "assembly-spring-boot-51173",
+  "state": "pinned",
+  "request": {
+    "path": "verification/setups/assembly-spring-boot-51173/request.json",
+    "inputs": "ccc64274b7239ffdc613b7a1abffa03de8ef1158e1e8a3b7646f17487b9277e8"
+  },
+  "pinnedAt": "2026-12-01T02:02:01+00:00",
+  "from": [
+    {
+      "row": "pin",
+      "job": "20261201-015531-assembly-spring-boot-pin-7d149ff1",
+      "status": "passed",
+      "sha256": "222d412cbe3f384c4610d6301cf47b1d3c873333ce5325ab2bf5dd1af508095b"
+    }
+  ],
+  "keys": null,
+  "entries": [
+    {
+      "id": "source:spring-boot",
+      "kind": "git-mirror",
+      "name": "spring-boot",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+      "url": "https://github.com/spring-projects/spring-boot.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:spring-boot@a07c43466b7231a6bd8c84b638ce89fe6b78fcff",
+      "kind": "revision",
+      "source": "spring-boot",
+      "commit": "a07c43466b7231a6bd8c84b638ce89fe6b78fcff",
+      "cases": [
+        {
+          "case": "pr-spring-boot-51173-7cb917652171",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "c12b29cd49af882dd54cdc76f02299910241cce4",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.0-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:spring-boot@d265e67685580d0b417b5bb192af1069eb12c5cf",
+      "kind": "revision",
+      "source": "spring-boot",
+      "commit": "d265e67685580d0b417b5bb192af1069eb12c5cf",
+      "cases": [
+        {
+          "case": "pr-spring-boot-51173-7cb917652171",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "cc42566f907a78ab48147e189446fbae00db5121",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.0-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "missing"
+      }
+    }
+  ],
+  "problems": []
+}

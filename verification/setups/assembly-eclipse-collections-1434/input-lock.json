@@ -1,0 +1,74 @@
+{
+  "schema": "itl-input-lock/v1",
+  "batch": "assembly-eclipse-collections-1434",
+  "state": "blocked",
+  "request": {
+    "path": "verification/setups/assembly-eclipse-collections-1434/request.json",
+    "inputs": "9955c6cc9f5bf4cb728b56b09cdf52c234fdfb98e763167095b7b38807fb1aec"
+  },
+  "pinnedAt": "2026-12-01T02:02:02+00:00",
+  "from": [
+    {
+      "row": "pin",
+      "job": "20261201-015531-assembly-eclipse-col-pin-9d52d115",
+      "status": "failed",
+      "sha256": "c5566f020d38ac3058c25325290c555223e86149e204101b68a0e36619cdc1aa"
+    }
+  ],
+  "keys": null,
+  "entries": [
+    {
+      "id": "source:eclipse-collections",
+      "kind": "git-mirror",
+      "name": "eclipse-collections",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+      "url": "https://github.com/eclipse-collections/eclipse-collections.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:eclipse-collections@8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+      "kind": "revision",
+      "source": "eclipse-collections",
+      "commit": "8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+      "cases": [
+        {
+          "case": "pr-eclipse-collect-1434-d3be70b705ed",
+          "as": "parent"
+        }
+      ],
+      "inMirror": false
+    },
+    {
+      "id": "revision:eclipse-collections@88982ba82c3195039ace015ef8ba88ddc979cfe4",
+      "kind": "revision",
+      "source": "eclipse-collections",
+      "commit": "88982ba82c3195039ace015ef8ba88ddc979cfe4",
+      "cases": [
+        {
+          "case": "pr-eclipse-collect-1434-d3be70b705ed",
+          "as": "fix"
+        }
+      ],
+      "inMirror": false
+    },
+    {
+      "id": "tool:jdk-21",
+      "kind": "jdk",
+      "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "tree": {
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "files": 454,
+        "bytes": 361757417
+      },
+      "release": {
+        "JAVA_VERSION": "21.0.13",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
+      }
+    }
+  ],
+  "problems": [
+    "revision 8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6 of eclipse-collections (pr-eclipse-collect-1434-d3be70b705ed parent) is not in the mirror ~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+    "revision 88982ba82c3195039ace015ef8ba88ddc979cfe4 of eclipse-collections (pr-eclipse-collect-1434-d3be70b705ed fix) is not in the mirror ~/.cache/in-the-loop/git-mirrors/eclipse-collections.git"
+  ]
+}

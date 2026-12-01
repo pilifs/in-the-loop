@@ -664,6 +664,16 @@ collect runs it again.
 
 ## Attempts
 
+### Concurrent Proof Workflow jobs
+
+The default workspace owns project admission. `brief_queue.py prove URL_OR_LIST` resolves that workspace from jj. Each resolved list records its input positions and immutable comparisons under `verification/project-submissions/`. A watcher enables the local assembly line with `python3 llm-dlc/tools/brief_queue.py assembly mode=pipeline generate=1 setup=1 domain=1`. The command without arguments shows its controls. The serial path handles product briefs. A product brief at the head of the queue forms a barrier.
+
+`brief_queue.py next` admits independent ready phases up to capacity. The watcher also polls during `single_run.py wait`. Each start reports the run and generation to pass to `next --finish RUN GENERATION`. A stopped proof can release its reservation with `next --park RUN GENERATION READINESS_KEY`. After that bundle verifies, `next --resume-run RUN GENERATION READINESS_KEY` continues its session. `hold` suppresses starts. `assembly mode=drain` finishes active phases and proceeds one case at a time using the existing receipts.
+
+The watcher and runner share CPU, memory, download and spool reservations. Set `sessions`, `maxStarts`, `cpus`, `memoryGiB`, `memoryFloorGiB`, `downloads`, `spoolGiB`, `sessionCPUs` and `sessionGiB` on the assembly command. Each admitted phase requests one model session and one cycle. `maxStarts` bounds admissions across polls. `high` and `low` bound preparation ahead of proofs, and `projectShare` limits speculation for one repository. `proofReserveCPUs` and `proofReserveGiB` reserve capacity for checkers. The runner's existing worker and memory limits still apply.
+
+Project workspaces attach their case, generation and producer to submitted jobs. Declared outputs belong under their project runs, proposals, setup outputs, or the immutable cost-observation directory. The runner and collector validate ownership. The collector retains each sealed attempt, original receipt, output bytes and patch base digests under `verification/assembly/attempts/`. It deposits a notification for the originating run, readable with `single_run.py status RUN`. The collector serializes publication and rebuilds result indexes from receipts. An overlapping source patch keeps both versions for integration.
+
 Every execution of a job is an attempt: a record and folders of its own under `.state/attempts/ID/NNN-TOKEN/`,
 made before the attempt writes anything, whether or not the private archive answers. A rerun clears nothing, a
 work directory is removed only by a rule its record then names, and what a capture missed is sealed later, where

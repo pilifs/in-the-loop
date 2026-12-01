@@ -69,6 +69,16 @@ def original_jars(handoff, task):
     return sides
 
 
+def target_side(target, side, revision):
+    choices = [name for name in target["preparation"]["capturedBuilds"]
+               if target["history"]["revisions"].get(name, {}).get("commit") == revision]
+    if side in choices:
+        return side
+    if len(choices) != 1:
+        raise project_pr.Problem(f"recover the numbered target's unambiguous {side} original deployment")
+    return choices[0]
+
+
 def ordered_inputs(root, pair, plan, handoff):
     """The project agent's launch order, with setup's actual artifact identities in that order."""
     route = plan["route"]
@@ -83,9 +93,8 @@ def ordered_inputs(root, pair, plan, handoff):
         captures = target["preparation"].get("capturedBuilds", {})
         sides = {}
         for side, revision in handoff["revisions"].items():
-            if side not in captures:
-                raise project_pr.Problem(f"recover the numbered target's ordered {side} original deployment")
-            capture = load(within(asset, captures[side]))
+            alias = target_side(target, side, revision)
+            capture = load(within(asset, captures[alias]))
             if capture["recipe"]["commit"] != revision:
                 raise project_pr.Problem("the target's build record names another revision")
             rows = capture["artifacts"]
@@ -200,10 +209,13 @@ def handoff(root, pair, view):
     if not jdk:
         raise project_pr.Problem("setup must pin the JDK used by this case")
     jobs = {j["id"]: j for j in view["jobs"]}
+    operations = {r["task"]: r["key"] for r in job_setup.planned(request, lock) if r["case"] == case["case"]}
     ready = []
     for row in record["ready"]:
         if row["case"] != case["case"]:
             continue
+        if operations.get(row["task"]) != row["key"]:
+            raise project_pr.Problem(f"{row['task']}: the receipt belongs to another pinned operation")
         receipt = job_setup.receipt_of(row["key"], jobs.get(row["job"]["id"]), view)
         why = job_setup.shows_ready(receipt or {}, row["key"], row["level"])
         if why:

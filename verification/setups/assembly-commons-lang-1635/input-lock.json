@@ -1,0 +1,85 @@
+{
+  "schema": "itl-input-lock/v1",
+  "batch": "assembly-commons-lang-1635",
+  "state": "pinned",
+  "request": {
+    "path": "verification/setups/assembly-commons-lang-1635/request.json",
+    "inputs": "7b47d7b868152c993f127db78edc3920135010032e6e2b9d9475423537d0bcb0"
+  },
+  "pinnedAt": "2026-12-01T02:02:02+00:00",
+  "from": [
+    {
+      "row": "pin",
+      "job": "20261201-015531-assembly-commons-lan-pin-330a8915",
+      "status": "passed",
+      "sha256": "2645328ae2c0d7765df9d19e18bb5e3659f0c2ad6d709729867d2f74c575902f"
+    }
+  ],
+  "keys": null,
+  "entries": [
+    {
+      "id": "source:commons-lang",
+      "kind": "git-mirror",
+      "name": "commons-lang",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+      "url": "https://github.com/apache/commons-lang.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:commons-lang@1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+      "cases": [
+        {
+          "case": "pr-commons-lang-1635-6840590087fe",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "29241e075b006eca8158b5ae60e6857728add51d",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:commons-lang@5904c573ffacaa5d8836ffc2b346f400c8901ed1",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "5904c573ffacaa5d8836ffc2b346f400c8901ed1",
+      "cases": [
+        {
+          "case": "pr-commons-lang-1635-6840590087fe",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "a2ba93de7141b6a03d336c97c0e5ca588aa7fb46",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "tool:jdk-21",
+      "kind": "jdk",
+      "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "tree": {
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "files": 454,
+        "bytes": 361757417
+      },
+      "release": {
+        "JAVA_VERSION": "21.0.13",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
+      }
+    }
+  ],
+  "problems": []
+}

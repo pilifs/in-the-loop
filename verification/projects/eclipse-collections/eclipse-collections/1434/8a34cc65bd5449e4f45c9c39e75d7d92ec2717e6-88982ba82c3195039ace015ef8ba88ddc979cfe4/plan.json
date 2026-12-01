@@ -1,0 +1,39 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/eclipse-collections/eclipse-collections/pull/1434",
+  "revisions": {
+    "parent": "8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+    "fix": "88982ba82c3195039ace015ef8ba88ddc979cfe4"
+  },
+  "summary": "Fixed a bug in addAllAtIndex method. Closes #1433.",
+  "questions": [],
+  "claims": [
+    {
+      "id": "returns",
+      "role": "intent",
+      "statement": "Every valid insertion reports its change and every invalid index is rejected.",
+      "domain": "code >= 0 && code < 2865",
+      "basis": "Previously registered independent caller and controls of example 359, claims/returns.json.",
+      "tasks": {
+        "parent": "returns-parent",
+        "fix": "returns-fix"
+      }
+    },
+    {
+      "id": "ordinary-contents",
+      "role": "control",
+      "statement": "The three companion indices preserve their expected exact receiver state.",
+      "domain": "code >= 942 && code < 945",
+      "basis": "Previously registered independent caller and controls of example 359, claims/ordinary-contents.json.",
+      "tasks": {
+        "parent": "ordinary-contents-parent",
+        "fix": "ordinary-contents-fix"
+      }
+    }
+  ],
+  "route": {
+    "kind": "numbered-target",
+    "asset": "examples/359-eclipse-boolean-list-insertion",
+    "setupTask": "original-callers"
+  }
+}

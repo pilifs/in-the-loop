@@ -8,7 +8,7 @@ import sys
 import tempfile
 import zipfile
 
-from project_evidence import ROOT, digest, load, original_jars, work_key, write
+from project_evidence import ROOT, digest, load, original_jars, target_side, work_key, write
 from project_pr import Problem, folder
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
@@ -72,9 +72,11 @@ def run_targets(plan, handoff, task, asset, out, work, result):
     for claim in plan["claims"]:
         for side, name in claim["tasks"].items():
             commit = handoff["revisions"][side]
-            if target["history"]["revisions"][side]["commit"] != commit:
+            alias = target_side(target, side, commit)
+            task_spec = next(t for t in target["tasks"] if t["id"] == name)
+            if task_spec.get("revision") != alias:
                 raise Problem(f"{name}: the numbered target selects another revision")
-            frozen = load(asset / target["preparation"]["capturedBuilds"][side])
+            frozen = load(asset / target["preparation"]["capturedBuilds"][alias])
             original = [a["sha256"] for a in frozen["artifacts"] if a["role"] == "original"]
             if not original or not set(original) <= {a["sha256"] for a in jars[side]}:
                 raise Problem(f"{name}: selected original bytes differ from the setup receipt")

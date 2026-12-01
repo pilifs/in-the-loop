@@ -1,0 +1,39 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1635",
+  "revisions": {
+    "parent": "1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+    "fix": "5904c573ffacaa5d8836ffc2b346f400c8901ed1"
+  },
+  "summary": "NumberUtils.createNumber(String): Float shortcut can bypass exact decimal parsing",
+  "questions": [],
+  "claims": [
+    {
+      "id": "precise",
+      "role": "intent",
+      "statement": "The runtime class is BigDecimal, with the signed lexical coefficient and scale 18.",
+      "domain": "code >= 0 && code < 3",
+      "basis": "Previously registered independent caller and controls of example 375, claims/precise.json.",
+      "tasks": {
+        "parent": "precise-parent",
+        "fix": "precise-landed"
+      }
+    },
+    {
+      "id": "preserved",
+      "role": "control",
+      "statement": "The short decimals return the expected Float bits, 17 returns Integer, and 1eE throws NumberFormatException.",
+      "domain": "code >= 0 && code < 3",
+      "basis": "Previously registered independent caller and controls of example 375, claims/preserved.json.",
+      "tasks": {
+        "parent": "preserved-parent",
+        "fix": "preserved-landed"
+      }
+    }
+  ],
+  "route": {
+    "kind": "numbered-target",
+    "asset": "examples/375-commons-lang-decimal-precision",
+    "setupTask": "original-callers"
+  }
+}

@@ -98,6 +98,14 @@ lifecycle = records.load("jobs_lifecycle", Path(__file__).resolve().parent / "li
 scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "scheduling.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
+assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
+
+
+def job_spool(job):
+    values = job.get("labels", {}).get("proof-spool-mib", ["1024"])
+    if not isinstance(values, list) or len(values) != 1 or not str(values[0]).isdigit():
+        raise ValueError("expected one spool allowance in MiB")
+    return int(values[0]) * 2**20
 # What a task needs prepared before it can run offline: operations, bundles, receipts.
 readiness = records.load("jobs_readiness", Path(__file__).resolve().parent / "readiness.py")
 PRIORITIES = f"{HERE}/priorities.json"
@@ -760,6 +768,12 @@ def validate(document, schema_name):
 
 def job_problems(job):
     problems = []
+    try:
+        batch.assembly_records.check_outputs(job)
+        if job_spool(job) < 0:
+            problems.append("the job's spool allowance must be nonnegative")
+    except (KeyError, TypeError, ValueError) as exc:
+        problems.append(str(exc))
     for key in ["id", "title", "description", "purpose" if is_v2(job) else "capabilities", "resources", "steps"]:
         if key not in job:
             problems.append(f"missing {key}")
@@ -1200,13 +1214,14 @@ class Runner:
         self.wrapper.write_text(WRAPPER)
 
     # Claims keep two runners on the same state directory from taking the same job.
-    def claim(self, job_id):
+    def claim(self, job_id, resources=None):
         path = self.state / "claims" / job_id
         try:
             fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
         except FileExistsError:
             return False
-        os.write(fd, json.dumps({"pid": os.getpid(), "host": socket.gethostname(), "at": iso(now())}).encode())
+        os.write(fd, json.dumps({"pid": os.getpid(), "host": socket.gethostname(), "at": iso(now()),
+                                 **({"resources": resources} if resources else {})}).encode())
         os.close(fd)
         return True
 
@@ -1343,7 +1358,9 @@ class Runner:
 
     def start(self, job, path, source, job_plan, memory):
         job_id = job["id"]
-        if not self.claim(job_id):
+        resources = assembly_capacity.demand(job_plan["cpus"], memory, download=int(any(
+            step_network(job, s) == "fetch" for s in job.get("steps", []))), spool=job_spool(job))
+        if not self.claim(job_id, resources):
             return False
         entry = {"plan": job_plan, "cpus": job_plan["cpus"], "memory": memory, "steps": [], "job": job,
                  "started": time.monotonic()}
@@ -1445,7 +1462,8 @@ class Runner:
         else:
             attempt.captured("off")
         # The attempt's run folder keeps the whole logs on this machine; the result gets them whole if short, else cut.
-        out = self.state / "results" / job_id
+        on_line = batch.assembly_records.identity(job)
+        out = attempt.folder / "public.partial" if on_line else self.state / "results" / job_id
         if out.exists():
             shutil.rmtree(out)
         out.mkdir(parents=True)
@@ -1471,6 +1489,10 @@ class Runner:
         else:
             result["workdir"] = str(work)
         write_json(out / "result.json", result)
+        if on_line:
+            with batch.assembly_records.collector_lock(self.state):
+                out = batch.assembly_records.stage(self.state, out, result)
+                batch.assembly_records.recover_pending(self.state)
         shutil.copy2(out / "result.json", attempt.folder / "result.json")  # the attempt's own, whatever is staged next
         attempt.finished(result["status"])
         if capturing:
@@ -1602,6 +1624,11 @@ class Runner:
             env["ITL_READINESS_VIEW"] = laid["view"]
             env.update(laid.get("tools") or {})   # the view's Maven-layout folder, and the init script for a Gradle build
         env.update({k: str(v) for k, v in job_env(job).items()})
+        if batch.assembly_records.identity(job):
+            cpus = str(max(1, int(result["limits"]["cpus"])))
+            env["CARGO_BUILD_JOBS"] = env["RAYON_NUM_THREADS"] = cpus
+            env["GRADLE_OPTS"] = (env.get("GRADLE_OPTS", "") + " -Dorg.gradle.workers.max=" + cpus).strip()
+            env["JAVA_TOOL_OPTIONS"] = (env.get("JAVA_TOOL_OPTIONS", "") + " -XX:ActiveProcessorCount=" + cpus).strip()
         return env
 
     def run_steps(self, job, work, run_dir, result, entry):
@@ -2395,6 +2422,17 @@ def cmd_resolve(args):
             "steps": [{"name": "resolve", "phase": "resolve",
                        "run": f"python3 jobs/readiness.py resolve {readiness.FOLDER}/{key}.json --receipt {readiness.FOLDER}/receipts/{key}.json"}],
             "outputs": [{"path": f"{readiness.FOLDER}/receipts/{key}.json", "required": False, "consumer": "the record of the resolution"}]})
+        for requesting in request["wantedBy"]:
+            request_path = layout.find_job(ROOT, requesting)
+            original = json.loads(request_path.read_bytes()) if request_path and request_path.is_file() else {}
+            if not original and source:
+                raw = show(source, str(layout.new_job(ROOT, requesting).relative_to(ROOT)))
+                original = json.loads(raw) if raw else {}
+            if scope := batch.assembly_records.identity(original):
+                batch.assembly_records.attach(job, scope)
+                job["labels"]["proof-operation"] = [key]
+                job["priority"] = 20 if scope["producer"].endswith("-brief") else 10
+                break
         wrong = validate(job, "job.schema.json")
         if wrong:
             skipped.append({"key": key, "why": "the resolution job would not be valid: " + "; ".join(wrong[:3])})
@@ -2493,9 +2531,17 @@ def cmd_run(args):
                 decisions[job_id] = {"state": state, "why": why}
                 stuck.append(job_id)
                 continue   # it holds nobody up: the jobs after it are looked at
-            with runner.lock:
+            with runner.lock, assembly_capacity.locked(runner.state):
                 memory = runner.reservation(job, job_plan, source)
                 why = runner.fits(job_plan["cpus"], memory)
+                if why is None:
+                    request = assembly_capacity.demand(job_plan["cpus"], memory, download=int(any(
+                        step_network(job, s) == "fetch" for s in job["steps"])), spool=job_spool(job))
+                    why = assembly_capacity.reason(runner.state, assembly_capacity.read(runner.state), request)
+                if why and assembly_capacity.read(runner.state):
+                    decisions[job_id] = {"state": "deferred", "why": why}
+                    stuck.append(job_id)
+                    continue
                 if why and not runner.running and not args.watch:
                     # Nothing of ours holds the room it waits for: only the rest of the machine does.
                     if job_id not in told:
@@ -3359,12 +3405,26 @@ def cmd_recover(args):
 
 def cmd_collect(args):
     config = load_config(args)
+    state = config["runner"]["state_dir"]
+    with batch.assembly_records.collector_lock((repo_store() or state) / "assembly-writer"), batch.assembly_records.collector_lock(state):
+        return collect_locked(args, config)
+
+
+def collect_locked(args, config):
+    spool = config["runner"]["state_dir"]
+    batch.assembly_records.recover_pending(spool)
+    if getattr(args, "reindex", False):
+        write_index()
+        repaired = batch.rebuild_views(ROOT, sys.modules[__name__])
+        print(json.dumps({"rebuilt": "result indexes", "batchMaps": repaired}))
+        return 0
     state = config["runner"]["state_dir"] / "results"
     ids = sorted(p.name for p in state.iterdir() if (p / "result.json").exists()) if state.exists() else []
     if args.ids:
         ids = [i for i in ids if i in set(args.ids)]
     else:  # a cancelled job runs again; collect it only by name
-        ids = [i for i in ids if json.loads((state / i / "result.json").read_text()).get("status") != "cancelled"]
+        ids = [i for i in ids if (spool / "assembly-attempts" / i).is_dir() or
+               json.loads((state / i / "result.json").read_text()).get("status") != "cancelled"]
     say = (lambda *a, **k: None) if args.json else print   # with --json the report is the one thing printed
     report = {"schema": "itl-job-collect/v1", "at": iso(now()), "collected": [], "already": [], "uncommitted": [], "hooks": [], "commit": None}
     # What an earlier collect wrote into the working copy and no commit holds yet: this collect says it again, so
@@ -3381,14 +3441,28 @@ def cmd_collect(args):
         dest = layout.new_result(ROOT, job_id)  # beside its job: flat for a flat job, in the day's shard for a sharded one
         capture = originals()
         staged_digest = sha256((src / "result.json").read_bytes())
+        record = batch.assembly_records.seal(ROOT, src, result, show) if batch.assembly_records.identity(result["job"]["spec"]) else None
+        if record:
+            if (dest / "result.json").is_file():
+                current = json.loads((dest / "result.json").read_bytes()).get("attempt") or {}
+                if current.get("number", 0) > record["number"]:
+                    notice = ROOT / batch.assembly_records.ROOT / "notifications" / record["producer"] / (record["attempt"] + ".json")
+                    if not notice.is_file():
+                        batch.assembly_records.notify(ROOT, record, result)
+                    batch.assembly_records.acknowledge(spool, record)
+                    release_staged(capture, config, job_id, src, dest, result, result)
+                    note_collected(config["runner"]["state_dir"], job_id)
+                    continue
         if already_collected(dest, staged_digest):
             # An earlier collect wrote this very result and was stopped before it released the staged one (after
             # its files were written, or after they were committed). The tree keeps what it has, to the byte, so
             # nothing is published a second time; only the release is left to do.
             kept_result = json.loads((dest / "result.json").read_text())
+            batch.assembly_records.notify(ROOT, record, kept_result)
             if capture and not (src / COLLECTED_MARK).exists():  # stopped between writing the result and sealing it
                 capture.after_collect(ROOT, config["runner"]["state_dir"], job_id, dest, kept_result)
             note_collected(config["runner"]["state_dir"], job_id)    # in the tree, by a collect stopped before it could say so
+            batch.assembly_records.acknowledge(spool, record)
             released = release_staged(capture, config, job_id, src, dest, kept_result, result)
             report["already"].append({"id": job_id, "status": kept_result["status"], "released": bool(released)})
             if released:
@@ -3421,7 +3495,10 @@ def cmd_collect(args):
                 applied.append(rel)
             elif current == source:
                 current_path.parent.mkdir(parents=True, exist_ok=True)
-                current_path.write_bytes(new)
+                if record and rel.startswith("verification/test-costs/observations/"):
+                    batch.immutable.publish(current_path, new)
+                else:
+                    current_path.write_bytes(new)
                 applied.append(rel)
             else:
                 conflicts.append(rel)
@@ -3437,15 +3514,18 @@ def cmd_collect(args):
         if diff_kept:
             result["collected"]["changesDiff"] = diff_kept
         if conflicts:
+            action = ("integrate the retained patch against its recorded base" if record else "rerun the job on the newer commit")
             result["attention"].append(f"{len(conflicts)} output(s) changed in the working copy since the job's commit and were "
-                                       f"not applied (kept under outputs/): rerun the job on the newer commit")
+                                       f"not applied (kept under outputs/): {action}")
         if "$schema" in result:
             result["$schema"] = schema_ref(dest / "result.json", "result.schema.json", result.get("schema") == RESULT_SCHEMA_V2)
         write_json(dest / "result.json", result)
+        batch.assembly_records.notify(ROOT, record, result)
         note_collected(config["runner"]["state_dir"], job_id)    # in the tree from here on, and owed a commit
         if capture:
             capture.after_collect(ROOT, config["runner"]["state_dir"], job_id, dest, result)
         (src / COLLECTED_MARK).write_text(iso(now()) + "\n")  # written and sealed: only the release is left
+        batch.assembly_records.acknowledge(spool, record)
         release_staged(None, config, job_id, src, dest, result, result, sealed)
         fresh.append(job_id)
         applied_any = applied_any or bool(applied)
@@ -3460,6 +3540,7 @@ def cmd_collect(args):
                                     "conclusion": (result.get("conclusion") or {}).get("verdict"), "attention": result["attention"]})
         say(f"{job_id}: {result['status']}: applied {len(applied)}, conflicts {len(conflicts)}, kept {len(kept)}")
     write_index()
+    batch.assembly_records.recover_pending(spool)
     earlier = []
     for job_id in collected_not_committed(config["runner"]["state_dir"]):
         if job_id in fresh:
@@ -3817,7 +3898,8 @@ def cmd_submit(args):
     capabilities = job_capabilities(job) + (args.capability or [])
     outputs = list(job.get("outputs") or [])
     job["schema"] = JOB_SCHEMA_V2 if v2 else JOB_SCHEMA
-    job["id"] = job.get("id") or new_id(title, at)
+    supplied_id = job.get("id")
+    job["id"] = supplied_id or new_id(title, at)
     job["title"] = title
     if args.description:
         job["description"] = args.description
@@ -3943,18 +4025,43 @@ def cmd_submit(args):
         job["expected"] = "; ".join(expected)
     if args.stop_on_failure is not None:
         job["stopOnFailure"] = args.stop_on_failure == "yes"
+    scope = batch.assembly_records.worker(ROOT)
+    if scope:
+        if not v2:
+            sys.exit("a project worker's job needs a purpose to bind its producer and outputs")
+        batch.assembly_records.attach(job, scope)
+    scoped = batch.assembly_records.identity(job)
+    if not supplied_id:
+        stamp = job["id"]
+        if scoped:
+            pair = json.loads((ROOT / scoped["case"] / "comparison.json").read_bytes())
+            stamp = batch.stamp(pair["submittedAt"]) + "-" + slug(title)
+        work = (batch.work_identity(job) if v2 else sha256(json.dumps(
+            {k: v for k, v in job.items() if k not in ("id", "submitted", "$schema")}, sort_keys=True).encode()))
+        job["id"] = stamp + "-" + work[:12]
     job.pop("$schema", None)
     problems = validate(job, "job.schema.json")
     if problems:
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
     path = layout.new_job(ROOT, job["id"])
     job = ordered({"$schema": schema_ref(path, "job.schema.json", v2), **job})
-    if path.exists() and not args.force:
+    if supplied_id and not scoped and path.exists() and not args.force:
         sys.exit(f"{path.relative_to(ROOT)} exists")
     if args.dry_run:
         print(json.dumps(job, indent=2, ensure_ascii=False))
         return 0
-    write_json(path, job)
+    if scoped or not supplied_id:
+        with batch.assembly_records.collector_lock(ROOT / "verification/.state/submission"):
+            if path.exists():
+                old = json.loads(path.read_bytes())
+                comparable = lambda j: {k: v for k, v in j.items() if k not in ("submitted", "$schema")}
+                if comparable(old) != comparable(job):
+                    sys.exit(f"another job's immutable specification already occupies {path}")
+                print(f"already submitted {job['id']}")
+                return 0
+            batch.immutable.publish(path, (json.dumps(job, indent=2, ensure_ascii=False) + "\n").encode())
+    else:
+        write_json(path, job)
     config = load_config()
     p = plan(job, config)
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
@@ -4117,6 +4224,7 @@ def main(argv=None):
     p.set_defaults(func=cmd_view)
 
     p = sub.add_parser("collect", help="move finished results into verification/results and apply their outputs")
+    p.add_argument("--reindex", action="store_true", help="rebuild result indexes and journaled batch maps from durable records")
     p.add_argument("--state-dir")
     p.add_argument("--apply-failed", action="store_true", help="apply the outputs of jobs that did not pass too")
     p.add_argument("--json", action="store_true", help="say it as data (itl-job-collect/v1): each result collected, each hook's exit, "

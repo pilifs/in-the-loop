@@ -87,6 +87,8 @@ Landing puts the example, its evidence and any implementation changes on the lin
 
 ## Who owns what
 
+The default workspace owns the project queue. `proof_line.py` selects one ready stage per admission and sends it through the existing controller. Scoped acknowledgments, a frozen brief and a receipt-bound deployment identify each generation. The host ledger is shared with the job runner. Assembly producers own their attempts and proposed changes. The collector writes the current result and the originating run's notifications. The trace writer recognizes a frozen publication whose only changes are canonical log URLs and keeps the continuing session's state. [Controls and receipts](jobs/README.md#concurrent-proof-workflow-jobs)
+
 | If you are changing or investigating… | Start here |
 |---|---|
 | **Proof libraries and semantics** | Rust owns class selection, bytecode interpretation, property and equivalence checking, and the output wire. Shared proof methods can also live in Python. The library map names the owner and a regression test for each decision. [Library map](lib/README.md#who-owns-which-decision) · [Checker internals](lib/README.md#the-tools-own-checker) |

@@ -78,6 +78,7 @@ from pathlib import Path
 import conductor
 import landing
 import project_pr
+import proof_line
 import run_common
 import single_run
 
@@ -506,7 +507,8 @@ def queued(root: Path, entry: dict, where: str | None = None, other: str | None 
     at = "at the head" if where == "first" else f"{where} {other}" if where else "at the end"
     over = entry["settings"]
     log(root, "add", entry["name"], source=entry["source"], copy=entry["copy"], settings=over, workflow=workflow_name(entry),
-        **({"project": entry["project"]} if entry.get("project") else {}),
+        **({"project": entry["project"], "queueFile": shown(root / QUEUE),
+            "submission": entry.get("submission")} if entry.get("project") else {}),
         **({"position": where, "other": other} if where else {}),
         **({"brief": entry["brief"], "pullRequests": len(entry["pullRequests"])} if entry.get("brief") else {}),
         **({"generatedBy": entry["generatedBy"]} if entry.get("generatedBy") else {}))
@@ -567,6 +569,15 @@ def show_project(row):
     print(f"  Review  {row['report']}")
 
 
+def watcher_root(root):
+    if not (root / ".jj").exists():
+        return root
+    default = run_common.jj(root, "workspace", "root", "--name", "default", snapshot=False)
+    if default.returncode or not default.stdout.strip():
+        raise Problem("cannot locate the default workspace that owns the watcher's project queue")
+    return Path(default.stdout.strip()).resolve()
+
+
 def submit_project(root: Path, argument: str, get=None) -> list[dict]:
     if argument.lower().startswith(("http:", "https:")):
         urls = [project_pr.canonical(argument)]
@@ -576,8 +587,11 @@ def submit_project(root: Path, argument: str, get=None) -> list[dict]:
             raise Problem("prove expects a public GitHub PR URL or a file listing PR URLs")
         urls = [project_pr.canonical(f"https://github.com/{owner}/{repo}/pull/{number}")
                 for owner, repo, number in PULL.findall(source)]
+    # All project submissions use the watcher's queue. Read the supplied list in the caller's checkout first.
+    root = watcher_root(root)
     result = []
-    for url in dict.fromkeys(urls):
+    batch_id = proof_line.digest(urls)
+    for position, url in enumerate(dict.fromkeys(urls), 1):
         try:
             record = project_pr.comparison(url, get or project_pr.github)
         except project_pr.Problem as exc:
@@ -653,10 +667,23 @@ def submit_project(root: Path, argument: str, get=None) -> list[dict]:
                 made.update(project=str(directory), projectFiles=files)
             # The watcher may run next immediately. Publish queue state only after its inputs are committed.
             if made:
+                made["submission"] = {"batch": batch_id, "position": position, "queue": shown(root / QUEUE)}
+                for prior in data["entries"]:
+                    if prior is not made and prior.get("project") in {str(project_pr.folder(p)) for p in project_pr.history(root, url)
+                                                                      if project_pr.folder(p) != directory}:
+                        prior["supersededBy"] = str(directory)
                 queued(root, made)
             elif record.get("blocker"):
                 commit(root, files, f"Record the open project comparison for {url}", record["blocker"])
         result.append(project_status(root, url, selected=record))
+    # The same URL list can later resolve to new heads. Retain each resolved batch and its original ordering.
+    by_url = {r["url"]: r for r in result}
+    members = [{"position": i, "url": url, "case": str(project_pr.folder(by_url[url]))} for i, url in enumerate(urls, 1)]
+    batch_path = Path("verification/project-submissions") / batch_id / (proof_line.digest(members) + ".json")
+    import immutable
+    immutable.publish(root / batch_path, immutable.encoded({"schema": "project-submission/v1", "members": members}))
+    commit(root, [str(batch_path)], "Record the revision pairs and input order of a project submission",
+           "Each input position names its immutable project comparison, including duplicates and unresolved entries.")
     return result
 
 
@@ -910,7 +937,7 @@ def steps_of(s: dict) -> tuple[str, ...]:
 START_STEPS = ("generate-start", "setup-start", "domain-start")
 
 
-def cmd_next(root: Path, finished: bool) -> dict:
+def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resume_run=None) -> dict:
     report = {"inbox": take_inbox(root), "done": [], "steps": []}
     while True:
         with locked(root) as data:
@@ -918,6 +945,13 @@ def cmd_next(root: Path, finished: bool) -> dict:
             if entry is None:
                 report["next"] = "the queue is empty: nothing to start"
                 break
+            if entry.get("project") and data.get("assembly"):
+                if finished and not acknowledge:
+                    raise Problem("finish the exact project run with --finish RUN GENERATION")
+                return proof_line.admit(root, data, sys.modules[__name__], proof_line.HostBudget(root),
+                                        acknowledge=acknowledge, parked=parked, resume=resume_run)
+            if acknowledge or parked or resume_run:
+                raise Problem("that project run is outside the active Proof Workflow entries")
             s = effective(data, entry)
             todo = [n for n in steps_of(s) if n not in entry["done"]]
             stop = None
@@ -1014,7 +1048,8 @@ def describe(root: Path) -> dict:
     known = {Path(e["source"]).expanduser().resolve() for e in data["entries"] if e["state"] != "removed"}
     waiting = [shown(p) for p in inbox_briefs(folder)] if folder.is_dir() else []
     waiting = [w for w in waiting if Path(w).expanduser().resolve() not in known]
-    return {"queue": rows, "inboxNotYetAdded": waiting, **({"hold": data["hold"]} if data.get("hold") else {}),
+    return {"queue": rows, "queueFile": str(root / QUEUE), "assembly": data.get("assembly"), "inboxNotYetAdded": waiting,
+            **({"hold": data["hold"]} if data.get("hold") else {}),
             "lastSession": data.get("lastSession"), "lastSessions": data.get("lastSessions") or {},
             "lastGenerateSession": data.get("lastGenerateSession"), "defaults": {**DEFAULTS, **data["defaults"]}}
 
@@ -1083,7 +1118,14 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     d.add_argument("--last-session")
     d.add_argument("--last-session-client", help="the client of --last-session (default: the defaults' client)")
     d.add_argument("--last-generate-session")
-    sub.add_parser("next", help="the handover: every step that is due").add_argument("--finished", action="store_true")
+    next_ = sub.add_parser("next", help="the handover: every step that is due")
+    ack = next_.add_mutually_exclusive_group()
+    ack.add_argument("--finished", action="store_true")
+    ack.add_argument("--finish", nargs=2, metavar=("RUN", "GENERATION"))
+    ack.add_argument("--park", nargs=3, metavar=("RUN", "GENERATION", "READINESS"))
+    ack.add_argument("--resume-run", nargs=3, metavar=("RUN", "GENERATION", "READINESS"))
+    sub.add_parser("assembly", help="inspect or configure the Proof Workflow's one-host dispatch budget").add_argument(
+        "controls", nargs="*", metavar="KEY=VALUE")
     view = sub.add_parser("report", help="reopen a project review or list the queue's runs")
     view.add_argument("url", nargs="?")
     view.add_argument("--revision")
@@ -1132,6 +1174,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             project_evidence.write(root / path, verified)
             print(path)
         elif args.command in ("status", "report", "list") and args.url:
+            if not project_pr.history(root, args.url):
+                root = watcher_root(root)
             row = project_status(root, args.url, args.revision, live=args.command == "status")
             path = root / row["report"]
             if args.command == "report" and not args.json and path.is_file():
@@ -1246,8 +1290,17 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(json.dumps({"resumed": bool(was), **({"heldSince": was["since"]} if was else {}),
                               "next": "run `brief_queue.py next` (with --finished if a run has ended) to start what is due"
                               if was else "the queue was not held"}, indent=1))
+        elif args.command == "assembly":
+            if args.controls:
+                with locked(root) as data:
+                    policy = proof_line.configured({**data.get("assembly", {}), **settings(args.controls)})
+                    proof_line.HostBudget(root).configure(policy)
+                    data["assembly"] = policy
+            state = read(root)
+            print(json.dumps({"policy": state.get("assembly"), "queue": str(root / QUEUE),
+                              "usage": state.get("assemblyLedger", {})}, indent=1))
         elif args.command == "next":
-            print(json.dumps(cmd_next(root, args.finished), indent=1))
+            print(json.dumps(cmd_next(root, args.finished, acknowledge=args.finish, parked=args.park, resume_run=args.resume_run), indent=1))
         elif args.command == "rules":
             out = {}
             for path in args.briefs:
@@ -1266,7 +1319,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                     runs = "; ".join(f"{x['kind']} {x['run']} {x['state']}, {x['legs']} leg(s)"
                                      + (f", landed {str(x['landed'])[:12]}" if x["landed"] else "") for x in r["runs"]) or "not started"
                     print(f"- {r['name']} [{r['workflow']}, {r['state']}]: {runs}" + (f"; ended {r['ended']}" if r.get("ended") else ""))
-    except (Problem, single_run.Problem, project_pr.Problem) as e:
+    except (Problem, single_run.Problem, ValueError) as e:
         print(f"brief_queue.py: {e}", file=sys.stderr)
         return 1
     return 0
