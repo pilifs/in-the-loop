@@ -1,0 +1,69 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "lucene-16271", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.search.TestSeededKnnFloatVectorQuery", "org.apache.lucene.search.TestPatienceFloatVectorQuery", "org.apache.lucene.search.TestSeededKnnByteVectorQuery", "org.apache.lucene.search.TestPatienceByteVectorQuery", "org.apache.lucene.search.TestKnnByteVectorQuery", "org.apache.lucene.search.TestKnnFloatVectorQuery", "org.apache.lucene.search.TestKnnByteVectorQueryMMap"], "reports": 7, "revision": "4b982fffe24f06aed4228645e705afdb1a7b2c80", "skipped": 0, "step": "fix", "tests": 277}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/artifacts-fix.json
+@@ -0,0 +1,26 @@
++{
++ "case": "lucene-16271",
++ "changedSources": [
++  "org/apache/lucene/search/AbstractKnnVectorQuery",
++  "org/apache/lucene/search/DocAndScoreQuery"
++ ],
++ "jars": [
++  {
++   "bytes": 4788394,
++   "changedClasses": {
++    "org/apache/lucene/search/AbstractKnnVectorQuery$OptimisticKnnCollectorManager.class": "3d141eff2b3f8011ec57f4a30abdf96b7bee11bd03d331c751d59b88bba323e8",
++    "org/apache/lucene/search/AbstractKnnVectorQuery$ReentrantKnnCollectorManager.class": "fe148e2cca8c30d62e1ac67aa986cb71e071cf38dd5cb08d96c74221ef579266",
++    "org/apache/lucene/search/AbstractKnnVectorQuery.class": "d7d2567720b3d574bdb2f4be12309c2485df1bce613bf18360382913af2852a6",
++    "org/apache/lucene/search/DocAndScoreQuery$1$1$1.class": "ad87339fb06516f782a80755427631de60086b80bdf155ac366460e8d1f44e6a",
++    "org/apache/lucene/search/DocAndScoreQuery$1$1.class": "89ac5b1e5fc2bdc4341715f835d8930ea7839b840c21dc3d3fefcb32ad90976e",
++    "org/apache/lucene/search/DocAndScoreQuery$1.class": "a8d97b55e4e2eda42293d5a7977b775ed4f71b9e9530bf92f4e36551971867bf",
++    "org/apache/lucene/search/DocAndScoreQuery$NoMatchExplainer.class": "6c3088736c875f90f960946b98c4e722bc91f7584a316955483b65b76edb1fea",
++    "org/apache/lucene/search/DocAndScoreQuery.class": "288145ad12e156c83e7824835917c522dc840df944ed4f8852535e2620f4003a"
++   },
++   "name": "lucene-core-11.0.0-SNAPSHOT.jar",
++   "sha256": "1b6ff65faab693c1fe7597b7ecf824348080f3b279a832d96815abdc142171ff"
++  }
++ ],
++ "revision": "4b982fffe24f06aed4228645e705afdb1a7b2c80",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "lucene-16271", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.search.TestSeededKnnFloatVectorQuery", "org.apache.lucene.search.TestPatienceFloatVectorQuery", "org.apache.lucene.search.TestSeededKnnByteVectorQuery", "org.apache.lucene.search.TestPatienceByteVectorQuery", "org.apache.lucene.search.TestKnnByteVectorQuery", "org.apache.lucene.search.TestKnnFloatVectorQuery", "org.apache.lucene.search.TestKnnByteVectorQueryMMap"], "reports": 7, "revision": "8f47440d629058ae1ed85a033eeee702f2e83475", "skipped": 0, "step": "parent", "tests": 263}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/artifacts-parent.json
+@@ -0,0 +1,25 @@
++{
++ "case": "lucene-16271",
++ "changedSources": [
++  "org/apache/lucene/search/AbstractKnnVectorQuery",
++  "org/apache/lucene/search/DocAndScoreQuery"
++ ],
++ "jars": [
++  {
++   "bytes": 4786359,
++   "changedClasses": {
++    "org/apache/lucene/search/AbstractKnnVectorQuery$OptimisticKnnCollectorManager.class": "32f01e2a32afdaafdfd0257d4462f1a592aff299ad4c8517a9fcca4682df5e7b",
++    "org/apache/lucene/search/AbstractKnnVectorQuery$ReentrantKnnCollectorManager.class": "6743c4748ca246f8a8d05bb0b08cce0026b2cd41b605b3cd9f54d70429557245",
++    "org/apache/lucene/search/AbstractKnnVectorQuery.class": "1526bbf3d3bb4ac1f2b8ce0461c9c1e3f4aeaa4559ecc32a4cffce0131f5e0ee",
++    "org/apache/lucene/search/DocAndScoreQuery$1$1$1.class": "9ae4c70c639436a8c1df4ad7f3647e1be521ac9e33499f74292e4b0f5cc88edb",
++    "org/apache/lucene/search/DocAndScoreQuery$1$1.class": "affa7011de230710ffd9c425e5d51f8e6006797d41eab7536a8d98f51beafb43",
++    "org/apache/lucene/search/DocAndScoreQuery$1.class": "d2d6d6e712fb2977a213e21b2e45829a4cfee27863442087aa2540c514358d8e",
++    "org/apache/lucene/search/DocAndScoreQuery.class": "d9859f79028a85e75e82a5021c3f379d3d2a2037d8a260ba10da0a8d20331d96"
++   },
++   "name": "lucene-core-11.0.0-SNAPSHOT.jar",
++   "sha256": "d766f584356ad5bd15cf0dc837c33643081dd947fb47209aa6d19cb4eecff4c4"
++  }
++ ],
++ "revision": "8f47440d629058ae1ed85a033eeee702f2e83475",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 1, "case": "lucene-16271", "errors": 0, "failing": ["org.apache.lucene.search.TestKnnByteVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestKnnByteVectorQuery.testExplain", "org.apache.lucene.search.TestKnnByteVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestKnnByteVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestKnnByteVectorQuery.testExplainTieBreak", "org.apache.lucene.search.TestKnnByteVectorQuery.testToString", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testEmptyIndex", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplain", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplainFiltered", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplainMultipleSegments", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplainTieBreak", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testToString", "org.apache.lucene.search.TestKnnFloatVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestKnnFloatVectorQuery.testExplain", "org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainTieBreak", "org.apache.lucene.search.TestKnnFloatVectorQuery.testToString", "org.apache.lucene.search.TestPatienceByteVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplain", "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainTieBreak", "org.apache.lucene.search.TestPatienceByteVectorQuery.testToString", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplain", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainTieBreak", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testToString", "org.apache.lucene.search.TestSeededKnnByteVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplain", "org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainTieBreak", "org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplain", "org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainTieBreak"], "failures": 40, "landedClasses": ["org.apache.lucene.search.TestSeededKnnFloatVectorQuery", "org.apache.lucene.search.TestPatienceFloatVectorQuery", "org.apache.lucene.search.TestSeededKnnByteVectorQuery", "org.apache.lucene.search.TestPatienceByteVectorQuery", "org.apache.lucene.search.TestKnnByteVectorQuery", "org.apache.lucene.search.TestKnnFloatVectorQuery", "org.apache.lucene.search.TestKnnByteVectorQueryMMap"], "reports": 7, "revision": "8f47440d629058ae1ed85a033eeee702f2e83475", "skipped": 0, "step": "transplant", "tests": 277, "verdict": "fails"}

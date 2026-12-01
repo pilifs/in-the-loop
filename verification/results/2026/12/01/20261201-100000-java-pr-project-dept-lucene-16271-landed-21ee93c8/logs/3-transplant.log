@@ -1,0 +1,1222 @@
+transplanted lucene/core/src/test/org/apache/lucene/search/BaseKnnVectorQueryTestCase.java
+# org.apache.lucene.search.BaseKnnVectorQueryTestCase is abstract: run through its concrete subclasses
+case=lucene-16271 step=transplant revision=8f47440d629058ae1ed85a033eeee702f2e83475 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/core
+landed test classes at this pin: org.apache.lucene.search.TestSeededKnnFloatVectorQuery org.apache.lucene.search.TestPatienceFloatVectorQuery org.apache.lucene.search.TestSeededKnnByteVectorQuery org.apache.lucene.search.TestPatienceByteVectorQuery org.apache.lucene.search.TestKnnByteVectorQuery org.apache.lucene.search.TestKnnFloatVectorQuery org.apache.lucene.search.TestKnnByteVectorQueryMMap 
+Generating gradle.properties
+
+Welcome to Gradle 9.6.1!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=F7ABCAA1867C4AAA, source: picked at random
+
+> Task :lucene:core:processResources
+> Task :lucene:codecs:processResources
+> Task :lucene:test-framework:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:core:cleanTestOutputs UP-TO-DATE
+> Task :lucene:core:processTestResources
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:testClasses
+
+> Task :lucene:core:test
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+
+TestKnnFloatVectorQuery > testExplainMultipleSegments FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+        at app//org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainMultipleSegments(TestKnnFloatVectorQuery.java:48)
+
+TestKnnByteVectorQueryMMap > testExplainTieBreak FAILED
+    java.lang.AssertionError: not in top 3 docs
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+        at org.apache.lucene.search.TestKnnByteVectorQuery.testExplainTieBreak(TestKnnByteVectorQuery.java:33)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+        at java.base/java.lang.Thread.run(Thread.java:1474)
+
+TestKnnByteVectorQuery > testExplainTieBreak FAILED
+    java.lang.AssertionError: not in top 3 docs
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+        at org.apache.lucene.search.TestKnnByteVectorQuery.testExplainTieBreak(TestKnnByteVectorQuery.java:33)
+
+TestPatienceByteVectorQuery > testExplainTieBreak FAILED
+    java.lang.AssertionError: not in top 3 docs
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+        at org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainTieBreak(TestPatienceByteVectorQuery.java:35)
+
+TestPatienceByteVectorQuery > testExplainMultipleSegments FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+        at app//org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainMultipleSegments(TestPatienceByteVectorQuery.java:35)
+
+TestPatienceByteVectorQuery > testExplain FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+        at app//org.apache.lucene.search.TestPatienceByteVectorQuery.testExplain(TestPatienceByteVectorQuery.java:35)
+
+TestPatienceByteVectorQuery > testToString FAILED
+    java.lang.AssertionError: DocAndScoreQuery[0,...][1.0,...],1.0
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:268A7DA0B9662702]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.assertDocScoreQueryToString(BaseKnnVectorQueryTestCase.java:1153)
+        at org.apache.lucene.search.TestPatienceByteVectorQuery.testToString(TestPatienceByteVectorQuery.java:106)
+
+TestKnnByteVectorQueryMMap > testExplainFiltered FAILED
+    org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+        at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplainFiltered(TestKnnByteVectorQuery.java:33)
+        at java.base@25.0.5/java.lang.reflect.Method.invoke(Method.java:565)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at app//org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+        at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+        at java.base@25.0.5/java.lang.Thread.run(Thread.java:1474)
+
+TestKnnByteVectorQuery > testExplainFiltered FAILED
+    org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+        at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplainFiltered(TestKnnByteVectorQuery.java:33)
+
+TestKnnByteVectorQueryMMap > testEmptyIndex FAILED
+    org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+        at app//org.apache.lucene.search.TestKnnByteVectorQuery.testEmptyIndex(TestKnnByteVectorQuery.java:33)
+        at java.base@25.0.5/java.lang.reflect.Method.invoke(Method.java:565)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at app//org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+        at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+        at java.base@25.0.5/java.lang.Thread.run(Thread.java:1474)
+
+TestKnnByteVectorQuery > testEmptyIndex FAILED
+    org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+        at app//org.apache.lucene.search.TestKnnByteVectorQuery.testEmptyIndex(TestKnnByteVectorQuery.java:33)
+
+TestKnnFloatVectorQuery > testExplainTieBreak FAILED
+    java.lang.AssertionError: not in top 3 docs
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+        at org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainTieBreak(TestKnnFloatVectorQuery.java:48)
+
+TestKnnByteVectorQuery > testToString FAILED
+    java.lang.AssertionError: DocAndScoreQuery[0,...][1.0,...],1.0
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:268A7DA0B9662702]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.assertDocScoreQueryToString(BaseKnnVectorQueryTestCase.java:1153)
+        at org.apache.lucene.search.TestKnnByteVectorQuery.testToString(TestKnnByteVectorQuery.java:89)
+
+TestKnnByteVectorQueryMMap > testToString FAILED
+    java.lang.AssertionError: DocAndScoreQuery[0,...][1.0,...],1.0
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:268A7DA0B9662702]:0)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.assertDocScoreQueryToString(BaseKnnVectorQueryTestCase.java:1153)
+        at org.apache.lucene.search.TestKnnByteVectorQuery.testToString(TestKnnByteVectorQuery.java:89)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+        at java.base/java.lang.Thread.run(Thread.java:1474)
+
+TestKnnFloatVectorQuery > testExplainFiltered FAILED
+    org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+        at app//org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainFiltered(TestKnnFloatVectorQuery.java:48)
+
+TestKnnByteVectorQuery > testExplainMultipleSegments FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+        at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplainMultipleSegments(TestKnnByteVectorQuery.java:33)
+
+TestKnnByteVectorQuery > testExplain FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+        at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplain(TestKnnByteVectorQuery.java:33)
+
+TestKnnFloatVectorQuery > testEmptyIndex FAILED
+    org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+        at app//org.apache.lucene.search.TestKnnFloatVectorQuery.testEmptyIndex(TestKnnFloatVectorQuery.java:48)
+
+TestKnnByteVectorQueryMMap > testExplainMultipleSegments FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+        at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplainMultipleSegments(TestKnnByteVectorQuery.java:33)
+        at java.base@25.0.5/java.lang.reflect.Method.invoke(Method.java:565)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at app//org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+        at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+        at java.base@25.0.5/java.lang.Thread.run(Thread.java:1474)
+
+TestKnnByteVectorQueryMMap > testExplain FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+        at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplain(TestKnnByteVectorQuery.java:33)
+        at java.base@25.0.5/java.lang.reflect.Method.invoke(Method.java:565)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at app//org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+        at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+        at java.base@25.0.5/java.lang.Thread.run(Thread.java:1474)
+
+TestPatienceByteVectorQuery > testEmptyIndex FAILED
+    org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+        at app//org.apache.lucene.search.TestPatienceByteVectorQuery.testEmptyIndex(TestPatienceByteVectorQuery.java:35)
+
+TestPatienceByteVectorQuery > testExplainFiltered FAILED
+    org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+        at app//org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainFiltered(TestPatienceByteVectorQuery.java:35)
+
+org.apache.lucene.search.TestPatienceByteVectorQuery > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestPatienceByteVectorQuery.txt, copied below:
+  2> Dec 01, 2026 1:14:57 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+  2> डिसेंबर 01, 2026 4:14:57 सांजे org.apache.lucene.internal.vectorization.PanamaVectorizationProvider logIncubatorSetup
+  2> INFO: Java vector incubator API enabled; uses preferredBitSize=512
+  2> डिसेंबर 01, 2026 4:14:57 सांजे org.apache.lucene.internal.vectorization.PanamaVectorizationProvider logIncubatorSetup
+  2> INFO: Java vector incubator API enabled; uses preferredBitSize=512
+   >     java.lang.AssertionError: not in top 3 docs
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+   >         at org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainTieBreak(TestPatienceByteVectorQuery.java:35)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceByteVectorQuery.testExplainTieBreak -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=kok -Dtests.timezone=Antarctica/Syowa -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+   >         at app//org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainMultipleSegments(TestPatienceByteVectorQuery.java:35)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceByteVectorQuery.testExplainMultipleSegments -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=kok -Dtests.timezone=Antarctica/Syowa -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+   >         at app//org.apache.lucene.search.TestPatienceByteVectorQuery.testExplain(TestPatienceByteVectorQuery.java:35)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceByteVectorQuery.testExplain -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=kok -Dtests.timezone=Antarctica/Syowa -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.AssertionError: DocAndScoreQuery[0,...][1.0,...],1.0
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:268A7DA0B9662702]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.assertDocScoreQueryToString(BaseKnnVectorQueryTestCase.java:1153)
+   >         at org.apache.lucene.search.TestPatienceByteVectorQuery.testToString(TestPatienceByteVectorQuery.java:106)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceByteVectorQuery.testToString -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=kok -Dtests.timezone=Antarctica/Syowa -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+   >         at app//org.apache.lucene.search.TestPatienceByteVectorQuery.testEmptyIndex(TestPatienceByteVectorQuery.java:35)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceByteVectorQuery.testEmptyIndex -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=kok -Dtests.timezone=Antarctica/Syowa -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+   >         at app//org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainFiltered(TestPatienceByteVectorQuery.java:35)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceByteVectorQuery.testExplainFiltered -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=kok -Dtests.timezone=Antarctica/Syowa -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=DummyCompressingStoredFieldsData(storedFieldsFormat=Lucene90CompressingStoredFieldsFormat(compressionMode=DUMMY, chunkSize=24843, maxDocsPerChunk=9, blockShift=7), termVectorsFormat=Lucene90CompressingTermVectorsFormat(compressionMode=DUMMY, chunkSize=24843, maxDocsPerChunk=9, blockSize=7)), sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=kok, timezone=Antarctica/Syowa
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=285519216,total=324534272
+  2> 
+
+
+TestKnnFloatVectorQuery > testToString FAILED
+    java.lang.AssertionError: DocAndScoreQuery[0,...][1.0,...],1.0
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:268A7DA0B9662702]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.assertDocScoreQueryToString(BaseKnnVectorQueryTestCase.java:1153)
+        at org.apache.lucene.search.TestKnnFloatVectorQuery.testToString(TestKnnFloatVectorQuery.java:89)
+
+TestKnnFloatVectorQuery > testExplain FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+        at app//org.apache.lucene.search.TestKnnFloatVectorQuery.testExplain(TestKnnFloatVectorQuery.java:48)
+
+org.apache.lucene.search.TestKnnFloatVectorQuery > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestKnnFloatVectorQuery.txt, copied below:
+  2> Dec 01, 2026 1:14:57 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+   >         at app//org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainMultipleSegments(TestKnnFloatVectorQuery.java:48)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnFloatVectorQuery.testExplainMultipleSegments -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=lg-UG -Dtests.timezone=Europe/Kirov -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> Des 01, 2026 4:14:58 PM org.apache.lucene.internal.vectorization.PanamaVectorizationProvider logIncubatorSetup
+  2> INFO: Java vector incubator API enabled; uses preferredBitSize=512
+  2> Des 01, 2026 4:14:58 PM org.apache.lucene.internal.vectorization.PanamaVectorizationProvider logIncubatorSetup
+  2> INFO: Java vector incubator API enabled; uses preferredBitSize=512
+   >     java.lang.AssertionError: not in top 3 docs
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+   >         at org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainTieBreak(TestKnnFloatVectorQuery.java:48)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnFloatVectorQuery.testExplainTieBreak -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=lg-UG -Dtests.timezone=Europe/Kirov -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+   >         at app//org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainFiltered(TestKnnFloatVectorQuery.java:48)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnFloatVectorQuery.testExplainFiltered -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=lg-UG -Dtests.timezone=Europe/Kirov -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+   >         at app//org.apache.lucene.search.TestKnnFloatVectorQuery.testEmptyIndex(TestKnnFloatVectorQuery.java:48)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnFloatVectorQuery.testEmptyIndex -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=lg-UG -Dtests.timezone=Europe/Kirov -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.AssertionError: DocAndScoreQuery[0,...][1.0,...],1.0
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:268A7DA0B9662702]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.assertDocScoreQueryToString(BaseKnnVectorQueryTestCase.java:1153)
+   >         at org.apache.lucene.search.TestKnnFloatVectorQuery.testToString(TestKnnFloatVectorQuery.java:89)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnFloatVectorQuery.testToString -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=lg-UG -Dtests.timezone=Europe/Kirov -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+   >         at app//org.apache.lucene.search.TestKnnFloatVectorQuery.testExplain(TestKnnFloatVectorQuery.java:48)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnFloatVectorQuery.testExplain -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=lg-UG -Dtests.timezone=Europe/Kirov -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=934, maxMBSortInHeap=5.348425875924197, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=lg-UG, timezone=Europe/Kirov
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=255019520,total=324534272
+  2> 
+
+
+org.apache.lucene.search.TestKnnByteVectorQuery > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestKnnByteVectorQuery.txt, copied below:
+  2> Dec 01, 2026 1:14:57 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+  2> дек 01, 2026 12:14:57 PM org.apache.lucene.internal.vectorization.PanamaVectorizationProvider logIncubatorSetup
+  2> INFO: Java vector incubator API enabled; uses preferredBitSize=512
+  2> дек 01, 2026 12:14:57 PM org.apache.lucene.internal.vectorization.PanamaVectorizationProvider logIncubatorSetup
+  2> INFO: Java vector incubator API enabled; uses preferredBitSize=512
+   >     java.lang.AssertionError: not in top 3 docs
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+   >         at org.apache.lucene.search.TestKnnByteVectorQuery.testExplainTieBreak(TestKnnByteVectorQuery.java:33)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQuery.testExplainTieBreak -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ce-RU -Dtests.timezone=Atlantic/Cape_Verde -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+   >         at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplainFiltered(TestKnnByteVectorQuery.java:33)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQuery.testExplainFiltered -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ce-RU -Dtests.timezone=Atlantic/Cape_Verde -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+   >         at app//org.apache.lucene.search.TestKnnByteVectorQuery.testEmptyIndex(TestKnnByteVectorQuery.java:33)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQuery.testEmptyIndex -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ce-RU -Dtests.timezone=Atlantic/Cape_Verde -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.AssertionError: DocAndScoreQuery[0,...][1.0,...],1.0
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:268A7DA0B9662702]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.assertDocScoreQueryToString(BaseKnnVectorQueryTestCase.java:1153)
+   >         at org.apache.lucene.search.TestKnnByteVectorQuery.testToString(TestKnnByteVectorQuery.java:89)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQuery.testToString -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ce-RU -Dtests.timezone=Atlantic/Cape_Verde -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+   >         at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplainMultipleSegments(TestKnnByteVectorQuery.java:33)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQuery.testExplainMultipleSegments -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ce-RU -Dtests.timezone=Atlantic/Cape_Verde -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+   >         at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplain(TestKnnByteVectorQuery.java:33)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQuery.testExplain -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ce-RU -Dtests.timezone=Atlantic/Cape_Verde -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=1374, maxMBSortInHeap=5.877249871314622, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=ce-RU, timezone=Atlantic/Cape_Verde
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=287796960,total=314048512
+  2> 
+
+
+TestPatienceFloatVectorQuery > testExplainTieBreak FAILED
+    java.lang.AssertionError: not in top 3 docs
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+        at org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainTieBreak(TestPatienceFloatVectorQuery.java:33)
+
+TestPatienceFloatVectorQuery > testExplainMultipleSegments FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+        at app//org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainMultipleSegments(TestPatienceFloatVectorQuery.java:33)
+
+TestPatienceFloatVectorQuery > testExplain FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+        at app//org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplain(TestPatienceFloatVectorQuery.java:33)
+
+TestPatienceFloatVectorQuery > testToString FAILED
+    java.lang.AssertionError: DocAndScoreQuery[0,...][1.0,...],1.0
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:268A7DA0B9662702]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.assertDocScoreQueryToString(BaseKnnVectorQueryTestCase.java:1153)
+        at org.apache.lucene.search.TestPatienceFloatVectorQuery.testToString(TestPatienceFloatVectorQuery.java:96)
+
+TestSeededKnnFloatVectorQuery > testExplainTieBreak FAILED
+    java.lang.AssertionError: not in top 3 docs
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+        at org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainTieBreak(TestSeededKnnFloatVectorQuery.java:39)
+
+TestSeededKnnFloatVectorQuery > testEmptyIndex FAILED
+    org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+        at app//org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testEmptyIndex(TestSeededKnnFloatVectorQuery.java:39)
+
+TestSeededKnnFloatVectorQuery > testExplainFiltered FAILED
+    org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+        at app//org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainFiltered(TestSeededKnnFloatVectorQuery.java:39)
+
+org.apache.lucene.search.TestKnnByteVectorQueryMMap > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestKnnByteVectorQueryMMap.txt, copied below:
+  2> Dec 01, 2026 1:14:57 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+  2> Dec 01, 2026 9:14:57 PM org.apache.lucene.internal.vectorization.PanamaVectorizationProvider logIncubatorSetup
+  2> INFO: Java vector incubator API enabled; uses preferredBitSize=512
+  2> Dec 01, 2026 9:14:57 PM org.apache.lucene.internal.vectorization.PanamaVectorizationProvider logIncubatorSetup
+  2> INFO: Java vector incubator API enabled; uses preferredBitSize=512
+   >     java.lang.AssertionError: not in top 3 docs
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+   >         at org.apache.lucene.search.TestKnnByteVectorQuery.testExplainTieBreak(TestKnnByteVectorQuery.java:33)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+   >         at java.base/java.lang.Thread.run(Thread.java:1474)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQueryMMap.testExplainTieBreak -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Singapore -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+   >         at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplainFiltered(TestKnnByteVectorQuery.java:33)
+   >         at java.base@25.0.5/java.lang.reflect.Method.invoke(Method.java:565)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at app//org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+   >         at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+   >         at java.base@25.0.5/java.lang.Thread.run(Thread.java:1474)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQueryMMap.testExplainFiltered -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Singapore -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+   >         at app//org.apache.lucene.search.TestKnnByteVectorQuery.testEmptyIndex(TestKnnByteVectorQuery.java:33)
+   >         at java.base@25.0.5/java.lang.reflect.Method.invoke(Method.java:565)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at app//org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+   >         at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+   >         at java.base@25.0.5/java.lang.Thread.run(Thread.java:1474)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQueryMMap.testEmptyIndex -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Singapore -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.AssertionError: DocAndScoreQuery[0,...][1.0,...],1.0
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:268A7DA0B9662702]:0)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.assertDocScoreQueryToString(BaseKnnVectorQueryTestCase.java:1153)
+   >         at org.apache.lucene.search.TestKnnByteVectorQuery.testToString(TestKnnByteVectorQuery.java:89)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+   >         at java.base/java.lang.Thread.run(Thread.java:1474)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQueryMMap.testToString -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Singapore -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+   >         at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplainMultipleSegments(TestKnnByteVectorQuery.java:33)
+   >         at java.base@25.0.5/java.lang.reflect.Method.invoke(Method.java:565)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at app//org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+   >         at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+   >         at java.base@25.0.5/java.lang.Thread.run(Thread.java:1474)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQueryMMap.testExplainMultipleSegments -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Singapore -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+   >         at app//org.apache.lucene.search.TestKnnByteVectorQuery.testExplain(TestKnnByteVectorQuery.java:33)
+   >         at java.base@25.0.5/java.lang.reflect.Method.invoke(Method.java:565)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at app//org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:843)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:490)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at app//org.apache.lucene.tests.util.CallbacksToRuleAdapter$1.evaluate(CallbacksToRuleAdapter.java:35)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:31)
+   >         at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:47)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:390)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:850)
+   >         at java.base@25.0.5/java.lang.Thread.run(Thread.java:1474)
+  2> NOTE: reproduce with: gradlew test --tests TestKnnByteVectorQueryMMap.testExplain -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Singapore -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: leaving temporary files on disk at: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/tests-tmp/lucene.search.TestKnnByteVectorQueryMMap_001
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=867, maxMBSortInHeap=6.002664986676218, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=en, timezone=Singapore
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=310343752,total=324534272
+  2> 
+
+
+TestSeededKnnFloatVectorQuery > testExplain FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+        at app//org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplain(TestSeededKnnFloatVectorQuery.java:39)
+
+TestSeededKnnFloatVectorQuery > testExplainMultipleSegments FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+        at app//org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainMultipleSegments(TestSeededKnnFloatVectorQuery.java:39)
+
+TestPatienceFloatVectorQuery > testEmptyIndex FAILED
+    org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+        at app//org.apache.lucene.search.TestPatienceFloatVectorQuery.testEmptyIndex(TestPatienceFloatVectorQuery.java:33)
+
+org.apache.lucene.search.TestSeededKnnFloatVectorQuery > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestSeededKnnFloatVectorQuery.txt, copied below:
+   >     java.lang.AssertionError: not in top 3 docs
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+   >         at org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainTieBreak(TestSeededKnnFloatVectorQuery.java:39)
+  2> NOTE: reproduce with: gradlew test --tests TestSeededKnnFloatVectorQuery.testExplainTieBreak -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ja-JP-u-ca-japanese-x-lvariant-JP -Dtests.timezone=America/Nuuk -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+   >         at app//org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testEmptyIndex(TestSeededKnnFloatVectorQuery.java:39)
+  2> NOTE: reproduce with: gradlew test --tests TestSeededKnnFloatVectorQuery.testEmptyIndex -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ja-JP-u-ca-japanese-x-lvariant-JP -Dtests.timezone=America/Nuuk -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+   >         at app//org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainFiltered(TestSeededKnnFloatVectorQuery.java:39)
+  2> NOTE: reproduce with: gradlew test --tests TestSeededKnnFloatVectorQuery.testExplainFiltered -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ja-JP-u-ca-japanese-x-lvariant-JP -Dtests.timezone=America/Nuuk -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+   >         at app//org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplain(TestSeededKnnFloatVectorQuery.java:39)
+  2> NOTE: reproduce with: gradlew test --tests TestSeededKnnFloatVectorQuery.testExplain -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ja-JP-u-ca-japanese-x-lvariant-JP -Dtests.timezone=America/Nuuk -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+   >         at app//org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainMultipleSegments(TestSeededKnnFloatVectorQuery.java:39)
+  2> NOTE: reproduce with: gradlew test --tests TestSeededKnnFloatVectorQuery.testExplainMultipleSegments -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=ja-JP-u-ca-japanese-x-lvariant-JP -Dtests.timezone=America/Nuuk -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=977, maxMBSortInHeap=7.216906033573736, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=ja-JP-u-ca-japanese-x-lvariant-JP, timezone=America/Nuuk
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=207431776,total=347078656
+  2> 
+
+
+TestPatienceFloatVectorQuery > testExplainFiltered FAILED
+    org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+        at app//org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainFiltered(TestPatienceFloatVectorQuery.java:33)
+
+org.apache.lucene.search.TestPatienceFloatVectorQuery > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestPatienceFloatVectorQuery.txt, copied below:
+   >     java.lang.AssertionError: not in top 3 docs
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+   >         at org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainTieBreak(TestPatienceFloatVectorQuery.java:33)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceFloatVectorQuery.testExplainTieBreak -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Asia/Dubai -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+   >         at app//org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainMultipleSegments(TestPatienceFloatVectorQuery.java:33)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceFloatVectorQuery.testExplainMultipleSegments -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Asia/Dubai -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+   >         at app//org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplain(TestPatienceFloatVectorQuery.java:33)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceFloatVectorQuery.testExplain -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Asia/Dubai -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.AssertionError: DocAndScoreQuery[0,...][1.0,...],1.0
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:268A7DA0B9662702]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.assertDocScoreQueryToString(BaseKnnVectorQueryTestCase.java:1153)
+   >         at org.apache.lucene.search.TestPatienceFloatVectorQuery.testToString(TestPatienceFloatVectorQuery.java:96)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceFloatVectorQuery.testToString -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Asia/Dubai -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+   >         at app//org.apache.lucene.search.TestPatienceFloatVectorQuery.testEmptyIndex(TestPatienceFloatVectorQuery.java:33)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceFloatVectorQuery.testEmptyIndex -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Asia/Dubai -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+   >         at app//org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainFiltered(TestPatienceFloatVectorQuery.java:33)
+  2> NOTE: reproduce with: gradlew test --tests TestPatienceFloatVectorQuery.testExplainFiltered -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=en -Dtests.timezone=Asia/Dubai -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=1602, maxMBSortInHeap=5.120436914675527, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=en, timezone=Asia/Dubai
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=274298280,total=347078656
+  2> 
+
+
+TestSeededKnnByteVectorQuery > testExplainTieBreak FAILED
+    java.lang.AssertionError: not in top 3 docs
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+        at org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainTieBreak(TestSeededKnnByteVectorQuery.java:43)
+
+TestSeededKnnByteVectorQuery > testEmptyIndex FAILED
+    org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+        at app//org.apache.lucene.search.TestSeededKnnByteVectorQuery.testEmptyIndex(TestSeededKnnByteVectorQuery.java:43)
+
+TestSeededKnnByteVectorQuery > testExplainFiltered FAILED
+    org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+        at app//org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainFiltered(TestSeededKnnByteVectorQuery.java:43)
+
+TestSeededKnnByteVectorQuery > testExplain FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+        at app//org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplain(TestSeededKnnByteVectorQuery.java:43)
+
+TestSeededKnnByteVectorQuery > testExplainMultipleSegments FAILED
+    org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+        at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+        at app//org.junit.Assert.assertEquals(Assert.java:117)
+        at app//org.junit.Assert.assertEquals(Assert.java:146)
+        at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+        at app//org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainMultipleSegments(TestSeededKnnByteVectorQuery.java:43)
+
+org.apache.lucene.search.TestSeededKnnByteVectorQuery > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestSeededKnnByteVectorQuery.txt, copied below:
+   >     java.lang.AssertionError: not in top 3 docs
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:9AADDF0158E1D482]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainTieBreak(BaseKnnVectorQueryTestCase.java:548)
+   >         at org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainTieBreak(TestSeededKnnByteVectorQuery.java:43)
+  2> NOTE: reproduce with: gradlew test --tests TestSeededKnnByteVectorQuery.testExplainTieBreak -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=fr-DZ -Dtests.timezone=Europe/Kaliningrad -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<MatchNoDocsQuery("[No documents matched the nearest-neighbor search]")> but was:<MatchNoDocsQuery("[]")>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:7358C64457F56F53]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testEmptyIndex(BaseKnnVectorQueryTestCase.java:172)
+   >         at app//org.apache.lucene.search.TestSeededKnnByteVectorQuery.testEmptyIndex(TestSeededKnnByteVectorQuery.java:43)
+  2> NOTE: reproduce with: gradlew test --tests TestSeededKnnByteVectorQuery.testEmptyIndex -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=fr-DZ -Dtests.timezone=Europe/Kaliningrad -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Not in top 3 doc(s): excluded by filter]> but was:<[not in top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:4456E9E2E973D92B]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainFiltered(BaseKnnVectorQueryTestCase.java:507)
+   >         at app//org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainFiltered(TestSeededKnnByteVectorQuery.java:43)
+  2> NOTE: reproduce with: gradlew test --tests TestSeededKnnByteVectorQuery.testExplainFiltered -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=fr-DZ -Dtests.timezone=Europe/Kaliningrad -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:415F8740AAD7B0E5]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplain(BaseKnnVectorQueryTestCase.java:438)
+   >         at app//org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplain(TestSeededKnnByteVectorQuery.java:43)
+  2> NOTE: reproduce with: gradlew test --tests TestSeededKnnByteVectorQuery.testExplain -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=fr-DZ -Dtests.timezone=Europe/Kaliningrad -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     org.junit.ComparisonFailure: expected:<[Within top 3 doc(s)]> but was:<[within top 3 docs]>
+   >         at __randomizedtesting.SeedInfo.seed([F7ABCAA1867C4AAA:DE3DF5F08DE71531]:0)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:117)
+   >         at app//org.junit.Assert.assertEquals(Assert.java:146)
+   >         at app//org.apache.lucene.search.BaseKnnVectorQueryTestCase.testExplainMultipleSegments(BaseKnnVectorQueryTestCase.java:470)
+   >         at app//org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainMultipleSegments(TestSeededKnnByteVectorQuery.java:43)
+  2> NOTE: reproduce with: gradlew test --tests TestSeededKnnByteVectorQuery.testExplainMultipleSegments -Dtests.seed=F7ABCAA1867C4AAA -Dtests.locale=fr-DZ -Dtests.timezone=Europe/Kaliningrad -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Asserting(Lucene104), sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=fr-DZ, timezone=Europe/Kaliningrad
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=221706432,total=347078656
+  2> 
+
+:lucene:core:test (FAILURE): 277 tests, 40  failures
+
+277 tests completed, 40 failed
+
+> Task :lucene:core:test FAILED
+> Task :checkAnyTestIncludedAfterFiltering
+> Task :lucene:core:wipeTaskTemp UP-TO-DATE
+
+ERROR: 40 tests have failed (top 10 shown):
+
+  - org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainMultipleSegments (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestKnnFloatVectorQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainMultipleSegments" -Ptests.asserts=true -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=F7ABCAA1867C4AAA -Ptests.vectorsize=default
+
+  - org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplainTieBreak (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestKnnByteVectorQueryMMap.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplainTieBreak" -Ptests.asserts=true -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=F7ABCAA1867C4AAA -Ptests.vectorsize=default
+
+  - org.apache.lucene.search.TestKnnByteVectorQuery.testExplainTieBreak (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestKnnByteVectorQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestKnnByteVectorQuery.testExplainTieBreak" -Ptests.asserts=true -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=F7ABCAA1867C4AAA -Ptests.vectorsize=default
+
+  - org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainTieBreak (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestPatienceByteVectorQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainTieBreak" -Ptests.asserts=true -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=F7ABCAA1867C4AAA -Ptests.vectorsize=default
+
+  - org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainMultipleSegments (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestPatienceByteVectorQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainMultipleSegments" -Ptests.asserts=true -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=F7ABCAA1867C4AAA -Ptests.vectorsize=default
+
+  - org.apache.lucene.search.TestPatienceByteVectorQuery.testExplain (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestPatienceByteVectorQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplain" -Ptests.asserts=true -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=F7ABCAA1867C4AAA -Ptests.vectorsize=default
+
+  - org.apache.lucene.search.TestPatienceByteVectorQuery.testToString (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestPatienceByteVectorQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestPatienceByteVectorQuery.testToString" -Ptests.asserts=true -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=F7ABCAA1867C4AAA -Ptests.vectorsize=default
+
+  - org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplainFiltered (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestKnnByteVectorQueryMMap.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplainFiltered" -Ptests.asserts=true -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=F7ABCAA1867C4AAA -Ptests.vectorsize=default
+
+  - org.apache.lucene.search.TestKnnByteVectorQuery.testExplainFiltered (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestKnnByteVectorQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestKnnByteVectorQuery.testExplainFiltered" -Ptests.asserts=true -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=F7ABCAA1867C4AAA -Ptests.vectorsize=default
+
+  - org.apache.lucene.search.TestKnnByteVectorQueryMMap.testEmptyIndex (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestKnnByteVectorQueryMMap.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testEmptyIndex" -Ptests.asserts=true -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=F7ABCAA1867C4AAA -Ptests.vectorsize=default
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':lucene:core:test'.
+> There were failing tests. See the results at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16271-landed-21ee93c8/001-29f889/work/verification/setups/java-pr-project-depth/out/lucene-16271/landed-tests/.build-lucene-16271-transplant-im5jmr/tree/lucene/core/build/test-results/test/
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 4s
+21 actionable tasks: 19 executed, 2 up-to-date
+build-exit=1
+{"buildExit": 1, "case": "lucene-16271", "errors": 0, "failing": ["org.apache.lucene.search.TestKnnByteVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestKnnByteVectorQuery.testExplain", "org.apache.lucene.search.TestKnnByteVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestKnnByteVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestKnnByteVectorQuery.testExplainTieBreak", "org.apache.lucene.search.TestKnnByteVectorQuery.testToString", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testEmptyIndex", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplain", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplainFiltered", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplainMultipleSegments", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testExplainTieBreak", "org.apache.lucene.search.TestKnnByteVectorQueryMMap.testToString", "org.apache.lucene.search.TestKnnFloatVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestKnnFloatVectorQuery.testExplain", "org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestKnnFloatVectorQuery.testExplainTieBreak", "org.apache.lucene.search.TestKnnFloatVectorQuery.testToString", "org.apache.lucene.search.TestPatienceByteVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplain", "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestPatienceByteVectorQuery.testExplainTieBreak", "org.apache.lucene.search.TestPatienceByteVectorQuery.testToString", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplain", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testExplainTieBreak", "org.apache.lucene.search.TestPatienceFloatVectorQuery.testToString", "org.apache.lucene.search.TestSeededKnnByteVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplain", "org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestSeededKnnByteVectorQuery.testExplainTieBreak", "org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testEmptyIndex", "org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplain", "org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainFiltered", "org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainMultipleSegments", "org.apache.lucene.search.TestSeededKnnFloatVectorQuery.testExplainTieBreak"], "failures": 40, "landedClasses": ["org.apache.lucene.search.TestSeededKnnFloatVectorQuery", "org.apache.lucene.search.TestPatienceFloatVectorQuery", "org.apache.lucene.search.TestSeededKnnByteVectorQuery", "org.apache.lucene.search.TestPatienceByteVectorQuery", "org.apache.lucene.search.TestKnnByteVectorQuery", "org.apache.lucene.search.TestKnnFloatVectorQuery", "org.apache.lucene.search.TestKnnByteVectorQueryMMap"], "reports": 7, "revision": "8f47440d629058ae1ed85a033eeee702f2e83475", "skipped": 0, "step": "transplant", "tests": 277, "verdict": "fails"}
