@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-075050-resolve-7d97ab4057a5-spring-framework-37",
+  "title": "Resolve readiness 7d97ab4057a5: spring-framework-37776 exact production runtime for the public caller",
+  "description": "Makes the operation in verification/readiness/7d97ab4057a528f90ccb473df047fe1deb5cd07a65541712df671789f28295b1.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-spring-framework-377-15383ff3.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "7d97ab4057a528f90ccb473df047fe1deb5cd07a65541712df671789f28295b1"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-043000-java-pr-fast-follow-spring-framework-377-15383ff3"
+    ],
+    "paths": [
+      "verification/readiness/7d97ab4057a528f90ccb473df047fe1deb5cd07a65541712df671789f28295b1.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "spring-framework-37776",
+  "submitted": {
+    "at": "2026-12-01T07:50:50+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-fast-follow-brief run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "986cab81b6da00c6101747365d2c07eaa6917642"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/7d97ab4057a528f90ccb473df047fe1deb5cd07a65541712df671789f28295b1.json --receipt verification/readiness/receipts/7d97ab4057a528f90ccb473df047fe1deb5cd07a65541712df671789f28295b1.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/7d97ab4057a528f90ccb473df047fe1deb5cd07a65541712df671789f28295b1.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
