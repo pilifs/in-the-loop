@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-150619-resolve-d223ffd9a02c-parquet-java-3915-c",
+  "title": "Resolve readiness d223ffd9a02c: parquet-java-3915 compile the exact changed Java sources on both locked revisions",
+  "description": "Makes the operation in verification/readiness/d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-144000-java-pr-project-dept-parquet-java-3915-so-43e9ff7e"
+    ],
+    "paths": [
+      "verification/readiness/d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "parquet-java-3915",
+  "submitted": {
+    "at": "2026-12-01T15:06:19+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-project-depth-brief run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "e1278481b8b54553db425ee3a2a6a9e1b004062f"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a.json --receipt verification/readiness/receipts/d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/d223ffd9a02c21854e0a50982faae71e8cf7a34c0164c4a7f3744dde555b9f3a.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
