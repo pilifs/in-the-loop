@@ -1,0 +1,245 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-100000-java-pr-project-dept-released-parquet-jav-22e4cdaa",
+  "title": "Match released inputs for parquet-java-3870-parent-release of the setup java-pr-project-depth",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.8s, peak 44.6 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-22e4cdaa.json",
+    "sha256": "ecad2bce77880b51acccc52fbabe6ba2ea7886727e5b099e05ed6b0a36af8134",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-100000-java-pr-project-dept-released-parquet-jav-22e4cdaa",
+      "title": "Match released inputs for parquet-java-3870-parent-release of the setup java-pr-project-depth",
+      "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "parquet-java-3870-parent-release",
+      "batch": {
+        "id": "java-pr-project-depth-pin",
+        "row": "released-parquet-java-3870-parent-release",
+        "work": "22e4cdaac59ff70bc4477df862770dbdaae460b1aa8aef3c48e99d22c92b3b47"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261201-100000-java-pr-project-dept-pin-54d8b76a"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3870-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json"
+      ],
+      "supersedes": "20261201-100000-java-pr-project-dept-released-parquet-jav-4745f60f"
+    }
+  },
+  "sourceCommit": "bf33bfa9f74fbe15061884b2356fc37d4dcfd973",
+  "startedAt": "2026-12-01T13:26:20+00:00",
+  "finishedAt": "2026-12-01T13:26:49+00:00",
+  "wallSeconds": 29.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 159852,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 46780416,
+    "wallSeconds": 3.8,
+    "cpuSeconds": 0.3,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3870-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json --inputs c7c44f0c5ebccae7c7bff0616f03676aeff62075fa3e982a5830b416d4f74a70",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 3.827,
+      "cpuSeconds": 0.33,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 46780416,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 1,
+        "bytes": 250,
+        "sha256": "8c15a250bb3b61d45c96f00b8c7cfa14ce0be3d1c2c9a6768cbfe7a14946cf7b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "matched: org.apache.parquet:parquet-common:1.19.0 unreadable (0 of 2); org.apache.parquet:parquet-common:1.18.3 unreadable (0 of 2); org.apache.parquet:parquet-common:1.18.2 matched (2 of 2); org.apache.parquet:parquet-common:1.18.1 matched (2 of 2)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json",
+      "change": "added",
+      "bytes": 11435,
+      "sha256": "b6a4f2958209b0a70e5da2fa9ea150c027559226246514e55d4bf21f63440f60",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T13:30:11+00:00",
+    "applied": [],
+    "conflicts": [
+      "verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json"
+    ],
+    "kept": [],
+    "why": null,
+    "staged": "3fde45398f4fc2f088682756480abfbd7aa086e6a910f61a709ba314a07754b6"
+  },
+  "attempt": {
+    "id": "20261201-100000-java-pr-project-dept-released-parquet-jav-22e4cdaa.001.dbd2e4",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-released-parquet-jav-22e4cdaa/001-dbd2e4",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 25.3,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-released-parquet-jav-22e4cdaa.001.dbd2e4"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 12380.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 29.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 25.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 3.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T132649Z-284962c7d85e7023",
+      "outputs": "20261201T132649Z-3296366cd7ff221a",
+      "diff": "20261201T132649Z-36907776e8003ff7"
+    }
+  }
+}

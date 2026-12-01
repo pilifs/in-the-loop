@@ -1,0 +1,58 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4419", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.logging.log4j.core.LoggerTest", "org.apache.logging.log4j.core.config.AbstractConfigurationTest"], "reports": 2, "revision": "37374d9facd9460a7c3eb0954fa9dbee3942572b", "skipped": 0, "step": "fix", "tests": 45}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/artifacts-fix.json
+@@ -0,0 +1,20 @@
++{
++ "case": "logging-log4j2-4419",
++ "changedSources": [
++  "org/apache/logging/log4j/core/config/AbstractConfiguration",
++  "org/apache/logging/log4j/core/config/Configurator"
++ ],
++ "jars": [
++  {
++   "bytes": 2048913,
++   "changedClasses": {
++    "org/apache/logging/log4j/core/config/AbstractConfiguration.class": "e503184a64d91a79c3338429db3d5405eed257fe02484c2f88aa69e98d65904d",
++    "org/apache/logging/log4j/core/config/Configurator.class": "5caf6ef062d795eb59e7a6b5f56854b88633238b781bcc1ef3b8252e69492318"
++   },
++   "name": "log4j-core-2.27.0-SNAPSHOT.jar",
++   "sha256": "4b5ca05db2f98491154fe982bd14a544f826bd230947e567bc09ed805a32841c"
++  }
++ ],
++ "revision": "37374d9facd9460a7c3eb0954fa9dbee3942572b",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4419", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.logging.log4j.core.LoggerTest", "org.apache.logging.log4j.core.config.AbstractConfigurationTest"], "reports": 2, "revision": "3b80d405578ac732cbc28aca3cc21491acc07fe7", "skipped": 0, "step": "parent", "tests": 37}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/artifacts-parent.json
+@@ -0,0 +1,20 @@
++{
++ "case": "logging-log4j2-4419",
++ "changedSources": [
++  "org/apache/logging/log4j/core/config/AbstractConfiguration",
++  "org/apache/logging/log4j/core/config/Configurator"
++ ],
++ "jars": [
++  {
++   "bytes": 2048625,
++   "changedClasses": {
++    "org/apache/logging/log4j/core/config/AbstractConfiguration.class": "1fe50bb928ef6f2a5e752214c4660b0d0be638e107fe471c6338df6024b7c075",
++    "org/apache/logging/log4j/core/config/Configurator.class": "66e9d6a97060b0794f35e8ddff367167d79d199533b8a3e685c9d65ecdf916a8"
++   },
++   "name": "log4j-core-2.27.0-SNAPSHOT.jar",
++   "sha256": "39f06df1a1843cfe56e3b00440b8535dde99823d792405edd07f34d79f981a0b"
++  }
++ ],
++ "revision": "3b80d405578ac732cbc28aca3cc21491acc07fe7",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4419/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4419", "errors": 2, "failing": ["org.apache.logging.log4j.core.LoggerTest.setAllLevelsDoesNotChangeSiblingLoggers", "org.apache.logging.log4j.core.config.AbstractConfigurationTest.addLoggerAppenderUpdatesALoggerConfigRegisteredUnderAnotherName(LoggerContext)", "org.apache.logging.log4j.core.config.AbstractConfigurationTest.addLoggerFilterCreatesTheLoggerConfigOnceAndIgnoresNullArguments(LoggerContext)", "org.apache.logging.log4j.core.config.AbstractConfigurationTest.addLoggerFilterUpdatesALoggerConfigRegisteredUnderAnotherName(LoggerContext)", "org.apache.logging.log4j.core.config.AbstractConfigurationTest.setLoggerAdditiveCreatesTheLoggerConfigOnceAndIgnoresANullLogger(LoggerContext)", "org.apache.logging.log4j.core.config.AbstractConfigurationTest.setLoggerAdditiveUpdatesALoggerConfigRegisteredUnderAnotherName(LoggerContext)"], "failures": 4, "landedClasses": ["org.apache.logging.log4j.core.LoggerTest", "org.apache.logging.log4j.core.config.AbstractConfigurationTest"], "reports": 2, "revision": "3b80d405578ac732cbc28aca3cc21491acc07fe7", "skipped": 0, "step": "transplant", "tests": 45, "verdict": "fails"}
