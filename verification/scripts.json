@@ -1002,6 +1002,82 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/java-pr-fast-follow/audit.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/java-pr-fast-follow/gradle-runtime.sh",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 13,
+   "lastJob": "20261201-043000-java-pr-fast-follow-spring-framework-377-a9a13b58",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "f576b433b0f6f3bdfe08caa557cfc7bd262a9257",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261201-043000-java-pr-fast-follow-spring-framework-377-a9a13b58",
+    "at": "f576b433b0f6f3bdfe08caa557cfc7bd262a9257"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/readiness/1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16.json",
+    "verification/readiness/39c0aab23aa690c71452cf3d5227d8e94a9e97734e58fbeb7d322c895ca2a83e.json",
+    "verification/readiness/7d97ab4057a528f90ccb473df047fe1deb5cd07a65541712df671789f28295b1.json",
+    "verification/readiness/90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf.json",
+    "verification/readiness/9232ebef5fc431c5696cfbf1414ebf276d183038ba4bf0354228e0de1f552588.json",
+    "verification/readiness/923867f18651269d58a5c2d87dd5c5dad4e094a2a75a51e1776a14507e096725.json"
+   ],
+   "pagesCount": 34,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/java-pr-fast-follow/measure.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 65,
+   "lastJob": "20261201-074000-java-pr-fast-follow-vavr-3387-3b9122dc",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261201-074000-java-pr-fast-follow-vavr-3387-3b9122dc",
+    "at": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/java-pr-fast-follow/proofs.manifest.json",
+    "verification/projects/apache/commons-codec/448/98eead1dcb3c469210f04832cfd309be46f680be-38087c0fc5233120a60c23de5318a4fb12ba648a/proof.manifest.json",
+    "verification/projects/apache/commons-collections/692/e776a1cc9ac10a968c34fac26417fe95435c3ed0-eca074f6e218df3a1da6da24e302f6d50914870b/proof.manifest.json",
+    "verification/projects/apache/commons-collections/696/970c4da2ad02562d82a6047088e1828e13413ca0-95283b08ea1ec83b09b4bb8ae0c8004da5476b8d/proof.manifest.json",
+    "verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf/proof.manifest.json",
+    "verification/projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027/proof.manifest.json"
+   ],
+   "pagesCount": 48,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/proof-assembly-line/cost_collision.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
@@ -1030,23 +1106,24 @@
    "owner": "experiments",
    "jobs": 2,
    "lastJob": "20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "05533a5fa9a4c9ff5985d097b2763fc32d6cd1a3",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988",
+    "at": "05533a5fa9a4c9ff5985d097b2763fc32d6cd1a3"
    },
    "tests": [],
    "code": [],
    "pages": [
     "verification/readiness/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json",
     "verification/readiness/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json",
+    "verification/readiness/receipts/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json",
+    "verification/readiness/receipts/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json",
     "verification/setups/assembly-commons-lang-1635/request.json",
-    "verification/setups/assembly-commons-lang-1635/tasks.manifest.json",
-    "verification/setups/assembly-eclipse-collections-1434/request.json",
-    "verification/setups/assembly-eclipse-collections-1434/tasks.manifest.json"
+    "verification/setups/assembly-commons-lang-1635/tasks.manifest.json"
    ],
-   "pagesCount": 6,
+   "pagesCount": 8,
    "records": [],
    "recordsCount": 0
   },
@@ -1454,7 +1531,7 @@
     "llm-dlc/loops/organic-java-merged-pr-links-m01-m10-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-n01-n05-brief-results.md"
    ],
-   "recordsCount": 12
+   "recordsCount": 13
   },
   {
    "script": "verification/merged-pr-links/m01-m10/releases.py",
@@ -2253,9 +2330,10 @@
    ],
    "pagesCount": 10,
    "records": [
-    "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-results.md"
+    "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-results.md",
+    "verification/findings.md"
    ],
-   "recordsCount": 1
+   "recordsCount": 2
   },
   {
    "script": "verification/merged-pr-links/t01-t10/measure.py",
@@ -2981,6 +3059,58 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/setups/java-pr-fast-follow/case_task.sh",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "setups",
+   "jobs": 103,
+   "lastJob": "20261201-043000-java-pr-fast-follow-vavr-3387-landed-tes-e3602fc9",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261201-043000-java-pr-fast-follow-vavr-3387-landed-tes-e3602fc9",
+    "at": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c"
+   },
+   "tests": [],
+   "code": [
+    "verification/setups/java-pr-fast-follow/make_request.py"
+   ],
+   "pages": [
+    "verification/readiness/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json",
+    "verification/readiness/01ad411146b400b84b0df3846aa19b9650da7603e0a3b2ad7728159af51e85fa.json",
+    "verification/readiness/1038ff7120e98f74196c15d653ccdc5fa97832c59e1c8c4a0e82b993ba33eae8.json",
+    "verification/readiness/106692fc5d46ae450b15375b872a0b434c22c2f2ff040be52102a8b91ad74559.json",
+    "verification/readiness/123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43.json",
+    "verification/readiness/12f7422433f83a33b88503715597281825f2f5b3143e808277a4a5f9f338187a.json"
+   ],
+   "pagesCount": 157,
+   "records": [
+    "llm-dlc/loops/java-pr-fast-follow-brief-setup.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/setups/java-pr-fast-follow/make_request.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "setups",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/setups/pr-commons-cli-443-4dde07de0306/build.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -3017,18 +3147,23 @@
     "at": "00a480dfd4d929a7b5854efb270e7e9421813aa4"
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/setups/java-pr-fast-follow/case_task.sh"
+   ],
    "pages": [
     "verification/readiness/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
     "verification/readiness/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json",
     "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json",
     "verification/readiness/receipts/e5c8629b9dd36a9f522dd98f8ac174c7742901bbe59d2d77a7d185ee3a2fe991.json",
-    "verification/setups/pr-proof-workflow/request.json",
-    "verification/setups/pr-proof-workflow/tasks.manifest.json"
+    "verification/setups/java-pr-fast-follow/judgment-events/f2eb4e1d2be1f9a9c7c699154ae303568235c28b7c0eb9ba1ec273adbda4e72d.json",
+    "verification/setups/java-pr-fast-follow/judgments.json"
    ],
-   "pagesCount": 6,
-   "records": [],
-   "recordsCount": 0
+   "pagesCount": 10,
+   "records": [
+    "llm-dlc/loops/java-pr-fast-follow-brief-setup.md",
+    "llm-dlc/loops/java-pr-fast-follow-brief.md"
+   ],
+   "recordsCount": 2
   },
   {
    "script": "verification/setups/preservation-bytecode/case_task.sh",
@@ -3079,6 +3214,7 @@
    "tests": [],
    "code": [
     "verification/merged-pr-links/t01-t10/replay.py",
+    "verification/setups/java-pr-fast-follow/case_task.sh",
     "verification/setups/spring-boot-t01-t10/make_request.py"
    ],
    "pages": [
@@ -3404,14 +3540,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 137,
+  "of": 142,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 7,
-   "supported campaign replay": 60,
+   "supported campaign replay": 63,
    "historical-only tool": 48,
-   "orphan candidate": 19
+   "orphan candidate": 21
   }
  }
 }

@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T13:18:43.650Z",
-  "duration_seconds": 250374,
+  "ended": "2026-12-01T13:19:31.429Z",
+  "duration_seconds": 250421,
   "stats": {
     "turns": 32,
-    "api_calls": 744,
-    "tool_calls": 1394,
+    "api_calls": 746,
+    "tool_calls": 1398,
     "tool_errors": 34,
     "compactions": 1,
     "peak_context_tokens": 549598,
     "usage": {
-      "input_tokens": 1579116,
-      "output_tokens": 271947,
-      "cache_read_input_tokens": 203399808,
+      "input_tokens": 1579906,
+      "output_tokens": 272443,
+      "cache_read_input_tokens": 204208896,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 665,
-    "exec": 657,
+    "Bash": 667,
+    "exec": 659,
     "wait": 53,
     "apply_patch": 16,
     "send_message_to_user_async": 3
@@ -68,24 +68,24 @@
     {
       "index": 1,
       "started": "2026-12-01T02:34:04.596Z",
-      "ended": "2026-12-01T13:18:43.650Z",
+      "ended": "2026-12-01T13:19:31.429Z",
       "turns": 7,
-      "api_calls": 298,
+      "api_calls": 300,
       "usage": {
-        "input_tokens": 698150,
-        "output_tokens": 127390,
-        "cache_read_input_tokens": 69100160,
+        "input_tokens": 698940,
+        "output_tokens": 127886,
+        "cache_read_input_tokens": 69909248,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 404509
+      "peak_context_tokens": 405170
     }
   ],
   "log": {
-    "sha256": "afae1f0712018667a221c7d331d4d82847967a7f36d6133a2eeb06ad2c0f8610",
-    "bytes": 10539609,
-    "lines": 5291,
-    "gzip_bytes": 1941557,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/afae1f0712018667a221c7d331d4d82847967a7f36d6133a2eeb06ad2c0f8610.jsonl.gz"
+    "sha256": "5af0c4515f5b464fb7e08a654a55cd48977eb49728cd2d1190d4804df5b50127",
+    "bytes": 10555831,
+    "lines": 5307,
+    "gzip_bytes": 1943741,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5af0c4515f5b464fb7e08a654a55cd48977eb49728cd2d1190d4804df5b50127.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1088,6 +1088,22 @@
       "summary": "Record the watcher's third answer to the java-pr-project-depth setup",
       "body": "D003 ended the setup's third leg while its 18 re-asked tasks and the new pin batch ran; it is continued once they are back.",
       "log_sha256": "afae1f0712018667a221c7d331d4d82847967a7f36d6133a2eeb06ad2c0f8610"
+    },
+    {
+      "change_id": "wpuxlmzxlylkxmrkrsmtpwknmmvqxvkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to date with the java-pr-fast-follow scripts",
+      "body": "jobs/test_script_inventory.py failed on the line, and would have failed the default run a promotion requires: five scripts the java-pr-fast-follow run landed under verification/ (setups/java-pr-fast-follow/case_task.sh and make_request.py, experiments/java-pr-fast-follow/audit.py, gradle-runtime.sh and measure.py) had no row. Regenerated with python3 jobs/script_inventory.py --write: 142 scripts, up from 137. The five new rows: case_task.sh (103 jobs), gradle-runtime.sh (13) and measure.py (65) are supported campaign replays. make_request.py and audit.py, run by hand and called by nothing, are orphan candidates. A few existing rows were refreshed with their latest jobs. The project-depth setup's own make_request.py and case_task.sh are not on the line yet and will need the same when that run lands. jobs/test_script_inventory.py: 8 tests pass.",
+      "log_sha256": "5af0c4515f5b464fb7e08a654a55cd48977eb49728cd2d1190d4804df5b50127"
+    },
+    {
+      "change_id": "yulvokwwpuuutzxwoqurwyvwlwtutxts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the script inventory update into the line",
+      "body": "Lands wpuxlmzx from workspace advisor-notes: verification/scripts.md and scripts.json regenerated with jobs/script_inventory.py --write, adding the five java-pr-fast-follow scripts (142 rows, up from 137), which the script inventory test needs. The merge had no conflict; jobs/test_script_inventory.py passes on the merged line, and only the generated trace files were regenerated.",
+      "log_sha256": "5af0c4515f5b464fb7e08a654a55cd48977eb49728cd2d1190d4804df5b50127"
     }
   ],
   "logs": {
@@ -1155,6 +1171,12 @@
       "bytes": 7318703,
       "lines": 3466,
       "gzip_bytes": 1363278,
+      "url": null
+    },
+    "5af0c4515f5b464fb7e08a654a55cd48977eb49728cd2d1190d4804df5b50127": {
+      "bytes": 10555831,
+      "lines": 5307,
+      "gzip_bytes": 1943741,
       "url": null
     },
     "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec": {
