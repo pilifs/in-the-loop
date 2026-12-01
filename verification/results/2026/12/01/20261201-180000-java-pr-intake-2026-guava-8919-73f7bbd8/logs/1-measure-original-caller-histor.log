@@ -1,0 +1,17 @@
+pins parent q1 {'return': 'pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]'}
+pins parent q2 {'return': 'pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]'}
+pins parent q3 {'return': 'pass,absent,absent,absent|c=[B, A]/b=[C, A]/a=[C, B]'}
+pins parent q4 {'return': 'pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]'}
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/001-400a0a/work/verification/experiments/java-pr-fast-follow/measure.py", line 197, in <module>
+    main()
+    ~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/001-400a0a/work/verification/experiments/java-pr-fast-follow/measure.py", line 176, in main
+    measured = public_comparison.replay(trial, record=True, authored=True)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/001-400a0a/work/examples/tools/targets/public_comparison.py", line 379, in replay
+    actual = observe(jdk, os.pathsep.join(caller_path), trial, "PublicCaller",
+                     row["args"], providers, label=f"{folder.name} {side} {row['id']}",
+                     service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/001-400a0a/work/examples/tools/targets/public_comparison.py", line 202, in observe
+    raise ValueError(f"{label}: {cls} did not load from {required.name}. {detail}")
+ValueError: registered parent q5: com.google.common.collect.testing.testers.MapRemoveTester did not load from guava-testlib-999.0.0-HEAD-jre-SNAPSHOT.jar. 

@@ -1,0 +1,256 @@
+--- /dev/null
++++ b/verification/readiness/receipts/e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513.json
+@@ -0,0 +1,253 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files"
++    },
++    "view": {
++      "env": "INTAKE_JDK_VIEW"
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "Read the original Guava JARs on the exact publisher-checksummed 17.0.10+7 JDK",
++    "consumer": "guava-8921",
++    "describes": {
++      "batch": "java-pr-intake-2026-11-30-observation-jdk",
++      "case": "guava-8921",
++      "project": "https://github.com/google/guava.git",
++      "pullRequest": "https://github.com/google/guava/pull/8921",
++      "revisions": {
++        "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++        "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
++      },
++      "task": "observation-runtime",
++      "jdk": "jdk-17.0.10-7",
++      "originalInventories": {
++        "parent": "~/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts-parent.json",
++        "fix": "~/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts-fix.json"
++      },
++      "originalReceipt": "f5bd5525372289a81a05c1104325984041a3d6900a66662d064ca3e280e4d949",
++      "jdkPreparationReceipt": "e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e",
++      "jdkArchiveSha256": "a8fd07e1e97352e97e330beb20f1c6b351ba064ca7878e974c7d68b8a5c1b378",
++      "recipeSha256": "853d5f9f8e61313eb2f745e430ce7331906871e9be6667a7709095165c0ef5fe"
++    },
++    "level": "builds",
++    "repositories": [],
++    "reads": [
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts-parent.json",
++        "sha256": "776ebf744b315cfd126538781dc072779a9c6606ce2a84fdfb55d8f402777a70"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++        "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts-fix.json",
++        "sha256": "d6274d2baa0dfeee78ee27a4b335ef14cf5d610dc7edf46f105a618a01c482f8"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++        "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++      },
++      "~/.cache/in-the-loop/git-mirrors/guava.git",
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++        "sha256": "4341edc2ad03b8a97b1ba3e2d60fca1065cc9bc75b2db99c9a63afa68fe1d47d"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/input-lock.json",
++      "entries": [
++        "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++        "revision:guava@9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++        "tool:jdk-17.0.10-7"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "parent",
++          "run": "python3 verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py parent"
++        },
++        {
++          "name": "fix",
++          "run": "python3 verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py fix"
++        }
++      ],
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "artifacts-parent.json"
++      },
++      {
++        "path": "artifacts-fix.json"
++      }
++    ],
++    "resources": {
++      "cpus": 1,
++      "memory": "512M",
++      "duration": "30s"
++    }
++  },
++  "level": "builds",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/e6c51401d3c0914f-85e1c767",
++          "/home/filip/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts-parent.json",
++          "/home/filip/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts-fix.json",
++          "/home/filip/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++          "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "parent",
++        "run": "python3 verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py parent",
++        "exitCode": 0,
++        "seconds": 0.1
++      },
++      {
++        "name": "fix",
++        "run": "python3 verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py fix",
++        "exitCode": 0,
++        "seconds": 0.1
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/consumer-1.log",
++    "outputs": [
++      {
++        "path": "artifacts-parent.json",
++        "sha256": "776ebf744b315cfd126538781dc072779a9c6606ce2a84fdfb55d8f402777a70"
++      },
++      {
++        "path": "artifacts-fix.json",
++        "sha256": "d6274d2baa0dfeee78ee27a4b335ef14cf5d610dc7edf46f105a618a01c482f8"
++      }
++    ]
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.2
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": []
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts-parent.json",
++      "verified": true,
++      "sha256": "776ebf744b315cfd126538781dc072779a9c6606ce2a84fdfb55d8f402777a70",
++      "files": 1,
++      "bytes": 638
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++      "files": 1,
++      "bytes": 3086703
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts-fix.json",
++      "verified": true,
++      "sha256": "d6274d2baa0dfeee78ee27a4b335ef14cf5d610dc7edf46f105a618a01c482f8",
++      "files": 1,
++      "bytes": 770
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/f5bd5525372289a8-3d470d45/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
++      "files": 1,
++      "bytes": 3087714
++    },
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/guava.git",
++      "verified": false
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++      "verified": true,
++      "sha256": "4341edc2ad03b8a97b1ba3e2d60fca1065cc9bc75b2db99c9a63afa68fe1d47d",
++      "files": 449,
++      "bytes": 330358810
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261201-182918-resolve-e6c51401d3c0-read-the-original-g",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-01T18:31:26+00:00",
++  "at": "2026-12-01T18:31:26+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/input-lock.json",
++    "entries": [
++      "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++      "revision:guava@9d7e29c251d8ad9ae0401a5b21f795409661c99c",
++      "tool:jdk-17.0.10-7"
++    ]
++  },
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  }
++}

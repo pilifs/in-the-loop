@@ -1,0 +1,325 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "JPI_VIEW"
+    },
+    "rounds": 16,
+    "door": null,
+    "schema": "itl-readiness-operation/v1",
+    "title": "kafka-24440 re-open the exact archives sealed by the successful offline build",
+    "consumer": "kafka-24440",
+    "describes": {
+      "batch": "java-pr-intake-2026-11-30",
+      "case": "kafka-24440",
+      "project": "https://github.com/apache/kafka.git",
+      "pullRequest": "https://github.com/apache/kafka/pull/24440",
+      "revisions": {
+        "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "parent": "8cdab7aace97151927a14ad99899979bf418cb02"
+      },
+      "task": "retained-runtime",
+      "jdk": "jdk-17",
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "offlineExport": {
+        "readinessKey": "c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397",
+        "resolver": "20261201-180608-resolve-c0d0a1193c97-kafka-24440-ordered",
+        "root": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1",
+        "inventories": {
+          "parent": "fe30adc7e629c4d3c04dfee2fd98c8ee2243b583c8e30bf4cbce2cca598b113a",
+          "fix": "a0c6a8457cda16d9b12e047519d16702b52c535b1f3ecc89a2d467e6fe5a53e7"
+        }
+      },
+      "recipeSha256": "6f1a1f1ba94ba46727b7ca459b1e44b338e575332821766ca1c739fd5b88116a"
+    },
+    "level": "builds",
+    "repositories": [
+      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+      "https://repo.maven.apache.org/maven2/",
+      "https://plugins.gradle.org/m2/"
+    ],
+    "reads": [
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/artifacts-parent.json",
+        "sha256": "fe30adc7e629c4d3c04dfee2fd98c8ee2243b583c8e30bf4cbce2cca598b113a"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/runtime-parent/jars",
+        "sha256": "59edbae054956e85a60aa0352acdcf8a78e60d8108e10a7829b31c94ee2219f0"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/artifacts-fix.json",
+        "sha256": "a0c6a8457cda16d9b12e047519d16702b52c535b1f3ecc89a2d467e6fe5a53e7"
+      },
+      {
+        "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/runtime-fix/jars",
+        "sha256": "c1880016bd1e5728ce7abd32253a3595b87d8292321fb70b61d513d79ef332cb"
+      },
+      "~/.cache/in-the-loop/git-mirrors/kafka.git",
+      {
+        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+      },
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      {
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      }
+    ],
+    "pinned": [
+      {
+        "path": "downloads/gradle-9.9.3-bin.zip",
+        "url": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+        "sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+      "entries": [
+        "revision:kafka@8cdab7aace97151927a14ad99899979bf418cb02",
+        "revision:kafka@b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "tool:gradle-9.9.3",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "parent",
+          "run": "python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24440 parent"
+        },
+        {
+          "name": "fix",
+          "run": "python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24440 fix"
+        }
+      ],
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "artifacts-parent.json"
+      },
+      {
+        "path": "artifacts-fix.json"
+      }
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "1m"
+    },
+    "requestedBy": {
+      "missing": "The two independent Gradle builds gave different whole-archive digests. Re-open the original bytes already sealed in the offline runtime receipt, so the collector and the caller identify identical archives.",
+      "askedBy": "Java intake Proof Workflow"
+    }
+  },
+  "level": "builds",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d",
+    "digest": "357d730a80c96dd6e48c66673dfccc81c866e1cc3133282b85bc2ac9c551ca6e",
+    "files": [
+      {
+        "path": "downloads/gradle-9.9.3-bin.zip",
+        "sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b",
+        "bytes": 134970743,
+        "source": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+        "verifiedBy": "the operation's sha256",
+        "phase": "pinned"
+      }
+    ]
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/c1dae5bd39b2952d-1832a103",
+          "/home/filip/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/artifacts-parent.json",
+          "/home/filip/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/runtime-parent/jars",
+          "/home/filip/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/artifacts-fix.json",
+          "/home/filip/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/runtime-fix/jars",
+          "/home/filip/.cache/in-the-loop/git-mirrors/kafka.git",
+          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "parent",
+        "run": "python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24440 parent",
+        "exitCode": 0,
+        "seconds": 0.1
+      },
+      {
+        "name": "fix",
+        "run": "python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24440 fix",
+        "exitCode": 0,
+        "seconds": 0.1
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/c1dae5bd39b2952d-0ac90e2c/consumer-1.log",
+    "outputs": [
+      {
+        "path": "artifacts-parent.json",
+        "sha256": "fe30adc7e629c4d3c04dfee2fd98c8ee2243b583c8e30bf4cbce2cca598b113a"
+      },
+      {
+        "path": "artifacts-fix.json",
+        "sha256": "a0c6a8457cda16d9b12e047519d16702b52c535b1f3ecc89a2d467e6fe5a53e7"
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [
+        {
+          "path": "downloads/gradle-9.9.3-bin.zip",
+          "source": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+          "bytes": 134970743,
+          "verifiedBy": "the operation's sha256",
+          "reused": true,
+          "seconds": 0.254,
+          "phase": "pinned"
+        }
+      ],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 0.2
+    }
+  ],
+  "fetch": {
+    "files": 1,
+    "bytes": 134970743,
+    "seconds": 0.254,
+    "reused": 1,
+    "reusedBytes": 134970743,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": []
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/artifacts-parent.json",
+      "verified": true,
+      "sha256": "fe30adc7e629c4d3c04dfee2fd98c8ee2243b583c8e30bf4cbce2cca598b113a",
+      "files": 1,
+      "bytes": 6313
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/runtime-parent/jars",
+      "verified": true,
+      "sha256": "59edbae054956e85a60aa0352acdcf8a78e60d8108e10a7829b31c94ee2219f0",
+      "files": 27,
+      "bytes": 31749391
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/artifacts-fix.json",
+      "verified": true,
+      "sha256": "a0c6a8457cda16d9b12e047519d16702b52c535b1f3ecc89a2d467e6fe5a53e7",
+      "files": 1,
+      "bytes": 6310
+    },
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/c0d0a1193c97d827-a60cdebd/out-1/runtime-fix/jars",
+      "verified": true,
+      "sha256": "c1880016bd1e5728ce7abd32253a3595b87d8292321fb70b61d513d79ef332cb",
+      "files": 27,
+      "bytes": 31751603
+    },
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/kafka.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "verified": true,
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+      "files": 454,
+      "bytes": 332654293
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "verified": true,
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "files": 399,
+      "bytes": 316636509
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261201-182918-resolve-c1dae5bd39b2-kafka-24440-re-open",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-01T18:31:25+00:00",
+  "at": "2026-12-01T18:31:26+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "entries": [
+      "revision:kafka@8cdab7aace97151927a14ad99899979bf418cb02",
+      "revision:kafka@b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+      "tool:gradle-9.9.3",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25"
+    ]
+  },
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  }
+}

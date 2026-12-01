@@ -1,0 +1,322 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8",
+  "title": "Review https://github.com/google/guava/pull/8919 on the pinned landed change",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2.2s, peak 124.9 MiB (estimated 4m00s, 4.0 GiB); 2 output file(s) changed",
+  "attention": [
+    "step 1 (Measure original caller histories and qualify the application change plan) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8.json",
+    "sha256": "5402707f5189ebeba5cfac87192423e5854c81b93db2eff6c88a726264cbf46a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8",
+      "title": "Review https://github.com/google/guava/pull/8919 on the pinned landed change",
+      "description": "Detect an ordered map that moves surviving entries after removal",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Retain independent observations, the application change-plan receipts and the first unqualified operation on any open history.",
+      "case": "pr-guava-8919-99ae7ba4fc11",
+      "batch": {
+        "id": "java-pr-intake-2026-11-30-proofs",
+        "row": "guava-8919",
+        "work": "73f7bbd8110e16ab898ab3797f912d6c1614231d65826b34a8adf862f9b3a280"
+      },
+      "submitted": {
+        "at": "2026-12-01T18:00:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-170000-java-pr-intake-2026-guava-8919-caller-ru-259e369c"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "16m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Measure original caller histories and qualify the application change plan",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3 4f5c1287586350e200f12fce6177a2eee880902eb3bab5cc8964a23405229496"
+        }
+      ],
+      "outputs": [
+        "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/runs"
+      ]
+    }
+  },
+  "sourceCommit": "f0e4d142f4a37baa717f134411b93d7b5ee64e1e",
+  "startedAt": "2026-12-01T18:31:07+00:00",
+  "finishedAt": "2026-12-01T18:31:28+00:00",
+  "wallSeconds": 21.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 473608,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 130981888,
+    "wallSeconds": 2.2,
+    "cpuSeconds": 3.7,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Measure original caller histories and qualify the application change plan",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3 4f5c1287586350e200f12fce6177a2eee880902eb3bab5cc8964a23405229496",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 2.22,
+      "cpuSeconds": 3.704,
+      "cpuThrottledSeconds": 0.381,
+      "peakMemoryBytes": 130981888,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure-original-caller-histor.log",
+        "lines": 17,
+        "bytes": 1817,
+        "sha256": "7f37fe74ae8e84586e8514a28ca991376af4793f1d0ed5cc876f02a62541be87",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': 'pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]'}",
+        "pins parent q2 {'return': 'pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]'}",
+        "pins parent q3 {'return': 'pass,absent,absent,absent|c=[B, A]/b=[C, A]/a=[C, B]'}",
+        "pins parent q4 {'return': 'pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]'}",
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/001-400a0a/work/verification/experiments/java-pr-fast-follow/measure.py\", line 197, in <module>",
+        "    main()",
+        "    ~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/001-400a0a/work/verification/experiments/java-pr-fast-follow/measure.py\", line 176, in main",
+        "    measured = public_comparison.replay(trial, record=True, authored=True)",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/001-400a0a/work/examples/tools/targets/public_comparison.py\", line 379, in replay",
+        "    actual = observe(jdk, os.pathsep.join(caller_path), trial, \"PublicCaller\",",
+        "                     row[\"args\"], providers, label=f\"{folder.name} {side} {row['id']}\",",
+        "                     service_env=service_env, open_modules=deploy.get(\"openModules\", ()), expected=expected)",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/001-400a0a/work/examples/tools/targets/public_comparison.py\", line 202, in observe",
+        "    raise ValueError(f\"{label}: {cls} did not load from {required.name}. {detail}\")",
+        "ValueError: registered parent q5: com.google.common.collect.testing.testers.MapRemoveTester did not load from guava-testlib-999.0.0-HEAD-jre-SNAPSHOT.jar. "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/runs/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/execution.json",
+      "change": "added",
+      "bytes": 726,
+      "sha256": "c2aed1119ef7c5fea2747ecc5b53bf2ca7a85e2a14407b64df7213aa9fed5567",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/runs/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/first-stop.json",
+      "change": "added",
+      "bytes": 265,
+      "sha256": "d785051e1a9b32b1fca11898f2b3dc849725aaa7c496f9f8e3d5294928a296ff",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T18:33:49+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/runs/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/execution.json",
+      "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/runs/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/first-stop.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "0fbbb0450f6429f786f2ba060f1d8932e778da581cbd8379d0ffb0e9e36a94fc"
+  },
+  "attempt": {
+    "id": "20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8.001.400a0a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/001-400a0a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "6f02f0a6bb7eb36922a47c9a85620449078b451c",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 17.9,
+  "declared": [
+    {
+      "path": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2
+      },
+      "producer": "20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8.001.400a0a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Measure original caller histories and qualify the application change plan",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1867.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 21.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 2.2
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T183128Z-4166869e07d7a177",
+      "outputs": "20261201T183128Z-483094e772b2de5d",
+      "diff": "20261201T183128Z-54363753405c4a83",
+      "workdir": "20261201T183253Z-70424963c5bc703b"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/001-400a0a/work"
+}
