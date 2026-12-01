@@ -1,0 +1,588 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720",
+  "title": "kafka-24444: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 6m35s, peak 6.5 GiB (estimated 2h00m, 10.0 GiB); 4 output file(s) changed",
+  "attention": [
+    "step 1 (fix) was held back 3m08s by its 4-CPU quota in 3m22s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 2 (parent) was held back 2m57s by its 4-CPU quota in 3m12s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720.json",
+    "sha256": "957acc6eac27ea81a8e8d929b200d9ac8fddb6864bbd9812ad4067c9adb0c9b5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720",
+      "title": "kafka-24444: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-intake-2026-11-30"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "kafka-24444",
+      "batch": {
+        "id": "java-pr-intake-2026-11-30",
+        "row": "kafka-24444-landed-tests",
+        "work": "6e037720017d1104b66790faaf96e59a1c0d529c27e0e53908fdba45d9d9fe6a"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T17:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "10G",
+        "duration": "120m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 fix verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 parent verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "dc1647e270932ab0f709414ca9dd74963b0f624e",
+  "startedAt": "2026-12-01T17:27:32+00:00",
+  "finishedAt": "2026-12-01T17:34:20+00:00",
+  "wallSeconds": 408.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3553886,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 16106127360,
+    "timeoutSeconds": 28800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 10737418240,
+    "durationSeconds": 7200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6980677632,
+    "wallSeconds": 395.0,
+    "cpuSeconds": 981.1,
+    "memoryOfEstimate": 0.65,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 fix verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 28800.0,
+      "cancelled": false,
+      "wallSeconds": 202.078,
+      "cpuSeconds": 503.562,
+      "cpuThrottledSeconds": 188.395,
+      "peakMemoryBytes": 6980677632,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 249,
+        "bytes": 12428,
+        "sha256": "83de93bfc62bfe71bc82809e03cfcff5dbdc82ea99ada564eea2022a2665ae8f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPreferredReplicaElection() > testPreferredReplicaElection [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPreferredReplicaElection() > testPreferredReplicaElection [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPreferredReplicaElection() > testPreferredReplicaElection [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testElectionResultOutput() > testElectionResultOutput [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testElectionResultOutput() > testElectionResultOutput [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testElectionResultOutput() > testElectionResultOutput [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
+        "",
+        "> Task :tools:test",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAdminConfigCustomTimeouts() > testAdminConfigCustomTimeouts [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAdminConfigCustomTimeouts() > testAdminConfigCustomTimeouts [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAdminConfigCustomTimeouts() > testAdminConfigCustomTimeouts [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicPartition() > testTopicPartition [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicPartition() > testTopicPartition [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicPartition() > testTopicPartition [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 3m 15s",
+        "94 actionable tasks: 94 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"kafka-24444\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"failuresAllowed\": false, \"reports\": 1, \"revision\": \"fdad93e630bf00062b36bbee5c6f94d87eac15e4\", \"skipped\": 0, \"step\": \"fix\", \"testClasses\": [\"org.apache.kafka.tools.LeaderElectionCommandTest\"], \"tests\": 21}",
+        "1 jar(s) kept; changed classes found: 0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.kafka.tools.LeaderElectionCommandTest"
+          ],
+          "executed": 21,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 parent verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 28800.0,
+      "cancelled": false,
+      "wallSeconds": 192.936,
+      "cpuSeconds": 477.583,
+      "cpuThrottledSeconds": 177.902,
+      "peakMemoryBytes": 6797709312,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 248,
+        "bytes": 12505,
+        "sha256": "52676a7e9d607742e4b1d4da85bd831dff65bcc8ed25c60da719750afd50f81c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPreferredReplicaElection() > testPreferredReplicaElection [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPreferredReplicaElection() > testPreferredReplicaElection [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPreferredReplicaElection() > testPreferredReplicaElection [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testElectionResultOutput() > testElectionResultOutput [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testElectionResultOutput() > testElectionResultOutput [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testElectionResultOutput() > testElectionResultOutput [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
+        "",
+        "> Task :tools:test",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAdminConfigCustomTimeouts() > testAdminConfigCustomTimeouts [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAdminConfigCustomTimeouts() > testAdminConfigCustomTimeouts [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAdminConfigCustomTimeouts() > testAdminConfigCustomTimeouts [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicPartition() > testTopicPartition [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicPartition() > testTopicPartition [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicPartition() > testTopicPartition [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 3m 6s",
+        "94 actionable tasks: 94 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"kafka-24444\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"failuresAllowed\": true, \"reports\": 1, \"revision\": \"a6615d4a795f1e5c4525bce20c871e9e86a17c88\", \"skipped\": 0, \"step\": \"parent\", \"testClasses\": [\"org.apache.kafka.tools.LeaderElectionCommandTest\"], \"tests\": 21}",
+        "1 jar(s) kept; changed classes found: 0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.kafka.tools.LeaderElectionCommandTest"
+          ],
+          "executed": 21,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 290,
+      "sha256": "e08a9bf2117d68655ef2e8d205d2b7968309761e0e542d88ab6714daeb8d8c36",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 316,
+      "sha256": "b026a61c89d6f7e277be01abb353d946f0396a383fc6e7610c3e0a528054c2ca",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 292,
+      "sha256": "60ccba0c839ace10a73d4a1948d55018d0e6286c3ef838c5d6cbc62face7cc62",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 319,
+      "sha256": "3f49446eec4fc359df2a2e92a8b1e86234428b79b001a523749f17eee8f46be1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T17:35:04+00:00",
+    "applied": [
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "b2fb08740f07249da8deaaa84268ffe79638fc393c2e2c4aa25e57db6d163a87"
+  },
+  "attempt": {
+    "id": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720.001.5a3a12",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720/001-5a3a12",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720/001-5a3a12/readiness/5d279b19f783d129",
+      "env": "JPI_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720/001-5a3a12/readiness/5d279b19f783d129/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720/001-5a3a12/readiness/5d279b19f783d129/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720/001-5a3a12/readiness/5d279b19f783d129/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "9b4bb93bde9d00760828dfa64bb28af7005b5bfebabd1eb2dcb8cbf2122b02e0",
+      "receiptAt": "2026-12-01T17:27:21+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/kafka.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-165831-resolve-5d279b19f783-kafka-24444-apache",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.1,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720.001.5a3a12"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720.001.5a3a12"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720.001.5a3a12"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720.001.5a3a12"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1652.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 408.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 395.0,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 981.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 395.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T173420Z-090958bbbb7ca39f",
+      "outputs": "20261201T173420Z-1255756d3b026f49",
+      "diff": "20261201T173420Z-145405f9eb727311"
+    }
+  }
+}

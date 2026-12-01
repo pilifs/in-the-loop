@@ -1,0 +1,248 @@
+case=kafka-24444 step=parent revision=a6615d4a795f1e5c4525bce20c871e9e86a17c88 tool=gradle base=. door=http://127.0.0.1:18480/ phase=offline
+main modules: ; jar modules: tools
+test classes at this pin: org.apache.kafka.tools.LeaderElectionCommandTest 
+CASE_PARENT_FAILURES=allowed: the parent's failing tests are recorded, not a failure of the step
+
+Welcome to Gradle 8.10.2!
+
+Here are the highlights of this release:
+ - Support for Java 23
+ - Faster configuration cache
+ - Better configuration cache reports
+
+For more details see https://docs.gradle.org/8.10.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Starting build with version 3.9.3-SNAPSHOT (commit id a6615d4a) using Gradle 8.10.2, Java 17 and Scala 2.13.15
+Build properties: maxParallelForks=1, maxScalacThreads=2, maxTestRetries=0
+
+> Task :tools:processResources NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :server-common:processResources NO-SOURCE
+> Task :group-coordinator:processResources
+> Task :server-common:processTestResources
+> Task :group-coordinator:processTestResources
+> Task :raft:processResources
+> Task :metadata:processResources
+> Task :raft:processTestResources
+> Task :server:processResources NO-SOURCE
+> Task :metadata:processTestResources
+> Task :server:processTestResources NO-SOURCE
+> Task :storage:storage-api:processResources NO-SOURCE
+> Task :storage:storage-api:processTestResources NO-SOURCE
+> Task :clients:processResources
+> Task :raft:createVersionFile
+> Task :server:createVersionFile
+> Task :clients:createVersionFile
+> Task :server-common:createVersionFile
+> Task :storage:processResources
+> Task :transaction-coordinator:processResources
+> Task :group-coordinator:group-coordinator-api:processResources NO-SOURCE
+> Task :clients:processTestResources
+> Task :storage:createVersionFile
+> Task :tools:tools-api:processResources NO-SOURCE
+> Task :group-coordinator:group-coordinator-api:createVersionFile
+> Task :storage:storage-api:createVersionFile
+> Task :tools:tools-api:createVersionFile
+> Task :storage:processTestResources
+> Task :core:processTestResources
+> Task :connect:api:processResources
+> Task :connect:runtime:processResources
+> Task :connect:json:processResources
+> Task :connect:test-plugins:processResources
+> Task :connect:transforms:processResources
+> Task :tools:processTestResources
+> Task :connect:runtime:processTestResources
+> Task :generator:compileJava
+> Task :generator:processResources NO-SOURCE
+> Task :generator:classes
+> Task :generator:jar
+
+> Task :raft:processMessages
+MessageGenerator: processed 1 Kafka message JSON files(s).
+
+> Task :group-coordinator:processMessages
+MessageGenerator: processed 22 Kafka message JSON files(s).
+
+> Task :metadata:processMessages
+MessageGenerator: processed 25 Kafka message JSON files(s).
+
+> Task :storage:processMessages
+MessageGenerator: processed 4 Kafka message JSON files(s).
+
+> Task :transaction-coordinator:processMessages
+MessageGenerator: processed 2 Kafka message JSON files(s).
+
+> Task :clients:processMessages
+MessageGenerator: processed 186 Kafka message JSON files(s).
+
+> Task :clients:compileJava
+> Task :group-coordinator:group-coordinator-api:compileJava
+> Task :transaction-coordinator:compileJava
+> Task :clients:classes
+> Task :tools:tools-api:compileJava
+> Task :transaction-coordinator:classes
+> Task :transaction-coordinator:jar
+> Task :group-coordinator:group-coordinator-api:classes
+> Task :group-coordinator:group-coordinator-api:jar
+> Task :tools:tools-api:classes
+> Task :tools:tools-api:jar
+> Task :connect:api:compileJava
+
+> Task :clients:processTestMessages
+MessageGenerator: processed 5 Kafka message JSON files(s).
+
+> Task :connect:transforms:compileJava
+> Task :connect:api:classes
+> Task :connect:transforms:classes
+> Task :connect:json:compileJava
+> Task :connect:json:classes
+> Task :server-common:compileJava
+> Task :storage:storage-api:compileJava
+> Task :raft:compileJava
+> Task :storage:compileJava
+> Task :server-common:classes
+> Task :raft:classes
+> Task :storage:storage-api:classes
+> Task :raft:jar
+> Task :server-common:jar
+> Task :storage:classes
+> Task :storage:jar
+> Task :storage:storage-api:jar
+> Task :connect:test-plugins:compileJava
+> Task :connect:test-plugins:classes
+> Task :connect:test-plugins:jar
+> Task :metadata:compileJava
+> Task :metadata:classes
+> Task :metadata:jar
+> Task :group-coordinator:compileJava
+> Task :group-coordinator:classes
+> Task :group-coordinator:jar
+> Task :server:compileJava
+> Task :server:classes
+> Task :core:compileJava NO-SOURCE
+> Task :server:jar
+> Task :connect:runtime:compileJava
+> Task :connect:runtime:classes
+> Task :tools:compileJava
+> Task :tools:classes
+> Task :tools:javadoc SKIPPED
+> Task :tools:checkstyleMain
+> Task :clients:compileTestJava
+> Task :clients:shadowJar
+> Task :clients:jar SKIPPED
+> Task :clients:testClasses
+> Task :server:compileTestJava
+> Task :server:testClasses
+> Task :storage:storage-api:compileTestJava
+> Task :storage:storage-api:testClasses
+> Task :server-common:compileTestJava
+> Task :server-common:testClasses
+> Task :connect:api:copyDependantLibs
+> Task :raft:compileTestJava
+> Task :raft:testClasses
+> Task :tools:spotbugsMain
+> Task :connect:api:jar
+> Task :connect:json:copyDependantLibs
+> Task :connect:json:jar
+> Task :connect:transforms:copyDependantLibs
+> Task :connect:transforms:jar
+> Task :group-coordinator:compileTestJava
+> Task :group-coordinator:testClasses
+> Task :metadata:compileTestJava
+> Task :metadata:testClasses
+> Task :core:compileScala
+Unexpected javac output: warning: [options] bootstrap class path not set in conjunction with -source 8
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720/001-5a3a12/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/.build-kafka-24444-parent-HXQeZE/tree/core/src/main/java/kafka/log/remote/RemoteLogManager.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 warning.
+
+> Task :core:classes
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:compileTestScala
+Unexpected javac output: warning: [options] bootstrap class path not set in conjunction with -source 8
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 warning.
+
+> Task :core:copyDependantLibs
+> Task :core:jar
+> Task :core:testClasses
+> Task :storage:compileTestJava
+> Task :storage:testClasses
+> Task :connect:runtime:compileTestJava
+> Task :connect:runtime:copyDependantLibs
+> Task :connect:runtime:jar
+> Task :connect:runtime:testClasses
+> Task :tools:copyDependantLibs
+> Task :tools:jar
+> Task :tools:compileTestJava
+> Task :tools:testClasses
+> Task :tools:checkstyleTest
+
+> Task :tools:test
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAllTopicPartition() > testAllTopicPartition [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAllTopicPartition() > testAllTopicPartition [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAllTopicPartition() > testAllTopicPartition [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPathToJsonFile() > testPathToJsonFile [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPathToJsonFile() > testPathToJsonFile [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPathToJsonFile() > testPathToJsonFile [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicDoesNotExist() > testTopicDoesNotExist [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicDoesNotExist() > testTopicDoesNotExist [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicDoesNotExist() > testTopicDoesNotExist [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPreferredReplicaElection() > testPreferredReplicaElection [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPreferredReplicaElection() > testPreferredReplicaElection [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testPreferredReplicaElection() > testPreferredReplicaElection [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testElectionResultOutput() > testElectionResultOutput [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testElectionResultOutput() > testElectionResultOutput [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testElectionResultOutput() > testElectionResultOutput [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :tools:test
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAdminConfigCustomTimeouts() > testAdminConfigCustomTimeouts [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAdminConfigCustomTimeouts() > testAdminConfigCustomTimeouts [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testAdminConfigCustomTimeouts() > testAdminConfigCustomTimeouts [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicPartition() > testTopicPartition [1] Type=ZK, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicPartition() > testTopicPartition [2] Type=Raft-Isolated, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Gradle Test Run :tools:test > Gradle Test Executor 3 > LeaderElectionCommandTest > testTopicPartition() > testTopicPartition [3] Type=Raft-Combined, MetadataVersion=4.0-IV1,Security=PLAINTEXT PASSED
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 6s
+94 actionable tasks: 94 executed
+build-exit=0
+{"buildExit": 0, "case": "kafka-24444", "errors": 0, "failing": [], "failures": 0, "failuresAllowed": true, "reports": 1, "revision": "a6615d4a795f1e5c4525bce20c871e9e86a17c88", "skipped": 0, "step": "parent", "testClasses": ["org.apache.kafka.tools.LeaderElectionCommandTest"], "tests": 21}
+1 jar(s) kept; changed classes found: 0
