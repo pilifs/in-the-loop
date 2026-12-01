@@ -1,0 +1,384 @@
+case=kafka-24425 step=fix revision=23d53d245fbabf46a820258f6c0245e5a047c08d tool=gradle base=. door=http://127.0.0.1:18480/ phase=offline
+main modules: core server; jar modules: core server
+test classes at this pin: kafka.server.share.SharePartitionManagerTest org.apache.kafka.server.share.session.ShareSessionCacheTest 
+left out (the request says why): org.apache.kafka.clients.consumer.ShareConsumerTest
+
+Welcome to Gradle 9.9.3!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :api-checker:gradle-plugins:pluginDescriptors
+> Task :api-checker:gradle-plugins:processResources
+> Task :api-checker:core:compileJava
+> Task :api-checker:core:processResources NO-SOURCE
+> Task :api-checker:core:classes
+> Task :api-checker:core:jar
+> Task :api-checker:gradle-plugins:compileJava
+> Task :api-checker:gradle-plugins:classes
+> Task :api-checker:gradle-plugins:jar
+
+> Configure project :
+Starting build with version 4.5.0-SNAPSHOT (commit id 23d53d24) using Gradle 9.9.3, Java 17 and Scala 2.13.18
+Build properties: ignoreFailures=false, maxParallelForks=1, maxScalacThreads=2, maxTestRetries=0
+
+> Task :coordinator-common:processResources NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :metadata:processResources
+> Task :group-coordinator:processResources
+> Task :raft:processResources
+> Task :mirror-coordinator:processResources
+> Task :server:processResources NO-SOURCE
+> Task :raft:createVersionFile
+> Task :server:createVersionFile
+> Task :server-common:processResources NO-SOURCE
+> Task :share-coordinator:processResources
+> Task :server-common:createVersionFile
+> Task :transaction-coordinator:processResources
+> Task :storage:processResources
+> Task :group-coordinator:group-coordinator-api:processResources NO-SOURCE
+> Task :storage:createVersionFile
+> Task :group-coordinator:group-coordinator-api:createVersionFile
+> Task :storage:storage-api:processResources NO-SOURCE
+> Task :storage:storage-api:createVersionFile
+> Task :clients:processResources
+> Task :tools:tools-api:processResources NO-SOURCE
+> Task :tools:tools-api:createVersionFile
+> Task :clients:createVersionFile
+> Task :clients:processTestFixturesResources NO-SOURCE
+> Task :group-coordinator:processTestFixturesResources NO-SOURCE
+> Task :metadata:processTestFixturesResources NO-SOURCE
+> Task :core:processTestResources
+> Task :raft:processTestFixturesResources NO-SOURCE
+> Task :server-common:processTestFixturesResources NO-SOURCE
+> Task :share-coordinator:processTestFixturesResources NO-SOURCE
+> Task :server:processTestFixturesResources
+> Task :storage:processTestFixturesResources NO-SOURCE
+> Task :storage:storage-api:processTestFixturesResources NO-SOURCE
+> Task :test-common:test-common-internal-api:processResources NO-SOURCE
+> Task :streams:processResources
+> Task :test-common:test-common-runtime:processResources
+> Task :streams:createStreamsVersionFile
+> Task :server:processTestResources
+> Task :test-common:test-common-util:compileJava
+> Task :test-common:test-common-util:processResources
+> Task :test-common:test-common-util:classes
+> Task :test-common:test-common-util:jar
+> Task :generator:compileJava
+> Task :generator:processResources NO-SOURCE
+> Task :generator:classes
+> Task :generator:jar
+
+> Task :raft:processMessages
+MessageGenerator: processed 1 Kafka message JSON file(s).
+
+> Task :storage:processMessages
+MessageGenerator: processed 5 Kafka message JSON file(s).
+
+> Task :metadata:processMessages
+MessageGenerator: processed 27 Kafka message JSON file(s).
+
+> Task :clients:processMessages
+MessageGenerator: processed 203 Kafka message JSON file(s).
+
+> Task :mirror-coordinator:processMessages
+MessageGenerator: processed 4 Kafka message JSON file(s).
+
+> Task :group-coordinator:processMessages
+MessageGenerator: processed 44 Kafka message JSON file(s).
+
+> Task :share-coordinator:processMessages
+MessageGenerator: processed 4 Kafka message JSON file(s).
+
+> Task :streams:processMessages
+MessageGenerator: processed 1 Kafka message JSON file(s).
+
+> Task :transaction-coordinator:processMessages
+MessageGenerator: processed 2 Kafka message JSON file(s).
+
+> Task :clients:compileJava
+> Task :clients:classes
+> Task :tools:tools-api:compileJava
+> Task :tools:tools-api:classes
+> Task :tools:tools-api:jar
+> Task :group-coordinator:group-coordinator-api:compileJava
+> Task :group-coordinator:group-coordinator-api:classes
+> Task :group-coordinator:group-coordinator-api:jar
+> Task :server-common:compileJava
+> Task :server-common:classes
+> Task :server-common:jar
+> Task :test-common:test-common-internal-api:compileJava
+> Task :test-common:test-common-internal-api:classes
+> Task :storage:storage-api:compileJava
+> Task :storage:storage-api:classes
+> Task :test-common:test-common-internal-api:jar
+> Task :storage:storage-api:jar
+> Task :storage:storage-api:compileTestFixturesJava
+> Task :storage:storage-api:testFixturesClasses
+> Task :storage:storage-api:testFixturesJar
+> Task :storage:compileJava
+> Task :storage:classes
+> Task :storage:jar
+> Task :clients:shadowJar
+> Task :clients:jar SKIPPED
+> Task :raft:compileJava
+> Task :raft:classes
+> Task :raft:jar
+
+> Task :clients:compileTestFixturesJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :metadata:compileJava
+> Task :metadata:classes
+> Task :clients:testFixturesClasses
+> Task :metadata:jar
+> Task :clients:testFixturesJar
+> Task :coordinator-common:compileJava
+> Task :raft:compileTestFixturesJava
+> Task :server-common:compileTestFixturesJava
+> Task :mirror-coordinator:compileJava
+> Task :share-coordinator:compileJava
+> Task :coordinator-common:classes
+> Task :coordinator-common:jar
+> Task :mirror-coordinator:classes
+> Task :mirror-coordinator:jar
+> Task :share-coordinator:classes
+> Task :share-coordinator:jar
+> Task :transaction-coordinator:compileJava
+> Task :transaction-coordinator:classes
+> Task :transaction-coordinator:jar
+> Task :share-coordinator:compileTestFixturesJava
+> Task :metadata:compileTestFixturesJava
+> Task :metadata:testFixturesClasses
+> Task :storage:compileTestFixturesJava
+> Task :raft:testFixturesClasses
+> Task :metadata:testFixturesJar
+> Task :server-common:testFixturesClasses
+> Task :server-common:testFixturesJar
+> Task :share-coordinator:testFixturesClasses
+> Task :raft:testFixturesJar
+> Task :storage:testFixturesClasses
+> Task :share-coordinator:testFixturesJar
+> Task :storage:testFixturesJar
+> Task :group-coordinator:compileJava
+> Task :group-coordinator:classes
+> Task :group-coordinator:jar
+> Task :group-coordinator:compileTestFixturesJava
+> Task :group-coordinator:testFixturesClasses
+> Task :group-coordinator:testFixturesJar
+> Task :streams:compileJava
+> Task :streams:classes
+> Task :streams:copyDependantLibs
+> Task :streams:jar
+> Task :server:compileJava
+> Task :server:classes
+> Task :core:compileJava NO-SOURCE
+> Task :server:jar
+> Task :server:compileTestFixturesJava
+> Task :server:testFixturesClasses
+> Task :server:testFixturesJar
+> Task :server:checkstyleMain
+> Task :server:spotbugsMain
+> Task :core:compileScala
+> Task :core:classes
+> Task :core:copyDependantLibs
+> Task :core:jar
+> Task :test-common:test-common-runtime:compileJava
+> Task :test-common:test-common-runtime:classes
+> Task :core:compileTestJava NO-SOURCE
+> Task :test-common:test-common-runtime:jar
+> Task :core:checkstyleMain
+> Task :server:compileTestJava
+> Task :server:testClasses
+> Task :server:checkstyleTest
+
+> Task :server:test
+
+Gradle Test Run :server:test > Gradle Test Executor 3 > ShareSessionCacheTest > testNoShareGroupListenerRegistered() PASSED
+
+Gradle Test Run :server:test > Gradle Test Executor 3 > ShareSessionCacheTest > testRemoveConnection() PASSED
+
+Gradle Test Run :server:test > Gradle Test Executor 3 > ShareSessionCacheTest > testResizeCachedSessions() PASSED
+
+Gradle Test Run :server:test > Gradle Test Executor 3 > ShareSessionCacheTest > testShareSessionCache() PASSED
+
+Gradle Test Run :server:test > Gradle Test Executor 3 > ShareSessionCacheTest > testRemoveIfConnectionMatches() PASSED
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :server:test
+
+Gradle Test Run :server:test > Gradle Test Executor 3 > ShareSessionCacheTest > testShareGroupListenerEvents() PASSED
+
+Gradle Test Run :server:test > Gradle Test Executor 3 > ShareSessionCacheTest > testShareGroupListenerEventsMultipleGroups() PASSED
+
+Gradle Test Run :server:test > Gradle Test Executor 3 > ShareSessionCacheTest > testMemberLeaveNotificationDoesNotEvictSessionReplacedDuringNotification() PASSED
+
+Gradle Test Run :server:test > Gradle Test Executor 3 > ShareSessionCacheTest > testRemoveAllSessions() PASSED
+
+Gradle Test Run :server:test > Gradle Test Executor 3 > ShareSessionCacheTest > testShareGroupListenerEventsOnStaleSession() PASSED
+
+> Task :server:copyTestXml SKIPPED
+> Task :core:spotbugsMain
+The following classes needed for analysis were missing:
+  org.apache.commons.validator.routines.InetAddressValidator
+
+> Task :core:compileTestScala
+> Task :core:testClasses
+> Task :core:checkstyleTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :core:test
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReplicaManagerFetchShouldProceed() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testDelayedInitializationShouldCompleteFetchRequest() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReleaseSessionWithNullShareSession() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReplicaManagerFetchShouldNotProceed() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeIncorrectGroupId() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeSessionUpdateThrowsWhenShareSessionNotFound() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testNewContextThrowsErrorWhenShareSessionNotFoundOnFinalEpoch() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeCompletesDelayedShareFetchRequest() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testGetErroneousAndValidTopicIdPartitions() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testShareGroupListenerReleasesAcquiredRecordsOnGenuineMemberLeave() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeSessionUpdateThrowsInvalidShareSessionEpochException() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testShareGroupListenerSkipsReleaseWhenSessionAlreadyReplacedByReconnect() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeIncorrectMemberId() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testNewContextReturnsFinalContextWithoutRequestData() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testCloseSharePartitionManager() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeSessionUpdateSuccessOnFinalEpoch() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testSharePartitionListenerOnFailed() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeIndividualOffsets() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testSharePartitionInitializationFailure() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testNewContextExistingSessionNewRequestWithInitialEpoch() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testSharePartitionListenerOnDeleted() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeSessionUpdateSuccessOnSubsequentEpoch() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testToForgetPartitions() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testZeroSizeShareSession() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testNewContextReturnsFinalContextWithRequestData() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testMultipleSequentialShareFetches() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testOnShareVersionToggle() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testSharePartitionListenerOnBecomingFollower() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testMemberLeaveRacingWithReconnectDoesNotEvictOrReleaseNewSession() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testSharePartitionInitializationExceptions() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testCachedTopicPartitionsWithNoTopicPartitions() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReplicaManagerFetchMultipleSharePartitionsException() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testPartitionLoadTimeMetricWithMultiplePartitions() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testShareGroupListenerWithEmptyCache() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeSessionUpdateThrowsOnInitialEpoch() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReleaseSessionWithIncorrectGroupId() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testPendingInitializationShouldCompleteFetchRequest() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testNewContextThrowsErrorWhenShareSessionCacheIsFullOnInitialEpoch() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testConcurrentInitialEpochRequestsClearsState() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testSubsequentShareSessionPartitionOrder() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testCachedTopicPartitionsForValidShareSessions() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testSharePartitionKey() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeMultiplePartition() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testNewContextReturnsFinalContextWhenTopicPartitionsArePresentInRequestData() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testShareFetchContextResponseSize() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReplicaManagerFetchException() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testNewContext() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReleaseSessionWithEmptyTopicPartitions() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testListenerRegistration() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testShareGroupListener() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testShareFetchProcessingExceptions() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReleaseSessionCompletesDelayedShareFetchRequest() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testShareSessionUpdateTopicIdsBrokerSide() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testNewContextThrowsErrorWhenAcknowledgeDataPresentOnInitialEpoch() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReleaseSessionDoesNotCompleteDelayedShareFetchRequest() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeEmptyPartitionCacheMap() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testFetchMessagesPreservesPartitionOrder() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeSinglePartition() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testSharePartitionPartialInitializationFailure() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReleaseSessionSuccess() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testAcknowledgeDoesNotCompleteDelayedShareFetchRequest() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testReleaseSessionWithIncorrectMemberId() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testCreateIdleShareFetchTask() PASSED
+
+Gradle Test Run :core:test > Gradle Test Executor 4 > SharePartitionManagerTest > testSubsequentShareSession() PASSED
+
+> Task :core:copyTestXml SKIPPED
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-fix-2rhhDs/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 48s
+108 actionable tasks: 108 executed
+build-exit=0
+{"buildExit": 0, "case": "kafka-24425", "errors": 0, "failing": [], "failures": 0, "failuresAllowed": false, "reports": 2, "revision": "23d53d245fbabf46a820258f6c0245e5a047c08d", "skipped": 0, "step": "fix", "testClasses": ["kafka.server.share.SharePartitionManagerTest", "org.apache.kafka.server.share.session.ShareSessionCacheTest"], "tests": 74}
+2 jar(s) kept; changed classes found: 8
+rm: cannot remove '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-fix-2rhhDs/gradle-home-kafka-24425-fix/caches/9.9.3': Directory not empty

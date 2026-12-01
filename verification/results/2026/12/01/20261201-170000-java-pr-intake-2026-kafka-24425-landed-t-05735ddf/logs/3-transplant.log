@@ -1,0 +1,414 @@
+transplanted clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/consumer/ShareConsumerTest.java
+transplanted core/src/test/java/kafka/server/share/SharePartitionManagerTest.java
+transplanted server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java
+case=kafka-24425 step=transplant revision=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f tool=gradle base=. door=http://127.0.0.1:18480/ phase=offline
+main modules: core server; jar modules: core server
+test classes at this pin: kafka.server.share.SharePartitionManagerTest org.apache.kafka.server.share.session.ShareSessionCacheTest 
+left out (the request says why): org.apache.kafka.clients.consumer.ShareConsumerTest
+
+Welcome to Gradle 9.9.3!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :api-checker:gradle-plugins:pluginDescriptors
+> Task :api-checker:gradle-plugins:processResources
+> Task :api-checker:core:compileJava
+> Task :api-checker:core:processResources NO-SOURCE
+> Task :api-checker:core:classes
+> Task :api-checker:core:jar
+> Task :api-checker:gradle-plugins:compileJava
+> Task :api-checker:gradle-plugins:classes
+> Task :api-checker:gradle-plugins:jar
+
+> Configure project :
+Starting build with version 4.5.0-SNAPSHOT (commit id 9c86d95c) using Gradle 9.9.3, Java 17 and Scala 2.13.18
+Build properties: ignoreFailures=false, maxParallelForks=1, maxScalacThreads=2, maxTestRetries=0
+
+> Task :coordinator-common:processResources NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :metadata:processResources
+> Task :group-coordinator:processResources
+> Task :mirror-coordinator:processResources
+> Task :raft:processResources
+> Task :server:processResources NO-SOURCE
+> Task :raft:createVersionFile
+> Task :server:createVersionFile
+> Task :server-common:processResources NO-SOURCE
+> Task :server-common:createVersionFile
+> Task :share-coordinator:processResources
+> Task :storage:processResources
+> Task :transaction-coordinator:processResources
+> Task :group-coordinator:group-coordinator-api:processResources NO-SOURCE
+> Task :storage:createVersionFile
+> Task :group-coordinator:group-coordinator-api:createVersionFile
+> Task :storage:storage-api:processResources NO-SOURCE
+> Task :storage:storage-api:createVersionFile
+> Task :clients:processResources
+> Task :tools:tools-api:processResources NO-SOURCE
+> Task :tools:tools-api:createVersionFile
+> Task :clients:createVersionFile
+> Task :clients:processTestFixturesResources NO-SOURCE
+> Task :group-coordinator:processTestFixturesResources NO-SOURCE
+> Task :core:processTestResources
+> Task :metadata:processTestFixturesResources NO-SOURCE
+> Task :raft:processTestFixturesResources NO-SOURCE
+> Task :server-common:processTestFixturesResources NO-SOURCE
+> Task :share-coordinator:processTestFixturesResources NO-SOURCE
+> Task :server:processTestFixturesResources
+> Task :storage:processTestFixturesResources NO-SOURCE
+> Task :storage:storage-api:processTestFixturesResources NO-SOURCE
+> Task :test-common:test-common-internal-api:processResources NO-SOURCE
+> Task :streams:processResources
+> Task :test-common:test-common-runtime:processResources
+> Task :streams:createStreamsVersionFile
+> Task :server:processTestResources
+> Task :test-common:test-common-util:compileJava
+> Task :test-common:test-common-util:processResources
+> Task :test-common:test-common-util:classes
+> Task :test-common:test-common-util:jar
+> Task :generator:compileJava
+> Task :generator:processResources NO-SOURCE
+> Task :generator:classes
+> Task :generator:jar
+
+> Task :raft:processMessages
+MessageGenerator: processed 1 Kafka message JSON file(s).
+
+> Task :storage:processMessages
+MessageGenerator: processed 5 Kafka message JSON file(s).
+
+> Task :metadata:processMessages
+MessageGenerator: processed 27 Kafka message JSON file(s).
+
+> Task :clients:processMessages
+MessageGenerator: processed 203 Kafka message JSON file(s).
+
+> Task :mirror-coordinator:processMessages
+MessageGenerator: processed 4 Kafka message JSON file(s).
+
+> Task :share-coordinator:processMessages
+MessageGenerator: processed 4 Kafka message JSON file(s).
+
+> Task :group-coordinator:processMessages
+MessageGenerator: processed 44 Kafka message JSON file(s).
+
+> Task :transaction-coordinator:processMessages
+MessageGenerator: processed 2 Kafka message JSON file(s).
+
+> Task :streams:processMessages
+MessageGenerator: processed 1 Kafka message JSON file(s).
+
+> Task :clients:compileJava
+> Task :clients:classes
+> Task :tools:tools-api:compileJava
+> Task :tools:tools-api:classes
+> Task :group-coordinator:group-coordinator-api:compileJava
+> Task :tools:tools-api:jar
+> Task :group-coordinator:group-coordinator-api:classes
+> Task :group-coordinator:group-coordinator-api:jar
+> Task :server-common:compileJava
+> Task :server-common:classes
+> Task :server-common:jar
+> Task :storage:storage-api:compileJava
+> Task :test-common:test-common-internal-api:compileJava
+> Task :test-common:test-common-internal-api:classes
+> Task :storage:storage-api:classes
+> Task :test-common:test-common-internal-api:jar
+> Task :storage:storage-api:jar
+> Task :storage:storage-api:compileTestFixturesJava
+> Task :storage:storage-api:testFixturesClasses
+> Task :storage:storage-api:testFixturesJar
+> Task :storage:compileJava
+> Task :storage:classes
+> Task :storage:jar
+> Task :clients:shadowJar
+> Task :clients:jar SKIPPED
+> Task :raft:compileJava
+> Task :raft:classes
+> Task :raft:jar
+> Task :metadata:compileJava
+> Task :metadata:classes
+> Task :metadata:jar
+
+> Task :clients:compileTestFixturesJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :clients:testFixturesClasses
+> Task :clients:testFixturesJar
+> Task :coordinator-common:compileJava
+> Task :raft:compileTestFixturesJava
+> Task :server-common:compileTestFixturesJava
+> Task :mirror-coordinator:compileJava
+> Task :share-coordinator:compileJava
+> Task :coordinator-common:classes
+> Task :coordinator-common:jar
+> Task :mirror-coordinator:classes
+> Task :mirror-coordinator:jar
+> Task :share-coordinator:classes
+> Task :share-coordinator:jar
+> Task :transaction-coordinator:compileJava
+> Task :transaction-coordinator:classes
+> Task :transaction-coordinator:jar
+> Task :share-coordinator:compileTestFixturesJava
+> Task :group-coordinator:compileJava
+> Task :metadata:compileTestFixturesJava
+> Task :group-coordinator:classes
+> Task :storage:compileTestFixturesJava
+> Task :metadata:testFixturesClasses
+> Task :metadata:testFixturesJar
+> Task :raft:testFixturesClasses
+> Task :raft:testFixturesJar
+> Task :server-common:testFixturesClasses
+> Task :server-common:testFixturesJar
+> Task :share-coordinator:testFixturesClasses
+> Task :share-coordinator:testFixturesJar
+> Task :storage:testFixturesClasses
+> Task :storage:testFixturesJar
+> Task :group-coordinator:jar
+> Task :group-coordinator:compileTestFixturesJava
+> Task :group-coordinator:testFixturesClasses
+> Task :group-coordinator:testFixturesJar
+> Task :streams:compileJava
+> Task :streams:classes
+> Task :streams:copyDependantLibs
+> Task :streams:jar
+> Task :server:compileJava
+> Task :server:classes
+> Task :core:compileJava NO-SOURCE
+> Task :server:jar
+> Task :server:compileTestFixturesJava
+> Task :server:testFixturesClasses
+> Task :server:testFixturesJar
+> Task :server:checkstyleMain
+> Task :server:spotbugsMain
+> Task :core:compileScala
+> Task :core:classes
+> Task :core:copyDependantLibs
+> Task :core:jar
+> Task :test-common:test-common-runtime:compileJava
+> Task :test-common:test-common-runtime:classes
+> Task :core:compileTestJava NO-SOURCE
+> Task :test-common:test-common-runtime:jar
+> Task :core:checkstyleMain
+
+> Task :server:compileTestJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:185: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        Mockito.verify(mockListener, Mockito.times(0)).onMemberLeave(groupId, memberId1, "conn-1");
+                                                      ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:199: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        Mockito.verify(mockListener, Mockito.times(1)).onMemberLeave(groupId, memberId1, "conn-1");
+                                                      ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:200: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        Mockito.verify(mockListener, Mockito.times(0)).onMemberLeave(groupId, memberId2, "conn-2");
+                                                      ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:207: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        Mockito.verify(mockListener, Mockito.times(1)).onMemberLeave(groupId, memberId1, "conn-1");
+                                                      ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:208: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        Mockito.verify(mockListener, Mockito.times(1)).onMemberLeave(groupId, memberId2, "conn-2");
+                                                      ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:235: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        Mockito.verify(mockListener, Mockito.times(1)).onMemberLeave(groupId1, memberId1, "conn-1");
+                                                      ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:238: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        Mockito.verify(mockListener, Mockito.times(0)).onMemberLeave(groupId2, memberId2, "conn-2");
+                                                      ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:265: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        Mockito.verify(mockListener, Mockito.times(0)).onMemberLeave(groupId, memberId1, "conn-1");
+                                                      ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:274: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        Mockito.verify(mockListener, Mockito.times(0)).onMemberLeave(groupId, memberId1, "conn-1");
+                                                      ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:287: error: cannot find symbol
+        assertNull(cache.removeIfConnectionMatches(key, "conn-2"));
+                        ^
+  symbol:   method removeIfConnectionMatches(ShareSessionKey,String)
+  location: variable cache of type ShareSessionCache
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:291: error: cannot find symbol
+        assertNull(cache.removeIfConnectionMatches(new ShareSessionKey(groupId, Uuid.randomUuid().toString()), "conn-1"));
+                        ^
+  symbol:   method removeIfConnectionMatches(ShareSessionKey,String)
+  location: variable cache of type ShareSessionCache
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:294: error: cannot find symbol
+        assertNotNull(cache.removeIfConnectionMatches(key, "conn-1"));
+                           ^
+  symbol:   method removeIfConnectionMatches(ShareSessionKey,String)
+  location: variable cache of type ShareSessionCache
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:317: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        }).when(mockListener).onMemberLeave(groupId, memberId, "conn-old");
+                             ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:323: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+        Mockito.verify(mockListener, Mockito.times(1)).onMemberLeave(groupId, memberId, "conn-old");
+                                                      ^
+  required: String,String
+  found:    String,String,String
+  reason: actual and formal argument lists differ in length
+14 errors
+
+> Task :server:compileTestJava FAILED
+
+> Task :core:spotbugsMain
+The following classes needed for analysis were missing:
+  org.apache.commons.validator.routines.InetAddressValidator
+
+> Task :core:compileTestScala
+[Error] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/core/src/test/java/kafka/server/share/SharePartitionManagerTest.java:3184:67:  error: <anonymous kafka.server.share.SharePartitionManagerTest$2> is not abstract and does not override abstract method onMemberLeave(String,String) in ShareGroupListener
+[Error] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/core/src/test/java/kafka/server/share/SharePartitionManagerTest.java:3185:13:  error: method does not override or implement a method from a supertype
+[Error] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/core/src/test/java/kafka/server/share/SharePartitionManagerTest.java:3189:32:  error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+javac exited with exit code 1
+
+> Task :core:compileTestScala FAILED
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':server:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:185: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          Mockito.verify(mockListener, Mockito.times(0)).onMemberLeave(groupId, memberId1, "conn-1");
+                                                        ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:199: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          Mockito.verify(mockListener, Mockito.times(1)).onMemberLeave(groupId, memberId1, "conn-1");
+                                                        ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:200: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          Mockito.verify(mockListener, Mockito.times(0)).onMemberLeave(groupId, memberId2, "conn-2");
+                                                        ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:207: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          Mockito.verify(mockListener, Mockito.times(1)).onMemberLeave(groupId, memberId1, "conn-1");
+                                                        ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:208: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          Mockito.verify(mockListener, Mockito.times(1)).onMemberLeave(groupId, memberId2, "conn-2");
+                                                        ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:235: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          Mockito.verify(mockListener, Mockito.times(1)).onMemberLeave(groupId1, memberId1, "conn-1");
+                                                        ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:238: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          Mockito.verify(mockListener, Mockito.times(0)).onMemberLeave(groupId2, memberId2, "conn-2");
+                                                        ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:265: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          Mockito.verify(mockListener, Mockito.times(0)).onMemberLeave(groupId, memberId1, "conn-1");
+                                                        ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:274: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          Mockito.verify(mockListener, Mockito.times(0)).onMemberLeave(groupId, memberId1, "conn-1");
+                                                        ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:287: error: cannot find symbol
+          assertNull(cache.removeIfConnectionMatches(key, "conn-2"));
+                          ^
+    symbol:   method removeIfConnectionMatches(ShareSessionKey,String)
+    location: variable cache of type ShareSessionCache
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:291: error: cannot find symbol
+          assertNull(cache.removeIfConnectionMatches(new ShareSessionKey(groupId, Uuid.randomUuid().toString()), "conn-1"));
+                          ^
+    symbol:   method removeIfConnectionMatches(ShareSessionKey,String)
+    location: variable cache of type ShareSessionCache
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:294: error: cannot find symbol
+          assertNotNull(cache.removeIfConnectionMatches(key, "conn-1"));
+                             ^
+    symbol:   method removeIfConnectionMatches(ShareSessionKey,String)
+    location: variable cache of type ShareSessionCache
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:317: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          }).when(mockListener).onMemberLeave(groupId, memberId, "conn-old");
+                               ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/tree/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java:323: error: method onMemberLeave in interface ShareGroupListener cannot be applied to given types;
+          Mockito.verify(mockListener, Mockito.times(1)).onMemberLeave(groupId, memberId, "conn-old");
+                                                        ^
+    required: String,String
+    found:    String,String,String
+    reason: actual and formal argument lists differ in length
+  14 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':core:compileTestScala' (registered by plugin class 'org.gradle.api.plugins.scala.ScalaBasePlugin').
+> javac returned non-zero exit code
+==============================================================================
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 21s
+104 actionable tasks: 104 executed
+build-exit=1
+{"buildExit": 1, "case": "kafka-24425", "errors": 0, "failing": [], "failures": 0, "failuresAllowed": false, "reports": 0, "revision": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f", "skipped": 0, "step": "transplant", "testClasses": ["kafka.server.share.SharePartitionManagerTest", "org.apache.kafka.server.share.session.ShareSessionCacheTest"], "tests": 0, "verdict": "does-not-build"}
+rm: cannot remove '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/001-d62a3a/work/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/.build-kafka-24425-transplant-7bU7wm/gradle-home-kafka-24425-transplant/caches/9.9.3': Directory not empty
