@@ -22,11 +22,11 @@ The list contains 50 bare URLs. Searches of the case directories in the availabl
 | apache/avro#3908 | written | Checked both conversion indexes, null guards, and the ReflectData regression. Named lookup identity after the null lookup remains open. |
 | apache/lucene#16582 | written | Read both query rewrite paths and the sparse-field regressions. Equal-alternative identity and ordered sparse hits remain open. One observation requires a three-document in-memory index. |
 | apache/commons-io#887 | written | Compared sorted lookup versus identity scan, write position, and both mixed-option regressions. Reversal and APPEND at nonempty content remain open. |
-| apache/parquet-java#3915 | not yet | Await the two-revision source review. |
-| FasterXML/jackson-databind#6462 | not yet | Await the two-revision source review. |
-| spring-projects/spring-framework#37599 | not yet | Await the two-revision source review. |
-| apache/lucene#16593 | not yet | Await the two-revision source review. |
-| apache/logging-log4j2#4420 | not yet | Await the two-revision source review. |
+| apache/parquet-java#3915 | written | Read both BinaryStatistics implementations and TestStatistics. Checked identity-based early return and copying of reused values against the pinned regression. Reversed updates and the post-mutation snapshot remain open. |
+| FasterXML/jackson-databind#6462 | written | Compared the tri-state supportsUpdate decision and the empty-content early return with JDKAtomicTypesDeserTest. Existing-reference identity for an empty holder remains an independent residual prediction. |
+| spring-projects/spring-framework#37599 | written | Compared both constructor versions and selectorsAreNotChangedByBuilderAfterBuild. Build/mutate reversal and the independent assignable-type history await public execution. |
+| apache/lucene#16593 | written | Compared the default predicate to the two bulk overrides and the tail-window checks. Calculated intermediate ordered candidates at offset 64. Runtime and speed remain open. |
+| apache/logging-log4j2#4420 | written | Read addStructuredData, union, prefix handling and sorted appendMap on the pins against Rfc5424LayoutTest. Reverse duplicate-key precedence and distinct prefixes within a merged element remain open. |
 | apache/avro#3822 | not yet | Await the two-revision source review. |
 | FasterXML/jackson-core#1695 | not yet | Await the two-revision source review. |
 | apache/commons-io#868 | not yet | Await the two-revision source review. |

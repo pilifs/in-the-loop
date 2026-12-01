@@ -386,3 +386,110 @@ Observe what a caller can read from each landed change and its immediate predece
 **Technical notes.** Use Commons IO’s root Maven artifact, java.nio.file.LinkOption.NOFOLLOW_LINKS, and byte-array origins. No filesystem is involved.
 
 **Sources.** [ByteArraySeekableByteChannel.java](https://github.com/apache/commons-io/blob/a3fa2e73455b38b678fbba4ffe8a1702e3438a14/src/main/java/org/apache/commons/io/channels/ByteArraySeekableByteChannel.java) · [ByteArraySeekableByteChannel.java (parent)](https://github.com/apache/commons-io/blob/e92868f9f146e15a42133ad7c84b17e69a5dc758/src/main/java/org/apache/commons/io/channels/ByteArraySeekableByteChannel.java) · [ByteArraySeekableByteChannelTest.java](https://github.com/apache/commons-io/blob/a3fa2e73455b38b678fbba4ffe8a1702e3438a14/src/test/java/org/apache/commons/io/channels/ByteArraySeekableByteChannelTest.java) · [IO-894](https://issues.apache.org/jira/browse/IO-894).
+
+## apache/parquet-java#3915 · parquet-java #3915 — Keep binary bounds and skip work on repeated bound instances
+
+**Change and revisions.** Merged. GH-3913: Avoid Comparing Equal Binary Statistics Values. Compare parent `e6079db9ab9cded591550b9d5953043b41872061` with landed `7b7840097ea5d26332d4290a07479d2c23c1ce54`. Submitted head `723d973d57f658518dc4ad55724cc3231eaec2d3`. Target tip `6cf8332a53891149b619ef9fe4fae91ba1c6c559`. [PR](https://github.com/apache/parquet-java/pull/3915) · [Immutable comparison](https://github.com/apache/parquet-java/compare/e6079db9ab9cded591550b9d5953043b41872061...7b7840097ea5d26332d4290a07479d2c23c1ce54)
+
+**Public scenario.** Use `new BinaryStatistics()` and distinct recording spies on actual `Binary.fromConstantByteArray` values L=[10] and H=[30], as in the landed regression. Seed with L then H. Clear interactions, update L then H, and capture interaction counts before inspecting bounds. Read `genericGetMin()`, `genericGetMax()` and the bound bytes in that order. Repeat on fresh statistics with only the final update order reversed.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/parquet-java#3915.1 · Intent | Update the already-established bounds in order L, H. | Parent calls into the value spies during comparison. Merge records zero calls during these two updates. Both retain the exact L and H objects as min and max with bytes [10] and [30]. | Reusing the identical bound cannot improve either extremum. The regression checks no interactions before readback. | A call on the merge, no calls on the parent, or a changed bound identity or value. |
+| apache/parquet-java#3915.2 · Variation | Reverse only the two measured updates to H, L. | Both retain the same ordered min/max pair (L,H); positive comparison interactions before become zero after. | The extrema of the fixed values do not depend on which bound was repeated first. | Either order changes a bound or only one ordering eliminates calls. |
+| apache/parquet-java#3915.3 · Control | Pass one new constant Binary instance with content [10], distinct from L. | Both retain L and H by identity and continue to examine value bytes through the comparison path. | Byte equality does not replace an existing equal extremum under the strict comparison. | The new equal instance displaces L, or the equal bytes produce a higher maximum. |
+| apache/parquet-java#3915.4 · Challenge | On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again. | Both read [10]/[30] in that order on both reads. | Reusable storage is copied into the bounds. The second update represents a new value and subsequent caller writes cannot alter either snapshot. | One bound tracks a later caller write or the second maximum stays at 10. |
+
+**Evidence and limits.** The added tests spy on constant Binary values and inspect both bounds. The reused-storage check follows the public input through a second read after a caller mutation. Min/max values alone would miss the comparison work on equal instances. No local runtime call or timing was made.
+
+**Technical notes.** Parquet’s `parquet-column` module and its existing Mockito test fixture suffice. Capture interactions after seeding and before any getter inspects a spy. The shipped no-argument constructor selects the binary comparator. No Parquet writer or filesystem is involved.
+
+**Sources.** [BinaryStatistics.java](https://github.com/apache/parquet-java/blob/7b7840097ea5d26332d4290a07479d2c23c1ce54/parquet-column/src/main/java/org/apache/parquet/column/statistics/BinaryStatistics.java) · [TestStatistics.java](https://github.com/apache/parquet-java/blob/7b7840097ea5d26332d4290a07479d2c23c1ce54/parquet-column/src/test/java/org/apache/parquet/column/statistics/TestStatistics.java) · [Issue #3913](https://github.com/apache/parquet-java/issues/3913)
+
+## FasterXML/jackson-databind#6462 · jackson-databind #6462 — Update an AtomicReference when the value deserializer has no update opinion
+
+**Change and revisions.** Merged. Fix #6461: treat a `null` `supportsUpdate()` as "may update" in `ReferenceTypeDeserializer`. Compare parent `03bfcb7481207dc53e6d09be6389bad77576f0e4` with landed `1019408ac599fe3a283791a64fad6f2f5cb58b3c`. Submitted head `77c4e9deed515735e92121d4268241f0d61e1f05`. Target tip `03bfcb7481207dc53e6d09be6389bad77576f0e4`. [PR](https://github.com/FasterXML/jackson-databind/pull/6462) · [Immutable comparison](https://github.com/FasterXML/jackson-databind/compare/03bfcb7481207dc53e6d09be6389bad77576f0e4...1019408ac599fe3a283791a64fad6f2f5cb58b3c)
+
+**Public scenario.** Register a StringDeserializer subclass through SimpleModule on a Jackson 2 ObjectMapper. Its supportsUpdate returns a configurable Boolean. Make an AtomicReference<String> holding "a", then call mapper.readerForUpdating(ref).readValue on the JSON string "b". Record the return identity and ref.get() even after failure.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| FasterXML/jackson-databind#6462.1 · Intent | supportsUpdate returns null. | Parent fails with NullPointerException at the update decision (inspect the cause if wrapped) and ref still contains "a". Landed returns the original ref containing "b". | Null means capability unknown. The pinned test asserts reference identity and content. | A different value or reference is returned, or the failed call modifies its input. |
+| FasterXML/jackson-databind#6462.2 · Variation | Change only the update opinion to Boolean.TRUE. | Both return the original ref containing "b". | An affirmative response selects the merge route on both pins. | Either pin throws or fails to update the supplied holder. |
+| FasterXML/jackson-databind#6462.3 · Control | Use Boolean.FALSE with the same input. | Both return the original holder with a newly deserialized "b". | The value may be replaced while its enclosing reference is updated. | The supplied reference retains "a" or identity changes. |
+| FasterXML/jackson-databind#6462.4 · Challenge | Keep the null opinion and add a second Java alias pointing to the original holder. Read that alias immediately after the call. | Parent alias remains "a" after failure. Landed alias reads "b". | Observation through an independent alias distinguishes mutation from a replacement holder. | The return looks right but the alias has stale contents. |
+| FasterXML/jackson-databind#6462.5 · Remaining defect | Keep the null opinion and change the holder's initial value to null. | Parent still fails and the original remains empty. Landed is predicted to return a different AtomicReference holding "b" while the original stays empty. | The empty-content branch calls referenceValue, bypassing updateReference. This loses the updating reader's holder identity. | Landed fills the original and returns that same reference. |
+
+**Evidence and limits.** The issue and landed regression cover the unknown opinion with non-null prior content. The older failure and the new empty-holder prediction follow different branches. Reading only the returned contents hides the second discrepancy.
+
+**Technical notes.** Jackson 2 com.fasterxml.jackson.databind, src/main ReferenceTypeDeserializer. Use the registration and reader pattern in JDKAtomicTypesDeserTest. Choose a fresh holder for every call.
+
+**Sources.** [ReferenceTypeDeserializer.java](https://github.com/FasterXML/jackson-databind/blob/1019408ac599fe3a283791a64fad6f2f5cb58b3c/src/main/java/com/fasterxml/jackson/databind/deser/std/ReferenceTypeDeserializer.java) · [JDKAtomicTypesDeserTest.java](https://github.com/FasterXML/jackson-databind/blob/1019408ac599fe3a283791a64fad6f2f5cb58b3c/src/test/java/com/fasterxml/jackson/databind/deser/jdk/JDKAtomicTypesDeserTest.java) · [Issue #6461](https://github.com/FasterXML/jackson-databind/issues/6461)
+
+## spring-projects/spring-framework#37599 · spring-framework #37599 — Freeze handler selectors when a predicate is built
+
+**Change and revisions.** [Merged PR](https://github.com/spring-projects/spring-framework/pull/37599). HandlerTypePredicate now copies the builder’s base packages, assignable types and annotations. Landed comparison [b34ac80089f828a65a86a8453eb95d2e206fee5e → a5e9021c0c1b0814f6e56f36a79d7169895cc29c](https://github.com/spring-projects/spring-framework/compare/b34ac80089f828a65a86a8453eb95d2e206fee5e...a5e9021c0c1b0814f6e56f36a79d7169895cc29c). Submitted head `4fa7e5e34dfa84c8e2dc87da5c6fbe13a1d39c9c`; target tip `4892cf7a93ce3c679c92c00c383f0caf76645cb6`.
+
+**Public scenario.** Initialize HandlerTypePredicate.builder().basePackage("org.example.api"). Let B mean build and retain p, and M mean add basePackage("java.lang") to that builder. After both operations test String.class against p and against a fresh build q.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| spring-projects/spring-framework#37599.1 · Intent | Perform B then M. | Parent [p(String),q(String)] = [true,true] → landed [false,true]. | Only the later predicate was built with a package matching java.lang.String. | Both landed predicates change together or the newly built one cannot see the added package. |
+| spring-projects/spring-framework#37599.2 · Variation | Reverse only the operations to M then B. | Both give [true,true]. | Both builds now follow the builder mutation. | The retained predicate fails to include a selector present at its construction. |
+| spring-projects/spring-framework#37599.3 · Control | Perform B then M but test a concrete org.example.api.Controller fixture. | Both p and q match on both revisions. | The original package was included throughout. | Earlier selectors disappear when the builder gains a package. |
+| spring-projects/spring-framework#37599.4 · Challenge | With B then M use a fresh second builder mutation assignableType(Runnable.class). Test a fixture outside both packages implementing Runnable against the same p and a new build. | Parent gives [true,true], landed [false,true]. | Selector sources are disjunctive and share the same snapshot boundary. | A package-only defensive copy leaves the earlier predicate matching the added type. |
+
+**Evidence and limits.** The PR reports a failing assertion before the change. HandlerTypePredicateTests exercises all three collections. Testing only the newest build misses mutation of predicates already in use.
+
+**Technical notes.** The public predicate and builder in spring-web operate on Class objects. No MVC registration or application context is needed.
+
+**Sources.** [HandlerTypePredicate.java](https://github.com/spring-projects/spring-framework/blob/a5e9021c0c1b0814f6e56f36a79d7169895cc29c/spring-web/src/main/java/org/springframework/web/method/HandlerTypePredicate.java) · [HandlerTypePredicate.java (parent)](https://github.com/spring-projects/spring-framework/blob/b34ac80089f828a65a86a8453eb95d2e206fee5e/spring-web/src/main/java/org/springframework/web/method/HandlerTypePredicate.java) · [HandlerTypePredicateTests.java](https://github.com/spring-projects/spring-framework/blob/a5e9021c0c1b0814f6e56f36a79d7169895cc29c/spring-web/src/test/java/org/springframework/web/method/HandlerTypePredicateTests.java) · [spring-web.gradle](https://github.com/spring-projects/spring-framework/blob/a5e9021c0c1b0814f6e56f36a79d7169895cc29c/spring-web/spring-web.gradle).
+
+## apache/lucene#16593 · lucene #16593 — Preserve the candidate window when masking live documents in bulk
+
+**Change and revisions.** Merged. Implement Bits#applyMask in bulk for DenseLiveDocs and SparseLiveDocs. Compare parent `8e3801b7655a01b4b47653e0e9c264a0f67cfeca` with landed `25c489a9babe1e08b76dd2a10b6d3609b0d34f39`. Submitted head `6737f50b82cccc8a3fae3d02a69c560aefe7c58f`. Target tip `c2f95d9c193e40566781dff6e85d5624b3e09857`. [PR](https://github.com/apache/lucene/pull/16593) · [Immutable comparison](https://github.com/apache/lucene/compare/8e3801b7655a01b4b47653e0e9c264a0f67cfeca...25c489a9babe1e08b76dd2a10b6d3609b0d34f39)
+
+**Public scenario.** Use DenseLiveDocs.builder(liveBits,68).build() twice. Set all 68 bits except 65 for mask A and except 66 for B. Start a four-bit FixedBitSet with all bits set. Apply each public Bits.applyMask(window,64) in turn and enumerate the remaining local indices in increasing order after each call.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/lucene#16593.1 · Intent | A then B, window based at 64 | Both give [0,2,3] then [0,3]. | Each surviving local index i requires both a candidate bit and a live bit at 64+i. A clears local 1 and B clears local 2. | A cleared local bit survives or a previously cleared one reappears. |
+| apache/lucene#16593.2 · Variation | Reverse only the sequence of masks to B then A | Both give [0,1,3] then [0,3]. | The intermediate state records which deletion applied first. Intersections commute in the final state. | A reversed intermediate sequence or a different final membership. |
+| apache/lucene#16593.3 · Control | Use a mask with no deletions on the original four candidates | Both retain [0,1,2,3]. | Applying a true mask is the identity even in the last window. | A trailing document is dropped or an index outside the window appears. |
+| apache/lucene#16593.4 · Challenge | Replace the backing representation for A and B with SparseLiveDocs.builder(deletedBits,68).build(), each with only its respective deleted bit; retain A then B | Both give the two intent sequences. For each of 64..67 check get(doc) against the known deletion before applying either mask. | The sparse representation stores deleted bits and the dense representation stores live bits, so a mistaken complement changes individual readback. | Sparse get or the resulting ordered window differs from the explicit oracle. |
+
+**Evidence and limits.** The PR changes dense intersection and sparse subtraction from per-candidate to bulk operations. The live-doc tests and benchmark cover implementation paths. These calls can refute a semantic regression, but supply no timing evidence.
+
+**Technical notes.** lucene/core Gradle module. The shipped dense and sparse builders accept ordinary in-memory bitsets. No index or reader is necessary. Enumerate set bits in increasing index order with the public FixedBitSet API.
+
+**Sources.** [Bits.java](https://github.com/apache/lucene/blob/25c489a9babe1e08b76dd2a10b6d3609b0d34f39/lucene/core/src/java/org/apache/lucene/util/Bits.java) · [DenseLiveDocs.java](https://github.com/apache/lucene/blob/25c489a9babe1e08b76dd2a10b6d3609b0d34f39/lucene/core/src/java/org/apache/lucene/util/DenseLiveDocs.java) · [SparseLiveDocs.java](https://github.com/apache/lucene/blob/25c489a9babe1e08b76dd2a10b6d3609b0d34f39/lucene/core/src/java/org/apache/lucene/util/SparseLiveDocs.java) · [TestLiveDocs.java](https://github.com/apache/lucene/blob/25c489a9babe1e08b76dd2a10b6d3609b0d34f39/lucene/core/src/test/org/apache/lucene/util/TestLiveDocs.java)
+
+## apache/logging-log4j2#4420 · logging-log4j2 #4420 — Merge duplicate syslog structured-data IDs with deterministic field precedence
+
+**Change and revisions.** Merged. Fix merging of structured data elements with the same SD-ID in `Rfc5424Layout`. Compare parent `5077b39cefdd83aaddff50d01a4d737ccb318e07` with landed `0abfa7ded449895129656ad80b946b3bb2869606`. Submitted head `7c4b8f19473eaf1a0673af497b5c6ffe139cae9f`. Target tip `fa95dbb53261dde1f1f13a5c56d6cde8b2f9596d`. [PR](https://github.com/apache/logging-log4j2/pull/4420) · [Immutable comparison](https://github.com/apache/logging-log4j2/compare/5077b39cefdd83aaddff50d01a4d737ccb318e07...0abfa7ded449895129656ad80b946b3bb2869606)
+
+**Public scenario.** Use Rfc5424Layout.newBuilder().build() and a Log4jLogEvent holding a StructuredDataCollectionMessage. Make messages A and B with bare ID "Transfer" and type "Audit". Give A the fields Key=one and A=x, B the fields Key=two and B=y. Extract the one Transfer element from toSerializable(event). Check exact parameter order and the value of the duplicate key.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/logging-log4j2#4420.1 · Intent | Messages [A,B]. | Parent fails at merge with NullPointerException. Landed emits [Transfer@32473 A="x" B="y" Key="two"] once. | The later map overwrites Key, the default enterprise number qualifies the ID, and serialization sorts parameter names. | Two elements, wrong final Key, changed order or an exception on the landed pin. |
+| apache/logging-log4j2#4420.2 · Variation | Reverse only the message order to [B,A]. | Parent again fails. Landed emits [Transfer@32473 A="x" B="y" Key="one"] once. | Reversal changes key precedence while preserving alphabetical parameter order. | Key remains two or the parameters are emitted in insertion order. |
+| apache/logging-log4j2#4420.3 · Control | Use A alone. | Both emit [Transfer@32473 A="x" Key="one"] once. | A single element requires formatting but no union. | Either revision loses a field or changes its output order. |
+| apache/logging-log4j2#4420.4 · Challenge | On the original history use explicit ID Transfer@32473 for both messages. Read both input maps again after formatting. | Parent raises UnsupportedOperationException. Landed emits the original expected element and leaves both inputs unchanged. | The spelling now already contains the enterprise number. An immutable message map must be copied before union. | The landed string depends on ID spelling, or formatting mutates either source. |
+| apache/logging-log4j2#4420.5 · Remaining defect | Put login=joe into event context data, use message ID mdc with Amount=1, and set mdcPrefix="ctx." and eventPrefix="evt.". | Parent fails merging that bare ID. Landed is predicted to emit ctx.Amount followed by ctx.login, losing the event-specific prefix. | The builder documents distinct sources for those two prefixes. The merged element retains a single prefix from its MDC predecessor. | The merged output uses evt.Amount and ctx.login exactly once each. |
+
+**Evidence and limits.** The PR reports two exception types under a reflection-based run with assertion stand-ins. The landed tests cover distinct fields, both ID spellings and an MDC collision. A substring test of two disjoint fields cannot establish repeated-key precedence or source-specific prefixes.
+
+**Technical notes.** Use log4j-api plus log4j-core, both in process. Fresh layout and event objects suffice. Ignore the timestamp/header and inspect the single SD element, preserving its parameter order.
+
+**Sources.** [Rfc5424LayoutTest.java](https://github.com/apache/logging-log4j2/blob/0abfa7ded449895129656ad80b946b3bb2869606/log4j-core-test/src/test/java/org/apache/logging/log4j/core/layout/Rfc5424LayoutTest.java) · [Rfc5424Layout.java](https://github.com/apache/logging-log4j2/blob/0abfa7ded449895129656ad80b946b3bb2869606/log4j-core/src/main/java/org/apache/logging/log4j/core/layout/Rfc5424Layout.java)
