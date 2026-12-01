@@ -1,0 +1,82 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1674",
+  "revisions": {
+    "parent": "1c360ab05ec5bd851961419e7b69cd87a47ec660",
+    "fix": "b3dcdf6352b5955b46f9df743d76182a9cf1b407"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "jackson-core-1674",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/35246afe00a4ff49201983ca3be413b909a99959792f8e21fad0016af38649cc.json",
+      "receipt": "verification/readiness/receipts/35246afe00a4ff49201983ca3be413b909a99959792f8e21fad0016af38649cc.json",
+      "receiptKey": "35246afe00a4ff49201983ca3be413b909a99959792f8e21fad0016af38649cc",
+      "job": "20261201-100000-java-pr-project-dept-jackson-core-1674-la-4d0efe11",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "0a0ccc96888304d3d22205dbea5481fd587e862ea3ca13f721eac59984c9cfaf",
+      "testsExecuted": 18,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/artifacts-fix.json",
+          "sha256": "6a30b0c48fce2ac3cb6b0e7be5200aedd9f95937a5fbf246060e3b24041640c5",
+          "contents": {
+            "case": "jackson-core-1674",
+            "changedSources": [
+              "tools/jackson/core/Base64Variant"
+            ],
+            "jars": [
+              {
+                "bytes": 607230,
+                "changedClasses": {
+                  "tools/jackson/core/Base64Variant$PaddingReadBehaviour.class": "af8a9cfaf222a0f251ae0b0bef137182e008f585f9ff7110784377f6019ed7aa",
+                  "tools/jackson/core/Base64Variant.class": "b9b3e99473f8ac752d39ac69ad2e8cd0391a07e35b260edd56489b50120939a4"
+                },
+                "name": "jackson-core-3.3.0-SNAPSHOT.jar",
+                "sha256": "e58582185f1e57920284695cc3d324564303b99d47a610b000675d94e191eb96"
+              }
+            ],
+            "revision": "b3dcdf6352b5955b46f9df743d76182a9cf1b407",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/artifacts-parent.json",
+          "sha256": "53fa1756d42fde591975c430d8df1710ef08c016dac24b63aae670908c5619e2",
+          "contents": {
+            "case": "jackson-core-1674",
+            "changedSources": [
+              "tools/jackson/core/Base64Variant"
+            ],
+            "jars": [
+              {
+                "bytes": 606992,
+                "changedClasses": {
+                  "tools/jackson/core/Base64Variant$PaddingReadBehaviour.class": "265f469485ed00230ad1a880b679b7fe0f6b0f40fbf201a5a50a1d9436a79c12",
+                  "tools/jackson/core/Base64Variant.class": "10a9f3fefa41f08a318b7d00209c67f7afb4abd27682385a4f171d057e5cc913"
+                },
+                "name": "jackson-core-3.3.0-SNAPSHOT.jar",
+                "sha256": "d1667a88696ed2e87016fa4ee2d1c4ee8de37880a95c8c4fda5da4c37b90a113"
+              }
+            ],
+            "revision": "1c360ab05ec5bd851961419e7b69cd87a47ec660",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

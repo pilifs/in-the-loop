@@ -1,0 +1,90 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/logging-log4j2/pull/4474",
+  "revisions": {
+    "parent": "a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c",
+    "fix": "140ff0af9c1b56268bf42af2e48503fe1a6ae99a"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "logging-log4j2-4474",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd.json",
+      "receipt": "verification/readiness/receipts/c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd.json",
+      "receiptKey": "c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd",
+      "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4474-e5f454e2",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "3f52aa45e161ccf8539263a5cf5bf28a0f9418b8ca2c78c1f66dd615b6c9016b",
+      "testsExecuted": 7,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/artifacts-fix.json",
+          "sha256": "14a1faaf585fe3d9b26fda30e5a70c2e2504129e65fa58833cf38b524ced561e",
+          "contents": {
+            "case": "logging-log4j2-4474",
+            "changedSources": [
+              "org/apache/logging/log4j/core/config/builder/api/ConfigurationBuilder",
+              "org/apache/logging/log4j/core/config/builder/impl/DefaultConfigurationBuilder",
+              "org/apache/logging/log4j/core/util/KeyValuePair"
+            ],
+            "jars": [
+              {
+                "bytes": 2052240,
+                "changedClasses": {
+                  "org/apache/logging/log4j/core/config/builder/api/ConfigurationBuilder.class": "394eecf2805b4952d97eb8021fbf52632ecf639b45227aaad539384f537b0734",
+                  "org/apache/logging/log4j/core/config/builder/impl/DefaultConfigurationBuilder.class": "bd928d182b0a1f0ca3f9440d14bd10757711618e1f9d763d76e5c3cbe8560f57",
+                  "org/apache/logging/log4j/core/util/KeyValuePair$Builder.class": "837ce48a4a2c6694eae25e70677f9b78d9baef0762f6943e033531304773050d",
+                  "org/apache/logging/log4j/core/util/KeyValuePair.class": "c6fa114cfd4052b2c6b51ba854df47ee659910231041a32d967677dc0c0dae64"
+                },
+                "name": "log4j-core-2.27.0-SNAPSHOT.jar",
+                "sha256": "187f20567ae0790f9658b07035c874221fdbbaa7643439ecfd056beca3b6519a"
+              }
+            ],
+            "revision": "140ff0af9c1b56268bf42af2e48503fe1a6ae99a",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/artifacts-parent.json",
+          "sha256": "8a55b4c04d25cddf5806fee836e086e0f3aaa09a484b06632a56dd1182b5a449",
+          "contents": {
+            "case": "logging-log4j2-4474",
+            "changedSources": [
+              "org/apache/logging/log4j/core/config/builder/api/ConfigurationBuilder",
+              "org/apache/logging/log4j/core/config/builder/impl/DefaultConfigurationBuilder",
+              "org/apache/logging/log4j/core/util/KeyValuePair"
+            ],
+            "jars": [
+              {
+                "bytes": 2051987,
+                "changedClasses": {
+                  "org/apache/logging/log4j/core/config/builder/api/ConfigurationBuilder.class": "d5e51d1acaca2268384d46b776780fe7bb463fe34f4630ae8469757c931bc51c",
+                  "org/apache/logging/log4j/core/config/builder/impl/DefaultConfigurationBuilder.class": "8af9cd68a873c7b9ff1bb5ab4e1298a4da3e09cc4d03a177edd1b0149ffc70cc",
+                  "org/apache/logging/log4j/core/util/KeyValuePair$Builder.class": "9df2e018aae39b89d851e497341d07d1a592bbd853d1d48392d508c438a42d3f",
+                  "org/apache/logging/log4j/core/util/KeyValuePair.class": "0f6351286cbf7dfce9a110b3b5a289b0f764501af5f1922e301e5dc8e963ad5b"
+                },
+                "name": "log4j-core-2.27.0-SNAPSHOT.jar",
+                "sha256": "a30fb2434578821d9672fb88681574b43e7b42469b1424509d3af96ec706b12a"
+              }
+            ],
+            "revision": "a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

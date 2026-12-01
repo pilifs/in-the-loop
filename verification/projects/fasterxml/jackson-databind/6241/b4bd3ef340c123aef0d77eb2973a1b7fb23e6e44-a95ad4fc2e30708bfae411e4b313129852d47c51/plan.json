@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6241",
+  "revisions": {
+    "parent": "b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44",
+    "fix": "a95ad4fc2e30708bfae411e4b313129852d47c51"
+  },
+  "summary": "Use a getter annotated for both map keys and scalar values in either context",
+  "entry": "Mirror MapKeyAnnotationsTest's OuterWithGetter: one public getter carrying @JsonKey and @JsonValue returns an Inner with annotated key and value strings. There are no other visible outer properties. Create objects A=(ka,va) and B=(kb,vb). Serialize a List of the two with a default ObjectMapper (FAIL_ON_EMPTY_BEANS enabled).",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6241.1",
+      "role": "Intent",
+      "domain": "List [A,B] as ordinary values",
+      "statement": "Parent fails with InvalidDefinitionException on the first outer value. Landed emits the JSON array of strings [\"va\",\"vb\"] in order.",
+      "basis": "@JsonValue selects the nested value accessor and List order is contractual. The PR identifies the getter being registered only for keys.",
+      "falsifier": "Empty objects, key strings, a reversed list or rejection on landed.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6241.2",
+      "role": "Variation",
+      "domain": "Reverse only the list order to [B,A]",
+      "statement": "Parent fails on B. Landed yields [\"vb\",\"va\"].",
+      "basis": "The selected scalar belongs to the current instance, including after a serializer has been cached.",
+      "falsifier": "Landed repeats the first scalar or retains the original order.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6241.3",
+      "role": "Control",
+      "domain": "Serialize a singleton map mapping A to the literal string ok",
+      "statement": "Both yield the one property ka with string value ok.",
+      "basis": "@JsonKey already governed the key path before the change.",
+      "falsifier": "A field called va or an empty key.",
+      "control": "Independent expected readback: @JsonKey already governed the key path before the change."
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6241.4",
+      "role": "Challenge",
+      "domain": "Serialize a LinkedHashMap mapping A→B then B→A. Read its output with an independent streaming parser and record field names and text values in sequence",
+      "statement": "Parent fails on the first map value. Landed gives (ka,vb) then (kb,va) and the object ends.",
+      "basis": "One graph uses both key and value accessors on both objects. Field order follows LinkedHashMap with key sorting disabled by default.",
+      "falsifier": "Correct root-list result but wrong field/value pairing or an extra property.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Use a getter annotated for both map keys and scalar values in either context",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports an empty-bean InvalidDefinitionException and gives results for its Java 21 verification. The regression distinguishes root, key, map-value and disabled-annotation cases. Key-only serialization by itself cannot expose the defect.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[POJOPropertiesCollector.java](https://github.com/FasterXML/jackson-databind/blob/a95ad4fc2e30708bfae411e4b313129852d47c51/src/main/java/com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector.java) · [MapKeyAnnotationsTest.java](https://github.com/FasterXML/jackson-databind/blob/a95ad4fc2e30708bfae411e4b313129852d47c51/src/test/java/com/fasterxml/jackson/databind/ser/jdk/MapKeyAnnotationsTest.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-databind/6241/b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44-a95ad4fc2e30708bfae411e4b313129852d47c51/public",
+    "setupTask": "landed-tests"
+  }
+}

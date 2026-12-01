@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T09:25:20.737Z",
-  "duration_seconds": 616470,
+  "ended": "2026-12-01T14:22:52.985Z",
+  "duration_seconds": 634322,
   "stats": {
-    "turns": 56,
-    "api_calls": 9177,
-    "tool_calls": 22286,
-    "tool_errors": 467,
+    "turns": 57,
+    "api_calls": 9211,
+    "tool_calls": 22388,
+    "tool_errors": 471,
     "compactions": 39,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 12453552,
-      "output_tokens": 5417789,
-      "cache_read_input_tokens": 2535694080,
+      "input_tokens": 12627594,
+      "output_tokens": 5431975,
+      "cache_read_input_tokens": 2541113344,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12063,
-    "exec": 8747,
-    "apply_patch": 1191,
+    "Bash": 12129,
+    "exec": 8781,
+    "apply_patch": 1193,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -545,6 +545,7 @@
     "verification/product-behaviour/transfer_controls.py",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/hints.md",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public/caller/PublicCaller.java",
+    "verification/setups/java-pr-project-depth/case_task.sh",
     "verification/setups/pr-commons-cli-443-4dde07de0306/build.py",
     "verification/setups/spring-boot-t01-t10/case_task.sh",
     "verification/startup-facts/spring_declaration.py",
@@ -1383,24 +1384,24 @@
     {
       "index": 39,
       "started": "2026-12-01T09:12:05.759Z",
-      "ended": "2026-12-01T09:25:20.737Z",
-      "turns": 1,
-      "api_calls": 16,
+      "ended": "2026-12-01T14:22:52.985Z",
+      "turns": 2,
+      "api_calls": 50,
       "usage": {
-        "input_tokens": 59085,
-        "output_tokens": 13610,
-        "cache_read_input_tokens": 992000,
+        "input_tokens": 233127,
+        "output_tokens": 27796,
+        "cache_read_input_tokens": 6411264,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 81457
+      "peak_context_tokens": 199599
     }
   ],
   "log": {
-    "sha256": "074606acf8cc1459b65641e56ed9bbf32014831b5d45c0e6203ab237d719e640",
-    "bytes": 148782002,
-    "lines": 72200,
-    "gzip_bytes": 27097892,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/074606acf8cc1459b65641e56ed9bbf32014831b5d45c0e6203ab237d719e640.jsonl.gz"
+    "sha256": "265e75c39ae590db2e3c20b21604399241970852cd8f3ad30d93f4f6e53c56b7",
+    "bytes": 150069233,
+    "lines": 72474,
+    "gzip_bytes": 27395472,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/265e75c39ae590db2e3c20b21604399241970852cd8f3ad30d93f4f6e53c56b7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5862,6 +5863,14 @@
       "summary": "Specify stream encoding, wildcard and timestamp behavior",
       "body": "Add the first three project-depth cases and the ordered progress ledger. Reviewed the landed sources and tests, checked public observations and one-input variations against the pins, and ran the changed-file selector. No repository tests apply to the Markdown files.",
       "log_sha256": "074606acf8cc1459b65641e56ed9bbf32014831b5d45c0e6203ab237d719e640"
+    },
+    {
+      "change_id": "uxonnymrnzosxqwmorqzypyprkoknrqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 50 project-depth comparisons (verification pending)",
+      "body": "Bind 217 finite questions and 50 broader obligations to the generated brief and 133-entry input lock, before measuring any caller. Recovered and checked the 41 original build handoffs and the first receipts for nine unavailable builds. Avro #3822 uses the explicit aggregate range in the brief. All 37 affected test suites passed.\n\nEleven runtime exports in batch java-pr-project-depth retain the ordered Maven or Gradle companions the public callers need. Jobs b4f0fb07, a14958e6, 922ebf53, 8d45a5ed, c0ee6184, 82a0a091, 5d62a06a, f499f146, 9d49e3ff, d747ef85 and daa4cf6d cover Log4j, Avro IDL, Lucene analysis and Spring.",
+      "log_sha256": "265e75c39ae590db2e3c20b21604399241970852cd8f3ad30d93f4f6e53c56b7"
     }
   ],
   "logs": {
@@ -6049,6 +6058,12 @@
       "bytes": 135471714,
       "lines": 65606,
       "gzip_bytes": 24655883,
+      "url": null
+    },
+    "265e75c39ae590db2e3c20b21604399241970852cd8f3ad30d93f4f6e53c56b7": {
+      "bytes": 150069233,
+      "lines": 72474,
+      "gzip_bytes": 27395472,
       "url": null
     },
     "284a5a61110f0337401222b206b8c28ba6773467436813bb9e9cd863c1b04a11": {

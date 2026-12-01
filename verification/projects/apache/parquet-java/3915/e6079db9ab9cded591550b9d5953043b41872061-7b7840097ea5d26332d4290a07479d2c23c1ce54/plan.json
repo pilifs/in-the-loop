@@ -1,0 +1,84 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/parquet-java/pull/3915",
+  "revisions": {
+    "parent": "e6079db9ab9cded591550b9d5953043b41872061",
+    "fix": "7b7840097ea5d26332d4290a07479d2c23c1ce54"
+  },
+  "summary": "Keep binary bounds and skip work on repeated bound instances",
+  "entry": "Use `new BinaryStatistics()` and distinct recording spies on actual `Binary.fromConstantByteArray` values L=[10] and H=[30], as in the landed regression. Seed with L then H. Clear interactions, update L then H, and capture interaction counts before inspecting bounds. Read `genericGetMin()`, `genericGetMax()` and the bound bytes in that order. Repeat on fresh statistics with only the final update order reversed.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/parquet-java#3915.1",
+      "role": "Intent",
+      "domain": "Update the already-established bounds in order L, H.",
+      "statement": "Parent calls into the value spies during comparison. Merge records zero calls during these two updates. Both retain the exact L and H objects as min and max with bytes [10] and [30].",
+      "basis": "Reusing the identical bound cannot improve either extremum. The regression checks no interactions before readback.",
+      "falsifier": "A call on the merge, no calls on the parent, or a changed bound identity or value.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/parquet-java#3915.2",
+      "role": "Variation",
+      "domain": "Reverse only the two measured updates to H, L.",
+      "statement": "Both retain the same ordered min/max pair (L,H); positive comparison interactions before become zero after.",
+      "basis": "The extrema of the fixed values do not depend on which bound was repeated first.",
+      "falsifier": "Either order changes a bound or only one ordering eliminates calls.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/parquet-java#3915.3",
+      "role": "Control",
+      "domain": "Pass one new constant Binary instance with content [10], distinct from L.",
+      "statement": "Both retain L and H by identity and continue to examine value bytes through the comparison path.",
+      "basis": "Byte equality does not replace an existing equal extremum under the strict comparison.",
+      "falsifier": "The new equal instance displaces L, or the equal bytes produce a higher maximum.",
+      "control": "Independent expected readback: Byte equality does not replace an existing equal extremum under the strict comparison."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/parquet-java#3915.4",
+      "role": "Challenge",
+      "domain": "On fresh statistics use a reused one-byte backing array holding 10, update once, mutate its storage to 30 and update the same reused Binary again. Read min/max, then mutate the array to 20 without another update and read again.",
+      "statement": "Both read [10]/[30] in that order on both reads.",
+      "basis": "Reusable storage is copied into the bounds. The second update represents a new value and subsequent caller writes cannot alter either snapshot.",
+      "falsifier": "One bound tracks a later caller write or the second maximum stays at 10.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep binary bounds and skip work on repeated bound instances",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The added tests spy on constant Binary values and inspect both bounds. The reused-storage check follows the public input through a second read after a caller mutation. Min/max values alone would miss the comparison work on equal instances. No local runtime call or timing was made.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[BinaryStatistics.java](https://github.com/apache/parquet-java/blob/7b7840097ea5d26332d4290a07479d2c23c1ce54/parquet-column/src/main/java/org/apache/parquet/column/statistics/BinaryStatistics.java) · [TestStatistics.java](https://github.com/apache/parquet-java/blob/7b7840097ea5d26332d4290a07479d2c23c1ce54/parquet-column/src/test/java/org/apache/parquet/column/statistics/TestStatistics.java) · [Issue #3913](https://github.com/apache/parquet-java/issues/3913)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/public",
+    "setupTask": "landed-tests"
+  },
+  "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+  "setupLimitation": {
+    "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "verification/projects/apache/parquet-java/3915/e6079db9ab9cded591550b9d5953043b41872061-7b7840097ea5d26332d4290a07479d2c23c1ce54/setup-stop.json"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "verification/results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-016e988c/result.json"
+      }
+    ]
+  }
+}

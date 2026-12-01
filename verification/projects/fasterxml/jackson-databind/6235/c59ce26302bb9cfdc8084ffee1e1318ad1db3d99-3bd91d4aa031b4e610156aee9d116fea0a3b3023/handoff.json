@@ -1,0 +1,84 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6235",
+  "revisions": {
+    "parent": "c59ce26302bb9cfdc8084ffee1e1318ad1db3d99",
+    "fix": "3bd91d4aa031b4e610156aee9d116fea0a3b3023"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "jackson-databind-6235",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/123138f2be2e1a02c3671b33a1a70300d0100f4de2d9f6078ff815a29983a46a.json",
+      "receipt": "verification/readiness/receipts/123138f2be2e1a02c3671b33a1a70300d0100f4de2d9f6078ff815a29983a46a.json",
+      "receiptKey": "123138f2be2e1a02c3671b33a1a70300d0100f4de2d9f6078ff815a29983a46a",
+      "job": "20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "f8078a8badbb5f11d44f3f2d3d4a13e316b0ed2011a9c6861a14b8aba2cb537d",
+      "testsExecuted": 77,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-fix.json",
+          "sha256": "ae98d8741241230cd14f3e4f17fce564664f2564f4210cfc97f00dd841f5763a",
+          "contents": {
+            "case": "jackson-databind-6235",
+            "changedSources": [
+              "tools/jackson/databind/cfg/DateTimeFeature",
+              "tools/jackson/databind/ext/javatime/ser/MonthSerializer"
+            ],
+            "jars": [
+              {
+                "bytes": 2001119,
+                "changedClasses": {
+                  "tools/jackson/databind/cfg/DateTimeFeature.class": "a5d44aa3862792c76f1c5c580552866fdc65401ddabc32a1f5112b7e45016f14",
+                  "tools/jackson/databind/ext/javatime/ser/MonthSerializer.class": "6f3e6979ff8090ade2acb07f0b26b5544a1f5870b56472a71090381ecfc162b1"
+                },
+                "name": "jackson-databind-3.3.0-SNAPSHOT.jar",
+                "sha256": "cb25b7f2fcaa1ed12fd7bd5dc23c0af77ba243b444adeffa47a3b218e805757c"
+              }
+            ],
+            "revision": "3bd91d4aa031b4e610156aee9d116fea0a3b3023",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6235/landed-tests/artifacts-parent.json",
+          "sha256": "280739c3a5788f69457e5f0a5d8b847562447612fa53d9535bec958904430835",
+          "contents": {
+            "case": "jackson-databind-6235",
+            "changedSources": [
+              "tools/jackson/databind/cfg/DateTimeFeature",
+              "tools/jackson/databind/ext/javatime/ser/MonthSerializer"
+            ],
+            "jars": [
+              {
+                "bytes": 2000410,
+                "changedClasses": {
+                  "tools/jackson/databind/cfg/DateTimeFeature.class": "36cadaefa29c430fd59ee1f0fd1a20e857c3bfb8a0d661eaae4f5fc5650ee6ed",
+                  "tools/jackson/databind/ext/javatime/ser/MonthSerializer.class": "d9190a746205760571901b93625d93f2dce018b9e48a95f9009aff8952427ef7"
+                },
+                "name": "jackson-databind-3.3.0-SNAPSHOT.jar",
+                "sha256": "7255c045578492fa9f03ba1d5b06ecf576dbc6bdaa6897d0a967ebb4725dfdc4"
+              }
+            ],
+            "revision": "c59ce26302bb9cfdc8084ffee1e1318ad1db3d99",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6241",
+  "revisions": {
+    "parent": "b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44",
+    "fix": "a95ad4fc2e30708bfae411e4b313129852d47c51"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "jackson-databind-6241",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/b6b1bc90ede46caaa44b501b61188d16786974183af4e231a2559e1158d0c318.json",
+      "receipt": "verification/readiness/receipts/b6b1bc90ede46caaa44b501b61188d16786974183af4e231a2559e1158d0c318.json",
+      "receiptKey": "b6b1bc90ede46caaa44b501b61188d16786974183af4e231a2559e1158d0c318",
+      "job": "20261201-100000-java-pr-project-dept-jackson-databind-624-f53addf5",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "068351150d677e148910707812245b8d0e9d14bf5bbab5b008167ab69ef5aeb7",
+      "testsExecuted": 9706,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/artifacts-fix.json",
+          "sha256": "90b4f910e1696e9107058207bd403773afa40e3a659739ad35f3baeeeb06f96c",
+          "contents": {
+            "case": "jackson-databind-6241",
+            "changedSources": [
+              "com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector"
+            ],
+            "jars": [
+              {
+                "bytes": 1784603,
+                "changedClasses": {
+                  "com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector$1.class": "aac64b723d84d17bd8a0f8d9e2a99e4119be964bdfa665d1bf4cfb45910a19be",
+                  "com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector.class": "b1ff1e4bef52f43302865815eff3110a1b7d3e9d73e10363985a5e0e48d257e7"
+                },
+                "name": "jackson-databind-2.23.0-SNAPSHOT.jar",
+                "sha256": "feba318e13b683049ca9974c592523f6cd5713d3e7b0c50979f0e3a566b80e1e"
+              }
+            ],
+            "revision": "a95ad4fc2e30708bfae411e4b313129852d47c51",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests/artifacts-parent.json",
+          "sha256": "42065dd5571ca46fa1a863eee634d65352df856522f0f7b32467e17ec74f9d60",
+          "contents": {
+            "case": "jackson-databind-6241",
+            "changedSources": [
+              "com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector"
+            ],
+            "jars": [
+              {
+                "bytes": 1784541,
+                "changedClasses": {
+                  "com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector$1.class": "aac64b723d84d17bd8a0f8d9e2a99e4119be964bdfa665d1bf4cfb45910a19be",
+                  "com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector.class": "53a1c3b3bea772b7d3d9810f12123ee9c622c5907bf4ae5908a012f364fea4b8"
+                },
+                "name": "jackson-databind-2.23.0-SNAPSHOT.jar",
+                "sha256": "82d965f45d54912ba928c8e5b7f2bd4e47d4f51d3470b3473a3c970cae3b110c"
+              }
+            ],
+            "revision": "b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

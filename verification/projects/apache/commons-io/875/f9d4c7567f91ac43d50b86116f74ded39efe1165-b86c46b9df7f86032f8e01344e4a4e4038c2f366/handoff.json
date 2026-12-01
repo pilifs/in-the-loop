@@ -1,0 +1,84 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-io/pull/875",
+  "revisions": {
+    "parent": "f9d4c7567f91ac43d50b86116f74ded39efe1165",
+    "fix": "b86c46b9df7f86032f8e01344e4a4e4038c2f366"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "commons-io-875",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/2421dd0e18b88d4b638f5fbbae2b4e64fb6a5a02b8dd78411c909b1ca389da61.json",
+      "receipt": "verification/readiness/receipts/2421dd0e18b88d4b638f5fbbae2b4e64fb6a5a02b8dd78411c909b1ca389da61.json",
+      "receiptKey": "2421dd0e18b88d4b638f5fbbae2b4e64fb6a5a02b8dd78411c909b1ca389da61",
+      "job": "20261201-100000-java-pr-project-dept-commons-io-875-lande-ecfa8fcd",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "72eb77d68e53002641713391cbab103c40baa64c8c92365327dea50e981321ee",
+      "testsExecuted": 99,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests/artifacts-fix.json",
+          "sha256": "6de16121556c1852bc6f602b8ec825f51c1335137443c62cac2d5b6ad7e6f258",
+          "contents": {
+            "case": "commons-io-875",
+            "changedSources": [
+              "org/apache/commons/io/input/MemoryMappedFileInputStream"
+            ],
+            "jars": [
+              {
+                "bytes": 625002,
+                "changedClasses": {
+                  "org/apache/commons/io/input/MemoryMappedFileInputStream$1.class": "33114a1dc6f09aa6a858bf2ee0e0381e5fcc45475c1fe599eefbac8976880c44",
+                  "org/apache/commons/io/input/MemoryMappedFileInputStream$Builder.class": "22abc03664236812a8071e8b6b5a13c382b7afedef924c13c5890d4b698f4f79",
+                  "org/apache/commons/io/input/MemoryMappedFileInputStream.class": "e08e015cdb3ac649b37c87459e82b8e3276f2c6d98a24ad3035a380025874b9b"
+                },
+                "name": "commons-io-2.23.0-SNAPSHOT.jar",
+                "sha256": "3d12eca6fc91fa9a0ba61fca8716efe743ba168dac31aab2777f26337df394de"
+              }
+            ],
+            "revision": "b86c46b9df7f86032f8e01344e4a4e4038c2f366",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/commons-io-875/landed-tests/artifacts-parent.json",
+          "sha256": "a995ec8743c6bd93d870d7a87780d763782b6b90c496125cccdf53d8b3815812",
+          "contents": {
+            "case": "commons-io-875",
+            "changedSources": [
+              "org/apache/commons/io/input/MemoryMappedFileInputStream"
+            ],
+            "jars": [
+              {
+                "bytes": 625041,
+                "changedClasses": {
+                  "org/apache/commons/io/input/MemoryMappedFileInputStream$1.class": "33114a1dc6f09aa6a858bf2ee0e0381e5fcc45475c1fe599eefbac8976880c44",
+                  "org/apache/commons/io/input/MemoryMappedFileInputStream$Builder.class": "22abc03664236812a8071e8b6b5a13c382b7afedef924c13c5890d4b698f4f79",
+                  "org/apache/commons/io/input/MemoryMappedFileInputStream.class": "161d3c6c4b0eb4cb7491ef3de84160fe38131dff5452883c125b36f875c5b1c6"
+                },
+                "name": "commons-io-2.23.0-SNAPSHOT.jar",
+                "sha256": "59b3d524c9a16b114f692ee0ee0f8c427e977113eae8195600c7388eef02e34c"
+              }
+            ],
+            "revision": "f9d4c7567f91ac43d50b86116f74ded39efe1165",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

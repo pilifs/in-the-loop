@@ -1,0 +1,82 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-io/pull/868",
+  "revisions": {
+    "parent": "274cd956de35dc664a2caca200c2d73b2b37efdc",
+    "fix": "774079888218e1c4e433699a9391a6abaa74bb2d"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "commons-io-868",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/a321d664470fdea9cfac0b4ef4f6aceac9bad0c8a0b94030bb47264367badde7.json",
+      "receipt": "verification/readiness/receipts/a321d664470fdea9cfac0b4ef4f6aceac9bad0c8a0b94030bb47264367badde7.json",
+      "receiptKey": "a321d664470fdea9cfac0b4ef4f6aceac9bad0c8a0b94030bb47264367badde7",
+      "job": "20261201-100000-java-pr-project-dept-commons-io-868-lande-e2541a59",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "9007ab311e05ab4bdccc17c6bf406929b1e8d088edf4b835e2750e066e56e24c",
+      "testsExecuted": 94,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests/artifacts-fix.json",
+          "sha256": "a72882b8d53c93a56c1b26ff5273bfcbe96546657845434b23f9d749b550dfab",
+          "contents": {
+            "case": "commons-io-868",
+            "changedSources": [
+              "org/apache/commons/io/output/AbstractByteArrayOutputStream"
+            ],
+            "jars": [
+              {
+                "bytes": 613849,
+                "changedClasses": {
+                  "org/apache/commons/io/output/AbstractByteArrayOutputStream$InputStreamConstructor.class": "1bf3821ffef7fe2d5f11bfb2a70fdcc653657bbd4cb66a573a7065303acd5fab",
+                  "org/apache/commons/io/output/AbstractByteArrayOutputStream.class": "0051e6e880ee46700e931bf40a4cff37c3049de30d6711ab25be2338ae5633aa"
+                },
+                "name": "commons-io-2.23.0-SNAPSHOT.jar",
+                "sha256": "c291a2cb101b0e27ccd313d697f9dd0e1f7f0694f90fa64c1a2c6814581b1f53"
+              }
+            ],
+            "revision": "774079888218e1c4e433699a9391a6abaa74bb2d",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/commons-io-868/landed-tests/artifacts-parent.json",
+          "sha256": "2dd6f127cd4d1f2307b96785f32fd9b9730703ff492ce1a2cea9673174be03f8",
+          "contents": {
+            "case": "commons-io-868",
+            "changedSources": [
+              "org/apache/commons/io/output/AbstractByteArrayOutputStream"
+            ],
+            "jars": [
+              {
+                "bytes": 613733,
+                "changedClasses": {
+                  "org/apache/commons/io/output/AbstractByteArrayOutputStream$InputStreamConstructor.class": "1bf3821ffef7fe2d5f11bfb2a70fdcc653657bbd4cb66a573a7065303acd5fab",
+                  "org/apache/commons/io/output/AbstractByteArrayOutputStream.class": "7f6db341f20a6d7075102a1cc60fb528847bfecd2d8c860454108759d4f7ec8c"
+                },
+                "name": "commons-io-2.23.0-SNAPSHOT.jar",
+                "sha256": "186ba7bb27873e5ed0043b647401070554e20e9ebc83548595c78406e453b64e"
+              }
+            ],
+            "revision": "274cd956de35dc664a2caca200c2d73b2b37efdc",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

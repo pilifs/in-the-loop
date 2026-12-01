@@ -1,0 +1,100 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/avro/pull/3908",
+  "revisions": {
+    "parent": "a7e0078d22191f48f752950f3647cb3e5b292ce1",
+    "fix": "cb1ebc20506c30eb652b565847bf77dd97b75893"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "avro-3908",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/e41704c3a9d15248daaf4d7aed2118e10938a62077a6fbbfde9b3887a550d16f.json",
+      "receipt": "verification/readiness/receipts/e41704c3a9d15248daaf4d7aed2118e10938a62077a6fbbfde9b3887a550d16f.json",
+      "receiptKey": "e41704c3a9d15248daaf4d7aed2118e10938a62077a6fbbfde9b3887a550d16f",
+      "job": "20261201-100000-java-pr-project-dept-avro-3908-landed-tes-999d998e",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "d1d9295ab2849a04697072025f19ccfdfc8b925a5d5fca567ec79869003c110b",
+      "testsExecuted": 11,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/avro-3908/landed-tests/artifacts-fix.json",
+          "sha256": "63240d70673fb16d96e79b59c74413d4c765964e1fc8e9e839b6835fd8dc7961",
+          "contents": {
+            "case": "avro-3908",
+            "changedSources": [
+              "org/apache/avro/generic/GenericData"
+            ],
+            "jars": [
+              {
+                "bytes": 735128,
+                "changedClasses": {
+                  "org/apache/avro/generic/GenericData$1.class": "d9f6c99f13e1ecb1e8b2f166f1d8bcdba043f78c0d89ba0ed4ac0f71fb3a05b2",
+                  "org/apache/avro/generic/GenericData$AbstractArray$1.class": "a2b79c067bc2acc5b8581537c63d1cdf7ea3ccf0c1a3fb562538f43fa02301bb",
+                  "org/apache/avro/generic/GenericData$AbstractArray.class": "26baff96a98fcceb889e526b7ad3857c1b64199d54e33ec15243d5b6082153c4",
+                  "org/apache/avro/generic/GenericData$Array.class": "3dbc214f938619afe2f51b5fb98339e8114d67d0eb944f7199e86ef1401eae44",
+                  "org/apache/avro/generic/GenericData$EnumSymbol.class": "b323fd0a454578ad4c5e09a42a3271f0222ffbfd76e530b21d85d6f427753385",
+                  "org/apache/avro/generic/GenericData$Fixed.class": "dc93d0c440b5a2af4fcf4644cdf6a22e234d7e81771e74333d75d82502634d46",
+                  "org/apache/avro/generic/GenericData$HashCodeCalculator.class": "50c590a9221030178fa056fd3e8f270a178556788704e7b718e05a79d42882dc",
+                  "org/apache/avro/generic/GenericData$InstanceSupplier.class": "fdd0d10275de85993bbf60bd42878053d7ab4039c4aad427e76a38edb6c2cb24",
+                  "org/apache/avro/generic/GenericData$Record.class": "1edaede8cd2d16a146d76ebadcae7c4063a97f934a5bc2896aa762948abf5914",
+                  "org/apache/avro/generic/GenericData$StringType.class": "3becded935b54f9b518eba0320e6f732e3867141735582318cf7beccb5ebe92c",
+                  "org/apache/avro/generic/GenericData.class": "e81778e911666cbad3ccaf231216ce9bca8045766e45b9a8b258e4d256da75b8"
+                },
+                "name": "avro-1.13.0-SNAPSHOT.jar",
+                "sha256": "0fb15f06211234461f2bbd640f044ecf464da56b047cc348aa325d4feffd1d68"
+              }
+            ],
+            "revision": "cb1ebc20506c30eb652b565847bf77dd97b75893",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/avro-3908/landed-tests/artifacts-parent.json",
+          "sha256": "bb7586e4cab56a1c404a228cfa48fbcb39c68a060088200f59c78ad0225a2c04",
+          "contents": {
+            "case": "avro-3908",
+            "changedSources": [
+              "org/apache/avro/generic/GenericData"
+            ],
+            "jars": [
+              {
+                "bytes": 735133,
+                "changedClasses": {
+                  "org/apache/avro/generic/GenericData$1.class": "3e3f430df366e23d40c23d9cc213a4b48334450d1d3c3cc745788fea2a47be8a",
+                  "org/apache/avro/generic/GenericData$AbstractArray$1.class": "3d49e139680474db5f2e44cdec2f51d8fb7053fd58af0200c195e27188c9faa3",
+                  "org/apache/avro/generic/GenericData$AbstractArray.class": "c96270357d764751b26f95744c5767d70c316a6ad7767cae040e5f649f58a8b2",
+                  "org/apache/avro/generic/GenericData$Array.class": "307d7d3129c132799519fa38651112d65ba03fb4beb89945940a37990e36c9f0",
+                  "org/apache/avro/generic/GenericData$EnumSymbol.class": "8791bd813ad5aed1a2460c4d338bc98f7dc9ccb5188fe1dda2c16c7aa0a40263",
+                  "org/apache/avro/generic/GenericData$Fixed.class": "8fb6ddc8458913f1961eb904272918d5a97d17a56447178031ed988f19887c5f",
+                  "org/apache/avro/generic/GenericData$HashCodeCalculator.class": "5b1adf217942c2ab1d7ba6211cb3cdb65972b5ad112ccfd15bdb6c0e92896937",
+                  "org/apache/avro/generic/GenericData$InstanceSupplier.class": "fdd0d10275de85993bbf60bd42878053d7ab4039c4aad427e76a38edb6c2cb24",
+                  "org/apache/avro/generic/GenericData$Record.class": "f130fb87662f88d8b79b685b4126bdff77a23ff07527e46e9c91918c38420a66",
+                  "org/apache/avro/generic/GenericData$StringType.class": "3becded935b54f9b518eba0320e6f732e3867141735582318cf7beccb5ebe92c",
+                  "org/apache/avro/generic/GenericData.class": "6a44bd9c0a506382f9b5f2bc5cc80832ec897368ee3229c837ae7fafe1bb219b"
+                },
+                "name": "avro-1.13.0-SNAPSHOT.jar",
+                "sha256": "b37a70e7618ad432064a18aa7fca43d5107fd427aceb0506057d422fa36e0f77"
+              }
+            ],
+            "revision": "a7e0078d22191f48f752950f3647cb3e5b292ce1",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

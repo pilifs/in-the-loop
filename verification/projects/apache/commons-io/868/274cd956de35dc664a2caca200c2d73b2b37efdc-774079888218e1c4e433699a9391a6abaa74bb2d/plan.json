@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-io/pull/868",
+  "revisions": {
+    "parent": "274cd956de35dc664a2caca200c2d73b2b37efdc",
+    "fix": "774079888218e1c4e433699a9391a6abaa74bb2d"
+  },
+  "summary": "Append repeated low-order bytes and preserve the stream position",
+  "entry": "Create a Commons IO UnsynchronizedByteArrayOutputStream using its builder, with initial capacity 1. On both pins determine whether the public method writeRepeat(int,int) is available via getMethod. Maintain an independent reference stream with one write(int) per byte. Read size, toByteArray() and return identity.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-io#868.1",
+      "role": "Intent",
+      "domain": "In order append two bytes 0x141, then one byte 0x142 via writeRepeat.",
+      "statement": "Parent lookup has NoSuchMethodException, while individual writes yield [65,65,66]. Landed returns the receiver from both calls, size 3 and bytes [65,65,66].",
+      "basis": "OutputStream.write(int) keeps the low eight bits. Concatenation preserves order.",
+      "falsifier": "A wrong size, byte order or receiver.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-io#868.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of the two append requests.",
+      "statement": "Parent still lacks the method and the reference gives [66,65,65]. Landed gives that array with size 3 and both calls return self.",
+      "basis": "Counts and byte values stay fixed.",
+      "falsifier": "Reversal silently yields the original sequence.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-io#868.3",
+      "role": "Control",
+      "domain": "After writing one 65 with write(int), add zero further copies of 66.",
+      "statement": "A zero-iteration reference leaves [65] on both. The landed method returns self and keeps size 1. Parent method lookup remains absent.",
+      "basis": "Zero copies are the identity for append.",
+      "falsifier": "A byte is added or the earlier byte disappears.",
+      "control": "Independent expected readback: Zero copies are the identity for append."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-io#868.4",
+      "role": "Challenge",
+      "domain": "Read the original accumulated sequence through the stream's public toInputStream and consume to EOF.",
+      "statement": "Individual writes on the parent and writeRepeat on the merge yield ordered reads 65,65,66,-1.",
+      "basis": "The independent input stream traverses every buffer segment.",
+      "falsifier": "toByteArray looks correct but the reader truncates or changes a byte.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Append repeated low-order bytes and preserve the stream position",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "ByteArrayOutputStreamTest asserts counts, return identity and a mixed write order. The tiny initial buffer adds a public readback across a buffer boundary. Method existence alone cannot catch a wrong current position.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[AbstractByteArrayOutputStream.java](https://github.com/apache/commons-io/blob/774079888218e1c4e433699a9391a6abaa74bb2d/src/main/java/org/apache/commons/io/output/AbstractByteArrayOutputStream.java) · [ByteArrayOutputStreamTest.java](https://github.com/apache/commons-io/blob/774079888218e1c4e433699a9391a6abaa74bb2d/src/test/java/org/apache/commons/io/output/ByteArrayOutputStreamTest.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-io/868/274cd956de35dc664a2caca200c2d73b2b37efdc-774079888218e1c4e433699a9391a6abaa74bb2d/public",
+    "setupTask": "landed-tests"
+  }
+}

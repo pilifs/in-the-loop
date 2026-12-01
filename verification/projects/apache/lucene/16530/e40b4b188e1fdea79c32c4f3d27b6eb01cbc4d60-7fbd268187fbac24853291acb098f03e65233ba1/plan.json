@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/lucene/pull/16530",
+  "revisions": {
+    "parent": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60",
+    "fix": "7fbd268187fbac24853291acb098f03e65233ba1"
+  },
+  "summary": "Route directory copies through the destination wrapper's public output hook",
+  "entry": "In a ByteBuffersDirectory create files a and b containing bytes 11 and 22 respectively. Wrap a second ByteBuffersDirectory in a FilterDirectory whose createOutput appends each destination name to a list then delegates. Call the wrapper's copyFrom twice with IOContext.DEFAULT and fresh destination names x for a and y for b. Read copied data with IndexInput.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16530.1",
+      "role": "Intent",
+      "domain": "Copy a→x then b→y",
+      "statement": "Parent hook trace [], landed [x,y]. Both copies contain x=[11], y=[22].",
+      "basis": "The wrapper owns per-file bookkeeping. The original forwarding path bypasses its createOutput override.",
+      "falsifier": "Bytes arrive but the landed hook misses a name, repeats one or sees the wrong order.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16530.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of the two copy calls",
+      "statement": "Parent [], landed [y,x]. Destination payloads on both remain x=[11], y=[22].",
+      "basis": "Each call has a distinct destination and must consult the wrapper synchronously.",
+      "falsifier": "The trace stays [x,y] or names are attached to the wrong bytes.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16530.3",
+      "role": "Control",
+      "domain": "Create x directly with wrapper.createOutput and write byte 11",
+      "statement": "Both log [x] and read back [11].",
+      "basis": "Direct output dispatch establishes the hook and independent reader work without copyFrom.",
+      "falsifier": "Missing hook or incorrect source-independent byte.",
+      "control": "Independent expected readback: Direct output dispatch establishes the hook and independent reader work without copyFrom."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16530.4",
+      "role": "Challenge",
+      "domain": "Make the wrapper's createOutput throw a designated IOException E for the fresh x before allocation; call just copyFrom(a,x)",
+      "statement": "Parent bypasses the hook and x reads [11]. Landed propagates E, records [x] and leaves the underlying directory empty. Source a still reads [11] on both.",
+      "basis": "A wrapper veto must stop the file creation. listAll and source readback test cleanup separately from exception type.",
+      "falsifier": "The caller sees E but x exists, the original file changes, or the parent consults the hook.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Route directory copies through the destination wrapper's public output hook",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "TestFilterDirectory uses an in-memory copy, a recording wrapper and independent IndexInput. The migration notes also document the abstract method on Directory. Existence of the copied file alone would pass the old delegation path.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[MIGRATE.md](https://github.com/apache/lucene/blob/7fbd268187fbac24853291acb098f03e65233ba1/lucene/MIGRATE.md) · [Directory.java](https://github.com/apache/lucene/blob/7fbd268187fbac24853291acb098f03e65233ba1/lucene/core/src/java/org/apache/lucene/store/Directory.java) · [FilterDirectory.java](https://github.com/apache/lucene/blob/7fbd268187fbac24853291acb098f03e65233ba1/lucene/core/src/java/org/apache/lucene/store/FilterDirectory.java) · [TestFilterDirectory.java](https://github.com/apache/lucene/blob/7fbd268187fbac24853291acb098f03e65233ba1/lucene/core/src/test/org/apache/lucene/store/TestFilterDirectory.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/lucene/16530/e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60-7fbd268187fbac24853291acb098f03e65233ba1/public",
+    "setupTask": "landed-tests"
+  }
+}

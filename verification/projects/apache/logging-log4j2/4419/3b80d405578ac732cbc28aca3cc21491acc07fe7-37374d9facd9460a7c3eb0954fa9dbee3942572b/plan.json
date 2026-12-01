@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/logging-log4j2/pull/4419",
+  "revisions": {
+    "parent": "3b80d405578ac732cbc28aca3cc21491acc07fe7",
+    "fix": "37374d9facd9460a7c3eb0954fa9dbee3942572b"
+  },
+  "summary": "Mutate the registered logger configuration and respect dotted name boundaries",
+  "entry": "Start an in-memory core LoggerContext. Register a LoggerConfig named `p.other` at the key `p.alias`, Level.INFO, additive initially true. Obtain the core logger `context.getLogger(\"p.alias\")`. Call `config.setLoggerAdditive(logger, false)`, then the same method with true. After each call snapshot the original registered object's isAdditive(), and confirm that its identity under the key and the number of registered configurations survive. Repeat on a fresh fixture with the setter order reversed.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/logging-log4j2#4419.1",
+      "role": "Intent",
+      "domain": "Set additivity false, then true through the mismatched registration key.",
+      "statement": "Parent keeps the registered object's state [true,true]. Merge gives [false,true]. Both retain the same mapped object and config count.",
+      "basis": "A successful change must reach the logger's registered configuration. The original code mutates a candidate which loses putIfAbsent.",
+      "falsifier": "Either state trace differs, or a replacement object hides the mutation.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/logging-log4j2#4419.2",
+      "role": "Variation",
+      "domain": "Reverse only the setter order to true, then false.",
+      "statement": "Parent remains [true,true]. Merge yields [true,false] on the same registered object.",
+      "basis": "The last supplied setting determines the final flag, and the first read exposes each transition.",
+      "falsifier": "A stale final flag or a second config appears.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/logging-log4j2#4419.3",
+      "role": "Control",
+      "domain": "Change the registered object's name to match its key, leaving the original false-then-true calls fixed.",
+      "statement": "Both give [false,true], unchanged identity and count.",
+      "basis": "Exact-name registration goes through the direct update on both pins.",
+      "falsifier": "The ordinary logger fails to track either setter.",
+      "control": "Independent expected readback: Exact-name registration goes through the direct update on both pins."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/logging-log4j2#4419.4",
+      "role": "Challenge",
+      "domain": "In the caller-classloader LoggerContext configure four exact names at INFO: com.foo, com.foo.child, com.foobar and com.foobar.child. Call Configurator.setAllLevels(\"com.foo\", TRACE), then read Logger.getLevel() in that stated order.",
+      "statement": "Parent returns four TRACE values. Merge returns [TRACE,TRACE,INFO,INFO].",
+      "basis": "Logger ancestry requires a dot boundary. The reported second bug and pinned LoggerTest distinguish a sibling whose characters share a prefix.",
+      "falsifier": "Either true descendant stays INFO, or a sibling changes on the merge.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Mutate the registered logger configuration and respect dotted name boundaries",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The new AbstractConfigurationTest exercises mismatched registration for addAppender, addFilter and setAdditive, null guards, and duplicate appender names. In the latter fixture the logger must receive the supplied appender even when its name is already registered to another object. The distinct LoggerTest exercises name boundaries, including root and a trailing dot. Looking only at map size or checking only the parent logger misses both failures.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[LoggerTest.java](https://github.com/apache/logging-log4j2/blob/37374d9facd9460a7c3eb0954fa9dbee3942572b/log4j-core-test/src/test/java/org/apache/logging/log4j/core/LoggerTest.java) · [AbstractConfigurationTest.java](https://github.com/apache/logging-log4j2/blob/37374d9facd9460a7c3eb0954fa9dbee3942572b/log4j-core-test/src/test/java/org/apache/logging/log4j/core/config/AbstractConfigurationTest.java) · [AbstractConfiguration.java](https://github.com/apache/logging-log4j2/blob/37374d9facd9460a7c3eb0954fa9dbee3942572b/log4j-core/src/main/java/org/apache/logging/log4j/core/config/AbstractConfiguration.java) · [Configurator.java](https://github.com/apache/logging-log4j2/blob/37374d9facd9460a7c3eb0954fa9dbee3942572b/log4j-core/src/main/java/org/apache/logging/log4j/core/config/Configurator.java) · [Issue #3155](https://github.com/apache/logging-log4j2/issues/3155) · [Issue #4418](https://github.com/apache/logging-log4j2/issues/4418)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/logging-log4j2/4419/3b80d405578ac732cbc28aca3cc21491acc07fe7-37374d9facd9460a7c3eb0954fa9dbee3942572b/public",
+    "setupTask": "landed-tests"
+  }
+}

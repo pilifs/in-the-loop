@@ -1,0 +1,80 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/logging-log4j2/pull/4469",
+  "revisions": {
+    "parent": "df88b41665bdd92287dbf203eb40fb5139992fb2",
+    "fix": "ea28f5a78b22c342fa11087adec1d34f356f7f8d"
+  },
+  "summary": "Persist the layout header before the first event",
+  "entry": "Use PatternLayout with UTF-8 header H followed by LF and no footer. Obtain a RandomAccessFileManager through its public getFileManager on a fresh path with append=true and immediate flushing. Pass the ASCII lines A then B to public writeBytes(line,0,line.length), call manager.close(), and independently read the file bytes. Use a new path and manager per history.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/logging-log4j2#4469.1",
+      "role": "Intent",
+      "domain": "Create a previously nonexistent file, write A then B",
+      "statement": "Parent file has lines [A,B]. Landed has [H,A,B]. Every line ends in one LF.",
+      "basis": "The factory requests a header at creation. The issue and test describe the first header being sent to a null output stream.",
+      "falsifier": "Wrong, duplicate or misplaced header, lost line or different bytes.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/logging-log4j2#4469.2",
+      "role": "Variation",
+      "domain": "Reverse only the two data writes to B then A",
+      "statement": "Parent lines [B,A], landed [H,B,A], with the same line terminators.",
+      "basis": "Header delivery precedes all data writes. Caller order controls the body.",
+      "falsifier": "Data reversal also reorders the header or either line is missing.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/logging-log4j2#4469.3",
+      "role": "Control",
+      "domain": "Prepopulate the path with X followed by LF; leave append=true",
+      "statement": "Both have [X,A,B].",
+      "basis": "Reopening an existing nonempty append target must preserve its existing header/body.",
+      "falsifier": "A second header, truncation or reordered data.",
+      "control": "Independent expected readback: Reopening an existing nonempty append target must preserve its existing header/body."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/logging-log4j2#4469.4",
+      "role": "Challenge",
+      "domain": "Keep the intent fixture and read the released output of MemoryMappedFileManager.getFileManager instead",
+      "statement": "Parent [A,B], landed [H,A,B]. No bytes follow the final LF.",
+      "basis": "Both managers implement the same layout contract through different physical write paths. Closing a mapping should leave the logical byte length.",
+      "falsifier": "The opening bytes or post-close length differ between the two managers on landed.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/logging-log4j2#4469.5",
+      "role": "Remaining defect",
+      "domain": "Append to a previously created zero-length file with the same layout",
+      "statement": "Both are predicted to produce [A,B] with no header. The landed change still leaves an empty pre-created log without the header required for a self-contained layout.",
+      "basis": "The factory tests file existence, not whether any bytes have been written. The tests prepopulate their existing-file case with nonempty content.",
+      "falsifier": "Landed writes H before A on an existing empty path.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Persist the layout header before the first event",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports that three header-requiring matrix entries failed before the fix and the existing append case passed. Its tests independently read whole files. Merely observing a nonempty file misses both header position and truncation.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[MemoryMappedFileManagerTest.java](https://github.com/apache/logging-log4j2/blob/ea28f5a78b22c342fa11087adec1d34f356f7f8d/log4j-core-test/src/test/java/org/apache/logging/log4j/core/appender/MemoryMappedFileManagerTest.java) · [RandomAccessFileManagerTest.java](https://github.com/apache/logging-log4j2/blob/ea28f5a78b22c342fa11087adec1d34f356f7f8d/log4j-core-test/src/test/java/org/apache/logging/log4j/core/appender/RandomAccessFileManagerTest.java) · [MemoryMappedFileManager.java](https://github.com/apache/logging-log4j2/blob/ea28f5a78b22c342fa11087adec1d34f356f7f8d/log4j-core/src/main/java/org/apache/logging/log4j/core/appender/MemoryMappedFileManager.java) · [RandomAccessFileManager.java](https://github.com/apache/logging-log4j2/blob/ea28f5a78b22c342fa11087adec1d34f356f7f8d/log4j-core/src/main/java/org/apache/logging/log4j/core/appender/RandomAccessFileManager.java) · [Issue #2020](https://github.com/apache/logging-log4j2/issues/2020) · [OutputStreamManager.java](https://github.com/apache/logging-log4j2/blob/ea28f5a78b22c342fa11087adec1d34f356f7f8d/log4j-core/src/main/java/org/apache/logging/log4j/core/appender/OutputStreamManager.java) · [AbstractManager.java](https://github.com/apache/logging-log4j2/blob/ea28f5a78b22c342fa11087adec1d34f356f7f8d/log4j-core/src/main/java/org/apache/logging/log4j/core/appender/AbstractManager.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/logging-log4j2/4469/df88b41665bdd92287dbf203eb40fb5139992fb2-ea28f5a78b22c342fa11087adec1d34f356f7f8d/public",
+    "setupTask": "landed-tests"
+  }
+}

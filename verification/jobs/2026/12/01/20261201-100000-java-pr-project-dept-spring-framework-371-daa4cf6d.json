@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-spring-framework-371-daa4cf6d",
+  "title": "spring-framework-37192: caller-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "spring-framework-37192",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "spring-framework-37192-caller-runtime",
+    "work": "daa4cf6d33e2708667881c91ff3a2a962c436e6867c15a1da01ea9cb42a0e01e"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d7f322fa2b2281e694c566cddc1e945530fedbb82bef06575d7728b751faafe1"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-core,spring-web CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=2028eb3694babca20cbcb95a966b50b3e6fe71ca CASE_PARENT=ee19b96ee9a6ba9264194268e28ebaf9705ff59d bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37192 fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-core,spring-web CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=2028eb3694babca20cbcb95a966b50b3e6fe71ca CASE_PARENT=ee19b96ee9a6ba9264194268e28ebaf9705ff59d bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37192 parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/spring-framework-37192/caller-runtime/artifacts-fix.json"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/lucene/pull/16582",
+  "revisions": {
+    "parent": "bc9adc96cc58d1e20761d961a2ab865eaede3962",
+    "fix": "a4d32c044e06430dd9ad452cc41ff4f6550073ef"
+  },
+  "summary": "Collapse equivalent index and doc-values alternatives while preserving matches",
+  "entry": "Create an IndexSearcher on an empty MultiReader and two distinct, equal TermQuery instances A and B for f:x. They each rewrite to themselves. Call new IndexOrDocValuesQuery(A,B).rewrite(searcher) once. Inspect the returned type and identity. Only the last claim needs documents.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16582.1",
+      "role": "Intent",
+      "domain": "Supply equivalent alternatives A then B.",
+      "statement": "Parent returns its wrapper. Landed returns A by identity.",
+      "basis": "Either leaf matches precisely f:x. Once the rewrites compare equal the first alternative suffices.",
+      "falsifier": "The landed result remains wrapped or chooses a different object.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16582.2",
+      "role": "Variation",
+      "domain": "Reverse only the ordered alternatives to B then A.",
+      "statement": "Parent returns the reversed wrapper. Landed returns B by identity.",
+      "basis": "The implementation picks the first of the equal alternatives.",
+      "falsifier": "The second leaf is returned, or either pin changes the represented term.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16582.3",
+      "role": "Control",
+      "domain": "Use the same match-all leaf on both sides.",
+      "statement": "Both return a MatchAllDocsQuery.",
+      "basis": "Match-all simplification predates this PR.",
+      "falsifier": "A wrapper remains on either pin.",
+      "control": "Independent expected readback: Match-all simplification predates this PR."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16582.4",
+      "role": "Challenge",
+      "domain": "On a single in-memory segment index three documents in order with indexed sorted numeric field f=[100, absent, 102]. Rewrite SortedNumericDocValuesField.newSlowRangeQuery(\"f\",0,250) and search in Sort.INDEXORDER.",
+      "statement": "Parent preserves its range query. Landed rewrites to FieldExistsQuery(\"f\"). Both give ordered document IDs [0,2].",
+      "basis": "All stored values fit the range, but doc 1 lacks the field.",
+      "falsifier": "Match-all leaks the absent document, another hit order appears, or the landed range stays wrapped.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Collapse equivalent index and doc-values alternatives while preserving matches",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "TestIndexOrDocValuesQuery and TestDocValuesQueries assert the sparse-field rewrite. The two distinct equal term objects isolate the public selection rule on a simpler receiver. A rewrite class alone cannot establish hit preservation.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[SortedNumericDocValuesRangeQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/java/org/apache/lucene/document/SortedNumericDocValuesRangeQuery.java) · [IndexOrDocValuesQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/java/org/apache/lucene/search/IndexOrDocValuesQuery.java) · [IndexSortSortedNumericDocValuesRangeQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/java/org/apache/lucene/search/IndexSortSortedNumericDocValuesRangeQuery.java) · [PointRangeQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/java/org/apache/lucene/search/PointRangeQuery.java) · [TestDocValuesQueries.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/test/org/apache/lucene/search/TestDocValuesQueries.java) · [TestIndexOrDocValuesQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/test/org/apache/lucene/search/TestIndexOrDocValuesQuery.java) · [TestIndexSortSortedNumericDocValuesRangeQuery.java](https://github.com/apache/lucene/blob/a4d32c044e06430dd9ad452cc41ff4f6550073ef/lucene/core/src/test/org/apache/lucene/search/TestIndexSortSortedNumericDocValuesRangeQuery.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/lucene/16582/bc9adc96cc58d1e20761d961a2ab865eaede3962-a4d32c044e06430dd9ad452cc41ff4f6550073ef/public",
+    "setupTask": "landed-tests"
+  }
+}

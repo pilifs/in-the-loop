@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1821",
+  "revisions": {
+    "parent": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323",
+    "fix": "895a149e0da49568e367ac221ed3f078ddc0acbf"
+  },
+  "summary": "Keep non-finite classification attached to its own numeric token",
+  "entry": "Build tools.jackson.core.json.JsonFactory enabling JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS. Call createNonBlockingByteArrayParser(ObjectReadContext.empty()). Obtain the ByteArrayFeeder from parser.nonBlockingInputFeeder(), feed the complete UTF-8 document, signal endOfInput(), and drain nextToken() through END_ARRAY and stream end. On each numeric token record its kind, isNaN() and getDoubleValue() in order.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1821.1",
+      "role": "Intent",
+      "domain": "Feed [NaN,1.5,Infinity].",
+      "statement": "Both emit three VALUE_NUMBER_FLOAT tokens with doubles [NaN,1.5,+∞]. Parent flags [false,false,false] → landed [true,false,true].",
+      "basis": "Jackson’s classification includes advertised non-standard infinities as well as NaN. Ordinary decimal values must start clean.",
+      "falsifier": "A correct double coupled with the wrong flag, or any dropped/reordered token.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1821.2",
+      "role": "Variation",
+      "domain": "Reverse only the numeric token sequence to [Infinity,1.5,NaN].",
+      "statement": "Both return [+∞,1.5,NaN] in that order. Parent flags [false,false,false] → landed [true,false,true].",
+      "basis": "Value reads distinguish endpoint identities even though the endpoints share the same non-finite classification.",
+      "falsifier": "A stale double, wrong flags or inherited text after the decimal.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1821.3",
+      "role": "Control",
+      "domain": "With the original parser, feed [0,1.5].",
+      "statement": "Both emit VALUE_NUMBER_INT followed by VALUE_NUMBER_FLOAT, with flags [false,false] and numeric values [0,1.5].",
+      "basis": "Neither number uses the non-standard conversion path.",
+      "falsifier": "A spurious flag or wrong token kind.",
+      "control": "Independent expected readback: Neither number uses the non-standard conversion path."
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1821.4",
+      "role": "Challenge",
+      "domain": "Repeat the intent via the nonblocking ByteBuffer parser, supplying one byte when more input is requested, then compare with a blocking byte-array parser on the same document.",
+      "statement": "Parent byte-buffer flags [false,false,false] while blocking gives [true,false,true]. Landed agrees on [true,false,true], token kinds and ordered doubles for both.",
+      "basis": "Chunk boundaries and feeder types change delivery without changing the JSON values.",
+      "falsifier": "Correct full-feed results but stale flags across a one-byte boundary, or parity only when getDoubleValue runs first.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep non-finite classification attached to its own numeric token",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "Issue #1817 reports false for async NaN while the blocking reader returns true. AsyncNaNHandlingTest and NumberStateReset1817Test cover both feeder types and mixed number histories. Intentionally distinguish Double.isNaN(NaN) from Jackson’s broader token flag.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[NonBlockingJsonParserBase.java](https://github.com/FasterXML/jackson-core/blob/895a149e0da49568e367ac221ed3f078ddc0acbf/src/main/java/tools/jackson/core/json/async/NonBlockingJsonParserBase.java) · [NonBlockingJsonParserBase.java (parent)](https://github.com/FasterXML/jackson-core/blob/9b1561f7d1eae3c85cce0f39d1b2903e0d510323/src/main/java/tools/jackson/core/json/async/NonBlockingJsonParserBase.java) · [NonBlockingUtf8JsonParserBase.java](https://github.com/FasterXML/jackson-core/blob/895a149e0da49568e367ac221ed3f078ddc0acbf/src/main/java/tools/jackson/core/json/async/NonBlockingUtf8JsonParserBase.java) · [AsyncNaNHandlingTest.java](https://github.com/FasterXML/jackson-core/blob/895a149e0da49568e367ac221ed3f078ddc0acbf/src/test/java/tools/jackson/core/unittest/json/async/AsyncNaNHandlingTest.java) · [NumberStateReset1817Test.java](https://github.com/FasterXML/jackson-core/blob/895a149e0da49568e367ac221ed3f078ddc0acbf/src/test/java/tools/jackson/core/unittest/read/NumberStateReset1817Test.java) · [JsonFactory.java](https://github.com/FasterXML/jackson-core/blob/895a149e0da49568e367ac221ed3f078ddc0acbf/src/main/java/tools/jackson/core/json/JsonFactory.java) · [JsonParser.java](https://github.com/FasterXML/jackson-core/blob/895a149e0da49568e367ac221ed3f078ddc0acbf/src/main/java/tools/jackson/core/JsonParser.java) · [Issue 1817](https://github.com/FasterXML/jackson-core/issues/1817).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1821/9b1561f7d1eae3c85cce0f39d1b2903e0d510323-895a149e0da49568e367ac221ed3f078ddc0acbf/public",
+    "setupTask": "landed-tests"
+  }
+}

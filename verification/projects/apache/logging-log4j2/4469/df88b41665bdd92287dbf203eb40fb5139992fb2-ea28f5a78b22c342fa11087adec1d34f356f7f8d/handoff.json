@@ -1,0 +1,86 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/logging-log4j2/pull/4469",
+  "revisions": {
+    "parent": "df88b41665bdd92287dbf203eb40fb5139992fb2",
+    "fix": "ea28f5a78b22c342fa11087adec1d34f356f7f8d"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "logging-log4j2-4469",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/97fb3c702fec9ca55c650d720b307d9899d453336d5be9f91d565254a767e0f2.json",
+      "receipt": "verification/readiness/receipts/97fb3c702fec9ca55c650d720b307d9899d453336d5be9f91d565254a767e0f2.json",
+      "receiptKey": "97fb3c702fec9ca55c650d720b307d9899d453336d5be9f91d565254a767e0f2",
+      "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4469-7f1ef2dc",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "2a9590852086ce41ab7e6288f3afd45712e4a8513b421c36d160e6644856cb5a",
+      "testsExecuted": 22,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/artifacts-fix.json",
+          "sha256": "45bc30f1e36e49f37a2a6407468a45c809b4195bb3e53178c6c4d595d7ff8bac",
+          "contents": {
+            "case": "logging-log4j2-4469",
+            "changedSources": [
+              "org/apache/logging/log4j/core/appender/MemoryMappedFileManager",
+              "org/apache/logging/log4j/core/appender/RandomAccessFileManager"
+            ],
+            "jars": [
+              {
+                "bytes": 2050163,
+                "changedClasses": {
+                  "org/apache/logging/log4j/core/appender/MemoryMappedFileManager$FactoryData.class": "4be70e04ec9882f366a08e8ff1e70489b8d4aaddf2655e90904ae96ed23cc30a",
+                  "org/apache/logging/log4j/core/appender/MemoryMappedFileManager.class": "0e86436a372beb1b3a97e9be9e848d55971dae728d5e9dc56cca308aaf04d0f7",
+                  "org/apache/logging/log4j/core/appender/RandomAccessFileManager.class": "ef2f1daae814478c18c5899359366b6c40f88244b9d1c268729b8e7b90a4a582"
+                },
+                "name": "log4j-core-2.27.0-SNAPSHOT.jar",
+                "sha256": "e6e15c6ec268ea3a25fa54fcbf6e43d80f1fa24cfb359f25a67f794e9ca0cad6"
+              }
+            ],
+            "revision": "ea28f5a78b22c342fa11087adec1d34f356f7f8d",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/artifacts-parent.json",
+          "sha256": "5e66bb7c62c9a6372af4141ace0c3b640d6ec2c6bf979fad6c965d53f87cae4a",
+          "contents": {
+            "case": "logging-log4j2-4469",
+            "changedSources": [
+              "org/apache/logging/log4j/core/appender/MemoryMappedFileManager",
+              "org/apache/logging/log4j/core/appender/RandomAccessFileManager"
+            ],
+            "jars": [
+              {
+                "bytes": 2049837,
+                "changedClasses": {
+                  "org/apache/logging/log4j/core/appender/MemoryMappedFileManager$FactoryData.class": "8b4a4a723da897f4fe33267d396465da76283ab14a12f8d4ef5f58ee115123ed",
+                  "org/apache/logging/log4j/core/appender/MemoryMappedFileManager.class": "09d8dcc0dc5fc3db44680de256a7df49798c9ccd7a22c95c10a47fb54ed26898",
+                  "org/apache/logging/log4j/core/appender/RandomAccessFileManager.class": "8e3ddf02ef67f63727ab731d41fcade678ef1ac95cec29fb64ac08677da629db"
+                },
+                "name": "log4j-core-2.27.0-SNAPSHOT.jar",
+                "sha256": "1ff501a4a0a7fb218949c5c02c61523761c0c83a3f3e9fc9c14ec3d6c1d2da12"
+              }
+            ],
+            "revision": "df88b41665bdd92287dbf203eb40fb5139992fb2",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

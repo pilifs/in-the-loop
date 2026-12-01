@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6197",
+  "revisions": {
+    "parent": "226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf",
+    "fix": "fb784dfaebd3db62cdff8623313e36afd74a7ad4"
+  },
+  "summary": "Serialize AutoCloseable beans before closing them on caller-owned generators",
+  "entry": "Build JsonMapper with SerializationFeature.CLOSE_CLOSEABLE. Use mapper.createGenerator(new StringWriter()). Make fresh beans implementing AutoCloseable only, each exposing one public String id and a close() which appends that ID to a separate log. For each bean call mapper.writeValue(g,bean), record the outcome even if it throws, then close g and parse the ordered root values.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-databind#6197.1",
+      "role": "Intent",
+      "domain": "Write beans A then B.",
+      "statement": "Parent throws ClassCastException for each, emits no root values and closes neither. Landed writes objects with ids [A,B] and logs closes [A,B].",
+      "basis": "A caller opting into close-on-write expects one close for each completed serialization. The parent casts before writing.",
+      "falsifier": "An omitted or repeated close, changed order, or a successful write without the corresponding JSON.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-databind#6197.2",
+      "role": "Variation",
+      "domain": "Reverse only the bean order to B then A.",
+      "statement": "Parent repeats the two cast failures with no output or closes. Landed root ids and close log are both [B,A].",
+      "basis": "Distinct public values distinguish processing order.",
+      "falsifier": "A trace or root sequence retains the first order.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-databind#6197.3",
+      "role": "Control",
+      "domain": "Use mapper.writer().writeValue(g,bean) with A.",
+      "statement": "Both emit one object with id A, close A once, and leave g open.",
+      "basis": "The PR reports that the ObjectWriter entry already accepted AutoCloseable.",
+      "falsifier": "Cast failure, missing JSON, missed close, or generator closure.",
+      "control": "Independent expected readback: The PR reports that the ObjectWriter entry already accepted AutoCloseable."
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6197.4",
+      "role": "Challenge",
+      "domain": "Use a bean with id A whose close throws a checked Exception. After catching the mapper failure, write the string sentinel S to the same g.",
+      "statement": "Parent fails the early cast and emits only S. Landed raises DatabindException after emitting A, retains the close failure as its cause, and emits S after the object.",
+      "basis": "Ownership of the generator remains with its caller. Parsing the sink distinguishes completion from premature failure.",
+      "falsifier": "An unusable generator, loss of the first landed root, wrong exception/cause, or reversed root order.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Serialize AutoCloseable beans before closing them on caller-owned generators",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the mapper/writer discrepancy. CloseAutoCloseableTest also exercises independent writer and sequence paths. Checking that an exception occurred without reading the generator or the sink misses failures at different stages.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[ObjectMapper.java](https://github.com/FasterXML/jackson-databind/blob/fb784dfaebd3db62cdff8623313e36afd74a7ad4/src/main/java/tools/jackson/databind/ObjectMapper.java) · [ObjectMapper.java (parent)](https://github.com/FasterXML/jackson-databind/blob/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf/src/main/java/tools/jackson/databind/ObjectMapper.java) · [ObjectWriter.java](https://github.com/FasterXML/jackson-databind/blob/fb784dfaebd3db62cdff8623313e36afd74a7ad4/src/main/java/tools/jackson/databind/ObjectWriter.java) · [SequenceWriter.java](https://github.com/FasterXML/jackson-databind/blob/fb784dfaebd3db62cdff8623313e36afd74a7ad4/src/main/java/tools/jackson/databind/SequenceWriter.java) · [CloseAutoCloseableTest.java](https://github.com/FasterXML/jackson-databind/blob/fb784dfaebd3db62cdff8623313e36afd74a7ad4/src/test/java/tools/jackson/databind/ser/CloseAutoCloseableTest.java).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/public",
+    "setupTask": "landed-tests"
+  }
+}

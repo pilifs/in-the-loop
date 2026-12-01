@@ -1,0 +1,80 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/lucene/pull/17067",
+  "revisions": {
+    "parent": "b1099362566b3c68bc7acb0d71f70ca75811566a",
+    "fix": "85db434b000b1a938f475e8eda353d532796688f"
+  },
+  "summary": "Preserve vector score order and delegate bulk scoring as a single operation",
+  "entry": "Build FloatVectorValues.fromFloats for two one-dimensional vectors, then wrap a recording implementation of FlatVectorsScorer in public PrefetchableFlatVectorScorer. Obtain the updatable scorer through getRandomVectorScorerSupplier(DOT_PRODUCT,values).scorer(). Have its delegate's scalar method return node+1; its bulk method writes those values to matching output positions, returns their maximum and logs the input prefix. Call setScoringOrdinal(0), clear the log, then invoke the public bulk method with a two-cell probe and a trailing untouched sentinel cell.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#17067.1",
+      "role": "Intent",
+      "domain": "Nodes [0,1], numNodes=2, scores initially [-1,-1,77].",
+      "statement": "Both give [1,2,77] and return 2. Parent delegate trace [score(0),score(1)]; landed [bulk(0,1)].",
+      "basis": "A wrapper can preserve values while discarding a specialized bulk implementation. The counters identify the method actually called.",
+      "falsifier": "A reordered score, changed sentinel or return, or a scalar callback on the landed route.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#17067.2",
+      "role": "Variation",
+      "domain": "Reverse only the nodes to [1,0].",
+      "statement": "Both give [2,1,77], return 2. Parent [score(1),score(0)] → landed [bulk(1,0)].",
+      "basis": "Array position follows requested ordinal order.",
+      "falsifier": "Sorting nodes or scores, changing the maximum or delegating in the wrong order.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#17067.3",
+      "role": "Control",
+      "domain": "Call score(1) directly.",
+      "statement": "Both return 2 and delegate exactly one scalar call.",
+      "basis": "Single-node scoring remains a separate public entry.",
+      "falsifier": "A bulk call, wrong value or duplicated callback.",
+      "control": "Independent expected readback: Single-node scoring remains a separate public entry."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#17067.4",
+      "role": "Challenge",
+      "domain": "Keep [0,1] but pass numNodes=1. Read back the full destination and the maximum.",
+      "statement": "Both give [1,-1,77] and return 1. Parent trace [score(0)] → landed [bulk(0)].",
+      "basis": "The count bounds both consumed nodes and written slots, independently of array lengths.",
+      "falsifier": "A suffix is prefetched as a score, written, included in the maximum, or sent as a second requested node.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/lucene#17067.5",
+      "role": "Remaining defect",
+      "domain": "Through the public fixed-target float-array overload of the same wrapper supply a FlatVectorsScorer whose return implements RandomVectorScorer directly, outside the nested AbstractRandomVectorScorer base class.",
+      "statement": "Both pins are predicted to throw ClassCastException before the caller can score.",
+      "basis": "The public delegate interface permits RandomVectorScorer, while this neighboring wrapper route casts to the narrower implementation class.",
+      "falsifier": "The wrapper accepts the interface implementation and produces its correct scalar score.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Preserve vector score order and delegate bulk scoring as a single operation",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR and package-level regression count bulk and scalar callbacks. The proposed recording supplier reaches the same change through the exported wrapper, and makes the maximum and output array independently observable. Timing cannot distinguish dispatch reliably.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[PrefetchableFlatVectorScorer.java](https://github.com/apache/lucene/blob/85db434b000b1a938f475e8eda353d532796688f/lucene/core/src/java/org/apache/lucene/codecs/hnsw/PrefetchableFlatVectorScorer.java) · [TestPrefetchableFlatVectorScorer.java](https://github.com/apache/lucene/blob/85db434b000b1a938f475e8eda353d532796688f/lucene/core/src/test/org/apache/lucene/codecs/hnsw/TestPrefetchableFlatVectorScorer.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/lucene/17067/b1099362566b3c68bc7acb0d71f70ca75811566a-85db434b000b1a938f475e8eda353d532796688f/public",
+    "setupTask": "landed-tests"
+  }
+}

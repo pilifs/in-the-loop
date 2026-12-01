@@ -1,0 +1,80 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/lucene/pull/16382",
+  "revisions": {
+    "parent": "263c3a4765f031c41eab7395473b7cf677eb4d67",
+    "fix": "0c64c02c63d70b6addbf14bdf201dc49d85cf200"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "lucene-16382",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/c4b2af6749fcaebfeee8b7f8acde57183e475913a8d93b771b6d050bed3108eb.json",
+      "receipt": "verification/readiness/receipts/c4b2af6749fcaebfeee8b7f8acde57183e475913a8d93b771b6d050bed3108eb.json",
+      "receiptKey": "c4b2af6749fcaebfeee8b7f8acde57183e475913a8d93b771b6d050bed3108eb",
+      "job": "20261201-100000-java-pr-project-dept-lucene-16382-landed-b7ed907f",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "4b27dc881daca963581ecd471abc7b9926bfb80b1011e2b661db646004ad2ef8",
+      "testsExecuted": 25,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests/artifacts-fix.json",
+          "sha256": "a0a60f57cd7751516d7230ac3fcb14041d936bceb9676ff1631a1735f8f69d3f",
+          "contents": {
+            "case": "lucene-16382",
+            "changedSources": [
+              "org/apache/lucene/search/WildcardQuery"
+            ],
+            "jars": [
+              {
+                "bytes": 4789692,
+                "changedClasses": {
+                  "org/apache/lucene/search/WildcardQuery.class": "ec374948387967579d45b040cab709c60f55e7996a36e298aec5e81b193288fb"
+                },
+                "name": "lucene-core-11.0.0-SNAPSHOT.jar",
+                "sha256": "609b8b8c939557a4a7b44d2ddd24b033b10a94b325fb10df06be62e45c4dbb59"
+              }
+            ],
+            "revision": "0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-16382/landed-tests/artifacts-parent.json",
+          "sha256": "3bce3f558b45e4984b7cc9c4fffc1243eed1d0f2407bb29152d317451d3aad03",
+          "contents": {
+            "case": "lucene-16382",
+            "changedSources": [
+              "org/apache/lucene/search/WildcardQuery"
+            ],
+            "jars": [
+              {
+                "bytes": 4789596,
+                "changedClasses": {
+                  "org/apache/lucene/search/WildcardQuery.class": "9c3c4871bdfc4e9b49971530449ff94f76b4c93f0a328409b81a72b223d115be"
+                },
+                "name": "lucene-core-11.0.0-SNAPSHOT.jar",
+                "sha256": "c13c7e1d06b69db8529255494d2e456fc48a7fd1d57b850960011d4b1f8e4bf7"
+              }
+            ],
+            "revision": "263c3a4765f031c41eab7395473b7cf677eb4d67",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

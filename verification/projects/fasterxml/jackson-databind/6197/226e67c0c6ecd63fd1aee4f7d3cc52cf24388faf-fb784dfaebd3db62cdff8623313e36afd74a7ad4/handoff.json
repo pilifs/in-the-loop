@@ -1,0 +1,102 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6197",
+  "revisions": {
+    "parent": "226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf",
+    "fix": "fb784dfaebd3db62cdff8623313e36afd74a7ad4"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "jackson-databind-6197",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/3a72b199de459c7846155204560f95ffc769df63cc352242e7146b2a960b4ec1.json",
+      "receipt": "verification/readiness/receipts/3a72b199de459c7846155204560f95ffc769df63cc352242e7146b2a960b4ec1.json",
+      "receiptKey": "3a72b199de459c7846155204560f95ffc769df63cc352242e7146b2a960b4ec1",
+      "job": "20261201-100000-java-pr-project-dept-jackson-databind-619-a7bda5a7",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "acae0aa6de489386368b3113325f66fdf9c5d03f92cddb6c85d1af5842ad6151",
+      "testsExecuted": 12,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests/artifacts-fix.json",
+          "sha256": "ac6dbfc70139e90f2f988a1bbce61bc73ddb4d562423e3063bbeca168563e5e6",
+          "contents": {
+            "case": "jackson-databind-6197",
+            "changedSources": [
+              "tools/jackson/databind/ObjectMapper",
+              "tools/jackson/databind/ObjectWriter",
+              "tools/jackson/databind/SequenceWriter",
+              "tools/jackson/databind/util/ClassUtil"
+            ],
+            "jars": [
+              {
+                "bytes": 1998810,
+                "changedClasses": {
+                  "tools/jackson/databind/ObjectMapper$PrivateBuilder$StateImpl.class": "20d6bfa1a632fda9c378bbab8f50faf7cccb3a055098fe9d09dbe71d37faf1ad",
+                  "tools/jackson/databind/ObjectMapper$PrivateBuilder.class": "016a07580da295664932665ace36215f96087be64334e10cf8a7a03b74a21c76",
+                  "tools/jackson/databind/ObjectMapper.class": "b26a309cb86861db9577fdd1ff015ee8812269eee92e03f3bf9c6475f9814105",
+                  "tools/jackson/databind/ObjectWriter$Prefetch.class": "6fa7a8127a1393dae34abd56c49a326b6a895d850c688bbaeb46dc096c44e2d1",
+                  "tools/jackson/databind/ObjectWriter.class": "bbcb5e209a13ebd4c18ebdfa00783ffbc4c7d1a12892769b78f957fefce3d9f8",
+                  "tools/jackson/databind/SequenceWriter.class": "ac869005c67e275ed0ffdc21458c0714e6b102198032a2ad9a084f9fa7709882",
+                  "tools/jackson/databind/util/ClassUtil$Ctor.class": "3d7b075db14fe440fd05f4259d7753a7f703094dd88d2a5fae8afd58b5ee2436",
+                  "tools/jackson/databind/util/ClassUtil$EnumTypeLocator.class": "6cf73dcb06f42631ba7c9526954627384e9dfee96cc79c2d4436ab0b09f1ec90",
+                  "tools/jackson/databind/util/ClassUtil.class": "07b88f181da47697c1268b17c82c0c47f43efff1a30511298bb2612d4b974bd6"
+                },
+                "name": "jackson-databind-3.3.0-SNAPSHOT.jar",
+                "sha256": "83a9c0c26b4fd16e8af8764830146fb9c43d078c7dd8ca43b89484efd28f671c"
+              }
+            ],
+            "revision": "fb784dfaebd3db62cdff8623313e36afd74a7ad4",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/jackson-databind-6197/landed-tests/artifacts-parent.json",
+          "sha256": "a595bbcae55d594b8a91f4979ed00cde88ca8e1be9eca6bd2e1a587cb50a747f",
+          "contents": {
+            "case": "jackson-databind-6197",
+            "changedSources": [
+              "tools/jackson/databind/ObjectMapper",
+              "tools/jackson/databind/ObjectWriter",
+              "tools/jackson/databind/SequenceWriter",
+              "tools/jackson/databind/util/ClassUtil"
+            ],
+            "jars": [
+              {
+                "bytes": 1998737,
+                "changedClasses": {
+                  "tools/jackson/databind/ObjectMapper$PrivateBuilder$StateImpl.class": "20d6bfa1a632fda9c378bbab8f50faf7cccb3a055098fe9d09dbe71d37faf1ad",
+                  "tools/jackson/databind/ObjectMapper$PrivateBuilder.class": "016a07580da295664932665ace36215f96087be64334e10cf8a7a03b74a21c76",
+                  "tools/jackson/databind/ObjectMapper.class": "1cf079e0128506c4bc32990fa6842f443575b7ee5f96c56cdae5c900a34eafec",
+                  "tools/jackson/databind/ObjectWriter$Prefetch.class": "3dc052b4e95ed1e7d4747b0a887744bb6d0d8018d0305939841fc88beaefe36d",
+                  "tools/jackson/databind/ObjectWriter.class": "c0e95550d636feb2e95da92decd5142869ee110bc91424f27deff026ec0f3c3f",
+                  "tools/jackson/databind/SequenceWriter.class": "aa47a1e19efec6bff0ec19c897740031945cde17b6498298cbbca094641cca45",
+                  "tools/jackson/databind/util/ClassUtil$Ctor.class": "9f117b993f8433afd5a673ae5a5b8e00f01ac13c3dc885d95ee6d09dfe2af8c9",
+                  "tools/jackson/databind/util/ClassUtil$EnumTypeLocator.class": "7863941b2064e56712ff96cd3034f439a63fa42c53ba5471cf5adba5c8b0a818",
+                  "tools/jackson/databind/util/ClassUtil.class": "0327dd7e5e21002226b7f331d390cdf44fb02761fa199c85261961d3076594ac"
+                },
+                "name": "jackson-databind-3.3.0-SNAPSHOT.jar",
+                "sha256": "4d291578d1dcb44be03b5b8181e4622c724b8aae76c11b1db44b1c50369c9347"
+              }
+            ],
+            "revision": "226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

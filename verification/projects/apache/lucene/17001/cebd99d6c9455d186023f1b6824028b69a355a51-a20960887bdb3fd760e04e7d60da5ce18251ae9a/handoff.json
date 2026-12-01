@@ -1,0 +1,92 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/lucene/pull/17001",
+  "revisions": {
+    "parent": "cebd99d6c9455d186023f1b6824028b69a355a51",
+    "fix": "a20960887bdb3fd760e04e7d60da5ce18251ae9a"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "lucene-17001",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/b6bdf4b8a6ea8c91bce7b10a47e469bc83715685df98442be249983f3bcf0391.json",
+      "receipt": "verification/readiness/receipts/b6bdf4b8a6ea8c91bce7b10a47e469bc83715685df98442be249983f3bcf0391.json",
+      "receiptKey": "b6bdf4b8a6ea8c91bce7b10a47e469bc83715685df98442be249983f3bcf0391",
+      "job": "20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "6a6545a916b36f1b91ab2a7ee39d31626dd2defa89991c6610f61bcadc11dfed",
+      "testsExecuted": 69,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-fix.json",
+          "sha256": "34cf355c96445f5bc049a2d18bd993c9c4f7742a479545a1f878e4717060021d",
+          "contents": {
+            "case": "lucene-17001",
+            "changedSources": [
+              "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizer",
+              "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizerFactory",
+              "org/apache/lucene/analysis/pattern/SimplePatternTokenizer",
+              "org/apache/lucene/analysis/pattern/SimplePatternTokenizerFactory"
+            ],
+            "jars": [
+              {
+                "bytes": 1802360,
+                "changedClasses": {
+                  "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizer.class": "0dbfdcf9e4e5e98a45c9b58c3a974f58828b615b62f89883f1b2f4e92588185c",
+                  "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizerFactory.class": "ca81b29bc5841f8f3417586360d951e70aa83480935b9edaf93147c88871381e",
+                  "org/apache/lucene/analysis/pattern/SimplePatternTokenizer.class": "4ca17fa38347c7ae94da041d8f89b296e3c774afacf24cd060d2602befde739a",
+                  "org/apache/lucene/analysis/pattern/SimplePatternTokenizerFactory.class": "ac715c3edf4eef5492db8355ddb51967eab3d4a7764f241e46dfb02574f1b7a5"
+                },
+                "name": "lucene-analysis-common-12.0.0-SNAPSHOT.jar",
+                "sha256": "ca7a3dd6a92228d68044d0e6b13d2281e25a5814e7d26f4255067d4617cd6e50"
+              }
+            ],
+            "revision": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/lucene-17001/landed-tests/artifacts-parent.json",
+          "sha256": "0dfda7dbeaf2f5fa5c79e80f793ba8f6eb7126e9efe3ba308c2bf6bbe9d49caa",
+          "contents": {
+            "case": "lucene-17001",
+            "changedSources": [
+              "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizer",
+              "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizerFactory",
+              "org/apache/lucene/analysis/pattern/SimplePatternTokenizer",
+              "org/apache/lucene/analysis/pattern/SimplePatternTokenizerFactory"
+            ],
+            "jars": [
+              {
+                "bytes": 1802583,
+                "changedClasses": {
+                  "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizer.class": "445084b38ad48414bbe8b2e0de248483df82ed9b676ceaf971f928269dd7c5d6",
+                  "org/apache/lucene/analysis/pattern/SimplePatternSplitTokenizerFactory.class": "bc697d46dfd19468953e9c4a2f4524491c995c236a78bdb4054cc92455ac7707",
+                  "org/apache/lucene/analysis/pattern/SimplePatternTokenizer.class": "5629487a52a31a38a9f3ca1156750e19b8c71ce958a3affa7c73648b252335d0",
+                  "org/apache/lucene/analysis/pattern/SimplePatternTokenizerFactory.class": "de5aad3d9a7d3c1278cd399c7fe52859e55b34f986aeacc220fc41cce72eee06"
+                },
+                "name": "lucene-analysis-common-12.0.0-SNAPSHOT.jar",
+                "sha256": "df3a8afd7e0e0e102d63c6badedd98f26516c9d9f768bbc5e134d54e2a358d6e"
+              }
+            ],
+            "revision": "cebd99d6c9455d186023f1b6824028b69a355a51",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

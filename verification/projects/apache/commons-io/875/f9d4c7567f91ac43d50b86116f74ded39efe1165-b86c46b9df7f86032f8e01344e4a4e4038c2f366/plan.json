@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-io/pull/875",
+  "revisions": {
+    "parent": "f9d4c7567f91ac43d50b86116f74ded39efe1165",
+    "fix": "b86c46b9df7f86032f8e01344e4a4e4038c2f366"
+  },
+  "summary": "Return each mapped byte as an unsigned int distinct from EOF",
+  "entry": "Write a known byte sequence to a temporary file. Open MemoryMappedFileInputStream.builder().setPath(path).setBufferSize(2).get(), repeatedly call read() through −1 and preserve every int in sequence. Use a fresh stream each time.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-io#875.1",
+      "role": "Intent",
+      "domain": "File bytes [0x00,0x7F,0x80,0xFF].",
+      "statement": "Parent [0,127,65408,65535,−1] → landed [0,127,128,255,−1].",
+      "basis": "InputStream.read reserves −1 for EOF and returns 0…255 for data. Sign-extending −128 and −1 to short explains the parent values.",
+      "falsifier": "An oversized int, premature EOF, or wrong order.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-io#875.2",
+      "role": "Variation",
+      "domain": "Reverse only the bytes to [0xFF,0x80,0x7F,0x00].",
+      "statement": "Parent [65535,65408,127,0,−1] → landed [255,128,127,0,−1].",
+      "basis": "The first window now contains the high-bit bytes. The public result still follows file order.",
+      "falsifier": "The old order or a sign error tied to the mapped-window boundary.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-io#875.3",
+      "role": "Control",
+      "domain": "Use just [0x00,0x7F].",
+      "statement": "Both return [0,127,−1].",
+      "basis": "These nonnegative byte values are unchanged by widening.",
+      "falsifier": "Either pin changes an ASCII-range value or the final EOF.",
+      "control": "Independent expected readback: These nonnegative byte values are unchanged by widening."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-io#875.4",
+      "role": "Challenge",
+      "domain": "Read the original file through fresh streams with readAllBytes() and with individual read() calls. Compare unsigned bulk bytes against the full ints.",
+      "statement": "Both bulk outputs are [0,127,128,255]. Parent singles disagree at positions 2 and 3; landed singles agree everywhere.",
+      "basis": "Bulk byte transfer and the known on-disk fixture are independent of widening in the single-byte method.",
+      "falsifier": "A landed disagreement or corruption in the bulk path.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Return each mapped byte as an unsigned int distinct from EOF",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The seven-byte upstream regression observes high-bit bytes on both sides of a mapping boundary. Converting the single-byte result back to a Java byte before comparison discards exactly the offending high bits.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[MemoryMappedFileInputStream.java](https://github.com/apache/commons-io/blob/b86c46b9df7f86032f8e01344e4a4e4038c2f366/src/main/java/org/apache/commons/io/input/MemoryMappedFileInputStream.java) · [MemoryMappedFileInputStream.java (parent)](https://github.com/apache/commons-io/blob/f9d4c7567f91ac43d50b86116f74ded39efe1165/src/main/java/org/apache/commons/io/input/MemoryMappedFileInputStream.java) · [MemoryMappedFileInputStreamTest.java](https://github.com/apache/commons-io/blob/b86c46b9df7f86032f8e01344e4a4e4038c2f366/src/test/java/org/apache/commons/io/input/MemoryMappedFileInputStreamTest.java).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-io/875/f9d4c7567f91ac43d50b86116f74ded39efe1165-b86c46b9df7f86032f8e01344e4a4e4038c2f366/public",
+    "setupTask": "landed-tests"
+  }
+}

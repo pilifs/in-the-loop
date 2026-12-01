@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-lucene-17001-caller-82a0a091",
+  "title": "lucene-17001: caller-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0b207e4cfecfe326149701cfc4e7f81466757c656fe90aa09707258d4747e633.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "lucene-17001",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "lucene-17001-caller-runtime",
+    "work": "82a0a09191d30391f75d8aa76c4821a14ef93cc768af12c697699950fad8bc5b"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "0b207e4cfecfe326149701cfc4e7f81466757c656fe90aa09707258d4747e633"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime\" && CASE_CAPTURE_RUNTIME=lucene/analysis/common CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime\" && CASE_CAPTURE_RUNTIME=lucene/analysis/common CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a20960887bdb3fd760e04e7d60da5ce18251ae9a CASE_PARENT=cebd99d6c9455d186023f1b6824028b69a355a51 bash verification/setups/java-pr-project-depth/case_task.sh lucene-17001 parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/lucene-17001/caller-runtime/artifacts-fix.json"
+  ]
+}

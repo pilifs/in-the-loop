@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37319",
+  "revisions": {
+    "parent": "cc8f1d348de70df2acd0c5a3c769742d81f30ee4",
+    "fix": "46da05492d831a8b8353e0f311de85d8987ce34b"
+  },
+  "summary": "Exclude hidden static methods from merged annotation lookup",
+  "entry": "Define a runtime method annotation Mark with a String value. Base declares a public static m marked \"base\". Interfaces I and J each declare a public static m, marked \"i\" and \"j\". Child extends Base, implements I,J and declares an unannotated static m. Take Child.class.getDeclaredMethod(\"m\"). For MergedAnnotations.from(method,TYPE_HIERARCHY), read stream(Mark.class) in encounter order and map getString(\"value\").",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37319.1",
+      "role": "Intent",
+      "domain": "Hierarchy with directly implemented interfaces [I,J].",
+      "statement": "Parent is predicted to return [\"i\",\"j\",\"base\"]. Landed returns [].",
+      "basis": "The scanner visits direct interfaces in declaration order before the superclass. A static method cannot override any of these declarations.",
+      "falsifier": "The parent takes a different route or the landed scanner returns an inherited mark.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37319.2",
+      "role": "Variation",
+      "domain": "Reverse only the implements clause to [J,I] on an otherwise identical child.",
+      "statement": "Parent [\"j\",\"i\",\"base\"] → landed [].",
+      "basis": "Declaration order changes the old candidates' visitation but cannot turn a hidden static method into an override.",
+      "falsifier": "The landed result acquires an annotation, or parent order fails to reverse the interface pair.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37319.3",
+      "role": "Control",
+      "domain": "Use an ordinary instance override in another child and an annotated instance m in its base, no marked interfaces.",
+      "statement": "Both pins return [\"base\"] for the overridden method.",
+      "basis": "Java instance dispatch supplies a real override.",
+      "falsifier": "Fix also filters out the genuine override.",
+      "control": "Independent expected readback: Java instance dispatch supplies a real override."
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37319.4",
+      "role": "Challenge",
+      "domain": "Use the original static child method but select SUPERCLASS. Independently query Base.class.getDeclaredMethod(\"m\") with DIRECT.",
+      "statement": "Parent child lookup gives [\"base\"] → landed []. Both direct base lookups give [\"base\"].",
+      "basis": "Removing the parent relationship should leave the declaring method's own annotation available.",
+      "falsifier": "The merge removes the declaration's own annotation or follows an interface in SUPERCLASS mode.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Exclude hidden static methods from merged annotation lookup",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed tests call the package-level scanner on SUPERCLASS and TYPE_HIERARCHY. The public MergedAnnotations stream, registration-order reversal and direct declaration lookup remain predictions. Checking only the static method's own declared annotations misses the hierarchy scanner.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[AnnotationsScanner.java](https://github.com/spring-projects/spring-framework/blob/46da05492d831a8b8353e0f311de85d8987ce34b/spring-core/src/main/java/org/springframework/core/annotation/AnnotationsScanner.java) · [AnnotationsScannerTests.java](https://github.com/spring-projects/spring-framework/blob/46da05492d831a8b8353e0f311de85d8987ce34b/spring-core/src/test/java/org/springframework/core/annotation/AnnotationsScannerTests.java) · [MergedAnnotations.java](https://github.com/spring-projects/spring-framework/blob/46da05492d831a8b8353e0f311de85d8987ce34b/spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37319/cc8f1d348de70df2acd0c5a3c769742d81f30ee4-46da05492d831a8b8353e0f311de85d8987ce34b/public",
+    "setupTask": "landed-tests"
+  }
+}

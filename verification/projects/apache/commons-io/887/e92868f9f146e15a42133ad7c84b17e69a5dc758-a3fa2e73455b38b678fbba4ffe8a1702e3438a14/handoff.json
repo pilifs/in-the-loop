@@ -1,0 +1,84 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-io/pull/887",
+  "revisions": {
+    "parent": "e92868f9f146e15a42133ad7c84b17e69a5dc758",
+    "fix": "a3fa2e73455b38b678fbba4ffe8a1702e3438a14"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "commons-io-887",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/0f1589080b37e225d97eec02c3d23cf84b0b0640938625a71820848d6f6e6ea3.json",
+      "receipt": "verification/readiness/receipts/0f1589080b37e225d97eec02c3d23cf84b0b0640938625a71820848d6f6e6ea3.json",
+      "receiptKey": "0f1589080b37e225d97eec02c3d23cf84b0b0640938625a71820848d6f6e6ea3",
+      "job": "20261201-100000-java-pr-project-dept-commons-io-887-lande-8291a681",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "dcfc6921f07903a556e53ccf1833246fe2bdf0a0418b642fff0afdf687dd2cde",
+      "testsExecuted": 122,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/artifacts-fix.json",
+          "sha256": "665eb38f9aa43cff8259e3a4c49f0861f3bd1a6b6c34ea1d0d15f4c1cf4c846a",
+          "contents": {
+            "case": "commons-io-887",
+            "changedSources": [
+              "org/apache/commons/io/channels/ByteArraySeekableByteChannel"
+            ],
+            "jars": [
+              {
+                "bytes": 625078,
+                "changedClasses": {
+                  "org/apache/commons/io/channels/ByteArraySeekableByteChannel$1.class": "2e2fc2b92e74ada4ca2f0163ede5fdf8e804a0192e3f2d366c192a705f05fee8",
+                  "org/apache/commons/io/channels/ByteArraySeekableByteChannel$Builder.class": "49fe7005d840da5f09b8f2040d510c17714c9584e42dfaa1943b4f6008fb3815",
+                  "org/apache/commons/io/channels/ByteArraySeekableByteChannel.class": "ff17133f8cafea9646f2af02b6401befa151d3af4a4816c3d2d2b67177f0ede1"
+                },
+                "name": "commons-io-2.23.0-SNAPSHOT.jar",
+                "sha256": "39e289880f9e4eb901a8937a30966a9c2d49d95b69c37422f4ff2c99e229cfb0"
+              }
+            ],
+            "revision": "a3fa2e73455b38b678fbba4ffe8a1702e3438a14",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/artifacts-parent.json",
+          "sha256": "1ad4e4895f4eb5eec2e65fe296e5a8a3f6aace076693dbf3063d3d2594147dd5",
+          "contents": {
+            "case": "commons-io-887",
+            "changedSources": [
+              "org/apache/commons/io/channels/ByteArraySeekableByteChannel"
+            ],
+            "jars": [
+              {
+                "bytes": 625003,
+                "changedClasses": {
+                  "org/apache/commons/io/channels/ByteArraySeekableByteChannel$1.class": "2e2fc2b92e74ada4ca2f0163ede5fdf8e804a0192e3f2d366c192a705f05fee8",
+                  "org/apache/commons/io/channels/ByteArraySeekableByteChannel$Builder.class": "49fe7005d840da5f09b8f2040d510c17714c9584e42dfaa1943b4f6008fb3815",
+                  "org/apache/commons/io/channels/ByteArraySeekableByteChannel.class": "b684a881715ef704bc183e26c18d20355f169a851d6b9ab5373b768c426d7edf"
+                },
+                "name": "commons-io-2.23.0-SNAPSHOT.jar",
+                "sha256": "dd307e9c1db8ea32719b4d1da48ba09486891c2376ac6e82d67f4e2e035b5adb"
+              }
+            ],
+            "revision": "e92868f9f146e15a42133ad7c84b17e69a5dc758",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

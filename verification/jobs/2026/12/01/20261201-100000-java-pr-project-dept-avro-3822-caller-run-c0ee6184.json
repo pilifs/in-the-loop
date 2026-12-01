@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-avro-3822-caller-run-c0ee6184",
+  "title": "avro-3822: caller-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/091f2727f27ece9122dc2538b95ae01b76c0966717e9ebe3c0ae97c4eeb4a2d2.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "avro-3822",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "avro-3822-caller-runtime",
+    "work": "c0ee6184c427a51759ea5b1508758177a694654dea284aa79118ec03102192df"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "091f2727f27ece9122dc2538b95ae01b76c0966717e9ebe3c0ae97c4eeb4a2d2"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime\" && CASE_CAPTURE_RUNTIME=lang/java/idl CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime\" && CASE_CAPTURE_RUNTIME=lang/java/idl CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/avro-3822/caller-runtime/artifacts-fix.json"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-io/pull/877",
+  "revisions": {
+    "parent": "ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89",
+    "fix": "065ae5a56fc30d92caeae2d938f7cd34cc598a99"
+  },
+  "summary": "Keep a writer builder’s charset and encoder in agreement",
+  "entry": "Create a fresh FileWriterWithEncoding.builder(). Let C set the charset to ISO_8859_1, and E set a new UTF_16LE CharsetEncoder. Inspect the builder’s public getCharset() after both calls. Opening a file is necessary only for the separate byte readback.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-io#877.1",
+      "role": "Intent",
+      "domain": "Apply C then E.",
+      "statement": "Parent reports ISO_8859_1 → landed UTF_16LE.",
+      "basis": "The encoder carries its own charset. The last explicit setting should describe the writer the builder will produce.",
+      "falsifier": "The getter advertises the earlier charset after E.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-io#877.2",
+      "role": "Variation",
+      "domain": "Reverse only the setter order to E then C.",
+      "statement": "Both report ISO_8859_1.",
+      "basis": "C directly updates the builder’s charset.",
+      "falsifier": "The landed getter still reflects the superseded UTF-16LE encoder.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-io#877.3",
+      "role": "Control",
+      "domain": "Set only the current platform default via setCharset, then call getCharset.",
+      "statement": "Both report Charset.defaultCharset().",
+      "basis": "The explicit default is a fixed point of both setter implementations.",
+      "falsifier": "A different Charset or a failed setter.",
+      "control": "Independent expected readback: The explicit default is a fixed point of both setter implementations."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-io#877.4",
+      "role": "Challenge",
+      "domain": "On C then E, give the builder a temporary File and call get(), write é, close and read the raw bytes.",
+      "statement": "Parent throws IllegalStateException for the mismatched charset/encoder before writing the character. Landed writes exactly [0xE9,0x00].",
+      "basis": "UTF-16 little endian encodes U+00E9 in two bytes without a BOM.",
+      "falsifier": "A getter claiming UTF-16LE while the bytes use a different encoding, or a landed build failure.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep a writer builder’s charset and encoder in agreement",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed tests use non-default charsets and encoders separately. The historical mismatch guard and new coordinated setters explain the order-sensitive prediction. ASCII-only or default-charset text may hide the bug.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[FileWriterWithEncoding.java](https://github.com/apache/commons-io/blob/065ae5a56fc30d92caeae2d938f7cd34cc598a99/src/main/java/org/apache/commons/io/output/FileWriterWithEncoding.java) · [FileWriterWithEncoding.java (parent)](https://github.com/apache/commons-io/blob/ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89/src/main/java/org/apache/commons/io/output/FileWriterWithEncoding.java) · [FileWriterWithEncodingTest.java](https://github.com/apache/commons-io/blob/065ae5a56fc30d92caeae2d938f7cd34cc598a99/src/test/java/org/apache/commons/io/output/FileWriterWithEncodingTest.java) · [AbstractStreamBuilder.java](https://github.com/apache/commons-io/blob/065ae5a56fc30d92caeae2d938f7cd34cc598a99/src/main/java/org/apache/commons/io/build/AbstractStreamBuilder.java).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-io/877/ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89-065ae5a56fc30d92caeae2d938f7cd34cc598a99/public",
+    "setupTask": "landed-tests"
+  }
+}

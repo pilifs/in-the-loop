@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37081",
+  "revisions": {
+    "parent": "50f923ace4f49ad31dac77016fad83d3d60e6351",
+    "fix": "badddeb0dcda388b661886134f5ceb56c89e7e6b"
+  },
+  "summary": "Exclude static getter methods from instance property discovery",
+  "entry": "Use an ordinary public Bean class with static Long getId() returning 42, static boolean isActive() returning true, and an instance String getLabel() returning \"L\". Ask BeanUtils.getPropertyDescriptor(Bean.class,name). Use the default Spring basic introspector with no BeanInfo override.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37081.1",
+      "role": "Intent",
+      "domain": "Look up id.",
+      "statement": "Parent returns a descriptor whose read method is the static getId. Landed returns null.",
+      "basis": "An instance property read method in JDK beans introspection belongs to the instance.",
+      "falsifier": "The landed descriptor still invokes the static method or the parent lacks it.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37081.2",
+      "role": "Variation",
+      "domain": "Change only the lookup name from id to active.",
+      "statement": "Parent returns a descriptor reading the static isActive; landed returns null.",
+      "basis": "The boolean is-prefix should have the same static exclusion as the get-prefix.",
+      "falsifier": "A readable static boolean property survives.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37081.3",
+      "role": "Control",
+      "domain": "Look up label and invoke its read method on a new Bean.",
+      "statement": "Both return the instance method getLabel and the string L.",
+      "basis": "The getter is a valid nonstatic zero-argument accessor.",
+      "falsifier": "Loss of label or a different receiver/result.",
+      "control": "Independent expected readback: The getter is a valid nonstatic zero-argument accessor."
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37081.4",
+      "role": "Challenge",
+      "domain": "Enumerate BeanUtils.getPropertyDescriptors on the same class, retaining just active,id,label in encounter order.",
+      "statement": "Parent [active,id,label] → landed [label].",
+      "basis": "The basic resolver collects property names in a TreeMap. This tests agreement of enumeration and individual lookup.",
+      "falsifier": "A named lookup disappears but its descriptor survives enumeration, or the filtered order changes.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Exclude static getter methods from instance property discovery",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed test compares the package-level resolver with JDK Introspector. The PR reports that the full spring-beans tests passed. Calling the JDK introspector alone would miss whether Spring’s public descriptor cache uses the new behavior.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[PropertyDescriptorUtils.java](https://github.com/spring-projects/spring-framework/blob/badddeb0dcda388b661886134f5ceb56c89e7e6b/spring-beans/src/main/java/org/springframework/beans/PropertyDescriptorUtils.java) · [PropertyDescriptorUtils.java (parent)](https://github.com/spring-projects/spring-framework/blob/50f923ace4f49ad31dac77016fad83d3d60e6351/spring-beans/src/main/java/org/springframework/beans/PropertyDescriptorUtils.java) · [PropertyDescriptorUtilsPropertyResolutionTests.java](https://github.com/spring-projects/spring-framework/blob/badddeb0dcda388b661886134f5ceb56c89e7e6b/spring-beans/src/test/java/org/springframework/beans/PropertyDescriptorUtilsPropertyResolutionTests.java) · [BeanUtils.java](https://github.com/spring-projects/spring-framework/blob/badddeb0dcda388b661886134f5ceb56c89e7e6b/spring-beans/src/main/java/org/springframework/beans/BeanUtils.java) · [spring-beans.gradle](https://github.com/spring-projects/spring-framework/blob/badddeb0dcda388b661886134f5ceb56c89e7e6b/spring-beans/spring-beans.gradle).",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37081/50f923ace4f49ad31dac77016fad83d3d60e6351-badddeb0dcda388b661886134f5ceb56c89e7e6b/public",
+    "setupTask": "landed-tests"
+  }
+}

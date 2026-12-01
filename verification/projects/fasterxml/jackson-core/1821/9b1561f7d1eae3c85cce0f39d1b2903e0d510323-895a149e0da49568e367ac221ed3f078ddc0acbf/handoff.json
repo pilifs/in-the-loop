@@ -1,0 +1,88 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1821",
+  "revisions": {
+    "parent": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323",
+    "fix": "895a149e0da49568e367ac221ed3f078ddc0acbf"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "jackson-core-1821",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/c75dbdb967d1273ff21183a10a58e53d77ef1bccedd085e92e3fdbddd4d9c3e9.json",
+      "receipt": "verification/readiness/receipts/c75dbdb967d1273ff21183a10a58e53d77ef1bccedd085e92e3fdbddd4d9c3e9.json",
+      "receiptKey": "c75dbdb967d1273ff21183a10a58e53d77ef1bccedd085e92e3fdbddd4d9c3e9",
+      "job": "20261201-100000-java-pr-project-dept-jackson-core-1821-la-fd241a17",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "81349a3d2480b3d301f784f3a8ad3fe6b979af317bc334b1ba0d86d2d2ff271f",
+      "testsExecuted": 50,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/artifacts-fix.json",
+          "sha256": "d91479b1ded4a1e246b2eec75be28c9bcb4a3f8e51af437e8ce2c44bcf316b1d",
+          "contents": {
+            "case": "jackson-core-1821",
+            "changedSources": [
+              "tools/jackson/core/json/JsonParserBase",
+              "tools/jackson/core/json/async/NonBlockingJsonParserBase",
+              "tools/jackson/core/json/async/NonBlockingUtf8JsonParserBase"
+            ],
+            "jars": [
+              {
+                "bytes": 635908,
+                "changedClasses": {
+                  "tools/jackson/core/json/JsonParserBase.class": "fe720c6d20a1e0064d403e430d7157cf8f40722e7c193020c15d3f3f977d6e00",
+                  "tools/jackson/core/json/async/NonBlockingJsonParserBase.class": "6b2ee6326b854eb0762e66d713863d8803029d9f90e47c433ef09ae53e08050d",
+                  "tools/jackson/core/json/async/NonBlockingUtf8JsonParserBase.class": "b7a6bdd0231815f903d69c7b5f6d3e3f363b03679adab13cab98ee5e74321b14"
+                },
+                "name": "jackson-core-3.4.0-SNAPSHOT.jar",
+                "sha256": "614a9ee170f06035ac8b8bfdaf976dee53006a2e70a6b90bd93d084a1445896f"
+              }
+            ],
+            "revision": "895a149e0da49568e367ac221ed3f078ddc0acbf",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/jackson-core-1821/landed-tests/artifacts-parent.json",
+          "sha256": "83aa8a4018eed03665e00fa682706d8d0cd607d49534fbbd2cee748f49d1d3ce",
+          "contents": {
+            "case": "jackson-core-1821",
+            "changedSources": [
+              "tools/jackson/core/json/JsonParserBase",
+              "tools/jackson/core/json/async/NonBlockingJsonParserBase",
+              "tools/jackson/core/json/async/NonBlockingUtf8JsonParserBase"
+            ],
+            "jars": [
+              {
+                "bytes": 635860,
+                "changedClasses": {
+                  "tools/jackson/core/json/JsonParserBase.class": "85c19ac987d8aa84d709c624501063d0f4d0483956300f06c64bec2cf958eccb",
+                  "tools/jackson/core/json/async/NonBlockingJsonParserBase.class": "e716b04f9cc404e12b760ad0dd65d9932423332f3854d6e4ef7d44abacaac52c",
+                  "tools/jackson/core/json/async/NonBlockingUtf8JsonParserBase.class": "a044955e68319c0607fc7b9a342c7d6d4b20eff671a804be47c814249fe47a46"
+                },
+                "name": "jackson-core-3.4.0-SNAPSHOT.jar",
+                "sha256": "0437089ca7f7c58d2d868ec53382c79236245ef0019d101c51e617c3d15919a0"
+              }
+            ],
+            "revision": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

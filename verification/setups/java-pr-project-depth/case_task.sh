@@ -49,6 +49,9 @@
 #                               landing added its classes. The transplant step still runs the fix's tests on the parent.
 set -uo pipefail
 c=$1 step=$2 out=$3
+if test -n "${CASE_CAPTURE_RUNTIME:-}"; then
+  runtime_tools=$(cd "$(dirname "$0")/../../experiments/java-pr-project-depth" && pwd) || exit 2
+fi
 : "${CASE_MIRROR:?}" "${CASE_FIX:?}" "${CASE_PARENT:?}"
 view="${JPPD_VIEW:-${ITL_READINESS_VIEW:-}}"
 jdks="$HOME/.sdkman/candidates/java"
@@ -132,6 +135,11 @@ MAIN='(^|/)src/(main/)?java/.+\.java$'
 main_modules=$(printf '%s\n' "$changed" | grep -E "$MAIN" | sed -E 's#^(.*)/src/(main/)?java/.*#\1#; s#^src/(main/)?java/.*#.#' | sort -u)
 main_classes=$(printf '%s\n' "$changed" | grep -E "$MAIN" | sed -E 's#^(.*/)?src/(main/)?java/##; s#\.java$##')
 test_modules=$(printf '%s\n' "$plan" | cut -f1 | sed '/^$/d' | sort -u)
+if test -n "${CASE_CAPTURE_RUNTIME:-}"; then
+  main_modules=${CASE_CAPTURE_RUNTIME//,/ }
+  plan="" test_modules=""
+  export DEPTH_TREE="$tree" DEPTH_ORDERS="$work/classpaths"
+fi
 echo "case=$c step=$step revision=$revision tool=$tool door=${ITL_READINESS_DOOR:-none} phase=${ITL_READINESS_PHASE:-}"
 echo "main modules: $(echo $main_modules)"; echo "landed test classes at this pin: $(printf '%s\n' "$plan" | cut -f2 | tr '\n' ' ')"
 cd "$tree" || exit 2
@@ -145,6 +153,7 @@ case $tool in
     tests=$(printf '%s\n' "$plan" | cut -f2 | sed '/^$/d' | while read -r k; do printf '%s,%s$*,' "$k" "$k"; done | sed 's/,$//')
     if test -n "$tests"; then sel="-Dtest=$tests -Dsurefire.failIfNoSpecifiedTests=false"; else sel="-DskipTests"; fi
     cp=; test "$step" = transplant || cp="dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt"
+    if test -n "${CASE_CAPTURE_RUNTIME:-}"; then cp="dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt"; fi
     # Avro's root POM selects JDK toolchains 11, 17 and 21 and fails fast when one is missing: say where they are.
     chains=
     if test "$repo" = avro; then
@@ -192,6 +201,7 @@ case $tool in
     done < <(printf '%s\n' "$plan" | sort)
     test "$step" = transplant || for m in $main_modules; do tasks="$tasks :$(echo "$m" | tr / :):jar"; done
     ignore=; test "$step" = transplant && ignore="--continue"
+    if test -n "${CASE_CAPTURE_RUNTIME:-}"; then tasks="itlExportDepthRuntime"; ignore="-I $runtime_tools/runtime.gradle -Dorg.gradle.isolated-projects=false"; fi
     JAVA_HOME=$jdk "$dist/gradle-$v/bin/gradle" $how ${ITL_READINESS_GRADLE_INIT:+-I "$ITL_READINESS_GRADLE_INIT"} \
       --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan \
       -Pkotlin.compiler.execution.strategy=in-process \
@@ -201,6 +211,11 @@ case $tool in
     rc=$?
     jar_dir=build/libs ;;
 esac
+if test -n "${CASE_CAPTURE_RUNTIME:-}"; then
+  test "$rc" = 0 || exit "$rc"
+  python3 "$runtime_tools/export_runtime.py" "$tool" "$CASE_CAPTURE_RUNTIME" "$c" "$step" "$revision" "$out" "$DEPTH_ORDERS"
+  exit $?
+fi
 echo "build-exit=$rc"
 rm -rf "$out/reports/$step"; mkdir -p "$out/reports/$step"
 find . -path '*/node_modules' -prune -o \( -path '*/target/surefire-reports/TEST-*.xml' -o -path '*/build/test-results/test/TEST-*.xml' \) -print 2>/dev/null | while read -r r; do

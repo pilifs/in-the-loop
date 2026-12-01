@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/avro/pull/3726",
+  "revisions": {
+    "parent": "e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c",
+    "fix": "bb72c294b1c9a6290b6b190edef75fb51340bc2e"
+  },
+  "summary": "Distinguish invalid schema metadata from an I/O failure while reading a valid container",
+  "entry": "Use DataFileWriter<Integer> to create one valid in-memory INT container with records [4,9]. Open its unchanged bytes with a small subclass of DataFileStream<Integer>. Override getMetaString so only the SCHEMA lookup returns a caller-supplied schema string and every other lookup calls super. Supply it through a scoped value installed before superclass construction, then clear it. Record the construction outcome, exception type, message and immediate cause. Reopen the same bytes for each observation.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/avro#3726.1",
+      "role": "Intent",
+      "domain": "For the schema view return a JSON enum named E with duplicate symbols X,X.",
+      "statement": "Parent propagates a SchemaParseException from enum validation. Landed throws IOException with message \"Invalid schema in metadata: avro.schema\" and that SchemaParseException as cause.",
+      "basis": "Enum symbols must be unique. The change moves a normal schema validation error into the reader's checked I/O contract and preserves the cause.",
+      "falsifier": "Landed swallows the schema error, leaks its unchecked class, or loses the cause.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/avro#3726.2",
+      "role": "Variation",
+      "domain": "Change only the schema view to the valid JSON schema string \"int\" (including JSON quotes).",
+      "statement": "Both readers construct, expose Schema.Type.INT, decode [4,9] in append order and reach EOF.",
+      "basis": "The same valid header and payload describe those two integers.",
+      "falsifier": "A reader now rejects valid schema metadata or consumes data out of order.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/avro#3726.3",
+      "role": "Control",
+      "domain": "Use the ordinary DataFileStream on the original bytes.",
+      "statement": "Both expose the same INT schema and return [4,9] then hasNext=false.",
+      "basis": "This removes only the metadata-view seam.",
+      "falsifier": "The ordinary reader cannot decode the writer's output.",
+      "control": "Independent expected readback: This removes only the metadata-view seam."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/avro#3726.4",
+      "role": "Challenge",
+      "domain": "Apply the missing-value case in the landed reader's metadata view. Compare the reported diagnostic to the historical parent result in AVRO-4242.",
+      "statement": "Upstream reports a parent NullPointerException. Landed should throw IOException with message \"Missing required metadata: avro.schema\" and no parse cause.",
+      "basis": "Absence precedes parsing and differs from an existing but invalid schema in both message and cause.",
+      "falsifier": "The landed error has the invalid-schema message, a parse cause, or a different class.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Distinguish invalid schema metadata from an I/O failure while reading a valid container",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "AVRO-4242 reports the earlier missing-value exception. The landed DataFileReader tests assert a checked diagnostic for current and vintage formats. The getMetaString call is virtual in each public DataFileStream constructor path. The semantic-view comparisons leave the container bytes intact and add checks on the cause chain.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[DataFileReader12.java](https://github.com/apache/avro/blob/bb72c294b1c9a6290b6b190edef75fb51340bc2e/lang/java/avro/src/main/java/org/apache/avro/file/DataFileReader12.java) · [DataFileStream.java](https://github.com/apache/avro/blob/bb72c294b1c9a6290b6b190edef75fb51340bc2e/lang/java/avro/src/main/java/org/apache/avro/file/DataFileStream.java) · [TestDataFileReader.java](https://github.com/apache/avro/blob/bb72c294b1c9a6290b6b190edef75fb51340bc2e/lang/java/avro/src/test/java/org/apache/avro/TestDataFileReader.java) · [AVRO-4242](https://issues.apache.org/jira/browse/AVRO-4242) · [Schema.java](https://github.com/apache/avro/blob/bb72c294b1c9a6290b6b190edef75fb51340bc2e/lang/java/avro/src/main/java/org/apache/avro/Schema.java) · [JsonSchemaParser.java](https://github.com/apache/avro/blob/bb72c294b1c9a6290b6b190edef75fb51340bc2e/lang/java/avro/src/main/java/org/apache/avro/JsonSchemaParser.java) · [SchemaParseException.java](https://github.com/apache/avro/blob/bb72c294b1c9a6290b6b190edef75fb51340bc2e/lang/java/avro/src/main/java/org/apache/avro/SchemaParseException.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/public",
+    "setupTask": "landed-tests"
+  }
+}

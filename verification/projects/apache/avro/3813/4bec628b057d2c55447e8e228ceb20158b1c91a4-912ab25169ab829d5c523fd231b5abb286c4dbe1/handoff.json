@@ -1,0 +1,98 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/avro/pull/3813",
+  "revisions": {
+    "parent": "4bec628b057d2c55447e8e228ceb20158b1c91a4",
+    "fix": "912ab25169ab829d5c523fd231b5abb286c4dbe1"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "avro-3813",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/11a2013e9a34fba4b171ae44426778f83045b632054dcf926618809cb4b1d86d.json",
+      "receipt": "verification/readiness/receipts/11a2013e9a34fba4b171ae44426778f83045b632054dcf926618809cb4b1d86d.json",
+      "receiptKey": "11a2013e9a34fba4b171ae44426778f83045b632054dcf926618809cb4b1d86d",
+      "job": "20261201-100000-java-pr-project-dept-avro-3813-landed-tes-b6cfa7e4",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "26304821330e83b2ce66f7f361027836bc030765e14044a17a471ce44c0d3089",
+      "testsExecuted": 21,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/artifacts-fix.json",
+          "sha256": "785168559aba7f0b6d264f7533b00052962d55c876143f5fe18fb4c4abe2c1f8",
+          "contents": {
+            "case": "avro-3813",
+            "changedSources": [
+              "org/apache/avro/data/TimeConversions"
+            ],
+            "jars": [
+              {
+                "bytes": 732691,
+                "changedClasses": {
+                  "org/apache/avro/data/TimeConversions$DateConversion.class": "4675f82420676f419385aac3e37025c15fb185f36bed7afa8bd5090c72a4d404",
+                  "org/apache/avro/data/TimeConversions$LocalTimestampMicrosConversion.class": "eb386350333bce42df53638a3f3cf07af0bb1ba0f8d2eb8854dec6e44bc520f4",
+                  "org/apache/avro/data/TimeConversions$LocalTimestampMillisConversion.class": "1bd170ce63a9afef8503b77c60c5507c7fd13c32d35baae3272f2fd9903ec6d9",
+                  "org/apache/avro/data/TimeConversions$LocalTimestampNanosConversion.class": "3bc5b1cd64749459a6e5f707aea17e9502e75141e7d28956b3ff049e6dae34c4",
+                  "org/apache/avro/data/TimeConversions$TimeMicrosConversion.class": "fe0c91d65f6f4504147421e046bdac8da863bf44ebe6763ba8d94217ee68e5a9",
+                  "org/apache/avro/data/TimeConversions$TimeMillisConversion.class": "2b2c535119cdda44685f03527ecacca80c1f168345acea6ec29649ff5354cb5e",
+                  "org/apache/avro/data/TimeConversions$TimestampMicrosConversion.class": "2abc19ac7571d439a10eb643b86690e750af13e0ccf2e3625783122eee6a9a9c",
+                  "org/apache/avro/data/TimeConversions$TimestampMillisConversion.class": "708ae051a0c4705585b03248908086ade130de1d4f94650c7565553cc86c067a",
+                  "org/apache/avro/data/TimeConversions$TimestampNanosConversion.class": "6e59d6d483ac817b1bebf9eb0dc40631eb10ded46e7b912423158c10fe3a8bb4",
+                  "org/apache/avro/data/TimeConversions.class": "8951348e27e0056fc039b80432d6d804b98490ab79f2b731b506e209b8b46071"
+                },
+                "name": "avro-1.13.0-SNAPSHOT.jar",
+                "sha256": "abc3963df4ce33bce5e7336b9f5f138a4f98d8ee7875726acd9f26c250ee8e05"
+              }
+            ],
+            "revision": "912ab25169ab829d5c523fd231b5abb286c4dbe1",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/artifacts-parent.json",
+          "sha256": "670f5627293de26d22bbac14fc20fe8799233dd3e5e7fda3eedf1ad61f52b2b4",
+          "contents": {
+            "case": "avro-3813",
+            "changedSources": [
+              "org/apache/avro/data/TimeConversions"
+            ],
+            "jars": [
+              {
+                "bytes": 732698,
+                "changedClasses": {
+                  "org/apache/avro/data/TimeConversions$DateConversion.class": "4675f82420676f419385aac3e37025c15fb185f36bed7afa8bd5090c72a4d404",
+                  "org/apache/avro/data/TimeConversions$LocalTimestampMicrosConversion.class": "eb386350333bce42df53638a3f3cf07af0bb1ba0f8d2eb8854dec6e44bc520f4",
+                  "org/apache/avro/data/TimeConversions$LocalTimestampMillisConversion.class": "1bd170ce63a9afef8503b77c60c5507c7fd13c32d35baae3272f2fd9903ec6d9",
+                  "org/apache/avro/data/TimeConversions$LocalTimestampNanosConversion.class": "3bc5b1cd64749459a6e5f707aea17e9502e75141e7d28956b3ff049e6dae34c4",
+                  "org/apache/avro/data/TimeConversions$TimeMicrosConversion.class": "fe0c91d65f6f4504147421e046bdac8da863bf44ebe6763ba8d94217ee68e5a9",
+                  "org/apache/avro/data/TimeConversions$TimeMillisConversion.class": "2b2c535119cdda44685f03527ecacca80c1f168345acea6ec29649ff5354cb5e",
+                  "org/apache/avro/data/TimeConversions$TimestampMicrosConversion.class": "2abc19ac7571d439a10eb643b86690e750af13e0ccf2e3625783122eee6a9a9c",
+                  "org/apache/avro/data/TimeConversions$TimestampMillisConversion.class": "708ae051a0c4705585b03248908086ade130de1d4f94650c7565553cc86c067a",
+                  "org/apache/avro/data/TimeConversions$TimestampNanosConversion.class": "c3368f7367519799a8ea079a7a29d167982c135de30bee9749cd0e1ea9e2aa1a",
+                  "org/apache/avro/data/TimeConversions.class": "8951348e27e0056fc039b80432d6d804b98490ab79f2b731b506e209b8b46071"
+                },
+                "name": "avro-1.13.0-SNAPSHOT.jar",
+                "sha256": "dc6fd7da287ef0c8f5b826f2fdb2f97faa98ae6d8dec396db5ea4faf4b7ec8be"
+              }
+            ],
+            "revision": "4bec628b057d2c55447e8e228ceb20158b1c91a4",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

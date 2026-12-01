@@ -1,0 +1,22 @@
+// Each module resolves its own configuration while Gradle holds that project's lock.
+gradle.projectsEvaluated {
+    if (gradle.rootProject.projectDir.canonicalFile != new File(System.getenv('DEPTH_TREE')).canonicalFile) return
+    def exports = System.getenv('CASE_CAPTURE_RUNTIME').split(',').collect { path ->
+        def module = gradle.rootProject.project(':' + path.replace('/', ':'))
+        def archive = module.tasks.named('jar')
+        def runtime = module.files(archive.flatMap { it.archiveFile }, module.configurations.runtimeClasspath)
+        if (System.getenv('DEPTH_SERVLET') == '1' && module.name == 'spring-web') {
+            runtime = module.files(runtime, module.configurations.testRuntimeClasspath.filter { it.name.startsWith('jakarta.servlet-api-') })
+        }
+        module.tasks.register('itlDepthRuntime') {
+            dependsOn archive
+            inputs.files(runtime)
+            doLast {
+                def manifest = new File(System.getenv('DEPTH_ORDERS'), path + '.json')
+                manifest.parentFile.mkdirs()
+                manifest.text = groovy.json.JsonOutput.toJson(runtime.files.collect { it.canonicalPath }) + '\n'
+            }
+        }
+    }
+    gradle.rootProject.tasks.register('itlExportDepthRuntime') { dependsOn exports }
+}

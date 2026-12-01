@@ -1,0 +1,70 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/lucene/pull/16382",
+  "revisions": {
+    "parent": "263c3a4765f031c41eab7395473b7cf677eb4d67",
+    "fix": "0c64c02c63d70b6addbf14bdf201dc49d85cf200"
+  },
+  "summary": "Keep escaped stars literal when consecutive wildcards collapse",
+  "entry": "Pass the term text `a**` to `WildcardQuery.toAutomaton(new Term(\"f\", text))`. Use a public `CharacterRunAutomaton` over its determinized result. In order, test the empty string, `a`, `ab`, `ba` and `b`. Also compare raw state and transition counts to the corresponding one-star spelling. These tiny patterns exercise the query language entirely in memory.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16382.1",
+      "role": "Intent",
+      "domain": "Pattern `a**`, then reference `a*`",
+      "statement": "Both return acceptance vector [false,true,true,false,false]. On the landed revision the two raw automata also have equal state and transition counts. For these tiny raw automata the construction predicts (states,transitions)=(4,6) on the parent and (3,3) on landed for a**.",
+      "basis": "Concatenating two arbitrary suffixes allows exactly the same suffixes as one.",
+      "falsifier": "Different acceptance for either spelling, or different raw counts after landing.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16382.2",
+      "role": "Variation",
+      "domain": "Reverse the pattern's token order to `**a` only. The one-star reference is its mechanical collapse `*a`. Keep every candidate and its position fixed.",
+      "statement": "Both give [false,true,false,true,false]. For **a the predicted raw counts are (3,5) on the parent and (2,2) on landed, where they match the one-star reference.",
+      "basis": "Reversing the tokens moves the required literal from the start to the end.",
+      "falsifier": "A revision accepts ab, rejects ba, or the landed graph differs in size from its reference.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16382.3",
+      "role": "Control",
+      "domain": "Quote both stars in `a\\*\\*` (pattern text) and also probe the word `a**`.",
+      "statement": "Both accept only the literal three-character word among these inputs.",
+      "basis": "Backslash quotes the next wildcard.",
+      "falsifier": "Either revision accepts plain a or rejects literal a**.",
+      "control": "Independent expected readback: Backslash quotes the next wildcard."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16382.4",
+      "role": "Challenge",
+      "domain": "For the original pattern use the independent public `Operations.run` on the determinized automaton for each candidate.",
+      "statement": "Both agree with the runner at every position.",
+      "basis": "The same language has two public membership observers.",
+      "falsifier": "A disagreement for any candidate.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep escaped stars literal when consecutive wildcards collapse",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR's TestWildcardQuery compares languages and graph sizes and checks escaped stars separately. These bounded observations predict the public language and shape at both pins. Checking graph size alone misses a change to escaping.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[WildcardQuery.java](https://github.com/apache/lucene/blob/0c64c02c63d70b6addbf14bdf201dc49d85cf200/lucene/core/src/java/org/apache/lucene/search/WildcardQuery.java) · [TestWildcardQuery.java](https://github.com/apache/lucene/blob/0c64c02c63d70b6addbf14bdf201dc49d85cf200/lucene/core/src/test/org/apache/lucene/search/TestWildcardQuery.java) · [Issue #16134](https://github.com/apache/lucene/issues/16134) · [Automata.java](https://github.com/apache/lucene/blob/0c64c02c63d70b6addbf14bdf201dc49d85cf200/lucene/core/src/java/org/apache/lucene/util/automaton/Automata.java) · [Operations.java](https://github.com/apache/lucene/blob/0c64c02c63d70b6addbf14bdf201dc49d85cf200/lucene/core/src/java/org/apache/lucene/util/automaton/Operations.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/lucene/16382/263c3a4765f031c41eab7395473b7cf677eb4d67-0c64c02c63d70b6addbf14bdf201dc49d85cf200/public",
+    "setupTask": "landed-tests"
+  }
+}

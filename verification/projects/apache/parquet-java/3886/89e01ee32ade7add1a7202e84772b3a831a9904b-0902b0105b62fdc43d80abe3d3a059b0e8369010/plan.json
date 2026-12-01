@@ -1,0 +1,88 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/parquet-java/pull/3886",
+  "revisions": {
+    "parent": "89e01ee32ade7add1a7202e84772b3a831a9904b",
+    "fix": "0902b0105b62fdc43d80abe3d3a059b0e8369010"
+  },
+  "summary": "Propagate non-strict merging into nested Parquet groups",
+  "entry": "Construct the two MessageType schemas in TestMessageType. Left root L has required g containing required g1 with optional binary a. Right root R has the same structure with optional int32 a, followed by optional binary b in g. Call left.union(right,false). Read root name, g field names in order and the primitive at g.g1.a.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/parquet-java#3886.1",
+      "role": "Intent",
+      "domain": "L.union(R,false)",
+      "statement": "Parent throws IncompatibleSchemaModificationException. Landed gives root L, g children [g1,b], leaf a=BINARY and b=BINARY.",
+      "basis": "Receiver fields retain position, a matching primitive adopts the receiver physical type, and right-only b appends.",
+      "falsifier": "Landed throws, adopts INT32, or changes a field's position.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/parquet-java#3886.2",
+      "role": "Variation",
+      "domain": "Reverse only the ordered pair of input schemas.",
+      "statement": "Parent throws the same exception class. Landed gives root R, children [g1,b], leaf a=INT32 and b=BINARY.",
+      "basis": "The receiver changes and supplies the conflicting physical type.",
+      "falsifier": "A left-biased hard-coded result, missing b, or reordered children.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/parquet-java#3886.3",
+      "role": "Control",
+      "domain": "Set strict=true for L.union(R,true).",
+      "statement": "Both throw IncompatibleSchemaModificationException.",
+      "basis": "Strict merging requires matching primitive types.",
+      "falsifier": "A schema is returned on either pin.",
+      "control": "Independent expected readback: Strict merging requires matching primitive types."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/parquet-java#3886.4",
+      "role": "Challenge",
+      "domain": "For the original call re-read both input schemas after completion or failure. On the merge also look up b by its name and by its position in g.",
+      "statement": "Both inputs retain their names, field order and types. The merged schema's two b lookups yield the same optional binary field.",
+      "basis": "Union constructs a result. Consumers can navigate it through name and position independently.",
+      "falsifier": "Mutation of L/R or disagreement between named and indexed access.",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Propagate non-strict merging into nested Parquet groups",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports its two-level regression failed before and passed after. The changed GroupType passes strict through recursive merges. Checking only a top-level conflict never enters that recursion.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[GroupType.java](https://github.com/apache/parquet-java/blob/0902b0105b62fdc43d80abe3d3a059b0e8369010/parquet-column/src/main/java/org/apache/parquet/schema/GroupType.java) · [TestMessageType.java](https://github.com/apache/parquet-java/blob/0902b0105b62fdc43d80abe3d3a059b0e8369010/parquet-column/src/test/java/org/apache/parquet/schema/TestMessageType.java) · [Issue #1901](https://github.com/apache/parquet-java/issues/1901)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/parquet-java/3886/89e01ee32ade7add1a7202e84772b3a831a9904b-0902b0105b62fdc43d80abe3d3a059b0e8369010/public",
+    "setupTask": "landed-tests"
+  },
+  "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+  "setupLimitation": {
+    "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "verification/projects/apache/parquet-java/3886/89e01ee32ade7add1a7202e84772b3a831a9904b-0902b0105b62fdc43d80abe3d3a059b0e8369010/setup-stop.json"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "verification/results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-df95159e/result.json"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "verification/results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-109eff0a/result.json"
+      }
+    ]
+  }
+}

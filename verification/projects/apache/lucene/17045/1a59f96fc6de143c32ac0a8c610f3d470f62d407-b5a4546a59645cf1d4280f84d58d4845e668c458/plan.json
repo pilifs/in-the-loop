@@ -1,0 +1,80 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/lucene/pull/17045",
+  "revisions": {
+    "parent": "1a59f96fc6de143c32ac0a8c610f3d470f62d407",
+    "fix": "b5a4546a59645cf1d4280f84d58d4845e668c458"
+  },
+  "summary": "Preserve the complete unsigned ordering of clustered document IDs",
+  "entry": "Give a fresh public `LSBRadixSorter` an array of 65 clustered, distinct document IDs followed by a sentinel. Write the IDs in descending order from 1,000,064 through 1,000,000 and put 17 in the last slot. Call `sort(20, a, 65)` and read every slot. Reverse only those 65 inputs for the second observation.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#17045.1",
+      "role": "Intent",
+      "domain": "Sort the descending prefix, leaving the sentinel outside the requested length.",
+      "statement": "On both, the mutated array contains exactly 1,000,000 through 1,000,064 ascending in the first 65 slots, with 17 still last.",
+      "basis": "Each ID needs up to 20 bits, but the inclusive cluster spans 64. Subtracting and restoring its minimum must preserve every value.",
+      "falsifier": "An inversion, a shifted or missing ID, or a changed sentinel.",
+      "control": "q3"
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#17045.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of the same 65 inputs.",
+      "statement": "Both retain the complete ascending prefix and trailing 17.",
+      "basis": "The two arrays are permutations of the identical cluster.",
+      "falsifier": "A different slot on either revision after the two sorts.",
+      "control": "q3"
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#17045.3",
+      "role": "Control",
+      "domain": "Give the sorter 32 values alternating between 0 and −1 and pass 32 bits.",
+      "statement": "Both produce sixteen zeros followed by sixteen −1 values.",
+      "basis": "In unsigned order the all-ones pattern follows zero. The prefix is long enough for the full-width radix path.",
+      "falsifier": "A different ordered sequence or multiplicity.",
+      "control": "Independent expected readback: In unsigned order the all-ones pattern follows zero. The prefix is long enough for the full-width radix path."
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#17045.4",
+      "role": "Challenge",
+      "domain": "On fresh identical arrays, change only the allowed bit count from the known 20 to the documented unknown value 32.",
+      "statement": "Both calls on both pins yield identical full arrays, including the sentinel.",
+      "basis": "Supplying a conservative bit count can change which pass is taken while preserving the integer permutation.",
+      "falsifier": "Either result differs from the other or from the exact ascending prefix.",
+      "control": "q3"
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/lucene#17045.5",
+      "role": "Remaining defect",
+      "domain": "Give `sort(32, new int[]{0, -1}, 2)` a named array and inspect it afterwards.",
+      "statement": "Both are predicted to produce [−1, 0], contrary to the advertised unsigned ordering [0, −1].",
+      "basis": "The short-prefix branch compares with signed `>`; −1 represents the largest unsigned int.",
+      "falsifier": "Either pin yields [0, −1].",
+      "control": "q3"
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Preserve the complete unsigned ordering of clustered document IDs",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The added tests compare clustered data against reference sorts and exercise the sparse document-ID builder. The PR reports timings on its own JMH fixture. Checking that the prefix is merely nondecreasing would miss uniformly displaced values and writes past the requested length. The short full-width prediction comes from reading the two insertion-sort implementations.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-project-depth-brief.md",
+  "sourceEvidence": "[LSBRadixSorter.java](https://github.com/apache/lucene/blob/b5a4546a59645cf1d4280f84d58d4845e668c458/lucene/core/src/java/org/apache/lucene/util/LSBRadixSorter.java) · [TestDocIdSetBuilder.java](https://github.com/apache/lucene/blob/b5a4546a59645cf1d4280f84d58d4845e668c458/lucene/core/src/test/org/apache/lucene/util/TestDocIdSetBuilder.java) · [TestLSBRadixSorter.java](https://github.com/apache/lucene/blob/b5a4546a59645cf1d4280f84d58d4845e668c458/lucene/core/src/test/org/apache/lucene/util/TestLSBRadixSorter.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/lucene/17045/1a59f96fc6de143c32ac0a8c610f3d470f62d407-b5a4546a59645cf1d4280f84d58d4845e668c458/public",
+    "setupTask": "landed-tests"
+  }
+}

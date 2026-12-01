@@ -1,0 +1,82 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37081",
+  "revisions": {
+    "parent": "50f923ace4f49ad31dac77016fad83d3d60e6351",
+    "fix": "badddeb0dcda388b661886134f5ceb56c89e7e6b"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "spring-framework-37081",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+  "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671",
+  "jdk": {
+    "id": "tool:jdk-25",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/6a01c1a5c304ebbf97ad363a78fb73548fe81360f62c36399100f88778b30436.json",
+      "receipt": "verification/readiness/receipts/6a01c1a5c304ebbf97ad363a78fb73548fe81360f62c36399100f88778b30436.json",
+      "receiptKey": "6a01c1a5c304ebbf97ad363a78fb73548fe81360f62c36399100f88778b30436",
+      "job": "20261201-100000-java-pr-project-dept-spring-framework-370-c811d051",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "bc592cba68ae6314e73f7276da36280851b56794570324553adaf25871bbc43f",
+      "testsExecuted": 94,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/artifacts-fix.json",
+          "sha256": "e4a07e61cf270d6e350ce3fae5b6ea845137fb5d2168ee6cf9188eb035aad435",
+          "contents": {
+            "case": "spring-framework-37081",
+            "changedSources": [
+              "org/springframework/beans/PropertyDescriptorUtils"
+            ],
+            "jars": [
+              {
+                "bytes": 933005,
+                "changedClasses": {
+                  "org/springframework/beans/PropertyDescriptorUtils$BasicPropertyDescriptor.class": "cc3eda360c19ef672885fe1fe071ecada0a5917c2843da9ab68763d053eed66a",
+                  "org/springframework/beans/PropertyDescriptorUtils.class": "5555510cb45e9cccddda3a14abe7c9543587596e44c1191d06db0f02cff23957"
+                },
+                "name": "spring-beans-7.1.0-SNAPSHOT.jar",
+                "sha256": "d60dd0040004414ae7fd2a1146153b6789db90fe3c14c451effc6bc70f728352"
+              }
+            ],
+            "revision": "badddeb0dcda388b661886134f5ceb56c89e7e6b",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/artifacts-parent.json",
+          "sha256": "259d226b593cb4d2b9cd8e0cacc5b32f3304241a069e88d2d471d919f516d42a",
+          "contents": {
+            "case": "spring-framework-37081",
+            "changedSources": [
+              "org/springframework/beans/PropertyDescriptorUtils"
+            ],
+            "jars": [
+              {
+                "bytes": 932936,
+                "changedClasses": {
+                  "org/springframework/beans/PropertyDescriptorUtils$BasicPropertyDescriptor.class": "2226919af8c3becc2960368a364b5fe25c35c28c72bbe3c11b9293cb91ad3f03",
+                  "org/springframework/beans/PropertyDescriptorUtils.class": "a95fcf6eba7741b59b2de279e41ae541624f7c43298e57da53f67c9490f8795d"
+                },
+                "name": "spring-beans-7.1.0-SNAPSHOT.jar",
+                "sha256": "c171de8c34fb70b5fb6ebbe84ad48954430f921284738240d719afc00ed24d0e"
+              }
+            ],
+            "revision": "50f923ace4f49ad31dac77016fad83d3d60e6351",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}
