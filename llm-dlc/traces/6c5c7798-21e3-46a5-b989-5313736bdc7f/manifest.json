@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T07:39:30.934Z",
-  "duration_seconds": 1347124,
+  "ended": "2026-12-01T07:52:28.379Z",
+  "duration_seconds": 1347902,
   "stats": {
-    "turns": 2226,
-    "api_calls": 9390,
-    "tool_calls": 8197,
+    "turns": 2228,
+    "api_calls": 9396,
+    "tool_calls": 8201,
     "tool_errors": 94,
     "compactions": 21,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 23440,
-      "output_tokens": 3753569,
-      "cache_read_input_tokens": 3081094994,
-      "cache_creation_input_tokens": 13232790
+      "input_tokens": 23456,
+      "output_tokens": 3755153,
+      "cache_read_input_tokens": 3082853271,
+      "cache_creation_input_tokens": 13235564
     }
   },
   "tools": {
-    "Bash": 7831,
+    "Bash": 7835,
     "SendMessage": 167,
     "Edit": 59,
     "ToolSearch": 30,
@@ -385,24 +385,24 @@
     {
       "index": 21,
       "started": "2026-12-01T04:00:00.690Z",
-      "ended": "2026-12-01T07:39:30.934Z",
-      "turns": 52,
-      "api_calls": 180,
+      "ended": "2026-12-01T07:52:28.379Z",
+      "turns": 54,
+      "api_calls": 186,
       "usage": {
-        "input_tokens": 470,
-        "output_tokens": 60925,
-        "cache_read_input_tokens": 41939355,
-        "cache_creation_input_tokens": 263307
+        "input_tokens": 486,
+        "output_tokens": 62509,
+        "cache_read_input_tokens": 43697632,
+        "cache_creation_input_tokens": 266081
       },
-      "peak_context_tokens": 291829
+      "peak_context_tokens": 294603
     }
   ],
   "log": {
-    "sha256": "9e7506294984401f92b23e5a3c6d54ee7ade3ee31341ce07231a2b57fbcafd48",
-    "bytes": 141844811,
-    "lines": 83739,
-    "gzip_bytes": 21795768,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9e7506294984401f92b23e5a3c6d54ee7ade3ee31341ce07231a2b57fbcafd48.jsonl.gz"
+    "sha256": "c537e753831b92c55850aaa300ed5264845e3a3fe1d2a509ca027d533b0e4bc0",
+    "bytes": 141897243,
+    "lines": 83789,
+    "gzip_bytes": 21801154,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c537e753831b92c55850aaa300ed5264845e3a3fe1d2a509ca027d533b0e4bc0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -21893,6 +21893,14 @@
       "summary": "Queue the resolution of 6 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "9e7506294984401f92b23e5a3c6d54ee7ade3ee31341ce07231a2b57fbcafd48"
+    },
+    {
+      "change_id": "porovryuukvzyyytvlntzwppvpzmywum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-075050-resolve-7d97ab4057a5-spring-framework-37: failed: 1 failed step(s) in 48.4s, peak 1.3 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-fast-follow-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "c537e753831b92c55850aaa300ed5264845e3a3fe1d2a509ca027d533b0e4bc0"
     }
   ],
   "logs": {
@@ -28323,6 +28331,12 @@
       "lines": 61488,
       "gzip_bytes": 16537959,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c4d225b8faf090b0bf0e99b6381ef5fc51a0e93a133ab9b9d8303314442239f0.jsonl.gz"
+    },
+    "c537e753831b92c55850aaa300ed5264845e3a3fe1d2a509ca027d533b0e4bc0": {
+      "bytes": 141897243,
+      "lines": 83789,
+      "gzip_bytes": 21801154,
+      "url": null
     },
     "c53adc940d5a73a0da6947a1f1abbeffa329e3092b9d84b5298b4a8442f61bd8": {
       "bytes": 48984212,

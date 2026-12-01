@@ -1,0 +1,460 @@
+--- /dev/null
++++ b/verification/readiness/receipts/7d97ab4057a528f90ccb473df047fe1deb5cd07a65541712df671789f28295b1.json
+@@ -0,0 +1,457 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "7d97ab4057a528f90ccb473df047fe1deb5cd07a65541712df671789f28295b1",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
++    },
++    "view": {
++      "env": "JPFF_VIEW"
++    },
++    "rounds": 16,
++    "door": {
++      "tools": [
++        "gradle"
++      ]
++    },
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/",
++      "https://plugins.gradle.org/m2/",
++      "https://repo.spring.io/milestone/",
++      "https://repo.spring.io/snapshot/"
++    ],
++    "schema": "itl-readiness-operation/v1",
++    "title": "spring-framework-37776 exact production runtime for the public caller",
++    "consumer": "spring-framework-37776",
++    "describes": {
++      "batch": "java-pr-fast-follow",
++      "case": "spring-framework-37776",
++      "project": "https://github.com/spring-projects/spring-framework.git",
++      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37776",
++      "revisions": {
++        "fix": "ee247528d86f68ec5bbd1c3321275e212e82731d",
++        "parent": "fe4f1859749febef72762b4b86e1ffff5d2d989c"
++      },
++      "task": "caller-runtime",
++      "jdk": "jdk-25",
++      "platform": "linux-x86_64",
++      "start": "empty dependency caches, the S batch's mirror first",
++      "modules": "spring-aop",
++      "classpath": "Gradle production runtime configurations and original module jars in order"
++    },
++    "level": "builds",
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
++      {
++        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      }
++    ],
++    "pinned": [
++      {
++        "path": "downloads/gradle-9.9.2-bin.zip",
++        "url": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
++        "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/java-pr-fast-follow/input-lock.json",
++      "entries": [
++        "revision:spring-framework@ee247528d86f68ec5bbd1c3321275e212e82731d",
++        "revision:spring-framework@fe4f1859749febef72762b4b86e1ffff5d2d989c",
++        "tool:gradle-9.9.2",
++        "tool:jdk-17",
++        "tool:jdk-21",
++        "tool:jdk-25"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "fix",
++          "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh spring-framework-37776 fix ee247528d86f68ec5bbd1c3321275e212e82731d spring-aop"
++        },
++        {
++          "name": "parent",
++          "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh spring-framework-37776 parent fe4f1859749febef72762b4b86e1ffff5d2d989c spring-aop"
++        }
++      ],
++      "timeout": 2400,
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "artifacts-fix.json"
++      },
++      {
++        "path": "artifacts-parent.json"
++      }
++    ],
++    "resources": {
++      "cpus": 3,
++      "memory": "6G",
++      "duration": "12m"
++    },
++    "requestedBy": {
++      "missing": "The landed-test task retained the changed module alone. The public caller needs its original same-revision runtime modules and their dependency order.",
++      "askedBy": "Proof Workflow domain agent"
++    }
++  },
++  "level": "builds",
++  "state": "failed",
++  "stage": "consumer",
++  "outcome": "undiagnosed",
++  "why": "step fix exited 1 offline and named nothing it lacks: Gradle 10. You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html?\u2026 in the Gradle documentation. BUILD FAILED in 9s",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/7d97ab4057a528f9-023e27b2",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-framework.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh spring-framework-37776 fix ee247528d86f68ec5bbd1c3321275e212e82731d spring-aop",
++        "exitCode": 1,
++        "seconds": 10.8
++      },
++      {
++        "name": "parent",
++        "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh spring-framework-37776 parent fe4f1859749febef72762b4b86e1ffff5d2d989c spring-aop",
++        "exitCode": 1,
++        "seconds": 11.9
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/7d97ab4057a528f9-a49779bd/consumer-1.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 23.0,
++      "door": {
++        "paths": 9,
++        "held": 0,
++        "staged": 8,
++        "notFound": 1
++      },
++      "upstream": {
++        "asked": 0,
++        "fetched": 0,
++        "reused": 0,
++        "absent": 0,
++        "outside": []
++      }
++    }
++  ],
++  "fetch": {
++    "files": 9,
++    "bytes": 154621263,
++    "seconds": 0.507,
++    "reused": 9,
++    "reusedBytes": 154621263,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 13,
++      "outside": 4
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [
++      {
++        "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
++        "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
++        "code": 303
++      }
++    ]
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": true,
++      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++      "files": 399,
++      "bytes": 316636509
++    },
++    {
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "verified": true,
++      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++      "files": 454,
++      "bytes": 332654293
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261201-075050-resolve-7d97ab4057a5-spring-framework-37",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-01T07:52:50+00:00",
++  "at": "2026-12-01T07:53:38+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/java-pr-fast-follow/input-lock.json",
++    "entries": [
++      "revision:spring-framework@ee247528d86f68ec5bbd1c3321275e212e82731d",
++      "revision:spring-framework@fe4f1859749febef72762b4b86e1ffff5d2d989c",
++      "tool:gradle-9.9.2",
++      "tool:jdk-17",
++      "tool:jdk-21",
++      "tool:jdk-25"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": false,
++    "seconds": 24.0,
++    "slot": {
++      "slot": 1,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh spring-framework-37776 fix ee247528d86f68ec5bbd1c3321275e212e82731d spring-aop",
++        "exitCode": 1,
++        "seconds": 13.6
++      },
++      {
++        "name": "parent",
++        "run": "bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh spring-framework-37776 parent fe4f1859749febef72762b4b86e1ffff5d2d989c spring-aop",
++        "exitCode": 1,
++        "seconds": 10.1
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/7d97ab4057a528f9-023e27b2",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-framework.git",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/7d97ab4057a528f9-a49779bd/consumer-fetch.log",
++    "door": {
++      "requests": 18,
++      "paths": 9,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 8,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 1
++    },
++    "upstream": {
++      "asked": 13,
++      "fetched": 0,
++      "reused": 8,
++      "absent": 5,
++      "outside": [
++        {
++          "url": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.spring.io/milestone/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.spring.io/snapshot/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
++          "outcome": "absent"
++        }
++      ]
++    },
++    "fetched": [
++      {
++        "path": "downloads/gradle-9.9.2-bin.zip",
++        "source": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
++        "bytes": 134970550,
++        "verifiedBy": "the operation's sha256",
++        "reused": true,
++        "seconds": 0.472,
++        "phase": "pinned"
++      },
++      {
++        "path": "m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.pom",
++        "bytes": 1581,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.002,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/io/spring/develocity/conventions/develocity-conventions-gradle-plugin/0.0.25/develocity-conventions-gradle-plugin-0.0.25.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/io/spring/develocity/conventions/develocity-conventions-gradle-plugin/0.0.25/develocity-conventions-gradle-plugin-0.0.25.pom",
++        "bytes": 1753,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.004,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/gradle/develocity-gradle-plugin/4.2.2/develocity-gradle-plugin-4.2.2.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/gradle/develocity-gradle-plugin/4.2.2/develocity-gradle-plugin-4.2.2.pom",
++        "bytes": 1771,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.002,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/io/spring/develocity/conventions/develocity-conventions-core/0.0.25/develocity-conventions-core-0.0.25.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/io/spring/develocity/conventions/develocity-conventions-core/0.0.25/develocity-conventions-core-0.0.25.pom",
++        "bytes": 1291,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/gradle/develocity-gradle-plugin/4.2.2/develocity-gradle-plugin-4.2.2.module",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/gradle/develocity-gradle-plugin/4.2.2/develocity-gradle-plugin-4.2.2.module",
++        "bytes": 3592,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/gradle/develocity-gradle-plugin/4.2.2/develocity-gradle-plugin-4.2.2.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/gradle/develocity-gradle-plugin/4.2.2/develocity-gradle-plugin-4.2.2.jar",
++        "bytes": 19607090,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.023,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/io/spring/develocity/conventions/develocity-conventions-core/0.0.25/develocity-conventions-core-0.0.25.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/io/spring/develocity/conventions/develocity-conventions-core/0.0.25/develocity-conventions-core-0.0.25.jar",
++        "bytes": 14911,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/io/spring/develocity/conventions/develocity-conventions-gradle-plugin/0.0.25/develocity-conventions-gradle-plugin-0.0.25.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/io/spring/develocity/conventions/develocity-conventions-gradle-plugin/0.0.25/develocity-conventions-gradle-plugin-0.0.25.jar",
++        "bytes": 18724,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      }
++    ]
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 1
++  }
++}
