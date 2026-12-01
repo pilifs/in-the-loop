@@ -1,0 +1,302 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-150619-resolve-02429a788c91-parquet-java-3950-c",
+  "title": "Resolve readiness 02429a788c91: parquet-java-3950 compile the exact changed Java sources on both locked revisions",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1m46s, peak 499.0 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-150619-resolve-02429a788c91-parquet-java-3950-c.json",
+    "sha256": "b5ec6e8b93ba8b15eb38096bc4b944c452c1611487955d3448369f5f975ffbe9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-150619-resolve-02429a788c91-parquet-java-3950-c",
+      "title": "Resolve readiness 02429a788c91: parquet-java-3950 compile the exact changed Java sources on both locked revisions",
+      "description": "Makes the operation in verification/readiness/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-144000-java-pr-project-dept-parquet-java-3950-so-6e1f2c20.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-144000-java-pr-project-dept-parquet-java-3950-so-6e1f2c20"
+        ],
+        "paths": [
+          "verification/readiness/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "parquet-java-3950",
+      "submitted": {
+        "at": "2026-12-01T15:06:19+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-project-depth-brief run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "e1278481b8b54553db425ee3a2a6a9e1b004062f"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "4m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json --receipt verification/readiness/receipts/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "e1278481b8b54553db425ee3a2a6a9e1b004062f",
+  "startedAt": "2026-12-01T15:08:10+00:00",
+  "finishedAt": "2026-12-01T15:11:00+00:00",
+  "wallSeconds": 170.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2199221,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 523206656,
+    "wallSeconds": 106.1,
+    "cpuSeconds": 43.2,
+    "memoryOfEstimate": 0.16,
+    "durationOfEstimate": 0.44
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json --receipt verification/readiness/receipts/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 106.124,
+      "cpuSeconds": 43.174,
+      "cpuThrottledSeconds": 9.785,
+      "peakMemoryBytes": 523206656,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 590,
+        "sha256": "04aa19b3c107cf3ac97fb986e70e00f12854a8576dc6d1ca5de18c9abbe6eb20",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 02429a788c91: failed after a fetch run and 1 round(s), 252 file(s) fetched; withheld at the consumer stage (undiagnosed): step parent exited 1 offline and named nothing it lacks: home/filip/.cache/in-the-loop/readiness/work/02429a788c91584c-6754740e/scratch/tmpkh3v5ykr/parquet-hadoop/src/m"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json",
+      "change": "added",
+      "bytes": 145506,
+      "sha256": "379cff6cd04950b9099709741b496dbb03d6662e8d61e17a2138da6b97f3b5d2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T15:16:54+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "d0a0e821e73ffed6e8c840715da75d0fa8396267c0d7c3a8caab9b97f73e2bec"
+  },
+  "attempt": {
+    "id": "20261201-150619-resolve-02429a788c91-parquet-java-3950-c.001.40fa35",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-150619-resolve-02429a788c91-parquet-java-3950-c/001-40fa35",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 62.3,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-150619-resolve-02429a788c91-parquet-java-3950-c.001.40fa35"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 111.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 170.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 62.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 106.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 43.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 106.1
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "02429a788c91584c16ce3d79f76ff04fec14c2d833e514020cc6cc619a50be0d",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step parent exited 1 offline and named nothing it lacks: home/filip/.cache/in-the-loop/readiness/work/02429a788c91584c-6754740e/scratch/tmpkh3v5ykr/parquet-hadoop/src/main/java/org/apache/parquet/hadoop/rewrite/ParquetRewriter.java'), PosixPath('/home/filip/.cache/in-the-loop/readiness/work/02429a788c91584c-6754740e/scratch/tmpkh3v5ykr/parquet-hadoop/src/main/java/org/apache/parquet/hadoop/rewrite/RewriteOptions.java')]' returned non-zero exit status 1.",
+        "level": "builds",
+        "rounds": 1,
+        "fetch": {
+          "files": 252,
+          "bytes": 89167359,
+          "seconds": 15.578,
+          "reused": 246,
+          "reusedBytes": 64167022,
+          "outside": {
+            "files": 6,
+            "bytes": 25000337
+          },
+          "doorAsked": {
+            "questions": 412,
+            "outside": 160
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T151100Z-4006620c77b0d228",
+      "outputs": "20261201T151100Z-498097f687951d03",
+      "diff": "20261201T151100Z-58187880cb5c9bce",
+      "workdir": "20261201T151531Z-68124244190dfc94"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-150619-resolve-02429a788c91-parquet-java-3950-c/001-40fa35/work"
+}
