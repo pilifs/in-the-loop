@@ -783,11 +783,11 @@
       "override": {
         "title": "logging-log4j2-4245: landed-tests on the prepared inputs",
         "case": "logging-log4j2-4245",
-        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/aa00f0febd335ee2c589f9c74325edd63b5e55ae7073353da3d2c71c5a4e45f2.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4066c5c85da4a2fbe3bbe78c6e0d4fd8ff0bc5634bdecc48c87a548abe102673.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "aa00f0febd335ee2c589f9c74325edd63b5e55ae7073353da3d2c71c5a4e45f2"
+            "readiness": "4066c5c85da4a2fbe3bbe78c6e0d4fd8ff0bc5634bdecc48c87a548abe102673"
           }
         ],
         "environment": {
@@ -796,7 +796,7 @@
         "steps": [
           {
             "name": "fix",
-            "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS='-Dxml.skip=true -pl log4j-api-java9,log4j-core-java9' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
             "phase": "test",
             "promises": {
               "tests": {
@@ -809,7 +809,7 @@
           },
           {
             "name": "parent",
-            "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS='-Dxml.skip=true -pl log4j-api-java9,log4j-core-java9' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
             "phase": "test",
             "promises": {
               "tests": {
@@ -822,7 +822,7 @@
           },
           {
             "name": "transplant",
-            "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS=-Dxml.skip=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MAVEN_FLAGS='-Dxml.skip=true -pl log4j-api-java9,log4j-core-java9' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4245/landed-tests",
             "phase": "test"
           }
         ],
@@ -2197,11 +2197,11 @@
       "override": {
         "title": "jackson-databind-6241: landed-tests on the prepared inputs",
         "case": "jackson-databind-6241",
-        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6ece5977139d726f8b4193ed565d58edb64ddd0145ef29c36645b9a2449d537d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b6b1bc90ede46caaa44b501b61188d16786974183af4e231a2559e1158d0c318.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "6ece5977139d726f8b4193ed565d58edb64ddd0145ef29c36645b9a2449d537d"
+            "readiness": "b6b1bc90ede46caaa44b501b61188d16786974183af4e231a2559e1158d0c318"
           }
         ],
         "environment": {
@@ -2210,7 +2210,7 @@
         "steps": [
           {
             "name": "fix",
-            "run": "CASE_JARS_TO=/tmp/jars JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 fix verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+            "run": "CASE_JARS_TO=/tmp/jars JDK_JAVA_OPTIONS='--add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED' CASE_MAVEN_FLAGS='-DargLine=-javaagent:${settings.localRepository}/net/bytebuddy/byte-buddy-agent/1.15.10/byte-buddy-agent-1.15.10.jar' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 fix verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
             "phase": "test",
             "promises": {
               "tests": {
@@ -2223,7 +2223,7 @@
           },
           {
             "name": "parent",
-            "run": "CASE_JARS_TO=/tmp/jars JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 parent verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+            "run": "CASE_JARS_TO=/tmp/jars JDK_JAVA_OPTIONS='--add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED' CASE_MAVEN_FLAGS='-DargLine=-javaagent:${settings.localRepository}/net/bytebuddy/byte-buddy-agent/1.15.10/byte-buddy-agent-1.15.10.jar' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 parent verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
             "phase": "test",
             "promises": {
               "tests": {
@@ -2236,7 +2236,7 @@
           },
           {
             "name": "transplant",
-            "run": "CASE_JARS_TO=/tmp/jars JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
+            "run": "CASE_JARS_TO=/tmp/jars JDK_JAVA_OPTIONS='--add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED' CASE_MAVEN_FLAGS='-DargLine=-javaagent:${settings.localRepository}/net/bytebuddy/byte-buddy-agent/1.15.10/byte-buddy-agent-1.15.10.jar' CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=a95ad4fc2e30708bfae411e4b313129852d47c51 CASE_PARENT=b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44 bash verification/setups/java-pr-project-depth/case_task.sh jackson-databind-6241 transplant verification/setups/java-pr-project-depth/out/jackson-databind-6241/landed-tests",
             "phase": "test"
           }
         ],

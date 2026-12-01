@@ -23,6 +23,9 @@ cases are set up from released inputs, each side against the releases that may h
 Stage 4 (after the first resolution of the tasks): per-case settings for the 18 tasks it withheld for reasons of the
 build's own (CASE_ENV), and released inputs, beside their withheld tasks, for the three Jackson 3.1 cases whose
 SNAPSHOT parent has gone from Sonatype's snapshots (JACKSON_RELEASED).
+
+Stage 5 (after the second resolution): jackson-databind #6241 loads Byte Buddy's agent at JVM start instead of
+attaching, and Log4j 2 #4245 builds the two java9 modules its pins unpack (CASE_ENV); the other 16 were ready.
 """
 import glob
 import json
@@ -65,15 +68,25 @@ HEAVY = {"lucene-17001": {"resources": {"cpus": 4, "memory": "8G", "duration": "
 #   offline run can; -Dxml.skip=true skips it (the step already skips the build's other checks).
 # - jackson-databind #6241: its POM runs the whole PrimarySuite whatever -Dtest says, and seven Mockito tests there
 #   fail before the landed class is reached: Byte Buddy 1.15.10 cannot self-attach through an external process in
-#   the sandbox (the Jackson 2 pin of #6462, on Byte Buddy 1.18.15, does). The JVMs are told they may attach to
-#   themselves, so Byte Buddy attaches in process.
+#   the sandbox (the Jackson 2 pin of #6462, on Byte Buddy 1.18.15, does). Stage 4 told the JVMs they may attach to
+#   themselves (J14): the attach then went through, and the agent failed to initialize in the forked JVM ("Agent JAR
+#   loaded but agent failed to initialize", the second resolution's receipt). Stage 5 loads Byte Buddy's agent when
+#   the forked JVM starts instead (-javaagent, as Mockito documents for JVMs that may not attach), so nothing attaches:
+#   Mockito finds the agent installed. -DargLine replaces the POM's java21 profile argLine, so its two --add-opens
+#   go in JDK_JAVA_OPTIONS, which the java launcher of each forked JVM reads (and Maven's own, harmlessly).
+# - Log4j 2 #4245: at its pins log4j-api and log4j-core unpack the log4j-api-java9 and log4j-core-java9 zips at
+#   prepare-package (maven-dependency-plugin unpack, not a declared dependency), so -pl ... -am leaves those two
+#   modules out and the unpack finds nothing offline; a second -pl names them (the later Log4j pins have no such
+#   modules).
 # - jackson-core #1636 and Avro #3822: the parent's copy of the landed class runs nothing as the landing meant
 #   (#1636's PointerFromContextTest has no @Test there: the landing added them; Avro's IdlUtilsTest is the dormant
 #   class the landing renamed and repaired, "Enable and fix the dormant IdlUtils tests"), so the parent builds the
 #   jars alone and the transplant runs the fix's tests on the parent's code.
 CASE_ENV = {**{f"lucene-{n}": "CASE_GRADLE_TMPDIR=project" for n in (16382, 17045, 16582, 16593, 17001, 16530, 16139, 16271, 17067, 16989)},
-            **{f"logging-log4j2-{n}": "CASE_MAVEN_FLAGS=-Dxml.skip=true" for n in (4474, 4245, 4420, 4469, 4419)},
-            "jackson-databind-6241": "JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true",
+            **{f"logging-log4j2-{n}": "CASE_MAVEN_FLAGS=-Dxml.skip=true" for n in (4474, 4420, 4469, 4419)},
+            "logging-log4j2-4245": "CASE_MAVEN_FLAGS='-Dxml.skip=true -pl log4j-api-java9,log4j-core-java9'",
+            "jackson-databind-6241": ("JDK_JAVA_OPTIONS='--add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED' "
+                                      "CASE_MAVEN_FLAGS='-DargLine=-javaagent:${settings.localRepository}/net/bytebuddy/byte-buddy-agent/1.15.10/byte-buddy-agent-1.15.10.jar'"),
             "jackson-core-1636": "CASE_PARENT_TESTS=none",
             "avro-3822": "CASE_PARENT_TESTS=none"}
 PARENT_RUNS_NONE = {"jackson-core-1636", "avro-3822"}
