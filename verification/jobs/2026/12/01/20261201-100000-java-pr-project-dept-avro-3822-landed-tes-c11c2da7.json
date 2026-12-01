@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-avro-3822-landed-tes-c11c2da7",
+  "title": "avro-3822: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c5fd8072d08856ef15e16bec4f82b21e287d003739700b659d2fba4864cc8ba5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "avro-3822",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "avro-3822-landed-tests",
+    "work": "c11c2da7b3192e7fb0165881d4fc9208835370d27beb68b9760340d9570c447b"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c5fd8072d08856ef15e16bec4f82b21e287d003739700b659d2fba4864cc8ba5"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 fix verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 parent verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_PARENT_TESTS=none CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=326950f40c1172f7564c757b0e51c39883721083 CASE_PARENT=87212a6d47247a30dff247d16386d722c56d4390 bash verification/setups/java-pr-project-depth/case_task.sh avro-3822 transplant verification/setups/java-pr-project-depth/out/avro-3822/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/avro-3822/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-100000-java-pr-project-dept-avro-3822-landed-tes-8e7c13d9"
+}

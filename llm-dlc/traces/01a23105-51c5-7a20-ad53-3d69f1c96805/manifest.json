@@ -1,0 +1,76 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a23105-51c5-7a20-ad53-3d69f1c96805",
+  "status": "ended",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [],
+  "started": "2026-12-01T09:52:41.932Z",
+  "ended": "2026-12-01T09:52:41.936Z",
+  "duration_seconds": 0,
+  "stats": {
+    "turns": 0,
+    "api_calls": 0,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 0,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-01T09:52:41.932Z",
+      "ended": "2026-12-01T09:52:41.936Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    }
+  ],
+  "log": {
+    "sha256": "da949e00ea375d723f6799a4cbaa03be81a343accd0c67fc74acf3d9b7c8043c",
+    "bytes": 22735,
+    "lines": 3,
+    "gzip_bytes": 7573,
+    "path": "llm-dlc/traces/01a23105-51c5-7a20-ad53-3d69f1c96805/logs/da949e00ea375d723f6799a4cbaa03be81a343accd0c67fc74acf3d9b7c8043c.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "pnymmpsunvxwmrskxlqomlxrtxtsokso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the 100 revisions of the Java project-depth brief's setup (verification pending)",
+      "body": "Stage 1 of the setup of llm-dlc/loops/java-pr-project-depth-brief.md, through /run-setup: one request (verification/setups/java-pr-project-depth/request.json, written by make_request.py from the brief's 50 case paragraphs) pinning both sides of every pair over 8 repositories. 82 of the 100 revisions are not in this machine's shallow mirrors, so the pin job fetches them from each project's GitHub repository. Pin job 20261201-100000-java-pr-project-dept-pin-af55a312 (batch java-pr-project-depth-pin). The tasks come in stage 2, once the build files can be read from the mirrors. Checked with jobs/setup.py check.",
+      "log_sha256": "da949e00ea375d723f6799a4cbaa03be81a343accd0c67fc74acf3d9b7c8043c"
+    }
+  ],
+  "logs": {
+    "da949e00ea375d723f6799a4cbaa03be81a343accd0c67fc74acf3d9b7c8043c": {
+      "bytes": 22735,
+      "lines": 3,
+      "gzip_bytes": 7573,
+      "url": null
+    }
+  },
+  "redaction_policy": 8,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

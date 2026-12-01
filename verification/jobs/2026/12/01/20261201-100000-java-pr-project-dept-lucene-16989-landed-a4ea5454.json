@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-lucene-16989-landed-a4ea5454",
+  "title": "lucene-16989: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4b0a215c673a4079f522317af11d5b941ff5edc6d7def127312507c3d941034c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "lucene-16989",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "lucene-16989-landed-tests",
+    "work": "a4ea54542153ab577244d5cf8117257c16ebfb3ae4ab63e9a2d29405ae6938b6"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "4b0a215c673a4079f522317af11d5b941ff5edc6d7def127312507c3d941034c"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 fix verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 parent verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=fa859ba65f605856c39991bbb37016cf37110448 CASE_PARENT=fb76d84770a876284d8b722764e18620a1f01d6d bash verification/setups/java-pr-project-depth/case_task.sh lucene-16989 transplant verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/lucene-16989/landed-tests/tests-transplant.json"
+  ]
+}

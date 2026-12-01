@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-jackson-core-1674-la-4d0efe11",
+  "title": "jackson-core-1674: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/35246afe00a4ff49201983ca3be413b909a99959792f8e21fad0016af38649cc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "jackson-core-1674",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "jackson-core-1674-landed-tests",
+    "work": "4d0efe11c2af5798299ca4f2a754848893dc97b5159406f6f35c4ff37cfd10ea"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "35246afe00a4ff49201983ca3be413b909a99959792f8e21fad0016af38649cc"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=b3dcdf6352b5955b46f9df743d76182a9cf1b407 CASE_PARENT=1c360ab05ec5bd851961419e7b69cd87a47ec660 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1674 fix verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=b3dcdf6352b5955b46f9df743d76182a9cf1b407 CASE_PARENT=1c360ab05ec5bd851961419e7b69cd87a47ec660 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1674 parent verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=b3dcdf6352b5955b46f9df743d76182a9cf1b407 CASE_PARENT=1c360ab05ec5bd851961419e7b69cd87a47ec660 bash verification/setups/java-pr-project-depth/case_task.sh jackson-core-1674 transplant verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/jackson-core-1674/landed-tests/tests-transplant.json"
+  ]
+}

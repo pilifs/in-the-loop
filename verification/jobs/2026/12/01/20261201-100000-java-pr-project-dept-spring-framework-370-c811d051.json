@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-spring-framework-370-c811d051",
+  "title": "spring-framework-37081: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6a01c1a5c304ebbf97ad363a78fb73548fe81360f62c36399100f88778b30436.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "spring-framework-37081",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "spring-framework-37081-landed-tests",
+    "work": "c811d0513b79155e0165a3726e54f9eb5a8c938f098deeb17db3cef6560583f6"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "6a01c1a5c304ebbf97ad363a78fb73548fe81360f62c36399100f88778b30436"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 fix verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 parent verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 transplant verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/spring-framework-37081/landed-tests/tests-transplant.json"
+  ]
+}

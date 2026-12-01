@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-released-parquet-jav-4745f60f",
+  "title": "Match released inputs for parquet-java-3870-parent-release of the setup java-pr-project-depth",
+  "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+  "case": "parquet-java-3870-parent-release",
+  "batch": {
+    "id": "java-pr-project-depth-pin",
+    "row": "released-parquet-java-3870-parent-release",
+    "work": "4745f60f3119bca4ff3991179beb00d0dbd6f5141db7bbba77148d593fc5febb"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-pin-996e85d8"
+    }
+  ],
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "match",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3870-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json"
+  ]
+}

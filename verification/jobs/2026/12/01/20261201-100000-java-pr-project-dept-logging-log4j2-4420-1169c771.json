@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-logging-log4j2-4420-1169c771",
+  "title": "logging-log4j2-4420: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "logging-log4j2-4420",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "logging-log4j2-4420-landed-tests",
+    "work": "1169c771c9ae3633da4b817141bc015502fe30f0ad5abf39317ef17514e71c24"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "6G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 fix verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 parent verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=0abfa7ded449895129656ad80b946b3bb2869606 CASE_PARENT=5077b39cefdd83aaddff50d01a4d737ccb318e07 bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4420 transplant verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/logging-log4j2-4420/landed-tests/tests-transplant.json"
+  ]
+}

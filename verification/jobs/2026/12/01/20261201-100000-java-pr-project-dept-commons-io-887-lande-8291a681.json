@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-100000-java-pr-project-dept-commons-io-887-lande-8291a681",
+  "title": "commons-io-887: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0f1589080b37e225d97eec02c3d23cf84b0b0640938625a71820848d6f6e6ea3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-project-depth"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "commons-io-887",
+  "batch": {
+    "id": "java-pr-project-depth",
+    "row": "commons-io-887-landed-tests",
+    "work": "8291a681c111be17b800958fa2d95ae4a6ff23e1944c5d606e8b7e8def58e4ab"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "0f1589080b37e225d97eec02c3d23cf84b0b0640938625a71820848d6f6e6ea3"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=a3fa2e73455b38b678fbba4ffe8a1702e3438a14 CASE_PARENT=e92868f9f146e15a42133ad7c84b17e69a5dc758 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-887 fix verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=a3fa2e73455b38b678fbba4ffe8a1702e3438a14 CASE_PARENT=e92868f9f146e15a42133ad7c84b17e69a5dc758 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-887 parent verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=a3fa2e73455b38b678fbba4ffe8a1702e3438a14 CASE_PARENT=e92868f9f146e15a42133ad7c84b17e69a5dc758 bash verification/setups/java-pr-project-depth/case_task.sh commons-io-887 transplant verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-project-depth/out/commons-io-887/landed-tests/tests-transplant.json"
+  ]
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Pin both sides each case compares, the parent and the landed commit, and not the submitted head or the reported target tip",
+    "why": "Every claim of the brief is a before-and-after comparison of the landed history; the brief records the submitted head and target tip separately and compares no claim on them",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Fetch the 82 revisions not in this machine's (shallow) mirrors from each project's own GitHub repository in the pin job",
+    "why": "The mirrors are the only local source and lacked them; apache, FasterXML and spring-projects on GitHub are on the machine's allowed list, and the pin job holds every revision to its id",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Set the batch up in two stages: the pins first, then the tasks, Gradle distributions and released candidates read from the pinned trees",
+    "why": "The build each task needs (each Gradle wrapper's version, Lucene's minJava, Avro's toolchains, parquet's thrift requirement) could only be read once the pins were in the mirrors",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "One task a buildable case, landed-tests at tests-run: the jars and the landed test classes at the fix, the parent's own copies at the parent, and the fix's tests on the parent's code (transplant) in the consuming job as evidence, not as a gate",
+    "why": "The brief compares public behaviour at the two pins and names each landed regression; this is the task shape with which the fast-follow setup brought 47 of 47 tasks to tests-run, and it gives the domain agent each pin's jars, class path and the landed test seen to run on both sides",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Maven builds (Commons IO, Jackson Core and Databind 2.x and 3.x, Avro, Log4j 2) run Maven 3.10.0 on JDK 21 with style, licence, API-baseline (bnd), signing and report plugins skipped; Avro's steps name JDK toolchains 11, 17 and 21 in a toolchains file of the step's own",
+    "why": "JDK 21 builds every one of these POMs' Java levels (Commons IO 8, Avro 11 with a JDK 21 build toolchain, Jackson and Log4j 2 17); Avro's root POM selects toolchains 11, 17 and 21 and fails fast without them; the skipped plugins check style and compatibility and produce nothing a claim reads",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Gradle builds (Lucene, Spring Framework) run each pin's own wrapper version (9.6.1 to 9.9.2, pinned and laid in the view) on JDK 25 with toolchains 17, 21 and 25, an emptied Gradle home each run, and up to 16 resolution rounds",
+    "why": "Lucene's minJava is 25 at every pin and its build refuses a Gradle other than the wrapper's; Spring built so in the fast-follow setup, where two Spring cases needed more than 6 rounds and a kept Gradle home remembered misses",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "For Lucene, write gradle.properties from gradle/template.gradle.properties with Lucene's own generator before the build, as its gradlew does",
+    "why": "The step calls the pinned Gradle directly, not gradlew, and Lucene's gradlew generates that file on a first build; running the same generator the same way keeps the build as upstream runs it",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Resolve Jackson's SNAPSHOT parents and siblings from Sonatype's Central snapshots, and Spring's from repo.spring.io, after the S-batch mirror and Maven Central",
+    "why": "Those are the repositories the projects' own builds declare for those modules; Sonatype's is not on the machine's list (it was proposed after the fast-follow setup and waits for the user), so its fetches are warned. A snapshot served now is not necessarily the one current at the commit",
+    "rely": "may-not",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Set the six parquet-java cases up from released inputs (each side against 1.19.0, 1.18.3, 1.18.2 and 1.18.1 by git blob id), with no task",
+    "why": "Every parquet module depends, through parquet-common, on parquet-format-structures, whose build runs a thrift 0.25.0 executable (checked by version) that this machine does not hold, and the pins' 1.19.0-SNAPSHOT siblings are not published; the user's standing decision of 2026-11-26 is to set such a case up from released inputs",
+    "case": "parquet-java-3870",
+    "rely": "may-not",
+    "at": "2026-12-01T10:09:45+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Give Lucene #17001's task 8G, 4 CPUs and 2 hours",
+    "why": "Its landed TestRandomChains lives in lucene/analysis.tests, which builds every analysis module",
+    "case": "lucene-17001",
+    "rely": "may",
+    "at": "2026-12-01T10:09:45+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5)",
+    "what": "parquet-java: no landed (fix) side of the six cases is set up, and no nearest release stands in for one. The parent sides of #3867, #3870 and #3915 are released inputs (1.18.1 and 1.18.2 each hold every file their diffs change, by git blob id); the parent sides of #3805 (2 of 3 files), #3886 (0 of 1) and #3950 (2 of 6) match no release and are withheld too.",
+    "why": "The released-input jobs found no candidate holding a fix side's changed files: 1.18.2 and 1.18.1 hold the parents' versions, and the sources of 1.19.0 and 1.18.3 are not on Maven Central (HTTP 404), so those candidates were unreadable. A release that does not hold the landed files cannot show the landed behaviour, and one that holds only some of a parent's files is not that parent, so using the nearest would be no released input. Building the pins stays out of reach (thrift 0.25.0, J9). Every parquet claim compares the two sides, so none has both sides prepared; a parent-side released input supports only an observation of the parent's behaviour, and it is a release, not a build of the revision.",
+    "rely": "may-not",
+    "at": "2026-12-01T10:22:40+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5)",
+    "what": "Lucene's ten tasks make the tree's .gradle/tmp and give Gradle -Djava.io.tmpdir there (CASE_GRADLE_TMPDIR=project), as Lucene's gradlew does, and are asked again",
+    "why": "Each of the ten ran its landed test classes with no failure at both pins and then failed the build on NoSuchFileException .gradle/tmp: Lucene's gradleTempCleanupService (WipeGradleTempPlugin, LUCENE-9471) lists that folder when the build ends, and only gradlew makes it; the step calls the pinned Gradle directly (J6, J7)",
+    "rely": "may",
+    "at": "2026-12-01T12:51:36+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5)",
+    "what": "Log4j 2's five tasks skip logging-parent's validate-changelog execution (-Dxml.skip=true) and are asked again",
+    "why": "All five failed at their first module, offline and in the fetch run alike, because that execution reads its XSD from https://logging.apache.org/xml/ns/, which no run behind the door can reach; it validates the src/changelog entries and builds nothing a claim reads, like the checks J5 already skips",
+    "rely": "may",
+    "at": "2026-12-01T12:51:36+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5)",
+    "what": "jackson-databind #6241's JVMs run with JAVA_TOOL_OPTIONS=-Djdk.attach.allowAttachSelf=true, and the task is asked again",
+    "why": "Its POM fixes surefire's test to PrimarySuite, so the whole suite runs whatever -Dtest names; at both pins the same seven Mockito tests (LazyIgnoralForNumbers3730Test, TypeFactoryWithClassLoaderTest) failed because Byte Buddy 1.15.10, the version this 2.23 pin resolves, could not self-attach through an external process in the sandbox, while the 2.24 pin of #6462 on Byte Buddy 1.18.15 ran the same suite clean. Letting the JVM attach to itself lets Byte Buddy attach in process; the landed MapKeyAnnotationsTest needs no agent",
+    "case": "jackson-databind-6241",
+    "rely": "may",
+    "at": "2026-12-01T12:51:36+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5)",
+    "what": "For jackson-core #1636 and Avro #3822 the parent step builds the jars alone and runs no landed class (CASE_PARENT_TESTS=none); both tasks are asked again",
+    "why": "The parent's copy of the landed class runs nothing as the landing meant: #1636's PointerFromContextTest has no @Test at the parent (JUnit 5 ran 0 tests; the landing added the annotations), and Avro's IdlUtilsTest is the dormant class #3822 renamed to TestIdlUtils and repaired (its commit: 'Enable and fix the dormant IdlUtils tests'), failing 14 of 18 at the parent. A domain agent may rely on the parent's jars, not on a landed test having run at the parent; the consuming job's transplant step runs the fix's tests on the parent's code",
+    "rely": "may",
+    "at": "2026-12-01T12:51:36+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5)",
+    "what": "jackson-core #1619 and #1695 and jackson-databind #6048 are set up from released inputs as well, each side against three releases by git blob id (jackson-core 3.1.4 to 3.1.6 for #1619, 3.1.6 to 3.1.8 for #1695; jackson-databind 3.1.4 to 3.1.6 for #6048); their landed-tests tasks stay withheld and are not asked again",
+    "why": "Their first resolution was withheld at the fetch stage: the pins' parent tools.jackson:jackson-base 3.1.5-SNAPSHOT (#1619, #6048) and 3.1.7-SNAPSHOT (#1695) answer HTTP 404 at Sonatype's snapshots, Central and the Gradle plugin portal, and no repository on this machine holds those snapshots (it holds released jackson-base 3.1.5, 3.1.6 and 3.1.8). A released parent is not the snapshot the pin was built against, so the build cannot be configured as it was; the user's standing decision of 2026-11-26 is to set such a case up from released inputs. The local mirror's release tags suggest each jackson-core fix side matches 3.1.5 or 3.1.7 and each parent 3.1.4 or 3.1.6; the jobs decide. A released input is not a build of the revision: a release holds whatever else changed between the pin and the release",
+    "rely": "may-not",
+    "at": "2026-12-01T12:54:50+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "jackson-databind #6241's steps load Byte Buddy 1.15.10's agent when each forked test JVM starts (-DargLine=-javaagent:${settings.localRepository}/net/bytebuddy/byte-buddy-agent/1.15.10/byte-buddy-agent-1.15.10.jar) instead of letting it attach, and give the two --add-opens of the POM's java21 profile through JDK_JAVA_OPTIONS, since -DargLine replaces that profile's argLine.",
+    "why": "The POM fixes Surefire's <test> to PrimarySuite, so the whole suite runs whatever -Dtest says, and seven Mockito tests in it need the inline mock maker. J14's allowAttachSelf let the attach through, and the agent then failed to initialize in the forked JVM (second resolution, receipt 6ece5977139d: 'Agent JAR loaded but agent failed to initialize'; the other 4,848 tests and the landed MapKeyAnnotationsTest passed). An agent loaded at start is the route Mockito documents where a JVM may not attach, and it changes no test.",
+    "case": "jackson-databind-6241",
+    "rely": "may",
+    "supersedes": 14,
+    "at": "2026-12-01T13:41:10+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Log4j 2 #4245's steps add a second -pl naming log4j-api-java9 and log4j-core-java9, beside -Dxml.skip=true (J13).",
+    "why": "At both of #4245's pins log4j-api and log4j-core unpack those modules' zips at prepare-package with maven-dependency-plugin's unpack, which is not a declared dependency, so the step's -pl ... -am left them out and the unpack found no log4j-api-java9:zip:2.27.0-SNAPSHOT (second resolution, receipt aa00f0febd33). The full reactor builds them first in the same way; the other Log4j pins of this brief no longer have these modules.",
+    "case": "logging-log4j2-4245",
+    "rely": "may",
+    "at": "2026-12-01T13:41:10+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "jackson-databind #6048's parent side stays withheld: no other release candidate is tried.",
+    "why": "No candidate (3.1.4, 3.1.5, 3.1.6) holds the parent's StringCollectionDeserializer.java (0 of 1 each). The mirror shows why none can: the parent 93a315d5 is itself 'Fix #6040 (#6042)', which changed that file, so the parent's copy existed only between two commits, while the landed file is in 3.1.5 and 3.1.6. The fix side is a released input; claims that need the parent's behaviour (each claim's before side) have no input from this setup.",
+    "case": "jackson-databind-6048-parent-release",
+    "rely": "may-not",
+    "at": "2026-12-01T13:41:11+00:00"
+  }
+]
