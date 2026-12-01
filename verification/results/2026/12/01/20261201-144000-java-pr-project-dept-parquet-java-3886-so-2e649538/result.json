@@ -1,0 +1,485 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538",
+  "title": "parquet-java-3886: source-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 16.5s, peak 211.7 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538.json",
+    "sha256": "fa640b7ec43d8570f949d62c436e882f3dd3346366229968323f3831f80456ea",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538",
+      "title": "parquet-java-3886: source-runtime on the prepared inputs",
+      "description": "A task of the setup java-pr-project-depth-sources (request verification/setups/java-pr-project-depth-sources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/72fc8bc4766e796c3af9b4c1e3eb428b4cbb937ec9c73aadfd94008680f27ea8.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth-sources"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "parquet-java-3886",
+      "batch": {
+        "id": "java-pr-project-depth-sources",
+        "row": "parquet-java-3886-source-runtime",
+        "work": "2e649538a87a98041d2d7fe54e8a0844947dd440291403d3b78dcb8eaa50c89e"
+      },
+      "submitted": {
+        "by": "Project depth Proof Workflow",
+        "at": "2026-12-01T14:40:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "72fc8bc4766e796c3af9b4c1e3eb428b4cbb937ec9c73aadfd94008680f27ea8"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "4m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "parent",
+          "phase": "build",
+          "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 parent 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010"
+        },
+        {
+          "name": "fix",
+          "phase": "build",
+          "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 fix 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-parent.json",
+        "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-fix.json"
+      ],
+      "supersedes": "20261201-144000-java-pr-project-dept-parquet-java-3886-so-5e79cfe1"
+    }
+  },
+  "sourceCommit": "e3803f89e92eb2581ad69df2cfcf47bde0f92df3",
+  "startedAt": "2026-12-01T15:39:59+00:00",
+  "finishedAt": "2026-12-01T15:40:29+00:00",
+  "wallSeconds": 30.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2594240,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 222007296,
+    "wallSeconds": 16.5,
+    "cpuSeconds": 19.2,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 parent 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 8.235,
+      "cpuSeconds": 9.794,
+      "cpuThrottledSeconds": 1.398,
+      "peakMemoryBytes": 211812352,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-parent.log",
+        "lines": 58,
+        "bytes": 6638,
+        "sha256": "397f09a0930136abce3c95ce427f9896f2c359fc7945587a4f16ab5d0f02e17e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmp2psqr4zk/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalArgumentException(String.format(String.valueOf(message), strings(arg0, arg1)));",
+        "                                                                                       ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmp2psqr4zk/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalArgumentException(String.format(String.valueOf(message), strings(arg0, arg1, arg2)));",
+        "                                                                                       ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmp2psqr4zk/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalArgumentException(String.format(String.valueOf(message), strings(args)));",
+        "                                                                                       ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmp2psqr4zk/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalStateException(String.format(String.valueOf(message), strings(arg0)));",
+        "                                                                                    ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmp2psqr4zk/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalStateException(String.format(String.valueOf(message), strings(arg0, arg1)));",
+        "                                                                                    ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmp2psqr4zk/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalStateException(String.format(String.valueOf(message), strings(arg0, arg1, arg2)));",
+        "                                                                                    ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmp2psqr4zk/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalStateException(String.format(String.valueOf(message), strings(args)));",
+        "                                                                                    ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "8 warnings"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime\" && DEPTH_INVENTORY_ONLY=1 python3 verification/experiments/java-pr-project-depth/source_runtime.py parquet-java-3886 fix 89e01ee32ade7add1a7202e84772b3a831a9904b 0902b0105b62fdc43d80abe3d3a059b0e8369010",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 8.234,
+      "cpuSeconds": 9.454,
+      "cpuThrottledSeconds": 1.398,
+      "peakMemoryBytes": 222007296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-fix.log",
+        "lines": 58,
+        "bytes": 6638,
+        "sha256": "b1c9172a0017b4a37f4886fed81ac16b25ea426fab6c1b02c645ceb8b2b877f2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmpt7fnb9og/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalArgumentException(String.format(String.valueOf(message), strings(arg0, arg1)));",
+        "                                                                                       ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmpt7fnb9og/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalArgumentException(String.format(String.valueOf(message), strings(arg0, arg1, arg2)));",
+        "                                                                                       ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmpt7fnb9og/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalArgumentException(String.format(String.valueOf(message), strings(args)));",
+        "                                                                                       ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmpt7fnb9og/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalStateException(String.format(String.valueOf(message), strings(arg0)));",
+        "                                                                                    ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmpt7fnb9og/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalStateException(String.format(String.valueOf(message), strings(arg0, arg1)));",
+        "                                                                                    ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmpt7fnb9og/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalStateException(String.format(String.valueOf(message), strings(arg0, arg1, arg2)));",
+        "                                                                                    ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/work/verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/tmpt7fnb9og/parquet-common/src/main/java/org/apache/parquet/Precondition",
+        "      throw new IllegalStateException(String.format(String.valueOf(message), strings(args)));",
+        "                                                                                    ^",
+        "  cast to Object for a varargs call",
+        "  cast to Object[] for a non-varargs call and to suppress this warning",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "8 warnings"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 36717,
+      "sha256": "41e33457125d7f76fc29dcf1be1aebbf285ca463eb1bc851e23d177c86ce7a93",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 36714,
+      "sha256": "c6767f4fd5f55b0ce9f640c18ca761416c9fca9fe29c8c97315df33ceb8e2f2b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T15:41:07+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-parent.json",
+      "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-fix.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0d80bbbc2eec761110d726bb52269b7a1fef4ab81c22a78933ff4f09e629c655"
+  },
+  "attempt": {
+    "id": "20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538.001.3a42b8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "72fc8bc4766e796c3af9b4c1e3eb428b4cbb937ec9c73aadfd94008680f27ea8",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/readiness/72fc8bc4766e796c",
+      "env": "JPPD_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/readiness/72fc8bc4766e796c/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/readiness/72fc8bc4766e796c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538/001-3a42b8/readiness/72fc8bc4766e796c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "243e9443ad28e745d3ef256413cf296a8aea6547de9e93ffc91953bc86ced828",
+      "receiptAt": "2026-12-01T15:39:33+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/parquet-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-153811-resolve-72fc8bc4766e-parquet-java-3886-c",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.6,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538.001.3a42b8"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth-sources/out/parquet-java-3886/source-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538.001.3a42b8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3599.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 30.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 16.5,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 19.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 16.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T154029Z-5109845f15dc8925",
+      "outputs": "20261201T154029Z-550392712f4cceec",
+      "diff": "20261201T154029Z-586602f8b359dc0d"
+    }
+  }
+}
