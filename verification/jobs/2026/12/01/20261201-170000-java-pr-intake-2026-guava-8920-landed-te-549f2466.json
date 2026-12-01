@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-170000-java-pr-intake-2026-guava-8920-landed-te-549f2466",
+  "title": "guava-8920: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-intake-2026-11-30"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "guava-8920",
+  "batch": {
+    "id": "java-pr-intake-2026-11-30",
+    "row": "guava-8920-landed-tests",
+    "work": "549f24669652973f9b689f27fa5a47e17c439e381c5d11e47dc04247d38da5f0"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T17:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=16a9447acdc549fd23866bb1af2d2077f03c7e7b CASE_PARENT=cdb3863e02e9e728848727b3c132f94f8c22cd26 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8920 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=16a9447acdc549fd23866bb1af2d2077f03c7e7b CASE_PARENT=cdb3863e02e9e728848727b3c132f94f8c22cd26 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8920 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/artifacts-parent.json"
+  ]
+}

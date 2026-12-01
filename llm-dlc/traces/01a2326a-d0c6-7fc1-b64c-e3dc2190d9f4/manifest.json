@@ -1,0 +1,76 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2326a-d0c6-7fc1-b64c-e3dc2190d9f4",
+  "status": "ended",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [],
+  "started": "2026-12-01T16:23:10.798Z",
+  "ended": "2026-12-01T16:23:10.803Z",
+  "duration_seconds": 0,
+  "stats": {
+    "turns": 0,
+    "api_calls": 0,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 0,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-01T16:23:10.798Z",
+      "ended": "2026-12-01T16:23:10.803Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    }
+  ],
+  "log": {
+    "sha256": "b73fe28030209ba2fcdc1726c16bcbd73385da0fafe2e31733bea626b2334239",
+    "bytes": 22206,
+    "lines": 3,
+    "gzip_bytes": 7535,
+    "path": "llm-dlc/traces/01a2326a-d0c6-7fc1-b64c-e3dc2190d9f4/logs/b73fe28030209ba2fcdc1726c16bcbd73385da0fafe2e31733bea626b2334239.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ssqlxmkqqrsksxwkswotnrytovvqlzur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the ten pairs of the Java PR intake brief of 30 November (verification pending)",
+      "body": "Stage 1 of the setup of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md through /run-setup: one request (verification/setups/java-pr-intake-2026-11-30/request.json, written by make_request.py from the brief's own revisions) for the ten cases (Kafka 24444, 24425, 24438, 24440; Lucene 16982; Guava 8922, 8882, 8921, 8919, 8920), both sides of each landed pair, the JDKs 11/17/21/25 and Maven 3.10.0 held here. Thirteen of the fourteen revisions are not in the machine's mirrors, so the pin job fetches them from github.com/apache and github.com/google, both allowed. Tasks are added once the trees are readable. Pin job 20261201-170000-java-pr-intake-2026-pin-41f28d3d (batch java-pr-intake-2026-11-30-pin). setup.py check reported the request well formed.",
+      "log_sha256": "b73fe28030209ba2fcdc1726c16bcbd73385da0fafe2e31733bea626b2334239"
+    }
+  ],
+  "logs": {
+    "b73fe28030209ba2fcdc1726c16bcbd73385da0fafe2e31733bea626b2334239": {
+      "bytes": 22206,
+      "lines": 3,
+      "gzip_bytes": 7535,
+      "url": null
+    }
+  },
+  "redaction_policy": 8,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

@@ -23565,6 +23565,62 @@
       "summary": "Record the watcher's last answer to the java-pr-intake-2026-11-30 setup",
       "body": "D004 ended the setup as complete: nine tasks ready at tests-run, nothing withheld.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
+    },
+    {
+      "change_id": "ssqlxmkqqrsksxwkswotnrytovvqlzur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the ten pairs of the Java PR intake brief of 30 November (verification pending)",
+      "body": "Stage 1 of the setup of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md through /run-setup: one request (verification/setups/java-pr-intake-2026-11-30/request.json, written by make_request.py from the brief's own revisions) for the ten cases (Kafka 24444, 24425, 24438, 24440; Lucene 16982; Guava 8922, 8882, 8921, 8919, 8920), both sides of each landed pair, the JDKs 11/17/21/25 and Maven 3.10.0 held here. Thirteen of the fourteen revisions are not in the machine's mirrors, so the pin job fetches them from github.com/apache and github.com/google, both allowed. Tasks are added once the trees are readable. Pin job 20261201-170000-java-pr-intake-2026-pin-41f28d3d (batch java-pr-intake-2026-11-30-pin). setup.py check reported the request well formed.",
+      "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
+    },
+    {
+      "change_id": "nvumzxynnzypyqnwmmuwomtxwlmvpupy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the input lock of the Java PR intake setup of 30 November",
+      "body": "The pin job 20261201-170000-java-pr-intake-2026-pin-41f28d3d passed and fetched the 13 missing revisions into this machine's mirrors of apache/kafka, apache/lucene and google/guava. setup.py lock composed the lock from its result: 22 entries, state pinned, no problems. Seven of the eight Kafka and Lucene revisions carry a GitHub signature verified with the batch's keys; Kafka a6615d4a is signed by a key not among them (pinned by its id alone); the six Guava revisions are unsigned (pinned by id). The tasks follow once the trees have been read.",
+      "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
+    },
+    {
+      "change_id": "pwmnrupsvzuxusokloymvzxrxyoytpkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add the tasks of the Java PR intake setup of 30 November and pin their Gradle distributions (verification pending)",
+      "body": "Stage 2 of the setup of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md. make_request.py now reads the pinned trees and gives nine of the ten cases one landed-tests task at tests-run, run by the new case_task.sh (adapted from the project-depth setup's: Kafka's 3.9 and trunk lines, Guava's src/test layout, flavors and JDK toolchains, explicit test classes where the landing changed none, a left-out class, and a parent whose flaky test may fail). kafka-24438 changes workflow YAML alone and keeps its pins only. The request adds Gradle 8.10.2 (all), 9.9.1 and 9.9.3 as wrapper-pinned tools, so it is pinned again: job 20261201-170000-java-pr-intake-2026-pin-3e4d1498 supersedes 20261201-170000-java-pr-intake-2026-pin-41f28d3d. Twelve judgment calls are recorded with setup.py judge (JDK 25 offered as Guava's toolchain 27; Temurin 17.0.21+9 for guava-8921 instead of 17.0.10+7; ShareConsumerTest left out; the flavors; the test classes). setup.py check passes on the request; the plan the step makes was checked against each pinned diff without building.",
+      "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
+    },
+    {
+      "change_id": "kvktlqrtvqvkllztysxwyvwlnpsosrtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the input lock of the Java PR intake setup of 30 November again, with its Gradle distributions",
+      "body": "setup.py lock composed verification/setups/java-pr-intake-2026-11-30/input-lock.json from the passed pin job 20261201-170000-java-pr-intake-2026-pin-3e4d1498, whose result is recorded on another head (commit ac4136fc4206). It has 25 entries and no problems: the 20 revisions as before, the JDKs and Maven, and now the Gradle 8.10.2-all, 9.9.1-bin and 9.9.3-bin distributions the Kafka and Lucene wrappers name, each pinned by its sha256.",
+      "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
+    },
+    {
+      "change_id": "rlkunwurpzsrklpmkvuxtzqpqqvlpykp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the nine tasks of the Java PR intake setup of 30 November ready (verification pending)",
+      "body": "setup.py tasks wrote one readiness operation for each of the nine landed-tests tasks (kafka-24444, kafka-24425, kafka-24440, lucene-16982, guava-8922, guava-8882, guava-8921, guava-8919, guava-8920), all at tests-run, from the input lock of 25 entries, and the manifest of the jobs that need them. Each job builds the changed modules' jars and runs the named test classes at the fix and at the parent behind a Maven or Gradle repository door. Batch java-pr-intake-2026-11-30, jobs 20261201-170000-java-pr-intake-2026-*-landed-te* (ebcb8608, 69359f1c, 549f2466, 1b1962ea, f094c5cc, 05735ddf, 601f9836, 6e037720, 5010ee61). The setup record was written with setup.py record into the setup page: nothing is ready yet, every task waits for its resolution. Verified by setup.py tasks and record and by sync.py check; nothing was built here.",
+      "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
+    },
+    {
+      "change_id": "tqyutkmlpoyszozwlkstpormzynkkxux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Java PR intake setup of 30 November as complete: nine tasks ready at tests-run",
+      "body": "All nine readiness receipts of batch java-pr-intake-2026-11-30 came back ready at tests-run, each with an offline run that passed and no fetch from a source outside the list; the nine landed-tests jobs passed at the fix and the parent. Their results are recorded in commit a16b6e9d066a on another head, and setup.py record reads them there. The record (setup-record.json/.md and the Setup record section of llm-dlc/loops/java-pr-intake-2026-11-30-brief-setup.md) now says 9 asked, 9 ready, 0 withheld.\n\nFour judgment calls were added with setup.py judge. J13: setup stops at tests-run; the brief's observations are the domain agent's to write. J14 and J15: kafka-24425's and kafka-24440's landed tests do not compile against the parent's API and are not adapted. J16: guava-8882's landed ImmutableMapTest fails one test (testBuildKeepingLastShrinksHashTable) on the parent, recorded as evidence. Guava's JDK 27 stand-in (J8) held without any foojay fetch. Still waiting for the user: J8, J9 (Temurin 17.0.21 for the brief's OpenJDK 17.0.10+7), and kafka a6615d4a's signing key 72E522CC9FCBBAC9, which is not among the batch's keys.",
+      "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
+    },
+    {
+      "change_id": "utmuvukztttstrnttolwwkoktvzmmwqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run java-pr-intake-2026-11-30-brief-setup into the line",
+      "body": "The single-agent run java-pr-intake-2026-11-30-brief-setup (session 9e60edc0-134b-4f50-96e0-3d25448489bf) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     }
   ],
   "logs": {

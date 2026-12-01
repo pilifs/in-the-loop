@@ -1,0 +1,97 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2326b-c30c-7db3-8cc1-2588467089eb",
+  "status": "ended",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-01T16:24:12.819Z",
+  "ended": "2026-12-01T16:24:48.910Z",
+  "duration_seconds": 36,
+  "stats": {
+    "turns": 0,
+    "api_calls": 6,
+    "tool_calls": 8,
+    "tool_errors": 0,
+    "compactions": 1,
+    "peak_context_tokens": 44061,
+    "usage": {
+      "input_tokens": 1439,
+      "output_tokens": 737,
+      "cache_read_input_tokens": 216832,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 3,
+    "Bash": 2,
+    "spawn_agent": 2,
+    "send_message": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-01T16:24:12.819Z",
+      "ended": "2026-12-01T16:24:12.819Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    },
+    {
+      "index": 1,
+      "started": "2026-12-01T16:24:12.819Z",
+      "ended": "2026-12-01T16:24:48.910Z",
+      "turns": 0,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 1439,
+        "output_tokens": 737,
+        "cache_read_input_tokens": 216832,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 44061
+    }
+  ],
+  "log": {
+    "sha256": "a5f3862072d95fafc41f83f11b61bc980d762dbb88f9eb89ae8d6a8dbfb934f0",
+    "bytes": 352221,
+    "lines": 53,
+    "gzip_bytes": 80848,
+    "path": "llm-dlc/traces/01a2326b-c30c-7db3-8cc1-2588467089eb/logs/a5f3862072d95fafc41f83f11b61bc980d762dbb88f9eb89ae8d6a8dbfb934f0.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ssqlxmkqqrsksxwkswotnrytovvqlzur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the ten pairs of the Java PR intake brief of 30 November (verification pending)",
+      "body": "Stage 1 of the setup of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md through /run-setup: one request (verification/setups/java-pr-intake-2026-11-30/request.json, written by make_request.py from the brief's own revisions) for the ten cases (Kafka 24444, 24425, 24438, 24440; Lucene 16982; Guava 8922, 8882, 8921, 8919, 8920), both sides of each landed pair, the JDKs 11/17/21/25 and Maven 3.10.0 held here. Thirteen of the fourteen revisions are not in the machine's mirrors, so the pin job fetches them from github.com/apache and github.com/google, both allowed. Tasks are added once the trees are readable. Pin job 20261201-170000-java-pr-intake-2026-pin-41f28d3d (batch java-pr-intake-2026-11-30-pin). setup.py check reported the request well formed.",
+      "log_sha256": "a5f3862072d95fafc41f83f11b61bc980d762dbb88f9eb89ae8d6a8dbfb934f0"
+    }
+  ],
+  "logs": {
+    "a5f3862072d95fafc41f83f11b61bc980d762dbb88f9eb89ae8d6a8dbfb934f0": {
+      "bytes": 352221,
+      "lines": 53,
+      "gzip_bytes": 80848,
+      "url": null
+    }
+  },
+  "redaction_policy": 8,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

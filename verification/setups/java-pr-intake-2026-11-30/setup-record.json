@@ -1,0 +1,961 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "java-pr-intake-2026-11-30",
+  "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+  "folder": "verification/setups/java-pr-intake-2026-11-30",
+  "askedBy": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "lock": {
+    "path": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "state": "pinned",
+    "entries": 25
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "asked": [
+    {
+      "case": "kafka-24444",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24444",
+      "revisions": {
+        "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+        "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "lucene-16982",
+      "source": "lucene",
+      "pullRequest": "https://github.com/apache/lucene/pull/16982",
+      "revisions": {
+        "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+        "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "guava-8922",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8922",
+      "revisions": {
+        "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8",
+        "parent": "616f95b51edc6814c33d2d9e465049bd605f9327"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "kafka-24425",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24425",
+      "revisions": {
+        "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+        "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "guava-8882",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8882",
+      "revisions": {
+        "fix": "616f95b51edc6814c33d2d9e465049bd605f9327",
+        "parent": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "guava-8921",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8921",
+      "revisions": {
+        "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "guava-8919",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8919",
+      "revisions": {
+        "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "guava-8920",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8920",
+      "revisions": {
+        "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+        "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "kafka-24440",
+      "source": "kafka",
+      "pullRequest": "https://github.com/apache/kafka/pull/24440",
+      "revisions": {
+        "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "parent": "8cdab7aace97151927a14ad99899979bf418cb02"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "kafka-24444",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489",
+      "operation": "verification/readiness/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1018,
+        "bytes": 470456342,
+        "seconds": 670.158,
+        "reused": 535,
+        "reusedBytes": 84958544,
+        "outside": {
+          "files": 457,
+          "bytes": 381189166
+        },
+        "doorAsked": {
+          "questions": 1897,
+          "outside": 869
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://services.gradle.org/distributions/gradle-8.10.2-all.zip",
+            "to": "https://github.com/gradle/gradle-distributions/releases/download/v8.10.2/gradle-8.10.2-all.zip",
+            "code": 307
+          },
+          {
+            "from": "https://github.com/gradle/gradle-distributions/releases/download/v8.10.2/gradle-8.10.2-all.zip",
+            "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/0ee444b6-3fcc-4b72-b5ec-5b847781f9ea?…",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/gradle-enterprise-gradle-plugin/3.14.1/gradle-enterprise-gradle-plugin-3.14.1.pom",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/gradle-enterprise-gradle-plugin/3.14.1/a0ebd037a86b2a23f981d8c71d2831d0ab7df321f7a8cb59408099146045c920/gradle-enterprise-gradle-plugin-3.14.1.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/gradle-enterprise-gradle-plugin/3.14.1/gradle-enterprise-gradle-plugin-3.14.1.module",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/gradle-enterprise-gradle-plugin/3.14.1/03dea42131e41ceacb193600afbec80b799fbf0df7bef4075f9328590bc2da7c/gradle-enterprise-gradle-plugin-3.14.1.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/1.11.1/common-custom-user-data-gradle-plugin-1.11.1.pom",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/1.11.1/20ce2eb68a311ecff455f09cbd861c85cb1449dbcb741df289e7f4392f0a0a91/common-custom-user-data-gradle-plugin-1.11.1.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/1.11.1/common-custom-user-data-gradle-plugin-1.11.1.module",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/1.11.1/8856edc6b74e31bc3803f623556322cb8bd58677eb9bb9fdb436a51d2f13a4a3/common-custom-user-data-gradle-plugin-1.11.1.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/0.10.0/foojay-resolver-0.10.0.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/0.10.0/be7759505e0f3d34d5cc9cdc686c19c6522e84cce0f8c109ebd2d6f47b18a925/foojay-resolver-0.10.0.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/0.10.0/foojay-resolver-0.10.0.module",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/0.10.0/49db95ed8100040f1d65f096ba279dee6b1278248d2f793bcfb8ad020e7d1cd0/foojay-resolver-0.10.0.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver/0.10.0/foojay-resolver-0.10.0.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.gradle.toolchains/foojay-resolver/0.10.0/0cd7ca9f9ed1ba8a323f1902c05af21dd6223a130345fbe78f5e48d58ccd6d4c/foojay-resolver-0.10.0.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/gradle-enterprise-gradle-plugin/3.14.1/gradle-enterprise-gradle-plugin-3.14.1.jar",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/gradle-enterprise-gradle-plugin/3.14.1/486ebc6e2375dfbdb33f8f434b490423f5136f92c4ae61b26ad183bd1ab0caf0/gradle-enterprise-gradle-plugin-3.14.1.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/1.11.1/common-custom-user-data-gradle-plugin-1.11.1.jar",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/1.11.1/c180153ded86dd3d53c13a3719f703c62311b9985b568d2d125083244af68fae/common-custom-user-data-gradle-plugin-1.11.1.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/ben-manes/gradle-versions-plugin/0.48.0/gradle-versions-plugin-0.48.0.pom",
+            "to": "https://plugins-artifacts.gradle.org/com.github.ben-manes/gradle-versions-plugin/0.48.0/83091e92f8f4a4b4e396fb97aebe81105224234cdad8fe58ec44bbae5eed8713/gradle-versions-plugin-0.48.0.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/ben-manes/gradle-versions-plugin/0.48.0/gradle-versions-plugin-0.48.0.module",
+            "to": "https://plugins-artifacts.gradle.org/com.github.ben-manes/gradle-versions-plugin/0.48.0/bd89909193564f90a3525e9794e700707b2f238b841ba68c7c598fbb328894e0/gradle-versions-plugin-0.48.0.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/nosphere/apache/creadur-rat-gradle/0.8.1/creadur-rat-gradle-0.8.1.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.nosphere.apache/creadur-rat-gradle/0.8.1/7d4177f8a18f153d6a9a12253b9f7a7e81ba7afaac00424fe1374dd74fcf7503/creadur-rat-gradle-0.8.1.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/nosphere/apache/creadur-rat-gradle/0.8.1/creadur-rat-gradle-0.8.1.module",
+            "to": "https://plugins-artifacts.gradle.org/org.nosphere.apache/creadur-rat-gradle/0.8.1/02ad9b8b0c7fad0f01bdb71434d8e5b61a32c0c2ccee99336d72ec1cb80e69ee/creadur-rat-gradle-0.8.1.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/swagger/core/v3/swagger-gradle-plugin/2.2.8/swagger-gradle-plugin-2.2.8.pom",
+            "to": "https://plugins-artifacts.gradle.org/io.swagger.core.v3/swagger-gradle-plugin/2.2.8/56597f82cbabfc30668601b192f6525629316f30684f30f40bb508cf90ab9599/swagger-gradle-plugin-2.2.8.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/swagger/core/v3/swagger-gradle-plugin/2.2.8/swagger-gradle-plugin-2.2.8.module",
+            "to": "https://plugins-artifacts.gradle.org/io.swagger.core.v3/swagger-gradle-plugin/2.2.8/eeb57a10d521536320f1070b139606e8ef4b5e90bc41f3dd14bd072ce1e97465/swagger-gradle-plugin-2.2.8.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.0.25/spotbugs-gradle-plugin-6.0.25.pom",
+            "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.0.25/c5bcc57c375a6e49bb16ac1630a154691967542dd986dacd5c717352307bbf26/spotbugs-gradle-plugin-6.0.25.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.0.25/spotbugs-gradle-plugin-6.0.25.module",
+            "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.0.25/97dcb02fb3049dc2ce2b1789f9a825a064ee0a6c93e9b97a99c94baf8604b2b1/spotbugs-gradle-plugin-6.0.25.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/johnrengelman/shadow/8.1.0/shadow-8.1.0.pom",
+            "to": "https://plugins-artifacts.gradle.org/com.github.johnrengelman/shadow/8.1.0/fd4426f07be6cdd3c1aa14da45f1fa8dadca306960e1fafb8b086aaeb1853925/shadow-8.1.0.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/johnrengelman/shadow/8.1.0/shadow-8.1.0.module",
+            "to": "https://plugins-artifacts.gradle.org/com.github.johnrengelman/shadow/8.1.0/62f8790e370f525ebc469ec9da17a09d18890c2ef7cc64d06ead2c0fbdc2abbc/shadow-8.1.0.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/swagger/core/v3/swagger-gradle-plugin/2.2.8/swagger-gradle-plugin-2.2.8.jar",
+            "to": "https://plugins-artifacts.gradle.org/io.swagger.core.v3/swagger-gradle-plugin/2.2.8/a1aa2dda2c26cb0a899dd0335b80ee569bd5620a4531ed090dd270c8c2867aa1/swagger-gradle-plugin-2.2.8.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/johnrengelman/shadow/8.1.0/shadow-8.1.0.jar",
+            "to": "https://plugins-artifacts.gradle.org/com.github.johnrengelman/shadow/8.1.0/7a257d48d32011bc448311aac1fdcb7336b9bc5c9c845685c915db0e07a58907/shadow-8.1.0.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/ben-manes/gradle-versions-plugin/0.48.0/gradle-versions-plugin-0.48.0.jar",
+            "to": "https://plugins-artifacts.gradle.org/com.github.ben-manes/gradle-versions-plugin/0.48.0/8f36595e899d17efa7af3173d6b496ff5510cb0519f4589ca505373336da820c/gradle-versions-plugin-0.48.0.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/nosphere/apache/creadur-rat-gradle/0.8.1/creadur-rat-gradle-0.8.1.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.nosphere.apache/creadur-rat-gradle/0.8.1/c1a58cbbe3d0a5e207cd90e79a9e22c9eb01d9e77f7313f4f5aa7d9e478a0550/creadur-rat-gradle-0.8.1.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.0.25/spotbugs-gradle-plugin-6.0.25.jar",
+            "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.0.25/08182412f471299f02f062000e8654c7d41b9c7f6b23e0fd5928723b06fcee6f/spotbugs-gradle-plugin-6.0.25.jar",
+            "code": 303
+          }
+        ]
+      },
+      "testsExecuted": 42,
+      "lock": [
+        "revision:kafka@a6615d4a795f1e5c4525bce20c871e9e86a17c88",
+        "revision:kafka@fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+        "tool:gradle-8.10.2",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25"
+      ],
+      "bundle": "9b4bb93bde9d00760828dfa64bb28af7005b5bfebabd1eb2dcb8cbf2122b02e0"
+    },
+    {
+      "case": "lucene-16982",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37",
+      "operation": "verification/readiness/875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-lucene-16982-landed-5010ee61",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 305,
+        "bytes": 215675391,
+        "seconds": 0.719,
+        "reused": 305,
+        "reusedBytes": 215675391,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 572,
+          "outside": 256
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 22,
+      "lock": [
+        "revision:lucene@99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+        "revision:lucene@a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+        "tool:gradle-9.9.1",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25"
+      ],
+      "bundle": "d1538cff88c07abea89ab0a91c144f3b73af50b3d997716830d2ae30235717d3"
+    },
+    {
+      "case": "guava-8922",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f",
+      "operation": "verification/readiness/b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 782,
+        "bytes": 114922800,
+        "seconds": 0.423,
+        "reused": 782,
+        "reusedBytes": 114922800,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1317,
+          "outside": 535
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 24,
+      "lock": [
+        "revision:guava@369c3f82fa110b7bd70470bfc495dab005d05ce8",
+        "revision:guava@616f95b51edc6814c33d2d9e465049bd605f9327",
+        "tool:jdk-11",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "4d127426a074b6ba816bd20aa6f4f66aef1dee28b44cb2e9edfdcd8d37fdecb8"
+    },
+    {
+      "case": "kafka-24425",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559",
+      "operation": "verification/readiness/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1035,
+        "bytes": 458398778,
+        "seconds": 631.205,
+        "reused": 589,
+        "reusedBytes": 136279073,
+        "outside": {
+          "files": 409,
+          "bytes": 316254769
+        },
+        "doorAsked": {
+          "questions": 1757,
+          "outside": 713
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+            "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.9.3/gradle-9.9.3-bin.zip",
+            "code": 307
+          },
+          {
+            "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.9.3/gradle-9.9.3-bin.zip",
+            "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/8575ce53-cd91-45f4-b073-ad007ee298cd?…",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/3.19/develocity-gradle-plugin-3.19.pom",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/3.19/cc84dada6c1b4c80d6f9b3d9ed453422771d7109967f127aa93abd421d947ce3/develocity-gradle-plugin-3.19.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/3.19/develocity-gradle-plugin-3.19.module",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/3.19/ac2318c8250f4dda48e71fe329bf7e59f6230df4ba95f697a9a868dd978a09b3/develocity-gradle-plugin-3.19.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.0.2/common-custom-user-data-gradle-plugin-2.0.2.pom",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.0.2/93b69d989d4fc3c25d95483b09cc1cee3ff7f0a0451501bb38b5729c1bdd4bcc/common-custom-user-data-gradle-plugin-2.0.2.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.0.2/common-custom-user-data-gradle-plugin-2.0.2.module",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.0.2/373579928def5742c0f234ac5503ce86dcee1c0819fec1129550e3c9bc075da6/common-custom-user-data-gradle-plugin-2.0.2.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/github/ben-manes/gradle-versions-plugin/0.64.0/gradle-versions-plugin-0.64.0.pom",
+            "to": "https://plugins-artifacts.gradle.org/io.github.ben-manes/gradle-versions-plugin/0.64.0/809b209082a2c249879f258f04fc465717b926ae25a8ea54243923d141bda323/gradle-versions-plugin-0.64.0.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/github/ben-manes/gradle-versions-plugin/0.64.0/gradle-versions-plugin-0.64.0.module",
+            "to": "https://plugins-artifacts.gradle.org/io.github.ben-manes/gradle-versions-plugin/0.64.0/65c692c67d26c3a04aa5c8107b57dc0535a74a8bba47a0484c4aa7195c8a6cc2/gradle-versions-plugin-0.64.0.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/github/ben-manes/gradle-versions-plugin/0.64.0/gradle-versions-plugin-0.64.0.jar",
+            "to": "https://plugins-artifacts.gradle.org/io.github.ben-manes/gradle-versions-plugin/0.64.0/b641b2e7e99a22791a9ab493d5e41b2fac9558c27d2cbe25673da3c40424aa12/gradle-versions-plugin-0.64.0.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/3.19/develocity-gradle-plugin-3.19.jar",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/3.19/2d4cddc4cb19dba6badc669e22f01b225ab30022fc9b8238d5ad86f308c8bb91/develocity-gradle-plugin-3.19.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/gradle/common-custom-user-data-gradle-plugin/2.0.2/common-custom-user-data-gradle-plugin-2.0.2.jar",
+            "to": "https://plugins-artifacts.gradle.org/com.gradle/common-custom-user-data-gradle-plugin/2.0.2/1eefa516932eb306189fe0534db0bc06e423705f33ff664650efd58d50ea1f21/common-custom-user-data-gradle-plugin-2.0.2.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/owasp/dependency-check-gradle/12.2.2/dependency-check-gradle-12.2.2.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.owasp/dependency-check-gradle/12.2.2/9dc805853dfe93e41447e8f8c606f3c1fedd5ad2ad919fea4948f1c797eeb86f/dependency-check-gradle-12.2.2.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/owasp/dependency-check-gradle/12.2.2/dependency-check-gradle-12.2.2.module",
+            "to": "https://plugins-artifacts.gradle.org/org.owasp/dependency-check-gradle/12.2.2/d3ee9627bac792667a5c26e2a3d2cb64f0c632a1e7554af103f7303c7451ccd7/dependency-check-gradle-12.2.2.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/nosphere/apache/creadur-rat-gradle/0.11.0/creadur-rat-gradle-0.11.0.pom",
+            "to": "https://plugins-artifacts.gradle.org/org.nosphere.apache/creadur-rat-gradle/0.11.0/0f0fb7250d55e4f5b1a1477dea0ce297f72a1fa798a2412b148e97c8fb0ebb12/creadur-rat-gradle-0.11.0.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/nosphere/apache/creadur-rat-gradle/0.11.0/creadur-rat-gradle-0.11.0.module",
+            "to": "https://plugins-artifacts.gradle.org/org.nosphere.apache/creadur-rat-gradle/0.11.0/326850cbedaa1dd4858ac2e173965d363421008d28970aa5131a7a0abff68340/creadur-rat-gradle-0.11.0.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/swagger/core/v3/swagger-gradle-plugin/2.2.55/swagger-gradle-plugin-2.2.55.pom",
+            "to": "https://plugins-artifacts.gradle.org/io.swagger.core.v3/swagger-gradle-plugin/2.2.55/e4dec43c32bcab2e8c5f5cbd1068f4e28ea55f537895760f0028168742e142f6/swagger-gradle-plugin-2.2.55.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/swagger/core/v3/swagger-gradle-plugin/2.2.55/swagger-gradle-plugin-2.2.55.module",
+            "to": "https://plugins-artifacts.gradle.org/io.swagger.core.v3/swagger-gradle-plugin/2.2.55/88c9fc649ff04754f9769ce4a6f3186f6f5de1a917b06f64a2c707b3841ad994/swagger-gradle-plugin-2.2.55.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.12/spotbugs-gradle-plugin-6.5.12.pom",
+            "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.12/756eaa30bfbdefffa4f1700eeabe4d9879905d1cafee1c1ce8f01db9ac645205/spotbugs-gradle-plugin-6.5.12.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.12/spotbugs-gradle-plugin-6.5.12.module",
+            "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.12/5607bbf4749438573e64ed707054c5d3db2eb9d43fd2341846db888c8bf34a89/spotbugs-gradle-plugin-6.5.12.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/nosphere/apache/creadur-rat-gradle/0.11.0/creadur-rat-gradle-0.11.0.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.nosphere.apache/creadur-rat-gradle/0.11.0/f58d28d83e3ce63cb25ea349f53cf97521da699f14a28622cce1b6f8994cb3f7/creadur-rat-gradle-0.11.0.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/owasp/dependency-check-gradle/12.2.2/dependency-check-gradle-12.2.2.jar",
+            "to": "https://plugins-artifacts.gradle.org/org.owasp/dependency-check-gradle/12.2.2/0d7155874a52c4680d44fba0341f3bdeada42fab7172bc74719dbf01fb5ee85e/dependency-check-gradle-12.2.2.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/swagger/core/v3/swagger-gradle-plugin/2.2.55/swagger-gradle-plugin-2.2.55.jar",
+            "to": "https://plugins-artifacts.gradle.org/io.swagger.core.v3/swagger-gradle-plugin/2.2.55/4e716f2791b9290d9ea9df1489e9436ddd5e97a14da8e0a3e56c480e6a8aa0dc/swagger-gradle-plugin-2.2.55.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/github/spotbugs/snom/spotbugs-gradle-plugin/6.5.12/spotbugs-gradle-plugin-6.5.12.jar",
+            "to": "https://plugins-artifacts.gradle.org/com.github.spotbugs.snom/spotbugs-gradle-plugin/6.5.12/c907a45cefc6971ede93027b03e99812c952539ee2c1addab2d67fed311dd750/spotbugs-gradle-plugin-6.5.12.jar",
+            "code": 303
+          }
+        ]
+      },
+      "testsExecuted": 143,
+      "lock": [
+        "revision:kafka@23d53d245fbabf46a820258f6c0245e5a047c08d",
+        "revision:kafka@9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "tool:gradle-9.9.3",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25"
+      ],
+      "bundle": "a8a4644d8c8be9af5bc43b1ead833ab568aa047abd0c03be91d1ce926c8137e2"
+    },
+    {
+      "case": "guava-8882",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "a8875ecbfccebea1da5d71c1f8068db7451ff9d3664bc01b047464fa6fe86686",
+      "operation": "verification/readiness/a8875ecbfccebea1da5d71c1f8068db7451ff9d3664bc01b047464fa6fe86686.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-guava-8882-landed-te-ebcb8608",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/a8875ecbfccebea1da5d71c1f8068db7451ff9d3664bc01b047464fa6fe86686.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 782,
+        "bytes": 114922800,
+        "seconds": 261.278,
+        "reused": 683,
+        "reusedBytes": 99547323,
+        "outside": {
+          "files": 99,
+          "bytes": 15375477
+        },
+        "doorAsked": {
+          "questions": 1317,
+          "outside": 535
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 18537,
+      "lock": [
+        "revision:guava@616f95b51edc6814c33d2d9e465049bd605f9327",
+        "revision:guava@9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "tool:jdk-11",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "dc34271a2a1f1a16d43ce58930bb353fa6d6d6195c4a15798b6b5011a730426c"
+    },
+    {
+      "case": "guava-8921",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "f5bd5525372289a81a05c1104325984041a3d6900a66662d064ca3e280e4d949",
+      "operation": "verification/readiness/f5bd5525372289a81a05c1104325984041a3d6900a66662d064ca3e280e4d949.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/f5bd5525372289a81a05c1104325984041a3d6900a66662d064ca3e280e4d949.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 782,
+        "bytes": 114922800,
+        "seconds": 0.352,
+        "reused": 782,
+        "reusedBytes": 114922800,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1317,
+          "outside": 535
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 80,
+      "lock": [
+        "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "revision:guava@9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "tool:jdk-11",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "4d127426a074b6ba816bd20aa6f4f66aef1dee28b44cb2e9edfdcd8d37fdecb8"
+    },
+    {
+      "case": "guava-8919",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734",
+      "operation": "verification/readiness/51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-guava-8919-landed-te-69359f1c",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 702,
+        "bytes": 103078783,
+        "seconds": 142.063,
+        "reused": 652,
+        "reusedBytes": 97114245,
+        "outside": {
+          "files": 50,
+          "bytes": 5964538
+        },
+        "doorAsked": {
+          "questions": 1163,
+          "outside": 461
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 648258,
+      "lock": [
+        "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "revision:guava@16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+        "tool:jdk-11",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "369ba23eac2143effd4ebc83cc9115141671cf3a2ed432e03ca486928d9ca044"
+    },
+    {
+      "case": "guava-8920",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d",
+      "operation": "verification/readiness/7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-guava-8920-landed-te-549f2466",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 782,
+        "bytes": 114922800,
+        "seconds": 262.301,
+        "reused": 683,
+        "reusedBytes": 99687651,
+        "outside": {
+          "files": 99,
+          "bytes": 15235149
+        },
+        "doorAsked": {
+          "questions": 1317,
+          "outside": 535
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 16162,
+      "lock": [
+        "revision:guava@16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+        "revision:guava@cdb3863e02e9e728848727b3c132f94f8c22cd26",
+        "tool:jdk-11",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "ad24625c587340ad55b6181c44f4da3c31a7eb383433ffbbec576acebdd1b7cd"
+    },
+    {
+      "case": "kafka-24440",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e",
+      "operation": "verification/readiness/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 705,
+        "bytes": 300718033,
+        "seconds": 16.902,
+        "reused": 696,
+        "reusedBytes": 295263188,
+        "outside": {
+          "files": 9,
+          "bytes": 5454845
+        },
+        "doorAsked": {
+          "questions": 1140,
+          "outside": 426
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 270,
+      "lock": [
+        "revision:kafka@8cdab7aace97151927a14ad99899979bf418cb02",
+        "revision:kafka@b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "tool:gradle-9.9.3",
+        "tool:jdk-17",
+        "tool:jdk-21",
+        "tool:jdk-25"
+      ],
+      "bundle": "eb549cbd8f6fdaa99406d2b758d1962fafdd1cdf3420d6af0009127dc6b45e3d"
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Pin both sides each case compares, the parent and the landed commit, and not the submitted head or the reported target tip",
+      "why": "Every claim of the brief is a before-and-after (or both-pins) observation of the landed pair; the brief records the submitted head and target tip separately and compares no claim on them",
+      "rely": "may",
+      "at": "2026-12-01T16:47:23+00:00",
+      "n": 1
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Fetch the 13 revisions not in this machine's mirrors from each project's own GitHub repository in the pin job, and set the batch up in two stages (pins, then tasks)",
+      "why": "The mirrors are the only local source and lacked all but Lucene's parent; github.com/apache and github.com/google are on the machine's allowed list, and the pin job holds every revision to its id. Each task's build (the Gradle wrapper versions, Kafka's two lines, Guava's toolchains, the test layouts) could only be read from the pinned trees",
+      "rely": "may",
+      "at": "2026-12-01T16:47:23+00:00",
+      "n": 2
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "One task a buildable case, landed-tests at tests-run: the jars and the test classes at the fix and at the parent; in the job that consumes it, the fix's changed tests laid over the parent where the landing changed a test beside production code (kafka-24425, kafka-24440, guava-8882)",
+      "why": "The brief's claims compare public observations at both pins; a domain agent needs both sides built and a test runner shown to work on each. A transplant where the landing changed only tests (kafka-24444) would rebuild the fix itself, and where it changed none there is nothing to lay over",
+      "rely": "may",
+      "at": "2026-12-01T16:47:23+00:00",
+      "n": 3
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "No task for kafka-24438: its two pinned trees are its inputs",
+      "why": "The landing removes one line of .github/workflows/build.yml and the brief's claims read that file and ci-complete.yml at the two pins; no build or test of Kafka reads them. A YAML reader, if the domain agent's harness needs one, is theirs to choose and to ask for with setup.py add",
+      "case": "kafka-24438",
+      "rely": "may",
+      "at": "2026-12-01T16:47:23+00:00",
+      "n": 4
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "lucene-16982 at tests-run on two existing lucene/core classes, TestTimeLimitingBulkScorer and TestConstantScoreScorer, rather than at builds",
+      "why": "The landing adds five Javadoc lines and changes no test. The brief's scenario uses lucene/core's ScorerSupplier, ConstantScoreScorer and BulkScorer windows; the PR cites TimeLimitingBulkScorer's windowed use. Running those two classes shows the test framework and its dependencies resolve and run at both pins, which builds alone would not",
+      "case": "lucene-16982",
+      "rely": "may",
+      "at": "2026-12-01T16:47:23+00:00",
+      "n": 5
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Where the landing changed no test, run the existing classes the brief names: guava-8922 FarmHashFingerprint64Test, guava-8921 ThrowablesTest, guava-8920 ImmutableListMultimapTest; guava-8919 OpenJdk6MapTest, the guava-testlib test that runs the map suites over java.util's maps",
+      "why": "The brief cites those classes as the existing regressions; guava-8919's changed MapRemoveTester is suite code (guava-testlib/src) that only runs through a suite, and OpenJdk6MapTest builds them over LinkedHashMap among others, so the three new order tests run at the fix and are absent at the parent",
+      "rely": "may",
+      "at": "2026-12-01T16:47:23+00:00",
+      "n": 6
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Guava flavor: JRE (guava, guava-tests, guava-testlib) for guava-8922, guava-8921 and guava-8919; Android (android/pom.xml) for guava-8882 and guava-8920. The other flavor's copy of a changed file is pinned but not built",
+      "why": "guava-8882 and guava-8920 change Android files alone and the brief says to use the Android flavor; 8922, 8921 and 8919 change both copies identically in intent, and the brief's technical notes and scenarios cite the JRE module. Building both flavors would double the task for no claim; a domain agent who needs the other flavor asks for it with setup.py add",
+      "rely": "may",
+      "at": "2026-12-01T16:47:23+00:00",
+      "n": 7
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Guava's POMs select a JDK toolchain of version 27 (maven-toolchains-plugin, and org.mvnsearch's toolchains-maven-plugin, which downloads a Temurin JDK it does not find): the step's toolchains.xml offers this machine's Temurin JDK 25.0.5+8 as that version 27, beside 25, 21, 17 and 11 under their own versions",
+      "why": "No JDK 27 is on this machine, and no allowed source serves one (the plugin would ask foojay/Adoptium, not on the list). Guava's own POM says a Java 11+ JDK builds it, and the sources compile at -source 1.8 / release 9, which JDK 25's javac supports. So the jars are compiled by javac 25, not 27: a domain agent may not say they were built with the toolchain the project selects",
+      "rely": "may-not",
+      "at": "2026-12-01T16:47:23+00:00",
+      "n": 8
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "guava-8921 runs ThrowablesTest on Temurin 17.0.21+9 (Surefire's toolchain 17), not the 'stock OpenJDK 17.0.10+7' the brief's scenario names",
+      "why": "17.0.10+7 is not on this machine and no allowed source with a digest pins it; 17.0.21+9 is the JDK 17 the machine holds and the lock pins by its tree. The brief's observations depend on JDK 17's Class.forName permission check and SecurityManager, which the 17 update line keeps; a domain agent must label results as on 17.0.21+9 and may not claim them for 17.0.10+7",
+      "case": "guava-8921",
+      "rely": "may-not",
+      "at": "2026-12-01T16:47:23+00:00",
+      "n": 9
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "kafka-24425 runs the landed ShareSessionCacheTest (server) and SharePartitionManagerTest (core) and leaves out the landed ShareConsumerTest (clients/clients-integration-tests)",
+      "why": "ShareConsumerTest is a whole-cluster suite of the share consumer (well over a hundred broker-backed tests); the brief's claims rest on the session cache and the manager, and it says that test's sequential redelivery cannot show which connection won. Nothing about ShareConsumerTest is shown to run: a domain agent who needs it asks with setup.py add",
+      "case": "kafka-24425",
+      "rely": "may-not",
+      "at": "2026-12-01T16:47:23+00:00",
+      "n": 10
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "kafka-24444's parent step records the failures of the parent's own LeaderElectionCommandTest instead of failing on them (CASE_PARENT_FAILURES=allowed); the fix step still fails on any failure",
+      "why": "The landing scopes an intermittently failing integration test (the PR attributes it to unsynchronized internal partitions after a restart); a failure of the parent's copy is the defect, not a broken setup. The parent step still requires the build, the tools jar and tests that ran",
+      "case": "kafka-24444",
+      "rely": "may",
+      "at": "2026-12-01T16:47:24+00:00",
+      "n": 11
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "JDKs: Kafka's two lines (3.9 with Gradle 8.10.2, trunk with Gradle 9.9.3) on Temurin 17.0.21+9; Lucene on 25.0.5+8 with 17, 21 and 25 as Gradle's toolchains; Guava's Maven on 25.0.5+8 with Surefire on 25 (17 for guava-8921)",
+      "why": "Kafka 3.9's Gradle 8.10.2 runs on JDK 17 and its build applies spotless only on 11 or 17; trunk's non-client modules need 17 and its CI matrix is 17 and 25, so one JDK serves both lines. Lucene's build needs 25 (as the project-depth setup found). Guava builds with a recent JDK (see the toolchain call)",
+      "rely": "may",
+      "at": "2026-12-01T16:47:24+00:00",
+      "n": 12
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Stop setup at tests-run for the nine buildable cases: each case's jars build and its named test classes run offline at both pins from the prepared bundle, and no further task is asked for",
+      "why": "All nine receipts are ready at tests-run, with no unlisted source fetched. Every step that runs a pin's tests ran them with none failing; at the parent the counts are guava-8919 323,709, guava-8882 9,267, guava-8920 8,081, kafka-24440 135, kafka-24425 69, guava-8921 40, kafka-24444 21, guava-8922 12, lucene-16982 11. The brief's claims are new public observations (a recording Admin, a SecurityManager count, a faulty map, synthetic histories) that a domain agent writes and runs on these bundles; deciding them is domain work, not setup. kafka-24438 needs no build (J4).",
+      "rely": "may",
+      "at": "2026-12-01T17:39:41+00:00",
+      "n": 13
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Accept kafka-24425's transplant result (does-not-build) and do not adapt the landed ShareSessionCacheTest or SharePartitionManagerTest to the parent's API",
+      "why": "The landed test calls ShareGroupListener.onMemberLeave with the disconnected connection id, which the parent's interface does not take (the brief notes the signature differs on each pin). Rewriting the test for the parent would be a fixture of the domain agent's own, not the landed regression. Rely on the landed tests running at the fix and the parent's own tests at the parent, not on the landed tests at the parent.",
+      "case": "kafka-24425",
+      "rely": "may-not",
+      "at": "2026-12-01T17:39:41+00:00",
+      "n": 14
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Accept kafka-24440's transplant result (does-not-build) as expected: the landed ClassicGroupConverterTest names ClassicGroupConverter, which the parent lacks",
+      "why": "The brief says each revision has its own conversion entry (parent ConsumerGroup.fromClassicGroup, landed ClassicGroupConverter builder); a parent-side observation needs a fixture that calls the parent's entry, which is the domain agent's. Rely on ConsumerGroupTest at both pins and ClassicGroupConverterTest at the fix only.",
+      "case": "kafka-24440",
+      "rely": "may-not",
+      "at": "2026-12-01T17:39:41+00:00",
+      "n": 15
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Record guava-8882's transplant as distinguishing evidence: the landed Android ImmutableMapTest run on the parent fails exactly one test, testBuildKeepingLastShrinksHashTable (9,270 run, 1 failure), and passes in full at the fix",
+      "why": "The transplant step reports the failure without failing the job, which is what J3 set it up to do. The failing test is the landed regression of keep-last compaction, not the brief's first-duplicate diagnostic, so it says the parent and landed builders differ in the table they build, not which duplicate they name.",
+      "case": "guava-8882",
+      "rely": "may",
+      "at": "2026-12-01T17:39:41+00:00",
+      "n": 16
+    }
+  ],
+  "rely": {
+    "may": [
+      "kafka-24444 landed-tests: ready at `tests-run` by receipt `5d279b19f783`: the task ran through with no network on the base and the bundle the receipt names, and 42 test(s) executed.",
+      "lucene-16982 landed-tests: ready at `tests-run` by receipt `875c3276b78f`: the task ran through with no network on the base and the bundle the receipt names, and 22 test(s) executed.",
+      "guava-8922 landed-tests: ready at `tests-run` by receipt `b6ffa2002dca`: the task ran through with no network on the base and the bundle the receipt names, and 24 test(s) executed.",
+      "kafka-24425 landed-tests: ready at `tests-run` by receipt `4e95a9163cd5`: the task ran through with no network on the base and the bundle the receipt names, and 143 test(s) executed.",
+      "guava-8882 landed-tests: ready at `tests-run` by receipt `a8875ecbfcce`: the task ran through with no network on the base and the bundle the receipt names, and 18537 test(s) executed.",
+      "guava-8921 landed-tests: ready at `tests-run` by receipt `f5bd55253722`: the task ran through with no network on the base and the bundle the receipt names, and 80 test(s) executed.",
+      "guava-8919 landed-tests: ready at `tests-run` by receipt `51facb0752b0`: the task ran through with no network on the base and the bundle the receipt names, and 648258 test(s) executed.",
+      "guava-8920 landed-tests: ready at `tests-run` by receipt `7588b3410dfa`: the task ran through with no network on the base and the bundle the receipt names, and 16162 test(s) executed.",
+      "kafka-24440 landed-tests: ready at `tests-run` by receipt `c55f0ef138df`: the task ran through with no network on the base and the bundle the receipt names, and 270 test(s) executed.",
+      "revision `fdad93e630bf00062b36bbee5c6f94d87eac15e4` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `23d53d245fbabf46a820258f6c0245e5a047c08d` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `b96f096fb2a355c57f1cb978b357f2e1f917d48e` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `8cdab7aace97151927a14ad99899979bf418cb02` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6` of lucene: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `a20960887bdb3fd760e04e7d60da5ce18251ae9a` of lucene: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "Pin both sides each case compares, the parent and the landed commit, and not the submitted head or the reported target tip (the setup agent (Claude Opus 5.5): Every claim of the brief is a before-and-after (or both-pins) observation of the landed pair; the brief records the submitted head and target tip separately and compares no claim on them)",
+      "Fetch the 13 revisions not in this machine's mirrors from each project's own GitHub repository in the pin job, and set the batch up in two stages (pins, then tasks) (the setup agent (Claude Opus 5.5): The mirrors are the only local source and lacked all but Lucene's parent; github.com/apache and github.com/google are on the machine's allowed list, and the pin job holds every revision to its id. Each task's build (the Gradle wrapper versions, Kafka's two lines, Guava's toolchains, the test layouts) could only be read from the pinned trees)",
+      "One task a buildable case, landed-tests at tests-run: the jars and the test classes at the fix and at the parent; in the job that consumes it, the fix's changed tests laid over the parent where the landing changed a test beside production code (kafka-24425, kafka-24440, guava-8882) (the setup agent (Claude Opus 5.5): The brief's claims compare public observations at both pins; a domain agent needs both sides built and a test runner shown to work on each. A transplant where the landing changed only tests (kafka-24444) would rebuild the fix itself, and where it changed none there is nothing to lay over)",
+      "kafka-24438: No task for kafka-24438: its two pinned trees are its inputs (the setup agent (Claude Opus 5.5): The landing removes one line of .github/workflows/build.yml and the brief's claims read that file and ci-complete.yml at the two pins; no build or test of Kafka reads them. A YAML reader, if the domain agent's harness needs one, is theirs to choose and to ask for with setup.py add)",
+      "lucene-16982: lucene-16982 at tests-run on two existing lucene/core classes, TestTimeLimitingBulkScorer and TestConstantScoreScorer, rather than at builds (the setup agent (Claude Opus 5.5): The landing adds five Javadoc lines and changes no test. The brief's scenario uses lucene/core's ScorerSupplier, ConstantScoreScorer and BulkScorer windows; the PR cites TimeLimitingBulkScorer's windowed use. Running those two classes shows the test framework and its dependencies resolve and run at both pins, which builds alone would not)",
+      "Where the landing changed no test, run the existing classes the brief names: guava-8922 FarmHashFingerprint64Test, guava-8921 ThrowablesTest, guava-8920 ImmutableListMultimapTest; guava-8919 OpenJdk6MapTest, the guava-testlib test that runs the map suites over java.util's maps (the setup agent (Claude Opus 5.5): The brief cites those classes as the existing regressions; guava-8919's changed MapRemoveTester is suite code (guava-testlib/src) that only runs through a suite, and OpenJdk6MapTest builds them over LinkedHashMap among others, so the three new order tests run at the fix and are absent at the parent)",
+      "Guava flavor: JRE (guava, guava-tests, guava-testlib) for guava-8922, guava-8921 and guava-8919; Android (android/pom.xml) for guava-8882 and guava-8920. The other flavor's copy of a changed file is pinned but not built (the setup agent (Claude Opus 5.5): guava-8882 and guava-8920 change Android files alone and the brief says to use the Android flavor; 8922, 8921 and 8919 change both copies identically in intent, and the brief's technical notes and scenarios cite the JRE module. Building both flavors would double the task for no claim; a domain agent who needs the other flavor asks for it with setup.py add)",
+      "kafka-24444: kafka-24444's parent step records the failures of the parent's own LeaderElectionCommandTest instead of failing on them (CASE_PARENT_FAILURES=allowed); the fix step still fails on any failure (the setup agent (Claude Opus 5.5): The landing scopes an intermittently failing integration test (the PR attributes it to unsynchronized internal partitions after a restart); a failure of the parent's copy is the defect, not a broken setup. The parent step still requires the build, the tools jar and tests that ran)",
+      "JDKs: Kafka's two lines (3.9 with Gradle 8.10.2, trunk with Gradle 9.9.3) on Temurin 17.0.21+9; Lucene on 25.0.5+8 with 17, 21 and 25 as Gradle's toolchains; Guava's Maven on 25.0.5+8 with Surefire on 25 (17 for guava-8921) (the setup agent (Claude Opus 5.5): Kafka 3.9's Gradle 8.10.2 runs on JDK 17 and its build applies spotless only on 11 or 17; trunk's non-client modules need 17 and its CI matrix is 17 and 25, so one JDK serves both lines. Lucene's build needs 25 (as the project-depth setup found). Guava builds with a recent JDK (see the toolchain call))",
+      "Stop setup at tests-run for the nine buildable cases: each case's jars build and its named test classes run offline at both pins from the prepared bundle, and no further task is asked for (the setup agent (Claude Opus 5.5): All nine receipts are ready at tests-run, with no unlisted source fetched. Every step that runs a pin's tests ran them with none failing; at the parent the counts are guava-8919 323,709, guava-8882 9,267, guava-8920 8,081, kafka-24440 135, kafka-24425 69, guava-8921 40, kafka-24444 21, guava-8922 12, lucene-16982 11. The brief's claims are new public observations (a recording Admin, a SecurityManager count, a faulty map, synthetic histories) that a domain agent writes and runs on these bundles; deciding them is domain work, not setup. kafka-24438 needs no build (J4).)",
+      "guava-8882: Record guava-8882's transplant as distinguishing evidence: the landed Android ImmutableMapTest run on the parent fails exactly one test, testBuildKeepingLastShrinksHashTable (9,270 run, 1 failure), and passes in full at the fix (the setup agent (Claude Opus 5.5): The transplant step reports the failure without failing the job, which is what J3 set it up to do. The failing test is the landed regression of keep-last compaction, not the brief's first-duplicate diagnostic, so it says the parent and landed builders differ in the table they build, not which duplicate they name.)"
+    ],
+    "mayNot": [
+      "revision `a6615d4a795f1e5c4525bce20c871e9e86a17c88` of kafka is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `72E522CC9FCBBAC9`).",
+      "revision `369c3f82fa110b7bd70470bfc495dab005d05ce8` of guava is pinned by its id alone: its signature is missing.",
+      "revision `616f95b51edc6814c33d2d9e465049bd605f9327` of guava is pinned by its id alone: its signature is missing.",
+      "revision `9d7e29c251d8ad9ae0401a5b21f795409661c99c` of guava is pinned by its id alone: its signature is missing.",
+      "revision `0934bda08fa75a2d3bfb30ba721904b436dd82d3` of guava is pinned by its id alone: its signature is missing.",
+      "revision `16a9447acdc549fd23866bb1af2d2077f03c7e7b` of guava is pinned by its id alone: its signature is missing.",
+      "revision `cdb3863e02e9e728848727b3c132f94f8c22cd26` of guava is pinned by its id alone: its signature is missing.",
+      "Guava's POMs select a JDK toolchain of version 27 (maven-toolchains-plugin, and org.mvnsearch's toolchains-maven-plugin, which downloads a Temurin JDK it does not find): the step's toolchains.xml offers this machine's Temurin JDK 25.0.5+8 as that version 27, beside 25, 21, 17 and 11 under their own versions (the setup agent (Claude Opus 5.5): No JDK 27 is on this machine, and no allowed source serves one (the plugin would ask foojay/Adoptium, not on the list). Guava's own POM says a Java 11+ JDK builds it, and the sources compile at -source 1.8 / release 9, which JDK 25's javac supports. So the jars are compiled by javac 25, not 27: a domain agent may not say they were built with the toolchain the project selects)",
+      "guava-8921: guava-8921 runs ThrowablesTest on Temurin 17.0.21+9 (Surefire's toolchain 17), not the 'stock OpenJDK 17.0.10+7' the brief's scenario names (the setup agent (Claude Opus 5.5): 17.0.10+7 is not on this machine and no allowed source with a digest pins it; 17.0.21+9 is the JDK 17 the machine holds and the lock pins by its tree. The brief's observations depend on JDK 17's Class.forName permission check and SecurityManager, which the 17 update line keeps; a domain agent must label results as on 17.0.21+9 and may not claim them for 17.0.10+7)",
+      "kafka-24425: kafka-24425 runs the landed ShareSessionCacheTest (server) and SharePartitionManagerTest (core) and leaves out the landed ShareConsumerTest (clients/clients-integration-tests) (the setup agent (Claude Opus 5.5): ShareConsumerTest is a whole-cluster suite of the share consumer (well over a hundred broker-backed tests); the brief's claims rest on the session cache and the manager, and it says that test's sequential redelivery cannot show which connection won. Nothing about ShareConsumerTest is shown to run: a domain agent who needs it asks with setup.py add)",
+      "kafka-24425: Accept kafka-24425's transplant result (does-not-build) and do not adapt the landed ShareSessionCacheTest or SharePartitionManagerTest to the parent's API (the setup agent (Claude Opus 5.5): The landed test calls ShareGroupListener.onMemberLeave with the disconnected connection id, which the parent's interface does not take (the brief notes the signature differs on each pin). Rewriting the test for the parent would be a fixture of the domain agent's own, not the landed regression. Rely on the landed tests running at the fix and the parent's own tests at the parent, not on the landed tests at the parent.)",
+      "kafka-24440: Accept kafka-24440's transplant result (does-not-build) as expected: the landed ClassicGroupConverterTest names ClassicGroupConverter, which the parent lacks (the setup agent (Claude Opus 5.5): The brief says each revision has its own conversion entry (parent ConsumerGroup.fromClassicGroup, landed ClassicGroupConverter builder); a parent-side observation needs a fixture that calls the parent's entry, which is the domain agent's. Rely on ConsumerGroupTest at both pins and ClassicGroupConverterTest at the fix only.)"
+    ]
+  }
+}

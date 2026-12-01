@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-170000-java-pr-intake-2026-pin-41f28d3d",
+  "title": "Pin the inputs of the setup java-pr-intake-2026-11-30",
+  "description": "The pin job of the setup request verification/setups/java-pr-intake-2026-11-30/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "java-pr-intake-2026-11-30"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "java-pr-intake-2026-11-30-pin",
+    "row": "pin",
+    "work": "41f28d3d35d37db10204b736b9edb4c8e82e094a9cccb4753cd97024efef3957"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T17:00:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/java-pr-intake-2026-11-30/request.json --run --out verification/setups/java-pr-intake-2026-11-30/pins.json --inputs c0126c8f91dc8afb45450800f45422d6397272622656f56b288ff60a944c2ed7"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-intake-2026-11-30/pins.json"
+  ]
+}
