@@ -1,0 +1,247 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-181000-java-pr-intake-2026-pin-3d1a293d",
+  "title": "Pin the inputs of the setup java-pr-intake-2026-11-30-observation-jdk",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.0s, peak 363.5 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-181000-java-pr-intake-2026-pin-3d1a293d.json",
+    "sha256": "ff149ff195eddd8752df87b3fb0ff413b0e89f0b74f53ff1ba3e068817120199",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-181000-java-pr-intake-2026-pin-3d1a293d",
+      "title": "Pin the inputs of the setup java-pr-intake-2026-11-30-observation-jdk",
+      "description": "The pin job of the setup request verification/setups/java-pr-intake-2026-11-30-observation-jdk/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "java-pr-intake-2026-11-30-observation-jdk"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "java-pr-intake-2026-11-30-observation-jdk-pin",
+        "row": "pin",
+        "work": "3d1a293d2fa0b9bf3592c873fa3c2b58359b8e5b815315df7dd33ad0ed85e822"
+      },
+      "submitted": {
+        "by": "Java intake Proof Workflow",
+        "at": "2026-12-01T18:10:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py pin verification/setups/java-pr-intake-2026-11-30-observation-jdk/request.json --run --out verification/setups/java-pr-intake-2026-11-30-observation-jdk/pins.json --inputs 8d0af1158627aafb3e4795609004446de42892eede810652680aa8e0dcf4dfe3"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-intake-2026-11-30-observation-jdk/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "d922a095f80f2aa6432b55376e8de2e8beaa5a28",
+  "startedAt": "2026-12-01T18:16:36+00:00",
+  "finishedAt": "2026-12-01T18:17:06+00:00",
+  "wallSeconds": 30.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 41984,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 381161472,
+    "wallSeconds": 1.0,
+    "cpuSeconds": 0.8,
+    "memoryOfEstimate": 0.35,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/java-pr-intake-2026-11-30-observation-jdk/request.json --run --out verification/setups/java-pr-intake-2026-11-30-observation-jdk/pins.json --inputs 8d0af1158627aafb3e4795609004446de42892eede810652680aa8e0dcf4dfe3",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 1.012,
+      "cpuSeconds": 0.758,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 381161472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 18,
+        "sha256": "bbe5815b3a5dcfa20eadec8de5ad2ccacbd5c8c752e3e2f40986de7b2ab39d76",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 4 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/pins.json",
+      "change": "added",
+      "bytes": 1973,
+      "sha256": "110858173b13204e2d84fb2eecc2bb5ded71c8e040997cb218c486c6479e0059",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T18:18:27+00:00",
+    "applied": [
+      "verification/setups/java-pr-intake-2026-11-30-observation-jdk/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a193f05a3419e18ab0b309c67932774b186ae1d0edc11fb5cbb85ea5e3689cc9"
+  },
+  "attempt": {
+    "id": "20261201-181000-java-pr-intake-2026-pin-3d1a293d.001.03a707",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-181000-java-pr-intake-2026-pin-3d1a293d/001-03a707",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 29.1,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-181000-java-pr-intake-2026-pin-3d1a293d.001.03a707"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 396.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 30.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 29.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 1.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T181706Z-340974c770f6aa2c",
+      "outputs": "20261201T181706Z-378374e85d558985",
+      "diff": "20261201T181707Z-266169e0d4df861f"
+    }
+  }
+}
