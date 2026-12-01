@@ -1,0 +1,313 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-102337-resolve-a13cdeea7fde-lucene-16530-apache",
+  "title": "Resolve readiness a13cdeea7fde: lucene-16530 (apache/lucene#16530): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 5m46s, peak 3.2 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-102337-resolve-a13cdeea7fde-lucene-16530-apache.json",
+    "sha256": "b5d17767a950447bc93f0c9006f23e541119755330760628aff2cf89346978fc",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-102337-resolve-a13cdeea7fde-lucene-16530-apache",
+      "title": "Resolve readiness a13cdeea7fde: lucene-16530 (apache/lucene#16530): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-100000-java-pr-project-dept-lucene-16530-landed-1735c137.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-100000-java-pr-project-dept-lucene-16530-landed-1735c137"
+        ],
+        "paths": [
+          "verification/readiness/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "lucene-16530",
+      "submitted": {
+        "at": "2026-12-01T10:23:37+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-project-depth-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "5ebcb8202ba6f2977629258efca13795b99183f9"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json --receipt verification/readiness/receipts/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "5ebcb8202ba6f2977629258efca13795b99183f9",
+  "startedAt": "2026-12-01T10:45:44+00:00",
+  "finishedAt": "2026-12-01T10:51:45+00:00",
+  "wallSeconds": 361.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3962229,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3440750592,
+    "wallSeconds": 346.3,
+    "cpuSeconds": 447.2,
+    "memoryOfEstimate": 0.53,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json --receipt verification/readiness/receipts/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 346.323,
+      "cpuSeconds": 447.246,
+      "cpuThrottledSeconds": 1.505,
+      "peakMemoryBytes": 3440750592,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 587,
+        "sha256": "89a0fc0b3f604ff68c2843383c05bd7e12b70d3e5492338c52f8e9c4c55ebce2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness a13cdeea7fde: failed after a fetch run and 1 round(s), 278 file(s) fetched; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: p-to-date build-exit=1 {\"buildExit\": 1, \"case\": \"lucene-16530\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json",
+      "change": "added",
+      "bytes": 174684,
+      "sha256": "219bb55816133d6f31fbd140507a4bfebf7007659dfb57b16f4c646cff40b6e1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T10:54:21+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "bfd5509fdce3aacafca0365c51c5826151fd5657e0ea9e11307556818f0df476"
+  },
+  "attempt": {
+    "id": "20261201-102337-resolve-a13cdeea7fde-lucene-16530-apache.001.28c1b2",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-102337-resolve-a13cdeea7fde-lucene-16530-apache/001-28c1b2",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.6,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-102337-resolve-a13cdeea7fde-lucene-16530-apache.001.28c1b2"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1327.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 361.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 346.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 447.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 346.3
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "a13cdeea7fde2572e915337b0f664665d238c31971a6d47d41453c7a7d256e02",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: p-to-date build-exit=1 {\"buildExit\": 1, \"case\": \"lucene-16530\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.lucene.store.TestFilterDirectory\", \"org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper\"], \"reports\": 2, \"revision\": \"e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60\", \"skipped\": 4, \"step\": \"parent\", \"tests\": 120} 2 jar(s) kept; changed classes found: 17",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 278,
+          "bytes": 221227059,
+          "seconds": 19.786,
+          "reused": 269,
+          "reusedBytes": 64262657,
+          "outside": {
+            "files": 9,
+            "bytes": 156964402
+          },
+          "doorAsked": {
+            "questions": 487,
+            "outside": 199
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://services.gradle.org/distributions/gradle-9.7.0-bin.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.7.0/gradle-9.7.0-bin.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.7.0/gradle-9.7.0-bin.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/fa28558e-12ed-4956-8326-d7f5766e3ff7?…",
+              "code": 302
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T105145Z-389081d936ffe463",
+      "outputs": "20261201T105145Z-43438828c6558e11",
+      "diff": "20261201T105145Z-462818aa2c532437",
+      "workdir": "20261201T105213Z-594122360a7f915b"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-102337-resolve-a13cdeea7fde-lucene-16530-apache/001-28c1b2/work"
+}

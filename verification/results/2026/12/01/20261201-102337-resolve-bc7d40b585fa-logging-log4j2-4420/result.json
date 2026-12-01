@@ -1,0 +1,302 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-102337-resolve-bc7d40b585fa-logging-log4j2-4420",
+  "title": "Resolve readiness bc7d40b585fa: logging-log4j2-4420 (apache/logging-log4j2#4420): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 31.5s, peak 477.3 MiB (estimated 45m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-102337-resolve-bc7d40b585fa-logging-log4j2-4420.json",
+    "sha256": "fcfe987d9783e9c8bf82a4b0f6fe8b3f0e03cf300ae6cab384a72febee18d146",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-102337-resolve-bc7d40b585fa-logging-log4j2-4420",
+      "title": "Resolve readiness bc7d40b585fa: logging-log4j2-4420 (apache/logging-log4j2#4420): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-100000-java-pr-project-dept-logging-log4j2-4420-1169c771.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-100000-java-pr-project-dept-logging-log4j2-4420-1169c771"
+        ],
+        "paths": [
+          "verification/readiness/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "logging-log4j2-4420",
+      "submitted": {
+        "at": "2026-12-01T10:23:37+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-project-depth-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "5ebcb8202ba6f2977629258efca13795b99183f9"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "6G",
+        "duration": "45m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json --receipt verification/readiness/receipts/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "5ebcb8202ba6f2977629258efca13795b99183f9",
+  "startedAt": "2026-12-01T10:49:50+00:00",
+  "finishedAt": "2026-12-01T10:50:37+00:00",
+  "wallSeconds": 47.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3962229,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 2700.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 500502528,
+    "wallSeconds": 31.5,
+    "cpuSeconds": 38.9,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json --receipt verification/readiness/receipts/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 31.533,
+      "cpuSeconds": 38.901,
+      "cpuThrottledSeconds": 5.566,
+      "peakMemoryBytes": 500502528,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 587,
+        "sha256": "e1130721121f8db78f87320e2896dcb24f2c4e5bf080c7f5a68cae8d0c79145b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness bc7d40b585fa: failed after a fetch run and 1 round(s), 114 file(s) fetched; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: /cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException build-exit=1 {\"buildExit\": 1, \"case\": \"logging-l"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json",
+      "change": "added",
+      "bytes": 71141,
+      "sha256": "0ccb1e15739d045224646edd2f3d03112cdd1ac3cca2b4b00900fe9beec639ba",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T10:54:21+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "bff7f76379b0921aa249786e52cc2fbc915f092462f6bd622d41a4d95df559ee"
+  },
+  "attempt": {
+    "id": "20261201-102337-resolve-bc7d40b585fa-logging-log4j2-4420.001.3d19e6",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-102337-resolve-bc7d40b585fa-logging-log4j2-4420/001-3d19e6",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.6,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-102337-resolve-bc7d40b585fa-logging-log4j2-4420.001.3d19e6"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1573.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 47.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 31.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 38.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 31.5
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "bc7d40b585fa0eafa89970f0ac89b992af168517177fc8b461e65cef659c88f6",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: /cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException build-exit=1 {\"buildExit\": 1, \"case\": \"logging-log4j2-4420\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.logging.log4j.core.layout.Rfc5424LayoutTest\"], \"reports\": 0, \"revision\": \"5077b39cefdd83aaddff50d01a4d737ccb318e07\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} 0 jar(s) kept; changed classes found: 0",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 114,
+          "bytes": 8076795,
+          "seconds": 0.251,
+          "reused": 114,
+          "reusedBytes": 8076795,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 182,
+            "outside": 68
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T105037Z-1958762a3d537e81",
+      "outputs": "20261201T105037Z-239941f963cdea4e",
+      "diff": "20261201T105037Z-282294352b6043e3",
+      "workdir": "20261201T105120Z-5022598585c253d9"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-102337-resolve-bc7d40b585fa-logging-log4j2-4420/001-3d19e6/work"
+}
