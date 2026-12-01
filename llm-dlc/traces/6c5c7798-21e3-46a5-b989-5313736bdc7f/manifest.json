@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T02:02:18.512Z",
-  "duration_seconds": 1326892,
+  "ended": "2026-12-01T02:14:46.840Z",
+  "duration_seconds": 1327640,
   "stats": {
-    "turns": 2155,
-    "api_calls": 9131,
-    "tool_calls": 7975,
+    "turns": 2158,
+    "api_calls": 9143,
+    "tool_calls": 7986,
     "tool_errors": 92,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22770,
-      "output_tokens": 3658063,
-      "cache_read_input_tokens": 2989171832,
-      "cache_creation_input_tokens": 12914135
+      "input_tokens": 22800,
+      "output_tokens": 3663268,
+      "cache_read_input_tokens": 2996509699,
+      "cache_creation_input_tokens": 12922342
     }
   },
   "tools": {
-    "Bash": 7615,
+    "Bash": 7626,
     "SendMessage": 163,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-12-01T02:02:18.512Z",
-      "turns": 102,
-      "api_calls": 499,
+      "ended": "2026-12-01T02:14:46.840Z",
+      "turns": 105,
+      "api_calls": 511,
       "usage": {
-        "input_tokens": 1224,
-        "output_tokens": 238873,
-        "cache_read_input_tokens": 197706819,
-        "cache_creation_input_tokens": 1254039
+        "input_tokens": 1254,
+        "output_tokens": 244078,
+        "cache_read_input_tokens": 205044686,
+        "cache_creation_input_tokens": 1262246
       },
-      "peak_context_tokens": 607962
+      "peak_context_tokens": 616169
     }
   ],
   "log": {
-    "sha256": "0dae3f767f342f5a8c13a0a97b5fd4216f680d6c678149d0f0cea2e3fe54ca2a",
-    "bytes": 137250236,
-    "lines": 81117,
-    "gzip_bytes": 21000142,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0dae3f767f342f5a8c13a0a97b5fd4216f680d6c678149d0f0cea2e3fe54ca2a.jsonl.gz"
+    "sha256": "d5bd50c04dfd00629baeb0cabd82f0d8b59375ccd8f718d2ef83ddd8503b0c24",
+    "bytes": 137511835,
+    "lines": 81236,
+    "gzip_bytes": 21049413,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/d5bd50c04dfd00629baeb0cabd82f0d8b59375ccd8f718d2ef83ddd8503b0c24.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20959,6 +20959,30 @@
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 2 of the 3 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-015531-assembly-commons-lan-pin-330a8915: passed: 1 passed step(s) in 0.6s, peak 179.1 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-015531-assembly-eclipse-col-pin-9d52d115: failed: 1 failed step(s) in 0.6s, peak 207.8 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed 20261201-015531-assembly-spring-boot-pin-7d149ff1: passed: 1 passed step(s) in 0.4s, peak 72.2 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
       "log_sha256": "0dae3f767f342f5a8c13a0a97b5fd4216f680d6c678149d0f0cea2e3fe54ca2a"
+    },
+    {
+      "change_id": "tvwkwxwlyvlmwzqyznyqowmsztokmoxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track three evidence improvements from recent runs in VF-095",
+      "body": "Record the JUnit JAR comparison, promotion trace-location diagnostics and observations of command output and file state when a public call throws. Each has a reproducible acceptance check. Confirmed the evidence links, the 16 differing JARs and 14 empty changed-class maps. All seven selected test files passed.",
+      "log_sha256": "d5bd50c04dfd00629baeb0cabd82f0d8b59375ccd8f718d2ef83ddd8503b0c24"
+    },
+    {
+      "change_id": "smyxvntrupkstproxqsmuuxqnywvwsrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Extend VF-091 to conflicted ancestors of a clean landing tip",
+      "body": "Document the three successive proof_line.py conflicts and the independent clean source revision used by the replacement pin jobs. Require landing to identify conflicted incoming revisions before changing the integration line. Verified the historical jj ancestry and resolution listings, all three source pins, and the seven affected test files.",
+      "log_sha256": "d5bd50c04dfd00629baeb0cabd82f0d8b59375ccd8f718d2ef83ddd8503b0c24"
+    },
+    {
+      "change_id": "twqllkxnqovosuqwxrolzwsrzryvvrvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge VF-095 and the VF-091 extension from vf095-evidence into the line",
+      "body": "Lands tvwkwxwl (VF-095: three evidence improvements from recent runs) and smyxvntr (VF-091 extended to conflicted ancestors of a clean landing tip), at the user's word, so the finding text is on develop while that branch goes on with VF-095. The merge conflicted only in session 01a222d3's manifest; the watcher took the vf095-evidence side, the newer one (19 logs to 18, 59 commits to 58), adopted its logs, re-synced the session and regenerated, keeping only that session's trace files and the generated index.",
+      "log_sha256": "d5bd50c04dfd00629baeb0cabd82f0d8b59375ccd8f718d2ef83ddd8503b0c24"
     }
   ],
   "logs": {
@@ -27583,6 +27607,12 @@
       "lines": 14782,
       "gzip_bytes": 5809357,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d592febc9f3b3aa46df96f139393411edaa4f1fa183ad35043ad237a3587b199.jsonl.gz"
+    },
+    "d5bd50c04dfd00629baeb0cabd82f0d8b59375ccd8f718d2ef83ddd8503b0c24": {
+      "bytes": 137511835,
+      "lines": 81236,
+      "gzip_bytes": 21049413,
+      "url": null
     },
     "d60b026cffff7d6ca33fc5f0d3b53de6406474ef7bf22908b0e04a64cebba510": {
       "bytes": 99048175,

@@ -18,6 +18,25 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-095: show which build bytes changed, where missing traces live, and what a throwing call produced
+
+- **Status**: open. The three checks below can be implemented and verified independently.
+- **Raised**: 2026-12-01, from the JUnit #5839 PR review, the promotion dry run for `086f91cab058`, and the Spring Boot T05 comparison. In each case the run had evidence that the shared tool left a reviewer to recover separately.
+
+**1. Explain differences between setup JARs and the JARs actually executed.** JUnit #5839's first repeat stopped on a whole-JAR hash mismatch. Its retry recorded 16 differing JARs across the two revisions. Fourteen had empty `changedClasses` maps. The executed digests identify the bytes used, but the record cannot say whether the differences were ZIP metadata, class bytes, or resources. Start with the setup artifact inventory and the comparison in `project_worker.rebuilt`. Retain both whole-JAR digests and compare member names and content digests, including added and removed entries. [Build correspondence](projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/fresh-builds.json) · [Worker](../llm-dlc/tools/project_worker.py)
+
+Verify this by rebuilding a fixture with different ZIP timestamps and checking that the report identifies identical member contents. Changing a service descriptor with identical class files identifies the descriptor by path. Changing a class identifies that class. Where the earlier member inventory is unavailable, the review says what can still be compared.
+
+**2. Locate the evidence behind a missing promotion reference.** The dry run reported three missing references: `01a20c2d/2859b635287e`, `e7e03e5e/ac561921f7fb`, and `01a20c2d/e5cf5761e486`. All three had hash-valid local copies. For the last, the default checkout had the bytes and another workspace had a manifest listing the digest. Today `promote.trace_plan` stops at the missing candidate manifest entry, and `stored_anywhere` returns only a boolean. [Promotion planner](../llm-dlc/tools/promote.py)
+
+Exercise the dry run with a candidate missing the entry, a workspace holding the correct bytes, and a different workspace holding the matching manifest. It should name both locations and explain what must land. A damaged copy fails the hash check. If no copy is found, the report says so. Discovery alone leaves the candidate blocked and the workspaces untouched.
+
+**3. Preserve caller-visible effects when a public call throws.** In T05.4 the parent printed a 31-byte diagnostic, threw `IllegalStateException` with an `UnknownOptionException` cause, and left the destination file absent. An early caller lost the diagnostic on the exceptional path. The campaign recovered the three facts with a case-specific observer and audit. Allow a public comparison to opt into exact stdout bytes and the post-call state of a named file alongside its return or exception. [T05 measurements](merged-pr-links/t01-t10/measurements/T05.json) · [Campaign audit](merged-pr-links/t01-t10/audit.py) · [Shared observation launcher](../examples/tools/targets/java/UpgradeObservation.java)
+
+Use one registered observation to check all three T05.4 facts from the same invocation. A changed diagnostic or an unexpected destination file independently refutes the claim even when the exception and cause match. Existing return-only and exception-only comparisons continue to work.
+
+- **Closes when**: each acceptance check passes through its normal product entry point, with its regression evidence linked here. Start with the JAR comparison, for which the original build discrepancy and review are already recorded.
+
 ### VF-094: `brief_queue.py prove` queues a PR in the copy of the queue of whatever checkout runs it, which the watcher may never read
 
 - **Status**: open, for an upcoming workflow brief (the user, 2026-12-01).
@@ -71,10 +90,13 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
   - **What happened.** `land` answered `"landed": "merged: the line had moved since the workspace was made"` and named the merge commit, with no word of a conflict. The commit held 2-sided conflicts in `verification/merged-pr-links/t01-t10/measurements/T05.json` and `T06.json`: conflict markers in place of JSON. `land` is meant to take back a merge that conflicts in real work and say where.
   - **How the two sides came apart.** The domain agent ran several jobs a case that write the same measurement file. The collector in the default checkout applied an earlier job's output to the line. When the newest jobs (`…-t05-e1f4d165`, `…-t06-2bdc5ebd`) came back, the collector found the file changed since their commit and kept their outputs in the results only ("output not applied"). The agent's workspace held the newest versions. So the line and the workspace each changed the same file.
   - **How it was settled.** The watcher took both files from the agent's line (`jj restore --from foundation-domain-streams@- --into tqlnmtrn`). Each now matches the newest passing job's output byte for byte (T05 `1a039bd3fe79`, T06 `cb21d0679107`), parses as JSON, and `check` gives 0 errors.
+- **Second case, 2026-12-01, proof assembly line.** The agent resubmitted the Commons Lang, Eclipse Collections and Spring Boot pin jobs with `source.revision` set to the clean commit `87dd6c80b4cd`. Three successive revisions above it carried the same two-sided conflict in `llm-dlc/tools/proof_line.py`, with one side deleting the file: `rlqpxrkr` (`6b590cde1457`), `kumtukum` (`c2a6c5bd3aeb`), and `ypzvnllo` (`7823102dbfec`). The watcher caught this before landing. Re-pinning selected clean job inputs while leaving the conflicted revisions in the proposed landing history.
+- **Where the checks differ.** Landing inspects the resulting working copy. A later revision can resolve a conflict and leave a clean tip while still bringing the conflicted ancestor onto the integration line. Checkpoint scans every newly exposed revision and would refuse that history. [Landing](../llm-dlc/tools/landing.py) · [Checkpoint](../llm-dlc/tools/checkpoint.py)
 - **Needs**:
+  - Before moving the integration line, inspect every revision the landing would introduce, including ancestors brought in through a merge. If any is conflicted, refuse and report its revision and conflicted paths. This gives the author the information needed to repair the unpublished line.
   - `land` should treat any conflicted path the merge leaves, outside the generated trace files it regenerates, as a conflict in real work. It should take the merge back and name the paths, as its contract says.
   - Separately, the collector could leave a run's own outputs to the run when the run's workspace will bring a newer version, or `land` could prefer the workspace's side for job outputs that the line only has from an older result.
-- **Closes when**: a `land` that meets a conflicted non-trace path refuses and names it, shown by a test with a made-up conflicting output.
+- **Closes when**: regression tests cover both cases. A merge that creates a conflict in a job output must report the path and take back the merge. A clean tip above a conflicted parent must be refused on both fast-forward and merge landings, with the offending revision and path reported and the integration line still at its original commit. A clean incoming history must still land.
 
 ### VF-086: setup.py's default task job holds each step to the whole task's test promise, and looks for reports in the wrong place
 
