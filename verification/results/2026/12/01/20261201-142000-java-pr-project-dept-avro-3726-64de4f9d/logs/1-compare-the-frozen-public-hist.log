@@ -1,0 +1,9 @@
+pins parent q1 {'return': 'SchemaParseException'}
+pins parent q2 {'return': 'INT|[4, 9]|false'}
+pins parent q3 {'return': 'INT|[4, 9]|false'}
+pins parent q4 {'return': 'SchemaParseException'}
+pins fix q1 {'return': 'IOException|Invalid schema in metadata: avro.schema|SchemaParseException'}
+pins fix q2 {'return': 'INT|[4, 9]|false'}
+pins fix q3 {'return': 'INT|[4, 9]|false'}
+pins fix q4 {'return': 'IOException|Missing required metadata: avro.schema|null'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'open')]
