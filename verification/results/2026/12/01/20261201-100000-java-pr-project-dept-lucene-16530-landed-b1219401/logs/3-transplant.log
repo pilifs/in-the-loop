@@ -1,0 +1,230 @@
+transplanted lucene/core/src/test/org/apache/lucene/index/TestTrackingTmpOutputDirectoryWrapper.java
+transplanted lucene/core/src/test/org/apache/lucene/store/TestFilterDirectory.java
+transplanted lucene/misc/src/test/org/apache/lucene/misc/store/TestByteWritesTrackingDirectoryWrapper.java
+transplanted lucene/misc/src/test/org/apache/lucene/misc/store/TestDirectIODirectoryCopyFrom.java
+case=lucene-16530 step=transplant revision=e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/core lucene/test-framework
+landed test classes at this pin: org.apache.lucene.index.TestTrackingTmpOutputDirectoryWrapper org.apache.lucene.store.TestFilterDirectory org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper org.apache.lucene.misc.store.TestDirectIODirectoryCopyFrom 
+Generating gradle.properties
+
+Welcome to Gradle 9.7.0!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=87AE083886B2FC28, source: picked at random
+
+> Task :lucene:codecs:processResources
+> Task :lucene:core:processResources
+> Task :lucene:test-framework:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:core:cleanTestOutputs UP-TO-DATE
+> Task :lucene:core:processTestResources
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:testClasses
+> Task :lucene:misc:cleanTestOutputs UP-TO-DATE
+
+> Task :lucene:core:test FAILED
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+
+TestTrackingTmpOutputDirectoryWrapper > testCopyFromTracksLogicalNameInTemporaryFiles FAILED
+    java.lang.AssertionError: copyFrom must register dest in getTemporaryFiles() via createOutput()
+        at __randomizedtesting.SeedInfo.seed([87AE083886B2FC28:6645873C3900C9D6]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.index.TestTrackingTmpOutputDirectoryWrapper.testCopyFromTracksLogicalNameInTemporaryFiles(TestTrackingTmpOutputDirectoryWrapper.java:40)
+
+org.apache.lucene.index.TestTrackingTmpOutputDirectoryWrapper > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.index.TestTrackingTmpOutputDirectoryWrapper.txt, copied below:
+  2> Dec 01, 2026 1:18:35 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: Vector bitsize enforcement; using default vectorization provider outside of testMode
+   >     java.lang.AssertionError: copyFrom must register dest in getTemporaryFiles() via createOutput()
+   >         at __randomizedtesting.SeedInfo.seed([87AE083886B2FC28:6645873C3900C9D6]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.index.TestTrackingTmpOutputDirectoryWrapper.testCopyFromTracksLogicalNameInTemporaryFiles(TestTrackingTmpOutputDirectoryWrapper.java:40)
+  2> NOTE: reproduce with: gradlew test --tests TestTrackingTmpOutputDirectoryWrapper.testCopyFromTracksLogicalNameInTemporaryFiles -Dtests.seed=87AE083886B2FC28 -Dtests.locale=ff-Adlm-SN -Dtests.timezone=Antarctica/South_Pole -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Lucene104, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=ff-Adlm-SN, timezone=Antarctica/South_Pole
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=222941992,total=257425408
+  2> 
+
+
+TestFilterDirectory > testCopyFromRoutesThroughCreateOutput FAILED
+    java.lang.AssertionError: copyFrom should route through the wrapper's createOutput
+        at __randomizedtesting.SeedInfo.seed([87AE083886B2FC28:12474B91DC0187B6]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.store.TestFilterDirectory.testCopyFromRoutesThroughCreateOutput(TestFilterDirectory.java:61)
+
+org.apache.lucene.store.TestFilterDirectory > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.store.TestFilterDirectory.txt, copied below:
+  2> Dec 01, 2026 1:18:35 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: Vector bitsize enforcement; using default vectorization provider outside of testMode
+   >     java.lang.AssertionError: copyFrom should route through the wrapper's createOutput
+   >         at __randomizedtesting.SeedInfo.seed([87AE083886B2FC28:12474B91DC0187B6]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.store.TestFilterDirectory.testCopyFromRoutesThroughCreateOutput(TestFilterDirectory.java:61)
+  2> NOTE: reproduce with: gradlew test --tests TestFilterDirectory.testCopyFromRoutesThroughCreateOutput -Dtests.seed=87AE083886B2FC28 -Dtests.locale=kam -Dtests.timezone=America/Moncton -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: leaving temporary files on disk at: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/core/build/tests-tmp/lucene.store.TestFilterDirectory_001
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=59, maxMBSortInHeap=7.210767960066212, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=kam, timezone=America/Moncton
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=277734968,total=344981504
+  2> 
+
+:lucene:core:test (FAILURE): 62 tests, 2  failures, 2 skipped
+
+62 tests completed, 2 failed, 2 skipped
+
+> Task :lucene:core:wipeTaskTemp UP-TO-DATE
+> Task :lucene:misc:compileJava
+> Task :lucene:misc:processResources NO-SOURCE
+> Task :lucene:misc:classes
+> Task :lucene:misc:compileTestJava
+> Task :lucene:misc:processTestResources
+> Task :lucene:misc:testClasses
+
+> Task :lucene:misc:test FAILED
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+
+TestDirectIODirectoryCopyFrom > testCopyFromConsultsUseDirectIO FAILED
+    java.lang.AssertionError: copyFrom must route through createOutput/useDirectIO
+        at __randomizedtesting.SeedInfo.seed([87AE083886B2FC28:F689094FF5B95004]:0)
+        at junit@4.13.2/org.junit.Assert.fail(Assert.java:89)
+        at junit@4.13.2/org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.lucene.misc.store.TestDirectIODirectoryCopyFrom.testCopyFromConsultsUseDirectIO(TestDirectIODirectoryCopyFrom.java:48)
+
+org.apache.lucene.misc.store.TestDirectIODirectoryCopyFrom > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/misc/build/test-results/test/outputs/OUTPUT-org.apache.lucene.misc.store.TestDirectIODirectoryCopyFrom.txt, copied below:
+  2> Dec 01, 2026 1:18:37 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: Vector bitsize enforcement; using default vectorization provider outside of testMode
+   >     java.lang.AssertionError: copyFrom must route through createOutput/useDirectIO
+   >         at __randomizedtesting.SeedInfo.seed([87AE083886B2FC28:F689094FF5B95004]:0)
+   >         at junit@4.13.2/org.junit.Assert.fail(Assert.java:89)
+   >         at junit@4.13.2/org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.lucene.misc.store.TestDirectIODirectoryCopyFrom.testCopyFromConsultsUseDirectIO(TestDirectIODirectoryCopyFrom.java:48)
+  2> NOTE: reproduce with: gradlew test --tests TestDirectIODirectoryCopyFrom.testCopyFromConsultsUseDirectIO -Dtests.seed=87AE083886B2FC28 -Dtests.locale=ia-001 -Dtests.timezone=Asia/Omsk -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: leaving temporary files on disk at: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/misc/build/tests-tmp/lucene.misc.store.TestDirectIODirectoryCopyFrom_001
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=80, maxMBSortInHeap=6.427588286382909, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=ia-001, timezone=Asia/Omsk
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=208345992,total=257425408
+  2> 
+
+
+TestByteWritesTrackingDirectoryWrapper > testCopyFromTracksBytes FAILED
+    java.lang.AssertionError: expected:<82> but was:<0>
+        at __randomizedtesting.SeedInfo.seed([87AE083886B2FC28:244F1E48F3AA6650]:0)
+        at junit@4.13.2/org.junit.Assert.fail(Assert.java:89)
+        at junit@4.13.2/org.junit.Assert.failNotEquals(Assert.java:835)
+        at junit@4.13.2/org.junit.Assert.assertEquals(Assert.java:647)
+        at junit@4.13.2/org.junit.Assert.assertEquals(Assert.java:633)
+        at org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper.testCopyFromTracksBytes(TestByteWritesTrackingDirectoryWrapper.java:118)
+
+org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/misc/build/test-results/test/outputs/OUTPUT-org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper.txt, copied below:
+  2> Dec 01, 2026 1:18:37 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: Vector bitsize enforcement; using default vectorization provider outside of testMode
+   >     java.lang.AssertionError: expected:<82> but was:<0>
+   >         at __randomizedtesting.SeedInfo.seed([87AE083886B2FC28:244F1E48F3AA6650]:0)
+   >         at junit@4.13.2/org.junit.Assert.fail(Assert.java:89)
+   >         at junit@4.13.2/org.junit.Assert.failNotEquals(Assert.java:835)
+   >         at junit@4.13.2/org.junit.Assert.assertEquals(Assert.java:647)
+   >         at junit@4.13.2/org.junit.Assert.assertEquals(Assert.java:633)
+   >         at org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper.testCopyFromTracksBytes(TestByteWritesTrackingDirectoryWrapper.java:118)
+  2> NOTE: reproduce with: gradlew test --tests TestByteWritesTrackingDirectoryWrapper.testCopyFromTracksBytes -Dtests.seed=87AE083886B2FC28 -Dtests.locale=en-SK -Dtests.timezone=Asia/Chita -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: leaving temporary files on disk at: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/misc/build/tests-tmp/lucene.misc.store.TestByteWritesTrackingDirectoryWrapper_001
+  2> NOTE: test environment is: codec=FastCompressingStoredFieldsData(storedFieldsFormat=Lucene90CompressingStoredFieldsFormat(compressionMode=FAST, chunkSize=23710, maxDocsPerChunk=514, blockShift=6), termVectorsFormat=Lucene90CompressingTermVectorsFormat(compressionMode=FAST, chunkSize=23710, maxDocsPerChunk=514, blockSize=6)), sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=en-SK, timezone=Asia/Chita
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=247466096,total=345505792
+  2> 
+
+:lucene:misc:test (FAILURE): 62 tests, 2  failures, 2 skipped
+
+62 tests completed, 2 failed, 2 skipped
+
+> Task :checkAnyTestIncludedAfterFiltering
+> Task :lucene:misc:wipeTaskTemp UP-TO-DATE
+
+ERROR: 4 tests have failed:
+
+  - org.apache.lucene.misc.store.TestDirectIODirectoryCopyFrom.testCopyFromConsultsUseDirectIO (:lucene:misc)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/misc/build/test-results/test/outputs/OUTPUT-org.apache.lucene.misc.store.TestDirectIODirectoryCopyFrom.txt
+    Reproduce with: gradlew :lucene:misc:test --tests "org.apache.lucene.misc.store.TestDirectIODirectoryCopyFrom.testCopyFromConsultsUseDirectIO" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=87AE083886B2FC28 -Ptests.vectorsize=512
+
+  - org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper.testCopyFromTracksBytes (:lucene:misc)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/misc/build/test-results/test/outputs/OUTPUT-org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper.txt
+    Reproduce with: gradlew :lucene:misc:test --tests "org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper.testCopyFromTracksBytes" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=87AE083886B2FC28 -Ptests.vectorsize=512
+
+  - org.apache.lucene.index.TestTrackingTmpOutputDirectoryWrapper.testCopyFromTracksLogicalNameInTemporaryFiles (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.index.TestTrackingTmpOutputDirectoryWrapper.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.index.TestTrackingTmpOutputDirectoryWrapper.testCopyFromTracksLogicalNameInTemporaryFiles" -Ptests.asserts=true -Ptests.file.encoding=US-ASCII -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=87AE083886B2FC28 -Ptests.vectorsize=256
+
+  - org.apache.lucene.store.TestFilterDirectory.testCopyFromRoutesThroughCreateOutput (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.store.TestFilterDirectory.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.store.TestFilterDirectory.testCopyFromRoutesThroughCreateOutput" -Ptests.asserts=true -Ptests.file.encoding=US-ASCII -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=87AE083886B2FC28 -Ptests.vectorsize=256
+
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':lucene:core:test'.
+> There were failing tests. See the results at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/core/build/test-results/test/
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':lucene:misc:test'.
+> There were failing tests. See the results at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401/001-8de138/work/verification/setups/java-pr-project-depth/out/lucene-16530/landed-tests/.build-lucene-16530-transplant-mkFff5/tree/lucene/misc/build/test-results/test/
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+==============================================================================
+
+BUILD FAILED in 1m 8s
+27 actionable tasks: 23 executed, 4 up-to-date
+build-exit=1
+{"buildExit": 1, "case": "lucene-16530", "errors": 0, "failing": ["org.apache.lucene.index.TestTrackingTmpOutputDirectoryWrapper.testCopyFromTracksLogicalNameInTemporaryFiles", "org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper.testCopyFromTracksBytes", "org.apache.lucene.misc.store.TestDirectIODirectoryCopyFrom.testCopyFromConsultsUseDirectIO", "org.apache.lucene.store.TestFilterDirectory.testCopyFromRoutesThroughCreateOutput"], "failures": 4, "landedClasses": ["org.apache.lucene.index.TestTrackingTmpOutputDirectoryWrapper", "org.apache.lucene.store.TestFilterDirectory", "org.apache.lucene.misc.store.TestByteWritesTrackingDirectoryWrapper", "org.apache.lucene.misc.store.TestDirectIODirectoryCopyFrom"], "reports": 4, "revision": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60", "skipped": 4, "step": "transplant", "tests": 124, "verdict": "fails"}

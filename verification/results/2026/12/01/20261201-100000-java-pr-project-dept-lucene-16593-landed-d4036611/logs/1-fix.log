@@ -1,0 +1,124 @@
+case=lucene-16593 step=fix revision=25c489a9babe1e08b76dd2a10b6d3609b0d34f39 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/benchmark-jmh lucene/core
+landed test classes at this pin: org.apache.lucene.util.TestLiveDocs org.apache.lucene.util.TestSparseFixedBitSet 
+Generating gradle.properties
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=2074C18D43AFA8FE, source: picked at random
+
+> Task :lucene:codecs:processResources
+> Task :lucene:core:processResources
+> Task :lucene:test-framework:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:core:cleanTestOutputs UP-TO-DATE
+> Task :lucene:core:processTestResources
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:testClasses
+
+> Task :lucene:core:test
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+:lucene:core:test (SUCCESS): 45 tests
+
+> Task :lucene:core:wipeTaskTemp UP-TO-DATE
+> Task :checkAnyTestIncludedAfterFiltering
+
+> Task :lucene:join:compileJava
+Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16593-landed-d4036611/001-18f026/work/verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/.build-lucene-16593-fix-BrlJl5/tree/lucene/join/src/java/org/apache/lucene/search/join/JoinUtil.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:join:processResources NO-SOURCE
+> Task :lucene:join:classes
+> Task :lucene:join:jar
+> Task :lucene:sandbox:processResources
+> Task :lucene:benchmark-jmh:processResources NO-SOURCE
+> Task :lucene:expressions:compileJava
+> Task :lucene:expressions:processResources
+> Task :lucene:expressions:classes
+> Task :lucene:expressions:jar
+
+> Task :lucene:facet:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:facet:processResources NO-SOURCE
+> Task :lucene:facet:classes
+> Task :lucene:facet:jar
+
+> Task :lucene:queries:compileJava
+Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16593-landed-d4036611/001-18f026/work/verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/.build-lucene-16593-fix-BrlJl5/tree/lucene/queries/src/java/org/apache/lucene/queries/payloads/PayloadMatcherFactory.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:queries:processResources NO-SOURCE
+> Task :lucene:queries:classes
+> Task :lucene:queries:jar
+
+> Task :lucene:sandbox:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:sandbox:classes
+> Task :lucene:sandbox:jar
+
+> Task :lucene:benchmark-jmh:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:benchmark-jmh:classes
+> Task :lucene:benchmark-jmh:jar
+The slowest suites during this run:
+   1.62s TestSparseFixedBitSet (:lucene:core)
+
+BUILD SUCCESSFUL in 1m 12s
+35 actionable tasks: 33 executed, 2 up-to-date
+build-exit=0
+{"buildExit": 0, "case": "lucene-16593", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.util.TestLiveDocs", "org.apache.lucene.util.TestSparseFixedBitSet"], "reports": 2, "revision": "25c489a9babe1e08b76dd2a10b6d3609b0d34f39", "skipped": 0, "step": "fix", "tests": 45}
+2 jar(s) kept; changed classes found: 13

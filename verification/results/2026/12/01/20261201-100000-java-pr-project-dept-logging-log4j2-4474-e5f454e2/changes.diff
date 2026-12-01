@@ -1,0 +1,64 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4474", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.logging.log4j.core.config.builder.ConfigurationBuilderTest", "org.apache.logging.log4j.core.util.KeyValuePairTest"], "reports": 2, "revision": "140ff0af9c1b56268bf42af2e48503fe1a6ae99a", "skipped": 0, "step": "fix", "tests": 6}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/artifacts-fix.json
+@@ -0,0 +1,23 @@
++{
++ "case": "logging-log4j2-4474",
++ "changedSources": [
++  "org/apache/logging/log4j/core/config/builder/api/ConfigurationBuilder",
++  "org/apache/logging/log4j/core/config/builder/impl/DefaultConfigurationBuilder",
++  "org/apache/logging/log4j/core/util/KeyValuePair"
++ ],
++ "jars": [
++  {
++   "bytes": 2052240,
++   "changedClasses": {
++    "org/apache/logging/log4j/core/config/builder/api/ConfigurationBuilder.class": "394eecf2805b4952d97eb8021fbf52632ecf639b45227aaad539384f537b0734",
++    "org/apache/logging/log4j/core/config/builder/impl/DefaultConfigurationBuilder.class": "bd928d182b0a1f0ca3f9440d14bd10757711618e1f9d763d76e5c3cbe8560f57",
++    "org/apache/logging/log4j/core/util/KeyValuePair$Builder.class": "837ce48a4a2c6694eae25e70677f9b78d9baef0762f6943e033531304773050d",
++    "org/apache/logging/log4j/core/util/KeyValuePair.class": "c6fa114cfd4052b2c6b51ba854df47ee659910231041a32d967677dc0c0dae64"
++   },
++   "name": "log4j-core-2.27.0-SNAPSHOT.jar",
++   "sha256": "187f20567ae0790f9658b07035c874221fdbbaa7643439ecfd056beca3b6519a"
++  }
++ ],
++ "revision": "140ff0af9c1b56268bf42af2e48503fe1a6ae99a",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4474", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.logging.log4j.core.config.builder.ConfigurationBuilderTest"], "reports": 1, "revision": "a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c", "skipped": 0, "step": "parent", "tests": 1}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/artifacts-parent.json
+@@ -0,0 +1,23 @@
++{
++ "case": "logging-log4j2-4474",
++ "changedSources": [
++  "org/apache/logging/log4j/core/config/builder/api/ConfigurationBuilder",
++  "org/apache/logging/log4j/core/config/builder/impl/DefaultConfigurationBuilder",
++  "org/apache/logging/log4j/core/util/KeyValuePair"
++ ],
++ "jars": [
++  {
++   "bytes": 2051987,
++   "changedClasses": {
++    "org/apache/logging/log4j/core/config/builder/api/ConfigurationBuilder.class": "d5e51d1acaca2268384d46b776780fe7bb463fe34f4630ae8469757c931bc51c",
++    "org/apache/logging/log4j/core/config/builder/impl/DefaultConfigurationBuilder.class": "8af9cd68a873c7b9ff1bb5ab4e1298a4da3e09cc4d03a177edd1b0149ffc70cc",
++    "org/apache/logging/log4j/core/util/KeyValuePair$Builder.class": "9df2e018aae39b89d851e497341d07d1a592bbd853d1d48392d508c438a42d3f",
++    "org/apache/logging/log4j/core/util/KeyValuePair.class": "0f6351286cbf7dfce9a110b3b5a289b0f764501af5f1922e301e5dc8e963ad5b"
++   },
++   "name": "log4j-core-2.27.0-SNAPSHOT.jar",
++   "sha256": "a30fb2434578821d9672fb88681574b43e7b42469b1424509d3af96ec706b12a"
++  }
++ ],
++ "revision": "a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4474/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4474", "errors": 0, "failing": ["org.apache.logging.log4j.core.config.builder.ConfigurationBuilderTest.testNewKeyValuePairRejectsNullOrEmptyKey", "org.apache.logging.log4j.core.util.KeyValuePairTest.testKeylessPairIsOmittedFromGelfLayout(ListStatusListener)", "org.apache.logging.log4j.core.util.KeyValuePairTest.testRejectsNullOrEmptyKey"], "failures": 3, "landedClasses": ["org.apache.logging.log4j.core.config.builder.ConfigurationBuilderTest", "org.apache.logging.log4j.core.util.KeyValuePairTest"], "reports": 2, "revision": "a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c", "skipped": 0, "step": "transplant", "tests": 6, "verdict": "fails"}

@@ -1,0 +1,97 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "lucene-16593", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.util.TestLiveDocs", "org.apache.lucene.util.TestSparseFixedBitSet"], "reports": 2, "revision": "25c489a9babe1e08b76dd2a10b6d3609b0d34f39", "skipped": 0, "step": "fix", "tests": 45}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/artifacts-fix.json
+@@ -0,0 +1,41 @@
++{
++ "case": "lucene-16593",
++ "changedSources": [
++  "org/apache/lucene/benchmark/jmh/LiveDocsBenchmark",
++  "org/apache/lucene/util/Bits",
++  "org/apache/lucene/util/DenseLiveDocs",
++  "org/apache/lucene/util/SparseFixedBitSet",
++  "org/apache/lucene/util/SparseLiveDocs"
++ ],
++ "jars": [
++  {
++   "bytes": 1608196,
++   "changedClasses": {
++    "org/apache/lucene/benchmark/jmh/LiveDocsBenchmark$1.class": "3483438a089e1071548e5bb16a556fe6c50413c6776b0055b0ffc24427240907",
++    "org/apache/lucene/benchmark/jmh/LiveDocsBenchmark$Candidates.class": "8775968bd1f967c0d5ba7c901511f441e54731da6b013433323017ebb33f1930",
++    "org/apache/lucene/benchmark/jmh/LiveDocsBenchmark$LiveDocsMetrics.class": "8b39acfe505b910420d42cc5856999c01d84b99c8bcc551a4b9c961c77f39951",
++    "org/apache/lucene/benchmark/jmh/LiveDocsBenchmark$MaskImpl.class": "71f1c0fcffff1d3243248b334fd07116063817bc2b2408a15cce33d14284ccf2",
++    "org/apache/lucene/benchmark/jmh/LiveDocsBenchmark.class": "dddd09f541208ffa94af06deb890aa7223692923c9e26957e759ea2e484c6de5"
++   },
++   "name": "lucene-benchmark-jmh-11.0.0-SNAPSHOT.jar",
++   "sha256": "6de0a9c2010390861766b29958316e838979420ce78cd74384de73abdfb85070"
++  },
++  {
++   "bytes": 4871480,
++   "changedClasses": {
++    "org/apache/lucene/util/Bits$MatchAllBits.class": "f729ffbc49228af5730398d56a01510815216161a65f38e781a01b962c516da5",
++    "org/apache/lucene/util/Bits$MatchNoBits.class": "5d5fa8ecc348d619d094120250eaf3b0b4e29c586032cb3e2d7d7a9ef9041d61",
++    "org/apache/lucene/util/Bits.class": "38fb83b0ffde1b6fe6983b9d410f2382b8049b46cbf7aa00ab649d1f58d22000",
++    "org/apache/lucene/util/DenseLiveDocs$Builder.class": "ef479562bcc56e6208fbb50f09d9a1df53a722224e87f110789f21955a5d3057",
++    "org/apache/lucene/util/DenseLiveDocs.class": "535c3e68739412cb6058e17b042977ae1b8a72896784e70c9cc0f110fd590fb7",
++    "org/apache/lucene/util/SparseFixedBitSet.class": "d1d9c36a155b90cda114506e6c55dd5dbaba4c9dfe84233fab83416dc7bede7a",
++    "org/apache/lucene/util/SparseLiveDocs$Builder.class": "10750601157d0df43aff0530b6d65457a3f3176899d31c07efd244841dcfe358",
++    "org/apache/lucene/util/SparseLiveDocs.class": "5bf52e6ec805bc4d1dba102d514800908149a5a394c2b17bbd2db71a5a91f2a9"
++   },
++   "name": "lucene-core-11.0.0-SNAPSHOT.jar",
++   "sha256": "8928a232f23ebd9e83295478d131aaf29e40b3315f3d2a57570edf77749c8644"
++  }
++ ],
++ "revision": "25c489a9babe1e08b76dd2a10b6d3609b0d34f39",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "lucene-16593", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.util.TestLiveDocs", "org.apache.lucene.util.TestSparseFixedBitSet"], "reports": 2, "revision": "8e3801b7655a01b4b47653e0e9c264a0f67cfeca", "skipped": 0, "step": "parent", "tests": 38}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/artifacts-parent.json
+@@ -0,0 +1,38 @@
++{
++ "case": "lucene-16593",
++ "changedSources": [
++  "org/apache/lucene/benchmark/jmh/LiveDocsBenchmark",
++  "org/apache/lucene/util/Bits",
++  "org/apache/lucene/util/DenseLiveDocs",
++  "org/apache/lucene/util/SparseFixedBitSet",
++  "org/apache/lucene/util/SparseLiveDocs"
++ ],
++ "jars": [
++  {
++   "bytes": 1583767,
++   "changedClasses": {
++    "org/apache/lucene/benchmark/jmh/LiveDocsBenchmark$LiveDocsMetrics.class": "af85313b895b3afb2a02c7b86a9728cbedda710a2648d6b2a5e68e83880c6b34",
++    "org/apache/lucene/benchmark/jmh/LiveDocsBenchmark.class": "49e6b44a4d9d2f9177fdefaeee318fd693e58b52283c53306cba9d3a4272ae5e"
++   },
++   "name": "lucene-benchmark-jmh-11.0.0-SNAPSHOT.jar",
++   "sha256": "72347b574410b09e6584b9103edf415c127cf38a45786afc2772846b6eadfab7"
++  },
++  {
++   "bytes": 4869911,
++   "changedClasses": {
++    "org/apache/lucene/util/Bits$MatchAllBits.class": "bd1be3cbaf710d1ed9caaa30b91b36d5790ccdb1ac473619286ac921c8a8d925",
++    "org/apache/lucene/util/Bits$MatchNoBits.class": "975f5c97f18d8dd0e55a7e54e8baa2f0878795c6f7019e960466f0468a1281e1",
++    "org/apache/lucene/util/Bits.class": "1461b836a4a1bcb4596ac6448d17376d48b3382ae1cac8aaa9d602e0258bd13d",
++    "org/apache/lucene/util/DenseLiveDocs$Builder.class": "ef479562bcc56e6208fbb50f09d9a1df53a722224e87f110789f21955a5d3057",
++    "org/apache/lucene/util/DenseLiveDocs.class": "81a529869b0ba5f0780ec1f27d4ab0d8ac2ed52030d36fab9b650d8305cf09bf",
++    "org/apache/lucene/util/SparseFixedBitSet.class": "c71fa5f02a467679e216be6f70e270e697e0ba2186c2062cf7ea2e335658f1d7",
++    "org/apache/lucene/util/SparseLiveDocs$Builder.class": "10750601157d0df43aff0530b6d65457a3f3176899d31c07efd244841dcfe358",
++    "org/apache/lucene/util/SparseLiveDocs.class": "02e3748093e6e7376124cf98b7e0edc3f10f85ef095749cf62e24f892ae8ce13"
++   },
++   "name": "lucene-core-11.0.0-SNAPSHOT.jar",
++   "sha256": "8e5f83f53893a4217cb05db41416176a2d8f23385c0fa9d012886607aa90dd98"
++  }
++ ],
++ "revision": "8e3801b7655a01b4b47653e0e9c264a0f67cfeca",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 1, "case": "lucene-16593", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.util.TestLiveDocs", "org.apache.lucene.util.TestSparseFixedBitSet"], "reports": 0, "revision": "8e3801b7655a01b4b47653e0e9c264a0f67cfeca", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}

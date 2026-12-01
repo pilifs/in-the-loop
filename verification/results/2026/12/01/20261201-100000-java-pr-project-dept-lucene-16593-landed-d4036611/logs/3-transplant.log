@@ -1,0 +1,95 @@
+transplanted lucene/core/src/test/org/apache/lucene/util/TestLiveDocs.java
+transplanted lucene/core/src/test/org/apache/lucene/util/TestSparseFixedBitSet.java
+case=lucene-16593 step=transplant revision=8e3801b7655a01b4b47653e0e9c264a0f67cfeca tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/benchmark-jmh lucene/core
+landed test classes at this pin: org.apache.lucene.util.TestLiveDocs org.apache.lucene.util.TestSparseFixedBitSet 
+Generating gradle.properties
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=FA543B31C873AE04, source: picked at random
+
+> Task :lucene:codecs:processResources
+> Task :lucene:core:processResources
+> Task :lucene:test-framework:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:core:cleanTestOutputs UP-TO-DATE
+> Task :lucene:core:processTestResources
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:core:compileTestJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16593-landed-d4036611/001-18f026/work/verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/.build-lucene-16593-transplant-TuGZIQ/tree/lucene/core/src/test/org/apache/lucene/util/TestSparseFixedBitSet.java:210: error: cannot find symbol
+    SparseFixedBitSet.andNotRange(source, sourceFrom, dest, destFrom, length);
+                     ^
+  symbol:   method andNotRange(SparseFixedBitSet,int,FixedBitSet,int,int)
+  location: class SparseFixedBitSet
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error
+
+> Task :lucene:core:compileTestJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':lucene:core:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  Note: Recompile with -Xlint:deprecation for details.
+  Note: Some input files use or override a deprecated API.
+  /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16593-landed-d4036611/001-18f026/work/verification/setups/java-pr-project-depth/out/lucene-16593/landed-tests/.build-lucene-16593-transplant-TuGZIQ/tree/lucene/core/src/test/org/apache/lucene/util/TestSparseFixedBitSet.java:210: error: cannot find symbol
+      SparseFixedBitSet.andNotRange(source, sourceFrom, dest, destFrom, length);
+                       ^
+    symbol:   method andNotRange(SparseFixedBitSet,int,FixedBitSet,int,int)
+    location: class SparseFixedBitSet
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 9s
+18 actionable tasks: 17 executed, 1 up-to-date
+build-exit=1
+{"buildExit": 1, "case": "lucene-16593", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.util.TestLiveDocs", "org.apache.lucene.util.TestSparseFixedBitSet"], "reports": 0, "revision": "8e3801b7655a01b4b47653e0e9c264a0f67cfeca", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}

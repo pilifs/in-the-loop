@@ -1,0 +1,60 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4469", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.logging.log4j.core.appender.MemoryMappedFileManagerTest", "org.apache.logging.log4j.core.appender.RandomAccessFileManagerTest"], "reports": 2, "revision": "ea28f5a78b22c342fa11087adec1d34f356f7f8d", "skipped": 0, "step": "fix", "tests": 15}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/artifacts-fix.json
+@@ -0,0 +1,21 @@
++{
++ "case": "logging-log4j2-4469",
++ "changedSources": [
++  "org/apache/logging/log4j/core/appender/MemoryMappedFileManager",
++  "org/apache/logging/log4j/core/appender/RandomAccessFileManager"
++ ],
++ "jars": [
++  {
++   "bytes": 2050163,
++   "changedClasses": {
++    "org/apache/logging/log4j/core/appender/MemoryMappedFileManager$FactoryData.class": "4be70e04ec9882f366a08e8ff1e70489b8d4aaddf2655e90904ae96ed23cc30a",
++    "org/apache/logging/log4j/core/appender/MemoryMappedFileManager.class": "0e86436a372beb1b3a97e9be9e848d55971dae728d5e9dc56cca308aaf04d0f7",
++    "org/apache/logging/log4j/core/appender/RandomAccessFileManager.class": "ef2f1daae814478c18c5899359366b6c40f88244b9d1c268729b8e7b90a4a582"
++   },
++   "name": "log4j-core-2.27.0-SNAPSHOT.jar",
++   "sha256": "e6e15c6ec268ea3a25fa54fcbf6e43d80f1fa24cfb359f25a67f794e9ca0cad6"
++  }
++ ],
++ "revision": "ea28f5a78b22c342fa11087adec1d34f356f7f8d",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4469", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.logging.log4j.core.appender.MemoryMappedFileManagerTest", "org.apache.logging.log4j.core.appender.RandomAccessFileManagerTest"], "reports": 2, "revision": "df88b41665bdd92287dbf203eb40fb5139992fb2", "skipped": 0, "step": "parent", "tests": 7}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/artifacts-parent.json
+@@ -0,0 +1,21 @@
++{
++ "case": "logging-log4j2-4469",
++ "changedSources": [
++  "org/apache/logging/log4j/core/appender/MemoryMappedFileManager",
++  "org/apache/logging/log4j/core/appender/RandomAccessFileManager"
++ ],
++ "jars": [
++  {
++   "bytes": 2049837,
++   "changedClasses": {
++    "org/apache/logging/log4j/core/appender/MemoryMappedFileManager$FactoryData.class": "8b4a4a723da897f4fe33267d396465da76283ab14a12f8d4ef5f58ee115123ed",
++    "org/apache/logging/log4j/core/appender/MemoryMappedFileManager.class": "09d8dcc0dc5fc3db44680de256a7df49798c9ccd7a22c95c10a47fb54ed26898",
++    "org/apache/logging/log4j/core/appender/RandomAccessFileManager.class": "8e3ddf02ef67f63727ab731d41fcade678ef1ac95cec29fb64ac08677da629db"
++   },
++   "name": "log4j-core-2.27.0-SNAPSHOT.jar",
++   "sha256": "1ff501a4a0a7fb218949c5c02c61523761c0c83a3f3e9fc9c14ec3d6c1d2da12"
++  }
++ ],
++ "revision": "df88b41665bdd92287dbf203eb40fb5139992fb2",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/logging-log4j2-4469/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logging-log4j2-4469", "errors": 0, "failing": ["org.apache.logging.log4j.core.appender.MemoryMappedFileManagerTest.testWriteHeader(boolean, boolean)[2]", "org.apache.logging.log4j.core.appender.MemoryMappedFileManagerTest.testWriteHeader(boolean, boolean)[3]", "org.apache.logging.log4j.core.appender.MemoryMappedFileManagerTest.testWriteHeader(boolean, boolean)[4]", "org.apache.logging.log4j.core.appender.RandomAccessFileManagerTest.testWriteHeader(boolean, boolean)[2]", "org.apache.logging.log4j.core.appender.RandomAccessFileManagerTest.testWriteHeader(boolean, boolean)[3]", "org.apache.logging.log4j.core.appender.RandomAccessFileManagerTest.testWriteHeader(boolean, boolean)[4]"], "failures": 6, "landedClasses": ["org.apache.logging.log4j.core.appender.MemoryMappedFileManagerTest", "org.apache.logging.log4j.core.appender.RandomAccessFileManagerTest"], "reports": 2, "revision": "df88b41665bdd92287dbf203eb40fb5139992fb2", "skipped": 0, "step": "transplant", "tests": 15, "verdict": "fails"}

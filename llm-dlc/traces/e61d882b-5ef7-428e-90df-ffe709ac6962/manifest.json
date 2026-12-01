@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T13:21:37.664Z",
-  "duration_seconds": 1212234,
+  "ended": "2026-12-01T13:22:41.894Z",
+  "duration_seconds": 1212298,
   "stats": {
     "turns": 442,
-    "api_calls": 4597,
-    "tool_calls": 4015,
+    "api_calls": 4599,
+    "tool_calls": 4018,
     "tool_errors": 36,
     "compactions": 14,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 110467,
-      "output_tokens": 2833632,
-      "cache_read_input_tokens": 1612682710,
-      "cache_creation_input_tokens": 9145965
+      "input_tokens": 110471,
+      "output_tokens": 2834539,
+      "cache_read_input_tokens": 1613541641,
+      "cache_creation_input_tokens": 9147614
     }
   },
   "tools": {
-    "Bash": 3574,
-    "SendMessage": 161,
+    "Bash": 3576,
+    "SendMessage": 162,
     "Edit": 83,
     "Read": 63,
     "Write": 47,
@@ -319,24 +319,24 @@
     {
       "index": 14,
       "started": "2026-12-01T01:58:22.027Z",
-      "ended": "2026-12-01T13:21:37.664Z",
+      "ended": "2026-12-01T13:22:41.894Z",
       "turns": 21,
-      "api_calls": 223,
+      "api_calls": 225,
       "usage": {
-        "input_tokens": 550,
-        "output_tokens": 127682,
-        "cache_read_input_tokens": 64584852,
-        "cache_creation_input_tokens": 397466
+        "input_tokens": 554,
+        "output_tokens": 128589,
+        "cache_read_input_tokens": 65443783,
+        "cache_creation_input_tokens": 399115
       },
-      "peak_context_tokens": 428856
+      "peak_context_tokens": 430505
     }
   ],
   "log": {
-    "sha256": "91977859118c993826e0779a74fb857a26e7d5c51113c89969d902d19df3213c",
-    "bytes": 77714380,
-    "lines": 38216,
-    "gzip_bytes": 12863824,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/91977859118c993826e0779a74fb857a26e7d5c51113c89969d902d19df3213c.jsonl.gz"
+    "sha256": "8592a255f9c6fd57b8d398c2d1598ed9334d36988db8773c6706f14d53927d28",
+    "bytes": 77802742,
+    "lines": 38237,
+    "gzip_bytes": 12876282,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/8592a255f9c6fd57b8d398c2d1598ed9334d36988db8773c6706f14d53927d28.jsonl.gz"
   },
   "subagents": [
     {
@@ -20257,6 +20257,14 @@
       "summary": "Queue a brief to be generated from 10 pull requests: java-pr-intake-2026-11-30",
       "body": "The list of pull requests ~/code/scripts/analysis/java-pr-intake-2026-11-30.md is copied unchanged to llm-dlc/loops/java-pr-intake-2026-11-30.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/java-pr-intake-2026-11-30-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "91977859118c993826e0779a74fb857a26e7d5c51113c89969d902d19df3213c"
+    },
+    {
+      "change_id": "wnopmxvlplvmtqolwmnlttpusysrywpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 7 job(s)",
+      "body": "Outputs applied for 6 of the 7 job(s); 1 with outputs not applied because they changed since the job's commit. 20261201-100000-java-pr-project-dept-logging-log4j2-4469-7f1ef2dc: passed: 3 passed step(s) in 5m04s, peak 1.6 GiB (estimated 45m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-logging-log4j2-4474-e5f454e2: passed: 3 passed step(s) in 5m00s, peak 1.7 GiB (estimated 45m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-lucene-16382-landed-b7ed907f: passed: 3 passed step(s) in 3m32s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401: passed: 3 passed step(s) in 3m35s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd: passed: 3 passed step(s) in 3m40s, peak 2.8 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-lucene-16593-landed-d4036611: passed: 3 passed step(s) in 3m51s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-pin-54d8b76a: passed: 1 passed step(s) in 3.2s, peak 359.2 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "8592a255f9c6fd57b8d398c2d1598ed9334d36988db8773c6706f14d53927d28"
     }
   ],
   "logs": {
@@ -21800,6 +21808,12 @@
       "bytes": 76115582,
       "lines": 37514,
       "gzip_bytes": 12556550,
+      "url": null
+    },
+    "8592a255f9c6fd57b8d398c2d1598ed9334d36988db8773c6706f14d53927d28": {
+      "bytes": 77802742,
+      "lines": 38237,
+      "gzip_bytes": 12876282,
       "url": null
     },
     "861b02b61d1c181942244b8642200efc2ad19a2e20281ec954c49fb8edfe487a": {

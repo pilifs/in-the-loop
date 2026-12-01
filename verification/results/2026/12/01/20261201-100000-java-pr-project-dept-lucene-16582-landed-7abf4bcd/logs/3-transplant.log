@@ -1,0 +1,205 @@
+transplanted lucene/core/src/test/org/apache/lucene/search/TestDocValuesQueries.java
+transplanted lucene/core/src/test/org/apache/lucene/search/TestIndexOrDocValuesQuery.java
+transplanted lucene/core/src/test/org/apache/lucene/search/TestIndexSortSortedNumericDocValuesRangeQuery.java
+case=lucene-16582 step=transplant revision=bc9adc96cc58d1e20761d961a2ab865eaede3962 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: lucene/core
+landed test classes at this pin: org.apache.lucene.search.TestDocValuesQueries org.apache.lucene.search.TestIndexOrDocValuesQuery org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery 
+Generating gradle.properties
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=DC2AA81D4C190CEB, source: picked at random
+
+> Task :lucene:codecs:processResources
+> Task :lucene:core:processResources
+> Task :lucene:test-framework:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:core:cleanTestOutputs UP-TO-DATE
+> Task :lucene:core:processTestResources
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:testClasses
+
+> Task :lucene:core:test
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+
+TestDocValuesQueries > testSortedNumericDocValuesRangeQueryRewrites(Random) FAILED
+    java.lang.AssertionError: expected:<FieldExistsQuery [field=super_sparse]> but was:<super_sparse:[174 TO 174]>
+        at __randomizedtesting.SeedChain.seed([DC2AA81D4C190CEB:FEBA4B6CB6E561B7:7254C0ABA306FC30])
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at org.apache.lucene.search.TestDocValuesQueries.testSortedNumericDocValuesRangeQueryRewrites(TestDocValuesQueries.java:985)
+
+TestIndexOrDocValuesQuery > testRewriteToFieldExistsWhenBothSidesCoverAllValues FAILED
+    java.lang.AssertionError: expected:<FieldExistsQuery [field=sparse]> but was:<IndexOrDocValuesQuery(indexQuery=FieldExistsQuery [field=sparse], dvQuery=sparse:[0 TO 250])>
+        at __randomizedtesting.SeedInfo.seed([DC2AA81D4C190CEB:D8249B0AE997CAD4]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at org.apache.lucene.search.TestIndexOrDocValuesQuery.testRewriteToFieldExistsWhenBothSidesCoverAllValues(TestIndexOrDocValuesQuery.java:293)
+
+TestIndexSortSortedNumericDocValuesRangeQuery > testRewriteFallbackToFieldExists FAILED
+    java.lang.AssertionError: expected:<FieldExistsQuery [field=field]> but was:<field:[0 TO 250]>
+        at __randomizedtesting.SeedInfo.seed([DC2AA81D4C190CEB:463FB442464F7E46]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToFieldExists(TestIndexSortSortedNumericDocValuesRangeQuery.java:476)
+
+org.apache.lucene.search.TestIndexOrDocValuesQuery > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd/001-d269f4/work/verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/.build-lucene-16582-transplant-DVBwG1/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestIndexOrDocValuesQuery.txt, copied below:
+  2> Dec 01, 2026 1:19:03 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: Vector bitsize enforcement; using default vectorization provider outside of testMode
+   >     java.lang.AssertionError: expected:<FieldExistsQuery [field=sparse]> but was:<IndexOrDocValuesQuery(indexQuery=FieldExistsQuery [field=sparse], dvQuery=sparse:[0 TO 250])>
+   >         at __randomizedtesting.SeedInfo.seed([DC2AA81D4C190CEB:D8249B0AE997CAD4]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.failNotEquals(Assert.java:835)
+   >         at org.junit.Assert.assertEquals(Assert.java:120)
+   >         at org.junit.Assert.assertEquals(Assert.java:146)
+   >         at org.apache.lucene.search.TestIndexOrDocValuesQuery.testRewriteToFieldExistsWhenBothSidesCoverAllValues(TestIndexOrDocValuesQuery.java:293)
+  2> NOTE: reproduce with: gradlew test --tests TestIndexOrDocValuesQuery.testRewriteToFieldExistsWhenBothSidesCoverAllValues -Dtests.seed=DC2AA81D4C190CEB -Dtests.locale=seh-Latn-MZ -Dtests.timezone=Pacific/Palau -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=1308, maxMBSortInHeap=5.35954963717187, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=seh-Latn-MZ, timezone=Pacific/Palau
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=259033576,total=347078656
+  2> 
+
+
+TestIndexSortSortedNumericDocValuesRangeQuery > testRewriteFallbackToMatchNone FAILED
+    java.lang.AssertionError: expected:<MatchNoDocsQuery("")> but was:<field:[1 TO 42]>
+        at __randomizedtesting.SeedInfo.seed([DC2AA81D4C190CEB:FD624B5C6B1557B2]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToMatchNone(TestIndexSortSortedNumericDocValuesRangeQuery.java:427)
+
+org.apache.lucene.search.TestDocValuesQueries > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd/001-d269f4/work/verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/.build-lucene-16582-transplant-DVBwG1/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestDocValuesQueries.txt, copied below:
+  2> Dec 01, 2026 1:19:03 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: Vector bitsize enforcement; using default vectorization provider outside of testMode
+  2> NOTE: reproduce with: gradlew test --tests org.apache.lucene.search.TestDocValuesQueries.testSortedNumericDocValuesRangeQueryRewrites -Dtests.seed=DC2AA81D4C190CEB -Dtests.locale=sl -Dtests.timezone=Pacific/Easter -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.AssertionError: expected:<FieldExistsQuery [field=super_sparse]> but was:<super_sparse:[174 TO 174]>
+   >         at __randomizedtesting.SeedChain.seed([DC2AA81D4C190CEB:FEBA4B6CB6E561B7:7254C0ABA306FC30])
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.failNotEquals(Assert.java:835)
+   >         at org.junit.Assert.assertEquals(Assert.java:120)
+   >         at org.junit.Assert.assertEquals(Assert.java:146)
+   >         at org.apache.lucene.search.TestDocValuesQueries.testSortedNumericDocValuesRangeQueryRewrites(TestDocValuesQueries.java:985)
+  2> NOTE: test environment is: codec=Asserting(Lucene104): {}, knn_vectors:{}, docValues:{}, maxPointsInLeafNode=1078, maxMBSortInHeap=6.922214148651484, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=sl, timezone=Pacific/Easter
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=5,free=175600888,total=332398592
+  2> 
+
+
+org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd/001-d269f4/work/verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/.build-lucene-16582-transplant-DVBwG1/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.txt, copied below:
+  2> Dec 01, 2026 1:19:03 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: Vector bitsize enforcement; using default vectorization provider outside of testMode
+   >     java.lang.AssertionError: expected:<FieldExistsQuery [field=field]> but was:<field:[0 TO 250]>
+   >         at __randomizedtesting.SeedInfo.seed([DC2AA81D4C190CEB:463FB442464F7E46]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.failNotEquals(Assert.java:835)
+   >         at org.junit.Assert.assertEquals(Assert.java:120)
+   >         at org.junit.Assert.assertEquals(Assert.java:146)
+   >         at org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToFieldExists(TestIndexSortSortedNumericDocValuesRangeQuery.java:476)
+  2> NOTE: reproduce with: gradlew test --tests TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToFieldExists -Dtests.seed=DC2AA81D4C190CEB -Dtests.locale=ff-Adlm-BF -Dtests.timezone=Australia/Melbourne -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+   >     java.lang.AssertionError: expected:<MatchNoDocsQuery("")> but was:<field:[1 TO 42]>
+   >         at __randomizedtesting.SeedInfo.seed([DC2AA81D4C190CEB:FD624B5C6B1557B2]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.failNotEquals(Assert.java:835)
+   >         at org.junit.Assert.assertEquals(Assert.java:120)
+   >         at org.junit.Assert.assertEquals(Assert.java:146)
+   >         at org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToMatchNone(TestIndexSortSortedNumericDocValuesRangeQuery.java:427)
+  2> NOTE: reproduce with: gradlew test --tests TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToMatchNone -Dtests.seed=DC2AA81D4C190CEB -Dtests.locale=ff-Adlm-BF -Dtests.timezone=Australia/Melbourne -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: leaving temporary files on disk at: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd/001-d269f4/work/verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/.build-lucene-16582-transplant-DVBwG1/tree/lucene/core/build/tests-tmp/lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery_001
+  2> NOTE: test environment is: codec=Asserting(Lucene104), sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=ff-Adlm-BF, timezone=Australia/Melbourne
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=275272544,total=348127232
+  2> 
+
+:lucene:core:test (FAILURE): 68 tests, 4  failures, 1 skipped
+
+68 tests completed, 4 failed, 1 skipped
+
+> Task :lucene:core:test FAILED
+> Task :checkAnyTestIncludedAfterFiltering
+> Task :lucene:core:wipeTaskTemp UP-TO-DATE
+
+ERROR: 4 tests have failed:
+
+  - org.apache.lucene.search.TestDocValuesQueries.testSortedNumericDocValuesRangeQueryRewrites(Random) (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd/001-d269f4/work/verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/.build-lucene-16582-transplant-DVBwG1/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestDocValuesQueries.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestDocValuesQueries.testSortedNumericDocValuesRangeQueryRewrites(Random)" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DC2AA81D4C190CEB -Ptests.vectorsize=512
+
+  - org.apache.lucene.search.TestIndexOrDocValuesQuery.testRewriteToFieldExistsWhenBothSidesCoverAllValues (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd/001-d269f4/work/verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/.build-lucene-16582-transplant-DVBwG1/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestIndexOrDocValuesQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestIndexOrDocValuesQuery.testRewriteToFieldExistsWhenBothSidesCoverAllValues" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DC2AA81D4C190CEB -Ptests.vectorsize=512
+
+  - org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToFieldExists (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd/001-d269f4/work/verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/.build-lucene-16582-transplant-DVBwG1/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToFieldExists" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DC2AA81D4C190CEB -Ptests.vectorsize=512
+
+  - org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToMatchNone (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd/001-d269f4/work/verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/.build-lucene-16582-transplant-DVBwG1/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToMatchNone" -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=DC2AA81D4C190CEB -Ptests.vectorsize=512
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':lucene:core:test'.
+> There were failing tests. See the results at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd/001-d269f4/work/verification/setups/java-pr-project-depth/out/lucene-16582/landed-tests/.build-lucene-16582-transplant-DVBwG1/tree/lucene/core/build/test-results/test/
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 8s
+21 actionable tasks: 19 executed, 2 up-to-date
+build-exit=1
+{"buildExit": 1, "case": "lucene-16582", "errors": 0, "failing": ["org.apache.lucene.search.TestDocValuesQueries.testSortedNumericDocValuesRangeQueryRewrites(Random)", "org.apache.lucene.search.TestIndexOrDocValuesQuery.testRewriteToFieldExistsWhenBothSidesCoverAllValues", "org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToFieldExists", "org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery.testRewriteFallbackToMatchNone"], "failures": 4, "landedClasses": ["org.apache.lucene.search.TestDocValuesQueries", "org.apache.lucene.search.TestIndexOrDocValuesQuery", "org.apache.lucene.search.TestIndexSortSortedNumericDocValuesRangeQuery"], "reports": 3, "revision": "bc9adc96cc58d1e20761d961a2ab865eaede3962", "skipped": 1, "step": "transplant", "tests": 68, "verdict": "fails"}
