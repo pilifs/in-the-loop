@@ -1,0 +1,116 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPI_VIEW"
+  },
+  "rounds": 6,
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "guava-8920 (google/guava#8920): build the jars and run its test classes, at the fix and at the parent",
+  "consumer": "guava-8920",
+  "describes": {
+    "batch": "java-pr-intake-2026-11-30",
+    "case": "guava-8920",
+    "project": "https://github.com/google/guava.git",
+    "pullRequest": "https://github.com/google/guava/pull/8920",
+    "revisions": {
+      "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+      "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "build": "maven on jdk-25; a toolchains.xml naming this machine's Temurin JDKs 25, 21, 17 and 11, with JDK 25 also offered as the version 27 Guava's POMs select (none is held here or at an allowed source)",
+    "tests": "no test changed: the existing ImmutableListMultimapTest the brief cites (android/guava-tests), at both pins",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "settings": "CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/guava.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "entries": [
+      "revision:guava@16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+      "revision:guava@cdb3863e02e9e728848727b3c132f94f8c22cd26",
+      "tool:jdk-11",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=16a9447acdc549fd23866bb1af2d2077f03c7e7b CASE_PARENT=cdb3863e02e9e728848727b3c132f94f8c22cd26 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8920 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=16a9447acdc549fd23866bb1af2d2077f03c7e7b CASE_PARENT=cdb3863e02e9e728848727b3c132f94f8c22cd26 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8920 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}
