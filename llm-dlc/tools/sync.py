@@ -1118,16 +1118,26 @@ def link_commits(sid: str, m: dict, current: bool, publishing: bool = False) -> 
                         "immutable": c["immutable"],
                         "summary": commit_summary(c["description"]),
                         "body": commit_body(c["description"]),
-                        "log_sha256": (shas[0] or None) if shas else None})
+                        "log_sha256": (shas[0] or None) if shas else None,
+                        # A fold keeps both descriptions: every further log of the session it names (VF-096).
+                        **({"also_log_sha256": list(dict.fromkeys(x for x in shas[1:] if x and x != shas[0]))}
+                           if any(x and x != shas[0] for x in shas[1:]) else {})})
     m["commits"] = commits
     save_manifest(sid, m)
+
+
+def commit_logs(c: dict) -> list:
+    """Every log a commit entry of a manifest names. A commit names one log of a session as a rule, but a fold
+    (jj squash of one change into another) keeps both descriptions, and with them both trailers (VF-096): the
+    first is `log_sha256`, which the pages and metrics read, and any others are `also_log_sha256`."""
+    return [sha for sha in [c.get("log_sha256"), *(c.get("also_log_sha256") or [])] if sha]
 
 
 def finalize_logs(sid: str, m: dict) -> None:
     """m["logs"] lists every log still referenced (current, subagents, commit trailers) with its
     sizes and, once uploaded, its URL. Local snapshots nothing references any more are deleted."""
     keep = {m["log"]["sha256"]} | {s["log"]["sha256"] for s in m.get("subagents", [])}
-    keep |= {c["log_sha256"] for c in m.get("commits", []) if c.get("log_sha256")}
+    keep |= {sha for c in m.get("commits", []) for sha in commit_logs(c)}
     keep |= {sha for sha, info in m.get("logs", {}).items() if info.get("withheldOccurrence")}
     logs = {}
     for sha in sorted(keep):
@@ -2113,7 +2123,7 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
     for sid, m in manifests.items():
         if m.get("schema") != SCHEMA:
             continue
-        wanted = {c["log_sha256"] for c in m.get("commits", []) if c.get("log_sha256") and c["change_id"] != at}
+        wanted = {sha for c in m.get("commits", []) if c["change_id"] != at for sha in commit_logs(c)}
         wanted |= {s["log"]["sha256"] for s in m.get("subagents", [])}
         # A push also publishes each session's current log, which its committed manifest names: a session
         # that made no commit (one opened and left empty, say) would otherwise never be uploaded, and
@@ -2252,7 +2262,7 @@ def cmd_unpublish(args: list[str]) -> int:
         entry["withheldOccurrence"] = occurrence
     save_manifest(sid, m)
     print(f"unpublished {url}" + (f" and withdrew it: {reason}" if reason else ""))
-    if any(c.get("log_sha256") == sha for c in m.get("commits", [])) and not reason:
+    if any(sha in commit_logs(c) for c in m.get("commits", [])) and not reason:
         print("note: a commit still points at this log; withdraw it with --reason, or `check` will fail")
     return 0
 
@@ -2485,7 +2495,7 @@ def process(transcript: Path, redact: Redactor, status: str, live: bool, current
     render: also rewrite the session's summary.md and metrics.json. An ordinary commit does not (see RENDERING):
     it writes the manifest, which is what its trailer is checked against, and makes the other two only when the
     session has none yet, so that the links to them resolve."""
-    known = {c.get("log_sha256") for c in load_manifest(sid_of(transcript)).get("commits", [])}
+    known = {sha for c in load_manifest(sid_of(transcript)).get("commits", []) for sha in commit_logs(c)}
     with perf.phase("snapshot"):
         sid, m, entries, subagents = sync_session(transcript, redact, status, cache)
     if publishing:
@@ -4305,7 +4315,7 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
             continue
         logs, accepted = m.get("logs", {}), 0
         referenced = {m["log"]["sha256"]} | {s["log"]["sha256"] for s in m.get("subagents", [])}
-        referenced |= {c["log_sha256"] for c in m.get("commits", []) if c.get("log_sha256")}
+        referenced |= {sha for c in m.get("commits", []) for sha in commit_logs(c)}
         for sha in sorted(referenced - logs.keys()):
             errors.append(f"{sid}: log {sha[:12]} is referenced but missing from logs")
         # Each stored log is read once and decompressed at most once: not at all when its .gz
@@ -4384,7 +4394,7 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
         warnings += found_warnings
         # Logs are append-only: every log a commit points at should be a prefix of the current one.
         # A verified log is one when the current log's first as many bytes have its hash.
-        pointed = {c["log_sha256"] for c in m.get("commits", []) if c.get("log_sha256")}
+        pointed = {sha for c in m.get("commits", []) for sha in commit_logs(c)}
         lengths = {verified[sha] for sha in pointed if sha in verified}
         if current_gz is not None:
             digests = checks.prefix_digests(actual_of[current_sha], content, lengths)
