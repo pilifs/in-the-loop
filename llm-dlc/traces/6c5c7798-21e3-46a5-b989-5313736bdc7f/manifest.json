@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T17:47:49.829Z",
-  "duration_seconds": 1383623,
+  "ended": "2026-12-01T17:50:01.598Z",
+  "duration_seconds": 1383755,
   "stats": {
     "turns": 2368,
-    "api_calls": 9867,
-    "tool_calls": 8592,
+    "api_calls": 9869,
+    "tool_calls": 8593,
     "tool_errors": 95,
     "compactions": 21,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 24690,
-      "output_tokens": 3908958,
-      "cache_read_input_tokens": 3292337104,
-      "cache_creation_input_tokens": 13528518
+      "input_tokens": 24694,
+      "output_tokens": 3909497,
+      "cache_read_input_tokens": 3293514006,
+      "cache_creation_input_tokens": 13530206
     }
   },
   "tools": {
-    "Bash": 8216,
+    "Bash": 8217,
     "SendMessage": 173,
     "Edit": 59,
     "ToolSearch": 31,
@@ -385,24 +385,24 @@
     {
       "index": 21,
       "started": "2026-12-01T04:00:00.690Z",
-      "ended": "2026-12-01T17:47:49.829Z",
+      "ended": "2026-12-01T17:50:01.598Z",
       "turns": 194,
-      "api_calls": 657,
+      "api_calls": 659,
       "usage": {
-        "input_tokens": 1720,
-        "output_tokens": 216314,
-        "cache_read_input_tokens": 253181465,
-        "cache_creation_input_tokens": 559035
+        "input_tokens": 1724,
+        "output_tokens": 216853,
+        "cache_read_input_tokens": 254358367,
+        "cache_creation_input_tokens": 560723
       },
-      "peak_context_tokens": 587952
+      "peak_context_tokens": 589640
     }
   ],
   "log": {
-    "sha256": "42ff0e753cca7cb274b3c00c0c04d9545c8f29b11189cb41102fcc4530482387",
-    "bytes": 147779180,
-    "lines": 87951,
-    "gzip_bytes": 22580417,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/42ff0e753cca7cb274b3c00c0c04d9545c8f29b11189cb41102fcc4530482387.jsonl.gz"
+    "sha256": "41781039ee7b50986679aae0b2e65af5972ed6ea7c3a25fafc063ad0f13e372c",
+    "bytes": 147813369,
+    "lines": 87971,
+    "gzip_bytes": 22586381,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/41781039ee7b50986679aae0b2e65af5972ed6ea7c3a25fafc063ad0f13e372c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -23416,235 +23416,243 @@
     },
     {
       "change_id": "nznonmtnuouuvnwssxuxmwoovlrkqowq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "080a07cb8bd12f7e6d92ce632776d05559e8f87d",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "32b741a82158fe18c34cfe91c2434ff83eec863a0b5cff3413b1105171b6e0da"
     },
     {
       "change_id": "xqlxooqvnzkyokrontlpmuyxyulrswun",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0e8d87b334fb72aa2866532bc5427c1d28ce6888",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-170000-java-pr-intake-2026-pin-41f28d3d: passed: 1 passed step(s) in 37.9s, peak 875.9 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "e51e25aec5d62e81a6371bdb7f8b546540d618065f28044f335f043bc29990d6"
     },
     {
       "change_id": "pwmsxxnsksxmxyokyrzkkuuuyqltrtyz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a1ce70aecf6a4af42285dc5e9825b4ae07a073ca",
+      "immutable": true,
       "summary": "Record the watcher's answer to the java-pr-intake-2026-11-30 setup",
       "body": "D001 ended the setup's first leg while its pin job ran; it is continued now the pin has passed.",
       "log_sha256": "8ac30cc5e32bf27d46de75fe9ae788524bdaa19ff797f95ad623816826d073ee"
     },
     {
       "change_id": "qnluvkzwpukxoqolunzqqnzpxtszrpqw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2793602557ed6926994c784bc07154fe4d3591aa",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261201-170000-java-pr-intake-2026-pin-3e4d1498: passed: 1 passed step(s) in 1.2s, peak 47.8 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "e0aff035df2d20e2596a8aeb74171127fa234dfe5bad9574c8d056a7ebe07d2f"
     },
     {
       "change_id": "omtvppwrqqwoqyysztuorxxxtxzktyvy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b60fb894ff725d52d0468892fa792ef6a2d76e24",
+      "immutable": true,
       "summary": "Record the watcher's second answer to the java-pr-intake-2026-11-30 setup",
       "body": "D002 ended the setup's leg while its second pin job ran, and notes for the user that a JDK 27 exists on this machine although the agent recorded none.",
       "log_sha256": "b42734d4ba14f2f641d39659ed355b43b88fc3eeacb61d44f9570b36036331eb"
     },
     {
       "change_id": "yqouzyoxrkkrtyuvkwquwutxzzqvkytx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6d974355366e20a87f3de1c1fba3d4def157ee87",
+      "immutable": true,
       "summary": "Queue the resolution of 9 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "9c5f4b38e3902d156c15e79595b45a72a551b7ca0c1bf02109d340bf23372a39"
     },
     {
       "change_id": "lpmyulkoqlsnsylownnorslqkulvqlmw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "180688c59d554d207a0a466e646bc50d4d1cb29c",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-165831-resolve-875c3276b78f-lucene-16982-apache: passed: 1 passed step(s) in 5m09s, peak 3.5 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "7a478f6be0d40540bfe8e0a8fa1291c6556d88727e0cd8bb5c522fdaf28c82cf"
     },
     {
       "change_id": "xuttuxxumnoyrzopvtkrlptxryxpmyry",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "57dec1ff0f0e0c56e10ed7d5e786e8577367998c",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-165831-resolve-51facb0752b0-guava-8919-google-g: passed: 1 passed step(s) in 7m25s, peak 2.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "7a478f6be0d40540bfe8e0a8fa1291c6556d88727e0cd8bb5c522fdaf28c82cf"
     },
     {
       "change_id": "owvmkvvrlzzmlzzqktlooywsvtuxqyyr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cc0725dad9c4d19dcecd8f12ecacf5956969dab7",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261201-165831-resolve-7588b3410dfa-guava-8920-google-g: passed: 1 passed step(s) in 8m21s, peak 2.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-165831-resolve-a8875ecbfcce-guava-8882-google-g: passed: 1 passed step(s) in 8m23s, peak 2.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-165831-resolve-b6ffa2002dca-guava-8922-google-g: passed: 1 passed step(s) in 3m56s, peak 1.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "7a478f6be0d40540bfe8e0a8fa1291c6556d88727e0cd8bb5c522fdaf28c82cf"
     },
     {
       "change_id": "osnrzwpryysktqxullxqkzwtrsmunzuy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "275e9f8c47bdff2cb77cfa04841ec5bad9ee1e09",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261201-165831-resolve-f5bd55253722-guava-8921-google-g: passed: 1 passed step(s) in 3m50s, peak 2.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-170000-java-pr-intake-2026-guava-8882-landed-te-ebcb8608: passed: 3 passed step(s) in 3m24s, peak 1.6 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "7a478f6be0d40540bfe8e0a8fa1291c6556d88727e0cd8bb5c522fdaf28c82cf"
     },
     {
       "change_id": "rlytvtrurpwvlzwpsxlyupkquxunwpws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "20f47546081faa0cc3cbb864c31e0ec53d4c8705",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261201-165831-resolve-c55f0ef138df-kafka-24440-apache: passed: 1 passed step(s) in 8m08s, peak 7.4 GiB (estimated 1h30m, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-170000-java-pr-intake-2026-guava-8919-landed-te-69359f1c: passed: 2 passed step(s) in 3m10s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261201-170000-java-pr-intake-2026-guava-8920-landed-te-549f2466: passed: 2 passed step(s) in 2m29s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "7a478f6be0d40540bfe8e0a8fa1291c6556d88727e0cd8bb5c522fdaf28c82cf"
     },
     {
       "change_id": "umlzkmmsttnxkvkzltqvwwzvnqvrkson",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5e9359dc50c52da0fd3f5c60e2199db7c679378a",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea: passed: 2 passed step(s) in 2m23s, peak 1.6 GiB (estimated 1h00m, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "59fa9ab205af020e6319ef2162cc453e6c1ac041bb2e82608959c2f8a6b1ff17"
     },
     {
       "change_id": "owqstptzzmruqoorokylzyspuqxrlznz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "714f26978e11002f80a7990e596ae71ccace4f0b",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc: passed: 2 passed step(s) in 2m28s, peak 1.6 GiB (estimated 1h00m, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "59fa9ab205af020e6319ef2162cc453e6c1ac041bb2e82608959c2f8a6b1ff17"
     },
     {
       "change_id": "vnkplslmwzzwzvwnymyzskulzqxoxzkm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b72cbf26004d62efdb6a7a0da0a40d7c0bc9c705",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261201-165831-resolve-4e95a9163cd5-kafka-24425-apache: passed: 1 passed step(s) in 22m36s, peak 9.5 GiB (estimated 2h00m, 10.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836: passed: 3 passed step(s) in 5m21s, peak 6.6 GiB (estimated 1h30m, 8.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-170000-java-pr-intake-2026-lucene-16982-landed-5010ee61: passed: 2 passed step(s) in 2m21s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "59fa9ab205af020e6319ef2162cc453e6c1ac041bb2e82608959c2f8a6b1ff17"
     },
     {
       "change_id": "knplqoptkmxpmwmqpoxvsrrotszpprzw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "65d70ec3f0c9ec71b9ee1ee1795508973086b386",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-165831-resolve-5d279b19f783-kafka-24444-apache: passed: 1 passed step(s) in 26m14s, peak 8.4 GiB (estimated 2h00m, 10.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "98d74c8bebd44d2f75876d0cdfbd329cb96c63bd7f1939bd9bf5426522aae3f4"
     },
     {
       "change_id": "vsvstyksyzusorlrqlvnytuwqsuwutno",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c1386e018294925f48b95acd6a057e1c09dae802",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf: passed: 3 passed step(s) in 8m08s, peak 7.4 GiB (estimated 2h00m, 10.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "98d74c8bebd44d2f75876d0cdfbd329cb96c63bd7f1939bd9bf5426522aae3f4"
     },
     {
       "change_id": "nzwsttxzvxmyxpmntpqsvroqzlpkonmo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b3230708d23a0783f3cd718380f312355e4ecda1",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720: passed: 2 passed step(s) in 6m35s, peak 6.5 GiB (estimated 2h00m, 10.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the java-pr-intake-2026-11-30-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "f7ca901f1f32578cb0ef67be4aae74fde0564c16d8750336c54cd1018a1d8b51"
     },
     {
       "change_id": "qlppxxlymtwvzzvnyortqlulwyrswpvy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4b2f42f513aa19409ac1ea073e6001c0c8b72a95",
+      "immutable": true,
       "summary": "Record the watcher's third answer to the java-pr-intake-2026-11-30 setup",
       "body": "D003 ended the setup's leg while its nine tasks ran; it is continued now they are back.",
       "log_sha256": "a96c248b45c6eb994637722184aef6a4bfad0091fb9e5476b8d495ed56ac0f94"
     },
     {
       "change_id": "uqwvkxtrpznqyzxzwolrskrruyrutxqr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c1045a78573330f99de1748b9ba63faa5bc0d0c6",
+      "immutable": true,
       "summary": "Record the watcher's last answer to the java-pr-intake-2026-11-30 setup",
       "body": "D004 ended the setup as complete: nine tasks ready at tests-run, nothing withheld.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     },
     {
       "change_id": "ssqlxmkqqrsksxwkswotnrytovvqlzur",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "180b41de66f1e1ce0fcc3652cf036c52330cba75",
+      "immutable": true,
       "summary": "Pin the ten pairs of the Java PR intake brief of 30 November (verification pending)",
       "body": "Stage 1 of the setup of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md through /run-setup: one request (verification/setups/java-pr-intake-2026-11-30/request.json, written by make_request.py from the brief's own revisions) for the ten cases (Kafka 24444, 24425, 24438, 24440; Lucene 16982; Guava 8922, 8882, 8921, 8919, 8920), both sides of each landed pair, the JDKs 11/17/21/25 and Maven 3.10.0 held here. Thirteen of the fourteen revisions are not in the machine's mirrors, so the pin job fetches them from github.com/apache and github.com/google, both allowed. Tasks are added once the trees are readable. Pin job 20261201-170000-java-pr-intake-2026-pin-41f28d3d (batch java-pr-intake-2026-11-30-pin). setup.py check reported the request well formed.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     },
     {
       "change_id": "nvumzxynnzypyqnwmmuwomtxwlmvpupy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "485f302f9d12b2646e10db936c7507bc22353262",
+      "immutable": true,
       "summary": "Compose the input lock of the Java PR intake setup of 30 November",
       "body": "The pin job 20261201-170000-java-pr-intake-2026-pin-41f28d3d passed and fetched the 13 missing revisions into this machine's mirrors of apache/kafka, apache/lucene and google/guava. setup.py lock composed the lock from its result: 22 entries, state pinned, no problems. Seven of the eight Kafka and Lucene revisions carry a GitHub signature verified with the batch's keys; Kafka a6615d4a is signed by a key not among them (pinned by its id alone); the six Guava revisions are unsigned (pinned by id). The tasks follow once the trees have been read.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     },
     {
       "change_id": "pwmnrupsvzuxusokloymvzxrxyoytpkt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "13a3d083899e66303ef5d0d9be682e61f7f789b6",
+      "immutable": true,
       "summary": "Add the tasks of the Java PR intake setup of 30 November and pin their Gradle distributions (verification pending)",
       "body": "Stage 2 of the setup of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md. make_request.py now reads the pinned trees and gives nine of the ten cases one landed-tests task at tests-run, run by the new case_task.sh (adapted from the project-depth setup's: Kafka's 3.9 and trunk lines, Guava's src/test layout, flavors and JDK toolchains, explicit test classes where the landing changed none, a left-out class, and a parent whose flaky test may fail). kafka-24438 changes workflow YAML alone and keeps its pins only. The request adds Gradle 8.10.2 (all), 9.9.1 and 9.9.3 as wrapper-pinned tools, so it is pinned again: job 20261201-170000-java-pr-intake-2026-pin-3e4d1498 supersedes 20261201-170000-java-pr-intake-2026-pin-41f28d3d. Twelve judgment calls are recorded with setup.py judge (JDK 25 offered as Guava's toolchain 27; Temurin 17.0.21+9 for guava-8921 instead of 17.0.10+7; ShareConsumerTest left out; the flavors; the test classes). setup.py check passes on the request; the plan the step makes was checked against each pinned diff without building.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     },
     {
       "change_id": "kvktlqrtvqvkllztysxwyvwlnpsosrtt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "50ca6ca99913f21fc41283c68bcc475bf20eacb8",
+      "immutable": true,
       "summary": "Compose the input lock of the Java PR intake setup of 30 November again, with its Gradle distributions",
       "body": "setup.py lock composed verification/setups/java-pr-intake-2026-11-30/input-lock.json from the passed pin job 20261201-170000-java-pr-intake-2026-pin-3e4d1498, whose result is recorded on another head (commit ac4136fc4206). It has 25 entries and no problems: the 20 revisions as before, the JDKs and Maven, and now the Gradle 8.10.2-all, 9.9.1-bin and 9.9.3-bin distributions the Kafka and Lucene wrappers name, each pinned by its sha256.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     },
     {
       "change_id": "rlkunwurpzsrklpmkvuxtzqpqqvlpykp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8e5c1483911e8afdb3b378f70529addf935c0a15",
+      "immutable": true,
       "summary": "Make the nine tasks of the Java PR intake setup of 30 November ready (verification pending)",
       "body": "setup.py tasks wrote one readiness operation for each of the nine landed-tests tasks (kafka-24444, kafka-24425, kafka-24440, lucene-16982, guava-8922, guava-8882, guava-8921, guava-8919, guava-8920), all at tests-run, from the input lock of 25 entries, and the manifest of the jobs that need them. Each job builds the changed modules' jars and runs the named test classes at the fix and at the parent behind a Maven or Gradle repository door. Batch java-pr-intake-2026-11-30, jobs 20261201-170000-java-pr-intake-2026-*-landed-te* (ebcb8608, 69359f1c, 549f2466, 1b1962ea, f094c5cc, 05735ddf, 601f9836, 6e037720, 5010ee61). The setup record was written with setup.py record into the setup page: nothing is ready yet, every task waits for its resolution. Verified by setup.py tasks and record and by sync.py check; nothing was built here.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     },
     {
       "change_id": "tqyutkmlpoyszozwlkstpormzynkkxux",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "adf55075dadc4eb063d762a5c1ef62f51c6f1e75",
+      "immutable": true,
       "summary": "Record the Java PR intake setup of 30 November as complete: nine tasks ready at tests-run",
       "body": "All nine readiness receipts of batch java-pr-intake-2026-11-30 came back ready at tests-run, each with an offline run that passed and no fetch from a source outside the list; the nine landed-tests jobs passed at the fix and the parent. Their results are recorded in commit a16b6e9d066a on another head, and setup.py record reads them there. The record (setup-record.json/.md and the Setup record section of llm-dlc/loops/java-pr-intake-2026-11-30-brief-setup.md) now says 9 asked, 9 ready, 0 withheld.\n\nFour judgment calls were added with setup.py judge. J13: setup stops at tests-run; the brief's observations are the domain agent's to write. J14 and J15: kafka-24425's and kafka-24440's landed tests do not compile against the parent's API and are not adapted. J16: guava-8882's landed ImmutableMapTest fails one test (testBuildKeepingLastShrinksHashTable) on the parent, recorded as evidence. Guava's JDK 27 stand-in (J8) held without any foojay fetch. Still waiting for the user: J8, J9 (Temurin 17.0.21 for the brief's OpenJDK 17.0.10+7), and kafka a6615d4a's signing key 72E522CC9FCBBAC9, which is not among the batch's keys.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     },
     {
       "change_id": "utmuvukztttstrnttolwwkoktvzmmwqo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d6f4e0651983e9c729658d86c7fc18d3d01a0113",
+      "immutable": true,
       "summary": "Merge the single-agent run java-pr-intake-2026-11-30-brief-setup into the line",
       "body": "The single-agent run java-pr-intake-2026-11-30-brief-setup (session 9e60edc0-134b-4f50-96e0-3d25448489bf) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     },
     {
       "change_id": "opyoqlkytmlxynmqomsvxksqvwovttln",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b48d4cdcfb4ded90107fa19f825c75a3397c6f62",
+      "immutable": true,
       "summary": "Put the setup record of java-pr-intake-2026-11-30-brief into its brief",
       "body": "The setup run java-pr-intake-2026-11-30-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/java-pr-intake-2026-11-30-brief.md and ~/code/scripts/analysis/java-pr-intake-2026-11-30-brief.md, for the domain agent.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     },
     {
       "change_id": "nzysnrxqspkkpumrrzywxnvvknuwqpqu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c1fc60b011fa005cb26c0cf90c8915cda0b9260f",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "5433805a78882a7d4c59b271aa29605d55fe47b3b45fbb9f8a751d982c5a51ae"
     },
     {
       "change_id": "pwyrpqkyqrxwuqnromksplnxzknuoxpv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9d3351eb66fda8277d14d5738a122f1695b97e2e",
+      "immutable": true,
       "summary": "Bring the script inventory up to date after entry 41's setup landed",
       "body": "The java-pr-intake-2026-11-30 setup brought its make_request.py and task scripts; verification/scripts.md and scripts.json were regenerated with jobs/script_inventory.py --write. jobs/test_script_inventory.py failed after the landing and passes after the regeneration.",
       "log_sha256": "42ff0e753cca7cb274b3c00c0c04d9545c8f29b11189cb41102fcc4530482387"
+    },
+    {
+      "change_id": "yltttyunwzowoqxvxwnsoxpkpynyqkom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 6 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "41781039ee7b50986679aae0b2e65af5972ed6ea7c3a25fafc063ad0f13e372c"
     }
   ],
   "logs": {
@@ -26069,6 +26077,12 @@
       "lines": 59441,
       "gzip_bytes": 16309832,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/415a895c788eeb8ecc471f083421c49c4650be7a8bc0b71ff0e343fdd05b34f8.jsonl.gz"
+    },
+    "41781039ee7b50986679aae0b2e65af5972ed6ea7c3a25fafc063ad0f13e372c": {
+      "bytes": 147813369,
+      "lines": 87971,
+      "gzip_bytes": 22586381,
+      "url": null
     },
     "417b61b0815ac437546d1685da0b0c2d3f2a3e05f4cfcd0b2e9a37a125c19817": {
       "bytes": 45300446,
