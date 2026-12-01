@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a22f3e-ab7b-7733-a19a-73d36b086dc5",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "codex-auto-review"
+  ],
+  "started": "2026-12-01T01:36:06.029Z",
+  "ended": "2026-12-01T01:38:04.295Z",
+  "duration_seconds": 118,
+  "stats": {
+    "turns": 0,
+    "api_calls": 1,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 39417,
+    "usage": {
+      "input_tokens": 39417,
+      "output_tokens": 106,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-01T01:36:06.029Z",
+      "ended": "2026-12-01T01:38:04.295Z",
+      "turns": 0,
+      "api_calls": 1,
+      "usage": {
+        "input_tokens": 39417,
+        "output_tokens": 106,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 39417
+    }
+  ],
+  "log": {
+    "sha256": "edc4c053e9c2c086496aa274f069fa3fa42c2254ae9bdb975eee690929896476",
+    "bytes": 223005,
+    "lines": 20,
+    "gzip_bytes": 53244,
+    "path": "llm-dlc/traces/01a22f3e-ab7b-7733-a19a-73d36b086dc5/logs/edc4c053e9c2c086496aa274f069fa3fa42c2254ae9bdb975eee690929896476.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nnyswloulrvsxyymtrvsstukpovmtqpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Capture serial PR dispatch and two admission collisions",
+      "body": "Three independent PR entries took 30 logical ticks through the existing brief queue with fixed 2/3/5 stage times. The job-name fixture reproduced the same-second collision, and redelivering a row after its repair restored its obsolete job. All fixtures ran against temporary state. The changed-test selector found no suites for the results page.",
+      "log_sha256": "edc4c053e9c2c086496aa274f069fa3fa42c2254ae9bdb975eee690929896476"
+    }
+  ],
+  "logs": {
+    "edc4c053e9c2c086496aa274f069fa3fa42c2254ae9bdb975eee690929896476": {
+      "bytes": 223005,
+      "lines": 20,
+      "gzip_bytes": 53244,
+      "url": null
+    }
+  },
+  "redaction_policy": 8,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
