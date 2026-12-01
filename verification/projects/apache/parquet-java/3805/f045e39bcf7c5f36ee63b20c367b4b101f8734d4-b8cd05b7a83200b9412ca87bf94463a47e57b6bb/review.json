@@ -1,0 +1,173 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/parquet-java/pull/3805",
+  "kind": "landed",
+  "summary": "Read the finalized Parquet size after its output stream closes",
+  "revisions": {
+    "parent": "f045e39bcf7c5f36ee63b20c367b4b101f8734d4",
+    "fix": "b8cd05b7a83200b9412ca87bf94463a47e57b6bb"
+  },
+  "compare": "https://github.com/apache/parquet-java/compare/f045e39bcf7c5f36ee63b20c367b4b101f8734d4...b8cd05b7a83200b9412ca87bf94463a47e57b6bb",
+  "submittedHead": "5b97c3c6e04fec68b38f3364bf2242471ed03401",
+  "targetTip": "bca2eaeac0afc88197c622f0f27c8a55739a5be9",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/parquet-java#3805.1",
+      "role": "Intent",
+      "domain": "After a successful close, call getDataSize()",
+      "statement": "Parent is predicted to throw NullPointerException on the released column store. Landed returns N exactly, including the footer. Both snapshots yield [3,8].",
+      "basis": "The completed output's byte length is an independent size oracle. Parquet preserves row order within the file. The linked issue reports the parent symptom.",
+      "falsifier": "Landed consults the closed stream, omits the footer or returns a different count.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/parquet-java#3805.2",
+      "role": "Variation",
+      "domain": "Reverse only the two input rows to 8 then 3",
+      "statement": "Parent throws again. Landed equals the independently measured byte length for this reversed file. Both snapshots yield [8,3].",
+      "basis": "Metadata and encodings can affect the file length. Each writer must account for its own physical output.",
+      "falsifier": "The returned length describes the other file or only its pages, or the readback retains the original order.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/parquet-java#3805.3",
+      "role": "Control",
+      "domain": "Inspect getDataSize immediately after constructing an otherwise identical writer, before writing any row",
+      "statement": "Both return 0.",
+      "basis": "The open writer's buffered-data estimate is initially zero, even though the container may already have a header.",
+      "falsifier": "A positive initial estimate or an exception.",
+      "control": "Independent expected readback: The open writer's buffered-data estimate is initially zero, even though the container may already have a header.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/parquet-java#3805.4",
+      "role": "Challenge",
+      "domain": "Close the original writer a second time and repeat getDataSize; expose the frozen bytes through a seekable in-memory InputFile to ParquetFileReader.open, and read its public getRecordCount()",
+      "statement": "Second close succeeds on both. Parent size remains unavailable, landed size stays N. Both footers account for exactly two rows, and the frozen bytes are unchanged.",
+      "basis": "The reader independently interprets the footer while the stream can no longer report a position.",
+      "falsifier": "A different size after second close, a changed snapshot or an unreadable/inconsistent footer.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Read the finalized Parquet size after its output stream closes",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR and issue report the exception after close. The landed test uses local and channel-backed files, checks the physical length and reads the original records. A successful close or positive size alone cannot establish byte-accurate footer accounting.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../setups/java-pr-project-depth/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 10
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "setupLimitation": {
+    "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "setup-stop.json",
+        "sha256": "abbd344656c1a09d9c9ef6ccc3ca1b01872c3950737752efaa1f805e4cddbf10"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-662df132/result.json",
+        "sha256": "45eec8e6584933b9da50146444d72c4c15919c688c5fe0620c00be7f4b16f4ec"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-dc19b940/result.json",
+        "sha256": "1092ee3abe20729d81e4d9290ccdd5077092a78274f3c9a5f06dc9aea9bee9ac"
+      }
+    ]
+  }
+}

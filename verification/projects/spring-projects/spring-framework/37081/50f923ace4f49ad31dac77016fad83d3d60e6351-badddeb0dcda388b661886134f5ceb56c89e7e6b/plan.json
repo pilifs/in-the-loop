@@ -16,7 +16,15 @@
       "statement": "Parent returns a descriptor whose read method is the static getId. Landed returns null.",
       "basis": "An instance property read method in JDK beans introspection belongs to the instance.",
       "falsifier": "The landed descriptor still invokes the static method or the parent lacks it.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "getId|true|42"
+        },
+        "fix": {
+          "return": "absent"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent returns a descriptor reading the static isActive; landed returns null.",
       "basis": "The boolean is-prefix should have the same static exclusion as the get-prefix.",
       "falsifier": "A readable static boolean property survives.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "isActive|true|true"
+        },
+        "fix": {
+          "return": "absent"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return the instance method getLabel and the string L.",
       "basis": "The getter is a valid nonstatic zero-argument accessor.",
       "falsifier": "Loss of label or a different receiver/result.",
-      "control": "Independent expected readback: The getter is a valid nonstatic zero-argument accessor."
+      "control": "Independent expected readback: The getter is a valid nonstatic zero-argument accessor.",
+      "expected": {
+        "parent": {
+          "return": "getLabel|false|L"
+        },
+        "fix": {
+          "return": "getLabel|false|L"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent [active,id,label] → landed [label].",
       "basis": "The basic resolver collects property names in a TreeMap. This tests agreement of enumeration and individual lookup.",
       "falsifier": "A named lookup disappears but its descriptor survives enumeration, or the filtered order changes.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[active, id, label]"
+        },
+        "fix": {
+          "return": "[label]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,20 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/spring-projects/spring-framework/37081/50f923ace4f49ad31dac77016fad83d3d60e6351-badddeb0dcda388b661886134f5ceb56c89e7e6b/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.beans.BeanUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories",
+    "companionTask": "caller-runtime",
+    "runtimeReceipt": {
+      "key": "1eeff053f4d1e321fcdfc88f5ef8efcebb5726f2f6b42ed190c791f50c3f6afb",
+      "job": "20261201-142400-resolve-1eeff053f4d1-spring-framework-37",
+      "receipt": "verification/readiness/receipts/1eeff053f4d1e321fcdfc88f5ef8efcebb5726f2f6b42ed190c791f50c3f6afb.json",
+      "sha256": "6c2402695e807d9f47a34d6259c550ffe689ac11006238de731849a45147bd07"
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37081"
   }
 }

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-spring-framework-375-0272724b",
+  "title": "Review https://github.com/spring-projects/spring-framework/pull/37599 on the pinned landed change",
+  "description": "Freeze handler selectors when a predicate is built",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-spring-framewor-37599-a3e7e771cea1",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37599",
+    "work": "0272724bdb6890f9c69f556afa33fce23c115e0fcc990445fef047bc75b5ab74"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-spring-framework-375-d76fe645"
+    },
+    {
+      "job": "20261201-142400-resolve-adea63d2be91-spring-framework-37"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37599/b34ac80089f828a65a86a8453eb95d2e206fee5e-a5e9021c0c1b0814f6e56f36a79d7169895cc29c 80b494ba92e0b6298d71f28360d7989987f5da5e0e069aee43f1b58b1a5e63dd"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-framework/37599/b34ac80089f828a65a86a8453eb95d2e206fee5e-a5e9021c0c1b0814f6e56f36a79d7169895cc29c/runs"
+  ]
+}

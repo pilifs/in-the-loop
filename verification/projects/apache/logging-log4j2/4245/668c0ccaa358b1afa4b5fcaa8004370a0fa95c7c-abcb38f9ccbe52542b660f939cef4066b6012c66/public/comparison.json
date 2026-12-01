@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/logging-log4j2/pull/4245",
+  "revisions": {
+    "parent": "668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c",
+    "fix": "abcb38f9ccbe52542b660f939cef4066b6012c66"
+  },
+  "entry": "org.apache.logging.log4j.core.layout.CsvParameterLayout",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Message returns null parameters and text plain.",
+      "prediction": "Parent throws NullPointerException. Landed returns exactly R.",
+      "basis": "A parameter layout emits fields from the parameters. With none, only the record terminator remains.",
+      "refutation": "Empty output, a literal null field, formatted message text, or an exception on the landed revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "true|0d0a"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the parameters result from null to new Object[0].",
+      "prediction": "Both return exactly R.",
+      "basis": "The empty array denotes the same arity through a different representation.",
+      "refutation": "Different record terminators or an added field.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|0d0a"
+        },
+        "fix": {
+          "return": "true|0d0a"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Return a two-element array [A,B].",
+      "prediction": "Both return A,B followed by R, with A first.",
+      "basis": "Commons CSV writes fields in input order.",
+      "refutation": "Reversal, dropped field, or unquoted additional delimiter.",
+      "control": "Independent expected readback: Commons CSV writes fields in input order.",
+      "expected": {
+        "parent": {
+          "return": "true|412c420d0a"
+        },
+        "fix": {
+          "return": "true|412c420d0a"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use the intent event with CsvParameterLayout.createLayout(CSVFormat.DEFAULT.withRecordSeparator(\"~\")).",
+      "prediction": "Parent throws NullPointerException. Landed returns the single character ~.",
+      "basis": "Empty rows must honor the caller’s configured terminator.",
+      "refutation": "A hard-coded newline, dropped row, or an escaped terminator.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "~"
+        }
+      }
+    }
+  ]
+}

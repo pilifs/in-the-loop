@@ -1,0 +1,173 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/parquet-java/pull/3886",
+  "kind": "landed",
+  "summary": "Propagate non-strict merging into nested Parquet groups",
+  "revisions": {
+    "parent": "89e01ee32ade7add1a7202e84772b3a831a9904b",
+    "fix": "0902b0105b62fdc43d80abe3d3a059b0e8369010"
+  },
+  "compare": "https://github.com/apache/parquet-java/compare/89e01ee32ade7add1a7202e84772b3a831a9904b...0902b0105b62fdc43d80abe3d3a059b0e8369010",
+  "submittedHead": "b33dd0ac5f9e77df6bb81f5ab7ef04e6869e8424",
+  "targetTip": "a449253a458a25a0ad122b250e9964072798527e",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/parquet-java#3886.1",
+      "role": "Intent",
+      "domain": "L.union(R,false)",
+      "statement": "Parent throws IncompatibleSchemaModificationException. Landed gives root L, g children [g1,b], leaf a=BINARY and b=BINARY.",
+      "basis": "Receiver fields retain position, a matching primitive adopts the receiver physical type, and right-only b appends.",
+      "falsifier": "Landed throws, adopts INT32, or changes a field's position.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/parquet-java#3886.2",
+      "role": "Variation",
+      "domain": "Reverse only the ordered pair of input schemas.",
+      "statement": "Parent throws the same exception class. Landed gives root R, children [g1,b], leaf a=INT32 and b=BINARY.",
+      "basis": "The receiver changes and supplies the conflicting physical type.",
+      "falsifier": "A left-biased hard-coded result, missing b, or reordered children.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/parquet-java#3886.3",
+      "role": "Control",
+      "domain": "Set strict=true for L.union(R,true).",
+      "statement": "Both throw IncompatibleSchemaModificationException.",
+      "basis": "Strict merging requires matching primitive types.",
+      "falsifier": "A schema is returned on either pin.",
+      "control": "Independent expected readback: Strict merging requires matching primitive types.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/parquet-java#3886.4",
+      "role": "Challenge",
+      "domain": "For the original call re-read both input schemas after completion or failure. On the merge also look up b by its name and by its position in g.",
+      "statement": "Both inputs retain their names, field order and types. The merged schema's two b lookups yield the same optional binary field.",
+      "basis": "Union constructs a result. Consumers can navigate it through name and position independently.",
+      "falsifier": "Mutation of L/R or disagreement between named and indexed access.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Propagate non-strict merging into nested Parquet groups",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports its two-level regression failed before and passed after. The changed GroupType passes strict through recursive merges. Checking only a top-level conflict never enters that recursion.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../setups/java-pr-project-depth/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 10
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "setupLimitation": {
+    "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "setup-stop.json",
+        "sha256": "71810a8c4848e502c482bebe1e09b5f1dd626984f2456fea3f333b00e0bfa063"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-df95159e/result.json",
+        "sha256": "5ed6a6274de8862e11cfe3dbd5821665fc769ef0d741196c2513161a89f2fe6a"
+      },
+      {
+        "title": "match all changed production source files and their binary release",
+        "path": "../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-109eff0a/result.json",
+        "sha256": "ad23a4cca29ac2f268fbeaf0906935d3b05def5d63c5ddbebf1ae7550a80610a"
+      }
+    ]
+  }
+}

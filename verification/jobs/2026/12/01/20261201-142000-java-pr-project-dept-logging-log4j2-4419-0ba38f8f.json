@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-logging-log4j2-4419-0ba38f8f",
+  "title": "Review https://github.com/apache/logging-log4j2/pull/4419 on the pinned landed change",
+  "description": "Mutate the registered logger configuration and respect dotted name boundaries",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-logging-log4j2-4419-addec1dbea3a",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "logging-log4j2-4419",
+    "work": "0ba38f8fbcaf69fcebffd02debe616e86e1da4abc915f128d991969fd6299ac1"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-logging-log4j2-4419-b68eaf86"
+    },
+    {
+      "job": "20261201-142400-resolve-8a7e51801967-logging-log4j2-4419"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/logging-log4j2/4419/3b80d405578ac732cbc28aca3cc21491acc07fe7-37374d9facd9460a7c3eb0954fa9dbee3942572b 378597595f1ec8ff501b5a045be7252329616491a9ca3dee4957e64cff27c224"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/logging-log4j2/4419/3b80d405578ac732cbc28aca3cc21491acc07fe7-37374d9facd9460a7c3eb0954fa9dbee3942572b/runs"
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1619",
+  "kind": "landed",
+  "summary": "Route tree and typed reads through every parser in a sequence",
+  "revisions": {
+    "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca",
+    "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032"
+  },
+  "compare": "https://github.com/FasterXML/jackson-core/compare/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca...479765ba7abd52c283e81ed7a47aee0f09ba3032",
+  "submittedHead": "b892d67a3daa99c4a596ed8de1a793e005287ec4",
+  "targetTip": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1619.1",
+      "role": "Intent",
+      "domain": "Sequence [A,B]",
+      "statement": "Parent callback reads [1,2]. Landed callback reads [1,2,3].",
+      "basis": "The supplied consumer explicitly drains its argument to EOF. A sequence presents both token streams in construction order.",
+      "falsifier": "A trailing value disappears on the landed pin, or the callback sees a different order.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1619.2",
+      "role": "Variation",
+      "domain": "Reverse only the component parser order.",
+      "statement": "Parent [3] → landed [3,1,2].",
+      "basis": "Token order inside each parser remains fixed.",
+      "falsifier": "The new implementation emits [1,2,3] after reversal or truncates at 3.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1619.3",
+      "role": "Control",
+      "domain": "Drive [A,B] by calling nextToken on the sequence directly.",
+      "statement": "Both give [1,2,3], then null.",
+      "basis": "The nextToken implementation switches delegates at EOF on both revisions.",
+      "falsifier": "Either revision loses the second stream.",
+      "control": "Independent expected readback: The nextToken implementation switches delegates at EOF on both revisions.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1619.4",
+      "role": "Challenge",
+      "domain": "Have the context's readValue(JsonParser,Class) callback record the same integers, and call readValueAs(Object.class) on [A,B].",
+      "statement": "Parent [1,2] → landed [1,2,3].",
+      "basis": "Typed binding reaches the parser through a distinct public entry.",
+      "falsifier": "Only the tree overload sees the complete sequence.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "FasterXML/jackson-core#1619.5",
+      "role": "Remaining defect",
+      "domain": "Drive a fresh [A,B] by public nextValue() until it returns null. Then call nextToken() once.",
+      "statement": "Both pins are predicted to report [1,2] followed by premature null from nextValue, and expose value 3 on the subsequent nextToken.",
+      "basis": "JsonParserDelegate forwards nextValue directly and JsonParserSequence does not override it. The sequence has another value to offer at that apparent EOF.",
+      "falsifier": "nextValue itself traverses B before signaling exhaustion.",
+      "control": "q3",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Route tree and typed reads through every parser in a sequence",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed regression's custom context counts tokens. Recording integer values also excludes duplicates or reordering. This verifies the public handoff to a read context, independently of any application's databinding configuration.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../setups/java-pr-project-depth/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 12
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "setupLimitation": {
+    "operation": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent.",
+    "receipts": [
+      {
+        "title": "First setup stop and release matches",
+        "path": "setup-stop.json",
+        "sha256": "6d443d7a02e84ec8842671221fc28a697b24dabb278377266210c2f6772dc8fa"
+      },
+      {
+        "title": "fetch absent",
+        "path": "../../../../../results/2026/12/01/20261201-102337-resolve-b4f90595d171-jackson-core-1619-f/result.json",
+        "sha256": "60938ff7dfb8d37bf99c6eb977cc268f865fba97e40ada090817006ee833b936"
+      }
+    ]
+  }
+}

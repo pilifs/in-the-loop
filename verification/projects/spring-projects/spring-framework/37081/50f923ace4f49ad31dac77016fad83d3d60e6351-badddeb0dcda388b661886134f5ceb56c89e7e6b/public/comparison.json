@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37081",
+  "revisions": {
+    "parent": "50f923ace4f49ad31dac77016fad83d3d60e6351",
+    "fix": "badddeb0dcda388b661886134f5ceb56c89e7e6b"
+  },
+  "entry": "org.springframework.beans.BeanUtils",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Look up id.",
+      "prediction": "Parent returns a descriptor whose read method is the static getId. Landed returns null.",
+      "basis": "An instance property read method in JDK beans introspection belongs to the instance.",
+      "refutation": "The landed descriptor still invokes the static method or the parent lacks it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "getId|true|42"
+        },
+        "fix": {
+          "return": "absent"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the lookup name from id to active.",
+      "prediction": "Parent returns a descriptor reading the static isActive; landed returns null.",
+      "basis": "The boolean is-prefix should have the same static exclusion as the get-prefix.",
+      "refutation": "A readable static boolean property survives.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "isActive|true|true"
+        },
+        "fix": {
+          "return": "absent"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Look up label and invoke its read method on a new Bean.",
+      "prediction": "Both return the instance method getLabel and the string L.",
+      "basis": "The getter is a valid nonstatic zero-argument accessor.",
+      "refutation": "Loss of label or a different receiver/result.",
+      "control": "Independent expected readback: The getter is a valid nonstatic zero-argument accessor.",
+      "expected": {
+        "parent": {
+          "return": "getLabel|false|L"
+        },
+        "fix": {
+          "return": "getLabel|false|L"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Enumerate BeanUtils.getPropertyDescriptors on the same class, retaining just active,id,label in encounter order.",
+      "prediction": "Parent [active,id,label] → landed [label].",
+      "basis": "The basic resolver collects property names in a TreeMap. This tests agreement of enumeration and individual lookup.",
+      "refutation": "A named lookup disappears but its descriptor survives enumeration, or the filtered order changes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[active, id, label]"
+        },
+        "fix": {
+          "return": "[label]"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/logging-log4j2/pull/4419",
+  "revisions": {
+    "parent": "3b80d405578ac732cbc28aca3cc21491acc07fe7",
+    "fix": "37374d9facd9460a7c3eb0954fa9dbee3942572b"
+  },
+  "entry": "org.apache.logging.log4j.core.config.LoggerConfig",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Set additivity false, then true through the mismatched registration key.",
+      "prediction": "Parent keeps the registered object's state [true,true]. Merge gives [false,true]. Both retain the same mapped object and config count.",
+      "basis": "A successful change must reach the logger's registered configuration. The original code mutates a candidate which loses putIfAbsent.",
+      "refutation": "Either state trace differs, or a replacement object hides the mutation.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[true, true]"
+        },
+        "fix": {
+          "return": "[false, true]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the setter order to true, then false.",
+      "prediction": "Parent remains [true,true]. Merge yields [true,false] on the same registered object.",
+      "basis": "The last supplied setting determines the final flag, and the first read exposes each transition.",
+      "refutation": "A stale final flag or a second config appears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[true, true]"
+        },
+        "fix": {
+          "return": "[true, false]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Change the registered object's name to match its key, leaving the original false-then-true calls fixed.",
+      "prediction": "Both give [false,true], unchanged identity and count.",
+      "basis": "Exact-name registration goes through the direct update on both pins.",
+      "refutation": "The ordinary logger fails to track either setter.",
+      "control": "Independent expected readback: Exact-name registration goes through the direct update on both pins.",
+      "expected": {
+        "parent": {
+          "return": "[false, true]"
+        },
+        "fix": {
+          "return": "[false, true]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "In the caller-classloader LoggerContext configure four exact names at INFO: com.foo, com.foo.child, com.foobar and com.foobar.child. Call Configurator.setAllLevels(\"com.foo\", TRACE), then read Logger.getLevel() in that stated order.",
+      "prediction": "Parent returns four TRACE values. Merge returns [TRACE,TRACE,INFO,INFO].",
+      "basis": "Logger ancestry requires a dot boundary. The reported second bug and pinned LoggerTest distinguish a sibling whose characters share a prefix.",
+      "refutation": "Either true descendant stays INFO, or a sibling changes on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[TRACE, TRACE, TRACE, TRACE]"
+        },
+        "fix": {
+          "return": "[TRACE, TRACE, INFO, INFO]"
+        }
+      }
+    }
+  ]
+}

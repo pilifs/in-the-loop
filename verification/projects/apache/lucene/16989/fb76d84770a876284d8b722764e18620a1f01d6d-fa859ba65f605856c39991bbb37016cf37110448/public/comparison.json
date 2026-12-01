@@ -1,0 +1,71 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/lucene/pull/16989",
+  "revisions": {
+    "parent": "fb76d84770a876284d8b722764e18620a1f01d6d",
+    "fix": "fa859ba65f605856c39991bbb37016cf37110448"
+  },
+  "entry": "org.apache.lucene.index.IndexWriter",
+  "questions": [
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only that relative order to [tag becomes eligible, publish metadata generation]. Keep the target segment, field names and values fixed.",
+      "prediction": "Both must now include tag as BINARY alongside num as NUMERIC.",
+      "basis": "Reversing the cutoff relationship makes the first tag update eligible for this publication.",
+      "refutation": "Landed permanently suppresses the field, or a pin records the wrong type.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[NUMERIC,BINARY]"
+        },
+        "fix": {
+          "return": "[NUMERIC,BINARY]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Publish only the numeric change in a segment where tag has never been requested. Use a separate seed segment with tag=\"c\".",
+      "prediction": "Both advertise num as NUMERIC and omit tag from the target's field metadata.",
+      "basis": "A field in a different segment cannot establish a local column.",
+      "refutation": "Target metadata registers tag merely because it exists elsewhere in the index.",
+      "control": "Independent expected readback: A field in a different segment cannot establish a local column.",
+      "expected": {
+        "parent": {
+          "return": "[NUMERIC,absent]"
+        },
+        "fix": {
+          "return": "[NUMERIC,absent]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "On a completed update history, capture a DirectoryReader before changing target A.tag, then update it to a, commit and open an independent reader. Read A and seed C by unique term and map the hit to its leaf before each advanceExact.",
+      "prediction": "Both pins should expose A.tag absent in the old snapshot, a in the new, and C.tag=c in both. The new A.num must still be 7.",
+      "basis": "An advertised field must have usable stored values while the old reader retains its original generation.",
+      "refutation": "The old reader changes, or the new reader advertises tag but cannot retrieve its bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent,1|c,absent|a,7|c,absent"
+        },
+        "fix": {
+          "return": "absent,1|c,absent|a,7|c,absent"
+        }
+      }
+    }
+  ]
+}
