@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T02:45:08.180Z",
-  "duration_seconds": 212358,
+  "ended": "2026-12-01T02:50:27.811Z",
+  "duration_seconds": 212678,
   "stats": {
     "turns": 25,
-    "api_calls": 499,
-    "tool_calls": 924,
+    "api_calls": 524,
+    "tool_calls": 967,
     "tool_errors": 21,
     "compactions": 1,
     "peak_context_tokens": 549598,
     "usage": {
-      "input_tokens": 968290,
-      "output_tokens": 158318,
-      "cache_read_input_tokens": 138698752,
+      "input_tokens": 980855,
+      "output_tokens": 163085,
+      "cache_read_input_tokens": 141640576,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 438,
-    "exec": 432,
-    "wait": 39,
+    "Bash": 456,
+    "exec": 456,
+    "wait": 40,
     "apply_patch": 12,
     "send_message_to_user_async": 3
   },
@@ -64,24 +64,24 @@
     {
       "index": 1,
       "started": "2026-12-01T02:34:04.596Z",
-      "ended": "2026-12-01T02:45:08.180Z",
+      "ended": "2026-12-01T02:50:27.811Z",
       "turns": 0,
-      "api_calls": 53,
+      "api_calls": 78,
       "usage": {
-        "input_tokens": 87324,
-        "output_tokens": 13761,
-        "cache_read_input_tokens": 4399104,
+        "input_tokens": 99889,
+        "output_tokens": 18528,
+        "cache_read_input_tokens": 7340928,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 110908
+      "peak_context_tokens": 126260
     }
   ],
   "log": {
-    "sha256": "5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67",
-    "bytes": 7318703,
-    "lines": 3466,
-    "gzip_bytes": 1363278,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67.jsonl.gz"
+    "sha256": "e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38",
+    "bytes": 7523853,
+    "lines": 3628,
+    "gzip_bytes": 1395266,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -631,11 +631,35 @@
     },
     {
       "change_id": "ntuvlyxzvnmtmqqvzmlyzznxuknkuskv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1ee50f71190ef5d5a8d6a21c7ba8dc8b39b3403f",
+      "immutable": true,
       "summary": "Capture stdout and file effects of a throwing public call (verification pending)",
       "body": "A registered comparison can now observe exact stdout, the cause chain and named file contents or absence in the same JVM call. Negative controls on JDK 8 and 21 independently changed the diagnostic and created a file while preserving the exception. All 70 selected suites passed. Job 20261201-023714-replay-the-t05-4-stdout-exception-and-fi rebuilds both pinned T05.4 deployments against the prepared offline inputs and checks them with the shared observer.",
       "log_sha256": "5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67"
+    },
+    {
+      "change_id": "yvwkllpyztklqlxprvsktlxlnrzwrqwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-023714-replay-the-t05-4-stdout-exception-and-fi: passed: 1 passed step(s) in 1m41s, peak 3.5 GiB (estimated 6m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "795204244bbed899f2ee3e24f8cc36ccecf3eb09373a8e35dc258f20db3a327b"
+    },
+    {
+      "change_id": "zntukutmoqwwstxuvuznlttlyzzkkxwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-015531-pr-commons-lang-1635-review-ed72bfcb: passed: 1 passed step(s) in 4.2s, peak 148.0 MiB (estimated 10m00s, 6.0 GiB); 62 output file(s) changed Applied 62 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38"
+    },
+    {
+      "change_id": "xvtowruurzrqznpsxvkpznpzuqxxlkky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-095 after replaying both original Spring Boot builds",
+      "body": "The watcher collected a fulfilled replay of T05.4 on the registered parent and fix. Its independently verified receipt records the 31-byte diagnostic, exception chain and absent destination on the parent and an empty stdout and matching output file on the fix. The finding links the JAR comparison, promotion and JVM evidence, and all seven suites selected for the register edit passed.",
+      "log_sha256": "e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38"
     }
   ],
   "logs": {
@@ -658,9 +682,9 @@
       "url": null
     },
     "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 7296429,
+      "lines": 3444,
+      "gzip_bytes": 1360189,
       "url": null
     },
     "47c77dddf8f62162f771c308b408bd8f0254da6d7228bcba4ca1ea7918cdf96f": {
@@ -717,10 +741,16 @@
       "gzip_bytes": 572811,
       "url": null
     },
-    "7a7f2db3d4f223c5cd8d2dc857c19ef9d64bc9d35188936c00083c79e02f6dbe": {
+    "795204244bbed899f2ee3e24f8cc36ccecf3eb09373a8e35dc258f20db3a327b": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
+      "url": null
+    },
+    "7a7f2db3d4f223c5cd8d2dc857c19ef9d64bc9d35188936c00083c79e02f6dbe": {
+      "bytes": 6832431,
+      "lines": 3191,
+      "gzip_bytes": 1288114,
       "url": null
     },
     "7e6546f3367226f5af877e2394c22fab950b63611b090e2c0f775428bd2cb21d": {
@@ -748,9 +778,9 @@
       "url": null
     },
     "c1a821eac6e3347063953351946ed1706d51b904b83fd1c04fb725f669e1b3e0": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 6214586,
+      "lines": 3062,
+      "gzip_bytes": 1132653,
       "url": null
     },
     "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1": {
@@ -760,9 +790,9 @@
       "url": null
     },
     "c981bc44f8505389341fab44cb1dc9a32999bb83e9b872ae5006d9b82d939cab": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 6293571,
+      "lines": 3103,
+      "gzip_bytes": 1147787,
       "url": null
     },
     "cad74bc3772b8bd84f5e01379da58bb1605b701714cc3269fff642484db02fbf": {
@@ -778,9 +808,9 @@
       "url": null
     },
     "cf07a1b8e765f2696d17e974779f119553fa49deafc3f73b0b3af9073fbcd0fa": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 7064730,
+      "lines": 3303,
+      "gzip_bytes": 1323636,
       "url": null
     },
     "d4c90cab19579ac4626d86ba5fd1953d132d783130c2c805800372ac16ab7798": {
@@ -793,6 +823,12 @@
       "bytes": 419843,
       "lines": 69,
       "gzip_bytes": 96062,
+      "url": null
+    },
+    "e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38": {
+      "bytes": 7523853,
+      "lines": 3628,
+      "gzip_bytes": 1395266,
       "url": null
     },
     "e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e": {
