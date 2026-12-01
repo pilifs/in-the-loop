@@ -1,0 +1,225 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Reverse only the nodes to [1,0].",
+  "domainBasis": "Array position follows requested ordinal order.",
+  "cases": [
+    {
+      "args": [
+        "2"
+      ],
+      "expected": {
+        "return": "[2.0, 1.0, 77.0]|2.0|[score1, score0]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "b1099362566b3c68bc7acb0d71f70ca75811566a",
+      "sourceSha256": "3b4509a3af894f62e72b499015f417623d555d70d5078fb8178f81300d2ade5f",
+      "callerClassSha256": "d97f12f26978d5acfb9f7986d1a71e62082d1e7bd260755c5000c7d4c6bb15b7",
+      "classpath": [
+        "d9513269ef64b356e225b31479bba1418e3b10f20f08508869b973d4c8fd36f2",
+        "861aa636adaf5666b5b0c6958f45ec65f39c11a7ec7795cf1d312acf92401cdc"
+      ],
+      "dependency": "861aa636adaf5666b5b0c6958f45ec65f39c11a7ec7795cf1d312acf92401cdc",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "d9513269ef64b356e225b31479bba1418e3b10f20f08508869b973d4c8fd36f2",
+      "clientArtifactSha256": "d9513269ef64b356e225b31479bba1418e3b10f20f08508869b973d4c8fd36f2",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "9eb97fd7220dad5a7a55ab659f3dd0a4578c96869d480b312e129511d73ca1db",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[2.0, 1.0, 77.0]|2.0|[score1, score0]"
+            },
+            {
+              "return": "[2.0, 1.0, 77.0]|2.0|[score1, score0]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.lucene.codecs.hnsw.FlatVectorsScorer",
+        "org.apache.lucene.codecs.hnsw.PrefetchableFlatVectorScorer",
+        "org.apache.lucene.codecs.hnsw.PrefetchableFlatVectorScorer$PrefetchableRandomVectorScorerSupplier",
+        "org.apache.lucene.codecs.hnsw.PrefetchableFlatVectorScorer$PrefetchableUpdatableRandomVectorScorer",
+        "org.apache.lucene.index.FloatVectorValues",
+        "org.apache.lucene.index.FloatVectorValues$1",
+        "org.apache.lucene.index.KnnVectorValues",
+        "org.apache.lucene.index.KnnVectorValues$2",
+        "org.apache.lucene.index.KnnVectorValues$3",
+        "org.apache.lucene.index.KnnVectorValues$4",
+        "org.apache.lucene.index.KnnVectorValues$DocIndexIterator",
+        "org.apache.lucene.index.VectorSimilarityFunction",
+        "org.apache.lucene.index.VectorSimilarityFunction$1",
+        "org.apache.lucene.index.VectorSimilarityFunction$2",
+        "org.apache.lucene.index.VectorSimilarityFunction$3",
+        "org.apache.lucene.index.VectorSimilarityFunction$4",
+        "org.apache.lucene.search.DocIdSetIterator",
+        "org.apache.lucene.util.Bits",
+        "org.apache.lucene.util.hnsw.HasKnnVectorValues",
+        "org.apache.lucene.util.hnsw.RandomVectorScorer",
+        "org.apache.lucene.util.hnsw.RandomVectorScorerSupplier",
+        "org.apache.lucene.util.hnsw.UpdateableRandomVectorScorer",
+        "org.apache.lucene.util.hnsw.UpdateableRandomVectorScorer$AbstractUpdateableRandomVectorScorer"
+      ]
+    },
+    "new": {
+      "commit": "85db434b000b1a938f475e8eda353d532796688f",
+      "sourceSha256": "3b4509a3af894f62e72b499015f417623d555d70d5078fb8178f81300d2ade5f",
+      "callerClassSha256": "d97f12f26978d5acfb9f7986d1a71e62082d1e7bd260755c5000c7d4c6bb15b7",
+      "classpath": [
+        "d9513269ef64b356e225b31479bba1418e3b10f20f08508869b973d4c8fd36f2",
+        "4595724dcfea283af157171af400084d5312ad1c1a4f4cc5b369576e2367313c"
+      ],
+      "dependency": "4595724dcfea283af157171af400084d5312ad1c1a4f4cc5b369576e2367313c",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "d9513269ef64b356e225b31479bba1418e3b10f20f08508869b973d4c8fd36f2",
+      "clientArtifactSha256": "d9513269ef64b356e225b31479bba1418e3b10f20f08508869b973d4c8fd36f2",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "afe14652abaee3ae9074a07141a68b2b946f7377c9df7c03dc604c932363ca1a",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[2.0, 1.0, 77.0]|2.0|[bulk[1, 0]]"
+            },
+            {
+              "return": "[2.0, 1.0, 77.0]|2.0|[bulk[1, 0]]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.lucene.codecs.hnsw.FlatVectorsScorer",
+        "org.apache.lucene.codecs.hnsw.PrefetchableFlatVectorScorer",
+        "org.apache.lucene.codecs.hnsw.PrefetchableFlatVectorScorer$PrefetchableRandomVectorScorerSupplier",
+        "org.apache.lucene.codecs.hnsw.PrefetchableFlatVectorScorer$PrefetchableUpdatableRandomVectorScorer",
+        "org.apache.lucene.index.FloatVectorValues",
+        "org.apache.lucene.index.FloatVectorValues$1",
+        "org.apache.lucene.index.KnnVectorValues",
+        "org.apache.lucene.index.KnnVectorValues$2",
+        "org.apache.lucene.index.KnnVectorValues$3",
+        "org.apache.lucene.index.KnnVectorValues$4",
+        "org.apache.lucene.index.KnnVectorValues$DocIndexIterator",
+        "org.apache.lucene.index.VectorSimilarityFunction",
+        "org.apache.lucene.index.VectorSimilarityFunction$1",
+        "org.apache.lucene.index.VectorSimilarityFunction$2",
+        "org.apache.lucene.index.VectorSimilarityFunction$3",
+        "org.apache.lucene.index.VectorSimilarityFunction$4",
+        "org.apache.lucene.search.DocIdSetIterator",
+        "org.apache.lucene.util.Bits",
+        "org.apache.lucene.util.hnsw.HasKnnVectorValues",
+        "org.apache.lucene.util.hnsw.RandomVectorScorer",
+        "org.apache.lucene.util.hnsw.RandomVectorScorerSupplier",
+        "org.apache.lucene.util.hnsw.UpdateableRandomVectorScorer",
+        "org.apache.lucene.util.hnsw.UpdateableRandomVectorScorer$AbstractUpdateableRandomVectorScorer"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 4.415
+}

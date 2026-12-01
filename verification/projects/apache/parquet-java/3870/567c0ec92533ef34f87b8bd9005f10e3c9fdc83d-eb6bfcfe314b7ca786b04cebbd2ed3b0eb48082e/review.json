@@ -23,6 +23,14 @@
       "basis": "Two bytes of input extend a one-byte prefix. The issue supplies this exact cursor discrepancy.",
       "falsifier": "The count or bytes differ, or the landed limit shrinks.",
       "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2|2|0,3|[9, 1, 2]"
+        },
+        "fix": {
+          "return": "2|2|3,8|[9, 1, 2]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -45,6 +53,14 @@
       "basis": "The stream copies bytes in encounter order independently of cursor bookkeeping.",
       "falsifier": "Data are reordered or reversing them changes the cursor.",
       "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2|2|0,3|[9, 2, 1]"
+        },
+        "fix": {
+          "return": "2|2|3,8|[9, 2, 1]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -67,6 +83,14 @@
       "basis": "The public multi-buffer path already appends. The contract does not vary with physical segmentation.",
       "falsifier": "Either path returns a different count, cursor or prefix.",
       "control": "Independent expected readback: The public multi-buffer path already appends. The contract does not vary with physical segmentation.",
+      "expected": {
+        "parent": {
+          "return": "2|2|3,8|[9, 1, 2]"
+        },
+        "fix": {
+          "return": "2|2|3,8|[9, 1, 2]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -89,6 +113,14 @@
       "basis": "Relative put uses the returned cursor and flip bounds the readable interval. A count-only check cannot observe the lost prefix.",
       "falsifier": "The independent consumer sees extra, lost or overwritten bytes on landed.",
       "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[7]"
+        },
+        "fix": {
+          "return": "[9, 1, 2, 7]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -149,7 +181,7 @@
     "openFormalSides": 2
   },
   "questions": [],
-  "priorWork": null,
+  "priorWork": "JDK-only transitive source closure compiled directly from each locked Git revision. The original setup stop and its receipts are retained below. Every executed product class in this deployment is compiled from the pinned project sources.",
   "setupLimitation": {
     "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
     "receipts": [

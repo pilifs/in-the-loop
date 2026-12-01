@@ -318,13 +318,31 @@
             ]
           },
           "describes": {
-            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
+            "recipeSha256": "1d81ab624051143a2a536b8c16a09ae383edb28c2f043c215ebb4f15e80c1524",
             "configuration": {
               "sourceRoots": [
                 "parquet-column/src/main/java"
               ],
               "alsoCompile": [
-                "parquet-column/src/main/java/org/apache/parquet/schema/MessageType.java"
+                "parquet-column/src/main/java/org/apache/parquet/schema/ColumnOrder.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/ConversionPatterns.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/DecimalMetadata.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Float16.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/GroupType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/IncompatibleSchemaModificationException.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/InvalidSchemaException.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/LogicalTypeAnnotation.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/MessageType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/MessageTypeParser.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/OriginalType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveComparator.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveStringifier.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Type.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeConverter.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeUtil.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeVisitor.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Types.java"
               ],
               "sourceClosure": false,
               "coordinates": {
@@ -336,9 +354,10 @@
                 ]
               }
             },
-            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
+            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open.",
+            "recipeDigestScope": "source_runtime.py and the canonical JSON configuration for this case"
           },
-          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
+          "missing": "The first exact GroupType compilation required its own FileLogicalTypeAnnotation. Include the original schema package from each revision and retain the first failed compiler receipt.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]
@@ -610,13 +629,33 @@
             ]
           },
           "describes": {
-            "recipeSha256": "9d754a14fa00c121f3693e0c859926c12c96a1d968e8f6e84c8900141945bc27",
+            "recipeSha256": "49dd9f913b13edf666a98b9a16f93977ab3bdabdd6d48846a88aac00b1432d37",
             "configuration": {
               "sourceRoots": [
                 "parquet-hadoop/src/main/java",
                 "parquet-column/src/main/java"
               ],
-              "alsoCompile": [],
+              "alsoCompile": [
+                "parquet-column/src/main/java/org/apache/parquet/schema/ColumnOrder.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/ConversionPatterns.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/DecimalMetadata.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Float16.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/GroupType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/IncompatibleSchemaModificationException.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/InvalidSchemaException.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/LogicalTypeAnnotation.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/MessageType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/MessageTypeParser.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/OriginalType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveComparator.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveStringifier.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/PrimitiveType.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Type.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeConverter.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeUtil.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/TypeVisitor.java",
+                "parquet-column/src/main/java/org/apache/parquet/schema/Types.java"
+              ],
               "sourceClosure": false,
               "coordinates": {
                 "parent": [
@@ -631,9 +670,10 @@
                 ]
               }
             },
-            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open."
+            "use": "Narrow exact changed classes on the separately identified released support dependencies. The upstream build stays open.",
+            "recipeDigestScope": "source_runtime.py and the canonical JSON configuration for this case"
           },
-          "missing": "Bind the exact source recipe, including a separate inventory of changed classes and all JAR members.",
+          "missing": "The first exact GroupType compilation required its own FileLogicalTypeAnnotation. Include the original schema package from each revision and retain the first failed compiler receipt.",
           "askedBy": "Project depth Proof Workflow"
         }
       ]

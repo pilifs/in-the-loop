@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37401",
+  "kind": "landed",
+  "summary": "Make equality symmetric for a composite map's visible entries",
+  "revisions": {
+    "parent": "9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5",
+    "fix": "e47c6c4ddc9f88c901a93497dd225b21d20e8d80"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5...e47c6c4ddc9f88c901a93497dd225b21d20e8d80",
+  "submittedHead": "6929d7980fc6edd28897026ba34ccc5437832f9c",
+  "targetTip": "3a91d153165490b0736c9907fda1d8669c6ef3f4",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37401.1",
+      "role": "Intent",
+      "domain": "c.equals(e)",
+      "statement": "Parent false → landed true.",
+      "basis": "Maps are equal exactly when they have the same key/value mappings. The objects were allocated independently.",
+      "falsifier": "Landed rejects the equal ordinary map or parent already accepts it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false"
+        },
+        "fix": {
+          "return": "true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-374-f330902d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/change-plan/receipts/76b2f09647dc43e6cb9628f70543e010a2ff471c7faccaaaa41640de073024a8.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37401.2",
+      "role": "Variation",
+      "domain": "Reverse only the receiver and argument to e.equals(c)",
+      "statement": "True on both.",
+      "basis": "The regular map checks the composite's visible key/value lookups.",
+      "falsifier": "Direction still changes the landed answer.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-374-f330902d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/change-plan/receipts/e9007815e6411acf61982c3d2975faa02209d4c56fa98254d804e90929413203.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37401.3",
+      "role": "Control",
+      "domain": "Change e's value at b from 2 to 3",
+      "statement": "Both return false for c.equals(e).",
+      "basis": "Equal keys and sizes do not compensate for differing values.",
+      "falsifier": "Landed ignores the changed value.",
+      "control": "Independent expected readback: Equal keys and sizes do not compensate for differing values.",
+      "expected": {
+        "parent": {
+          "return": "false"
+        },
+        "fix": {
+          "return": "false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-374-f330902d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/change-plan/receipts/2d418aac3a52c49773c5a62c44b4c061a67de306460effcdab461c5a58d799b0.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37401.4",
+      "role": "Challenge",
+      "domain": "Add e, then c, to an initially empty HashSet. Record both add results and size. Also read c.hashCode()",
+      "statement": "Parent [true,true], size 2. Landed [true,false], size 1, with hash 192.",
+      "basis": "A map's hash is the sum of key/value XOR hashes: (97 XOR 1)+(98 XOR 2)=192. Parent identity equality ensures distinct entries even in the event of a hash collision.",
+      "falsifier": "Equal maps occupy two slots on landed, or its hash differs from 192.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true|2"
+        },
+        "fix": {
+          "return": "true|false|1|192"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true|2"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|false|1|192"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-374-f330902d",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/change-plan/receipts/8e8f9077988d9bdf8df2c3b389089f7cf4b5348bd67783650c0650d4554cbd96.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Make equality symmetric for a composite map's visible entries",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the asymmetric parent result. Landed tests include null values and a colliding hidden key. Comparing only the ordinary map to the composite would pass the parent. Readback through HashSet tests the joint equality and hash contract.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-spring-framework-374-f330902d",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T15:03:39+00:00",
+      "receiptSha256": "88f6d6f605eb157c1584125dcfcb2cb0d91e1b9f580382429d067b5183d5aeaa",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-spring-framework-374-f330902d/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/0e9852a8cdfbcdecec0cdbf3f7554d5f70837ac1730e06b8f99863f294e6fc0f.json",
+        "job": "20261201-100000-java-pr-project-dept-spring-framework-374-d2eb7564",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2974.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

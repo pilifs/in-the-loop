@@ -1,0 +1,84 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "69f2dd33456e5b1effee4353f704de32f38a642e8f4b0a1de6306a5ee75c2a20",
+  "runtimeSha256": "b03378d0f14346064a70b4edef274808e11d073002cc4828ccb3ee81b90ba3dc",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "70477e8cca3964823e6c79b089020baa8a58f042e61e8b40a05da6dfdc3cb11f"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Bean.class": "65be75ca16bc64bd2842cc6cbfa4370fcca024cb67fd9ea104bc7f5494470709",
+        "PublicCaller.class": "f6917e9f48cce1123cfdb2732f0606770c7030c02eb311bf264fd7b0f67025a8",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "getId|true|42"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "isActive|true|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "getLabel|false|L"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[active, id, label]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "getLabel|false|L"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[label]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

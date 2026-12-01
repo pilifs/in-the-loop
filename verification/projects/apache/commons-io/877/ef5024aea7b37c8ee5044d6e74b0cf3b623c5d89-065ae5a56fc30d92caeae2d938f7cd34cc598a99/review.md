@@ -2,7 +2,7 @@
 
 Keep a writer builder’s charset and encoder in agreement
 
-**Parent `ef5024aea7b3`.** The original JVM observation was `{"throws": "java.lang.NoSuchMethodError"}`.
+**Parent `ef5024aea7b3`.** The original JVM observation was `{"return": "ISO-8859-1"}`.
 
 **Landed revision `065ae5a56fc3`.** The original JVM observation was `{"return": "UTF-16LE"}`.
 
@@ -22,10 +22,10 @@ Falsifier — The getter advertises the earlier charset after E.
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — Compare the parent readback for ['1'] with the registered prediction. Expected {'return': 'ISO-8859-1'}, observed {'throws': 'java.lang.NoSuchMethodError'}. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/receipts/35922cf6539d66df9d9caa22ac8266377e86d6e76dcdec3b24b461beddcf4e2d.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/receipts/6c2c28f409e9d8ff44a6fe1d9458dbbd71013e84c1280eb5af123619f19c51b4.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/result.json)
 
-- **parent** · finite original JVM · unexpected difference. {"throws": "java.lang.NoSuchMethodError"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/observations.json)
-- **fix** · finite original JVM · matched. {"return": "UTF-16LE"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/observations.json)
+- **parent** · finite original JVM · matched. {"return": "ISO-8859-1"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json)
+- **fix** · finite original JVM · matched. {"return": "UTF-16LE"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json)
 
 ### Variation · q2
 
@@ -39,10 +39,10 @@ Falsifier — The landed getter still reflects the superseded UTF-16LE encoder.
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — Compare the parent readback for ['2'] with the registered prediction. Expected {'return': 'ISO-8859-1'}, observed {'throws': 'java.lang.NoSuchMethodError'}. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/receipts/8dc2de67616336166c16fca9846c8710379b9af3a06e7660ecbad60bf4983147.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/receipts/5576d99d3838b9bcf1aadc2e8c05127ae3c7958d5b7574994fd4550cab53561d.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/result.json)
 
-- **parent** · finite original JVM · unexpected difference. {"throws": "java.lang.NoSuchMethodError"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/observations.json)
-- **fix** · finite original JVM · matched. {"return": "ISO-8859-1"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/observations.json)
+- **parent** · finite original JVM · matched. {"return": "ISO-8859-1"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json)
+- **fix** · finite original JVM · matched. {"return": "ISO-8859-1"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json)
 
 ### Control · q3
 
@@ -56,10 +56,10 @@ Falsifier — A different Charset or a failed setter.
 
 Independent control — Independent expected readback: The explicit default is a fixed point of both setter implementations.
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — Compare the parent readback for ['3'] with the registered prediction. Expected {'return': 'true'}, observed {'throws': 'java.lang.NoSuchMethodError'}. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/receipts/15aca80247348bb540415b84f7705c1efdee4b2a52e179490c352a9170899318.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/receipts/bf1c00b9d27036ebfe420794e6db813015a7573aa0c03ba9c4888944790ac51f.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/result.json)
 
-- **parent** · finite original JVM · unexpected difference. {"throws": "java.lang.NoSuchMethodError"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/observations.json)
-- **fix** · finite original JVM · matched. {"return": "true"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/observations.json)
+- **parent** · finite original JVM · matched. {"return": "true"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json)
+- **fix** · finite original JVM · matched. {"return": "true"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json)
 
 ### Challenge · q4
 
@@ -73,10 +73,10 @@ Falsifier — A getter claiming UTF-16LE while the bytes use a different encodin
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — Compare the parent readback for ['4'] with the registered prediction. Expected {'return': 'IllegalStateException|0'}, observed {'throws': 'java.lang.NoSuchMethodError'}. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/receipts/955604e61a7cf572fec2813bd7a0dfdbc99e2db01fe3806dedc67d06fc8a32b6.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/receipts/a15790134f5b901eace8089e947bae04c6f951b481cc57f4dabd693be3af1586.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/result.json)
 
-- **parent** · finite original JVM · unexpected difference. {"throws": "java.lang.NoSuchMethodError"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/observations.json)
-- **fix** · finite original JVM · matched. {"return": "[-23, 0]"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/observations.json)
+- **parent** · finite original JVM · matched. {"return": "IllegalStateException|0"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json)
+- **fix** · finite original JVM · matched. {"return": "[-23, 0]"} [Evidence](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/observations.json)
 
 ### Formal obligation · general
 
@@ -97,21 +97,31 @@ Independent control — q3
 
 Registered controls include q3.
 
-The finite observations recorded 4 unexpected differences.
+The finite observations recorded 0 unexpected differences.
 
 The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 0 maintainer question(s).
+2 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 33.5 minutes after submission.
+
+Attempt `20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1` used an earlier registration. [Original execution](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/execution.json)
 
 The change-plan attempt `20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1` first stopped at Compare the parent readback for ['1'] with the registered prediction. Expected {'return': 'ISO-8859-1'}, observed {'throws': 'java.lang.NoSuchMethodError'}. [Original receipt](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/receipts/35922cf6539d66df9d9caa22ac8266377e86d6e76dcdec3b24b461beddcf4e2d.json)
 
 [`20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1` job specification](../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1.json)
 
-[Execution record and original classpath](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/execution.json)
+[Change-plan attempt 20261201-142000-java-pr-project-dept-commons-io-877-d7853b00](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/change-plan/result.json)
+
+[`20261201-142000-java-pr-project-dept-commons-io-877-d7853b00` job specification](../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00.json)
+
+## Paired-check limitation
+
+The change plan requires the original parent to satisfy its frozen prediction before it can qualify the change. The independent caller confirmed the differing parent result in this attempt. [First operation and receipt](runs/20261201-142000-java-pr-project-dept-commons-io-877-2838e7d1/change-plan/receipts/35922cf6539d66df9d9caa22ac8266377e86d6e76dcdec3b24b461beddcf4e2d.json)
+
+[Execution record and original classpath](runs/20261201-142000-java-pr-project-dept-commons-io-877-d7853b00/execution.json)
 
 [Job states, qualified conclusions and reproduction details](review.json)

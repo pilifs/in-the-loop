@@ -104,4 +104,6 @@ Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0
 - [First setup stop and release matches](setup-stop.json)
 - [match all changed production source files and their binary release](../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-fc06d523/result.json)
 
+JDK-only transitive source closure compiled directly from each locked Git revision. The original setup stop and its receipts are retained below. Every executed product class in this deployment is compiled from the pinned project sources.
+
 [Job states, qualified conclusions and reproduction details](review.json)

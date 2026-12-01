@@ -23,16 +23,17 @@
       "basis": "Uppercase plus punctuation records the first callback and lowercase records the second.",
       "falsifier": "Either revision gives another list, including plain lowercase without the exclamation marks.",
       "control": "q3",
+      "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies.",
       "sides": {
         "parent": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
         },
         "fix": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
         }
       }
     },
@@ -45,16 +46,17 @@
       "basis": "A content converter acts independently on each element, without reordering the collection.",
       "falsifier": "The returned list has different values or order.",
       "control": "q3",
+      "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies.",
       "sides": {
         "parent": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
         },
         "fix": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
         }
       }
     },
@@ -67,6 +69,60 @@
       "basis": "The converter alone operates on ordinary strings.",
       "falsifier": "A revision leaves an uppercase element.",
       "control": "Independent expected readback: The converter alone operates on ordinary strings.",
+      "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-databind#6048.4",
+      "role": "Challenge",
+      "domain": "On the original input give the two callback objects one shared recording sink.",
+      "statement": "Parent records [D(ab),D(cd)]. Landed records [D(ab),C(AB!),D(cd),C(CD!)]. Check both the event order and the returned list.",
+      "basis": "Each list position consumes one scalar, and the converter receives that scalar's deserialized result.",
+      "falsifier": "Combined output appears right but a callback is repeated, skipped, or receives the raw value.",
+      "control": "q3",
+      "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "projectionOf": "q1",
+      "statement": "Parent [\"AB!\",\"CD!\"] → landed [\"ab!\",\"cd!\"].",
+      "domain": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. JSON texts array [\"ab\",\"cd\"]",
+      "basis": "Uppercase plus punctuation records the first callback and lowercase records the second.",
+      "falsifier": "Either revision gives another list, including plain lowercase without the exclamation marks.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -81,14 +137,82 @@
       }
     },
     {
-      "id": "q4",
-      "briefId": "FasterXML/jackson-databind#6048.4",
-      "role": "Challenge",
-      "domain": "On the original input give the two callback objects one shared recording sink.",
+      "id": "q102",
+      "role": "Narrower obligation",
+      "projectionOf": "q2",
+      "statement": "Parent [\"CD!\",\"AB!\"] → landed [\"cd!\",\"ab!\"].",
+      "domain": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. Reverse only the JSON array order to [\"cd\",\"ab\"].",
+      "basis": "A content converter acts independently on each element, without reordering the collection.",
+      "falsifier": "The returned list has different values or order.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[CD!, AB!]"
+        },
+        "fix": {
+          "return": "[cd!, ab!]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "projectionOf": "q3",
+      "statement": "Both return [\"ab\",\"cd\"].",
+      "domain": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. Remove contentUsing, keeping Lower and the input [\"AB\",\"CD\"].",
+      "basis": "The converter alone operates on ordinary strings.",
+      "falsifier": "A revision leaves an uppercase element.",
+      "control": "Independent expected readback: The converter alone operates on ordinary strings.",
+      "expected": {
+        "parent": {
+          "return": "[ab, cd]"
+        },
+        "fix": {
+          "return": "[ab, cd]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent."
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "projectionOf": "q4",
       "statement": "Parent records [D(ab),D(cd)]. Landed records [D(ab),C(AB!),D(cd),C(CD!)]. Check both the event order and the returned list.",
+      "domain": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. On the original input give the two callback objects one shared recording sink.",
       "basis": "Each list position consumes one scalar, and the converter receives that scalar's deserialized result.",
       "falsifier": "Combined output appears right but a callback is repeated, skipped, or receives the raw value.",
-      "control": "q3",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[AB!, CD!]|[D(ab), D(cd)]"
+        },
+        "fix": {
+          "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -132,7 +256,8 @@
   "setup": null,
   "preservation": {
     "controls": [
-      "q3"
+      "q3",
+      "q103"
     ],
     "unexpectedDifferences": [],
     "contradictedProperties": [],
@@ -142,14 +267,14 @@
   },
   "metrics": {
     "sideConclusions": {
-      "open": 10
+      "open": 18
     },
     "timeToFirstUsefulSeconds": null,
     "maintainerQuestions": 0,
     "openFormalSides": 2
   },
   "questions": [],
-  "priorWork": null,
+  "priorWork": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. The original setup stop and its receipts are retained below. The original-build questions remain separate from the qualified projection.",
   "setupLimitation": {
     "operation": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent.",
     "receipts": [

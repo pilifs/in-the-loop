@@ -119,4 +119,6 @@ Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The r
 - [First setup stop and release matches](setup-stop.json)
 - [fetch absent](../../../../../results/2026/12/01/20261201-102337-resolve-b4f90595d171-jackson-core-1619-f/result.json)
 
+Complete classpath build from this exact Jackson Core revision, its original resources and version template, and the FastDoubleParser 2.0.1 dependency named in its own POM. The original setup stop and its receipts are retained below. Every executed product class in this deployment is compiled from the pinned project sources.
+
 [Job states, qualified conclusions and reproduction details](review.json)

@@ -1,0 +1,300 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Hierarchy with directly implemented interfaces [I,J].",
+  "domainBasis": "The scanner visits direct interfaces in declaration order before the superclass. A static method cannot override any of these declarations.",
+  "cases": [
+    {
+      "args": [
+        "1"
+      ],
+      "expected": {
+        "return": "[i, j, base]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "cc8f1d348de70df2acd0c5a3c769742d81f30ee4",
+      "sourceSha256": "42146d7b021251e3f3ede1cd21c7d80951001b497e464539b7314ba5824cab01",
+      "callerClassSha256": "4c14af9008018a39e67a9345f139170e8c6e2a3af155c6dbb9ce43512d88a9f3",
+      "classpath": [
+        "f2f1f02ea064f657e645dd18c9becb4037fcf6b3c26f07c83f8e9f1c7bd94193",
+        "3737d24c58f9cfa286e06c50a3b6885a9abc81cbd695a19f39dbd12ceae9896e",
+        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
+      ],
+      "dependency": "3737d24c58f9cfa286e06c50a3b6885a9abc81cbd695a19f39dbd12ceae9896e",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "f2f1f02ea064f657e645dd18c9becb4037fcf6b3c26f07c83f8e9f1c7bd94193",
+      "clientArtifactSha256": "f2f1f02ea064f657e645dd18c9becb4037fcf6b3c26f07c83f8e9f1c7bd94193",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "fecd43094b5f9032599bad765df18cdd2be3a51123135146cbf093ebe7344f86",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[i, j, base]"
+            },
+            {
+              "return": "[i, j, base]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.springframework.core.BridgeMethodResolver",
+        "org.springframework.core.NestedRuntimeException",
+        "org.springframework.core.Ordered",
+        "org.springframework.core.annotation.AbstractMergedAnnotation",
+        "org.springframework.core.annotation.AliasFor",
+        "org.springframework.core.annotation.AnnotationConfigurationException",
+        "org.springframework.core.annotation.AnnotationFilter",
+        "org.springframework.core.annotation.AnnotationFilter$1",
+        "org.springframework.core.annotation.AnnotationFilter$2",
+        "org.springframework.core.annotation.AnnotationTypeMapping",
+        "org.springframework.core.annotation.AnnotationTypeMapping$MirrorSets",
+        "org.springframework.core.annotation.AnnotationTypeMapping$MirrorSets$MirrorSet",
+        "org.springframework.core.annotation.AnnotationTypeMappings",
+        "org.springframework.core.annotation.AnnotationTypeMappings$Cache",
+        "org.springframework.core.annotation.AnnotationUtils",
+        "org.springframework.core.annotation.AnnotationsProcessor",
+        "org.springframework.core.annotation.AnnotationsScanner",
+        "org.springframework.core.annotation.AnnotationsScanner$1",
+        "org.springframework.core.annotation.AttributeMethods",
+        "org.springframework.core.annotation.IntrospectionFailureLogger",
+        "org.springframework.core.annotation.IntrospectionFailureLogger$1",
+        "org.springframework.core.annotation.IntrospectionFailureLogger$2",
+        "org.springframework.core.annotation.IntrospectionFailureLogger$3",
+        "org.springframework.core.annotation.MergedAnnotation",
+        "org.springframework.core.annotation.MergedAnnotations",
+        "org.springframework.core.annotation.MergedAnnotations$Search",
+        "org.springframework.core.annotation.MergedAnnotations$SearchStrategy",
+        "org.springframework.core.annotation.PackagesAnnotationFilter",
+        "org.springframework.core.annotation.RepeatableContainers",
+        "org.springframework.core.annotation.RepeatableContainers$ExplicitRepeatableContainer",
+        "org.springframework.core.annotation.RepeatableContainers$NoRepeatableContainers",
+        "org.springframework.core.annotation.RepeatableContainers$StandardRepeatableContainers",
+        "org.springframework.core.annotation.TypeMappedAnnotation",
+        "org.springframework.core.annotation.TypeMappedAnnotations",
+        "org.springframework.core.annotation.TypeMappedAnnotations$Aggregate",
+        "org.springframework.core.annotation.TypeMappedAnnotations$AggregatesCollector",
+        "org.springframework.core.annotation.TypeMappedAnnotations$AggregatesSpliterator",
+        "org.springframework.core.annotation.ValueExtractor",
+        "org.springframework.util.Assert",
+        "org.springframework.util.ClassUtils",
+        "org.springframework.util.ConcurrentReferenceHashMap",
+        "org.springframework.util.ConcurrentReferenceHashMap$1",
+        "org.springframework.util.ConcurrentReferenceHashMap$2",
+        "org.springframework.util.ConcurrentReferenceHashMap$3",
+        "org.springframework.util.ConcurrentReferenceHashMap$4",
+        "org.springframework.util.ConcurrentReferenceHashMap$5",
+        "org.springframework.util.ConcurrentReferenceHashMap$6",
+        "org.springframework.util.ConcurrentReferenceHashMap$7",
+        "org.springframework.util.ConcurrentReferenceHashMap$8",
+        "org.springframework.util.ConcurrentReferenceHashMap$9",
+        "org.springframework.util.ConcurrentReferenceHashMap$Entries",
+        "org.springframework.util.ConcurrentReferenceHashMap$Entry",
+        "org.springframework.util.ConcurrentReferenceHashMap$Reference",
+        "org.springframework.util.ConcurrentReferenceHashMap$ReferenceManager",
+        "org.springframework.util.ConcurrentReferenceHashMap$ReferenceType",
+        "org.springframework.util.ConcurrentReferenceHashMap$Restructure",
+        "org.springframework.util.ConcurrentReferenceHashMap$Segment",
+        "org.springframework.util.ConcurrentReferenceHashMap$SoftEntryReference",
+        "org.springframework.util.ConcurrentReferenceHashMap$Task",
+        "org.springframework.util.ConcurrentReferenceHashMap$TaskOption",
+        "org.springframework.util.ObjectUtils",
+        "org.springframework.util.ReflectionUtils",
+        "org.springframework.util.ReflectionUtils$FieldFilter",
+        "org.springframework.util.ReflectionUtils$MethodFilter",
+        "org.springframework.util.StringUtils"
+      ]
+    },
+    "new": {
+      "commit": "46da05492d831a8b8353e0f311de85d8987ce34b",
+      "sourceSha256": "42146d7b021251e3f3ede1cd21c7d80951001b497e464539b7314ba5824cab01",
+      "callerClassSha256": "4c14af9008018a39e67a9345f139170e8c6e2a3af155c6dbb9ce43512d88a9f3",
+      "classpath": [
+        "f2f1f02ea064f657e645dd18c9becb4037fcf6b3c26f07c83f8e9f1c7bd94193",
+        "ea6250d8e1ca72817418f858fee98fafbfbf9fac8503b96587659c4bce3190e6",
+        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
+      ],
+      "dependency": "ea6250d8e1ca72817418f858fee98fafbfbf9fac8503b96587659c4bce3190e6",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "f2f1f02ea064f657e645dd18c9becb4037fcf6b3c26f07c83f8e9f1c7bd94193",
+      "clientArtifactSha256": "f2f1f02ea064f657e645dd18c9becb4037fcf6b3c26f07c83f8e9f1c7bd94193",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "1f324dc16e84bcbf029966646773ad8b159052004e208da549f8f12799c7f28a",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[]"
+            },
+            {
+              "return": "[]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.springframework.core.BridgeMethodResolver",
+        "org.springframework.core.Ordered",
+        "org.springframework.core.annotation.AnnotationFilter",
+        "org.springframework.core.annotation.AnnotationFilter$1",
+        "org.springframework.core.annotation.AnnotationFilter$2",
+        "org.springframework.core.annotation.AnnotationTypeMappings",
+        "org.springframework.core.annotation.AnnotationsProcessor",
+        "org.springframework.core.annotation.AnnotationsScanner",
+        "org.springframework.core.annotation.AnnotationsScanner$1",
+        "org.springframework.core.annotation.AttributeMethods",
+        "org.springframework.core.annotation.IntrospectionFailureLogger",
+        "org.springframework.core.annotation.IntrospectionFailureLogger$1",
+        "org.springframework.core.annotation.IntrospectionFailureLogger$2",
+        "org.springframework.core.annotation.IntrospectionFailureLogger$3",
+        "org.springframework.core.annotation.MergedAnnotation",
+        "org.springframework.core.annotation.MergedAnnotations",
+        "org.springframework.core.annotation.MergedAnnotations$Search",
+        "org.springframework.core.annotation.MergedAnnotations$SearchStrategy",
+        "org.springframework.core.annotation.PackagesAnnotationFilter",
+        "org.springframework.core.annotation.RepeatableContainers",
+        "org.springframework.core.annotation.RepeatableContainers$ExplicitRepeatableContainer",
+        "org.springframework.core.annotation.RepeatableContainers$NoRepeatableContainers",
+        "org.springframework.core.annotation.RepeatableContainers$StandardRepeatableContainers",
+        "org.springframework.core.annotation.TypeMappedAnnotations",
+        "org.springframework.core.annotation.TypeMappedAnnotations$Aggregate",
+        "org.springframework.core.annotation.TypeMappedAnnotations$AggregatesCollector",
+        "org.springframework.core.annotation.TypeMappedAnnotations$AggregatesSpliterator",
+        "org.springframework.util.Assert",
+        "org.springframework.util.ClassUtils",
+        "org.springframework.util.ConcurrentReferenceHashMap",
+        "org.springframework.util.ConcurrentReferenceHashMap$1",
+        "org.springframework.util.ConcurrentReferenceHashMap$2",
+        "org.springframework.util.ConcurrentReferenceHashMap$3",
+        "org.springframework.util.ConcurrentReferenceHashMap$4",
+        "org.springframework.util.ConcurrentReferenceHashMap$5",
+        "org.springframework.util.ConcurrentReferenceHashMap$6",
+        "org.springframework.util.ConcurrentReferenceHashMap$7",
+        "org.springframework.util.ConcurrentReferenceHashMap$8",
+        "org.springframework.util.ConcurrentReferenceHashMap$9",
+        "org.springframework.util.ConcurrentReferenceHashMap$Entries",
+        "org.springframework.util.ConcurrentReferenceHashMap$Entry",
+        "org.springframework.util.ConcurrentReferenceHashMap$Reference",
+        "org.springframework.util.ConcurrentReferenceHashMap$ReferenceManager",
+        "org.springframework.util.ConcurrentReferenceHashMap$ReferenceType",
+        "org.springframework.util.ConcurrentReferenceHashMap$Restructure",
+        "org.springframework.util.ConcurrentReferenceHashMap$Segment",
+        "org.springframework.util.ConcurrentReferenceHashMap$SoftEntryReference",
+        "org.springframework.util.ConcurrentReferenceHashMap$Task",
+        "org.springframework.util.ConcurrentReferenceHashMap$TaskOption",
+        "org.springframework.util.ObjectUtils",
+        "org.springframework.util.ReflectionUtils",
+        "org.springframework.util.ReflectionUtils$FieldFilter",
+        "org.springframework.util.ReflectionUtils$MethodFilter",
+        "org.springframework.util.StringUtils"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 5.218
+}

@@ -1072,7 +1072,7 @@
           {
             "name": "Compare the frozen public histories on the original runtimes",
             "phase": "proof",
-            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/lucene/16989/fb76d84770a876284d8b722764e18620a1f01d6d-fa859ba65f605856c39991bbb37016cf37110448 606702d834714059c1bddb5fc5c65c644f12c2d71be300df435ea26fe8c0bf19"
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/lucene/16989/fb76d84770a876284d8b722764e18620a1f01d6d-fa859ba65f605856c39991bbb37016cf37110448 33b6d288fb1cbf3698966d054b2028a37e1556ef5df6787cb561130a350b1026"
           }
         ],
         "outputs": [
@@ -1223,6 +1223,144 @@
       }
     },
     {
+      "row": "parquet-java-3805",
+      "override": {
+        "title": "Review https://github.com/apache/parquet-java/pull/3805 on the pinned landed change",
+        "description": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read the finalized Parquet size after its output stream closes",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-parquet-java-3805-37626485ddda",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-144000-java-pr-project-dept-parquet-java-3805-so-58340ace"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "5m",
+          "timeout": "18m"
+        },
+        "steps": [
+          {
+            "name": "Compare the exact-source public histories on the registered support runtime",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb 9fb4e7417900caa3096ec0af401b93a04902887368647f5fe509deebdf5cc3fe"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/parquet-java/3805/f045e39bcf7c5f36ee63b20c367b4b101f8734d4-b8cd05b7a83200b9412ca87bf94463a47e57b6bb/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "parquet-java-3867",
+      "override": {
+        "title": "Review https://github.com/apache/parquet-java/pull/3867 on the pinned landed change",
+        "description": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read V1 double values when their level streams are absent",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-parquet-java-3867-ae29547e0109",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-144000-java-pr-project-dept-parquet-java-3867-so-6fe071b4"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "5m",
+          "timeout": "18m"
+        },
+        "steps": [
+          {
+            "name": "Compare the exact-source public histories on the registered support runtime",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/parquet-java/3867/a415da956ff6c2ff072338dd1c683c95dc20d040-1193f42ac4391705f142e4879f80c04c08f786c8 16c91fd8bbf26b8e135ba46910d4d846411e29538c9854b212738e62181cebdf"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/parquet-java/3867/a415da956ff6c2ff072338dd1c683c95dc20d040-1193f42ac4391705f142e4879f80c04c08f786c8/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
+      "row": "jackson-core-1619",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-core/pull/1619 on the pinned landed change",
+        "description": "Complete classpath build from this exact Jackson Core revision, its original resources and version template, and the FastDoubleParser 2.0.1 dependency named in its own POM. Route tree and typed reads through every parser in a sequence",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-core-1619-cca3fcd1e365",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-144000-java-pr-project-dept-jackson-core-1619-so-988df263"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "5m",
+          "timeout": "18m"
+        },
+        "steps": [
+          {
+            "name": "Compare the exact-source public histories on the registered support runtime",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032 7c85d2579a86f0ea49942cbde4bea9ecdb4907a24f9344e8ac13ba601d51d51f"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
       "row": "jackson-core-1636",
       "override": {
         "title": "Review https://github.com/fasterxml/jackson-core/pull/1636 on the pinned landed change",
@@ -1315,6 +1453,52 @@
       }
     },
     {
+      "row": "jackson-core-1695",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-core/pull/1695 on the pinned landed change",
+        "description": "Complete classpath build from this exact Jackson Core revision, its original resources and version template, and the FastDoubleParser 2.0.1 dependency named in its own POM. Close the underlying UTF-8 stream even when pending bytes cannot be written",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-core-1695-0fc2aef755ac",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-144000-java-pr-project-dept-jackson-core-1695-so-d946f74d"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "5m",
+          "timeout": "18m"
+        },
+        "steps": [
+          {
+            "name": "Compare the exact-source public histories on the registered support runtime",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1695/bed91e176ec56a132c08bf55e8377954fdd79670-05ad83b681e60f5724c1a72094065d28a2069f74 e652abd69f9daba91facb61bd181e3fbe836210f0f1b9f3dee30af6eb95a5a94"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1695/bed91e176ec56a132c08bf55e8377954fdd79670-05ad83b681e60f5724c1a72094065d28a2069f74/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    },
+    {
       "row": "jackson-core-1821",
       "override": {
         "title": "Review https://github.com/fasterxml/jackson-core/pull/1821 on the pinned landed change",
@@ -1358,6 +1542,52 @@
           "verification/projects/fasterxml/jackson-core/1821/9b1561f7d1eae3c85cce0f39d1b2903e0d510323-895a149e0da49568e367ac221ed3f078ddc0acbf/runs"
         ],
         "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "jackson-databind-6048",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-databind/pull/6048 on the pinned landed change",
+        "description": "All Jackson Databind Java sources and runtime resources from this exact revision on the sealed release versions of Jackson Core and Annotations. The subject release JAR is excluded. Apply the content deserializer before the string-list converter",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-databin-6048-f67f75b8ca68",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-144000-java-pr-project-dept-jackson-databind-604-4dca412c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "5m",
+          "timeout": "18m"
+        },
+        "steps": [
+          {
+            "name": "Compare the exact-source public histories on the registered support runtime",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625 a779b3de83b587f8eb57ce8aae2b551edfdb5a1223e46fe15b3f18691eff6663"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-databind/6048/93a315d523ce8e065595984bad86e9547658245a-f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
       }
     },
     {

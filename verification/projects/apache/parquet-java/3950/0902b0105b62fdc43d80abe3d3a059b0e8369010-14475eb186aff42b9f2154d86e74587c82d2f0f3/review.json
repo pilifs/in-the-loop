@@ -23,16 +23,17 @@
       "basis": "A rename changes exactly the caller-supplied name.",
       "falsifier": "Missing attributes, different original name or a changed concrete type.",
       "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
       "sides": {
         "parent": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
         },
         "fix": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
         }
       }
     },
@@ -45,16 +46,17 @@
       "basis": "Metadata describes the values independently of the spelling of their column.",
       "falsifier": "A second name changes length, annotation, order or ID.",
       "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
       "sides": {
         "parent": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
         },
         "fix": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
         }
       }
     },
@@ -67,16 +69,17 @@
       "basis": "The builder explicitly set each attribute.",
       "falsifier": "A difference in the control would invalidate a rename comparison.",
       "control": "Independent expected readback: The builder explicitly set each attribute.",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
       "sides": {
         "parent": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
         },
         "fix": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
         }
       }
     },
@@ -89,6 +92,60 @@
       "basis": "This uses the pre-existing consumer API and an independent footer reader, where #3949 reports the loss.",
       "falsifier": "Landed loses STRING, moves n or changes either value.",
       "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/parquet-java#3950.5",
+      "role": "Remaining defect",
+      "domain": "Construct a plain GroupType using a mutable ArrayList with child a. Rename the group and append a new child b to that caller-owned list. Read the renamed group's field count, names and containsField(\"b\").",
+      "statement": "Parent lacks withName. Landed is predicted to report count 2 and names [a,b] while containsField(\"b\") is false.",
+      "basis": "The landed copy shares the original list and name index. A field visible by position should also be visible by name.",
+      "falsifier": "The renamed group has a consistent snapshot, or lookup agrees with its enumerated names.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "projectionOf": "q1",
+      "statement": "Parent lookup of withName(String) fails with NoSuchMethodException. Landed returns a PrimitiveType named total with repetition OPTIONAL, length 4, DECIMAL(8,2), undefined column order and ID 17. Original remains amount.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Request the name total.",
+      "basis": "A rename changes exactly the caller-supplied name.",
+      "falsifier": "Missing attributes, different original name or a changed concrete type.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        },
+        "fix": {
+          "return": "total|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -103,14 +160,112 @@
       }
     },
     {
-      "id": "q5",
-      "briefId": "apache/parquet-java#3950.5",
-      "role": "Remaining defect",
-      "domain": "Construct a plain GroupType using a mutable ArrayList with child a. Rename the group and append a new child b to that caller-owned list. Read the renamed group's field count, names and containsField(\"b\").",
+      "id": "q102",
+      "role": "Narrower obligation",
+      "projectionOf": "q2",
+      "statement": "Parent still lacks the member. Landed yields the same metadata tuple under gross.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Change only the new-name argument to gross.",
+      "basis": "Metadata describes the values independently of the spelling of their column.",
+      "falsifier": "A second name changes length, annotation, order or ID.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        },
+        "fix": {
+          "return": "gross|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "projectionOf": "q3",
+      "statement": "Both expose the initial tuple and the name amount.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read the source field on both revisions with no rename.",
+      "basis": "The builder explicitly set each attribute.",
+      "falsifier": "A difference in the control would invalidate a rename comparison.",
+      "control": "Independent expected readback: The builder explicitly set each attribute.",
+      "expected": {
+        "parent": {
+          "return": "amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        },
+        "fix": {
+          "return": "amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "projectionOf": "q4",
+      "statement": "Parent is predicted to expose [t,n] with t unannotated BINARY. Landed must expose [t,n] with t annotated STRING. Read the two physical values in order as hi and 7.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Through RewriteOptions.renameColumns and ParquetRewriter rename a top-level optional BINARY(STRING) field s to t, leaving a second int field n in place. Write one row (\"hi\",7) and reopen the output with ParquetFileReader.",
+      "basis": "This uses the pre-existing consumer API and an independent footer reader, where #3949 reports the loss.",
+      "falsifier": "Landed loses STRING, moves n or changes either value.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[t, n]|null|hi|7|true"
+        },
+        "fix": {
+          "return": "[t, n]|STRING|hi|7|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q105",
+      "role": "Narrower obligation",
+      "projectionOf": "q5",
       "statement": "Parent lacks withName. Landed is predicted to report count 2 and names [a,b] while containsField(\"b\") is false.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Construct a plain GroupType using a mutable ArrayList with child a. Rename the group and append a new child b to that caller-owned list. Read the renamed group's field count, names and containsField(\"b\").",
       "basis": "The landed copy shares the original list and name index. A field visible by position should also be visible by name.",
       "falsifier": "The renamed group has a consistent snapshot, or lookup agrees with its enumerated names.",
-      "control": "q3",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "absent|group"
+        },
+        "fix": {
+          "return": "2|[a, b]|false"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -154,7 +309,8 @@
   "setup": null,
   "preservation": {
     "controls": [
-      "q3"
+      "q3",
+      "q103"
     ],
     "unexpectedDifferences": [],
     "contradictedProperties": [],
@@ -164,14 +320,14 @@
   },
   "metrics": {
     "sideConclusions": {
-      "open": 12
+      "open": 22
     },
     "timeToFirstUsefulSeconds": null,
     "maintainerQuestions": 0,
     "openFormalSides": 2
   },
   "questions": [],
-  "priorWork": null,
+  "priorWork": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. The original setup stop and its receipts are retained below. The original-build questions remain separate from the qualified projection.",
   "setupLimitation": {
     "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
     "receipts": [

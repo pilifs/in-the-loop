@@ -50,12 +50,16 @@ public class PublicCaller {
             try(DirectoryReader old=DirectoryReader.open(writer)){
                 writes.clear();
                 Term id=new Term("id","a");
-                if(q==3)writer.updateNumericDocValue(id,"num",7);
+                if(q==3||q==5)writer.updateNumericDocValue(id,"num",7);
                 else writer.updateDocValues(id,new NumericDocValuesField("num",7),new BinaryDocValuesField("tag",new BytesRef("a")));
                 writer.commit();
                 if(q!=4) {
                     List<String> publications=new ArrayList<>();
                     for(Publication p:writes)if(p.segment().equals(target)&&!p.suffix().isEmpty())publications.add(p.num()+","+p.tag());
+                    if(q==5) {
+                        var method=FieldInfosFormat.class.getMethod("write",Directory.class,SegmentInfo.class,String.class,FieldInfos.class,IOContext.class);
+                        return Arrays.stream(method.getParameterTypes()).map(Class::getSimpleName).toList()+"|"+publications;
+                    }
                     return publications.toString();
                 }
                 try(DirectoryReader fresh=DirectoryReader.open(writer)){

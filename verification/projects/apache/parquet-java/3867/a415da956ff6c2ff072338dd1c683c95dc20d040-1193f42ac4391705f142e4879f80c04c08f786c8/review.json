@@ -23,16 +23,17 @@
       "basis": "The two reader levels are identically zero. At eight bytes per double all 16 bytes on each page belong to values. The original report identifies an unsupported level read.",
       "falsifier": "Either pin disagrees, including a merge that reads four values with any wrong level or switched byte boundary.",
       "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
       "sides": {
         "parent": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
         },
         "fix": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
         }
       }
     },
@@ -45,16 +46,17 @@
       "basis": "Reordering whole pages preserves internal order and their metadata but changes which two doubles lead the column.",
       "falsifier": "A page is skipped, read twice, or retains its original position.",
       "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
       "sides": {
         "parent": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
         },
         "fix": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
         }
       }
     },
@@ -67,6 +69,60 @@
       "basis": "The pinned regression uses the conventional RLE/RLE header as the required-column control.",
       "falsifier": "Either reader consumes a byte from a value to find a zero level.",
       "control": "Independent expected readback: The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/parquet-java#3867.4",
+      "role": "Challenge",
+      "domain": "Use a repeated double column and two V1 pages written in memory with RLE repetition and definition levels. Store the original four doubles with repetition levels 0,1,0,1 and definition level 1 throughout.",
+      "statement": "Both must return [(0,1,12.5),(1,1,13.5),(0,1,14.5),(1,1,15.5)] in page order.",
+      "basis": "Both maxima are now positive, so the encoded level streams carry real structure that the reader must honor.",
+      "falsifier": "A value is recovered but its row/definition level is zeroed or the second page is misaligned.",
+      "control": "q3",
+      "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file. The exact-source projection has separately registered support dependencies."
+        }
+      }
+    },
+    {
+      "id": "q101",
+      "role": "Narrower obligation",
+      "projectionOf": "q1",
+      "statement": "The parent is predicted to fail reading the absent level before producing the first value. The merge yields (0,0,12.5), (0,0,13.5), (0,0,14.5), (0,0,15.5) in order.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Read the two pages in the given order.",
+      "basis": "The two reader levels are identically zero. At eight bytes per double all 16 bytes on each page belong to values. The original report identifies an unsupported level read.",
+      "falsifier": "Either pin disagrees, including a merge that reads four values with any wrong level or switched byte boundary.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "level-read|[]"
+        },
+        "fix": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -81,14 +137,82 @@
       }
     },
     {
-      "id": "q4",
-      "briefId": "apache/parquet-java#3867.4",
-      "role": "Challenge",
-      "domain": "Use a repeated double column and two V1 pages written in memory with RLE repetition and definition levels. Store the original four doubles with repetition levels 0,1,0,1 and definition level 1 throughout.",
+      "id": "q102",
+      "role": "Narrower obligation",
+      "projectionOf": "q2",
+      "statement": "The parent still fails at its first omitted level. Merge returns (0,0) with each value 14.5, 15.5, 12.5, 13.5 in that order.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Reverse only the order of the two complete pages.",
+      "basis": "Reordering whole pages preserves internal order and their metadata but changes which two doubles lead the column.",
+      "falsifier": "A page is skipped, read twice, or retains its original position.",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "level-read|[]"
+        },
+        "fix": {
+          "return": "[0,0,14.5, 0,0,15.5, 0,0,12.5, 0,0,13.5]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q103",
+      "role": "Control",
+      "projectionOf": "q3",
+      "statement": "Both return the original four triples exactly.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Change only the original pages’ unused repetition-level header from PLAIN to RLE.",
+      "basis": "The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "falsifier": "Either reader consumes a byte from a value to find a zero level.",
+      "control": "Independent expected readback: The pinned regression uses the conventional RLE/RLE header as the required-column control.",
+      "expected": {
+        "parent": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        },
+        "fix": {
+          "return": "[0,0,12.5, 0,0,13.5, 0,0,14.5, 0,0,15.5]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file."
+        }
+      }
+    },
+    {
+      "id": "q104",
+      "role": "Narrower obligation",
+      "projectionOf": "q4",
       "statement": "Both must return [(0,1,12.5),(1,1,13.5),(0,1,14.5),(1,1,15.5)] in page order.",
+      "domain": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. Use a repeated double column and two V1 pages written in memory with RLE repetition and definition levels. Store the original four doubles with repetition levels 0,1,0,1 and definition level 1 throughout.",
       "basis": "Both maxima are now positive, so the encoded level streams carry real structure that the reader must honor.",
       "falsifier": "A value is recovered but its row/definition level is zeroed or the second page is misaligned.",
-      "control": "q3",
+      "control": "q103",
+      "expected": {
+        "parent": {
+          "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+        },
+        "fix": {
+          "return": "[0,1,12.5, 1,1,13.5, 0,1,14.5, 1,1,15.5]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -132,7 +256,8 @@
   "setup": null,
   "preservation": {
     "controls": [
-      "q3"
+      "q3",
+      "q103"
     ],
     "unexpectedDifferences": [],
     "contradictedProperties": [],
@@ -142,14 +267,14 @@
   },
   "metrics": {
     "sideConclusions": {
-      "open": 10
+      "open": 18
     },
     "timeToFirstUsefulSeconds": null,
     "maintainerQuestions": 0,
     "openFormalSides": 2
   },
   "questions": [],
-  "priorWork": null,
+  "priorWork": "Exact changed Java sources compiled at each locked revision with the declared checksum-bound released support JARs. The original setup stop and its receipts are retained below. The original-build questions remain separate from the qualified projection.",
   "setupLimitation": {
     "operation": "Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.",
     "receipts": [

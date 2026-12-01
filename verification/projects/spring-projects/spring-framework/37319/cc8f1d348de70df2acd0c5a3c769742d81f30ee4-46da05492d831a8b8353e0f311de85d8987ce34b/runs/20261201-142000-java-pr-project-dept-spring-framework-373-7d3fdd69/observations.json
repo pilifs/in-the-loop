@@ -1,0 +1,91 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "c6d0226b4534a8c97bcc134c4d57daf9fdd1c7d2b5055a1a2f9aa501227fa681",
+  "runtimeSha256": "61e93c18f136f0cadbd311d74e1930c4acd385638b65682c56c889250d1d6189",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "42146d7b021251e3f3ede1cd21c7d80951001b497e464539b7314ba5824cab01"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Base.class": "8e51a402350a60d990815cc523270bad7724991ceca956c7370085ba2edac7d7",
+        "PublicCaller$I.class": "8d6f1e7e983c4848b81f06cac81b95e96fc06620ff6b0fab7ac66ec8d42343ca",
+        "PublicCaller$IJ.class": "81b84286de848c00aa3f037bffd7d433c83294f7ccfb0d1dd27132b19e62428e",
+        "PublicCaller$J.class": "570cc7f09e247ec15e26d02821265f40ff04d96bac1ca9dac787e0cfd4759e4f",
+        "PublicCaller$JI.class": "713d10bf3cffed98b5a17a936f0b08c98608880544db115b544de9fe805c032e",
+        "PublicCaller$Mark.class": "27c4dec39659aecd3f5569de91c50634cf369017dd95153d47f504751f28f58e",
+        "PublicCaller$Ordinary.class": "8d59f9438a5823b344c830535002f71347fcf079dc02d3fac6aa1cd8c855cb5e",
+        "PublicCaller$Parent.class": "7a75d69d96d9b3eaa7d95d94f90faf60382d55cf57dc8ec619ed377e398ac13e",
+        "PublicCaller.class": "02051b7773d7b48a3cb393da8d0b9e3ee02a3b38222167561b7f049693a3134d",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[i, j, base]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[j, i, base]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[base]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[base]|[base]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[base]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[]|[base]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

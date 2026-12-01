@@ -1,0 +1,295 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37319",
+  "kind": "landed",
+  "summary": "Exclude hidden static methods from merged annotation lookup",
+  "revisions": {
+    "parent": "cc8f1d348de70df2acd0c5a3c769742d81f30ee4",
+    "fix": "46da05492d831a8b8353e0f311de85d8987ce34b"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/cc8f1d348de70df2acd0c5a3c769742d81f30ee4...46da05492d831a8b8353e0f311de85d8987ce34b",
+  "submittedHead": "1ef1118e051c75a3e66334f4e644b7527a00af74",
+  "targetTip": "804e491eda6e07a1232857aed87d561d2683576e",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37319.1",
+      "role": "Intent",
+      "domain": "Hierarchy with directly implemented interfaces [I,J].",
+      "statement": "Parent is predicted to return [\"i\",\"j\",\"base\"]. Landed returns [].",
+      "basis": "The scanner visits direct interfaces in declaration order before the superclass. A static method cannot override any of these declarations.",
+      "falsifier": "The parent takes a different route or the landed scanner returns an inherited mark.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[i, j, base]"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[i, j, base]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/change-plan/receipts/15b209bfa3d73016541e3d49a2137b5b6e39002bbffc0376c1ba6fff399de905.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37319.2",
+      "role": "Variation",
+      "domain": "Reverse only the implements clause to [J,I] on an otherwise identical child.",
+      "statement": "Parent [\"j\",\"i\",\"base\"] → landed [].",
+      "basis": "Declaration order changes the old candidates' visitation but cannot turn a hidden static method into an override.",
+      "falsifier": "The landed result acquires an annotation, or parent order fails to reverse the interface pair.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[j, i, base]"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[j, i, base]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/change-plan/receipts/dac6552a5e4d8190f33822c685f49a4404bf87c61b5ab13b159f5c008c2b287a.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37319.3",
+      "role": "Control",
+      "domain": "Use an ordinary instance override in another child and an annotated instance m in its base, no marked interfaces.",
+      "statement": "Both pins return [\"base\"] for the overridden method.",
+      "basis": "Java instance dispatch supplies a real override.",
+      "falsifier": "Fix also filters out the genuine override.",
+      "control": "Independent expected readback: Java instance dispatch supplies a real override.",
+      "expected": {
+        "parent": {
+          "return": "[base]"
+        },
+        "fix": {
+          "return": "[base]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[base]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[base]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/change-plan/receipts/7bf4fa28f39de3f93661e2e5323ca78fd030e2ed8e0c00ad260c2ef8ff4ac60d.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37319.4",
+      "role": "Challenge",
+      "domain": "Use the original static child method but select SUPERCLASS. Independently query Base.class.getDeclaredMethod(\"m\") with DIRECT.",
+      "statement": "Parent child lookup gives [\"base\"] → landed []. Both direct base lookups give [\"base\"].",
+      "basis": "Removing the parent relationship should leave the declaring method's own annotation available.",
+      "falsifier": "The merge removes the declaration's own annotation or follows an interface in SUPERCLASS mode.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[base]|[base]"
+        },
+        "fix": {
+          "return": "[]|[base]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[base]|[base]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|[base]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/change-plan/receipts/97b0e434e1585ccf123cf73a00d5c1bea640a5abca5d6249ca47eeade6075fa5.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Exclude hidden static methods from merged annotation lookup",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The landed tests call the package-level scanner on SUPERCLASS and TYPE_HIERARCHY. The public MergedAnnotations stream, registration-order reversal and direct declaration lookup remain predictions. Checking only the static method's own declared annotations misses the hierarchy scanner.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:58:36+00:00",
+      "receiptSha256": "4a5e058eaf10bbbfcc2202106389f19cbd9b4dba10dea7181b4eb491778915ea",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-7d3fdd69/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/bbdf9ce172a8c5a3e45cbeb80cdb3aa656d163cfaa97f75b68bcb155e826b4e1.json",
+        "job": "20261201-100000-java-pr-project-dept-spring-framework-373-1dfefd48",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2657.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

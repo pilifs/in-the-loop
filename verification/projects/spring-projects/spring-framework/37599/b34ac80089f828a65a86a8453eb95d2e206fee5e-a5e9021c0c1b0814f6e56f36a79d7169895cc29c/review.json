@@ -1,0 +1,299 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37599",
+  "kind": "landed",
+  "summary": "Freeze handler selectors when a predicate is built",
+  "revisions": {
+    "parent": "b34ac80089f828a65a86a8453eb95d2e206fee5e",
+    "fix": "a5e9021c0c1b0814f6e56f36a79d7169895cc29c"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/b34ac80089f828a65a86a8453eb95d2e206fee5e...a5e9021c0c1b0814f6e56f36a79d7169895cc29c",
+  "submittedHead": "4fa7e5e34dfa84c8e2dc87da5c6fbe13a1d39c9c",
+  "targetTip": "4892cf7a93ce3c679c92c00c383f0caf76645cb6",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37599.1",
+      "role": "Intent",
+      "domain": "Perform B then M.",
+      "statement": "Parent [p(String),q(String)] = [true,true] → landed [false,true].",
+      "basis": "Only the later predicate was built with a package matching java.lang.String.",
+      "falsifier": "Both landed predicates change together or the newly built one cannot see the added package.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "false|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-375-0272724b",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/change-plan/receipts/8f57270d26d7e3996635c1f8c82585dbf7f88131deba2ec540695d4795d3c7b5.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37599.2",
+      "role": "Variation",
+      "domain": "Reverse only the operations to M then B.",
+      "statement": "Both give [true,true].",
+      "basis": "Both builds now follow the builder mutation.",
+      "falsifier": "The retained predicate fails to include a selector present at its construction.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "true|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-375-0272724b",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/change-plan/receipts/e3ab111d7aafceb6359e4ca2236f9f0707d90f80389a23d4acab47e60ba18e25.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37599.3",
+      "role": "Control",
+      "domain": "Perform B then M but test a concrete org.example.api.Controller fixture.",
+      "statement": "Both p and q match on both revisions.",
+      "basis": "The original package was included throughout.",
+      "falsifier": "Earlier selectors disappear when the builder gains a package.",
+      "control": "Independent expected readback: The original package was included throughout.",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "true|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-375-0272724b",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/change-plan/receipts/f658a0e5582298b3976cbe9801d49122646667258b8dc2937d6030614bec7931.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37599.4",
+      "role": "Challenge",
+      "domain": "With B then M use a fresh second builder mutation assignableType(Runnable.class). Test a fixture outside both packages implementing Runnable against the same p and a new build.",
+      "statement": "Parent gives [true,true], landed [false,true].",
+      "basis": "Selector sources are disjunctive and share the same snapshot boundary.",
+      "falsifier": "A package-only defensive copy leaves the earlier predicate matching the added type.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "false|true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false|true"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-375-0272724b",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/change-plan/receipts/d2624e5257eb41aaf6b045ab500daf5372e7dbb8d97c8cef9adccc348b61f9a1.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Freeze handler selectors when a predicate is built",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports a failing assertion before the change. HandlerTypePredicateTests exercises all three collections. Testing only the newest build misses mutation of predicates already in use.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-spring-framework-375-0272724b",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T15:03:47+00:00",
+      "receiptSha256": "445ca55e15b3d29499b5f65f6178f3c6b76bb76eb3d22b6866660aff7655cb5c",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-spring-framework-375-0272724b/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/45e1f74ed3b39497db253a3fa0ddeca9ec4fa25e00e3205aa8540709c11d0a20.json",
+        "job": "20261201-100000-java-pr-project-dept-spring-framework-375-d76fe645",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2982.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "adea63d2be91f62b1cbb8ec6df7a7235d6fd27ee855364fe2db166fc18a85c91",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

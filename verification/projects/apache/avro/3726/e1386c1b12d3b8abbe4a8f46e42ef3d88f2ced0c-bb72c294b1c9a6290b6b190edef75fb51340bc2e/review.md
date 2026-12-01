@@ -22,10 +22,10 @@ Falsifier — Landed swallows the schema error, leaks its unchecked class, or lo
 
 Independent control — q3
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/79ef350169c4279bca7039832c89dbabc309a3e98ddc487583b6e8c64eedbb21.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/a892c81f5d676530efb431348764d6083319af2ae6817d61b8a0e3a1cb3029ba.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "SchemaParseException"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json)
-- **fix** · finite original JVM · matched. {"return": "IOException|Invalid schema in metadata: avro.schema|SchemaParseException"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json)
+- **parent** · finite original JVM · matched. {"return": "SchemaParseException"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json)
+- **fix** · finite original JVM · matched. {"return": "IOException|Invalid schema in metadata: avro.schema|SchemaParseException"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json)
 
 ### Variation · q2
 
@@ -39,10 +39,10 @@ Falsifier — A reader now rejects valid schema metadata or consumes data out of
 
 Independent control — q3
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/d000566b7ea1852ff516f9144cb00fe93f2384b9cd236e1b9e18e156fa0fd117.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/d4050320238046a09bcd0a4ec2c14f8acfa0b0b153c9ef466808ce3e1b4bf3b2.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "INT|[4, 9]|false"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json)
-- **fix** · finite original JVM · matched. {"return": "INT|[4, 9]|false"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json)
+- **parent** · finite original JVM · matched. {"return": "INT|[4, 9]|false"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json)
+- **fix** · finite original JVM · matched. {"return": "INT|[4, 9]|false"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json)
 
 ### Control · q3
 
@@ -56,10 +56,10 @@ Falsifier — The ordinary reader cannot decode the writer's output.
 
 Independent control — Independent expected readback: This removes only the metadata-view seam.
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/d40dad05d99f978ee5e0548f7d6385cb69e3100e4e3b170690c68c05fb3f41f6.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/3423c25cf8e3eebd30eca28710956e196f12c55795360ec708bb4e19b50b8af0.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "INT|[4, 9]|false"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json)
-- **fix** · finite original JVM · matched. {"return": "INT|[4, 9]|false"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json)
+- **parent** · finite original JVM · matched. {"return": "INT|[4, 9]|false"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json)
+- **fix** · finite original JVM · matched. {"return": "INT|[4, 9]|false"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json)
 
 ### Challenge · q4
 
@@ -73,10 +73,27 @@ Falsifier — The landed error has the invalid-schema message, a parse cause, or
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — Compare the parent readback for ['4'] with the registered prediction. Expected {'return': 'NullPointerException'}, observed {'return': 'SchemaParseException'}. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/44c20ed2e825d3f666b70d0b32dd5585a79c795cb52bbb68aca6fba435122ada.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/result.json)
+The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — Compare the parent readback for ['4'] with the registered prediction. Expected {'return': 'NullPointerException'}, observed {'return': 'SchemaParseException'}. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/6a1f73c877faee200984332740cb4c0f29c2e85490c6e452b14af904426134d8.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/result.json)
 
-- **parent** · finite original JVM · unexpected difference. {"return": "SchemaParseException"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json)
-- **fix** · finite original JVM · matched. {"return": "IOException|Missing required metadata: avro.schema|null"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/observations.json)
+- **parent** · finite original JVM · unexpected difference. {"return": "SchemaParseException"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json)
+- **fix** · finite original JVM · matched. {"return": "IOException|Missing required metadata: avro.schema|null"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json)
+
+### Narrower obligation · q5
+
+The parent exposes an unchecked failure. The landing reports the missing-metadata IOException, with no parse cause.
+
+The valid two-record container with only the schema metadata view returning null. Classify checked I/O versus unchecked failures and inspect the landed diagnostic and cause.
+
+The explicit absent-value branch is before parsing in the landed reader. The paired forecast of a specific parent exception remains separate.
+
+Falsifier — The parent accepts the missing value, or the landed checked message or immediate cause differs.
+
+Independent control — q3
+
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/660c5c71d826c7155c1994a9caa8f47687e21f370c8cad31e4077deab4785704.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "unchecked"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json)
+- **fix** · finite original JVM · matched. {"return": "checked|Missing required metadata: avro.schema|true"} [Evidence](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/observations.json)
 
 ### Formal obligation · general
 
@@ -103,15 +120,25 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 0 maintainer question(s).
+2 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 30.2 minutes after submission.
+
+Attempt `20261201-142000-java-pr-project-dept-avro-3726-64de4f9d` used an earlier registration. [Original execution](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/execution.json)
 
 The change-plan attempt `20261201-142000-java-pr-project-dept-avro-3726-64de4f9d` first stopped at Compare the parent readback for ['4'] with the registered prediction. Expected {'return': 'NullPointerException'}, observed {'return': 'SchemaParseException'}. [Original receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/44c20ed2e825d3f666b70d0b32dd5585a79c795cb52bbb68aca6fba435122ada.json)
 
 [`20261201-142000-java-pr-project-dept-avro-3726-64de4f9d` job specification](../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d.json)
 
-[Execution record and original classpath](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/execution.json)
+The change-plan attempt `20261201-142000-java-pr-project-dept-avro-3726-4218840f` first stopped at Compare the parent readback for ['4'] with the registered prediction. Expected {'return': 'NullPointerException'}, observed {'return': 'SchemaParseException'}. [Original receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/change-plan/receipts/6a1f73c877faee200984332740cb4c0f29c2e85490c6e452b14af904426134d8.json)
+
+[`20261201-142000-java-pr-project-dept-avro-3726-4218840f` job specification](../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-avro-3726-4218840f.json)
+
+## Paired-check limitation
+
+The change plan requires the original parent to satisfy its frozen prediction before it can qualify the change. The independent caller confirmed the differing parent result in this attempt. [First operation and receipt](runs/20261201-142000-java-pr-project-dept-avro-3726-64de4f9d/change-plan/receipts/44c20ed2e825d3f666b70d0b32dd5585a79c795cb52bbb68aca6fba435122ada.json)
+
+[Execution record and original classpath](runs/20261201-142000-java-pr-project-dept-avro-3726-4218840f/execution.json)
 
 [Job states, qualified conclusions and reproduction details](review.json)

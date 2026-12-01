@@ -1,0 +1,94 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/lucene/pull/16530",
+  "revisions": {
+    "parent": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60",
+    "fix": "7fbd268187fbac24853291acb098f03e65233ba1"
+  },
+  "job": "20261201-142000-java-pr-project-dept-lucene-16530-c9db178d",
+  "planSha256": "d774e88f2775dedea762beadd28eb7a8e56cc38e2a08b1bb40114650de0b4d67",
+  "handoffSha256": "de3a59e9c9e4451e5de0731283af321f3163d62d1e9ac89e3f1b751aa431151d",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[]|11|22"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[]|11|22"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[x]|11"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "false|[]|[x]|11|11"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[x, y]|11|22"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[y, x]|11|22"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[x]|11"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "true|[x]|[]|11"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/lucene-core-11.0.0-SNAPSHOT.jar",
+          "sha256": "e387244ad8fa00c9141458818d5327fedc6e07deaa7cb37b138bd8678b8fc7ee"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/lucene-core-11.0.0-SNAPSHOT.jar",
+          "sha256": "5112242150f2047684b28f4465472b4ab020b6acf0f0adf1f8d49cb6ebd205c9"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

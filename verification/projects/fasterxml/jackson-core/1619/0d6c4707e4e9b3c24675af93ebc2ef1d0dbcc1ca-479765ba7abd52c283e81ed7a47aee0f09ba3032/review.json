@@ -23,6 +23,14 @@
       "basis": "The supplied consumer explicitly drains its argument to EOF. A sequence presents both token streams in construction order.",
       "falsifier": "A trailing value disappears on the landed pin, or the callback sees a different order.",
       "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1, 2]"
+        },
+        "fix": {
+          "return": "[1, 2, 3]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -45,6 +53,14 @@
       "basis": "Token order inside each parser remains fixed.",
       "falsifier": "The new implementation emits [1,2,3] after reversal or truncates at 3.",
       "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[3]"
+        },
+        "fix": {
+          "return": "[3, 1, 2]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -67,6 +83,14 @@
       "basis": "The nextToken implementation switches delegates at EOF on both revisions.",
       "falsifier": "Either revision loses the second stream.",
       "control": "Independent expected readback: The nextToken implementation switches delegates at EOF on both revisions.",
+      "expected": {
+        "parent": {
+          "return": "[1, 2, 3]"
+        },
+        "fix": {
+          "return": "[1, 2, 3]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -89,6 +113,14 @@
       "basis": "Typed binding reaches the parser through a distinct public entry.",
       "falsifier": "Only the tree overload sees the complete sequence.",
       "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1, 2]"
+        },
+        "fix": {
+          "return": "[1, 2, 3]"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -111,6 +143,14 @@
       "basis": "JsonParserDelegate forwards nextValue directly and JsonParserSequence does not override it. The sequence has another value to offer at that apparent EOF.",
       "falsifier": "nextValue itself traverses B before signaling exhaustion.",
       "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1, 2]|3"
+        },
+        "fix": {
+          "return": "[1, 2]|3"
+        }
+      },
       "sides": {
         "parent": {
           "kind": "open",
@@ -171,7 +211,7 @@
     "openFormalSides": 2
   },
   "questions": [],
-  "priorWork": null,
+  "priorWork": "Complete classpath build from this exact Jackson Core revision, its original resources and version template, and the FastDoubleParser 2.0.1 dependency named in its own POM. The original setup stop and its receipts are retained below. Every executed product class in this deployment is compiled from the pinned project sources.",
   "setupLimitation": {
     "operation": "Resolve the original tools.jackson:jackson-base:3.1.5-SNAPSHOT parent POM. The recorded fetch was withheld as absent.",
     "receipts": [

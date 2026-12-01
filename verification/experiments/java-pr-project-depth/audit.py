@@ -34,6 +34,10 @@ def local_links(page):
 
 def verify_sources(directory, pair, totals):
     handoff = evidence.load(directory / "handoff.json")
+    original = handoff["originalSetup"]
+    require(original["request"] == pair["setup"]["request"] and original["case"] == pair["setup"]["case"]
+            and evidence.digest((ROOT / original["lock"]).read_bytes()) == original["lockSha256"],
+            "the source handoff lost its original input lock")
     task = next(t for t in handoff["tasks"] if t["task"] == "source-runtime")
     request = evidence.load(ROOT / handoff["setup"]["request"])
     case = next(c for c in request["cases"] if c["case"] == pair["setup"]["case"])
@@ -47,8 +51,23 @@ def verify_sources(directory, pair, totals):
         paths = source["sourceSha256"]
         require(set(source["selected"]) <= paths.keys(), "missing selected production source")
         for path, checksum in paths.items():
-            original = subprocess.check_output(["git", "--git-dir", str(mirror), "show", build["revision"] + ":" + path])
-            require(evidence.digest(original) == checksum, "source differs from its pinned Git blob: " + path)
+            contents = subprocess.check_output(["git", "--git-dir", str(mirror), "show", build["revision"] + ":" + path])
+            require(evidence.digest(contents) == checksum, "source differs from its pinned Git blob: " + path)
+        if source.get("wholeModule"):
+            tracked = subprocess.check_output(["git", "--git-dir", str(mirror), "ls-tree", "-r", "--name-only",
+                                               build["revision"], *source["sourceRoots"]], text=True).splitlines()
+            expected = {p for p in tracked if p.endswith(".java") and not p.endswith("/module-info.java")}
+            require(set(source["selected"]) == expected, "the full classpath build omitted Java sources")
+            module = case["case"].rsplit("-", 1)[0]
+            require(not any(jar["name"].startswith(module + "-") for jar in build["dependencies"]),
+                    "a released subject JAR could provide a project class")
+            for template, record in source["generated"].items():
+                body = subprocess.check_output(["git", "--git-dir", str(mirror), "show", build["revision"] + ":" + template])
+                for token, value in record["substitutions"].items():
+                    body = body.replace(token.encode(), value.encode())
+                require(evidence.digest(body) == record["javaSha256"], "generated version differs from the pinned template")
+            require(all(build["jars"][0]["members"].get(name) == checksum for name, checksum in source["resources"].items()),
+                    "a packaged original runtime resource differs")
         if source["sourceClosure"]:
             require(not build["dependencies"] and not source["supportCoordinates"], "the JDK-only closure acquired a dependency")
         else:

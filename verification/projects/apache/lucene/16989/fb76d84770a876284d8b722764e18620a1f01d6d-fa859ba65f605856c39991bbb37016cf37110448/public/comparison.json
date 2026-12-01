@@ -66,6 +66,26 @@
           "return": "absent,1|c,absent|a,7|c,absent"
         }
       }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "args": [
+        "5"
+      ],
+      "history": "Inspect the public FieldInfosFormat.write signature and the target segment’s numeric-only metadata publication on the registered serial history.",
+      "prediction": "Both revisions supply directory, segment, suffix, FieldInfos and IOContext. The observed publication includes the numeric field and omits the unapplied binary field.",
+      "basis": "The public codec signature defines the observer inputs. An independent completed update and its snapshot readback establish the two exposed boundaries.",
+      "refutation": "An extra cutoff parameter or a binary tag in the numeric-only publication.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"
+        },
+        "fix": {
+          "return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"
+        }
+      }
     }
   ]
 }

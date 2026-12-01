@@ -1,0 +1,272 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/pull/16989",
+  "kind": "landed",
+  "summary": "Publish a segment's field metadata only when the update is eligible",
+  "revisions": {
+    "parent": "fb76d84770a876284d8b722764e18620a1f01d6d",
+    "fix": "fa859ba65f605856c39991bbb37016cf37110448"
+  },
+  "compare": "https://github.com/apache/lucene/compare/fb76d84770a876284d8b722764e18620a1f01d6d...fa859ba65f605856c39991bbb37016cf37110448",
+  "submittedHead": "1f24c3bfe49a250fa1c0348a90d33e15457ad5f0",
+  "targetTip": "fb76d84770a876284d8b722764e18620a1f01d6d",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16989.1",
+      "role": "Intent",
+      "domain": "Order [publish metadata generation, tag becomes eligible]. Inspect only that publication for presence and advertised type of tag.",
+      "statement": "Parent is predicted to advertise tag as BINARY while writing the eligible numeric change. Landed must omit tag in that generation and retain num as NUMERIC.",
+      "basis": "The only queued tag change belongs to a later generation. The codec's metadata callback exposes what the writer advertises before a subsequent reader consumes it.",
+      "falsifier": "The landed metadata lists tag already, or drops num.",
+      "control": "q3",
+      "blocker": "The ordinary completed-update fixture can observe each FieldInfosFormat publication but cannot identify a still-ineligible field update at the target generation. The broader overlap claim remains open.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The ordinary completed-update fixture can observe each FieldInfosFormat publication but cannot identify a still-ineligible field update at the target generation. The broader overlap claim remains open."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The ordinary completed-update fixture can observe each FieldInfosFormat publication but cannot identify a still-ineligible field update at the target generation. The broader overlap claim remains open."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16989.2",
+      "role": "Variation",
+      "domain": "Reverse only that relative order to [tag becomes eligible, publish metadata generation]. Keep the target segment, field names and values fixed.",
+      "statement": "Both must now include tag as BINARY alongside num as NUMERIC.",
+      "basis": "Reversing the cutoff relationship makes the first tag update eligible for this publication.",
+      "falsifier": "Landed permanently suppresses the field, or a pin records the wrong type.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[NUMERIC,BINARY]"
+        },
+        "fix": {
+          "return": "[NUMERIC,BINARY]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[NUMERIC,BINARY]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[NUMERIC,BINARY]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/a4e34c358dd2ed6cf5d1b39f8fb5949b7e21d498fa511e79db48a3de67ca291f.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16989.3",
+      "role": "Control",
+      "domain": "Publish only the numeric change in a segment where tag has never been requested. Use a separate seed segment with tag=\"c\".",
+      "statement": "Both advertise num as NUMERIC and omit tag from the target's field metadata.",
+      "basis": "A field in a different segment cannot establish a local column.",
+      "falsifier": "Target metadata registers tag merely because it exists elsewhere in the index.",
+      "control": "Independent expected readback: A field in a different segment cannot establish a local column.",
+      "expected": {
+        "parent": {
+          "return": "[NUMERIC,absent]"
+        },
+        "fix": {
+          "return": "[NUMERIC,absent]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[NUMERIC,absent]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[NUMERIC,absent]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/3e5d2a24e3d010c59749cc3268a149816e27012184a087e9fc3eaf6a2a37d06c.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16989.4",
+      "role": "Challenge",
+      "domain": "On a completed update history, capture a DirectoryReader before changing target A.tag, then update it to a, commit and open an independent reader. Read A and seed C by unique term and map the hit to its leaf before each advanceExact.",
+      "statement": "Both pins should expose A.tag absent in the old snapshot, a in the new, and C.tag=c in both. The new A.num must still be 7.",
+      "basis": "An advertised field must have usable stored values while the old reader retains its original generation.",
+      "falsifier": "The old reader changes, or the new reader advertises tag but cannot retrieve its bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent,1|c,absent|a,7|c,absent"
+        },
+        "fix": {
+          "return": "absent,1|c,absent|a,7|c,absent"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absent,1|c,absent|a,7|c,absent"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "absent,1|c,absent|a,7|c,absent"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/9fe08d87d96db8558d425f961baa03d444fb9a57e7b0b0f9a478825c3f9bdbc5.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Publish a segment's field metadata only when the update is eligible",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the older writer could close at a subsequent merge. The landed regression checks a usable writer and exact numeric/binary values after overlap. Capturing metadata at its first public codec boundary tests the preceding inconsistency directly. Only the finished case needs to consume the resulting values.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:58:21+00:00",
+      "receiptSha256": "19d21bc025209246aea92d86afc1eaae79e1eacdb8c64c07a8542ad4e067281d",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/34fd14cd6e6f705ccb2504c4baed90f95cc202e70b4fe7648d1b26714a6fcb48.json",
+        "job": "20261201-100000-java-pr-project-dept-lucene-16989-landed-84cd0a65",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 4,
+      "finite original JVM": 6
+    },
+    "timeToFirstUsefulSeconds": 2642.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

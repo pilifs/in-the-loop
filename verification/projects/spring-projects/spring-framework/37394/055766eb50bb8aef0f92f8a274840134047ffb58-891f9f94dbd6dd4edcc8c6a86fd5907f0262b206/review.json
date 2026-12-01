@@ -1,0 +1,387 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37394",
+  "kind": "landed",
+  "summary": "Remove a colliding key through the map’s live key set",
+  "revisions": {
+    "parent": "055766eb50bb8aef0f92f8a274840134047ffb58",
+    "fix": "891f9f94dbd6dd4edcc8c6a86fd5907f0262b206"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/055766eb50bb8aef0f92f8a274840134047ffb58...891f9f94dbd6dd4edcc8c6a86fd5907f0262b206",
+  "submittedHead": "751251815cc70f8ff34a55283ffaeb5fc4552a82",
+  "targetTip": "9b93e5f635dd6576cf049f8e1f8f623968c88047",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37394.1",
+      "role": "Intent",
+      "domain": "Compose (A, B) and remove k.",
+      "statement": "Both initially show A and return true from removal. Parent then shows B, with only the second map retaining k. Landed has no k in any map.",
+      "basis": "Map.keySet is backed by the map. Removal of the key removes its mapping.",
+      "falsifier": "A false removal flag, wrong initial value, or a surviving landed mapping.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|true|B|null|B"
+        },
+        "fix": {
+          "return": "A|true|null|null|null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A|true|B|null|B"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A|true|null|null|null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/receipts/0307be15ef189fa5afd0af6546b42d7cef2eb0daa4ffdef08252f8045c641886.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37394.2",
+      "role": "Variation",
+      "domain": "Reverse only the order in which the two maps are passed to compositeMap.",
+      "statement": "Both initially show B. Parent returns true and reveals A. Landed returns true and removes k from both.",
+      "basis": "The first map supplies the visible mapping at a collision.",
+      "falsifier": "Reversal picks A initially or removal exposes A on the landed code.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "B|true|A|A|null"
+        },
+        "fix": {
+          "return": "B|true|null|null|null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "B|true|A|A|null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "B|true|null|null|null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/receipts/201ea1f89202b45b1e523559943283cb302ea974394aded706fd7f7d62a2fb7e.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37394.3",
+      "role": "Control",
+      "domain": "Remove absent key z using the same live view.",
+      "statement": "Both return false and keep k mapped to A, with B still hidden.",
+      "basis": "Neither backing set contains z.",
+      "falsifier": "A mutation to either backing map or a true return.",
+      "control": "Independent expected readback: Neither backing set contains z.",
+      "expected": {
+        "parent": {
+          "return": "A|false|A|A|B"
+        },
+        "fix": {
+          "return": "A|false|A|A|B"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A|false|A|A|B"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A|false|A|A|B"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/receipts/6fca59df2c4798bc91f0367ecc942e419a03d5b3edc3856b13f6655baeeb15b5.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37394.4",
+      "role": "Challenge",
+      "domain": "On fresh maps, keep the original key view and remove k twice.",
+      "statement": "Parent returns [true,true] and finally lacks k. Landed returns [true,false] and finally lacks k.",
+      "basis": "A live view must reflect the first removal when called again.",
+      "falsifier": "An incorrect second boolean or k still present after both removals.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|true|true|null|null|null"
+        },
+        "fix": {
+          "return": "A|true|false|null|null|null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A|true|true|null|null|null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A|true|false|null|null|null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/receipts/b7336a366a22ebc27ccd104d8ef3196437c1610f3021b2cabf5f3efc847f0998.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "spring-projects/spring-framework#37394.5",
+      "role": "Remaining defect",
+      "domain": "Remove Map.entry(k,A) through m.entrySet() on the original colliding maps, then inspect m.get(k).",
+      "statement": "Both are predicted to return true and expose B. A removal through the entry view that removes the corresponding mapping should leave k absent.",
+      "basis": "The two Map.Entry objects differ in value. Removing the visible entry by equality does not match the hidden one.",
+      "falsifier": "Landed also removes the differently valued hidden mapping.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|true|B|null|B"
+        },
+        "fix": {
+          "return": "A|true|B|null|B"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A|true|B|null|B"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A|true|B|null|B"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/receipts/499f1ea3f07656e0b8b5c494d9a17be99cb18d3c304048eaf6e42fccf26d6821.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "spring-projects/spring-framework#37394.6",
+      "role": "Remaining defect",
+      "domain": "Remove Map.entry(k,B) from the composite entry set while A hides it. Inspect the second backing map.",
+      "statement": "Both are predicted to return false and leave A visible, yet erase the hidden B from the second map. Removing an absent view element should leave its backing state intact.",
+      "basis": "FilteredCollection.remove removes from its delegate before testing visibility.",
+      "falsifier": "The hidden B survives the failed removal on the landed revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|false|A|A|null"
+        },
+        "fix": {
+          "return": "A|false|A|A|null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A|false|A|A|null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A|false|A|A|null"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/receipts/1d4d3bb74e1055d8c2bf5de0e01f5ab6e65ed56d862a5ce8fdc1eda846a3eb07.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Remove a colliding key through the map’s live key set",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR reports the hidden value becoming visible through keySet. The regression calls the package-private CompositeMap constructor. The public factory reaches that same implementation. Checking only the removal boolean misses the bug. The entry-view prediction remains open.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+      "finishedAt": "2026-12-01T14:58:42+00:00",
+      "receiptSha256": "cce42ce72beac584ee4e9b1af0933ffe67d0023c2c7d1a1ffa68421c505bbe23",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-spring-framework-373-4380cc07/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/38596700d7351f2175aa2d2d6b422b0ce06c71c50ae3cb6128f91584136f0b06.json",
+        "job": "20261201-100000-java-pr-project-dept-spring-framework-373-907cd4f4",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2677.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

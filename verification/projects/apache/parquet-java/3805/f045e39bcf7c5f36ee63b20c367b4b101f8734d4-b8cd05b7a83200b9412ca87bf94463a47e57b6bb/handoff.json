@@ -1,0 +1,367 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/parquet-java/pull/3805",
+  "revisions": {
+    "parent": "f045e39bcf7c5f36ee63b20c367b4b101f8734d4",
+    "fix": "b8cd05b7a83200b9412ca87bf94463a47e57b6bb"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-project-depth-sources/request.json",
+    "case": "parquet-java-3805",
+    "record": "verification/setups/java-pr-project-depth-sources/setup-record.json",
+    "created": false
+  },
+  "originalSetup": {
+    "request": "verification/setups/java-pr-project-depth/request.json",
+    "case": "parquet-java-3805",
+    "record": "verification/setups/java-pr-project-depth/setup-record.json",
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "lockSha256": "ca147183391381f4535ecb3a02455407b6ae37bffc85df39f63d7c14e4b43671"
+  },
+  "lock": "verification/setups/java-pr-project-depth-sources/input-lock.json",
+  "lockSha256": "bc0d5c03c0839de1019a3c594e981b800e8938b8d189b02609bfa88f384b97d0",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "source-runtime",
+      "level": "builds",
+      "operation": "verification/readiness/b649734754b232d64f60cbc6411a7e5ee0e5ebc5db265d92b42e1da97e7e6fd3.json",
+      "receipt": "verification/readiness/receipts/b649734754b232d64f60cbc6411a7e5ee0e5ebc5db265d92b42e1da97e7e6fd3.json",
+      "receiptKey": "b649734754b232d64f60cbc6411a7e5ee0e5ebc5db265d92b42e1da97e7e6fd3",
+      "job": "20261201-144000-java-pr-project-dept-parquet-java-3805-so-58340ace",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "df1075da9dfde01bb209bbca6ed08e6ed6eb55ddda08dca2bf848fc5ca02b6e3",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime/artifacts-parent.json",
+          "sha256": "60447913ee06941fec83b10df56cf1266b883feecf1487a0d4922966edf35183",
+          "contents": {
+            "case": "parquet-java-3805",
+            "revision": "f045e39bcf7c5f36ee63b20c367b4b101f8734d4",
+            "step": "parent",
+            "jars": [
+              {
+                "name": "parquet-java-3805-exact.jar",
+                "bytes": 49054,
+                "sha256": "9487176ba8c306ba487c7b06b537f6077a3f05b6ecfb70219d72455495f67f4c",
+                "members": {
+                  "org/apache/parquet/hadoop/InternalParquetRecordWriter.class": "648ca64b03fc56a0a4d25e17252f2f322fdd331b65d94d454ff2146522e37f1c",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$AlignmentStrategy.class": "f9deccbd0bb8b5026275d30e51f23aef987616459ff136ec2c50c558255d66b4",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$IOCallable.class": "bd6e157f5ce11589e0f09c4949b1e6055207fb326619421a75d809d514d3edfd",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$IORunnable.class": "0f66233d0cc98b271d6ed6eb6d08072d38d1105b5a1d0af1e9ce98e96791ad2f",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$Mode.class": "24bfb015929b6a4447910aac594d09728a497c52f05e0154d84c6b41d04f6593",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$NoAlignment.class": "a06a4730cc0233bf1c6c93b3a7d333591efb9ad35f46e97c3818687fe286dfdc",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$PaddingAlignment.class": "13ddebc6e5de7fa58bdbf3f06e0c741962e46d10bb4fdf82ff9a65a73a64ef8a",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$1.class": "9463a77357ce7ec7ac9d52b03bf08ec2a24b472678e60a011e4948a21731e1c6",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$2.class": "a243e40546c8b055a74aab750570da7d2bc0f4ca62129bb3e58035cba1649255",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$3.class": "e7dcc0819aad23bd89f362f7a92e2a3b7738e16f974177bc4c58619316587000",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$4.class": "46fd6143cc14f96bbce3a7405b40157522d813204f329f7f65f405d38705dab4",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE.class": "309740f6a913700a0fe7bb5eee0d3407edb25dc586c7c85f972413c9070c3e22",
+                  "org/apache/parquet/hadoop/ParquetFileWriter.class": "e24e4c3029d0f31820c1320c11c2cae69a07c0d0a7e5d87714b6cfbbe836f4eb",
+                  "org/apache/parquet/hadoop/ParquetWriter$Builder.class": "cf57aab701f568aaee7fe92643ef8ac0e544b32ef0abc9ec13aa065333851264",
+                  "org/apache/parquet/hadoop/ParquetWriter.class": "dff6fe88bbd44ea197e0fa94454825ba43c63b4c0dda1edc72977e1b3ae3f490"
+                },
+                "changedClasses": {
+                  "org/apache/parquet/hadoop/InternalParquetRecordWriter.class": "648ca64b03fc56a0a4d25e17252f2f322fdd331b65d94d454ff2146522e37f1c",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$AlignmentStrategy.class": "f9deccbd0bb8b5026275d30e51f23aef987616459ff136ec2c50c558255d66b4",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$IOCallable.class": "bd6e157f5ce11589e0f09c4949b1e6055207fb326619421a75d809d514d3edfd",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$IORunnable.class": "0f66233d0cc98b271d6ed6eb6d08072d38d1105b5a1d0af1e9ce98e96791ad2f",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$Mode.class": "24bfb015929b6a4447910aac594d09728a497c52f05e0154d84c6b41d04f6593",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$NoAlignment.class": "a06a4730cc0233bf1c6c93b3a7d333591efb9ad35f46e97c3818687fe286dfdc",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$PaddingAlignment.class": "13ddebc6e5de7fa58bdbf3f06e0c741962e46d10bb4fdf82ff9a65a73a64ef8a",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$1.class": "9463a77357ce7ec7ac9d52b03bf08ec2a24b472678e60a011e4948a21731e1c6",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$2.class": "a243e40546c8b055a74aab750570da7d2bc0f4ca62129bb3e58035cba1649255",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$3.class": "e7dcc0819aad23bd89f362f7a92e2a3b7738e16f974177bc4c58619316587000",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$4.class": "46fd6143cc14f96bbce3a7405b40157522d813204f329f7f65f405d38705dab4",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE.class": "309740f6a913700a0fe7bb5eee0d3407edb25dc586c7c85f972413c9070c3e22",
+                  "org/apache/parquet/hadoop/ParquetFileWriter.class": "e24e4c3029d0f31820c1320c11c2cae69a07c0d0a7e5d87714b6cfbbe836f4eb",
+                  "org/apache/parquet/hadoop/ParquetWriter$Builder.class": "cf57aab701f568aaee7fe92643ef8ac0e544b32ef0abc9ec13aa065333851264",
+                  "org/apache/parquet/hadoop/ParquetWriter.class": "dff6fe88bbd44ea197e0fa94454825ba43c63b4c0dda1edc72977e1b3ae3f490"
+                }
+              }
+            ],
+            "dependencies": [
+              {
+                "name": "parquet-hadoop-1.18.2.jar",
+                "bytes": 1655471,
+                "sha256": "746b75a9b3171a6daebe9d1ee4e152fb95f9c0d63f92b5e51790e88bd13b88a1"
+              },
+              {
+                "name": "parquet-column-1.18.2.jar",
+                "bytes": 3265116,
+                "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6"
+              },
+              {
+                "name": "parquet-encoding-1.18.2.jar",
+                "bytes": 835487,
+                "sha256": "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1"
+              },
+              {
+                "name": "jts-core-1.20.0.jar",
+                "bytes": 1239978,
+                "sha256": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf"
+              },
+              {
+                "name": "parquet-format-structures-1.18.2.jar",
+                "bytes": 868158,
+                "sha256": "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509"
+              },
+              {
+                "name": "javax.annotation-api-1.3.2.jar",
+                "bytes": 26586,
+                "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b"
+              },
+              {
+                "name": "parquet-common-1.18.2.jar",
+                "bytes": 131242,
+                "sha256": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f"
+              },
+              {
+                "name": "parquet-jackson-1.18.2.jar",
+                "bytes": 2448512,
+                "sha256": "dc20428b547c6376ae7dfa20c30a62c326b7e4ed4915ba5370ae7d7b0859408d"
+              },
+              {
+                "name": "snappy-java-1.1.10.12.jar",
+                "bytes": 2448671,
+                "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732"
+              },
+              {
+                "name": "aircompressor-2.0.3.jar",
+                "bytes": 255256,
+                "sha256": "b86bb66f610079e0bf790d62e2ff68853eb0dc4748a6d68ae28bce92b68094aa"
+              },
+              {
+                "name": "commons-pool-1.6.jar",
+                "bytes": 111119,
+                "sha256": "46c42b4a38dc6b2db53a9ee5c92c63db103665d56694e2cfce2c95d51a6860cc"
+              },
+              {
+                "name": "zstd-jni-1.5.7-24.jar",
+                "bytes": 6483095,
+                "sha256": "79f5e678ce437f09d5ab55df1c6e7fc8cf6a2eb8e73052f34b143464062fcb0b"
+              },
+              {
+                "name": "slf4j-api-1.7.33.jar",
+                "bytes": 41473,
+                "sha256": "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a"
+              },
+              {
+                "name": "hadoop-client-api-3.4.2.jar",
+                "bytes": 19665963,
+                "sha256": "607c0299f4df33013bd0a0f37c8cf255c635bbaddd247b8fec68c210cc17d19f"
+              },
+              {
+                "name": "hadoop-client-runtime-3.4.2.jar",
+                "bytes": 30502934,
+                "sha256": "18d071c7f72f8a946677b398a57af9c7afa2dd41a81023c310f99373fec200b3"
+              },
+              {
+                "name": "commons-logging-1.3.0.jar",
+                "bytes": 70816,
+                "sha256": "66d3c980470b99b0c511dad3dfc0ae7b265ec1fb144e96bc0253a8a175fd34d9"
+              },
+              {
+                "name": "jsr305-3.0.2.jar",
+                "bytes": 19936,
+                "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+              }
+            ],
+            "build": {
+              "sourceRoots": [
+                "parquet-hadoop/src/main/java"
+              ],
+              "sourceClosure": false,
+              "wholeModule": false,
+              "selected": [
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/InternalParquetRecordWriter.java",
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/ParquetFileWriter.java",
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/ParquetWriter.java"
+              ],
+              "sourceSha256": {
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/InternalParquetRecordWriter.java": "d9fe00a6378f4a8629c0aabd45150a8eceef3e645175b457702211ade6a4bf17",
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/ParquetFileWriter.java": "f00f26cf919a14cdd8da2e316b73697dbdf1d6d1f2ed04bcd1afe83b4c1211e2",
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/ParquetWriter.java": "d28e8b05e72b8a19a8a0ad803d49db30eb2a292e601dcd6a3931fa5e564370a8"
+              },
+              "generated": {},
+              "resources": {},
+              "supportCoordinates": [
+                "org.apache.parquet:parquet-hadoop:1.18.2",
+                "org.apache.hadoop:hadoop-client-api:3.4.2",
+                "org.apache.hadoop:hadoop-client-runtime:3.4.2"
+              ],
+              "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+            }
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-project-depth-sources/out/parquet-java-3805/source-runtime/artifacts-fix.json",
+          "sha256": "33f2da935584346d00929ea9f0894940357406afdcc5e16e0c00835e625e9dca",
+          "contents": {
+            "case": "parquet-java-3805",
+            "revision": "b8cd05b7a83200b9412ca87bf94463a47e57b6bb",
+            "step": "fix",
+            "jars": [
+              {
+                "name": "parquet-java-3805-exact.jar",
+                "bytes": 49139,
+                "sha256": "b96d372f12f0340463661fbe99b9fa48a2384142c42be17a25dd11c678bb18b8",
+                "members": {
+                  "org/apache/parquet/hadoop/InternalParquetRecordWriter.class": "c5c071ab634ccf8f2fabaa65be3735859f80635d7a86763ea8728fed66a9aa42",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$AlignmentStrategy.class": "f9deccbd0bb8b5026275d30e51f23aef987616459ff136ec2c50c558255d66b4",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$IOCallable.class": "bd6e157f5ce11589e0f09c4949b1e6055207fb326619421a75d809d514d3edfd",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$IORunnable.class": "0f66233d0cc98b271d6ed6eb6d08072d38d1105b5a1d0af1e9ce98e96791ad2f",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$Mode.class": "24bfb015929b6a4447910aac594d09728a497c52f05e0154d84c6b41d04f6593",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$NoAlignment.class": "ffa92e8a26d41b9dbb2b1de6cceb8d38baf3d49997f42879a5661c7ea7f06118",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$PaddingAlignment.class": "6451e184e7e3e48a04025f684317baf4139a9cf7850d3f42b9a3bd05ea0930d9",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$1.class": "c2090d3523850e8a2fbde6cb49adf45230db8aaf73fb82d0d189d1192933423c",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$2.class": "4f8a1c9128669194462dd62c5863c2d6c6f36ecc345cfd8a34aa80fba410c07b",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$3.class": "ea75eaa53437d8cd67a7fe9d8cbcead5983f23c3cc6482dc36fb210b0c5eb9f6",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$4.class": "845b4cd39fe8e91b16b6402317f2db3db773d727bdd3b702515e2c403e3e6c32",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE.class": "08ad3561132251863fd303e7d94a15258e07b15a20e3201b623c44fac143eac3",
+                  "org/apache/parquet/hadoop/ParquetFileWriter.class": "2e0f61dabfc375deb805182f3721ddf405855c157db95fff206d02cae8afbe33",
+                  "org/apache/parquet/hadoop/ParquetWriter$Builder.class": "27eb28a069299947d4e1ea5c8ecaea4495794f34195ea8124a057fb050ed2f74",
+                  "org/apache/parquet/hadoop/ParquetWriter.class": "37aea4d8317d692dd00b51e2a72229ae9ecefb22ec477d9e08ef519e5475d903"
+                },
+                "changedClasses": {
+                  "org/apache/parquet/hadoop/InternalParquetRecordWriter.class": "c5c071ab634ccf8f2fabaa65be3735859f80635d7a86763ea8728fed66a9aa42",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$AlignmentStrategy.class": "f9deccbd0bb8b5026275d30e51f23aef987616459ff136ec2c50c558255d66b4",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$IOCallable.class": "bd6e157f5ce11589e0f09c4949b1e6055207fb326619421a75d809d514d3edfd",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$IORunnable.class": "0f66233d0cc98b271d6ed6eb6d08072d38d1105b5a1d0af1e9ce98e96791ad2f",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$Mode.class": "24bfb015929b6a4447910aac594d09728a497c52f05e0154d84c6b41d04f6593",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$NoAlignment.class": "ffa92e8a26d41b9dbb2b1de6cceb8d38baf3d49997f42879a5661c7ea7f06118",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$PaddingAlignment.class": "6451e184e7e3e48a04025f684317baf4139a9cf7850d3f42b9a3bd05ea0930d9",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$1.class": "c2090d3523850e8a2fbde6cb49adf45230db8aaf73fb82d0d189d1192933423c",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$2.class": "4f8a1c9128669194462dd62c5863c2d6c6f36ecc345cfd8a34aa80fba410c07b",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$3.class": "ea75eaa53437d8cd67a7fe9d8cbcead5983f23c3cc6482dc36fb210b0c5eb9f6",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE$4.class": "845b4cd39fe8e91b16b6402317f2db3db773d727bdd3b702515e2c403e3e6c32",
+                  "org/apache/parquet/hadoop/ParquetFileWriter$STATE.class": "08ad3561132251863fd303e7d94a15258e07b15a20e3201b623c44fac143eac3",
+                  "org/apache/parquet/hadoop/ParquetFileWriter.class": "2e0f61dabfc375deb805182f3721ddf405855c157db95fff206d02cae8afbe33",
+                  "org/apache/parquet/hadoop/ParquetWriter$Builder.class": "27eb28a069299947d4e1ea5c8ecaea4495794f34195ea8124a057fb050ed2f74",
+                  "org/apache/parquet/hadoop/ParquetWriter.class": "37aea4d8317d692dd00b51e2a72229ae9ecefb22ec477d9e08ef519e5475d903"
+                }
+              }
+            ],
+            "dependencies": [
+              {
+                "name": "parquet-hadoop-1.18.2.jar",
+                "bytes": 1655471,
+                "sha256": "746b75a9b3171a6daebe9d1ee4e152fb95f9c0d63f92b5e51790e88bd13b88a1"
+              },
+              {
+                "name": "parquet-column-1.18.2.jar",
+                "bytes": 3265116,
+                "sha256": "e453c9725e323ca3a1165b842cae325c35fc3eed0ec37856ba15fe61290569a6"
+              },
+              {
+                "name": "parquet-encoding-1.18.2.jar",
+                "bytes": 835487,
+                "sha256": "417f925abc073a6f732386694be59942190282e36cf89368f4666145b42cdaf1"
+              },
+              {
+                "name": "jts-core-1.20.0.jar",
+                "bytes": 1239978,
+                "sha256": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf"
+              },
+              {
+                "name": "parquet-format-structures-1.18.2.jar",
+                "bytes": 868158,
+                "sha256": "9827bead58f8cc1ca1e4f529af042096505fa5e32cee9cab656b2d8ff0be2509"
+              },
+              {
+                "name": "javax.annotation-api-1.3.2.jar",
+                "bytes": 26586,
+                "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b"
+              },
+              {
+                "name": "parquet-common-1.18.2.jar",
+                "bytes": 131242,
+                "sha256": "b49a34765ffbaf8d8b66f8b6bdf9a008f3f057b691f74041d26d40fc8759d44f"
+              },
+              {
+                "name": "parquet-jackson-1.18.2.jar",
+                "bytes": 2448512,
+                "sha256": "dc20428b547c6376ae7dfa20c30a62c326b7e4ed4915ba5370ae7d7b0859408d"
+              },
+              {
+                "name": "snappy-java-1.1.10.12.jar",
+                "bytes": 2448671,
+                "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732"
+              },
+              {
+                "name": "aircompressor-2.0.3.jar",
+                "bytes": 255256,
+                "sha256": "b86bb66f610079e0bf790d62e2ff68853eb0dc4748a6d68ae28bce92b68094aa"
+              },
+              {
+                "name": "commons-pool-1.6.jar",
+                "bytes": 111119,
+                "sha256": "46c42b4a38dc6b2db53a9ee5c92c63db103665d56694e2cfce2c95d51a6860cc"
+              },
+              {
+                "name": "zstd-jni-1.5.7-24.jar",
+                "bytes": 6483095,
+                "sha256": "79f5e678ce437f09d5ab55df1c6e7fc8cf6a2eb8e73052f34b143464062fcb0b"
+              },
+              {
+                "name": "slf4j-api-1.7.33.jar",
+                "bytes": 41473,
+                "sha256": "336811855ee97fcd8413343dc42f4d26362502860e8a9193e4db305e3e8ef80a"
+              },
+              {
+                "name": "hadoop-client-api-3.4.2.jar",
+                "bytes": 19665963,
+                "sha256": "607c0299f4df33013bd0a0f37c8cf255c635bbaddd247b8fec68c210cc17d19f"
+              },
+              {
+                "name": "hadoop-client-runtime-3.4.2.jar",
+                "bytes": 30502934,
+                "sha256": "18d071c7f72f8a946677b398a57af9c7afa2dd41a81023c310f99373fec200b3"
+              },
+              {
+                "name": "commons-logging-1.3.0.jar",
+                "bytes": 70816,
+                "sha256": "66d3c980470b99b0c511dad3dfc0ae7b265ec1fb144e96bc0253a8a175fd34d9"
+              },
+              {
+                "name": "jsr305-3.0.2.jar",
+                "bytes": 19936,
+                "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+              }
+            ],
+            "build": {
+              "sourceRoots": [
+                "parquet-hadoop/src/main/java"
+              ],
+              "sourceClosure": false,
+              "wholeModule": false,
+              "selected": [
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/InternalParquetRecordWriter.java",
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/ParquetFileWriter.java",
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/ParquetWriter.java"
+              ],
+              "sourceSha256": {
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/InternalParquetRecordWriter.java": "3351975394db1ba8caee3fd8a653cd5f99487b4712bc8fb01aae39cb8d8a2de6",
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/ParquetFileWriter.java": "6dea69ce8eaab7c082537826a2d6c3208a4b4881e1db7ae3292fd6fc08eff308",
+                "parquet-hadoop/src/main/java/org/apache/parquet/hadoop/ParquetWriter.java": "5bd0c6700a30d63aceafc03676cb39d120acc3df08a38ee48336164895241f9d"
+              },
+              "generated": {},
+              "resources": {},
+              "supportCoordinates": [
+                "org.apache.parquet:parquet-hadoop:1.18.2",
+                "org.apache.hadoop:hadoop-client-api:3.4.2",
+                "org.apache.hadoop:hadoop-client-runtime:3.4.2"
+              ],
+              "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

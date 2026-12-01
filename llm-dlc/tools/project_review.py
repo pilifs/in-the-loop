@@ -488,6 +488,9 @@ def render(review):
     if limitation := review.get("setupLimitation"):
         lines += ["", "## Setup limitation", "", limitation["operation"], ""]
         lines.extend(f"- [{item['title']}]({item['path']})" for item in limitation["receipts"])
+    if original := review.get("originalSetup"):
+        lines += ["", f"The supplemental build uses the same revision pair as the "
+                  f"[original input lock]({original['lock']}). [Original setup record]({original['record']})"]
     for attempt in review["attempts"]:
         stop = next((s for s in attempt.get("openPairedClaims", {}).values()
                      if s.get("stoppedAt") == "parent prediction"), None)
@@ -511,6 +514,14 @@ def publish(root, pair, view):
     directory = root / folder(pair)
     review = collect(root, pair, view)
     plan = load(directory / "plan.json")
+    if (directory / "handoff.json").is_file():
+        original = load(directory / "handoff.json").get("originalSetup")
+        if original:
+            path = within(root, original["lock"])
+            if digest(path.read_bytes()) != original["lockSha256"]:
+                raise Problem("the original input lock differs from the supplemental handoff")
+            review["originalSetup"] = {**original, "record": relative(within(root, original["record"]), directory),
+                                       "lock": relative(path, directory)}
     if extra := plan.get("route", {}).get("runtimeReceipt"):
         job = next((j for j in view["jobs"] if j["id"] == extra["job"]), {})
         resolution = JobOutput(root, extra["job"], job.get("result"))

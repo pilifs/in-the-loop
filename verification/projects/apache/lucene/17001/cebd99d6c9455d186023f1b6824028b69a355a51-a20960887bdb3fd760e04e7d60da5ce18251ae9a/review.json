@@ -1,0 +1,299 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/pull/17001",
+  "kind": "landed",
+  "summary": "Emit tokens and offsets for both branches of a nondeterministic expression",
+  "revisions": {
+    "parent": "cebd99d6c9455d186023f1b6824028b69a355a51",
+    "fix": "a20960887bdb3fd760e04e7d60da5ce18251ae9a"
+  },
+  "compare": "https://github.com/apache/lucene/compare/cebd99d6c9455d186023f1b6824028b69a355a51...a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+  "submittedHead": "70ddc32c56e04b2fc7ec3a875201d7c4b3b4ca03",
+  "targetTip": "f794ff5a505c53a3793695620906b8a8a20c0f62",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#17001.1",
+      "role": "Intent",
+      "domain": "Extract matches from xab!ac?.",
+      "statement": "The parent constructor rejects the nondeterministic automaton with IllegalArgumentException. The merge emits (ab,1,3), (ac,4,6) in that order, then exhausts.",
+      "basis": "Each substring matches exactly one alternative. Issue #16999 and the pinned regression identify the construction failure on this expression.",
+      "falsifier": "Construction succeeds on the parent or the merge rejects, drops, reorders or shifts a token.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalArgumentException"
+        },
+        "fix": {
+          "return": "[ab:1:3, ac:4:6]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalArgumentException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab:1:3, ac:4:6]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17001-e2be55be",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/change-plan/receipts/d7962668bd7246dae7eda1b3fd66c223cd15ff92ad6b742efee77bba561f52ad.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#17001.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of the matches by using xac!ab?.",
+      "statement": "Parent still rejects construction. Merge emits (ac,1,3), (ab,4,6), then exhausts.",
+      "basis": "Exchanging two equal-length matches preserves their occupied intervals and reverses their texts.",
+      "falsifier": "The second run retains the first term ordering or an offset changes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalArgumentException"
+        },
+        "fix": {
+          "return": "[ac:1:3, ab:4:6]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalArgumentException"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ac:1:3, ab:4:6]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17001-e2be55be",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/change-plan/receipts/28ee8319ea8d7ea7b5bb46a650a0f5fcdd6068ae4f3445ef27049ba47d4cddd3.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#17001.3",
+      "role": "Control",
+      "domain": "Use `new SimplePatternTokenizer(Operations.determinize(new RegExp(\"ab\\|ac\").toAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT))` on the original input.",
+      "statement": "Both emit (ab,1,3), (ac,4,6).",
+      "basis": "A deterministic automaton for the same language has the same matches. The migration guide describes explicit determinization.",
+      "falsifier": "Either run emits a different span or term.",
+      "control": "Independent expected readback: A deterministic automaton for the same language has the same matches. The migration guide describes explicit determinization.",
+      "expected": {
+        "parent": {
+          "return": "[ab:1:3, ac:4:6]"
+        },
+        "fix": {
+          "return": "[ab:1:3, ac:4:6]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab:1:3, ac:4:6]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[ab:1:3, ac:4:6]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17001-e2be55be",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/change-plan/receipts/914552d30e3bfde2247cd02ccbe4c947bb3b4926f76c0465d4faa3f90d23e78d.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#17001.4",
+      "role": "Challenge",
+      "domain": "Feed the original input and pattern to the public String constructor of SimplePatternSplitTokenizer.",
+      "statement": "Both emit the complementary gaps (x,0,1), (!,3,4), (?,6,7), then exhaust.",
+      "basis": "The parent split constructor determinizes this small pattern. The merge can run it lazily. The three gaps are exactly what the two extraction spans leave.",
+      "falsifier": "A separator becomes a token, a gap is lost, or offsets overlap an extracted span.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[x:0:1, !:3:4, ?:6:7]"
+        },
+        "fix": {
+          "return": "[x:0:1, !:3:4, ?:6:7]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[x:0:1, !:3:4, ?:6:7]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[x:0:1, !:3:4, ?:6:7]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-17001-e2be55be",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/change-plan/receipts/15d7f0186af075d069df6ce50f12a270151d0c76fae676f3b58496800478e61a.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Emit tokens and offsets for both branches of a nondeterministic expression",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The merged tests compare deterministic and nondeterministic runners and assert exact token text and offsets for a shared-prefix expression. The parent source distinguishes the extracting and splitting String constructors. A construction-only check would miss incomplete matches and offset drift.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-142000-java-pr-project-dept-lucene-17001-e2be55be",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "accba30d7cacfb6984e58bf4c00621ff2a0b94b8",
+      "finishedAt": "2026-12-01T14:58:21+00:00",
+      "receiptSha256": "2068cbe9eeeb32583b36bd99b0f3d190e7a48c96e7ebbb5abdb05ed904de84b7",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-lucene-17001-e2be55be/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-project-depth/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/b6bdf4b8a6ea8c91bce7b10a47e469bc83715685df98442be249983f3bcf0391.json",
+        "job": "20261201-100000-java-pr-project-dept-lucene-17001-landed-10436829",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 2642.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "0b207e4cfecfe326149701cfc4e7f81466757c656fe90aa09707258d4747e633",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}

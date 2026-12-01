@@ -74,6 +74,23 @@
       }
     },
     {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "domain": "Inspect the public FieldInfosFormat.write signature and the target segment’s numeric-only metadata publication on the registered serial history.",
+      "statement": "Both revisions supply directory, segment, suffix, FieldInfos and IOContext. The observed publication includes the numeric field and omits the unapplied binary field.",
+      "basis": "The public codec signature defines the observer inputs. An independent completed update and its snapshot readback establish the two exposed boundaries.",
+      "falsifier": "An extra cutoff parameter or a binary tag in the numeric-only publication.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"
+        },
+        "fix": {
+          "return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"
+        }
+      }
+    },
+    {
       "id": "general",
       "role": "Formal obligation",
       "statement": "Publish a segment's field metadata only when the update is eligible",
@@ -98,5 +115,6 @@
   "verificationBatch": {
     "name": "java-pr-project-depth-proofs",
     "row": "lucene-16989"
-  }
+  },
+  "priorWork": "**First unbound operation for q1.** Associate the pending packet’s eligibility cutoff with a particular FieldInfosFormat.write callback. The public codec supplied the segment, suffix and field metadata. The serial observations establish the numeric-only and completed-update boundaries. The receipt carries no corresponding pending-packet cutoff. [First independent caller output](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json) · [Numeric-only publication receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/3e5d2a24e3d010c59749cc3268a149816e27012184a087e9fc3eaf6a2a37d06c.json)"
 }

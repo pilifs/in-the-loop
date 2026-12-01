@@ -1,0 +1,225 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Look up label and invoke its read method on a new Bean.",
+  "domainBasis": "The getter is a valid nonstatic zero-argument accessor.",
+  "cases": [
+    {
+      "args": [
+        "3"
+      ],
+      "expected": {
+        "return": "getLabel|false|L"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "50f923ace4f49ad31dac77016fad83d3d60e6351",
+      "sourceSha256": "70477e8cca3964823e6c79b089020baa8a58f042e61e8b40a05da6dfdc3cb11f",
+      "callerClassSha256": "71d9866ec645a744d30e3ef2e206144738fda53ebecd428de8878f7f68079b65",
+      "classpath": [
+        "3a2ffcc3abc77fb92ef82a65b3b6cf44c18d7a3833b3a6b870a674494d084f87",
+        "c171de8c34fb70b5fb6ebbe84ad48954430f921284738240d719afc00ed24d0e",
+        "a218546cb9ac74f3579ec27d2947ca4a88c527dc5ad95ad4bf93bc93a658a4ae",
+        "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd",
+        "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3",
+        "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c",
+        "82a6c00e293aeb98aa66aebfee716de3eb5f110f724471cecf6c306029c57452",
+        "f91ac10281248c76a76b7d95edae7c3044b66e7019e4983c076a3bf449ff2113",
+        "25a1aef7454d46548ecaaf51021b0e52e38141a62ed75af124da109b7324c4e5",
+        "4ec0293bc3751423b203f1d8493251c57c42e73eb6377a6b8560d0974ff0a6df",
+        "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
+        "c8f7a98e7394adda02f6317249710e4d1b4c7a25aa8c7eace0c2eea52eb8bf85",
+        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
+        "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+        "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+      ],
+      "dependency": "c171de8c34fb70b5fb6ebbe84ad48954430f921284738240d719afc00ed24d0e",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "3a2ffcc3abc77fb92ef82a65b3b6cf44c18d7a3833b3a6b870a674494d084f87",
+      "clientArtifactSha256": "3a2ffcc3abc77fb92ef82a65b3b6cf44c18d7a3833b3a6b870a674494d084f87",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "a4a0e8801c7d7ca5df5dc5a4bb0d529b40c272ecc09b6287ed17063846022b26",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "getLabel|false|L"
+            },
+            {
+              "return": "getLabel|false|L"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.springframework.beans.BeanInfoFactory",
+        "org.springframework.beans.BeanInstantiationException",
+        "org.springframework.beans.BeanUtils",
+        "org.springframework.beans.BeansException",
+        "org.springframework.beans.CachedIntrospectionResults",
+        "org.springframework.beans.FatalBeanException",
+        "org.springframework.beans.GenericTypeAwarePropertyDescriptor",
+        "org.springframework.beans.PropertyDescriptorUtils",
+        "org.springframework.beans.PropertyDescriptorUtils$BasicPropertyDescriptor",
+        "org.springframework.beans.SimpleBeanInfoFactory",
+        "org.springframework.beans.SimpleBeanInfoFactory$1"
+      ]
+    },
+    "new": {
+      "commit": "badddeb0dcda388b661886134f5ceb56c89e7e6b",
+      "sourceSha256": "70477e8cca3964823e6c79b089020baa8a58f042e61e8b40a05da6dfdc3cb11f",
+      "callerClassSha256": "71d9866ec645a744d30e3ef2e206144738fda53ebecd428de8878f7f68079b65",
+      "classpath": [
+        "3a2ffcc3abc77fb92ef82a65b3b6cf44c18d7a3833b3a6b870a674494d084f87",
+        "d60dd0040004414ae7fd2a1146153b6789db90fe3c14c451effc6bc70f728352",
+        "a218546cb9ac74f3579ec27d2947ca4a88c527dc5ad95ad4bf93bc93a658a4ae",
+        "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd",
+        "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3",
+        "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c",
+        "82a6c00e293aeb98aa66aebfee716de3eb5f110f724471cecf6c306029c57452",
+        "f91ac10281248c76a76b7d95edae7c3044b66e7019e4983c076a3bf449ff2113",
+        "25a1aef7454d46548ecaaf51021b0e52e38141a62ed75af124da109b7324c4e5",
+        "4ec0293bc3751423b203f1d8493251c57c42e73eb6377a6b8560d0974ff0a6df",
+        "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
+        "c8f7a98e7394adda02f6317249710e4d1b4c7a25aa8c7eace0c2eea52eb8bf85",
+        "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
+        "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+        "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+      ],
+      "dependency": "d60dd0040004414ae7fd2a1146153b6789db90fe3c14c451effc6bc70f728352",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "3a2ffcc3abc77fb92ef82a65b3b6cf44c18d7a3833b3a6b870a674494d084f87",
+      "clientArtifactSha256": "3a2ffcc3abc77fb92ef82a65b3b6cf44c18d7a3833b3a6b870a674494d084f87",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "273085f0660d8ec4ae388486c0464faf828d1797efcfaa7f9fbfcdacd89a21ae",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "getLabel|false|L"
+            },
+            {
+              "return": "getLabel|false|L"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.springframework.beans.BeanInfoFactory",
+        "org.springframework.beans.BeanInstantiationException",
+        "org.springframework.beans.BeanUtils",
+        "org.springframework.beans.BeansException",
+        "org.springframework.beans.CachedIntrospectionResults",
+        "org.springframework.beans.FatalBeanException",
+        "org.springframework.beans.GenericTypeAwarePropertyDescriptor",
+        "org.springframework.beans.PropertyDescriptorUtils",
+        "org.springframework.beans.PropertyDescriptorUtils$BasicPropertyDescriptor",
+        "org.springframework.beans.SimpleBeanInfoFactory",
+        "org.springframework.beans.SimpleBeanInfoFactory$1"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 4.929
+}
