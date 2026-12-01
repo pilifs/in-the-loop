@@ -18,6 +18,30 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-093: Commons CLI #443's refuted column prediction was our claim's error, not an upstream bug; the claim needs restating and a retest
+
+- **Status**: open. The upstream candidate is dismissed and stays out of VF-065 (the user, 2026-12-01). What remains is the local claim: restate it, then retest.
+- **Raised**: 2026-12-01 by the watcher, from the user's investigation of the PR Proof Workflow's review of [Apache Commons CLI #443](https://github.com/apache/commons-cli/pull/443), in workspace `cli443-investigation` (no tracked changes there, and no upstream report).
+- **Found**:
+  - **What the review said.** Entry 35's domain run reviewed #443 at its submitted head (`b263d66d990f`) and recorded that direct JVM calls refuted "the stronger fixed-column prediction at padding 6, 7 and 8". The review sits at `verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md`, line 57 in the investigation workspace.
+  - **Why it is not a bug.** #443 makes the seven-character `Options` heading the minimum width of the first column, and the formatter still has to fit the option itself. For `-n` with left padding *p*, the rendered option is *p* + 2 characters wide, so the submitted code places both `Since` and `1.0` at zero-based column max(7, *p* + 2) + *p*. The registered assertion required 7 + *p* at every padding. The `Since` heading and the version under it stay aligned at all three paddings ([HelpFormatter.java, lines 430–479 at the submitted head](https://github.com/apache/commons-cli/blob/b263d66d990f30200ed9e647f7f227d9db784330/src/main/java/org/apache/commons/cli/HelpFormatter.java#L430-L479)).
+
+    | Left padding | Our prediction | Submitted code: `Since` / `1.0` |
+    |---:|---:|---:|
+    | 5 | 12 | 12 / 12 |
+    | 6 | 13 | 14 / 14 |
+    | 7 | 14 | 16 / 16 |
+    | 8 | 15 | 18 / 18 |
+
+  - **The bug behind the PR is real, and already reported upstream.** On released Commons CLI 1.11.0, the public `printHelp` API with one `-n` option of version `1.0` throws `NegativeArraySizeException` at padding 1 and 2, and prints aligned pairs 14/14, 16/16 and 18/18 at padding 6, 7 and 8. So the PR keeps the released behaviour in the three disputed cases, as its author intended.
+  - **What this says about claims.** A review can report a "refuted prediction" that is an error in the claim, not in the code. Here the claim fused two things: that each row lines up under its header, which is what the PR is about, and an exact column number, which is a separate formula.
+- **Needs**:
+  - **Restate the claim.** Make the alignment claim *row column == header column* (for `Since` and its version, at each padding), and keep the exact column, max(7, *p* + 2) + *p*, as a separate assertion.
+  - **Retest** #443 at its parent and submitted head with the restated claims, and record the earlier "refuted" result as a claim error.
+  - **Product, for the Proof Workflow:** when a registered prediction is refuted, the review should say whether the refutation was checked against the code's own rule before it is reported as a finding. That keeps a claim error from reading as an upstream defect.
+- **Not in**: VF-065. The candidate is dismissed.
+- **Closes when**: the restated claims are registered, the retest has run at both revisions, and the review reads as alignment holding, not as a refuted prediction.
+
 ### VF-092: the strict native checker stops on the formatter's default output stream
 
 - **Status**: open for a product proof-model decision. The Commons CLI project review is available.

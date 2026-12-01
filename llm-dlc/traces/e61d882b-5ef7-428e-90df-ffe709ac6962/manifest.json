@@ -18464,6 +18464,14 @@
       "summary": "Merge the single-agent run in-the-loop-proof-assembly-line-setup into the line",
       "body": "The single-agent run in-the-loop-proof-assembly-line-setup (session e7e03e5e-c167-462a-bf6d-30e2ff26cfdb) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "3c0eb32c57971979846d03297ce4118437228bf6613c5c23fdb3f213fb5499ed"
+    },
+    {
+      "change_id": "wpuwwunxqxutppqsuqvzssxmmmrnzmoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "VF-093: Commons CLI #443's refuted column prediction was a claim error; restate and retest",
+      "body": "From the user's investigation: the JVM refuted our exact-column assertion (7 + p) at padding 6 to 8, but the submitted code places Since and its version at max(7, p + 2) + p, aligned at every padding, so it is not an upstream bug and stays out of VF-065. The original NegativeArraySizeException at padding 1 and 2 on 1.11.0 is real and already reported. The finding asks for the claim to be split into row == header alignment and a separate exact-column assertion, a retest at both revisions, and for the Proof Workflow to check a refutation against the code's own rule before reporting it.",
+      "log_sha256": "3c0eb32c57971979846d03297ce4118437228bf6613c5c23fdb3f213fb5499ed"
     }
   ],
   "logs": {
