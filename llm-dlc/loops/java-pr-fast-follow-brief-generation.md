@@ -14,11 +14,11 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | vavr-io/vavr#3387 | written | Read both ConcatIterator tail-splicing and cached exhaustion branches, issue #3386, and the nested regressions. All drain sequences, including the instance append, remain predictions. |
 | apache/commons-collections#692 | written | Read the public Collection overload, the counted retain branch, and AbstractBagTest. Directional change flags, list input and both containers’ final state remain open. |
 | apache/commons-lang#1733 | written | Read the four floating-point loop changes and exact-bit regression. Reciprocal results and public overload selection remain unexecuted. |
-| spring-projects/spring-framework#37718 | not yet | Await the case review and two-revision observations. |
-| FasterXML/jackson-databind#6479 | not yet | Await the case review and two-revision observations. |
-| assertj/assertj#4280 | not yet | Await the case review and two-revision observations. |
-| apache/commons-codec#448 | not yet | Await the case review and two-revision observations. |
-| jhy/jsoup#2610 | not yet | Await the case review and two-revision observations. |
+| spring-projects/spring-framework#37718 | written | Checked the same-file guard, return value and both path spellings against FileCopyUtilsTests. Cross-name identity and post-copy bytes on both revisions remain unexecuted. |
+| FasterXML/jackson-databind#6479 | written | Read POJONode’s integral type list, POJONodeTest’s exact-value/default/optional and custom-number assertions. The 2⁵³ boundary is calculated. Paired accessor results are open. |
+| assertj/assertj#4280 | written | Compared the final iterable driver and indexed regression to the renamed public enum, builder, and assertion facade. Public order, failure locations and legacy API lookup remain predictions. |
+| apache/commons-codec#448 | written | Checked raw equality, cleaning, the first-character read in removeVowels and both argument positions in MatchRatingApproachEncoderTest. The unchanged identical-punctuation result is a scoped concern, open at runtime. |
+| jhy/jsoup#2610 | written | Checked selector tests and old sibling/descendant walk against HasEvaluator and QueryParser. Adjacent-sibling reversal, disjunction and exact document order remain unexecuted. |
 | FasterXML/jackson-core#1846 | not yet | Await the case review and two-revision observations. |
 | ben-manes/caffeine#1982 | not yet | Await the case review and two-revision observations. |
 | vavr-io/vavr#3358 | not yet | Await the case review and two-revision observations. |

@@ -219,3 +219,110 @@ The submission lists bare PR URLs. It supplies no Proof Workflow comparison reco
 **Technical notes.** Commons Lang root Maven module. Use explicit arrays to select the varargs paths; the fixed three-argument overloads already delegate to the JDK.
 
 **Sources.** [NumberUtils.java](https://github.com/apache/commons-lang/blob/aafee70bfdfc7617ed509b54e3971441a3a5f57d/src/main/java/org/apache/commons/lang3/math/NumberUtils.java) · [NumberUtilsTest.java](https://github.com/apache/commons-lang/blob/aafee70bfdfc7617ed509b54e3971441a3a5f57d/src/test/java/org/apache/commons/lang3/math/NumberUtilsTest.java) · [pom.xml](https://github.com/apache/commons-lang/blob/aafee70bfdfc7617ed509b54e3971441a3a5f57d/pom.xml)
+
+## spring-projects/spring-framework#37718 · spring-framework #37718 — Leave a file intact when it is copied onto itself
+
+**Change and revisions.** Do not truncate the source in FileCopyUtils.copy(File, File) for the same file. Merged. Compare parent `ef3426f033060917e38d519c43dc47f30c036774` with landed `797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1`. Submitted head `6f60ca09d64e0f960d888dca9970b2b068a8380a`. Target tip `4cb62d893e09e23791d661e8d9b35aedee7006d0`. [PR](https://github.com/spring-projects/spring-framework/pull/37718) · [Immutable comparison](https://github.com/spring-projects/spring-framework/compare/ef3426f033060917e38d519c43dc47f30c036774...797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1)
+
+**Public scenario.** In a fresh disposable directory create `src` containing the three bytes `41 00 42` (hex), create a directory `sub`, and call `FileCopyUtils.copy(source.toFile(), destination.toFile())`. Record the returned byte count, then independently read both paths with `Files.readAllBytes`. Recreate the fixture before each observation.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| spring-projects/spring-framework#37718.1 · Intent | Set destination to `src` itself. | Both return 0. The parent leaves `src` empty. The merge preserves all three original bytes. | An output stream opened on the input truncates the underlying file. The landed Javadoc defines self-copy as doing no work. | Either return differs from 0, or the parent retains or the merge loses any original byte. |
+| spring-projects/spring-framework#37718.2 · Variation | Change only the destination spelling to `sub/../src`, with `sub` already present. | Parent returns 0 and empties the file. Merge returns 0 and both spellings still read `41 00 42`. | Traversing an existing directory then its parent resolves to the original file. | The result or final bytes depend on the alias on the merge. |
+| spring-projects/spring-framework#37718.3 · Control | Set destination to a distinct, initially absent `dst`. | Both return 3 and both paths read `41 00 42`. | A normal copy transfers exactly the independently known three-byte payload. | Either destination is absent or different, the source changes, or the count is wrong. |
+| spring-projects/spring-framework#37718.4 · Challenge | Set destination to a separate hard link to `src` in the same temporary filesystem. Verify identity with `Files.isSameFile` before calling. | Parent returns 0 and both names become empty. Merge returns 0 and both retain the original bytes. | The two names identify one underlying file even though normalizing their paths leaves two different strings. | On a filesystem supporting hard links, the merge changes either name’s contents. |
+
+**Evidence and limits.** The PR reports a 17-byte file truncated to zero. The landed `FileCopyUtilsTests` asserts both count and content for the identical and `sub/../src` paths. A count of zero alone fits both the bug and its fix. The hard-link outcome is a prediction.
+
+**Technical notes.** `spring-core`, `FileCopyUtils.java` and `FileCopyUtilsTests.java`. All four observations need temporary files because file identity and truncation happen when opening filesystem streams. The Challenge requires a local filesystem supporting hard links.
+
+**Sources.** [FileCopyUtils.java](https://github.com/spring-projects/spring-framework/blob/797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1/spring-core/src/main/java/org/springframework/util/FileCopyUtils.java) · [FileCopyUtilsTests.java](https://github.com/spring-projects/spring-framework/blob/797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1/spring-core/src/test/java/org/springframework/util/FileCopyUtilsTests.java) · [spring-core.gradle](https://github.com/spring-projects/spring-framework/blob/797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1/spring-core/spring-core.gradle)
+
+## FasterXML/jackson-databind#6479 · jackson-databind #6479 — Preserve the integer in a POJO node’s decimal readback
+
+**Change and revisions.** Fix #6476: convert JDK integral `Number`s exactly in `POJONode` decimal accessors. Merged. Compare parent `b2ab08ea9d8021c2bee036951bbaae2b44402f59` with landed `66ade176743438d3b8247348465aa31eb95e24f7`. Submitted head `fff6f9adbe4b225a3669a42a8d098bbfe140f7b0`. Target tip `b2ab08ea9d8021c2bee036951bbaae2b44402f59`. [PR](https://github.com/FasterXML/jackson-databind/pull/6479) · [Immutable comparison](https://github.com/FasterXML/jackson-databind/compare/b2ab08ea9d8021c2bee036951bbaae2b44402f59...66ade176743438d3b8247348465aa31eb95e24f7)
+
+**Public scenario.** Wrap an `AtomicLong` in `new POJONode(counter)` and call `asDecimal()`. Compare by numeric value with a decimal constructed from the written integer string. Hold the counter fixed during each call.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| FasterXML/jackson-databind#6479.1 · Intent | Set the counter to `9007199254740993` (2⁵³+1). | Before, `9007199254740992`. After, `9007199254740993`. | Binary64 cannot represent the odd integer between the two neighboring even numbers. Decimal and `long` both can. | The parent preserves the odd value or the merge rounds it. |
+| FasterXML/jackson-databind#6479.2 · Variation | Change only the counter value to `9007199254740992` (2⁵³). | Both return exactly `9007199254740992`. | A power of two is exactly representable in binary64. | Either result differs numerically. |
+| FasterXML/jackson-databind#6479.3 · Control | Wrap a custom `Number` whose `doubleValue()` is `2.5` and `longValue()` is `2`. | Both return `2.5`. | The fractional half is observable and exactly representable. | Either truncates the result to `2`. |
+| FasterXML/jackson-databind#6479.4 · Challenge | At 2⁵³+1 read the same node via `asDecimal(BigDecimal.ZERO)` and `asDecimalOpt()`. | On the parent both give the rounded value from Intent, with a present optional. On the merge both give the exact odd value, also present. | A supported non-null number should produce the same value through all three accessors. | The default is returned, the optional is empty, or the decimal depends on the accessor. |
+
+**Evidence and limits.** The PR’s historical `Long.MAX_VALUE` example and `POJONodeTest`’s atomic and adder examples locate the precision loss. Successful conversion or agreement between two rounded results misses the lost unit. The paired observations remain predictions.
+
+**Technical notes.** Use the `tools.jackson.databind.node` API in the root Maven project. `POJONode.java` recognizes specific JDK integral types and leaves the fallback for an unknown `Number` in place. A live counter update would introduce an unrelated race.
+
+**Sources.** [POJONode.java](https://github.com/FasterXML/jackson-databind/blob/66ade176743438d3b8247348465aa31eb95e24f7/src/main/java/tools/jackson/databind/node/POJONode.java) · [POJONodeTest.java](https://github.com/FasterXML/jackson-databind/blob/66ade176743438d3b8247348465aa31eb95e24f7/src/test/java/tools/jackson/databind/node/POJONodeTest.java) · [pom.xml](https://github.com/FasterXML/jackson-databind/blob/66ade176743438d3b8247348465aa31eb95e24f7/pom.xml) · [Issue #6476](https://github.com/FasterXML/jackson-databind/issues/6476)
+
+## assertj/assertj#4280 · assertj #4280 — Apply recursive predicates to elements of an ordinary Iterable
+
+**Change and revisions.** feat: support Iterable in usingRecursiveAssertion. Merged. Compare parent `74383c3c521fca354d3f2913d9e47b6b717f7a94` with landed `c7c7e93047ce934f3daf575f53a4ecb47d02946d`. Submitted head `82ce4a43e84626a191c9adab4eef9097fd72ba54`. Target tip `74383c3c521fca354d3f2913d9e47b6b717f7a94`. [PR](https://github.com/assertj/assertj/pull/4280) · [Immutable comparison](https://github.com/assertj/assertj/compare/74383c3c521fca354d3f2913d9e47b6b717f7a94...c7c7e93047ce934f3daf575f53a4ecb47d02946d)
+
+**Public scenario.** Give a holder one `Iterable<String> items` field. Its value is a non-Collection, stateless iterator factory in a static nested class, with no instance fields exposing the elements to reflection. `iterator()` produces `good`, then `bad`. Use `assertThat(holder).usingRecursiveAssertion().allFieldsSatisfy(predicate)` with the default elements-only policy. Record strings passed to the predicate in encounter order and reject exactly `bad`.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| assertj/assertj#4280.1 · Intent | Traverse `good`, then `bad`. | Parent passes without visiting either string. Merge visits `[good,bad]` and raises `AssertionError` identifying `items.[1]` (the second element). | The iterator exposes two elements, and the second alone violates the predicate. An indexed diagnostic must refer to that element. | The merge passes, visits a different sequence, or locates the failure at the first index. |
+| assertj/assertj#4280.2 · Variation | Reverse only the iterator encounter order to `bad`, then `good`. | Parent still passes without those visits. Merge visits `[bad,good]` and reports the first index (`[0]`). | The predicate is unchanged. Reversal changes the location but preserves which value fails. | The original index is retained or the second callback never occurs. |
+| assertj/assertj#4280.3 · Control | Use a `List.of("good", "bad")` as the field’s value. | Both visit the strings in that order and fail at index 1. | A `List` is a `Collection` on both revisions and defines iteration by position. | The values, reported index or failure differ between revisions. |
+| assertj/assertj#4280.4 · Challenge | Keep the non-Collection iterator and reject the container by identity instead of rejecting either element. | Parent fails at `items`. Merge passes with the default elements-only policy. | The policy’s documented distinction between testing a container and testing its elements is observable even when every element passes. | The merge tests the container or the parent silently skips it. |
+| assertj/assertj#4280.5 · Remaining defect | Use public reflection to load `RecursiveAssertionConfiguration$CollectionAssertionPolicy` in the recursive assertion package and look up `withCollectionAssertionPolicy` on `RecursiveAssertionAssert` and `RecursiveAssertionConfiguration.Builder` with that enum parameter. | Parent resolves the type and both public methods. Merge loses the old names, starting with `ClassNotFoundException` for the old enum. Existing code naming them requires migration. | Both the nested type and the methods are public on the parent. The merge renames them without forwarding aliases. | The old enum and signatures can all still be resolved from the merged core artifact. |
+
+**Evidence and limits.** The PR describes an unchanged public signature, but the landed diff renames the policy enum and its configuration methods. `RecursiveAssertionDriver_IterablePolicyTest` records failure locations internally. Checking the public assertion, encounter order and original API names tests distinct consequences.
+
+**Technical notes.** Use `assertj-core` with the public assertion receiver. `RecursiveAssertionDriver.java` assigns indices during its iterator loop. A wrapper storing a backing list in an ordinary field can let the parent reach that list by introspection and obscure the difference. The `assertj-core-tests` module contains the upstream fixtures.
+
+**Sources.** [RecursiveAssertionAssert.java](https://github.com/assertj/assertj/blob/c7c7e93047ce934f3daf575f53a4ecb47d02946d/assertj-core/src/main/java/org/assertj/core/api/RecursiveAssertionAssert.java) · [RecursiveAssertionConfiguration.java](https://github.com/assertj/assertj/blob/c7c7e93047ce934f3daf575f53a4ecb47d02946d/assertj-core/src/main/java/org/assertj/core/api/recursive/assertion/RecursiveAssertionConfiguration.java) · [RecursiveAssertionDriver.java](https://github.com/assertj/assertj/blob/c7c7e93047ce934f3daf575f53a4ecb47d02946d/assertj-core/src/main/java/org/assertj/core/api/recursive/assertion/RecursiveAssertionDriver.java) · [RecursiveAssertionDriver_IterablePolicyTest.java](https://github.com/assertj/assertj/blob/c7c7e93047ce934f3daf575f53a4ecb47d02946d/assertj-tests/assertj-integration-tests/assertj-core-tests/src/test/java/org/assertj/tests/core/api/recursive/assertion/RecursiveAssertionDriver_IterablePolicyTest.java) · [pom.xml](https://github.com/assertj/assertj/blob/c7c7e93047ce934f3daf575f53a4ecb47d02946d/assertj-core/pom.xml) · [Issue #4269](https://github.com/assertj/assertj/issues/4269)
+
+## apache/commons-codec#448 · commons-codec #448 — Compare a surname with input that cleans to the empty string
+
+**Change and revisions.** [CODEC-347] Handle names emptied during Match Rating Approach cleaning. Merged. Compare parent `98eead1dcb3c469210f04832cfd309be46f680be` with landed `38087c0fc5233120a60c23de5318a4fb12ba648a`. Submitted head `36f838ef96a9237ac47e5800052ca4465a630b5d`. Target tip `98eead1dcb3c469210f04832cfd309be46f680be`. [PR](https://github.com/apache/commons-codec/pull/448) · [Immutable comparison](https://github.com/apache/commons-codec/compare/98eead1dcb3c469210f04832cfd309be46f680be...38087c0fc5233120a60c23de5318a4fb12ba648a)
+
+**Public scenario.** Construct `MatchRatingApproachEncoder` and call `isEncodeEquals` with two strings. The public `encode(String)` method independently shows whether an input supplied any phonetic characters.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-codec#448.1 · Intent | Compare `"--"` with `"Smith"`. | Parent throws `StringIndexOutOfBoundsException`. Merge returns `false`. | Cleaning two hyphens leaves an empty string. The parent’s vowel step takes its first character. | The parent returns normally, or the merge throws or returns `true`. |
+| apache/commons-codec#448.2 · Variation | Reverse only the positions of those two names. | Parent throws the same exception on the second cleaned name. Merge returns `false`. | An absence of phonetic content cannot become a match by exchanging the two arguments. | An exception survives on the merge or reversal changes the merged answer. |
+| apache/commons-codec#448.3 · Control | Compare `"Smith"` with `"SMITH"`. | Both return `true`. | The MRA comparison accepts two equal names ignoring case after its trivial-input exclusions. | Either revision rejects this ordinary case. |
+| apache/commons-codec#448.4 · Challenge | Compare `"--"` with `".,"` and independently read `encode` for each. | Both encoders return the empty string for both names. The comparison throws on the parent and returns `false` on the merge. | Two different spellings that both encode to nothing supply no positive match evidence. | The merged comparison returns `true` or fails despite both encodings being empty. |
+| apache/commons-codec#448.5 · Remaining defect | Compare `"--"` with itself. Also read its encoding. | Both revisions are predicted to return `true` with an empty encoding. This leaves a discrepancy if the domain requires every name cleaned to empty to be unmatchable. | The raw case-insensitive equality shortcut still precedes cleaning. Ordinary raw empty-string comparisons already return `false`. | The merge returns `false` for the identical punctuation pair or its encoding is nonempty. |
+
+**Evidence and limits.** The CODEC-347 regression asserts both argument positions and differently spelled cleaned-empty pairs. The PR scopes its fix to non-identical names. The identical-punctuation prediction exposes the remaining policy choice separately from that stated scope.
+
+**Technical notes.** Use the root Commons Codec Maven module. `MatchRatingApproachEncoder.java` and `MatchRatingApproachEncoderTest.java` distinguish the initial equality check from the new cleaned-input guard. No file or dictionary is needed.
+
+**Sources.** [MatchRatingApproachEncoder.java](https://github.com/apache/commons-codec/blob/38087c0fc5233120a60c23de5318a4fb12ba648a/src/main/java/org/apache/commons/codec/language/MatchRatingApproachEncoder.java) · [MatchRatingApproachEncoderTest.java](https://github.com/apache/commons-codec/blob/38087c0fc5233120a60c23de5318a4fb12ba648a/src/test/java/org/apache/commons/codec/language/MatchRatingApproachEncoderTest.java) · [pom.xml](https://github.com/apache/commons-codec/blob/38087c0fc5233120a60c23de5318a4fb12ba648a/pom.xml)
+
+## jhy/jsoup#2610 · jsoup #2610 — Find a relative selector inside a following sibling’s subtree
+
+**Change and revisions.** Improve :has() performance and correctness. Merged. Compare parent `922ee0113abc7c450819b07c3330b865d7961b84` with landed `da752cdcf8df5e960c8d51335263424147efdddd`. Submitted head `e0aab95149621992ce73e65cc7fcfc8d936751db`. Target tip `922ee0113abc7c450819b07c3330b865d7961b84`. [PR](https://github.com/jhy/jsoup/pull/2610) · [Immutable comparison](https://github.com/jhy/jsoup/compare/922ee0113abc7c450819b07c3330b865d7961b84...da752cdcf8df5e960c8d51335263424147efdddd)
+
+**Public scenario.** Parse `<article id=a></article><div><span></span></div>` with `Jsoup.parse`. Call `doc.select("article:has(+ div span)")` and read the selected element IDs in document order. The `span` belongs to the adjacent `div`, outside `a`.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| jhy/jsoup#2610.1 · Intent | Use the fixture in the stated sibling order. | Parent returns `[]`. Merge returns `[a]`. | `+ div` chooses the next element sibling of `a`. Its descendant `span` satisfies the rest of the relative selector. | The parent selects `a`, or the merge misses or duplicates it. |
+| jhy/jsoup#2610.2 · Variation | Reverse only the two top-level elements. | Both return `[]`. | The only `div` is now a preceding sibling. | Either revision selects `a`. |
+| jhy/jsoup#2610.3 · Control | On the original DOM remove only the descendant term from the query and select `article:has(+ div)`. | Both return `[a]`. | The adjacent sibling itself satisfies the existing simple relative selector. | The simple selector misses `a` on either revision. |
+| jhy/jsoup#2610.4 · Challenge | Append another identical pair with anchor ID `b`. Select using `article:has(> missing, + div span)`, then reuse the query with its two alternatives exchanged. | Parent is predicted to return `[]` for both queries. Merge must return `[a,b]` for both in document order. | A disjunction gains no witness from `> missing`. The matching article precedes its own neighbor in each pair. Reversing selector alternatives cannot reorder results. | Either merged result loses a branch match, orders IDs differently, or emits a duplicate. |
+
+**Evidence and limits.** `SelectorTest` includes an adjacent-sibling descendant, reversed selector alternatives, and false witnesses in preceding siblings. The old `StructuralEvaluator.Has` visits siblings and the target’s descendants without traversing each sibling subtree. A descendant entirely inside the article would miss the change. The brief makes no timing prediction.
+
+**Technical notes.** Use the root jsoup Maven artifact. `QueryParser.java` and `HasEvaluator.java` select which branch and subtree to search. A parsed in-memory DOM supplies the complete fixture.
+
+**Sources.** [HasEvaluator.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/main/java/org/jsoup/select/HasEvaluator.java) · [QueryParser.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/main/java/org/jsoup/select/QueryParser.java) · [StructuralEvaluator.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/main/java/org/jsoup/select/StructuralEvaluator.java) · [SelectorTest.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/test/java/org/jsoup/select/SelectorTest.java) · [pom.xml](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/pom.xml)
