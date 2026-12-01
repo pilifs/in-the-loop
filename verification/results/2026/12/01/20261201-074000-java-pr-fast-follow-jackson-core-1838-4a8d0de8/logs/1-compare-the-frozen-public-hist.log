@@ -1,0 +1,9 @@
+pins parent q1 {'return': "'green'|true|none,quoted"}
+pins parent q2 {'return': '"green"|true|none,quoted'}
+pins parent q3 {'return': "'green'|true|none,none"}
+pins parent q4 {'return': "{'green':'green'}|true|both,quoted"}
+pins fix q1 {'return': "'green'|true|none,raw"}
+pins fix q2 {'return': '"green"|true|none,quoted'}
+pins fix q3 {'return': "'green'|true|none,none"}
+pins fix q4 {'return': "{'green':'green'}|true|raw,raw"}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'open')]
