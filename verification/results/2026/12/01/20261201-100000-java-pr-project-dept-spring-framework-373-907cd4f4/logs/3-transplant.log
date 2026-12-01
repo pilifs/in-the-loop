@@ -1,0 +1,86 @@
+transplanted spring-core/src/test/java/org/springframework/util/CompositeMapTests.java
+case=spring-framework-37394 step=transplant revision=055766eb50bb8aef0f92f8a274840134047ffb58 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: spring-core
+landed test classes at this pin: org.springframework.util.CompositeMapTests 
+
+Welcome to Gradle 9.8.0!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:processTestResources
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-core:compileTestKotlin
+> Task :spring-core:compileTestJava
+> Task :spring-core:testClasses
+
+> Task :spring-core:test
+OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.
+
+CompositeMapTests > CollisionTests > keySetRemove() FAILED
+    org.opentest4j.AssertionFailedError at CompositeMapTests.java:300
+
+24 tests completed, 1 failed
+
+> Task :spring-core:test FAILED
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-373-907cd4f4/001-d3d98f/work/verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests/.build-spring-framework-37394-transplant-dY2hn8/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':spring-core:test'.
+> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-373-907cd4f4/001-d3d98f/work/verification/setups/java-pr-project-depth/out/spring-framework-37394/landed-tests/.build-spring-framework-37394-transplant-dY2hn8/tree/spring-core/build/reports/tests/test/index.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 27s
+24 actionable tasks: 24 executed
+build-exit=1
+{"buildExit": 1, "case": "spring-framework-37394", "errors": 0, "failing": ["org.springframework.util.CompositeMapTests$CollisionTests.keySetRemove()"], "failures": 1, "landedClasses": ["org.springframework.util.CompositeMapTests"], "reports": 3, "revision": "055766eb50bb8aef0f92f8a274840134047ffb58", "skipped": 0, "step": "transplant", "tests": 28, "verdict": "fails"}

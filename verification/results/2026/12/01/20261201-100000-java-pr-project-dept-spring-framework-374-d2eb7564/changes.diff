@@ -1,0 +1,78 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "spring-framework-37401", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.util.CompositeMapTests"], "reports": 3, "revision": "e47c6c4ddc9f88c901a93497dd225b21d20e8d80", "skipped": 0, "step": "fix", "tests": 35}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/artifacts-fix.json
+@@ -0,0 +1,30 @@
++{
++ "case": "spring-framework-37401",
++ "changedSources": [
++  "org/springframework/util/CompositeMap"
++ ],
++ "jars": [
++  {
++   "bytes": 2072382,
++   "changedClasses": {
++    "org/springframework/util/CompositeMap.class": "e7d45f37ccc7202b4ceeee9f06bb82c6e8d05b2adb847dc66b6ea898534f5bc4"
++   },
++   "name": "spring-core-7.1.0-SNAPSHOT.jar",
++   "sha256": "01b4e9ef9bb2d4957cf30c51c1f99fa5e941f7766dc7813c95618669e11b6ce7"
++  },
++  {
++   "bytes": 108473,
++   "changedClasses": {},
++   "name": "spring-javapoet-repack-0.10.0.jar",
++   "sha256": "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
++  },
++  {
++   "bytes": 52009,
++   "changedClasses": {},
++   "name": "spring-objenesis-repack-3.5.jar",
++   "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++  }
++ ],
++ "revision": "e47c6c4ddc9f88c901a93497dd225b21d20e8d80",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "spring-framework-37401", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.util.CompositeMapTests"], "reports": 3, "revision": "9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5", "skipped": 0, "step": "parent", "tests": 29}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/artifacts-parent.json
+@@ -0,0 +1,30 @@
++{
++ "case": "spring-framework-37401",
++ "changedSources": [
++  "org/springframework/util/CompositeMap"
++ ],
++ "jars": [
++  {
++   "bytes": 2072222,
++   "changedClasses": {
++    "org/springframework/util/CompositeMap.class": "663ca0ec36a24595b76f7a0995554a6af84dab12c6d34b71dba8d27040908c9d"
++   },
++   "name": "spring-core-7.1.0-SNAPSHOT.jar",
++   "sha256": "0d52b3f4cc661e0e0290d79f8d5e60ccc0b9ba69c0a77a2dc45616ca82a88844"
++  },
++  {
++   "bytes": 108473,
++   "changedClasses": {},
++   "name": "spring-javapoet-repack-0.10.0.jar",
++   "sha256": "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
++  },
++  {
++   "bytes": 52009,
++   "changedClasses": {},
++   "name": "spring-objenesis-repack-3.5.jar",
++   "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++  }
++ ],
++ "revision": "9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37401/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 1, "case": "spring-framework-37401", "errors": 0, "failing": ["org.springframework.util.CompositeMapTests.equalsAndHashCode()", "org.springframework.util.CompositeMapTests.equalsAndHashCodeWithCollidingKeys()", "org.springframework.util.CompositeMapTests.equalsAndHashCodeWithEmptyMaps()", "org.springframework.util.CompositeMapTests.equalsAndHashCodeWithNullValues()", "org.springframework.util.CompositeMapTests.hashSetLookup()"], "failures": 5, "landedClasses": ["org.springframework.util.CompositeMapTests"], "reports": 3, "revision": "9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5", "skipped": 0, "step": "transplant", "tests": 35, "verdict": "fails"}

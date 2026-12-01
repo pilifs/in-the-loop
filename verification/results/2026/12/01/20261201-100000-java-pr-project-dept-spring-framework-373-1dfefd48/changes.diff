@@ -1,0 +1,80 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "spring-framework-37319", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.core.annotation.AnnotationsScannerTests"], "reports": 2, "revision": "46da05492d831a8b8353e0f311de85d8987ce34b", "skipped": 0, "step": "fix", "tests": 70}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/artifacts-fix.json
+@@ -0,0 +1,31 @@
++{
++ "case": "spring-framework-37319",
++ "changedSources": [
++  "org/springframework/core/annotation/AnnotationsScanner"
++ ],
++ "jars": [
++  {
++   "bytes": 2071616,
++   "changedClasses": {
++    "org/springframework/core/annotation/AnnotationsScanner$1.class": "46b0b868f611190b92827977b0b0356e334f44042c2bac97ccc54e2cab7138f7",
++    "org/springframework/core/annotation/AnnotationsScanner.class": "a3d813852797cec9eb73ff022df487172e4191d59a7adc28a6eaa888c0adce32"
++   },
++   "name": "spring-core-7.1.0-SNAPSHOT.jar",
++   "sha256": "ea6250d8e1ca72817418f858fee98fafbfbf9fac8503b96587659c4bce3190e6"
++  },
++  {
++   "bytes": 108473,
++   "changedClasses": {},
++   "name": "spring-javapoet-repack-0.10.0.jar",
++   "sha256": "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
++  },
++  {
++   "bytes": 52009,
++   "changedClasses": {},
++   "name": "spring-objenesis-repack-3.5.jar",
++   "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++  }
++ ],
++ "revision": "46da05492d831a8b8353e0f311de85d8987ce34b",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "spring-framework-37319", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.core.annotation.AnnotationsScannerTests"], "reports": 2, "revision": "cc8f1d348de70df2acd0c5a3c769742d81f30ee4", "skipped": 0, "step": "parent", "tests": 68}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/artifacts-parent.json
+@@ -0,0 +1,31 @@
++{
++ "case": "spring-framework-37319",
++ "changedSources": [
++  "org/springframework/core/annotation/AnnotationsScanner"
++ ],
++ "jars": [
++  {
++   "bytes": 2071585,
++   "changedClasses": {
++    "org/springframework/core/annotation/AnnotationsScanner$1.class": "46b0b868f611190b92827977b0b0356e334f44042c2bac97ccc54e2cab7138f7",
++    "org/springframework/core/annotation/AnnotationsScanner.class": "51765c6e5d81ab48fd97331ffb0afd69cfda35eb1ee9bbe57bc61bdea1bc1dca"
++   },
++   "name": "spring-core-7.1.0-SNAPSHOT.jar",
++   "sha256": "3737d24c58f9cfa286e06c50a3b6885a9abc81cbd695a19f39dbd12ceae9896e"
++  },
++  {
++   "bytes": 108473,
++   "changedClasses": {},
++   "name": "spring-javapoet-repack-0.10.0.jar",
++   "sha256": "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
++  },
++  {
++   "bytes": 52009,
++   "changedClasses": {},
++   "name": "spring-objenesis-repack-3.5.jar",
++   "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++  }
++ ],
++ "revision": "cc8f1d348de70df2acd0c5a3c769742d81f30ee4",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/spring-framework-37319/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 1, "case": "spring-framework-37319", "errors": 0, "failing": ["org.springframework.core.annotation.AnnotationsScannerTests.superclassStrategyOnMethodWithStaticMethodDoesNotScanSuperclassStaticMethod()", "org.springframework.core.annotation.AnnotationsScannerTests.typeHierarchyStrategyOnMethodWithStaticMethodDoesNotScanSuperclassOrInterfaceStaticMethod()"], "failures": 2, "landedClasses": ["org.springframework.core.annotation.AnnotationsScannerTests"], "reports": 2, "revision": "cc8f1d348de70df2acd0c5a3c769742d81f30ee4", "skipped": 0, "step": "transplant", "tests": 70, "verdict": "fails"}
