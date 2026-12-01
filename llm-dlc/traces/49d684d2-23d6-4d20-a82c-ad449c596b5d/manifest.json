@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-01T04:22:25.551Z",
-  "ended": "2026-12-01T06:46:41.570Z",
-  "duration_seconds": 8656,
+  "ended": "2026-12-01T07:32:18.324Z",
+  "duration_seconds": 11393,
   "stats": {
-    "turns": 16,
-    "api_calls": 245,
-    "tool_calls": 260,
+    "turns": 21,
+    "api_calls": 269,
+    "tool_calls": 284,
     "tool_errors": 8,
-    "compactions": 3,
+    "compactions": 4,
     "peak_context_tokens": 345712,
     "usage": {
-      "input_tokens": 498,
-      "output_tokens": 178255,
-      "cache_read_input_tokens": 49444903,
-      "cache_creation_input_tokens": 1032088
+      "input_tokens": 548,
+      "output_tokens": 190495,
+      "cache_read_input_tokens": 52869550,
+      "cache_creation_input_tokens": 1201005
     }
   },
   "tools": {
-    "Bash": 222,
-    "Edit": 17,
-    "Read": 15,
+    "Bash": 244,
+    "Edit": 18,
+    "Read": 16,
     "Write": 3,
     "Monitor": 2,
     "Skill": 1
@@ -87,24 +87,38 @@
     {
       "index": 3,
       "started": "2026-12-01T05:30:09.011Z",
-      "ended": "2026-12-01T06:46:41.570Z",
+      "ended": "2026-12-01T06:48:48.096Z",
       "turns": 5,
-      "api_calls": 66,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 134,
-        "output_tokens": 37012,
-        "cache_read_input_tokens": 12319128,
-        "cache_creation_input_tokens": 287582
+        "input_tokens": 138,
+        "output_tokens": 38552,
+        "cache_read_input_tokens": 12829282,
+        "cache_creation_input_tokens": 290160
       },
-      "peak_context_tokens": 254414
+      "peak_context_tokens": 256992
+    },
+    {
+      "index": 4,
+      "started": "2026-12-01T06:49:41.224Z",
+      "ended": "2026-12-01T07:32:18.324Z",
+      "turns": 5,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 46,
+        "output_tokens": 10700,
+        "cache_read_input_tokens": 2914493,
+        "cache_creation_input_tokens": 166339
+      },
+      "peak_context_tokens": 180103
     }
   ],
   "log": {
-    "sha256": "927a39226400202074407e9441841eb2387a9592b4edc8d8894fa015a49aa077",
-    "bytes": 8088337,
-    "lines": 2298,
-    "gzip_bytes": 1620462,
-    "path": "llm-dlc/traces/49d684d2-23d6-4d20-a82c-ad449c596b5d/logs/927a39226400202074407e9441841eb2387a9592b4edc8d8894fa015a49aa077.jsonl.gz"
+    "sha256": "360d40e7be8396381d37ba8961e46a8da393d976dc69e333b0a41aa7a6d2dff2",
+    "bytes": 9474261,
+    "lines": 2585,
+    "gzip_bytes": 1953242,
+    "path": "llm-dlc/traces/49d684d2-23d6-4d20-a82c-ad449c596b5d/logs/360d40e7be8396381d37ba8961e46a8da393d976dc69e333b0a41aa7a6d2dff2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -163,6 +177,14 @@
       "summary": "Ask again for eight Java fast-follow tasks withheld by their setup: JUnit's Isolated Projects, a Gradle home kept between rounds, Spring's round limit and Logback's module path (verification pending)",
       "body": "The second resolutions made 39 of the 47 landed-tests tasks ready (Commons Codec from its new full mirror among them). Each of the eight withheld had a cause in the task, not the project, read from the receipts and the build logs: JUnit #6046, #6111, #6180 and #6281 stopped in a second because their gradle.properties turn Isolated Projects on, which Gradle refuses with the configuration cache off (J16); JUnit #5852 made no progress because Gradle's user home outlived each round and remembered the first miss of Groovy 5.0.7's jars, so the door was never asked for them once staged (J17); Spring #37593 and #37718 ran out of 6 rounds while still finding 2 to 8 new inputs a round (J18: 16 rounds); Logback #1077's landed tests passed but three methods inherited from AbstractAppenderTest failed on the module path, since Surefire opens only the selected classes' packages (J19: class path, not relied on for module-path behaviour).\n\ncase_task.sh now empties the Gradle home at the start of each run, tells JUnit's builds -Dorg.gradle.isolated-projects=false, and adds CASE_MAVEN_FLAGS to a Maven build; make_request.py gives only the eight cases their changes (describes, rounds, Logback's flag), so the 39 ready keep their operations and receipts. The setup page's record is rewritten (39 ready, 8 waiting on their new resolutions, Caffeine #2028's fix withheld, J1-J19). Checked with bash -n and setup.py check; the eight operations were read back. New jobs (batch java-pr-fast-follow): 20261201-043000-java-pr-fast-follow-junit-framework-5852-b7a7a959, -junit-framework-6046-efe25728, -junit-framework-6111-2b83d0e1, -junit-framework-6180-c99044a8, -junit-framework-6281-59713803, -logback-1077-landed-7c817394, -spring-framework-375-1d298b9f, -spring-framework-377-efc8d0ce, each behind its resolution.",
       "log_sha256": "927a39226400202074407e9441841eb2387a9592b4edc8d8894fa015a49aa077"
+    },
+    {
+      "change_id": "qpylsqovxmmwltynstporzyrwzptzmmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Java fast-follow setup as complete: the last eight tasks are ready at tests-run",
+      "body": "The eight tasks asked for again (JUnit #5852, #6046, #6111, #6180, #6281; Spring #37593, #37718; Logback #1077) all came back ready at tests-run after the fixes of J16-J19, each in one fetch run and one offline run (104, 17, 35, 51, 38, 94, 27 and 75 tests executed). None fetched from a new source. With them all 47 landed-tests tasks of the batch are ready by their receipts, and Caffeine #2028's parent keeps its released inputs (jcache 3.3.1 and 3.3.0).\n\nWithheld: Caffeine #2028 as a comparison (its fix has no release, J13) and Caffeine #1982 and #1990 (no task, J11), all for want of a JDK 26 on the machine. J20 records the decision to stop here: tests-run receipts are enough for the brief's claims, and the nearest jcache release is not used for #2028's fix side. The setup record was written by setup.py record into the setup page and the batch's folder; the jobs' results are in the result collector's commits e3577e66c8a4 and b8dcac5cedab.",
+      "log_sha256": "360d40e7be8396381d37ba8961e46a8da393d976dc69e333b0a41aa7a6d2dff2"
     }
   ],
   "logs": {
@@ -176,6 +198,12 @@
       "bytes": 3799521,
       "lines": 1038,
       "gzip_bytes": 779447,
+      "url": null
+    },
+    "360d40e7be8396381d37ba8961e46a8da393d976dc69e333b0a41aa7a6d2dff2": {
+      "bytes": 9474261,
+      "lines": 2585,
+      "gzip_bytes": 1953242,
       "url": null
     },
     "4e888ec5ea9d87bd975345ca4fceed9a7b53a6449448af7cb1c8610b0a10f06e": {
