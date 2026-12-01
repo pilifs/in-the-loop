@@ -108,6 +108,8 @@ The watcher can restore a restricted historical log to a digest using `artifacts
 
 A checkpoint refused for a value its outgoing blobs hold and the remote does not, such as a made-up credential in a test, is listed with `sync.py review --checkpoint REV`. Accepting such a value as a false positive is a person's decision, at their terminal, with `sync.py review accept ID... --checkpoint REV`. It covers that exact value only. A structural refusal, or a kind that is never waived, is fixed rather than accepted. [Checkpoints](llm-dlc/specification.md#checkpoints)
 
+The promotion preview searches workspace manifests and verifies stored log bytes separately when a frozen commit lacks evidence. Its diagnostic names the locations that can supply each part. [Promotion planner](llm-dlc/tools/promote.py)
+
 ## Which record answers which question
 
 | Question | First record to read |

@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T02:20:54.860Z",
-  "duration_seconds": 210905,
+  "ended": "2026-12-01T02:27:32.347Z",
+  "duration_seconds": 211302,
   "stats": {
     "turns": 25,
-    "api_calls": 407,
-    "tool_calls": 749,
-    "tool_errors": 14,
+    "api_calls": 434,
+    "tool_calls": 797,
+    "tool_errors": 18,
     "compactions": 0,
-    "peak_context_tokens": 506982,
+    "peak_context_tokens": 535008,
     "usage": {
-      "input_tokens": 849467,
-      "output_tokens": 123917,
-      "cache_read_input_tokens": 113776128,
+      "input_tokens": 870977,
+      "output_tokens": 133847,
+      "cache_read_input_tokens": 127799424,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 354,
-    "exec": 344,
+    "Bash": 375,
+    "exec": 371,
     "wait": 36,
     "apply_patch": 12,
     "send_message_to_user_async": 3
@@ -50,24 +50,24 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-12-01T02:20:54.860Z",
+      "ended": "2026-12-01T02:27:32.347Z",
       "turns": 25,
-      "api_calls": 407,
+      "api_calls": 434,
       "usage": {
-        "input_tokens": 849467,
-        "output_tokens": 123917,
-        "cache_read_input_tokens": 113776128,
+        "input_tokens": 870977,
+        "output_tokens": 133847,
+        "cache_read_input_tokens": 127799424,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 506982
+      "peak_context_tokens": 535008
     }
   ],
   "log": {
-    "sha256": "47c77dddf8f62162f771c308b408bd8f0254da6d7228bcba4ca1ea7918cdf96f",
-    "bytes": 5796762,
-    "lines": 2834,
-    "gzip_bytes": 1064014,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/47c77dddf8f62162f771c308b408bd8f0254da6d7228bcba4ca1ea7918cdf96f.jsonl.gz"
+    "sha256": "cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4",
+    "bytes": 6122842,
+    "lines": 3018,
+    "gzip_bytes": 1118106,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -553,11 +553,27 @@
     },
     {
       "change_id": "wznknxkolyuoplmnorqlsmnswkktsokr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3cd9f7436bf7fae9f4de55a0469f657c9dd0f0a9",
+      "immutable": true,
       "summary": "Explain differences between setup JARs and executed builds",
       "body": "Setup records each ZIP member's digest. The project worker checks the rebuilt contents and the review distinguishes packaging-only changes, changed classes or resources, and missing historical inventories. Checked the setup producer through the worker with synthetic JARs and passed all 10 selected test files.",
       "log_sha256": "47c77dddf8f62162f771c308b408bd8f0254da6d7228bcba4ca1ea7918cdf96f"
+    },
+    {
+      "change_id": "qzttytrrpmrmruuxqottnoqklxtxzmpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "ef742e9aa276620cecb3384019fd70178aaf095f31d1cd361a125394ce6a314b"
+    },
+    {
+      "change_id": "yvqvyrrvmoznmrqloszsvrxlpqvxxnvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Locate missing promotion manifests and hash-verified log copies",
+      "body": "Identify matching workspace manifests independently of snapshot files. Verify gzip content before counting a workspace copy, name damaged or missing copies, and keep a missing frozen manifest blocked. The historical three-reference control and a split-workspace regression passed, along with all 21 selected test files.",
+      "log_sha256": "cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4"
     }
   ],
   "logs": {
@@ -586,9 +602,9 @@
       "url": null
     },
     "49a9a13ae61567c47bea4ece81d617a140f9c3945e5e764a59e67fcb1a32df3f": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 5256853,
+      "lines": 2676,
+      "gzip_bytes": 950313,
       "url": null
     },
     "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec": {
@@ -663,6 +679,12 @@
       "gzip_bytes": 204225,
       "url": null
     },
+    "cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4": {
+      "bytes": 6122842,
+      "lines": 3018,
+      "gzip_bytes": 1118106,
+      "url": null
+    },
     "d4c90cab19579ac4626d86ba5fd1953d132d783130c2c805800372ac16ab7798": {
       "bytes": 2291944,
       "lines": 878,
@@ -679,6 +701,12 @@
       "bytes": 4967378,
       "lines": 2455,
       "gzip_bytes": 911177,
+      "url": null
+    },
+    "ef742e9aa276620cecb3384019fd70178aaf095f31d1cd361a125394ce6a314b": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "f2946384458af41ea647975b8402fd33463e3ac088049f49a2a45f2c046cce55": {
