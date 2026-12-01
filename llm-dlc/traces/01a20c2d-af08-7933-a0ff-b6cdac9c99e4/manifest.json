@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T19:06:32.983Z",
-  "duration_seconds": 651342,
+  "ended": "2026-12-01T19:30:40.595Z",
+  "duration_seconds": 652790,
   "stats": {
-    "turns": 59,
-    "api_calls": 9658,
-    "tool_calls": 23439,
+    "turns": 60,
+    "api_calls": 9713,
+    "tool_calls": 23579,
     "tool_errors": 486,
     "compactions": 40,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 13000408,
-      "output_tokens": 5737825,
-      "cache_read_input_tokens": 2679880576,
+      "input_tokens": 13107674,
+      "output_tokens": 5784065,
+      "cache_read_input_tokens": 2706126464,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12687,
-    "exec": 9215,
-    "apply_patch": 1242,
+    "Bash": 12768,
+    "exec": 9269,
+    "apply_patch": 1247,
     "wait": 129,
     "sleep": 119,
     "send_message": 35,
@@ -430,6 +430,7 @@
     "llm-dlc/tools/changes.py",
     "llm-dlc/tools/fixtures/project-build-correspondence-brief.md",
     "llm-dlc/tools/landing.py",
+    "llm-dlc/tools/project_caller_qualification.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_review.py",
@@ -465,6 +466,7 @@
     "verification/blind-caller/trace_control.py",
     "verification/experiments/java-pr-fast-follow/audit.py",
     "verification/experiments/java-pr-intake-2026-11-30/audit.py",
+    "verification/experiments/java-pr-intake-2026-11-30/qualify_chains.py",
     "verification/experiments/java-pr-project-depth/audit.py",
     "verification/experiments/java-pr-project-depth/source_runtime.py",
     "verification/experiments/proof-assembly-line/replay.py",
@@ -550,6 +552,8 @@
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public/caller/PublicCaller.java",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/WorkflowDocuments.java",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/controls/ChainControl.java",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/controls/chain_oracle.py",
     "verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py",
     "verification/setups/java-pr-intake-2026-11-30/case_task.sh",
     "verification/setups/java-pr-intake-2026-11-30/export_runtime.py",
@@ -1428,24 +1432,24 @@
     {
       "index": 40,
       "started": "2026-12-01T15:57:27.718Z",
-      "ended": "2026-12-01T19:06:32.983Z",
-      "turns": 2,
-      "api_calls": 236,
+      "ended": "2026-12-01T19:30:40.595Z",
+      "turns": 3,
+      "api_calls": 291,
       "usage": {
-        "input_tokens": 275595,
-        "output_tokens": 142899,
-        "cache_read_input_tokens": 66848768,
+        "input_tokens": 382861,
+        "output_tokens": 189139,
+        "cache_read_input_tokens": 93094656,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 393862
+      "peak_context_tokens": 538832
     }
   ],
   "log": {
-    "sha256": "69f631a71056c8b8c084fb8f87f6023a1e533b660868f9daefce24460c631379",
-    "bytes": 156632529,
-    "lines": 76045,
-    "gzip_bytes": 28506131,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/69f631a71056c8b8c084fb8f87f6023a1e533b660868f9daefce24460c631379.jsonl.gz"
+    "sha256": "9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df",
+    "bytes": 158120141,
+    "lines": 76548,
+    "gzip_bytes": 28793601,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6035,6 +6039,22 @@
       "summary": "Publish ten revision-bound Java intake reviews",
       "body": "Establish 43 of the brief's 47 questions and five separately registered finite histories. All ten unchanged controls passed. Four Kafka lifecycle questions and the broader API obligations remain open. The bounded native root-cause check stops at Class.forName on the parent and returns a verified candidate on landed. Both original JVMs return the terminal object at all nine registered chain lengths.\n\nAll ten current proof jobs passed. Keep all 13 attempts, including the failed first map-suite caller and its four partial JVM observations. The audit reopened all ten public reviews, checked the frozen registrations and 124 original output files, verified 330 classpath entries and resolved 304 local links. All 84 affected Python suites passed on the final caller revisions.",
       "log_sha256": "69f631a71056c8b8c084fb8f87f6023a1e533b660868f9daefce24460c631379"
+    },
+    {
+      "change_id": "ltvvvkvzuqpmpztnqsqotmpnnnuyxsuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df"
+    },
+    {
+      "change_id": "rowmtnztovmswvsynknzspywowxspwuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind Guava's recorded candidate to a target (verification pending)",
+      "body": "Job 0aba2d51 checks the already registered bounded root-cause predicate through the standard target route. It uses the same two original JARs, OpenJDK 17.0.10+7, caller class hashes, strict engine, unwind 32 and array bound 96. Its independent driver checks the original single-node control and every chain length in a fresh JVM.\n\nBoth target plans validated, both callers compiled to the exact previously measured classes, and all 35 affected Python suites passed. The earlier native attempts and finite comparisons remain in their job history.",
+      "log_sha256": "9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df"
     }
   ],
   "logs": {
@@ -6943,6 +6963,12 @@
       "lines": 16914,
       "gzip_bytes": 5486475,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/93defd51f65229b730c32ecb567d3013692c656f0f1af7234e2394bdbdecceaf.jsonl.gz"
+    },
+    "9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df": {
+      "bytes": 158120141,
+      "lines": 76548,
+      "gzip_bytes": 28793601,
+      "url": null
     },
     "96ad815e211377ebef7befbfe88ea35f1ab0aea742a493cf67f227da4314f01a": {
       "bytes": 110114579,
