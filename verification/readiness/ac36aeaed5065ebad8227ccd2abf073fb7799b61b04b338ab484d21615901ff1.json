@@ -1,0 +1,121 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPFF_VIEW"
+  },
+  "rounds": 6,
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "junit-framework-6046 (junit-team/junit-framework#6046): build the jars and run the landed test classes, at the fix and at the parent",
+  "consumer": "junit-framework-6046",
+  "describes": {
+    "batch": "java-pr-fast-follow",
+    "case": "junit-framework-6046",
+    "project": "https://github.com/junit-team/junit-framework.git",
+    "pullRequest": "https://github.com/junit-team/junit-framework/pull/6046",
+    "revisions": {
+      "fix": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+      "parent": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "build": "gradle on jdk-25, gradle-9.8.0-rc-1",
+    "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentHasLandedTests": true,
+    "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run (a miss Gradle recorded in one round is asked again in the next)",
+    "isolatedProjects": "off on the command line (-Dorg.gradle.isolated-projects=false), as the configuration cache is"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
+      "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.8.0-rc-1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.8.0-rc-1-bin.zip",
+      "sha256": "c86c14cd2c85d8b1df67d8330a07eb0d47682ce7370332d40ca2129c45fbe9ce"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "entries": [
+      "revision:junit-framework@17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+      "revision:junit-framework@2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
+      "tool:gradle-9.8.0-rc-1",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-24",
+      "tool:jdk-25"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 CASE_PARENT=2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6046 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 CASE_PARENT=2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6046 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}

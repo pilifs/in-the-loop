@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-064725-resolve-5fc4e0ccd5bb-logback-1077-qos-ch",
+  "title": "Resolve readiness 5fc4e0ccd5bb: logback-1077 (qos-ch/logback#1077): build the jars and run the landed test classes, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/5fc4e0ccd5bbad8d8786242e071a010327de4235390fa5a59d025ad9153b35f1.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "5fc4e0ccd5bbad8d8786242e071a010327de4235390fa5a59d025ad9153b35f1"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394"
+    ],
+    "paths": [
+      "verification/readiness/5fc4e0ccd5bbad8d8786242e071a010327de4235390fa5a59d025ad9153b35f1.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "logback-1077",
+  "submitted": {
+    "at": "2026-12-01T06:47:25+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "3f0760f7803ccec30730d588c2dc124c8c2e35ce"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/5fc4e0ccd5bbad8d8786242e071a010327de4235390fa5a59d025ad9153b35f1.json --receipt verification/readiness/receipts/5fc4e0ccd5bbad8d8786242e071a010327de4235390fa5a59d025ad9153b35f1.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/5fc4e0ccd5bbad8d8786242e071a010327de4235390fa5a59d025ad9153b35f1.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
