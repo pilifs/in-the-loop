@@ -1,0 +1,179 @@
+{
+ "schema": "itl-setup-request/v1",
+ "batch": "java-pr-intake-2026-11-30",
+ "created": "2026-12-01T17:00:00+00:00",
+ "title": "Setup for the Java PR intake brief of 30 November 2026: 10 merged pull requests (Kafka, Lucene, Guava), both pins of each",
+ "askedBy": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+ "sources": [
+  {
+   "name": "kafka",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/kafka.git",
+   "url": "https://github.com/apache/kafka.git"
+  },
+  {
+   "name": "lucene",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/lucene.git",
+   "url": "https://github.com/apache/lucene.git"
+  },
+  {
+   "name": "guava",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/guava.git",
+   "url": "https://github.com/google/guava.git"
+  }
+ ],
+ "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+ "resolveFrom": [
+  "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+  "https://repo.maven.apache.org/maven2/",
+  "https://plugins.gradle.org/m2/"
+ ],
+ "pinNetwork": "fetch",
+ "pinResources": {
+  "cpus": 2,
+  "memory": "4G",
+  "duration": "60m"
+ },
+ "tools": [
+  {
+   "id": "jdk-11",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+  },
+  {
+   "id": "jdk-17",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+  },
+  {
+   "id": "jdk-21",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+  },
+  {
+   "id": "jdk-25",
+   "kind": "jdk",
+   "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+  },
+  {
+   "id": "maven-3.10.0",
+   "kind": "tree",
+   "path": "~/.sdkman/candidates/maven/3.10.0"
+  }
+ ],
+ "operation": {
+  "base": {
+   "path": "/usr/share/base-files",
+   "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+   "env": "JPI_VIEW"
+  },
+  "rounds": 6,
+  "describes": {
+   "platform": "linux-x86_64",
+   "start": "empty dependency caches, the S batch's mirror first"
+  }
+ },
+ "cases": [
+  {
+   "case": "kafka-24444",
+   "source": "kafka",
+   "pullRequest": "https://github.com/apache/kafka/pull/24444",
+   "revisions": {
+    "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+    "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-16982",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/16982",
+   "revisions": {
+    "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+    "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a"
+   },
+   "tasks": []
+  },
+  {
+   "case": "guava-8922",
+   "source": "guava",
+   "pullRequest": "https://github.com/google/guava/pull/8922",
+   "revisions": {
+    "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8",
+    "parent": "616f95b51edc6814c33d2d9e465049bd605f9327"
+   },
+   "tasks": []
+  },
+  {
+   "case": "kafka-24425",
+   "source": "kafka",
+   "pullRequest": "https://github.com/apache/kafka/pull/24425",
+   "revisions": {
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+   },
+   "tasks": []
+  },
+  {
+   "case": "guava-8882",
+   "source": "guava",
+   "pullRequest": "https://github.com/google/guava/pull/8882",
+   "revisions": {
+    "fix": "616f95b51edc6814c33d2d9e465049bd605f9327",
+    "parent": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+   },
+   "tasks": []
+  },
+  {
+   "case": "guava-8921",
+   "source": "guava",
+   "pullRequest": "https://github.com/google/guava/pull/8921",
+   "revisions": {
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+   },
+   "tasks": []
+  },
+  {
+   "case": "guava-8919",
+   "source": "guava",
+   "pullRequest": "https://github.com/google/guava/pull/8919",
+   "revisions": {
+    "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+   },
+   "tasks": []
+  },
+  {
+   "case": "guava-8920",
+   "source": "guava",
+   "pullRequest": "https://github.com/google/guava/pull/8920",
+   "revisions": {
+    "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+    "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26"
+   },
+   "tasks": []
+  },
+  {
+   "case": "kafka-24438",
+   "source": "kafka",
+   "pullRequest": "https://github.com/apache/kafka/pull/24438",
+   "revisions": {
+    "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+   },
+   "tasks": []
+  },
+  {
+   "case": "kafka-24440",
+   "source": "kafka",
+   "pullRequest": "https://github.com/apache/kafka/pull/24440",
+   "revisions": {
+    "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+    "parent": "8cdab7aace97151927a14ad99899979bf418cb02"
+   },
+   "tasks": []
+  }
+ ]
+}
