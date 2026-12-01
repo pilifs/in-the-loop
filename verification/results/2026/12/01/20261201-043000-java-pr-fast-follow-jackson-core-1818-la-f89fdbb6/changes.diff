@@ -1,0 +1,62 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1818", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com.fasterxml.jackson.core.read.NumberDeferredAccess1814Test"], "reports": 1, "revision": "dfd3a5f6f09810759836313530d3fcf2d36e0789", "skipped": 0, "step": "fix", "tests": 5}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/artifacts-fix.json
+@@ -0,0 +1,22 @@
++{
++ "case": "jackson-core-1818",
++ "changedSources": [
++  "com/fasterxml/jackson/core/base/ParserBase",
++  "com/fasterxml/jackson/core/json/JsonParserBase",
++  "com/fasterxml/jackson/core/json/async/NonBlockingJsonParserBase"
++ ],
++ "jars": [
++  {
++   "bytes": 608381,
++   "changedClasses": {
++    "com/fasterxml/jackson/core/base/ParserBase.class": "0e8a1fc9877effec2898b0affaa8aed378d93467f009ee503b5c8c15b0be6f80",
++    "com/fasterxml/jackson/core/json/JsonParserBase.class": "1d1ce5ac6680dface4ffe1faaa9c25c3d837084dd58aaa5b064b06d48a25ad23",
++    "com/fasterxml/jackson/core/json/async/NonBlockingJsonParserBase.class": "d19b5831f3f4308cfe43031405a7f51e7f009ff3b40af1d14eaa87010d8ce2fb"
++   },
++   "name": "jackson-core-2.23.0-SNAPSHOT.jar",
++   "sha256": "ad8f0910af82ce1ad425c2ce237da2ed82cefbfe4833474244e472cf656ce7db"
++  }
++ ],
++ "revision": "dfd3a5f6f09810759836313530d3fcf2d36e0789",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1818", "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "fe1625a9d56849b459501488c484343e767ac2ab", "skipped": 0, "step": "parent", "tests": 0}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/artifacts-parent.json
+@@ -0,0 +1,22 @@
++{
++ "case": "jackson-core-1818",
++ "changedSources": [
++  "com/fasterxml/jackson/core/base/ParserBase",
++  "com/fasterxml/jackson/core/json/JsonParserBase",
++  "com/fasterxml/jackson/core/json/async/NonBlockingJsonParserBase"
++ ],
++ "jars": [
++  {
++   "bytes": 607841,
++   "changedClasses": {
++    "com/fasterxml/jackson/core/base/ParserBase.class": "4287e01cb828dd26c063e34b01576afa6c076afa3cc98419b3b0a5691da9de2e",
++    "com/fasterxml/jackson/core/json/JsonParserBase.class": "dcffc7a3ecdcc995143236edc2f277b1c5aef36348a2377634591ba5fc85f869",
++    "com/fasterxml/jackson/core/json/async/NonBlockingJsonParserBase.class": "4aad3356eb689f81d1dce952bac7ac7cebe6260f035ebad348a59aeb2b350ec1"
++   },
++   "name": "jackson-core-2.23.0-SNAPSHOT.jar",
++   "sha256": "0ceb4638fb6e8ed0d49afc24119c62d0757ffe3e49bab04d1ddab672560b055b"
++  }
++ ],
++ "revision": "fe1625a9d56849b459501488c484343e767ac2ab",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1818", "errors": 0, "failing": ["com.fasterxml.jackson.core.read.NumberDeferredAccess1814Test.accessOrderIndependence", "com.fasterxml.jackson.core.read.NumberDeferredAccess1814Test.accessOrderIndependenceAsync", "com.fasterxml.jackson.core.read.NumberDeferredAccess1814Test.floatAfterIntConversion"], "failures": 3, "landedClasses": ["com.fasterxml.jackson.core.read.NumberDeferredAccess1814Test"], "reports": 1, "revision": "fe1625a9d56849b459501488c484343e767ac2ab", "skipped": 0, "step": "transplant", "tests": 5, "verdict": "fails"}

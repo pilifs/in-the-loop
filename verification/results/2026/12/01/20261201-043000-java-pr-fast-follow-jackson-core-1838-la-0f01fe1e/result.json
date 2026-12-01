@@ -1,0 +1,709 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e",
+  "title": "jackson-core-1838: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m49s, peak 880.9 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e.json",
+    "sha256": "78f9ed4fa4ca60cdcb265ba3ed94381a2e268d44dcc1ef2aed6f41a07397c69e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e",
+      "title": "jackson-core-1838: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1038ff7120e98f74196c15d653ccdc5fa97832c59e1c8c4a0e82b993ba33eae8.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "jackson-core-1838",
+      "batch": {
+        "id": "java-pr-fast-follow",
+        "row": "jackson-core-1838-landed-tests",
+        "work": "0f01fe1e107184cb02cb6d97c910c1ffb2b8a498e30b6ca77c72cb66bdd9e9ba"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "1038ff7120e98f74196c15d653ccdc5fa97832c59e1c8c4a0e82b993ba33eae8"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2d37cb842e1dd2d02c76b8ed2f2266874891d1fb CASE_PARENT=d5111cba1d2869cd1add583da3ddee1c83617d0c bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1838 fix verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2d37cb842e1dd2d02c76b8ed2f2266874891d1fb CASE_PARENT=d5111cba1d2869cd1add583da3ddee1c83617d0c bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1838 parent verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2d37cb842e1dd2d02c76b8ed2f2266874891d1fb CASE_PARENT=d5111cba1d2869cd1add583da3ddee1c83617d0c bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1838 transplant verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "fc0451ec09545e1713ae18c89aa61c78ab9aef0c",
+  "startedAt": "2026-12-01T05:14:07+00:00",
+  "finishedAt": "2026-12-01T05:16:31+00:00",
+  "wallSeconds": 144.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1556004,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 923643904,
+    "wallSeconds": 109.1,
+    "cpuSeconds": 101.8,
+    "memoryOfEstimate": 0.22,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2d37cb842e1dd2d02c76b8ed2f2266874891d1fb CASE_PARENT=d5111cba1d2869cd1add583da3ddee1c83617d0c bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1838 fix verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 36.69,
+      "cpuSeconds": 33.624,
+      "cpuThrottledSeconds": 3.61,
+      "peakMemoryBytes": 923643904,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 126,
+        "bytes": 17244,
+        "sha256": "6c5abd6013cf5386120183a55c8265cff8e95d4d509bc4409f342c0131f49a69",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running tools.jackson.core.unittest.json.CustomQuoteCharTest",
+        "[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.084 s -- in tools.jackson.core.unittest.json.CustomQuoteCharTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ jackson-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/work/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/.build-jackson-core-1838-fix-1zzTO8/tree/target/jackson-core-3.1",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeBom (default) @ jackson-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---",
+        "[INFO] Minimizing jar tools.jackson.core:jackson-core:jar:3.1.9-SNAPSHOT",
+        "[WARNING] Removing module-info from jackson-core-3.1.9-SNAPSHOT.jar",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/work/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/.build-jackson-core-1838-fix-1zzTO8/tree/de",
+        "[INFO] Minimized 281 -> 229 (81%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ jackson-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/work/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/.build-jackson-core-1838-fix-1zzTO8/tree/target/itl-runt",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  35.060 s",
+        "[INFO] Finished at: 2026-12-01T05:15:17Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-core-1838\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"tools.jackson.core.unittest.json.CustomQuoteCharTest\"], \"reports\": 1, \"revision\": \"2d37cb842e1dd2d02c76b8ed2f2266874891d1fb\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 7}",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "tools.jackson.core.unittest.json.CustomQuoteCharTest"
+          ],
+          "executed": 7,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2d37cb842e1dd2d02c76b8ed2f2266874891d1fb CASE_PARENT=d5111cba1d2869cd1add583da3ddee1c83617d0c bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1838 parent verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 36.952,
+      "cpuSeconds": 33.863,
+      "cpuThrottledSeconds": 4.595,
+      "peakMemoryBytes": 741736448,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 126,
+        "bytes": 17340,
+        "sha256": "1f3fa810a6eee6f5a304dac12c9ccbadeb6adede13ee646e72890942adfd677c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running tools.jackson.core.unittest.json.CustomQuoteCharTest",
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in tools.jackson.core.unittest.json.CustomQuoteCharTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ jackson-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/work/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/.build-jackson-core-1838-parent-vl6c4m/tree/target/jackson-core-",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeBom (default) @ jackson-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---",
+        "[INFO] Minimizing jar tools.jackson.core:jackson-core:jar:3.1.9-SNAPSHOT",
+        "[WARNING] Removing module-info from jackson-core-3.1.9-SNAPSHOT.jar",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/work/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/.build-jackson-core-1838-parent-vl6c4m/tree",
+        "[INFO] Minimized 281 -> 229 (81%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ jackson-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/work/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/.build-jackson-core-1838-parent-vl6c4m/tree/target/itl-r",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  35.442 s",
+        "[INFO] Finished at: 2026-12-01T05:15:54Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-core-1838\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"tools.jackson.core.unittest.json.CustomQuoteCharTest\"], \"reports\": 1, \"revision\": \"d5111cba1d2869cd1add583da3ddee1c83617d0c\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 5}",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "tools.jackson.core.unittest.json.CustomQuoteCharTest"
+          ],
+          "executed": 5,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2d37cb842e1dd2d02c76b8ed2f2266874891d1fb CASE_PARENT=d5111cba1d2869cd1add583da3ddee1c83617d0c bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1838 transplant verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 35.501,
+      "cpuSeconds": 34.286,
+      "cpuThrottledSeconds": 5.144,
+      "peakMemoryBytes": 741109760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 151,
+        "bytes": 20264,
+        "sha256": "3ebbe12b66b1954ef188616d0a5d6b4a68a9845e61886d09fc99e14b3c876592",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Results:",
+        "[INFO] ",
+        "[ERROR] Failures: ",
+        "[ERROR]   CustomQuoteCharTest.aposQuotingWithSerializableString:139 expected: <{'it\\'s':'x\\', \\'admin\\': \\'true'}> but was: <{'it's':'x', 'admin': 'true'}>",
+        "[ERROR]   CustomQuoteCharTest.aposQuotingWithSerializableStringUnquotedNames:163 expected: <{it\\'s:'x\\', \\'admin\\': \\'true'}> but was: <{it's:'x', 'admin': 'true'}>",
+        "[INFO] ",
+        "[ERROR] Tests run: 7, Failures: 2, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/work/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/.build-jackson-core-1838-transplant-KvTAJI/tree/target/surefire-reports for the i",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ jackson-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/work/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/.build-jackson-core-1838-transplant-KvTAJI/tree/target/jackson-c",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeBom (default) @ jackson-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---",
+        "[INFO] Minimizing jar tools.jackson.core:jackson-core:jar:3.1.9-SNAPSHOT",
+        "[WARNING] Removing module-info from jackson-core-3.1.9-SNAPSHOT.jar",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/work/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/.build-jackson-core-1838-transplant-KvTAJI/",
+        "[INFO] Minimized 281 -> 229 (81%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  33.999 s",
+        "[INFO] Finished at: 2026-12-01T05:16:30Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"jackson-core-1838\", \"errors\": 0, \"failing\": [\"tools.jackson.core.unittest.json.CustomQuoteCharTest.aposQuotingWithSerializableString\", \"tools.jackson.core.unittest.json.CustomQuoteCharTest.aposQuotingWithSerializableStringUnquotedNames\"], \"failures\": 2, \"landedClasses\": [\"t"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 275,
+      "sha256": "db912b363427be9e48539e1e702ea7ad5e4ad09ed34c86bd7660bc44639caa93",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 681,
+      "sha256": "a5eab45336da3573549823c281ef8d26b5a1bd7de6024df986aeb295c46fcce3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 278,
+      "sha256": "ccbdf76996b444822b58cdc1837329184504c8f3ed513b56c79644948e915029",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 684,
+      "sha256": "d70df939794884cc9e61698003d5749bb6c6dd4dbe4b2a2d202c8c269e3fbedf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 493,
+      "sha256": "813d10ff60b47b762eb70ca994f8938ce173141159662b45fc1c698e30a496c1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T05:17:19+00:00",
+    "applied": [
+      "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "70f21ccc3c4606b3d5d6d06f2bf0d7899be7839c52e297ae9a3bf98eadd8dca2"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e.001.32635a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "1038ff7120e98f74196c15d653ccdc5fa97832c59e1c8c4a0e82b993ba33eae8",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/readiness/1038ff7120e98f74",
+      "env": "JPFF_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/readiness/1038ff7120e98f74/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/readiness/1038ff7120e98f74/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e/001-32635a/readiness/1038ff7120e98f74/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "943b1f45d0c0aa402cbb0499ef6be64200501d40e23ff32d31e5d7f627d1d745",
+      "receiptAt": "2026-12-01T05:02:12+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-045120-resolve-1038ff7120e9-jackson-core-1838-f",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 33.8,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e.001.32635a"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e.001.32635a"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e.001.32635a"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e.001.32635a"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-0f01fe1e.001.32635a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2647.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 144.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 33.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 109.1,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 101.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 109.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T051631Z-631132fd6798eae4",
+      "outputs": "20261201T051631Z-660979082a97bdaf",
+      "diff": "20261201T051631Z-6970118927be89b0"
+    }
+  }
+}

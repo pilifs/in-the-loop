@@ -1,0 +1,58 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1838", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.core.unittest.json.CustomQuoteCharTest"], "reports": 1, "revision": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb", "skipped": 0, "step": "fix", "tests": 7}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-fix.json
+@@ -0,0 +1,20 @@
++{
++ "case": "jackson-core-1838",
++ "changedSources": [
++  "tools/jackson/core/json/UTF8JsonGenerator",
++  "tools/jackson/core/json/WriterBasedJsonGenerator"
++ ],
++ "jars": [
++  {
++   "bytes": 610245,
++   "changedClasses": {
++    "tools/jackson/core/json/UTF8JsonGenerator.class": "e5ed4e97aedb216248cf4e3af474231d5f7e64cb2139214f3a4e6ffadd40ed58",
++    "tools/jackson/core/json/WriterBasedJsonGenerator.class": "1fc3bcd6bbe9a71d4b6e99aebb0b642fb339a56dc52bc60ee98393c200616d89"
++   },
++   "name": "jackson-core-3.1.9-SNAPSHOT.jar",
++   "sha256": "c51482cfa93b29aa801278535a0486673871392ea35777ff8eb3943ad30103c1"
++  }
++ ],
++ "revision": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1838", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.core.unittest.json.CustomQuoteCharTest"], "reports": 1, "revision": "d5111cba1d2869cd1add583da3ddee1c83617d0c", "skipped": 0, "step": "parent", "tests": 5}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-parent.json
+@@ -0,0 +1,20 @@
++{
++ "case": "jackson-core-1838",
++ "changedSources": [
++  "tools/jackson/core/json/UTF8JsonGenerator",
++  "tools/jackson/core/json/WriterBasedJsonGenerator"
++ ],
++ "jars": [
++  {
++   "bytes": 610156,
++   "changedClasses": {
++    "tools/jackson/core/json/UTF8JsonGenerator.class": "ce323263367b0a4ed0f650192d544d5eac083562fa93e869d40178f89fd0a752",
++    "tools/jackson/core/json/WriterBasedJsonGenerator.class": "db21be726de3023733624b68182ea58342c62cf7d57ddf298e6a2c75f89266ed"
++   },
++   "name": "jackson-core-3.1.9-SNAPSHOT.jar",
++   "sha256": "9e27bf6e1d59c2c5b405e78dafe23c74ed0a0ce8ca44cd37705a00e60acb6694"
++  }
++ ],
++ "revision": "d5111cba1d2869cd1add583da3ddee1c83617d0c",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1838", "errors": 0, "failing": ["tools.jackson.core.unittest.json.CustomQuoteCharTest.aposQuotingWithSerializableString", "tools.jackson.core.unittest.json.CustomQuoteCharTest.aposQuotingWithSerializableStringUnquotedNames"], "failures": 2, "landedClasses": ["tools.jackson.core.unittest.json.CustomQuoteCharTest"], "reports": 1, "revision": "d5111cba1d2869cd1add583da3ddee1c83617d0c", "skipped": 0, "step": "transplant", "tests": 7, "verdict": "fails"}
