@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-052753-resolve-1a884ae510a4-jackson-databind-64",
+  "title": "Resolve readiness 1a884ae510a4: jackson-databind-6454 (FasterXML/jackson-databind#6454): build the jars and run the landed test classes, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/1a884ae510a47c821be3207aad57b5e84b7229f4c144c471b59e6382d6383bcc.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-jackson-databind-645-64e34c35.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "1a884ae510a47c821be3207aad57b5e84b7229f4c144c471b59e6382d6383bcc"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-043000-java-pr-fast-follow-jackson-databind-645-64e34c35"
+    ],
+    "paths": [
+      "verification/readiness/1a884ae510a47c821be3207aad57b5e84b7229f4c144c471b59e6382d6383bcc.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-databind-6454",
+  "submitted": {
+    "at": "2026-12-01T05:27:53+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/1a884ae510a47c821be3207aad57b5e84b7229f4c144c471b59e6382d6383bcc.json --receipt verification/readiness/receipts/1a884ae510a47c821be3207aad57b5e84b7229f4c144c471b59e6382d6383bcc.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/1a884ae510a47c821be3207aad57b5e84b7229f4c144c471b59e6382d6383bcc.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

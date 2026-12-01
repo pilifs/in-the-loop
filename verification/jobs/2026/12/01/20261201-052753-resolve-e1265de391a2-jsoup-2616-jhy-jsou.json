@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-052753-resolve-e1265de391a2-jsoup-2616-jhy-jsou",
+  "title": "Resolve readiness e1265de391a2: jsoup-2616 (jhy/jsoup#2616): build the jars and run the landed test classes, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/e1265de391a2c43676b720b941dce1beaf72c9740f665a318326f5805ce14877.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-jsoup-2616-landed-te-cae2fdc7.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "e1265de391a2c43676b720b941dce1beaf72c9740f665a318326f5805ce14877"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-043000-java-pr-fast-follow-jsoup-2616-landed-te-cae2fdc7"
+    ],
+    "paths": [
+      "verification/readiness/e1265de391a2c43676b720b941dce1beaf72c9740f665a318326f5805ce14877.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jsoup-2616",
+  "submitted": {
+    "at": "2026-12-01T05:27:53+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/e1265de391a2c43676b720b941dce1beaf72c9740f665a318326f5805ce14877.json --receipt verification/readiness/receipts/e1265de391a2c43676b720b941dce1beaf72c9740f665a318326f5805ce14877.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/e1265de391a2c43676b720b941dce1beaf72c9740f665a318326f5805ce14877.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
