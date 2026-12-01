@@ -1,0 +1,1733 @@
+--- /dev/null
++++ b/verification/readiness/receipts/073b0471db179abd0e9391a0b03cc08a918b5c353c12caa92be90c986ee36094.json
+@@ -0,0 +1,1730 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "073b0471db179abd0e9391a0b03cc08a918b5c353c12caa92be90c986ee36094",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
++    },
++    "view": {
++      "env": "JPPD_VIEW"
++    },
++    "rounds": 6,
++    "door": {
++      "tools": [
++        "maven"
++      ]
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "logging-log4j2-4245 (apache/logging-log4j2#4245): build the jars and run the landed test classes, at the fix and at the parent",
++    "consumer": "logging-log4j2-4245",
++    "describes": {
++      "batch": "java-pr-project-depth",
++      "case": "logging-log4j2-4245",
++      "project": "https://github.com/apache/logging-log4j2.git",
++      "pullRequest": "https://github.com/apache/logging-log4j2/pull/4245",
++      "revisions": {
++        "fix": "abcb38f9ccbe52542b660f939cef4066b6012c66",
++        "parent": "668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c"
++      },
++      "task": "landed-tests",
++      "jdk": "jdk-21",
++      "platform": "linux-x86_64",
++      "start": "empty dependency caches, the S batch's mirror first",
++      "build": "maven on jdk-21",
++      "landedTests": "every changed test file under a src/test (Lucene) or src/test/java whose name Surefire's default includes take (Test*, *Test, *Tests, *TestCase); an abstract one through its concrete subclasses",
++      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
++      "parentHasLandedTests": true
++    },
++    "level": "tests-run",
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/",
++      "https://plugins.gradle.org/m2/"
++    ],
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.sdkman/candidates/maven/3.10.0",
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/java-pr-project-depth/input-lock.json",
++      "entries": [
++        "revision:logging-log4j2@668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c",
++        "revision:logging-log4j2@abcb38f9ccbe52542b660f939cef4066b6012c66",
++        "tool:jdk-21",
++        "tool:maven-3.10.0"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "fix",
++          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix \"$ITL_READINESS_OUT\""
++        },
++        {
++          "name": "parent",
++          "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent \"$ITL_READINESS_OUT\""
++        }
++      ],
++      "timeout": 3600,
++      "tests": {
++        "reports": [
++          "reports/**/TEST-*.xml"
++        ],
++        "min": 1
++      },
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "tests-fix.json"
++      },
++      {
++        "path": "artifacts-fix.json"
++      },
++      {
++        "path": "tests-parent.json"
++      },
++      {
++        "path": "artifacts-parent.json"
++      }
++    ],
++    "resources": {
++      "cpus": 2,
++      "memory": "6G",
++      "duration": "45m"
++    }
++  },
++  "level": "tests-run",
++  "state": "failed",
++  "stage": "consumer",
++  "outcome": "undiagnosed",
++  "why": "step fix exited 1 offline and named nothing it lacks: i.apache.org/confluence/display/MAVEN/MojoExecutionException build-exit=1 {\"buildExit\": 1, \"case\": \"logging-log4j2-4245\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.logging.log4j.core.layout.CsvParameterLayoutTest\"], \"reports\": 0, \"revision\": \"668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} 0 jar(s) kept; changed classes found: 0",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/073b0471db179abd-d6b6eaf0",
++          "/home/filip/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/maven/3.10.0"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 9.0
++      },
++      {
++        "name": "parent",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 3.0
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/073b0471db179abd-1e459c4c/consumer-1.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 12.1,
++      "door": {
++        "paths": 114,
++        "held": 0,
++        "staged": 114,
++        "notFound": 0
++      }
++    }
++  ],
++  "fetch": {
++    "files": 114,
++    "bytes": 8076795,
++    "seconds": 77.892,
++    "reused": 85,
++    "reusedBytes": 5002055,
++    "outside": {
++      "files": 29,
++      "bytes": 3074740
++    },
++    "doorAsked": {
++      "questions": 181,
++      "outside": 67
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": []
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "verified": true,
++      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++      "files": 113,
++      "bytes": 11784219
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261201-102337-resolve-073b0471db17-logging-log4j2-4245",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-01T10:25:54+00:00",
++  "at": "2026-12-01T10:27:39+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/java-pr-project-depth/input-lock.json",
++    "entries": [
++      "revision:logging-log4j2@668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c",
++      "revision:logging-log4j2@abcb38f9ccbe52542b660f939cef4066b6012c66",
++      "tool:jdk-21",
++      "tool:maven-3.10.0"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": false,
++    "seconds": 91.7,
++    "slot": {
++      "slot": 3,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 87.9
++      },
++      {
++        "name": "parent",
++        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logging-log4j2.git\" CASE_FIX=abcb38f9ccbe52542b660f939cef4066b6012c66 CASE_PARENT=668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c bash verification/setups/java-pr-project-depth/case_task.sh logging-log4j2-4245 parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 3.5
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/073b0471db179abd-d6b6eaf0",
++          "/home/filip/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/maven/3.10.0"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/073b0471db179abd-1e459c4c/consumer-fetch.log",
++    "door": {
++      "requests": 228,
++      "paths": 114,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 114,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 0
++    },
++    "upstream": {
++      "asked": 181,
++      "fetched": 29,
++      "reused": 85,
++      "absent": 67,
++      "outside": [
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/logging/logging-parent/12.1.1/logging-parent-12.1.1.pom",
++          "outcome": "fetched",
++          "bytes": 53140,
++          "seconds": 27.682
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-dependency-plugin/3.8.1/maven-dependency-plugin-3.8.1.pom",
++          "outcome": "fetched",
++          "bytes": 17998,
++          "seconds": 1.81
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-plugins/43/maven-plugins-43.pom",
++          "outcome": "reused",
++          "bytes": 7467,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-dependency-plugin/3.8.1/maven-dependency-plugin-3.8.1.jar",
++          "outcome": "fetched",
++          "bytes": 207950,
++          "seconds": 2.127
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-remote-resources-plugin/3.3.0/maven-remote-resources-plugin-3.3.0.pom",
++          "outcome": "reused",
++          "bytes": 14613,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-remote-resources-plugin/3.3.0/maven-remote-resources-plugin-3.3.0.jar",
++          "outcome": "reused",
++          "bytes": 82885,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-enforcer-plugin/3.5.0/maven-enforcer-plugin-3.5.0.pom",
++          "outcome": "fetched",
++          "bytes": 8147,
++          "seconds": 2.825
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/enforcer/enforcer/3.5.0/enforcer-3.5.0.pom",
++          "outcome": "fetched",
++          "bytes": 9257,
++          "seconds": 1.016
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-enforcer-plugin/3.5.0/maven-enforcer-plugin-3.5.0.jar",
++          "outcome": "fetched",
++          "bytes": 39167,
++          "seconds": 1.571
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/biz/aQute/bnd/bnd-maven-plugin/7.1.0/bnd-maven-plugin-7.1.0.pom",
++          "outcome": "fetched",
++          "bytes": 4348,
++          "seconds": 2.071
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/biz/aQute/bnd/bnd-maven-plugin/7.1.0/bnd-maven-plugin-7.1.0.jar",
++          "outcome": "fetched",
++          "bytes": 41868,
++          "seconds": 1.859
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/biz/aQute/bnd/bnd-baseline-maven-plugin/7.1.0/bnd-baseline-maven-plugin-7.1.0.pom",
++          "outcome": "fetched",
++          "bytes": 3939,
++          "seconds": 1.359
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/biz/aQute/bnd/bnd-baseline-maven-plugin/7.1.0/bnd-baseline-maven-plugin-7.1.0.jar",
++          "outcome": "fetched",
++          "bytes": 21490,
++          "seconds": 0.788
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/build-helper-maven-plugin/3.6.1/build-helper-maven-plugin-3.6.1.pom",
++          "outcome": "reused",
++          "bytes": 8121,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/mojo-parent/91/mojo-parent-91.pom",
++          "outcome": "reused",
++          "bytes": 37761,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/junit/junit-bom/5.13.0/junit-bom-5.13.0.pom",
++          "outcome": "reused",
++          "bytes": 5649,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/build-helper-maven-plugin/3.6.1/build-helper-maven-plugin-3.6.1.jar",
++          "outcome": "reused",
++          "bytes": 72021,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/xml-maven-plugin/1.1.0/xml-maven-plugin-1.1.0.pom",
++          "outcome": "fetched",
++          "bytes": 8483,
++          "seconds": 1.705
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/mojo-parent/75/mojo-parent-75.pom",
++          "outcome": "fetched",
++          "bytes": 35798,
++          "seconds": 1.64
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/xml-maven-plugin/1.1.0/xml-maven-plugin-1.1.0.jar",
++          "outcome": "fetched",
++          "bytes": 64589,
++          "seconds": 2.043
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/flatten-maven-plugin/1.7.0/flatten-maven-plugin-1.7.0.pom",
++          "outcome": "fetched",
++          "bytes": 9747,
++          "seconds": 1.173
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/mojo-parent/87/mojo-parent-87.pom",
++          "outcome": "fetched",
++          "bytes": 36929,
++          "seconds": 1.355
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/flatten-maven-plugin/1.7.0/flatten-maven-plugin-1.7.0.jar",
++          "outcome": "fetched",
++          "bytes": 129843,
++          "seconds": 1.352
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-clean-plugin/3.4.1/maven-clean-plugin-3.4.1.pom",
++          "outcome": "fetched",
++          "bytes": 5620,
++          "seconds": 2.229
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-clean-plugin/3.4.1/maven-clean-plugin-3.4.1.jar",
++          "outcome": "fetched",
++          "bytes": 36354,
++          "seconds": 1.906
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.9.1/cyclonedx-maven-plugin-2.9.1.pom",
++          "outcome": "reused",
++          "bytes": 19047,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.9.1/cyclonedx-maven-plugin-2.9.1.jar",
++          "outcome": "reused",
++          "bytes": 51839,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/enforcer/enforcer-rules/3.5.0/enforcer-rules-3.5.0.pom",
++          "outcome": "fetched",
++          "bytes": 5352,
++          "seconds": 3.303
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-xml/3.0.0/plexus-xml-3.0.0.pom",
++          "outcome": "reused",
++          "bytes": 3738,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/enforcer/enforcer-api/3.5.0/enforcer-api-3.5.0.pom",
++          "outcome": "fetched",
++          "bytes": 3750,
++          "seconds": 1.716
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/de/skuzzle/enforcer/restrict-imports-enforcer-rule/2.6.1/restrict-imports-enforcer-rule-2.6.1.pom",
++          "outcome": "fetched",
++          "bytes": 1257,
++          "seconds": 1.511
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.1/plexus-utils-4.0.1.pom",
++          "outcome": "reused",
++          "bytes": 7829,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus/13/plexus-13.pom",
++          "outcome": "reused",
++          "bytes": 27377,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus/17/plexus-17.pom",
++          "outcome": "reused",
++          "bytes": 28184,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.pom",
++          "outcome": "reused",
++          "bytes": 30894,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.17.0/commons-codec-1.17.0.pom",
++          "outcome": "reused",
++          "bytes": 17870,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/64/commons-parent-64.pom",
++          "outcome": "reused",
++          "bytes": 77957,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/apache/30/apache-30.pom",
++          "outcome": "reused",
++          "bytes": 23241,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/de/skuzzle/enforcer/restrict-imports-enforcer-rule/2.6.1/restrict-imports-enforcer-rule-2.6.1.jar",
++          "outcome": "fetched",
++          "bytes": 1570834,
++          "seconds": 2.4
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/enforcer/enforcer-api/3.5.0/enforcer-api-3.5.0.jar",
++          "outcome": "fetched",
++          "bytes": 14528,
++          "seconds": 1.547
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.1/plexus-utils-4.0.1.jar",
++          "outcome": "reused",
++          "bytes": 192527,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-xml/3.0.0/plexus-xml-3.0.0.jar",
++          "outcome": "reused",
++          "bytes": 93014,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/enforcer/enforcer-rules/3.5.0/enforcer-rules-3.5.0.jar",
++          "outcome": "fetched",
++          "bytes": 147385,
++          "seconds": 1.673
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.17.0/commons-codec-1.17.0.jar",
++          "outcome": "reused",
++          "bytes": 372608,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar",
++          "outcome": "reused",
++          "bytes": 657952,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.2/plexus-utils-4.0.2.pom",
++          "outcome": "reused",
++          "bytes": 12810,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/shared/file-management/3.2.0/file-management-3.2.0.pom",
++          "outcome": "reused",
++          "bytes": 4488,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-shared-components/44/maven-shared-components-44.pom",
++          "outcome": "reused",
++          "bytes": 3792,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.19.0/commons-io-2.19.0.pom",
++          "outcome": "reused",
++          "bytes": 20643,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.2/plexus-utils-4.0.2.jar",
++          "outcome": "reused",
++          "bytes": 192537,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/maven/shared/file-management/3.2.0/file-management-3.2.0.jar",
++          "outcome": "reused",
++          "bytes": 25912,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.19.0/commons-io-2.19.0.jar",
++          "outcome": "reused",
++          "bytes": 556073,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/xml-resolver/xml-resolver/1.2/xml-resolver-1.2.pom",
++          "outcome": "fetched",
++          "bytes": 1577,
++          "seconds": 0.995
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/3.4.1/plexus-io-3.4.1.pom",
++          "outcome": "reused",
++          "bytes": 6014,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.0/plexus-utils-4.0.0.pom",
++          "outcome": "reused",
++          "bytes": 8656,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-resources/1.2.0/plexus-resources-1.2.0.pom",
++          "outcome": "fetched",
++          "bytes": 4427,
++          "seconds": 2.308
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-components/6.6/plexus-components-6.6.pom",
++          "outcome": "reused",
++          "bytes": 2676,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/apache/3/apache-3.pom",
++          "outcome": "reused",
++          "bytes": 3430,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/3.4.1/plexus-utils-3.4.1.pom",
++          "outcome": "reused",
++          "bytes": 7963,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.13.0/commons-io-2.13.0.pom",
++          "outcome": "reused",
++          "bytes": 20319,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/3.5.0/plexus-utils-3.5.0.pom",
++          "outcome": "reused",
++          "bytes": 8012,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/58/commons-parent-58.pom",
++          "outcome": "reused",
++          "bytes": 82646,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.0/plexus-utils-4.0.0.jar",
++          "outcome": "reused",
++          "bytes": 192368,
++          "seconds": 0.001
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-resources/1.2.0/plexus-resources-1.2.0.jar",
++          "outcome": "fetched",
++          "bytes": 22918,
++          "seconds": 1.144
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/xml-resolver/xml-resolver/1.2/xml-resolver-1.2.jar",
++          "outcome": "fetched",
++          "bytes": 84091,
++          "seconds": 2.332
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/3.4.1/plexus-io-3.4.1.jar",
++          "outcome": "reused",
++          "bytes": 79393,
++          "seconds": 0.0
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar",
++          "outcome": "fetched",
++          "bytes": 483954,
++          "seconds": 2.391
++        }
++      ]
++    },
++    "fetched": [
++      {
++        "path": "m2/org/apache/logging/logging-parent/12.1.1/logging-parent-12.1.1.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/logging/logging-parent/12.1.1/logging-parent-12.1.1.pom",
++        "bytes": 53140,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 27.682,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/apache/34/apache-34.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/apache/34/apache-34.pom",
++        "bytes": 24249,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/groovy/groovy-bom/4.0.27/groovy-bom-4.0.27.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/groovy/groovy-bom/4.0.27/groovy-bom-4.0.27.pom",
++        "bytes": 27277,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/fasterxml/jackson/jackson-bom/2.22.1/jackson-bom-2.22.1.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/fasterxml/jackson/jackson-bom/2.22.1/jackson-bom-2.22.1.pom",
++        "bytes": 20225,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/fasterxml/jackson/jackson-parent/2.22/jackson-parent-2.22.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/fasterxml/jackson/jackson-parent/2.22/jackson-parent-2.22.pom",
++        "bytes": 6879,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/com/fasterxml/oss-parent/79/oss-parent-79.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/fasterxml/oss-parent/79/oss-parent-79.pom",
++        "bytes": 24429,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/jakarta/platform/jakarta.jakartaee-bom/9.1.0/jakarta.jakartaee-bom-9.1.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/jakarta/platform/jakarta.jakartaee-bom/9.1.0/jakarta.jakartaee-bom-9.1.0.pom",
++        "bytes": 9553,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/jakarta/platform/jakartaee-api-parent/9.1.0/jakartaee-api-parent-9.1.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/jakarta/platform/jakartaee-api-parent/9.1.0/jakartaee-api-parent-9.1.0.pom",
++        "bytes": 14842,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/eclipse/ee4j/project/1.0.7/project-1.0.7.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/eclipse/ee4j/project/1.0.7/project-1.0.7.pom",
++        "bytes": 14181,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/junit/junit-bom/5.14.4/junit-bom-5.14.4.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/junit/junit-bom/5.14.4/junit-bom-5.14.4.pom",
++        "bytes": 5669,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/mockito/mockito-bom/4.11.0/mockito-bom-4.11.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/mockito/mockito-bom/4.11.0/mockito-bom-4.11.0.pom",
++        "bytes": 3151,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-framework-bom/5.3.39/spring-framework-bom-5.3.39.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/springframework/spring-framework-bom/5.3.39/spring-framework-bom-5.3.39.pom",
++        "bytes": 5656,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/plugins/maven-dependency-plugin/3.8.1/maven-dependency-plugin-3.8.1.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-dependency-plugin/3.8.1/maven-dependency-plugin-3.8.1.pom",
++        "bytes": 17998,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.81,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/plugins/maven-plugins/43/maven-plugins-43.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-plugins/43/maven-plugins-43.pom",
++        "bytes": 7467,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/maven-parent/43/maven-parent-43.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/maven/maven-parent/43/maven-parent-43.pom",
++        "bytes": 50343,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/apache/33/apache-33.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/apache/33/apache-33.pom",
++        "bytes": 24184,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/junit/junit-bom/5.10.3/junit-bom-5.10.3.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/junit/junit-bom/5.10.3/junit-bom-5.10.3.pom",
++        "bytes": 5649,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/plugins/maven-dependency-plugin/3.8.1/maven-dependency-plugin-3.8.1.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-dependency-plugin/3.8.1/maven-dependency-plugin-3.8.1.jar",
++        "bytes": 207950,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 2.127,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/plugins/maven-remote-resources-plugin/3.3.0/maven-remote-resources-plugin-3.3.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-remote-resources-plugin/3.3.0/maven-remote-resources-plugin-3.3.0.pom",
++        "bytes": 14613,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/plugins/maven-remote-resources-plugin/3.3.0/maven-remote-resources-plugin-3.3.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-remote-resources-plugin/3.3.0/maven-remote-resources-plugin-3.3.0.jar",
++        "bytes": 82885,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/plugins/maven-enforcer-plugin/3.5.0/maven-enforcer-plugin-3.5.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-enforcer-plugin/3.5.0/maven-enforcer-plugin-3.5.0.pom",
++        "bytes": 8147,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 2.825,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/enforcer/enforcer/3.5.0/enforcer-3.5.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/enforcer/enforcer/3.5.0/enforcer-3.5.0.pom",
++        "bytes": 9257,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.016,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/maven-parent/42/maven-parent-42.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/maven/maven-parent/42/maven-parent-42.pom",
++        "bytes": 50444,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/apache/32/apache-32.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/apache/32/apache-32.pom",
++        "bytes": 24184,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/junit/junit-bom/5.10.2/junit-bom-5.10.2.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/junit/junit-bom/5.10.2/junit-bom-5.10.2.pom",
++        "bytes": 5649,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/plugins/maven-enforcer-plugin/3.5.0/maven-enforcer-plugin-3.5.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-enforcer-plugin/3.5.0/maven-enforcer-plugin-3.5.0.jar",
++        "bytes": 39167,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.571,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/biz/aQute/bnd/bnd-maven-plugin/7.1.0/bnd-maven-plugin-7.1.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/biz/aQute/bnd/bnd-maven-plugin/7.1.0/bnd-maven-plugin-7.1.0.pom",
++        "bytes": 4348,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 2.071,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/biz/aQute/bnd/bnd-maven-plugin/7.1.0/bnd-maven-plugin-7.1.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/biz/aQute/bnd/bnd-maven-plugin/7.1.0/bnd-maven-plugin-7.1.0.jar",
++        "bytes": 41868,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.859,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/biz/aQute/bnd/bnd-baseline-maven-plugin/7.1.0/bnd-baseline-maven-plugin-7.1.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/biz/aQute/bnd/bnd-baseline-maven-plugin/7.1.0/bnd-baseline-maven-plugin-7.1.0.pom",
++        "bytes": 3939,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.359,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/biz/aQute/bnd/bnd-baseline-maven-plugin/7.1.0/bnd-baseline-maven-plugin-7.1.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/biz/aQute/bnd/bnd-baseline-maven-plugin/7.1.0/bnd-baseline-maven-plugin-7.1.0.jar",
++        "bytes": 21490,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 0.788,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/mojo/build-helper-maven-plugin/3.6.1/build-helper-maven-plugin-3.6.1.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/build-helper-maven-plugin/3.6.1/build-helper-maven-plugin-3.6.1.pom",
++        "bytes": 8121,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/mojo/mojo-parent/91/mojo-parent-91.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/mojo-parent/91/mojo-parent-91.pom",
++        "bytes": 37761,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/junit/junit-bom/5.13.0/junit-bom-5.13.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/junit/junit-bom/5.13.0/junit-bom-5.13.0.pom",
++        "bytes": 5649,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/mojo/build-helper-maven-plugin/3.6.1/build-helper-maven-plugin-3.6.1.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/build-helper-maven-plugin/3.6.1/build-helper-maven-plugin-3.6.1.jar",
++        "bytes": 72021,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/mojo/xml-maven-plugin/1.1.0/xml-maven-plugin-1.1.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/xml-maven-plugin/1.1.0/xml-maven-plugin-1.1.0.pom",
++        "bytes": 8483,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.705,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/mojo/mojo-parent/75/mojo-parent-75.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/mojo-parent/75/mojo-parent-75.pom",
++        "bytes": 35798,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.64,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/junit/junit-bom/5.9.3/junit-bom-5.9.3.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/junit/junit-bom/5.9.3/junit-bom-5.9.3.pom",
++        "bytes": 5630,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/mojo/xml-maven-plugin/1.1.0/xml-maven-plugin-1.1.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/xml-maven-plugin/1.1.0/xml-maven-plugin-1.1.0.jar",
++        "bytes": 64589,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 2.043,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/mojo/flatten-maven-plugin/1.7.0/flatten-maven-plugin-1.7.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/flatten-maven-plugin/1.7.0/flatten-maven-plugin-1.7.0.pom",
++        "bytes": 9747,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.173,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/mojo/mojo-parent/87/mojo-parent-87.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/mojo-parent/87/mojo-parent-87.pom",
++        "bytes": 36929,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.355,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/junit/junit-bom/5.11.4/junit-bom-5.11.4.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/junit/junit-bom/5.11.4/junit-bom-5.11.4.pom",
++        "bytes": 5649,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/mojo/flatten-maven-plugin/1.7.0/flatten-maven-plugin-1.7.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/mojo/flatten-maven-plugin/1.7.0/flatten-maven-plugin-1.7.0.jar",
++        "bytes": 129843,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.352,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/plugins/maven-clean-plugin/3.4.1/maven-clean-plugin-3.4.1.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-clean-plugin/3.4.1/maven-clean-plugin-3.4.1.pom",
++        "bytes": 5620,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 2.229,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/plugins/maven-clean-plugin/3.4.1/maven-clean-plugin-3.4.1.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-clean-plugin/3.4.1/maven-clean-plugin-3.4.1.jar",
++        "bytes": 36354,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.906,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/cyclonedx/cyclonedx-maven-plugin/2.9.1/cyclonedx-maven-plugin-2.9.1.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.9.1/cyclonedx-maven-plugin-2.9.1.pom",
++        "bytes": 19047,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/junit/junit-bom/5.11.2/junit-bom-5.11.2.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/junit/junit-bom/5.11.2/junit-bom-5.11.2.pom",
++        "bytes": 5649,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/cyclonedx/cyclonedx-maven-plugin/2.9.1/cyclonedx-maven-plugin-2.9.1.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.9.1/cyclonedx-maven-plugin-2.9.1.jar",
++        "bytes": 51839,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/enforcer/enforcer-rules/3.5.0/enforcer-rules-3.5.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/enforcer/enforcer-rules/3.5.0/enforcer-rules-3.5.0.pom",
++        "bytes": 5352,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 3.303,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-xml/3.0.0/plexus-xml-3.0.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-xml/3.0.0/plexus-xml-3.0.0.pom",
++        "bytes": 3738,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/enforcer/enforcer-api/3.5.0/enforcer-api-3.5.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/enforcer/enforcer-api/3.5.0/enforcer-api-3.5.0.pom",
++        "bytes": 3750,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.716,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/de/skuzzle/enforcer/restrict-imports-enforcer-rule/2.6.1/restrict-imports-enforcer-rule-2.6.1.pom",
++        "source": "https://repo.maven.apache.org/maven2/de/skuzzle/enforcer/restrict-imports-enforcer-rule/2.6.1/restrict-imports-enforcer-rule-2.6.1.pom",
++        "bytes": 1257,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.511,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-utils/4.0.1/plexus-utils-4.0.1.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.1/plexus-utils-4.0.1.pom",
++        "bytes": 7829,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus/13/plexus-13.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus/13/plexus-13.pom",
++        "bytes": 27377,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus/17/plexus-17.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus/17/plexus-17.pom",
++        "bytes": 28184,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/commons-io/commons-io/2.16.1/commons-io-2.16.1.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/commons-io/commons-io/2.16.1/commons-io-2.16.1.pom",
++        "bytes": 19623,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache-extras/beanshell/bsh/2.0b6/bsh-2.0b6.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache-extras/beanshell/bsh/2.0b6/bsh-2.0b6.pom",
++        "bytes": 4989,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.pom",
++        "bytes": 30894,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/resolver/maven-resolver-util/1.4.1/maven-resolver-util-1.4.1.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/maven/resolver/maven-resolver-util/1.4.1/maven-resolver-util-1.4.1.pom",
++        "bytes": 2805,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/commons-codec/commons-codec/1.17.0/commons-codec-1.17.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.17.0/commons-codec-1.17.0.pom",
++        "bytes": 17870,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/commons/commons-parent/69/commons-parent-69.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/commons/commons-parent/69/commons-parent-69.pom",
++        "bytes": 77006,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/resolver/maven-resolver/1.4.1/maven-resolver-1.4.1.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/maven/resolver/maven-resolver/1.4.1/maven-resolver-1.4.1.pom",
++        "bytes": 18177,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/commons/commons-parent/64/commons-parent-64.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/64/commons-parent-64.pom",
++        "bytes": 77957,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/apache/31/apache-31.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/apache/31/apache-31.pom",
++        "bytes": 23531,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/apache/30/apache-30.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/apache/30/apache-30.pom",
++        "bytes": 23241,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/maven-parent/33/maven-parent-33.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/maven/maven-parent/33/maven-parent-33.pom",
++        "bytes": 44155,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/junit/junit-bom/5.10.0/junit-bom-5.10.0.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/junit/junit-bom/5.10.0/junit-bom-5.10.0.pom",
++        "bytes": 5649,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/apache/21/apache-21.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/apache/21/apache-21.pom",
++        "bytes": 17107,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/resolver/maven-resolver-api/1.4.1/maven-resolver-api-1.4.1.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/maven/resolver/maven-resolver-api/1.4.1/maven-resolver-api-1.4.1.pom",
++        "bytes": 2626,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/de/skuzzle/enforcer/restrict-imports-enforcer-rule/2.6.1/restrict-imports-enforcer-rule-2.6.1.jar",
++        "source": "https://repo.maven.apache.org/maven2/de/skuzzle/enforcer/restrict-imports-enforcer-rule/2.6.1/restrict-imports-enforcer-rule-2.6.1.jar",
++        "bytes": 1570834,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 2.4,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/enforcer/enforcer-api/3.5.0/enforcer-api-3.5.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/enforcer/enforcer-api/3.5.0/enforcer-api-3.5.0.jar",
++        "bytes": 14528,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.547,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-utils/4.0.1/plexus-utils-4.0.1.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.1/plexus-utils-4.0.1.jar",
++        "bytes": 192527,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-xml/3.0.0/plexus-xml-3.0.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-xml/3.0.0/plexus-xml-3.0.0.jar",
++        "bytes": 93014,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/resolver/maven-resolver-util/1.4.1/maven-resolver-util-1.4.1.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/maven/resolver/maven-resolver-util/1.4.1/maven-resolver-util-1.4.1.jar",
++        "bytes": 167529,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/enforcer/enforcer-rules/3.5.0/enforcer-rules-3.5.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/enforcer/enforcer-rules/3.5.0/enforcer-rules-3.5.0.jar",
++        "bytes": 147385,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.673,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/commons-io/commons-io/2.16.1/commons-io-2.16.1.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/commons-io/commons-io/2.16.1/commons-io-2.16.1.jar",
++        "bytes": 508826,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/commons-codec/commons-codec/1.17.0/commons-codec-1.17.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.17.0/commons-codec-1.17.0.jar",
++        "bytes": 372608,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache-extras/beanshell/bsh/2.0b6/bsh-2.0b6.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache-extras/beanshell/bsh/2.0b6/bsh-2.0b6.jar",
++        "bytes": 389033,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar",
++        "bytes": 657952,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.pom",
++        "bytes": 2743,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-utils/4.0.2/plexus-utils-4.0.2.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.2/plexus-utils-4.0.2.pom",
++        "bytes": 12810,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/shared/file-management/3.2.0/file-management-3.2.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/shared/file-management/3.2.0/file-management-3.2.0.pom",
++        "bytes": 4488,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/slf4j/slf4j-parent/1.7.36/slf4j-parent-1.7.36.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/slf4j/slf4j-parent/1.7.36/slf4j-parent-1.7.36.pom",
++        "bytes": 14093,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/shared/maven-shared-components/44/maven-shared-components-44.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/shared/maven-shared-components/44/maven-shared-components-44.pom",
++        "bytes": 3792,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/maven-parent/44/maven-parent-44.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/maven/maven-parent/44/maven-parent-44.pom",
++        "bytes": 52230,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/junit/junit-bom/5.12.1/junit-bom-5.12.1.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/junit/junit-bom/5.12.1/junit-bom-5.12.1.pom",
++        "bytes": 5649,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/commons-io/commons-io/2.19.0/commons-io-2.19.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.19.0/commons-io-2.19.0.pom",
++        "bytes": 20643,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/commons/commons-parent/81/commons-parent-81.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/commons/commons-parent/81/commons-parent-81.pom",
++        "bytes": 77518,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-utils/4.0.2/plexus-utils-4.0.2.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.2/plexus-utils-4.0.2.jar",
++        "bytes": 192537,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
++        "bytes": 41125,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/maven/shared/file-management/3.2.0/file-management-3.2.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/shared/file-management/3.2.0/file-management-3.2.0.jar",
++        "bytes": 25912,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/commons-io/commons-io/2.19.0/commons-io-2.19.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.19.0/commons-io-2.19.0.jar",
++        "bytes": 556073,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/xml-resolver/xml-resolver/1.2/xml-resolver-1.2.pom",
++        "source": "https://repo.maven.apache.org/maven2/xml-resolver/xml-resolver/1.2/xml-resolver-1.2.pom",
++        "bytes": 1577,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 0.995,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-io/3.4.1/plexus-io-3.4.1.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/3.4.1/plexus-io-3.4.1.pom",
++        "bytes": 6014,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-utils/4.0.0/plexus-utils-4.0.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.0/plexus-utils-4.0.0.pom",
++        "bytes": 8656,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-resources/1.2.0/plexus-resources-1.2.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-resources/1.2.0/plexus-resources-1.2.0.pom",
++        "bytes": 4427,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 2.308,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-components/6.6/plexus-components-6.6.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-components/6.6/plexus-components-6.6.pom",
++        "bytes": 2676,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus/10/plexus-10.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/codehaus/plexus/plexus/10/plexus-10.pom",
++        "bytes": 25398,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/apache/3/apache-3.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/apache/3/apache-3.pom",
++        "bytes": 3430,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus/8/plexus-8.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/codehaus/plexus/plexus/8/plexus-8.pom",
++        "bytes": 25441,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/javax/inject/javax.inject/1/javax.inject-1.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/javax/inject/javax.inject/1/javax.inject-1.pom",
++        "bytes": 612,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-utils/3.4.1/plexus-utils-3.4.1.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/3.4.1/plexus-utils-3.4.1.pom",
++        "bytes": 7963,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/commons-io/commons-io/2.13.0/commons-io-2.13.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.13.0/commons-io-2.13.0.pom",
++        "bytes": 20319,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-utils/3.5.0/plexus-utils-3.5.0.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/3.5.0/plexus-utils-3.5.0.pom",
++        "bytes": 8012,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/slf4j/slf4j-api/1.7.32/slf4j-api-1.7.32.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/slf4j/slf4j-api/1.7.32/slf4j-api-1.7.32.pom",
++        "bytes": 3835,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/commons/commons-parent/58/commons-parent-58.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/58/commons-parent-58.pom",
++        "bytes": 82646,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/slf4j/slf4j-parent/1.7.32/slf4j-parent-1.7.32.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/slf4j/slf4j-parent/1.7.32/slf4j-parent-1.7.32.pom",
++        "bytes": 13806,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.002,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/apache/apache/29/apache-29.pom",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/apache/apache/29/apache-29.pom",
++        "bytes": 20721,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-utils/4.0.0/plexus-utils-4.0.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/4.0.0/plexus-utils-4.0.0.jar",
++        "bytes": 192368,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/slf4j/slf4j-api/1.7.32/slf4j-api-1.7.32.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/slf4j/slf4j-api/1.7.32/slf4j-api-1.7.32.jar",
++        "bytes": 41513,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.001,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-resources/1.2.0/plexus-resources-1.2.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-resources/1.2.0/plexus-resources-1.2.0.jar",
++        "bytes": 22918,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.144,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/xml-resolver/xml-resolver/1.2/xml-resolver-1.2.jar",
++        "source": "https://repo.maven.apache.org/maven2/xml-resolver/xml-resolver/1.2/xml-resolver-1.2.jar",
++        "bytes": 84091,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 2.332,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/codehaus/plexus/plexus-io/3.4.1/plexus-io-3.4.1.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-io/3.4.1/plexus-io-3.4.1.jar",
++        "bytes": 79393,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/javax/inject/javax.inject/1/javax.inject-1.jar",
++        "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/javax/inject/javax.inject/1/javax.inject-1.jar",
++        "bytes": 2497,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.0,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar",
++        "source": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar",
++        "bytes": 483954,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 2.391,
++        "phase": "the fetch run"
++      }
++    ]
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 1
++  }
++}
