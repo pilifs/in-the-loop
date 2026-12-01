@@ -32,7 +32,12 @@
 # Behind a door (ITL_READINESS_DOOR) Maven reads the settings.xml the door laid in the step's home, and Gradle is
 # given the view's init script and is not told --offline. With neither, the build is told --offline. The Gradle
 # distribution is the one the pin's wrapper names, which the view holds at downloads/gradle-VERSION-bin.zip (a
-# pinned input), unpacked in the step's scratch.
+# pinned input), unpacked in the step's scratch. Gradle's user home is the step's own and is emptied at the start of
+# each run: a resolution runs the step once a round, and a home kept between rounds held Gradle's record of a miss
+# (JUnit #5852's Groovy jars, 2026-12-01), so Gradle never asked the door again for what the door had since staged.
+# JUnit's gradle.properties turns Isolated Projects on, which Gradle refuses with the configuration cache off, so the
+# build is told to turn it off as well (-Dorg.gradle.isolated-projects=false). CASE_MAVEN_FLAGS, when the step sets
+# it, is added to a Maven build's command line (the request says which case and why).
 set -uo pipefail
 c=$1 step=$2 out=$3
 : "${CASE_MIRROR:?}" "${CASE_FIX:?}" "${CASE_PARENT:?}"
@@ -133,7 +138,7 @@ case $tool in
       -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true \
       -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true \
       -Dforbiddenapis.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true \
-      $sel package $cp
+      ${CASE_MAVEN_FLAGS:-} $sel package $cp
     rc=$?; set +f
     jar_dir=target ;;
   gradle)
@@ -144,7 +149,7 @@ case $tool in
     dist="${ITL_READINESS_SCRATCH:-$work}/gradle-dist-$v"
     test -x "$dist/gradle-$v/bin/gradle" || { rm -rf "$dist" && mkdir -p "$dist" && unzip -q "$zip" -d "$dist"; } || { echo "unzip of gradle $v failed"; exit 2; }
     export GRADLE_USER_HOME="${ITL_READINESS_SCRATCH:-$work}/gradle-home-$c-$step"
-    mkdir -p "$GRADLE_USER_HOME"
+    rm -rf "$GRADLE_USER_HOME"; mkdir -p "$GRADLE_USER_HOME"
     export JDK17=$J17 JDK21=$J21 JDK24=$J24 JDK25=$J25
     how=--offline; test -z "${ITL_READINESS_DOOR:-}" || how=
     test -z "${ITL_READINESS_GRADLE_INIT:-}" || how=
@@ -157,7 +162,7 @@ case $tool in
     done < <(printf '%s\n' "$plan" | sort)
     test "$step" = transplant || for m in $main_modules; do tasks="$tasks :$(echo "$m" | tr / :):jar"; done
     paths="$J17,$J21,$J25"; test "$repo" = junit-framework && paths="$J17,$J21,$J24,$J25"
-    extra=; test "$repo" = junit-framework && extra="-Ptesting.retries=0 -Pjunit.develocity.predictiveTestSelection.enabled=false"
+    extra=; test "$repo" = junit-framework && extra="-Ptesting.retries=0 -Pjunit.develocity.predictiveTestSelection.enabled=false -Dorg.gradle.isolated-projects=false"
     ignore=; test "$step" = transplant && ignore="--continue"
     JAVA_HOME=$jdk "$dist/gradle-$v/bin/gradle" $how ${ITL_READINESS_GRADLE_INIT:+-I "$ITL_READINESS_GRADLE_INIT"} \
       --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan \

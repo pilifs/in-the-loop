@@ -60,6 +60,20 @@ CENTRAL = "https://repo.maven.apache.org/maven2/"
 # 368 files at each pin are absent), which no offline step can check out: the pin job clones a full one beside it.
 MIRROR_OF = {"commons-codec": "commons-codec-full"}
 CHECKOUT = "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out"
+# What the second resolutions of 2026-12-01 asked to change, case by case (the setup record's judgment calls say why).
+# Each is part of that case's `describes` (and, for a Maven case, of its steps' environment), so only these cases'
+# operations change and every case already ready keeps its operation and its receipt.
+GRADLE_HOME = "a Gradle user home of the step's own, emptied at the start of each run (a miss Gradle recorded in one round is asked again in the next)"
+AGAIN = {
+    **{f"junit-framework-{n}": {"describes": {"gradleHome": GRADLE_HOME,
+                                              "isolatedProjects": "off on the command line (-Dorg.gradle.isolated-projects=false), as the configuration cache is"}}
+       for n in (5852, 6046, 6111, 6180, 6281)},
+    **{f"spring-framework-{n}": {"describes": {"gradleHome": GRADLE_HOME}, "operation": {"rounds": 16}} for n in (37593, 37718)},
+    "logback-1077": {"describes": {"surefire": "on the class path (-Dsurefire.useModulePath=false): on the module path the landed "
+                                               "RollingFileAppenderTest's methods inherited from AbstractAppenderTest, in a package no selected "
+                                               "class is in, are not opened to JUnit"},
+                     "env": "CASE_MAVEN_FLAGS=-Dsurefire.useModulePath=false"},
+}
 
 
 def git(repo: str, *args: str) -> str:
@@ -141,7 +155,10 @@ def main() -> None:
         if repo == "spring-framework":
             operation["repositories"] = REQUEST_RESOLVE + SPRING
         case["operation"] = operation
+        again = AGAIN.get(name, {})
         env = f'CASE_MIRROR="$HOME/.cache/in-the-loop/git-mirrors/{MIRROR_OF.get(repo, repo)}.git" CASE_FIX={c["fix"]} CASE_PARENT={c["parent"]}'
+        if again.get("env"):
+            env += " " + again["env"]
         out = f"verification/setups/{BATCH}/out/{name}/landed-tests"
         parent_has = bool(landed_at(repo, c["parent"], c["fix"], "parent"))
         consumer_steps = []
@@ -164,7 +181,8 @@ def main() -> None:
             "describes": {"build": f"{tool} on {jdk}" + ("" if tool == "maven" else f", {c['gradle']}"),
                           "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
                           "checkout": CHECKOUT,
-                          "parentHasLandedTests": parent_has},
+                          "parentHasLandedTests": parent_has, **again.get("describes", {})},
+            **({"operation": again["operation"]} if again.get("operation") else {}),
             "consumer": {"stopOnFailure": False, "steps": consumer_steps,
                          "outputs": [f"{out}/{kind}-{step}.json" for step in ("fix", "parent") for kind in ("tests", "artifacts")]
                                     + [f"{out}/tests-transplant.json"]},

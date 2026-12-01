@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-01T04:22:25.551Z",
-  "ended": "2026-12-01T06:39:45.635Z",
-  "duration_seconds": 8240,
+  "ended": "2026-12-01T06:46:41.570Z",
+  "duration_seconds": 8656,
   "stats": {
     "turns": 16,
-    "api_calls": 194,
-    "tool_calls": 200,
+    "api_calls": 245,
+    "tool_calls": 260,
     "tool_errors": 8,
     "compactions": 3,
     "peak_context_tokens": 345712,
     "usage": {
-      "input_tokens": 396,
-      "output_tokens": 147065,
-      "cache_read_input_tokens": 38708083,
-      "cache_creation_input_tokens": 941872
+      "input_tokens": 498,
+      "output_tokens": 178255,
+      "cache_read_input_tokens": 49444903,
+      "cache_creation_input_tokens": 1032088
     }
   },
   "tools": {
-    "Bash": 176,
-    "Read": 11,
-    "Edit": 7,
+    "Bash": 222,
+    "Edit": 17,
+    "Read": 15,
     "Write": 3,
     "Monitor": 2,
     "Skill": 1
@@ -87,24 +87,24 @@
     {
       "index": 3,
       "started": "2026-12-01T05:30:09.011Z",
-      "ended": "2026-12-01T06:39:45.635Z",
+      "ended": "2026-12-01T06:46:41.570Z",
       "turns": 5,
-      "api_calls": 15,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 5822,
-        "cache_read_input_tokens": 1582308,
-        "cache_creation_input_tokens": 197366
+        "input_tokens": 134,
+        "output_tokens": 37012,
+        "cache_read_input_tokens": 12319128,
+        "cache_creation_input_tokens": 287582
       },
-      "peak_context_tokens": 164198
+      "peak_context_tokens": 254414
     }
   ],
   "log": {
-    "sha256": "9b02a3664a000e93a981f1271f8e9d300201ededbfdb27fb90c7c048afc9d0d3",
-    "bytes": 7092436,
-    "lines": 1858,
-    "gzip_bytes": 1493557,
-    "path": "llm-dlc/traces/49d684d2-23d6-4d20-a82c-ad449c596b5d/logs/9b02a3664a000e93a981f1271f8e9d300201ededbfdb27fb90c7c048afc9d0d3.jsonl.gz"
+    "sha256": "927a39226400202074407e9441841eb2387a9592b4edc8d8894fa015a49aa077",
+    "bytes": 8088337,
+    "lines": 2298,
+    "gzip_bytes": 1620462,
+    "path": "llm-dlc/traces/49d684d2-23d6-4d20-a82c-ad449c596b5d/logs/927a39226400202074407e9441841eb2387a9592b4edc8d8894fa015a49aa077.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -155,6 +155,14 @@
       "summary": "Compose the Java fast-follow input lock again and ask for Commons Codec's task from its full mirror (verification pending)",
       "body": "The pin job 20261201-043000-java-pr-fast-follow-pin-d6c932c6 has run: the lock is pinned again with 127 entries and no problems, and both Caffeine 2028 release matches passed. setup.py tasks then gave one new readiness operation, for commons-codec-448, whose steps and reads now name the full mirror commons-codec-full.git (J15); the other 46 operations kept their keys and their jobs were left as they were. New job: 20261201-043000-java-pr-fast-follow-commons-codec-448-la-5dd2b7ab (batch java-pr-fast-follow), behind its resolution of readiness 00d4d5579244.",
       "log_sha256": "9b02a3664a000e93a981f1271f8e9d300201ededbfdb27fb90c7c048afc9d0d3"
+    },
+    {
+      "change_id": "lukqymqyytstqpvwvskomkomtsovunul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask again for eight Java fast-follow tasks withheld by their setup: JUnit's Isolated Projects, a Gradle home kept between rounds, Spring's round limit and Logback's module path (verification pending)",
+      "body": "The second resolutions made 39 of the 47 landed-tests tasks ready (Commons Codec from its new full mirror among them). Each of the eight withheld had a cause in the task, not the project, read from the receipts and the build logs: JUnit #6046, #6111, #6180 and #6281 stopped in a second because their gradle.properties turn Isolated Projects on, which Gradle refuses with the configuration cache off (J16); JUnit #5852 made no progress because Gradle's user home outlived each round and remembered the first miss of Groovy 5.0.7's jars, so the door was never asked for them once staged (J17); Spring #37593 and #37718 ran out of 6 rounds while still finding 2 to 8 new inputs a round (J18: 16 rounds); Logback #1077's landed tests passed but three methods inherited from AbstractAppenderTest failed on the module path, since Surefire opens only the selected classes' packages (J19: class path, not relied on for module-path behaviour).\n\ncase_task.sh now empties the Gradle home at the start of each run, tells JUnit's builds -Dorg.gradle.isolated-projects=false, and adds CASE_MAVEN_FLAGS to a Maven build; make_request.py gives only the eight cases their changes (describes, rounds, Logback's flag), so the 39 ready keep their operations and receipts. The setup page's record is rewritten (39 ready, 8 waiting on their new resolutions, Caffeine #2028's fix withheld, J1-J19). Checked with bash -n and setup.py check; the eight operations were read back. New jobs (batch java-pr-fast-follow): 20261201-043000-java-pr-fast-follow-junit-framework-5852-b7a7a959, -junit-framework-6046-efe25728, -junit-framework-6111-2b83d0e1, -junit-framework-6180-c99044a8, -junit-framework-6281-59713803, -logback-1077-landed-7c817394, -spring-framework-375-1d298b9f, -spring-framework-377-efc8d0ce, each behind its resolution.",
+      "log_sha256": "927a39226400202074407e9441841eb2387a9592b4edc8d8894fa015a49aa077"
     }
   ],
   "logs": {
@@ -180,6 +188,12 @@
       "bytes": 3512959,
       "lines": 972,
       "gzip_bytes": 735731,
+      "url": null
+    },
+    "927a39226400202074407e9441841eb2387a9592b4edc8d8894fa015a49aa077": {
+      "bytes": 8088337,
+      "lines": 2298,
+      "gzip_bytes": 1620462,
       "url": null
     },
     "9b02a3664a000e93a981f1271f8e9d300201ededbfdb27fb90c7c048afc9d0d3": {

@@ -484,7 +484,11 @@
       "build": "gradle on jdk-25, gradle-9.8.2",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
-      "parentHasLandedTests": true
+      "parentHasLandedTests": true,
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run (a miss Gradle recorded in one round is asked again in the next)"
+     },
+     "operation": {
+      "rounds": 16
      },
      "consumer": {
       "stopOnFailure": false,
@@ -1395,7 +1399,11 @@
       "build": "gradle on jdk-25, gradle-9.9.2",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
-      "parentHasLandedTests": true
+      "parentHasLandedTests": true,
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run (a miss Gradle recorded in one round is asked again in the next)"
+     },
+     "operation": {
+      "rounds": 16
      },
      "consumer": {
       "stopOnFailure": false,
@@ -2444,7 +2452,9 @@
       "build": "gradle on jdk-25, gradle-9.8.0-rc-1",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
-      "parentHasLandedTests": true
+      "parentHasLandedTests": true,
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run (a miss Gradle recorded in one round is asked again in the next)",
+      "isolatedProjects": "off on the command line (-Dorg.gradle.isolated-projects=false), as the configuration cache is"
      },
      "consumer": {
       "stopOnFailure": false,
@@ -2525,11 +2535,11 @@
      "steps": [
       {
        "name": "fix",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 fix \"$ITL_READINESS_OUT\""
+       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 CASE_MAVEN_FLAGS=-Dsurefire.useModulePath=false bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 fix \"$ITL_READINESS_OUT\""
       },
       {
        "name": "parent",
-       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 parent \"$ITL_READINESS_OUT\""
+       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 CASE_MAVEN_FLAGS=-Dsurefire.useModulePath=false bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 parent \"$ITL_READINESS_OUT\""
       }
      ],
      "tests": {
@@ -2561,14 +2571,15 @@
       "build": "maven on jdk-21",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
-      "parentHasLandedTests": true
+      "parentHasLandedTests": true,
+      "surefire": "on the class path (-Dsurefire.useModulePath=false): on the module path the landed RollingFileAppenderTest's methods inherited from AbstractAppenderTest, in a package no selected class is in, are not opened to JUnit"
      },
      "consumer": {
       "stopOnFailure": false,
       "steps": [
        {
         "name": "fix",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 fix verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 CASE_MAVEN_FLAGS=-Dsurefire.useModulePath=false bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 fix verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -2581,7 +2592,7 @@
        },
        {
         "name": "parent",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 parent verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 CASE_MAVEN_FLAGS=-Dsurefire.useModulePath=false bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 parent verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests",
         "phase": "test",
         "promises": {
          "tests": {
@@ -2594,7 +2605,7 @@
        },
        {
         "name": "transplant",
-        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 transplant verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 CASE_MAVEN_FLAGS=-Dsurefire.useModulePath=false bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 transplant verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests",
         "phase": "test"
        }
       ],
@@ -2675,7 +2686,9 @@
       "build": "gradle on jdk-25, gradle-9.7.0-rc-1",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
-      "parentHasLandedTests": true
+      "parentHasLandedTests": true,
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run (a miss Gradle recorded in one round is asked again in the next)",
+      "isolatedProjects": "off on the command line (-Dorg.gradle.isolated-projects=false), as the configuration cache is"
      },
      "consumer": {
       "stopOnFailure": false,
@@ -3379,7 +3392,9 @@
       "build": "gradle on jdk-25, gradle-9.9.1",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
-      "parentHasLandedTests": true
+      "parentHasLandedTests": true,
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run (a miss Gradle recorded in one round is asked again in the next)",
+      "isolatedProjects": "off on the command line (-Dorg.gradle.isolated-projects=false), as the configuration cache is"
      },
      "consumer": {
       "stopOnFailure": false,
@@ -4707,7 +4722,9 @@
       "build": "gradle on jdk-25, gradle-9.8.0",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
-      "parentHasLandedTests": true
+      "parentHasLandedTests": true,
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run (a miss Gradle recorded in one round is asked again in the next)",
+      "isolatedProjects": "off on the command line (-Dorg.gradle.isolated-projects=false), as the configuration cache is"
      },
      "consumer": {
       "stopOnFailure": false,
@@ -5509,7 +5526,9 @@
       "build": "gradle on jdk-25, gradle-9.9.2",
       "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
       "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
-      "parentHasLandedTests": true
+      "parentHasLandedTests": true,
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run (a miss Gradle recorded in one round is asked again in the next)",
+      "isolatedProjects": "off on the command line (-Dorg.gradle.isolated-projects=false), as the configuration cache is"
      },
      "consumer": {
       "stopOnFailure": false,

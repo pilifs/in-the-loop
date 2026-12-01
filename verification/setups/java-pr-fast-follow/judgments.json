@@ -105,5 +105,32 @@
     "why": "commons-codec.git is a partial clone (remote.origin.partialclonefilter=blob:none): its commits and trees are there, which is all the pin job checks (cat-file -e COMMIT^{tree}), but 144 of the 368 files at each of the two pins have no content on this machine, so no offline step can lay either tree. Fetching the missing contents into the shared mirror would change a mirror other setups read; a separate full mirror leaves it as it is.",
     "case": "commons-codec-448",
     "at": "2026-12-01T05:26:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "JUnit's Gradle builds are told to turn Isolated Projects off (-Dorg.gradle.isolated-projects=false) beside the configuration cache, which the task already turns off; the five JUnit cases (5852, 6046, 6111, 6180, 6281) are asked for again.",
+    "why": "Four of the five second resolutions (2026-12-01, jobs 20261201-052753-resolve-*-junit-framework-*) were withheld at the consumer stage, undiagnosed, in one or two seconds at both sides: 'Configuration Cache cannot be disabled when Isolated Projects is enabled'. The pins' gradle.properties set org.gradle.isolated-projects=true (all but #5852's); the task keeps the configuration cache off, as the earlier JUnit setups did, since its door init script and the offline run are what is proved, and Gradle allows Isolated Projects only with it on. Neither changes a class the build compiles or a test it selects.",
+    "at": "2026-12-01T06:45:55+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Each Gradle run of the task starts with an empty Gradle user home of its own (case_task.sh), and the Gradle cases asked for again say so (describes.gradleHome): JUnit's five and Spring #37593 and #37718. The Gradle cases already ready keep their receipts, made with a home kept between rounds.",
+    "why": "JUnit #5852's resolution was withheld as no-progress: its six rounds asked the door for nothing at the end, while Groovy 5.0.7's jars (groovy-ant, -astbuilder, -datetime and nine more, for compileTestGroovy's detached configuration) were staged under m2/ from round 2 on. The home in the step's scratch outlived each round and held Gradle's record of the first miss, so Gradle reported the jars missing at the door's address without asking it again. An empty home costs a re-read of what the door has staged, on loopback.",
+    "case": "junit-framework-5852",
+    "at": "2026-12-01T06:45:55+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Spring #37593 and #37718 get 16 rounds instead of the batch's 6 (their tasks' operation.rounds); the other Spring cases keep 6.",
+    "why": "Both were withheld at the rounds stage (round-limit) while still progressing: each round the door was asked for 2 to 8 paths it did not have yet (parent poms, the framework-docs project's jackson-annotations 2.13.2, JUnit 6.1.2's suite engine, Log4j 2.26.1's jars), which the next round had. Their builds configure more of the Spring build than the three ready Spring cases, and Gradle stops at the first configuration it cannot resolve, so each round finds one more layer.",
+    "at": "2026-12-01T06:45:55+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Logback #1077 runs its landed tests with Surefire on the class path (-Dsurefire.useModulePath=false, CASE_MAVEN_FLAGS in its steps) instead of the module path the project's own build uses.",
+    "why": "Its resolution was withheld at the consumer stage: the landed classes ran 39 tests at the fix (FileNamePatternTest 13 and SizeAndTimeBasedFNATP_Test 12 passed, as did RollingFileAppenderTest's two landed methods), but 3 methods RollingFileAppenderTest inherits from AbstractAppenderTest errored with InaccessibleObjectException: 'module ch.qos.logback.core does not exports ch.qos.logback.core.appender to unnamed module'. Surefire opens to JUnit only the packages of the classes it selects, and the task selects the landed classes alone; a run of the whole module selects classes in that package too. On the class path every package is reachable. The project's argLine still names the module in --add-opens, which the JVM then reports as an unknown module and ignores; a domain agent comparing Logback's own module-path behaviour may not rely on this receipt for it.",
+    "case": "logback-1077",
+    "rely": "may-not",
+    "at": "2026-12-01T06:45:55+00:00"
   }
 ]
