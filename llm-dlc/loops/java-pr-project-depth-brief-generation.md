@@ -28,14 +28,14 @@ The list contains 50 bare URLs. Searches of the case directories in the availabl
 | apache/lucene#16593 | written | Compared the default predicate to the two bulk overrides and the tail-window checks. Calculated intermediate ordered candidates at offset 64. Runtime and speed remain open. |
 | apache/logging-log4j2#4420 | written | Read addStructuredData, union, prefix handling and sorted appendMap on the pins against Rfc5424LayoutTest. Reverse duplicate-key precedence and distinct prefixes within a merged element remain open. |
 | apache/avro#3822 | written | Read the grammar (symbols and defaults accept identifier tokens including keywords), both writer branches, the protocol round-trip test and its two-enum fixture. The standalone schema and reversed-symbol public results remain open. |
-| FasterXML/jackson-core#1695 | written | Read both close paths and the tracked recycler/stream fixtures. Derived successful cleanup order and the suppressed-exception sequence; public callback traces remain open. |
+| FasterXML/jackson-core#1695 | written | Read both close paths and the tracked recycler/stream fixtures. Derived successful cleanup order and the suppressed-exception sequence; the primary failure after a throwing recycler and the public callback traces remain open. |
 | apache/commons-io#868 | written | Read the landed loop and ByteArrayOutputStreamTest. Count/identity and public input-stream readback across a small buffer remain open. |
 | FasterXML/jackson-databind#6235 | written | Compared the serializer, before/after visitor behavior and the iteration of Month.values() in the landed source. Reversed array and visitor-to-writer agreement remain open. |
 | apache/lucene#17001 | written | Checked both tokenizers’ String constructors, migration notes, the pinned nondeterministic regressions and the issue. Derived exact match and gap offsets on xab!ac?. Reversal and public stream readback remain open. |
 | apache/parquet-java#3950 | written | Compared primitive/group copy constructors, the rewriter’s former three-argument primitive reconstruction and both regressions. Reopened footer and aliased mutable field-list predictions remain open. |
 | spring-projects/spring-framework#37081 | written | Read the public BeanUtils entry, sorted descriptor table, get/is/static filters, and paired resolver regressions. Public BeanUtils cache lookup/enumeration under the default factory remain open. |
-| apache/logging-log4j2#4469 | written | Read both factories, constructor header writes and parameterized full-file tests. Reversal, mapped length and the pre-existing empty file remain open. |
-| apache/avro#3726 | written | Read both constructor paths, the public virtual getMetaString call, AVRO-4242 and the parse helper's absent and invalid branches. The unchecked-to-checked diagnostic and its cause on ordinary enum validation remain open. |
+| apache/logging-log4j2#4469 | written | Read both factories, public writeBytes and close, constructor header writes and parameterized whole-file tests. Reversal, mapped length and the pre-existing empty file remain open. |
+| apache/avro#3726 | written | Read the reader constructors, virtual metadata lookup, both parse branches, AVRO-4242 and the enum/parser source. Duplicate symbols throw SchemaParseException, a subtype of AvroRuntimeException. The public reader’s checked diagnostic and immediate cause remain unmeasured. |
 | FasterXML/jackson-databind#6453 | written | Compared the dynamic lookup with the counting and cross-mapper tests. Derived the shorter callback histories. The reported writer-context retention remains open for the UTC/GMT+02 fixture. |
 | apache/lucene#16530 | written | Read Directory, FilterDirectory and the recording regression. Checked the copy's documented non-existent destination precondition, ordered hooks and failure cleanup. State after the public veto remains open. |
 | FasterXML/jackson-core#1619 | written | Read the sequence/delegate methods and ParserSequenceTest. Counts alone conceal ordering. The independent nextValue boundary still appears to use the current delegate only. |
@@ -47,10 +47,10 @@ The list contains 50 bare URLs. Searches of the case directories in the availabl
 | apache/avro#3765 | written | Read ReflectData's call to createFieldSchema, early registration, completion-order reinsertion, getProtocol and TestReflect. Predicted hook membership before each ordinary acyclic child and final emitted type order remain open. |
 | apache/commons-io#875 | written | Compared Short.toUnsignedInt and the eight-bit mask with the pinned regression. Derived ordered single-byte and bulk readbacks; file-backed runtime results remain open. |
 | apache/lucene#16271 | written | Read the matched and unmatched labels on both pins, the filter and field-presence order, and the six-document regression. The leaf-without-field reason and ordered public hits remain open. |
-| spring-projects/spring-framework#37445 | not yet | Await the two-revision source review. |
-| FasterXML/jackson-core#1821 | not yet | Await the two-revision source review. |
-| apache/logging-log4j2#4419 | not yet | Await the two-revision source review. |
-| apache/lucene#17067 | not yet | Await the two-revision source review. |
+| spring-projects/spring-framework#37445 | written | Compared CompositeFilter.destroy's two exception branches and identity guard with CompositeFilterTests. Ordered callbacks, primary identity and suppression under reversal remain unmeasured. |
+| FasterXML/jackson-core#1821 | written | Read the pinned Jackson 3 factory/feeder signatures, non-standard completion, reset paths, issue #1817 and both mixed-number regressions. Multi-token reversal and split-transport flags remain open. |
+| apache/logging-log4j2#4419 | written | Compared putIfAbsent handling in three mutators and the setAllLevels predicate with both issue records and pinned regressions. Derived the two setter histories and four-level readback. Runtime identity and levels remain open. |
+| apache/lucene#17067 | written | Compared both bulk methods, public supplier construction, the fixed-target cast and TestPrefetchableFlatVectorScorer. Public dispatch trace, destination suffix, maximum and the interface-only scorer case remain open. |
 | spring-projects/spring-framework#37192 | not yet | Await the two-revision source review. |
 | apache/parquet-java#3805 | not yet | Await the two-revision source review. |
 | apache/lucene#16989 | not yet | Await the two-revision source review. |
