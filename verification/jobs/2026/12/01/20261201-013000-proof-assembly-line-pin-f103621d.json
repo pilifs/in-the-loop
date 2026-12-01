@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-013000-proof-assembly-line-pin-f103621d",
+  "title": "Pin the inputs of the setup proof-assembly-line",
+  "description": "The pin job of the setup request verification/setups/proof-assembly-line/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "proof-assembly-line"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "proof-assembly-line-pin",
+    "row": "pin",
+    "work": "f103621dea81ed06a21c260cbd306c0f79ee741d6de8f238db429168192b3b46"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/in-the-loop-proof-assembly-line-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T01:30:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-assembly-line/request.json --run --out verification/setups/proof-assembly-line/pins.json --inputs ed3a56b27b59cb6dbee577bf06628e90ae8febf4096d722ecfcd481b196093e3"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-assembly-line/pins.json"
+  ]
+}
