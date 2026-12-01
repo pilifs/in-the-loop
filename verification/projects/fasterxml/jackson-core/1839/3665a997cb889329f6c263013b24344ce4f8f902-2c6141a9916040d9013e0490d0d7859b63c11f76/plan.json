@@ -16,7 +16,15 @@
       "domain": "Enter empty A then empty B and record their filter states.",
       "basis": "The pointer selects index 1. An excluded object context has no remaining descendant match; the selected second object has no further path segment to check.",
       "falsifier": "The merged A context retains a filter, B is disabled, or either merged object changes the expected output.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A=inherited, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        },
+        "fix": {
+          "return": "[A=none, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the order of the two object markers.",
       "basis": "Array selection is positional and independent of the application’s marker identity.",
       "falsifier": "Filter assignment follows an object label instead of its current index.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[B=inherited, A=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        },
+        "fix": {
+          "return": "[B=none, A=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use a root TokenFilter.INCLUDE_ALL with the original order of empty markers.",
       "basis": "Selecting the entire array selects each element directly.",
       "falsifier": "A child loses its filter, or an element is dropped.",
-      "control": "Independent expected readback: Selecting the entire array selects each element directly."
+      "control": "Independent expected readback: Selecting the entire array selects each element directly.",
+      "expected": {
+        "parent": {
+          "return": "[A=all, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, START_OBJECT, END_OBJECT, END_ARRAY]"
+        },
+        "fix": {
+          "return": "[A=all, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, START_OBJECT, END_OBJECT, END_ARRAY]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Exercise the size-hint overload on the included path: use INCLUDE_NON_NULL, pointer /a/x, and write an object containing an empty object under a, starting that inner object with writeStartObject(marker,0). Read the output with a fresh parser.",
       "basis": "Supplying an accurate size hint cannot change inclusion of a live path. An independent reader can distinguish an absent property from a present empty object.",
       "falsifier": "The merge omits a, supplies a scalar, or differs from the no-size overload.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|[START_OBJECT, END_OBJECT]"
+        },
+        "fix": {
+          "return": "[]|[START_OBJECT, a, START_OBJECT, END_OBJECT, END_OBJECT]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-core/1839/3665a997cb889329f6c263013b24344ce4f8f902-2c6141a9916040d9013e0490d0d7859b63c11f76/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.core.filter.FilteringGeneratorDelegate",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-core-1839"
   }
 }

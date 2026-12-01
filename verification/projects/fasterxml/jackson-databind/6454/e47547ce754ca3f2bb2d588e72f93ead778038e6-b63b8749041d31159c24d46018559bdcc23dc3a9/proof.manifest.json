@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-databin-6454-2a3c12354e28-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/fasterxml/jackson-databind/pull/6454 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-databind/pull/6454 on the pinned landed change",
+        "description": "Filtering the only member of a singleton container should leave an empty array when singleton unwrapping is enabled.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-databin-6454-2a3c12354e28",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-jackson-databind-645-64e34c35"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6454/e47547ce754ca3f2bb2d588e72f93ead778038e6-b63b8749041d31159c24d46018559bdcc23dc3a9 af6a247266bdd12ec2861daf85caf06ed453f6e24ddbc421ff67e428d82d532c"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-databind/6454/e47547ce754ca3f2bb2d588e72f93ead778038e6-b63b8749041d31159c24d46018559bdcc23dc3a9/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

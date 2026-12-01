@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-jackson-databind-642-222119e2",
+  "title": "Review https://github.com/fasterxml/jackson-databind/pull/6427 on the pinned landed change",
+  "description": "A delegating varargs creator should receive the deserialized array as its fixed argument with element boundaries intact.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-jackson-databin-6427-be5b074deacb",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "jackson-databind-6427",
+    "work": "222119e251d77cf6944953c24b0ba3320cc7aca2a8da8b82affcd2d2cf5dea11"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-jackson-databind-642-7e31c772"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6427/7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb-d26cb644d4d9f914106462f77952e7d3e0af041c 8f0e3ec90eb352d338c730cbc06e53c550b22fc78cc870568fda42eae98c0281"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-databind/6427/7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb-d26cb644d4d9f914106462f77952e7d3e0af041c/runs"
+  ]
+}

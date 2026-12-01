@@ -16,7 +16,15 @@
       "domain": "Write the recording value once, then close the generator.",
       "basis": "The public SerializableString API offers raw and pre-quoted forms. Only the generator knows which delimiter this factory selected.",
       "falsifier": "The merge uses the pre-quoted form for this custom delimiter or differs from its String overload.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "'green'|true|none,quoted"
+        },
+        "fix": {
+          "return": "'green'|true|none,raw"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the factory delimiter to the ordinary double quote.",
       "basis": "The cached representation is designed for the ordinary JSON convention.",
       "falsifier": "The ordinary writer loses the fast path or either output differs from the String overload.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"green\"|true|none,quoted"
+        },
+        "fix": {
+          "return": "\"green\"|true|none,quoted"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Keep the custom delimiter and write the ordinary Java String overload without the recording wrapper.",
       "basis": "The value contains no characters needing escapes and supplies an independent byte-for-character oracle.",
       "falsifier": "Letters, delimiters or resulting length differ.",
-      "control": "Independent expected readback: The value contains no characters needing escapes and supplies an independent byte-for-character oracle."
+      "control": "Independent expected readback: The value contains no characters needing escapes and supplies an independent byte-for-character oracle.",
+      "expected": {
+        "parent": {
+          "return": "'green'|true|none,none"
+        },
+        "fix": {
+          "return": "'green'|true|none,none"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Keep the same benign text and custom delimiter. In a ByteArrayOutputStream generator, write an object with separate recording wrappers for the name green and value green. Compare to both ordinary String overloads and decode as UTF-8.",
       "basis": "A byte destination selects the shipped UTF8JsonGenerator instead of WriterBasedJsonGenerator; both public slots use the factory delimiter.",
       "falsifier": "Only one slot honors the raw-text route after the fix, the field/value pair changes, or the encoded object differs from its ordinary-string control.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "{'green':'green'}|true|quoted,quoted"
+        },
+        "fix": {
+          "return": "{'green':'green'}|true|raw,raw"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-core/1838/d5111cba1d2869cd1add583da3ddee1c83617d0c-2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.core.json.JsonFactory",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-core-1838"
   }
 }

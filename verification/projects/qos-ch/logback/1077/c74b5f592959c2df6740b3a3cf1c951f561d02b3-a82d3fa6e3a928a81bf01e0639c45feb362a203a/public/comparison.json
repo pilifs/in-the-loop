@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/qos-ch/logback/pull/1077",
+  "revisions": {
+    "parent": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
+    "fix": "a82d3fa6e3a928a81bf01e0639c45feb362a203a"
+  },
+  "entry": "ch.qos.logback.core.rolling.helper.FileNamePattern",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Match `app.(7).log`.",
+      "prediction": "Before, no match. After, a match with exactly one capture whose value is `7`.",
+      "basis": "The two parentheses are literal filename characters. Only `%i` contributes a numeric capture.",
+      "refutation": "The parent matches it or the merge rejects it, changes the capture number, or returns punctuation in the captured index.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "miss"
+        },
+        "fix": {
+          "return": "1,7"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the candidate basename to `app.7.log`.",
+      "prediction": "Before, a match with group 1 equal to `7`. After, no match.",
+      "basis": "Unescaped parentheses become regex grouping, consuming no characters in the old pattern. Literal parentheses must consume both.",
+      "refutation": "The merged regex accepts the filename missing both parentheses.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,7"
+        },
+        "fix": {
+          "return": "miss"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use `app-%i-log` and candidate `app-7-log`.",
+      "prediction": "Both match with one capture containing `7`.",
+      "basis": "The literal hyphens have no regex meaning outside a character class.",
+      "refutation": "Either rejects the filename or shifts the numeric capture.",
+      "control": "Independent expected readback: The literal hyphens have no regex meaning outside a character class.",
+      "expected": {
+        "parent": {
+          "return": "1,7"
+        },
+        "fix": {
+          "return": "1,7"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename.",
+      "prediction": "Before, compiling the unbalanced directory parenthesis fails with `PatternSyntaxException`. After, both full patterns match `dir(x/foo+[2003.05.20].(7).txt`, and the fixed-date capture is `7`.",
+      "basis": "The renderer supplies a real producible path. Matching it tests the separate generic, fixed-date and formatting APIs together.",
+      "refutation": "A merged regex cannot compile, fails to match that rendering, or gives a wrong fixed-date counter.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "PatternSyntaxException"
+        },
+        "fix": {
+          "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`.",
+      "prediction": "The generic regex is predicted to miss the real name on both pins. The fixed-date regex should miss it on the parent but match and capture `7` on the merge.",
+      "basis": "Generic `toRegex()` delegates the whole date to its own formatter. The new fixed-date branch escapes the already formatted string. A plus used as a date separator must survive literally.",
+      "refutation": "The generic merged regex also matches the rendered plus-separated name, or the fixed-date readback differs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "r-2003+05-7|false|miss"
+        },
+        "fix": {
+          "return": "r-2003+05-7|false|1,7"
+        }
+      }
+    }
+  ]
+}

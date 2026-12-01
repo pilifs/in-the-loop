@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1838",
+  "revisions": {
+    "parent": "d5111cba1d2869cd1add583da3ddee1c83617d0c",
+    "fix": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb"
+  },
+  "entry": "tools.jackson.core.json.JsonFactory",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Write the recording value once, then close the generator.",
+      "prediction": "Both produce the single-quoted scalar green. Before, the generator requests the quoted character representation; after, it obtains getValue() and does not request pre-quoted data.",
+      "basis": "The public SerializableString API offers raw and pre-quoted forms. Only the generator knows which delimiter this factory selected.",
+      "refutation": "The merge uses the pre-quoted form for this custom delimiter or differs from its String overload.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "'green'|true|none,quoted"
+        },
+        "fix": {
+          "return": "'green'|true|none,raw"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the factory delimiter to the ordinary double quote.",
+      "prediction": "Both emit the ordinary double-quoted scalar and use the pre-quoted character path.",
+      "basis": "The cached representation is designed for the ordinary JSON convention.",
+      "refutation": "The ordinary writer loses the fast path or either output differs from the String overload.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"green\"|true|none,quoted"
+        },
+        "fix": {
+          "return": "\"green\"|true|none,quoted"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Keep the custom delimiter and write the ordinary Java String overload without the recording wrapper.",
+      "prediction": "Both emit the same five letters enclosed in the configured delimiters.",
+      "basis": "The value contains no characters needing escapes and supplies an independent byte-for-character oracle.",
+      "refutation": "Letters, delimiters or resulting length differ.",
+      "control": "Independent expected readback: The value contains no characters needing escapes and supplies an independent byte-for-character oracle.",
+      "expected": {
+        "parent": {
+          "return": "'green'|true|none,none"
+        },
+        "fix": {
+          "return": "'green'|true|none,none"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep the same benign text and custom delimiter. In a ByteArrayOutputStream generator, write an object with separate recording wrappers for the name green and value green. Compare to both ordinary String overloads and decode as UTF-8.",
+      "prediction": "Before, expect both wrappers to receive pre-quoted UTF-8 requests. After, both supply getValue() with no pre-quoted request. On both, decoded output equals the equivalent ordinary String name/value object, in that order.",
+      "basis": "A byte destination selects the shipped UTF8JsonGenerator instead of WriterBasedJsonGenerator; both public slots use the factory delimiter.",
+      "refutation": "Only one slot honors the raw-text route after the fix, the field/value pair changes, or the encoded object differs from its ordinary-string control.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "{'green':'green'}|true|quoted,quoted"
+        },
+        "fix": {
+          "return": "{'green':'green'}|true|raw,raw"
+        }
+      }
+    }
+  ]
+}

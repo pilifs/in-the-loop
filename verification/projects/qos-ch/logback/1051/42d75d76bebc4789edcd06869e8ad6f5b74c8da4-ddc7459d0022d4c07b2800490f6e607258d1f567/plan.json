@@ -16,7 +16,15 @@
       "domain": "Start at 2026-01-02T11:59:59Z.",
       "basis": "The formatted AM/PM token changes at noon before the date changes.",
       "falsifier": "A landed trigger skips noon, fires early or has the wrong periodicity.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "TOP_OF_DAY,2026-01-03T00:00:00Z"
+        },
+        "fix": {
+          "return": "HALF_DAY,2026-01-02T12:00:00Z"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the start instant to 2026-01-02T12:00:00Z, exactly on the boundary.",
       "basis": "The next change after noon is midnight, not noon again.",
       "falsifier": "The returned boundary is at or before the input, or after midnight.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "TOP_OF_DAY,2026-01-03T00:00:00Z"
+        },
+        "fix": {
+          "return": "HALF_DAY,2026-01-03T00:00:00Z"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use pattern yyyy-MM-dd with the original morning instant.",
       "basis": "A date-only pattern has no noon distinction.",
       "falsifier": "Either pin promotes a date-only pattern to half-day.",
-      "control": "Independent expected readback: A date-only pattern has no noon distinction."
+      "control": "Independent expected readback: A date-only pattern has no noon distinction.",
+      "expected": {
+        "parent": {
+          "return": "TOP_OF_DAY,2026-01-03T00:00:00Z"
+        },
+        "fix": {
+          "return": "TOP_OF_DAY,2026-01-03T00:00:00Z"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Use the AM/PM pattern. Call periodBarriersCrossed on January 2 00:00Z to January 3 12:00Z and independently enumerate the successive triggers.",
       "basis": "The interval spans 36 hours in UTC and includes exactly these format changes.",
       "falsifier": "The count differs from the three enumerated boundaries or any trigger moves.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,[2026-01-03T00:00:00Z]"
+        },
+        "fix": {
+          "return": "3,[2026-01-02T12:00:00Z, 2026-01-03T00:00:00Z, 2026-01-03T12:00:00Z]"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Use America/New_York, the same AM/PM pattern, and 2026-03-08T05:00Z, local midnight on the spring-forward day. Read the next trigger in local time.",
       "basis": "Civil noon is when the AM/PM marker changes. Adding twelve elapsed hours to this local midnight crosses a one-hour clock advance.",
       "falsifier": "The merge returns the actual local noon, 16:00Z.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2026-03-09T04:00:00Z"
+        },
+        "fix": {
+          "return": "2026-03-08T17:00:00Z"
+        }
+      }
     },
     {
       "id": "q6",
@@ -66,7 +106,15 @@
       "domain": "At 2026-01-02T00:00Z, call getEndOfNextNthPeriod(start, 1_073_741_824) with the AM/PM pattern.",
       "basis": "HALF_DAY multiplies the int period count by 12 before adding hours. For this count that product is three times 2^32, which wraps to zero. A positive future period cannot end at the input.",
       "falsifier": "The merge returns a strictly later instant consistent with the requested half-days.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "later"
+        },
+        "fix": {
+          "return": "same"
+        }
+      }
     },
     {
       "id": "q7",
@@ -76,7 +124,15 @@
       "domain": "Construct RollingCalendar(\"EEE-a\", UTC, Locale.US). Read isCollisionFree() and independently format two consecutive Mondays at 09:00 UTC with the same Java date pattern.",
       "basis": "The parent’s daily branch checks a seven-day displacement. The merged half-day branch checks one day, which toggles the weekday but cannot detect a weekly repeat.",
       "falsifier": "The merge reports the collision, or the two Monday names differ under the stated pattern.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false,true"
+        },
+        "fix": {
+          "return": "true,true"
+        }
+      }
     },
     {
       "id": "general",
@@ -95,6 +151,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/qos-ch/logback/1051/42d75d76bebc4789edcd06869e8ad6f5b74c8da4-ddc7459d0022d4c07b2800490f6e607258d1f567/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "ch.qos.logback.core.rolling.helper.RollingCalendar",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "logback-1051"
   }
 }

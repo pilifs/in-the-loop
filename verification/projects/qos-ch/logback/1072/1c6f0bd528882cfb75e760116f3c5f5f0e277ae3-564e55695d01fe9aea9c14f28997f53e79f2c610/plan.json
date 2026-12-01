@@ -16,7 +16,15 @@
       "domain": "Stop the appender first, then explicitly stop the encoder.",
       "basis": "A footer must still be writable before closing. An independent lifecycle read between the calls identifies the owner of cleanup.",
       "falsifier": "Merged appender stop returns with an active encoder, stops it before close, or changes byte order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,true,[footer, close]|HXF,false,false,[footer, close, stop:true]"
+        },
+        "fix": {
+          "return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the two stop calls: explicitly stop encoder first, then appender.",
       "basis": "The encoder supplies its fixed footer even when inactive. Its prior public state makes the guard observable.",
       "falsifier": "Either merged order differs or the appender calls the inactive encoder’s stop again.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,false,[stop:true, footer, close]"
+        },
+        "fix": {
+          "return": "HXF,false,false,[stop:true, footer, close]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "After start and one append, inspect state before either stop.",
       "basis": "Stopping semantics should not change ordinary event encoding or ownership while open.",
       "falsifier": "A missing header/event or a premature stop or close.",
-      "control": "Independent expected readback: Stopping semantics should not change ordinary event encoding or ownership while open."
+      "control": "Independent expected readback: Stopping semantics should not change ordinary event encoding or ownership while open.",
+      "expected": {
+        "parent": {
+          "return": "HX,true,true,[]"
+        },
+        "fix": {
+          "return": "HX,true,true,[]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "After appender stop call appender stop again, without explicitly stopping the encoder.",
       "basis": "Repeated stop on the stopped appender should not append a second footer or repeat cleanup.",
       "falsifier": "The second stop changes the output or callback counts.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,true,[footer, close]"
+        },
+        "fix": {
+          "return": "HXF,false,false,[footer, close, stop:true]"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Make the stream throw `IOException` only when writing event byte `X`. Leave header/footer/close operational. Append once, then call `appender.stop()`.",
       "basis": "`subAppend` clears the started flag on I/O failure. The subsequent public stop checks that flag before performing either cleanup.",
       "falsifier": "The merge releases both resources after this write failure.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "H,false,true,[]"
+        },
+        "fix": {
+          "return": "H,false,true,[]"
+        }
+      }
     },
     {
       "id": "q6",
@@ -66,7 +106,15 @@
       "domain": "Instead have `footerBytes()` throw an unchecked `IllegalStateException` while the encoder and appender are running. Invoke appender stop once.",
       "basis": "Footer generation precedes close and lifecycle transitions. The exception handling there covers `IOException` only.",
       "falsifier": "The exception is handled or resource readbacks show successful cleanup.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|HX,true,true,[footer]"
+        },
+        "fix": {
+          "return": "IllegalStateException|HX,true,true,[footer]"
+        }
+      }
     },
     {
       "id": "q7",
@@ -76,7 +124,15 @@
       "domain": "Have the first close() throw IOException without closing the recording stream. A second close would succeed. Call appender.stop() twice, then inspect getOutputStream(), status events and close count.",
       "basis": "The stream field is cleared only after successful close. Once the appender is stopped its guard suppresses another cleanup attempt.",
       "falsifier": "A successful retry through stop(), a released stream, or a different final lifecycle state.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,true,[footer, close]|true,true"
+        },
+        "fix": {
+          "return": "HXF,false,false,[footer, close, stop:true]|true,true"
+        }
+      }
     },
     {
       "id": "general",
@@ -95,6 +151,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/qos-ch/logback/1072/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3-564e55695d01fe9aea9c14f28997f53e79f2c610/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "ch.qos.logback.core.OutputStreamAppender",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "logback-1072"
   }
 }

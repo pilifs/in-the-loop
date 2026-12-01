@@ -16,7 +16,15 @@
       "domain": "Call start, read statuses, then encode.",
       "basis": "Configuration failure can be diagnosed before traffic. An encoder with no layout has no event representation.",
       "falsifier": "A merged exception, non-null payload or missing startup ERROR.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,NullPointerException"
+        },
+        "fix": {
+          "return": "1,null"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only start and encode. Read statuses after each operation.",
       "basis": "The null guard belongs to encode while reporting belongs to start. Reversing calls separates their effects.",
       "falsifier": "An ERROR during the merged pre-start encode, a non-null result, or no ERROR on subsequent start.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException,0,0"
+        },
+        "fix": {
+          "return": "null,0,1"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Install a layout that returns the event string, then use the original call order.",
       "basis": "The echo layout maps one to itself and the charset is fixed.",
       "falsifier": "Different bytes, an exception or a spurious missing-layout error.",
-      "control": "Independent expected readback: The echo layout maps one to itself and the charset is fixed."
+      "control": "Independent expected readback: The echo layout maps one to itself and the charset is fixed.",
+      "expected": {
+        "parent": {
+          "return": "0,6f6e65"
+        },
+        "fix": {
+          "return": "0,6f6e65"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "On the original unset receiver, call start once and encode two different events consecutively.",
       "basis": "A single setup fault should be reported at start and each event should produce no bytes.",
       "falsifier": "An event adds a duplicate missing-layout ERROR, emits bytes or throws on the merge.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,NullPointerException,NullPointerException,0"
+        },
+        "fix": {
+          "return": "1,null,null,1"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Call start on the invalid encoder; check isStarted(), then attempt encoding a known event whenever it reports true.",
       "basis": "A client that treats started encoders as ready cannot rely on the flag alone. The landed error branch falls through to the unconditional started assignment.",
       "falsifier": "The merge reports false on the invalid encoder, or a caller relying on true obtains the event bytes.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,0,NullPointerException"
+        },
+        "fix": {
+          "return": "true,1,null"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "logback-1052"
   }
 }

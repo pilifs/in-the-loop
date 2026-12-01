@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/qos-ch/logback/pull/1052",
+  "revisions": {
+    "parent": "f4491a53f05db4298d4e53751597837933305daa",
+    "fix": "92a42fede1379244af6a6cf4a5c5a2924dba0537"
+  },
+  "entry": "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Call start, read statuses, then encode.",
+      "prediction": "Parent starts without a missing-layout ERROR, then encode throws NullPointerException. Merge records a missing-layout ERROR at start; encode returns null.",
+      "basis": "Configuration failure can be diagnosed before traffic. An encoder with no layout has no event representation.",
+      "refutation": "A merged exception, non-null payload or missing startup ERROR.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,NullPointerException"
+        },
+        "fix": {
+          "return": "1,null"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only start and encode. Read statuses after each operation.",
+      "prediction": "Parent throws on encode, then start adds no missing-layout ERROR. Merge returns null from encode before any missing-layout ERROR; start subsequently adds that ERROR.",
+      "basis": "The null guard belongs to encode while reporting belongs to start. Reversing calls separates their effects.",
+      "refutation": "An ERROR during the merged pre-start encode, a non-null result, or no ERROR on subsequent start.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException,0,0"
+        },
+        "fix": {
+          "return": "null,0,1"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Install a layout that returns the event string, then use the original call order.",
+      "prediction": "Both yield UTF-8 bytes 6F 6E 65 with no missing-layout ERROR.",
+      "basis": "The echo layout maps one to itself and the charset is fixed.",
+      "refutation": "Different bytes, an exception or a spurious missing-layout error.",
+      "control": "Independent expected readback: The echo layout maps one to itself and the charset is fixed.",
+      "expected": {
+        "parent": {
+          "return": "0,6f6e65"
+        },
+        "fix": {
+          "return": "0,6f6e65"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "On the original unset receiver, call start once and encode two different events consecutively.",
+      "prediction": "Parent throws twice without a missing-layout ERROR. Merge returns null twice and has exactly one missing-layout ERROR after both events.",
+      "basis": "A single setup fault should be reported at start and each event should produce no bytes.",
+      "refutation": "An event adds a duplicate missing-layout ERROR, emits bytes or throws on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,NullPointerException,NullPointerException,0"
+        },
+        "fix": {
+          "return": "1,null,null,1"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Call start on the invalid encoder; check isStarted(), then attempt encoding a known event whenever it reports true.",
+      "prediction": "Both should still report true. Before, the event throws; after, it silently produces null despite the true lifecycle flag and recorded ERROR.",
+      "basis": "A client that treats started encoders as ready cannot rely on the flag alone. The landed error branch falls through to the unconditional started assignment.",
+      "refutation": "The merge reports false on the invalid encoder, or a caller relying on true obtains the event bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,0,NullPointerException"
+        },
+        "fix": {
+          "return": "true,1,null"
+        }
+      }
+    }
+  ]
+}

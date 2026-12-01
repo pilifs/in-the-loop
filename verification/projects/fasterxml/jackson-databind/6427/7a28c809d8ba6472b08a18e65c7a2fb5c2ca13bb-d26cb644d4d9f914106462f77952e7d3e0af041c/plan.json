@@ -16,7 +16,15 @@
       "domain": "Read `[\"a\",1]` as the class above.",
       "basis": "Java varargs can receive an existing array as a single fixed-arity argument. Its length and indexed elements identify whether another array was wrapped around it.",
       "falsifier": "The landed field has length one, contains a nested array, or changes a type, value or position.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,String=a,Integer=1"
+        },
+        "fix": {
+          "return": "2,String=a,Integer=1"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the JSON element order to `[1,\"a\"]`.",
       "basis": "A JSON array preserves positions even when the constructor uses varargs.",
       "falsifier": "Either revision normalizes the order, or only one landed ordering has the right depth.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,Integer=1,String=a"
+        },
+        "fix": {
+          "return": "2,Integer=1,String=a"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use a properties-based creator with two named parameters, integer id and trailing string varargs; read `{\"id\":7,\"args\":[\"a\",\"b\"]}`.",
       "basis": "Property names identify the two constructor arguments and the JSON array gives the second argument its order.",
       "falsifier": "An exception, lost id or nested/reordered strings on either pin.",
-      "control": "Independent expected readback: Property names identify the two constructor arguments and the JSON array gives the second argument its order."
+      "control": "Independent expected readback: Property names identify the two constructor arguments and the JSON array gives the second argument its order.",
+      "expected": {
+        "parent": {
+          "return": "7,[a, b]"
+        },
+        "fix": {
+          "return": "7,[a, b]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Keep the delegating mode, use an annotated public static factory accepting `String...`, and read `[]`. Inspect the array supplied to the factory.",
       "basis": "A typed delegate both exposes an erroneous cast and distinguishes no elements from one null element.",
       "falsifier": "The old factory receives an empty array or the landed one fails or receives a different shape.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "mapping failure"
+        },
+        "fix": {
+          "return": "length=0"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-databind/6427/7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb-d26cb644d4d9f914106462f77952e7d3e0af041c/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.databind.json.JsonMapper",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-databind-6427"
   }
 }

@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-databind/pull/6427",
+  "revisions": {
+    "parent": "7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb",
+    "fix": "d26cb644d4d9f914106462f77952e7d3e0af041c"
+  },
+  "entry": "tools.jackson.databind.json.JsonMapper",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Read `[\"a\",1]` as the class above.",
+      "prediction": "Before, expect one argument whose value is an array containing string \"a\" then integer 1. After, expect two arguments, the string followed by the integer.",
+      "basis": "Java varargs can receive an existing array as a single fixed-arity argument. Its length and indexed elements identify whether another array was wrapped around it.",
+      "refutation": "The landed field has length one, contains a nested array, or changes a type, value or position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,String=a,Integer=1"
+        },
+        "fix": {
+          "return": "2,String=a,Integer=1"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the JSON element order to `[1,\"a\"]`.",
+      "prediction": "Before, expect the same extra layer with integer then string inside. After, the two top-level arguments must be integer 1 then string \"a\".",
+      "basis": "A JSON array preserves positions even when the constructor uses varargs.",
+      "refutation": "Either revision normalizes the order, or only one landed ordering has the right depth.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1,Integer=1,String=a"
+        },
+        "fix": {
+          "return": "2,Integer=1,String=a"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use a properties-based creator with two named parameters, integer id and trailing string varargs; read `{\"id\":7,\"args\":[\"a\",\"b\"]}`.",
+      "prediction": "Both return id 7 and exactly the sequence [\"a\",\"b\"].",
+      "basis": "Property names identify the two constructor arguments and the JSON array gives the second argument its order.",
+      "refutation": "An exception, lost id or nested/reordered strings on either pin.",
+      "control": "Independent expected readback: Property names identify the two constructor arguments and the JSON array gives the second argument its order.",
+      "expected": {
+        "parent": {
+          "return": "7,[a, b]"
+        },
+        "fix": {
+          "return": "7,[a, b]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep the delegating mode, use an annotated public static factory accepting `String...`, and read `[]`. Inspect the array supplied to the factory.",
+      "prediction": "Before, expect a mapping failure adapting the array to a single String. After, the factory receives a non-null zero-length array.",
+      "basis": "A typed delegate both exposes an erroneous cast and distinguishes no elements from one null element.",
+      "refutation": "The old factory receives an empty array or the landed one fails or receives a different shape.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "mapping failure"
+        },
+        "fix": {
+          "return": "length=0"
+        }
+      }
+    }
+  ]
+}

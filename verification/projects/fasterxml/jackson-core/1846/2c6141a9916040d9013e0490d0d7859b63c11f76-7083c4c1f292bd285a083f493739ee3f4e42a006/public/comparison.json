@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1846",
+  "revisions": {
+    "parent": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+    "fix": "7083c4c1f292bd285a083f493739ee3f4e42a006"
+  },
+  "entry": "tools.jackson.core.filter.FilteringParserDelegate",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Read `{\"a\":1,\"b\":2}`.",
+      "prediction": "Parent yields `[START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT]` then EOF. Merge yields `[START_OBJECT, PROPERTY_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT]` then EOF.",
+      "basis": "JSON requires a name for each object value. Filtering out `a` leaves exactly the `b` member.",
+      "refutation": "The parent already emits `b`, or the merge loses or reorders any surviving token.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only input member order to `{\"b\":2,\"a\":1}`.",
+      "prediction": "Both emit `[START_OBJECT, PROPERTY_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT]` then EOF.",
+      "basis": "A first matching property uses the main token path on both pins. The projected object is the same.",
+      "refutation": "Either stream contains `a`, omits `b`, or changes its position relative to `2`.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "For the original object use `INCLUDE_ALL_AND_PATH`.",
+      "prediction": "Both produce the same four-token, named `b` projection and EOF.",
+      "basis": "This inclusion policy already preserves the path to a fully included value.",
+      "refutation": "The parent or merge yields a bare integer.",
+      "control": "Independent expected readback: This inclusion policy already preserves the path to a fully included value.",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again.",
+      "prediction": "Parent fails when asked to write `2` into the open object before a name. Merge closes successfully and reparses as one `b` property with integer `2`.",
+      "basis": "An independent JSON writer enforces object structure, and the reader checks the retained property’s value.",
+      "refutation": "A valid parent result or an unwritable or differently populated merged object.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "writer rejected"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      }
+    }
+  ]
+}

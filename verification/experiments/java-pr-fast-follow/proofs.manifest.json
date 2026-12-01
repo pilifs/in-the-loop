@@ -650,6 +650,236 @@
       }
     },
     {
+      "row": "jackson-core-1838",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-core/pull/1838 on the pinned landed change",
+        "description": "A generator using a custom quote delimiter should request the underlying text from a pre-serialized name or value so it can apply that delimiter.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-core-1838-2a20984ca203",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-jackson-core-1838-la-ce7eebc3"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1838/d5111cba1d2869cd1add583da3ddee1c83617d0c-2d37cb842e1dd2d02c76b8ed2f2266874891d1fb de7b7dc606360f2414010daee06129b57e60fd0734a555f20094b8348ac6b445"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1838/d5111cba1d2869cd1add583da3ddee1c83617d0c-2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "jackson-core-1839",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-core/pull/1839 on the pinned landed change",
+        "description": "A filtering generator should expose the correct child filter for each array element when the caller starts an object.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-core-1839-c64d954b07e2",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-jackson-core-1839-la-d6a69c84"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1839/3665a997cb889329f6c263013b24344ce4f8f902-2c6141a9916040d9013e0490d0d7859b63c11f76 5e730c3ffd5f3646f96761f5ccc1f5106f784fc77c70592383d605c892fb6746"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1839/3665a997cb889329f6c263013b24344ce4f8f902-2c6141a9916040d9013e0490d0d7859b63c11f76/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "jackson-core-1846",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-core/pull/1846 on the pinned landed change",
+        "description": "A filtering parser retaining non-null path elements should expose each included scalar under its correct property name.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-core-1846-9806e869331d",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-jackson-core-1846-la-42c244c1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006 1da4c0218ee86963d31ef8d9712e6f64de217cf8e671f60c6026af8a032640ca"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "jackson-databind-6427",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-databind/pull/6427 on the pinned landed change",
+        "description": "A delegating varargs creator should receive the deserialized array as its fixed argument with element boundaries intact.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-databin-6427-be5b074deacb",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-jackson-databind-642-7e31c772"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6427/7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb-d26cb644d4d9f914106462f77952e7d3e0af041c 8f0e3ec90eb352d338c730cbc06e53c550b22fc78cc870568fda42eae98c0281"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-databind/6427/7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb-d26cb644d4d9f914106462f77952e7d3e0af041c/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "jackson-databind-6454",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-databind/pull/6454 on the pinned landed change",
+        "description": "Filtering the only member of a singleton container should leave an empty array when singleton unwrapping is enabled.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-databin-6454-2a3c12354e28",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-jackson-databind-645-64e34c35"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6454/e47547ce754ca3f2bb2d588e72f93ead778038e6-b63b8749041d31159c24d46018559bdcc23dc3a9 af6a247266bdd12ec2861daf85caf06ed453f6e24ddbc421ff67e428d82d532c"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-databind/6454/e47547ce754ca3f2bb2d588e72f93ead778038e6-b63b8749041d31159c24d46018559bdcc23dc3a9/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
       "row": "jackson-databind-6479",
       "override": {
         "title": "Review https://github.com/fasterxml/jackson-databind/pull/6479 on the pinned landed change",
@@ -1105,6 +1335,190 @@
         ],
         "outputs": [
           "verification/projects/jhy/jsoup/2630/093e2f58492c531667e551e8793513a41b22443e-37aea49902972cec9a53dc2c65023729f1c3715b/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "logback-1051",
+      "override": {
+        "title": "Review https://github.com/qos-ch/logback/pull/1051 on the pinned landed change",
+        "description": "An AM/PM date pattern should advance the next rollover to its half-day boundary.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-logback-1051-561242f442e9",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-logback-1051-landed-aa4edfa5"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/qos-ch/logback/1051/42d75d76bebc4789edcd06869e8ad6f5b74c8da4-ddc7459d0022d4c07b2800490f6e607258d1f567 6625ddbdc067abdd1b52b87214f96fad62baf22794616f9ac8f9e911f125c431"
+          }
+        ],
+        "outputs": [
+          "verification/projects/qos-ch/logback/1051/42d75d76bebc4789edcd06869e8ad6f5b74c8da4-ddc7459d0022d4c07b2800490f6e607258d1f567/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "logback-1052",
+      "override": {
+        "title": "Review https://github.com/qos-ch/logback/pull/1052 on the pinned landed change",
+        "description": "Starting a layout-wrapping encoder without a layout should report that configuration error before an event needs formatting.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-logback-1052-de50c75931ad",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-logback-1052-landed-9b98099c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537 42f51c423823e8b5f1b03cdde4861bc53141c924f415668eee27009185b000d2"
+          }
+        ],
+        "outputs": [
+          "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "logback-1072",
+      "override": {
+        "title": "Review https://github.com/qos-ch/logback/pull/1072 on the pinned landed change",
+        "description": "Stopping an output-stream appender should finish the encoded stream and stop the encoder.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-logback-1072-9632d73070d2",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/qos-ch/logback/1072/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3-564e55695d01fe9aea9c14f28997f53e79f2c610 48ba1ffa2297c3ab7a15c17e3279d0ecafe41ef77eb78ba59e38f58b129f9d46"
+          }
+        ],
+        "outputs": [
+          "verification/projects/qos-ch/logback/1072/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3-564e55695d01fe9aea9c14f28997f53e79f2c610/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "logback-1077",
+      "override": {
+        "title": "Review https://github.com/qos-ch/logback/pull/1077 on the pinned landed change",
+        "description": "Punctuation in literal filename components should match itself in the regular expression that recognizes an archive and extracts its index.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-logback-1077-4a95f77511d4",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a fb2ebf8e30fac496b9465f43353be390ec6c29a5aec9120057ce20f046ea9df2"
+          }
+        ],
+        "outputs": [
+          "verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/runs"
         ],
         "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
       }

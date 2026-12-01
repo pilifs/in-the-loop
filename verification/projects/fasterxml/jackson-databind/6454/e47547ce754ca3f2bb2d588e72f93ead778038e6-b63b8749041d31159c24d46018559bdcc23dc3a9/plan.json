@@ -16,7 +16,15 @@
       "domain": "Request property order [a,v].",
       "basis": "Filtering removes all candidate values. The PR retains the container and the JSON grammar requires each emitted name to have one value.",
       "falsifier": "The merge omits v, emits null, leaves malformed output or changes property order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "read error"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the requested property order to [v,a].",
       "basis": "A complete empty array satisfies the outstanding value before the next name, whichever property runs first.",
       "falsifier": "The write still fails after the merge or completes with a different sequence.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "write error"
+        },
+        "fix": {
+          "return": "[START_OBJECT, v, START_ARRAY, END_ARRAY, a, 1, END_OBJECT]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Keep the first property order and set v to a singleton containing \"x\".",
       "basis": "One retained element is eligible for singleton unwrapping.",
       "falsifier": "The kept singleton is lost or unnecessarily wrapped.",
-      "control": "Independent expected readback: One retained element is eligible for singleton unwrapping."
+      "control": "Independent expected readback: One retained element is eligible for singleton unwrapping.",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Use v=[\"x\",\"\"] with the first property order, then parse the output independently.",
       "basis": "Unwrapping is determined from an original singleton. A two-element input remains an array even when one value is filtered.",
       "falsifier": "v becomes a scalar, both inputs survive, or input ends before the array/object closing tokens.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Replace the inclusion filter with a contentFilter whose equals(\"x\") throws an identifiable exception. Give v one x, specify value inclusion ALWAYS and inspect the public mapping exception path.",
       "basis": "Indexed container serialization ordinarily identifies the element causing a failure. The PR notes the new preliminary check propagates the filter error without the element-index wrapper.",
       "falsifier": "The landed diagnostic still retains index 0 for this early failure, or the old path already lacks that index.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "path=true,true"
+        },
+        "fix": {
+          "return": "path=true,false"
+        }
+      }
     },
     {
       "id": "q6",
@@ -66,7 +106,15 @@
       "domain": "Keep both flags and content NON_EMPTY. Serialize v declared Iterable<String>, backed by an Iterable whose iterator() always returns the same iterator initially holding just x. Make v the last property and keep property inclusion ALWAYS.",
       "basis": "The retained element is the only value and passes the filter. hasSingleElement consumes it before the serializer obtains an iterator again; IterableSerializer documents this re-iteration assumption.",
       "falsifier": "The merge writes exactly one scalar x and a complete object from this single-pass source.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "read error"
+        },
+        "fix": {
+          "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+        }
+      }
     },
     {
       "id": "general",
@@ -85,6 +133,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-databind/6454/e47547ce754ca3f2bb2d588e72f93ead778038e6-b63b8749041d31159c24d46018559bdcc23dc3a9/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.databind.json.JsonMapper",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-databind-6454"
   }
 }

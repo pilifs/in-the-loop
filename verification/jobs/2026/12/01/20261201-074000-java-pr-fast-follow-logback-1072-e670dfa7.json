@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+  "title": "Review https://github.com/qos-ch/logback/pull/1072 on the pinned landed change",
+  "description": "Stopping an output-stream appender should finish the encoded stream and stop the encoder.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-logback-1072-9632d73070d2",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "logback-1072",
+    "work": "e670dfa73fe2cdcb98d544acb6a98566300cf1df383a33b760549d211b33894e"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/qos-ch/logback/1072/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3-564e55695d01fe9aea9c14f28997f53e79f2c610 48ba1ffa2297c3ab7a15c17e3279d0ecafe41ef77eb78ba59e38f58b129f9d46"
+    }
+  ],
+  "outputs": [
+    "verification/projects/qos-ch/logback/1072/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3-564e55695d01fe9aea9c14f28997f53e79f2c610/runs"
+  ]
+}

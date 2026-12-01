@@ -16,7 +16,15 @@
       "domain": "Read `{\"a\":1,\"b\":2}`.",
       "basis": "JSON requires a name for each object value. Filtering out `a` leaves exactly the `b` member.",
       "falsifier": "The parent already emits `b`, or the merge loses or reorders any surviving token.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only input member order to `{\"b\":2,\"a\":1}`.",
       "basis": "A first matching property uses the main token path on both pins. The projected object is the same.",
       "falsifier": "Either stream contains `a`, omits `b`, or changes its position relative to `2`.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "For the original object use `INCLUDE_ALL_AND_PATH`.",
       "basis": "This inclusion policy already preserves the path to a fully included value.",
       "falsifier": "The parent or merge yields a bare integer.",
-      "control": "Independent expected readback: This inclusion policy already preserves the path to a fully included value."
+      "control": "Independent expected readback: This inclusion policy already preserves the path to a fully included value.",
+      "expected": {
+        "parent": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again.",
       "basis": "An independent JSON writer enforces object structure, and the reader checks the retained property’s value.",
       "falsifier": "A valid parent result or an unwritable or differently populated merged object.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "writer rejected"
+        },
+        "fix": {
+          "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.core.filter.FilteringParserDelegate",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-core-1846"
   }
 }

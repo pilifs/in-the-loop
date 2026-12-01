@@ -16,7 +16,15 @@
       "domain": "Match `app.(7).log`.",
       "basis": "The two parentheses are literal filename characters. Only `%i` contributes a numeric capture.",
       "falsifier": "The parent matches it or the merge rejects it, changes the capture number, or returns punctuation in the captured index.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "miss"
+        },
+        "fix": {
+          "return": "1,7"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the candidate basename to `app.7.log`.",
       "basis": "Unescaped parentheses become regex grouping, consuming no characters in the old pattern. Literal parentheses must consume both.",
       "falsifier": "The merged regex accepts the filename missing both parentheses.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2,7"
+        },
+        "fix": {
+          "return": "miss"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use `app-%i-log` and candidate `app-7-log`.",
       "basis": "The literal hyphens have no regex meaning outside a character class.",
       "falsifier": "Either rejects the filename or shifts the numeric capture.",
-      "control": "Independent expected readback: The literal hyphens have no regex meaning outside a character class."
+      "control": "Independent expected readback: The literal hyphens have no regex meaning outside a character class.",
+      "expected": {
+        "parent": {
+          "return": "1,7"
+        },
+        "fix": {
+          "return": "1,7"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Use `dir(x/foo+[%d{yyyy.MM.dd,UTC}].(%i).txt` and instant `2003-05-20T12:00:00Z`. Render index 7 with `convertMultipleArguments(instant,7)`, then compile both `toRegex()` and the fixed-date regex and match the rendered filename.",
       "basis": "The renderer supplies a real producible path. Matching it tests the separate generic, fixed-date and formatting APIs together.",
       "falsifier": "A merged regex cannot compile, fails to match that rendering, or gives a wrong fixed-date counter.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "PatternSyntaxException"
+        },
+        "fix": {
+          "return": "dir(x/foo+[2003.05.20].(7).txt|true|1,7"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Put the plus inside the date format instead: pattern `r-%d{yyyy+MM,UTC}-%i`, same instant and index 7. Compare generic and fixed-date regexes against the rendered `r-2003+05-7`.",
       "basis": "Generic `toRegex()` delegates the whole date to its own formatter. The new fixed-date branch escapes the already formatted string. A plus used as a date separator must survive literally.",
       "falsifier": "The generic merged regex also matches the rendered plus-separated name, or the fixed-date readback differs.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "r-2003+05-7|false|miss"
+        },
+        "fix": {
+          "return": "r-2003+05-7|false|1,7"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "ch.qos.logback.core.rolling.helper.FileNamePattern",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "logback-1077"
   }
 }
