@@ -1,0 +1,98 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a230ef-4d6b-7fe2-8873-faa97715b831",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-01T09:28:39.026Z",
+  "ended": "2026-12-01T09:33:38.443Z",
+  "duration_seconds": 299,
+  "stats": {
+    "turns": 0,
+    "api_calls": 28,
+    "tool_calls": 70,
+    "tool_errors": 0,
+    "compactions": 1,
+    "peak_context_tokens": 109708,
+    "usage": {
+      "input_tokens": 35581,
+      "output_tokens": 6847,
+      "cache_read_input_tokens": 2390656,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 33,
+    "Bash": 26,
+    "spawn_agent": 5,
+    "send_message": 4,
+    "wait_agent": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-01T09:28:39.026Z",
+      "ended": "2026-12-01T09:28:39.026Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    },
+    {
+      "index": 1,
+      "started": "2026-12-01T09:28:39.026Z",
+      "ended": "2026-12-01T09:33:38.443Z",
+      "turns": 0,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 35581,
+        "output_tokens": 6847,
+        "cache_read_input_tokens": 2390656,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 109708
+    }
+  ],
+  "log": {
+    "sha256": "226a28645b42dfbc2cd316782d6ee684affb70eaeb75dbe8ec961b209874722d",
+    "bytes": 894250,
+    "lines": 247,
+    "gzip_bytes": 202074,
+    "path": "llm-dlc/traces/01a230ef-4d6b-7fe2-8873-faa97715b831/logs/226a28645b42dfbc2cd316782d6ee684affb70eaeb75dbe8ec961b209874722d.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "sqxoxtwqylkpmsxqloptuywxnrxxpqvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Specify stream encoding, wildcard and timestamp behavior",
+      "body": "Add the first three project-depth cases and the ordered progress ledger. Reviewed the landed sources and tests, checked public observations and one-input variations against the pins, and ran the changed-file selector. No repository tests apply to the Markdown files.",
+      "log_sha256": "226a28645b42dfbc2cd316782d6ee684affb70eaeb75dbe8ec961b209874722d"
+    }
+  ],
+  "logs": {
+    "226a28645b42dfbc2cd316782d6ee684affb70eaeb75dbe8ec961b209874722d": {
+      "bytes": 894250,
+      "lines": 247,
+      "gzip_bytes": 202074,
+      "url": null
+    }
+  },
+  "redaction_policy": 8,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

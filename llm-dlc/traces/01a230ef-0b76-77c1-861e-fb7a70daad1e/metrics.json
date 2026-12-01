@@ -1,0 +1,48 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a230ef-0b76-77c1-861e-fb7a70daad1e",
+  "source": {"log_sha256":"6d5df96fa081543d2583f2a7dd22a0a4dad61158d9eca20ec40ecfcb75eae7fc","log_lines":239,"redaction_policy":8},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":0,"commands":0,"commits":1,"compactions":1,"subagents":0,"tool_errors":3,"peak_context_tokens":113825,"api_calls":28,"tool_calls":65,"input_tokens":38988,"output_tokens":7616,"thinking_tokens":951,"cache_read_tokens":2434176,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.590212,"uncached_usd":20.089952,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":300307,"agent_ms":0,"model_ms":0,"tool_ms":0,"busy_ms":0,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.2-astra","api_calls":28,"tool_calls":65,"input_tokens":38988,"output_tokens":7616,"thinking_tokens":951,"cache_read_tokens":2434176,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.590212,"uncached_usd":20.089952,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"ultra","api_calls":28,"tool_calls":65,"input_tokens":38988,"output_tokens":7616,"thinking_tokens":951,"cache_read_tokens":2434176,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.590212,"uncached_usd":20.089952,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":32,"errors":0,"no_result":0,"total_ms":5157,"median_ms":184,"max_ms":424,"result_chars":215222},
+    {"name":"Bash","calls":22,"errors":3,"no_result":0,"total_ms":27464,"median_ms":0,"max_ms":27400,"result_chars":172774},
+    {"name":"send_message","calls":6,"errors":0,"no_result":0,"total_ms":115,"median_ms":21,"max_ms":50,"result_chars":0},
+    {"name":"spawn_agent","calls":3,"errors":0,"no_result":1,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":76},
+    {"name":"wait_agent","calls":2,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":94}
+  ],
+  "by_bash_family": [
+    {"family":"cat","calls":10,"errors":2,"no_result":0,"total_ms":4,"median_ms":0,"max_ms":3,"result_chars":119590},
+    {"family":"ls","calls":6,"errors":0,"no_result":0,"total_ms":54,"median_ms":0,"max_ms":54,"result_chars":27362},
+    {"family":"python3","calls":3,"errors":0,"no_result":0,"total_ms":5,"median_ms":1,"max_ms":4,"result_chars":10428},
+    {"family":"rg","calls":2,"errors":1,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":11898},
+    {"family":"mkdir","calls":1,"errors":0,"no_result":0,"total_ms":27400,"median_ms":27400,"max_ms":27400,"result_chars":3496}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-01","api_calls":28,"tool_calls":65,"input_tokens":38988,"output_tokens":7616,"thinking_tokens":951,"cache_read_tokens":2434176,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.590212,"uncached_usd":20.089952,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":null,"ended":null,"prompts":0,"peak_context_tokens":0,"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+    {"index":1,"started":"2026-12-01T09:28:22.144Z","ended":"2026-12-01T09:33:22.328Z","prompts":0,"peak_context_tokens":113825,"api_calls":28,"tool_calls":65,"input_tokens":38988,"output_tokens":7616,"thinking_tokens":951,"cache_read_tokens":2434176,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.590212,"uncached_usd":20.089952,"unpriced_calls":0}
+  ],
+  "compactions": [
+    {"ts":"2026-12-01T09:28:22.144Z","line":3,"window":1,"trigger":null,"pre_tokens":null,"post_tokens":null,"ms":null}
+  ],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"sqxoxtwqylkpmsxqloptuywxnrxxpqvl","summary":"Specify stream encoding, wildcard and timestamp behavior","log_sha256":"6d5df96fa081543d2583f2a7dd22a0a4dad61158d9eca20ec40ecfcb75eae7fc","log_lines":239,"log_bytes":908839,"log_gzip_bytes":219966,"ts":"2026-12-01T09:33:22.451Z","api_calls":28,"tool_calls":65,"input_tokens":38988,"output_tokens":7616,"thinking_tokens":951,"cache_read_tokens":2434176,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.590212,"uncached_usd":20.089952,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":3}
+  ],
+  "prompts": [],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":28,"tools":65,"bytes":35835,"sha256":"58e387595a6c0d221f17207baaf44fd781f8214a7244a198a443dc51c52dc34a"},
+  "cache_events": []
+}
