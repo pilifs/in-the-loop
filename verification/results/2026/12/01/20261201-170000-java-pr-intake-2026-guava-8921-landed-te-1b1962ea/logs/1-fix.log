@@ -1,0 +1,259 @@
+case=guava-8921 step=fix revision=9d7e29c251d8ad9ae0401a5b21f795409661c99c tool=maven base=. door=http://127.0.0.1:18480/ phase=offline
+main modules: guava ; jar modules: guava 
+test classes at this pin: com.google.common.base.ThrowablesTest 
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 4 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Guava Maven Parent                                                 [pom]
+[INFO] Guava: Google Core Libraries for Java                           [bundle]
+[INFO] Guava Testing Library                                              [jar]
+[INFO] Guava Unit Tests                                                   [jar]
+[INFO] 
+[INFO] -------------------< com.google.guava:guava-parent >--------------------
+[INFO] Building Guava Maven Parent 999.0.0-HEAD-jre-SNAPSHOT              [1/4]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ guava-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] -----------------------< com.google.guava:guava >-----------------------
+[INFO] Building Guava: Google Core Libraries for Java 999.0.0-HEAD-jre-SNAPSHOT [2/4]
+[INFO]   from guava/pom.xml
+[INFO] -------------------------------[ bundle ]-------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ guava ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- toolchains:4.5.0:toolchain (download-27-and-surefire-version) @ guava ---
+[INFO] Required toolchain: jdk [ vendor='temurin' version='27' ]
+[INFO] Found matching toolchain for toolchainType jdk: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Required toolchain: jdk [ vendor='temurin' version='17' ]
+[INFO] Found matching toolchain for toolchainType jdk: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:toolchain (default) @ guava ---
+[INFO] Required toolchain: jdk [ version='27' ]
+[INFO] Found matching toolchain for type jdk: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ guava ---
+[INFO] Copying 6 resources from .. to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ guava ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 609 source files with javac [forked debug parameters target 1.8] to target/classes
+[INFO] Some input files use or override a deprecated API.
+[INFO] Recompile with -Xlint:deprecation for details.
+[INFO] Some input files use unchecked or unsafe operations.
+[INFO] Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (compile-java9) @ guava ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 1 source file with javac [forked debug parameters release 9 module-path] to target/classes
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [9] to [9] on 3 JDK modules [java.base, java.logging, jdk.unsupported]
+[INFO] 
+[INFO] --- resources:3.5.0:copy-resources (gradle-module-metadata) @ guava ---
+[INFO] Copying 1 resource from .. to target/publish
+[INFO] 
+[INFO] --- bundle:6.2.0:manifest (bundle-manifest) @ guava ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ guava ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava/test
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ guava ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ guava ---
+[INFO] Toolchain in maven-surefire-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- animal-sniffer:1.28:check (check-java-version-compatibility) @ guava ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- bundle:6.2.0:bundle (default-bundle) @ guava ---
+[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava/target/guava-999.0.0-HEAD-jre-SNAPSHOT.jar
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ guava ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (attach-javadocs) @ guava ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] --- build-helper:3.6.2:attach-artifact (attach-gradle-module-metadata) @ guava ---
+[INFO] 
+[INFO] -------------------< com.google.guava:guava-testlib >-------------------
+[INFO] Building Guava Testing Library 999.0.0-HEAD-jre-SNAPSHOT           [3/4]
+[INFO]   from guava-testlib/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ guava-testlib ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- toolchains:4.5.0:toolchain (download-27-and-surefire-version) @ guava-testlib ---
+[INFO] Required toolchain: jdk [ vendor='temurin' version='27' ]
+[INFO] Found matching toolchain for toolchainType jdk: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Required toolchain: jdk [ vendor='temurin' version='17' ]
+[INFO] Found matching toolchain for toolchainType jdk: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:toolchain (default) @ guava-testlib ---
+[INFO] Required toolchain: jdk [ version='27' ]
+[INFO] Found matching toolchain for type jdk: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ guava-testlib ---
+[INFO] Copying 1 resource from .. to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ guava-testlib ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 297 source files with javac [forked debug parameters target 1.8] to target/classes
+[INFO] Some input files use or override a deprecated API.
+[INFO] Recompile with -Xlint:deprecation for details.
+[INFO] Some input files use unchecked or unsafe operations.
+[INFO] Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (compile-java9) @ guava-testlib ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 298 source files with javac [forked debug parameters release 9 module-path] to target/classes/META-INF/versions/9
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [9] to [9] on 2 JDK modules [java.base, java.logging]
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-testlib/src/module-info.java:[19,23] [requires-transitive-automatic] requires transitive directive for an automatic module
+[INFO] Some input files use or override a deprecated API.
+[INFO] Recompile with -Xlint:deprecation for details.
+[INFO] Some input files use unchecked or unsafe operations.
+[INFO] Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ guava-testlib ---
+[INFO] Copying 0 resource from test to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ guava-testlib ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 38 source files with javac [forked debug parameters target 1.8] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ guava-testlib ---
+[INFO] Toolchain in maven-surefire-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] 
+[INFO] --- animal-sniffer:1.28:check (check-java-version-compatibility) @ guava-testlib ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ guava-testlib ---
+[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-testlib/target/guava-testlib-999.0.0-HEAD-jre-SNAPSHOT.jar
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ guava-testlib ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.4.0:test-jar-no-fork (attach-test-sources) @ guava-testlib ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- jar:3.5.1:test-jar (create-test-jar) @ guava-testlib ---
+[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-testlib/target/guava-testlib-999.0.0-HEAD-jre-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (attach-javadocs) @ guava-testlib ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] --------------------< com.google.guava:guava-tests >--------------------
+[INFO] Building Guava Unit Tests 999.0.0-HEAD-jre-SNAPSHOT                [4/4]
+[INFO]   from guava-tests/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ guava-tests ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- toolchains:4.5.0:toolchain (download-27-and-surefire-version) @ guava-tests ---
+[INFO] Required toolchain: jdk [ vendor='temurin' version='27' ]
+[INFO] Found matching toolchain for toolchainType jdk: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Required toolchain: jdk [ vendor='temurin' version='17' ]
+[INFO] Found matching toolchain for toolchainType jdk: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:toolchain (default) @ guava-tests ---
+[INFO] Required toolchain: jdk [ version='27' ]
+[INFO] Found matching toolchain for type jdk: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ guava-tests ---
+[INFO] Copying 1 resource from .. to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ guava-tests ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-test-source (add-benchmark-sources) @ guava-tests ---
+[INFO] Test Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/benchmark added.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ guava-tests ---
+[INFO] Copying 6 resources from test to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ guava-tests ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 668 source files with javac [forked debug parameters target 1.8] to target/test-classes
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/test/com/google/common/hash/MacHashFunctionTest.java:[41,24] ProviderList is internal proprietary API and may be removed in a future release
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/test/com/google/common/hash/MacHashFunctionTest.java:[42,24] Providers is internal proprietary API and may be removed in a future release
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/test/com/google/common/hash/MacHashFunctionTest.java:[95,5] ProviderList is internal proprietary API and may be removed in a future release
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/test/com/google/common/hash/MacHashFunctionTest.java:[95,30] Providers is internal proprietary API and may be removed in a future release
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/test/com/google/common/hash/MacHashFunctionTest.java:[96,5] Providers is internal proprietary API and may be removed in a future release
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/test/com/google/common/hash/MacHashFunctionTest.java:[96,31] ProviderList is internal proprietary API and may be removed in a future release
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/test/com/google/common/hash/MacHashFunctionTest.java:[100,7] Providers is internal proprietary API and may be removed in a future release
+[INFO] Some input files use or override a deprecated API.
+[INFO] Recompile with -Xlint:deprecation for details.
+[INFO] Some input files use unchecked or unsafe operations.
+[INFO] Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ guava-tests ---
+[INFO] Toolchain in maven-surefire-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junit4.JUnit4Provider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.google.common.base.ThrowablesTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.167 s -- in com.google.common.base.ThrowablesTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- animal-sniffer:1.28:check (check-java-version-compatibility) @ guava-tests ---
+[INFO] Signature checking is skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ guava-tests ---
+[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/target/guava-tests-999.0.0-HEAD-jre-SNAPSHOT.jar
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ guava-tests ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.4.0:test-jar-no-fork (attach-test-sources) @ guava-tests ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- jar:3.5.1:test-jar (create-test-jar) @ guava-tests ---
+[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea/001-4e3c1f/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/.build-guava-8921-fix-LUcPqE/tree/guava-tests/target/guava-tests-999.0.0-HEAD-jre-SNAPSHOT-tests.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Guava Maven Parent 999.0.0-HEAD-jre-SNAPSHOT:
+[INFO] 
+[INFO] Guava Maven Parent ................................. SUCCESS [  1.072 s]
+[INFO] Guava: Google Core Libraries for Java .............. SUCCESS [ 25.129 s]
+[INFO] Guava Testing Library .............................. SUCCESS [ 14.837 s]
+[INFO] Guava Unit Tests ................................... SUCCESS [ 20.867 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:07 min
+[INFO] Finished at: 2026-12-01T17:19:27Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "guava-8921", "errors": 0, "failing": [], "failures": 0, "failuresAllowed": false, "reports": 1, "revision": "9d7e29c251d8ad9ae0401a5b21f795409661c99c", "skipped": 0, "step": "fix", "testClasses": ["com.google.common.base.ThrowablesTest"], "tests": 40}
+1 jar(s) kept; changed classes found: 3
