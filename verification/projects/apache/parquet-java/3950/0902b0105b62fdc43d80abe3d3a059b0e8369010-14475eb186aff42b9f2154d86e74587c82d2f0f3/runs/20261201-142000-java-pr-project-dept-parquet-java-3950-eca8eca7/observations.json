@@ -1,0 +1,99 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "b5a96bde965a72cbbae1711715419c2867f642459d587a877761a6aa00ebd0c2",
+  "runtimeSha256": "3ce9a25c0211ad5c6271f4878b7c5889736217fbba1c5c779539e2b232091e73",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "0897ed06933f297b6b90157ae61c7e14afa7fa7138ef82792040d04fd1e96bc7"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "a384e5b31f6f101a91a3e3d0494f872d032b8c4668eccfeede839cfc3bdef36a",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q101",
+          "outcome": {
+            "return": "absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q102",
+          "outcome": {
+            "return": "absent|amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q103",
+          "outcome": {
+            "return": "amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q104",
+          "outcome": {
+            "return": "[t, n]|null|hi|7|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q105",
+          "outcome": {
+            "return": "absent|group"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q101",
+          "outcome": {
+            "return": "total|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q102",
+          "outcome": {
+            "return": "gross|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17|amount"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q103",
+          "outcome": {
+            "return": "amount|OPTIONAL|FIXED_LEN_BYTE_ARRAY|4|8,2|true|17"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q104",
+          "outcome": {
+            "return": "[t, n]|STRING|hi|7|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q105",
+          "outcome": {
+            "return": "2|[a, b]|false"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

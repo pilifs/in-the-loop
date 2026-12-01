@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -181,6 +182,18 @@ def audit(collector):
     return totals, cases
 
 
+def check_index(cases):
+    published = [line for line in INDEX.read_text().splitlines() if line.startswith("| [")]
+    expected = []
+    for label, directory, counts, review in cases:
+        link = os.path.relpath(directory / "review.md", INDEX.parent)
+        values = ["/".join(str(counts[scope + "_" + status]) for status in ("established", "refuted", "open"))
+                  for scope in ("brief", "additional")]
+        expected.append(f"| [{label}]({link}) | {values[0]} | {values[1]} | {len(review['attempts'])} |")
+    require(published == expected, "the campaign index differs from the case reviews")
+    return local_links(INDEX)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--collector", action="store_true")
@@ -198,7 +211,7 @@ def main():
         with ThreadPoolExecutor(max_workers=4) as pool:
             totals["reopened"] = sum(pool.map(reopen, cases))
     if INDEX.is_file():
-        totals["indexLinks"] = local_links(INDEX)
+        totals["indexLinks"] = check_index(cases)
     print(json.dumps(dict(totals), indent=2))
 
 
