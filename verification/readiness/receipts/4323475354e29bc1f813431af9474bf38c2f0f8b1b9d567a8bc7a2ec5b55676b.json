@@ -1,0 +1,206 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Each recorded original archive is a separate verified read."
+    },
+    "view": {
+      "env": "ASSEMBLY_INPUTS"
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "Compile one public caller against each captured original classpath",
+    "consumer": "pr-commons-lang-1635-6840590087fe",
+    "describes": {
+      "batch": "assembly-commons-lang-1635",
+      "case": "pr-commons-lang-1635-6840590087fe",
+      "project": "https://github.com/apache/commons-lang.git",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1635",
+      "revisions": {
+        "parent": "1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+        "fix": "5904c573ffacaa5d8836ffc2b346f400c8901ed1"
+      },
+      "task": "original-callers",
+      "jdk": "jdk-21"
+    },
+    "level": "builds",
+    "repositories": [],
+    "reads": [
+      {
+        "path": "/home/filip/.cache/in-the-loop/targets/sha256/e8/e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38",
+        "sha256": "e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38"
+      },
+      {
+        "path": "/home/filip/.cache/in-the-loop/targets/sha256/4f/4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c",
+        "sha256": "4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c"
+      },
+      "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+      {
+        "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/assembly-commons-lang-1635/input-lock.json",
+      "entries": [
+        "revision:commons-lang@1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+        "revision:commons-lang@5904c573ffacaa5d8836ffc2b346f400c8901ed1",
+        "tool:jdk-21"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "both",
+          "run": "python3 verification/experiments/proof-assembly-line/deployment.py examples/375-commons-lang-decimal-precision /home/filip/.cache/in-the-loop/targets/sha256 /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
+        }
+      ]
+    },
+    "outputs": [
+      {
+        "path": "deployment.json",
+        "contains": "classpath"
+      }
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "2m"
+    }
+  },
+  "level": "builds",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/4323475354e29bc1-6fcf8e3e",
+          "/home/filip/.cache/in-the-loop/targets/sha256/e8/e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38",
+          "/home/filip/.cache/in-the-loop/targets/sha256/4f/4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c",
+          "/home/filip/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "both",
+        "run": "python3 verification/experiments/proof-assembly-line/deployment.py examples/375-commons-lang-decimal-precision /home/filip/.cache/in-the-loop/targets/sha256 /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "exitCode": 0,
+        "seconds": 1.4
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/4323475354e29bc1-9669fd0a/consumer-1.log",
+    "outputs": [
+      {
+        "path": "deployment.json",
+        "sha256": "10cc38f025cd8494f535fe3e1e969f69880647d27a1ff310a6aa60fbe623bf78"
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 1.4
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": []
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "Each recorded original archive is a separate verified read."
+  },
+  "reads": [
+    {
+      "path": "/home/filip/.cache/in-the-loop/targets/sha256/e8/e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38",
+      "verified": true,
+      "sha256": "e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38",
+      "files": 1,
+      "bytes": 719184
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/targets/sha256/4f/4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c",
+      "verified": true,
+      "sha256": "4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c",
+      "files": 1,
+      "bytes": 719164
+    },
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+      "verified": false
+    },
+    {
+      "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261201-022528-resolve-4323475354e2-compile-one-public",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-01T02:28:21+00:00",
+  "at": "2026-12-01T02:28:23+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/assembly-commons-lang-1635/input-lock.json",
+    "entries": [
+      "revision:commons-lang@1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+      "revision:commons-lang@5904c573ffacaa5d8836ffc2b346f400c8901ed1",
+      "tool:jdk-21"
+    ]
+  },
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  }
+}

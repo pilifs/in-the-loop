@@ -1,0 +1,240 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-015531-assembly-eclipse-col-pin-f62696a9",
+  "title": "Pin the inputs of the setup assembly-eclipse-collections-1434",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2.8s, peak 71.4 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (pin) was held back 1.6s by its 1-CPU quota in 2.8s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-015531-assembly-eclipse-col-pin-f62696a9.json",
+    "sha256": "5da6aeb7717e80f4a4241d31b56b8483b4b4a9c056105b2e5fa5f0f2650e3aae",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-015531-assembly-eclipse-col-pin-f62696a9",
+      "title": "Pin the inputs of the setup assembly-eclipse-collections-1434",
+      "description": "The pin job of the setup request verification/setups/assembly-eclipse-collections-1434/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "assembly-eclipse-collections-1434"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "assembly-eclipse-collections-1434-pin",
+        "row": "pin",
+        "work": "f62696a94e692f459b82360ed5a5d89e780f56cb57693eed9e23ad630c9720cf"
+      },
+      "submitted": {
+        "by": "Proof assembly line mixed acceptance",
+        "at": "2026-12-01T01:55:31+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/assembly-eclipse-collections-1434/request.json --run --out verification/setups/assembly-eclipse-collections-1434/pins.json --inputs 9955c6cc9f5bf4cb728b56b09cdf52c234fdfb98e763167095b7b38807fb1aec"
+        }
+      ],
+      "outputs": [
+        "verification/setups/assembly-eclipse-collections-1434/pins.json"
+      ],
+      "supersedes": "20261201-015531-assembly-eclipse-col-pin-9d52d115"
+    }
+  },
+  "sourceCommit": "ddd6bac7a083e7c2cdeb090b29863f21c2f2fb39",
+  "startedAt": "2026-12-01T02:28:10+00:00",
+  "finishedAt": "2026-12-01T02:28:24+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 220884,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 74846208,
+    "wallSeconds": 2.8,
+    "cpuSeconds": 1.2,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/assembly-eclipse-collections-1434/request.json --run --out verification/setups/assembly-eclipse-collections-1434/pins.json --inputs 9955c6cc9f5bf4cb728b56b09cdf52c234fdfb98e763167095b7b38807fb1aec",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 2.806,
+      "cpuSeconds": 1.17,
+      "cpuThrottledSeconds": 1.581,
+      "peakMemoryBytes": 74846208,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 18,
+        "sha256": "bbe5815b3a5dcfa20eadec8de5ad2ccacbd5c8c752e3e2f40986de7b2ab39d76",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 4 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/assembly-eclipse-collections-1434/pins.json",
+      "change": "added",
+      "bytes": 2371,
+      "sha256": "878801f591df70b2231016b83621ff7337d039ec87ca8a22ca96cea5ab100f36",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T02:29:19+00:00",
+    "applied": [
+      "verification/setups/assembly-eclipse-collections-1434/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f7e8f66eb970c016bf381621ceb5ccbfa0b88d54fa310f092598ff1c83556935"
+  },
+  "attempt": {
+    "id": "20261201-015531-assembly-eclipse-col-pin-f62696a9.001.e3b7d5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-assembly-eclipse-col-pin-f62696a9/001-e3b7d5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.7,
+  "declared": [
+    {
+      "path": "verification/setups/assembly-eclipse-collections-1434/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-015531-assembly-eclipse-col-pin-f62696a9.001.e3b7d5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1959.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 2.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T022824Z-0401861e9f7446fc",
+      "outputs": "20261201T022824Z-077153333ec3aadc",
+      "diff": "20261201T022824Z-1015200c03f09049"
+    }
+  }
+}

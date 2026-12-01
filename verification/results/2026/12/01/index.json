@@ -3,6 +3,86 @@
   "shard": "2026/12/01",
   "results": [
     {
+      "id": "20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10",
+      "title": "pr-commons-lang-1635-6840590087fe: original-callers on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 1.6s, peak 58.2 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (both) was held back 1.1s by its 1-CPU quota in 1.6s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [],
+      "purpose": "build",
+      "case": "pr-commons-lang-1635-6840590087fe",
+      "links": {},
+      "sourceCommit": "ddd6bac7a083e7c2cdeb090b29863f21c2f2fb39",
+      "finishedAt": "2026-12-01T02:29:01+00:00",
+      "wallSeconds": 1.6,
+      "peakMemoryBytes": 61009920,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/01/20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10/result.json"
+    },
+    {
+      "id": "20261201-015531-assembly-eclipse-col-pin-f62696a9",
+      "title": "Pin the inputs of the setup assembly-eclipse-collections-1434",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 2.8s, peak 71.4 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (pin) was held back 1.6s by its 1-CPU quota in 2.8s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "pin",
+      "links": {},
+      "sourceCommit": "ddd6bac7a083e7c2cdeb090b29863f21c2f2fb39",
+      "finishedAt": "2026-12-01T02:28:24+00:00",
+      "wallSeconds": 2.8,
+      "peakMemoryBytes": 74846208,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 300.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/01/20261201-015531-assembly-eclipse-col-pin-f62696a9/result.json"
+    },
+    {
+      "id": "20261201-022528-resolve-4323475354e2-compile-one-public",
+      "title": "Resolve readiness 4323475354e2: Compile one public caller against each captured original classpath",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 2.2s, peak 360.7 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "pr-commons-lang-1635-6840590087fe",
+      "links": {
+        "jobs": [
+          "20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10"
+        ],
+        "paths": [
+          "verification/readiness/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json"
+        ]
+      },
+      "sourceCommit": "2b1eba648ac70da24965f92bb93964b79457fbdf",
+      "finishedAt": "2026-12-01T02:28:23+00:00",
+      "wallSeconds": 2.2,
+      "peakMemoryBytes": 378265600,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/01/20261201-022528-resolve-4323475354e2-compile-one-public/result.json"
+    },
+    {
       "id": "20261201-015531-assembly-commons-lan-pin-330a8915",
       "title": "Pin the inputs of the setup assembly-commons-lang-1635",
       "status": "passed",

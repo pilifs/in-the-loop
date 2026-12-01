@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T02:25:47.310Z",
-  "duration_seconds": 211197,
+  "ended": "2026-12-01T02:29:33.476Z",
+  "duration_seconds": 211423,
   "stats": {
     "turns": 25,
-    "api_calls": 429,
-    "tool_calls": 787,
+    "api_calls": 440,
+    "tool_calls": 809,
     "tool_errors": 18,
     "compactions": 0,
-    "peak_context_tokens": 529162,
+    "peak_context_tokens": 541669,
     "usage": {
-      "input_tokens": 866906,
-      "output_tokens": 131316,
-      "cache_read_input_tokens": 125138432,
+      "input_tokens": 875456,
+      "output_tokens": 137224,
+      "cache_read_input_tokens": 131025664,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 370,
-    "exec": 366,
+    "Bash": 381,
+    "exec": 377,
     "wait": 36,
     "apply_patch": 12,
     "send_message_to_user_async": 3
@@ -50,24 +50,24 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-12-01T02:25:47.310Z",
+      "ended": "2026-12-01T02:29:33.476Z",
       "turns": 25,
-      "api_calls": 429,
+      "api_calls": 440,
       "usage": {
-        "input_tokens": 866906,
-        "output_tokens": 131316,
-        "cache_read_input_tokens": 125138432,
+        "input_tokens": 875456,
+        "output_tokens": 137224,
+        "cache_read_input_tokens": 131025664,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 529162
+      "peak_context_tokens": 541669
     }
   ],
   "log": {
-    "sha256": "ef742e9aa276620cecb3384019fd70178aaf095f31d1cd361a125394ce6a314b",
-    "bytes": 6073750,
-    "lines": 2981,
-    "gzip_bytes": 1109422,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/ef742e9aa276620cecb3384019fd70178aaf095f31d1cd361a125394ce6a314b.jsonl.gz"
+    "sha256": "c1a821eac6e3347063953351946ed1706d51b904b83fd1c04fb725f669e1b3e0",
+    "bytes": 6214586,
+    "lines": 3062,
+    "gzip_bytes": 1132653,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/c1a821eac6e3347063953351946ed1706d51b904b83fd1c04fb725f669e1b3e0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -566,6 +566,22 @@
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "ef742e9aa276620cecb3384019fd70178aaf095f31d1cd361a125394ce6a314b"
+    },
+    {
+      "change_id": "yvqvyrrvmoznmrqloszsvrxlpqvxxnvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Locate missing promotion manifests and hash-verified log copies",
+      "body": "Identify matching workspace manifests independently of snapshot files. Verify gzip content before counting a workspace copy, name damaged or missing copies, and keep a missing frozen manifest blocked. The historical three-reference control and a split-workspace regression passed, along with all 21 selected test files.",
+      "log_sha256": "cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4"
+    },
+    {
+      "change_id": "tzwmvtwzprroztomqouwvlquryppyozo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10: passed: 1 passed step(s) in 1.6s, peak 58.2 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-015531-assembly-eclipse-col-pin-f62696a9: passed: 1 passed step(s) in 2.8s, peak 71.4 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-022528-resolve-4323475354e2-compile-one-public: passed: 1 passed step(s) in 2.2s, peak 360.7 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "c1a821eac6e3347063953351946ed1706d51b904b83fd1c04fb725f669e1b3e0"
     }
   ],
   "logs": {
@@ -588,9 +604,9 @@
       "url": null
     },
     "47c77dddf8f62162f771c308b408bd8f0254da6d7228bcba4ca1ea7918cdf96f": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 5796762,
+      "lines": 2834,
+      "gzip_bytes": 1064014,
       "url": null
     },
     "49a9a13ae61567c47bea4ece81d617a140f9c3945e5e764a59e67fcb1a32df3f": {
@@ -659,6 +675,12 @@
       "gzip_bytes": 516690,
       "url": null
     },
+    "c1a821eac6e3347063953351946ed1706d51b904b83fd1c04fb725f669e1b3e0": {
+      "bytes": 6214586,
+      "lines": 3062,
+      "gzip_bytes": 1132653,
+      "url": null
+    },
     "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1": {
       "bytes": 3968154,
       "lines": 2001,
@@ -669,6 +691,12 @@
       "bytes": 1012557,
       "lines": 333,
       "gzip_bytes": 204225,
+      "url": null
+    },
+    "cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "d4c90cab19579ac4626d86ba5fd1953d132d783130c2c805800372ac16ab7798": {
