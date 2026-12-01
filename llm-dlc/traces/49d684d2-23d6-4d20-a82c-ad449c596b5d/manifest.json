@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-01T04:22:25.551Z",
-  "ended": "2026-12-01T04:42:18.480Z",
-  "duration_seconds": 1193,
+  "ended": "2026-12-01T04:49:02.912Z",
+  "duration_seconds": 1597,
   "stats": {
-    "turns": 1,
-    "api_calls": 93,
-    "tool_calls": 95,
-    "tool_errors": 3,
-    "compactions": 0,
-    "peak_context_tokens": 343231,
+    "turns": 6,
+    "api_calls": 111,
+    "tool_calls": 113,
+    "tool_errors": 6,
+    "compactions": 1,
+    "peak_context_tokens": 345712,
     "usage": {
-      "input_tokens": 188,
-      "output_tokens": 88530,
-      "cache_read_input_tokens": 22373028,
-      "cache_creation_input_tokens": 331508
+      "input_tokens": 226,
+      "output_tokens": 97744,
+      "cache_read_input_tokens": 24134430,
+      "cache_creation_input_tokens": 484643
     }
   },
   "tools": {
-    "Bash": 86,
+    "Bash": 99,
+    "Read": 7,
     "Write": 3,
     "Monitor": 2,
-    "Read": 2,
     "Edit": 1,
     "Skill": 1
   },
@@ -45,24 +45,38 @@
     {
       "index": 0,
       "started": "2026-12-01T04:22:25.551Z",
-      "ended": "2026-12-01T04:42:18.480Z",
+      "ended": "2026-12-01T04:43:35.108Z",
       "turns": 1,
-      "api_calls": 93,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 188,
-        "output_tokens": 88530,
-        "cache_read_input_tokens": 22373028,
-        "cache_creation_input_tokens": 331508
+        "input_tokens": 190,
+        "output_tokens": 89793,
+        "cache_read_input_tokens": 22716257,
+        "cache_creation_input_tokens": 333989
       },
-      "peak_context_tokens": 343231
+      "peak_context_tokens": 345712
+    },
+    {
+      "index": 1,
+      "started": "2026-12-01T04:44:40.569Z",
+      "ended": "2026-12-01T04:49:02.912Z",
+      "turns": 5,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 7951,
+        "cache_read_input_tokens": 1418173,
+        "cache_creation_input_tokens": 150654
+      },
+      "peak_context_tokens": 162377
     }
   ],
   "log": {
-    "sha256": "01e94b5c8a9ac99a48548e628775d1be83cc228a0f3838dc8d42c0852bc1d06b",
-    "bytes": 2413119,
-    "lines": 760,
-    "gzip_bytes": 444558,
-    "path": "llm-dlc/traces/49d684d2-23d6-4d20-a82c-ad449c596b5d/logs/01e94b5c8a9ac99a48548e628775d1be83cc228a0f3838dc8d42c0852bc1d06b.jsonl.gz"
+    "sha256": "927230e88de0b21b9d74945831aa072657cb42f8ba2ef38278d4f94c242764a1",
+    "bytes": 3512959,
+    "lines": 972,
+    "gzip_bytes": 735731,
+    "path": "llm-dlc/traces/49d684d2-23d6-4d20-a82c-ad449c596b5d/logs/927230e88de0b21b9d74945831aa072657cb42f8ba2ef38278d4f94c242764a1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -81,6 +95,14 @@
       "summary": "Ask for the tasks of the Java fast-follow setup and pin again (verification pending)",
       "body": "Stage 2 of the setup of llm-dlc/loops/java-pr-fast-follow-brief.md, from the trees the first pin fetched: 47 landed-tests tasks at tests-run (case_task.sh: Maven 3.10.0 on JDK 21 or 25, Gradle at each pin's own wrapper version on JDK 25), the six Gradle distributions the wrappers name, JDK 24 for JUnit, and the repositories the Jackson and Spring builds declare for their SNAPSHOT inputs. Caffeine asks for a JDK 26 this machine lacks: its JCache case falls back to released inputs on both sides, and its two simulator cases get no task. Checked with jobs/setup.py check and the operations validated against a stand-in lock; case_task.sh's test selection was tried on three parent trees read from the mirrors.\n\nJobs (batch java-pr-fast-follow-pin): the pin job again, and released-input jobs for caffeine-2028 and caffeine-2028-parent-release.",
       "log_sha256": "01e94b5c8a9ac99a48548e628775d1be83cc228a0f3838dc8d42c0852bc1d06b"
+    },
+    {
+      "change_id": "xrttowrmqwqkxuzowrxuvrokvssmqqox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the input lock of the Java fast-follow setup",
+      "body": "The lock of verification/setups/java-pr-fast-follow is composed by setup.py lock from pin job 20261201-043000-java-pr-fast-follow-pin-a2f21d98 (passed) and the two released-input jobs for Caffeine #2028. It is pinned with no problems: 98 distinct revisions over 14 mirrors, six JDKs, Maven 3.10.0 and the six Gradle distributions the wrappers name, each by digest. On the parent side of Caffeine #2028, jcache 3.3.1 and 3.3.0 match the changed file by blob id (job ...-bd08702e). The fix side has no released input: jcache 3.3.2 and 3.3.3 are not on Maven Central (HTTP 404, job ...-faf22d08).",
+      "log_sha256": "927230e88de0b21b9d74945831aa072657cb42f8ba2ef38278d4f94c242764a1"
     }
   ],
   "logs": {
@@ -88,6 +110,12 @@
       "bytes": 2413119,
       "lines": 760,
       "gzip_bytes": 444558,
+      "url": null
+    },
+    "927230e88de0b21b9d74945831aa072657cb42f8ba2ef38278d4f94c242764a1": {
+      "bytes": 3512959,
+      "lines": 972,
+      "gzip_bytes": 735731,
       "url": null
     },
     "a3c892dfe2217590b2017e62f99f7d7135cd1cc0da7f3741484ce9391b8785a1": {
