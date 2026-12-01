@@ -1,0 +1,402 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-052753-resolve-3fa20eafbf95-spring-framework-37",
+  "title": "Resolve readiness 3fa20eafbf95: spring-framework-37718 (spring-projects/spring-framework#37718): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 25m10s, peak 5.5 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-052753-resolve-3fa20eafbf95-spring-framework-37.json",
+    "sha256": "d6f143ac34330645be85bab3d2c14c4fed17b7776b59f9510c17eed0bad0afe0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-052753-resolve-3fa20eafbf95-spring-framework-37",
+      "title": "Resolve readiness 3fa20eafbf95: spring-framework-37718 (spring-projects/spring-framework#37718): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-spring-framework-377-dfdbd6af.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-043000-java-pr-fast-follow-spring-framework-377-dfdbd6af"
+        ],
+        "paths": [
+          "verification/readiness/3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "spring-framework-37718",
+      "submitted": {
+        "at": "2026-12-01T05:27:53+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff.json --receipt verification/readiness/receipts/3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T05:29:46+00:00",
+  "finishedAt": "2026-12-01T05:55:36+00:00",
+  "wallSeconds": 1550.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 5879472128,
+    "wallSeconds": 1510.4,
+    "cpuSeconds": 2047.3,
+    "memoryOfEstimate": 0.91,
+    "durationOfEstimate": 0.42
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff.json --receipt verification/readiness/receipts/3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 1510.395,
+      "cpuSeconds": 2047.3,
+      "cpuThrottledSeconds": 417.355,
+      "peakMemoryBytes": 5879472128,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 345,
+        "bytes": 17851,
+        "sha256": "6d869a708297fce6eec6294dabf26530cfb0d622e4519b460b29fb38165143cc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 845, in write",
+        "    self._sock.sendall(b)",
+        "    ~~~~~~~~~~~~~~~~~~^^^",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 598, in end_headers",
+        "    self.flush_headers()",
+        "    ~~~~~~~~~~~~~~~~~~^^",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 598, in end_headers",
+        "    self.flush_headers()",
+        "    ~~~~~~~~~~~~~~~~~~^^",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "ConnectionResetError: [Errno 104] Connection reset by peer",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 845, in write",
+        "    self._sock.sendall(b)",
+        "    ~~~~~~~~~~~~~~~~~~^^^",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 602, in flush_headers",
+        "    self.wfile.write(b\"\".join(self._headers_buffer))",
+        "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "----------------------------------------",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 602, in flush_headers",
+        "    self.wfile.write(b\"\".join(self._headers_buffer))",
+        "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 845, in write",
+        "    self._sock.sendall(b)",
+        "    ~~~~~~~~~~~~~~~~~~^^^",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 845, in write",
+        "    self._sock.sendall(b)",
+        "    ~~~~~~~~~~~~~~~~~~^^^",
+        "----------------------------------------",
+        "----------------------------------------",
+        "----------------------------------------",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "----------------------------------------",
+        "----------------------------------------",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "----------------------------------------",
+        "readiness 3fa20eafbf95: failed after a fetch run and 7 round(s), 426 file(s) fetched; withheld at the rounds stage (round-limit): 6 round(s) were not enough; the door was last asked for 3 path(s) it did not have"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff.json",
+      "change": "added",
+      "bytes": 240097,
+      "sha256": "d9dfd118191dd5b6a645277687fd5265307d59f19b58106d32f9fe3d0757c6a6",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T05:57:27+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "03274ae784a0f04a637d3bceff2c1f1f5de53b4b2baa7a8d0a5d6d67aa6954c9"
+  },
+  "attempt": {
+    "id": "20261201-052753-resolve-3fa20eafbf95-spring-framework-37.001.8b464f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-052753-resolve-3fa20eafbf95-spring-framework-37/001-8b464f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 38.4,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-052753-resolve-3fa20eafbf95-spring-framework-37.001.8b464f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 113.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1550.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 38.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1510.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2047.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 1510.4
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "3fa20eafbf9546a3e31b138e83399d0705dd0581c0459a4dc26e0361913e64ff",
+        "verdict": "withheld",
+        "stage": "rounds",
+        "outcome": "round-limit",
+        "why": "6 round(s) were not enough; the door was last asked for 3 path(s) it did not have",
+        "level": "tests-run",
+        "rounds": 7,
+        "fetch": {
+          "files": 426,
+          "bytes": 282058725,
+          "seconds": 483.636,
+          "reused": 277,
+          "reusedBytes": 208313021,
+          "outside": {
+            "files": 106,
+            "bytes": 36904308
+          },
+          "doorAsked": {
+            "questions": 651,
+            "outside": 212
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.2/test-retry-gradle-plugin-1.6.2.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.2/75db2e763cc1fdfb04d5143f900c558889a448b29214e31b553adad850d543db/test-retry-gradle-plugin-1.6.2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.2/test-retry-gradle-plugin-1.6.2.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.2/5b09698dab2e1fd5ac9f571b695ad269dc06b11ba862a7649b7e394a3fde50f2/test-retry-gradle-plugin-1.6.2.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/test-retry-gradle-plugin/1.6.2/test-retry-gradle-plugin-1.6.2.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle/test-retry-gradle-plugin/1.6.2/fcec16c4034693ec8178546695605cf71e88203f7e83b53db4434317019c01d3/test-retry-gradle-plugin-1.6.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/bjornvester/xjc-gradle-plugin/1.9.1/xjc-gradle-plugin-1.9.1.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.bjornvester/xjc-gradle-plugin/1.9.1/0b54d3454fe03ce4879b48c22c24227829e5e93cb3b7cef98a252bb76157b43e/xjc-gradle-plugin-1.9.1.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/bjornvester/xjc-gradle-plugin/1.9.1/xjc-gradle-plugin-1.9.1.module",
+              "to": "https://plugins-artifacts.gradle.org/com.github.bjornvester/xjc-gradle-plugin/1.9.1/4a19fb947e45771dbbc69114291adc37f3cdc8b9c49d9b2d0e4607ea6b694e05/xjc-gradle-plugin-1.9.1.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.2/jmh-gradle-plugin-0.7.2.pom",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.jmh/jmh-gradle-plugin/0.7.2/15d91d007f7c3bbc0226c79048cddc45ffc124fa1e80082efff8e1030c684a0f/jmh-gradle-plugin-0.7.2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.2/jmh-gradle-plugin-0.7.2.module",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.jmh/jmh-gradle-plugin/0.7.2/6d849ae7454ab391718e5fc70e2716418ef3ed264472345bd80c6de64e00b6c4/jmh-gradle-plugin-0.7.2.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/bjornvester/xjc-gradle-plugin/1.9.1/xjc-gradle-plugin-1.9.1.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.github.bjornvester/xjc-gradle-plugin/1.9.1/8f72d4a154fc4939c853a81db6828a383e759d52c7a1b74a09f887b5d287c1ba/xjc-gradle-plugin-1.9.1.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/jmh/jmh-gradle-plugin/0.7.2/jmh-gradle-plugin-0.7.2.jar",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.jmh/jmh-gradle-plugin/0.7.2/d9672099ff8fc3f9bf3d4d015864e1586f07ecbd2a8a177a66184ef0b68aba65/jmh-gradle-plugin-0.7.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/node-gradle/gradle-node-plugin/3.5.1/gradle-node-plugin-3.5.1.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.node-gradle/gradle-node-plugin/3.5.1/d64916c8b395133c461b9b45a1f5a0ff5ad213dc990f802ff852d12925edae89/gradle-node-plugin-3.5.1.pom",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T055536Z-845244fe7b3616a8",
+      "outputs": "20261201T055536Z-884007ee39f6afae",
+      "diff": "20261201T055536Z-908545264c066bee",
+      "workdir": "20261201T055601Z-536825711108735d"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-052753-resolve-3fa20eafbf95-spring-framework-37/001-8b464f/work"
+}
