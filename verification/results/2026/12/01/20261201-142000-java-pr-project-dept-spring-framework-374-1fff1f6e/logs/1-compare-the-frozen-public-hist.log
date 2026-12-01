@@ -1,0 +1,9 @@
+pins parent q1 {'return': '[C]|c|[]'}
+pins parent q2 {'return': '[A]|a|[]'}
+pins parent q3 {'return': '[C, B, A]|ok'}
+pins parent q4 {'return': '[C]|c|[]'}
+pins fix q1 {'return': '[C, B, A]|c|[a]'}
+pins fix q2 {'return': '[A, B, C]|a|[c]'}
+pins fix q3 {'return': '[C, B, A]|ok'}
+pins fix q4 {'return': '[C, B, A]|c|[b, a]'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]

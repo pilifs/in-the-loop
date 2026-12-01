@@ -1,0 +1,9 @@
+pins parent q1 {'return': 'IllegalArgumentException'}
+pins parent q2 {'return': 'IllegalArgumentException'}
+pins parent q3 {'return': '[ab:1:3, ac:4:6]'}
+pins parent q4 {'return': '[x:0:1, !:3:4, ?:6:7]'}
+pins fix q1 {'return': '[ab:1:3, ac:4:6]'}
+pins fix q2 {'return': '[ac:1:3, ab:4:6]'}
+pins fix q3 {'return': '[ab:1:3, ac:4:6]'}
+pins fix q4 {'return': '[x:0:1, !:3:4, ?:6:7]'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]

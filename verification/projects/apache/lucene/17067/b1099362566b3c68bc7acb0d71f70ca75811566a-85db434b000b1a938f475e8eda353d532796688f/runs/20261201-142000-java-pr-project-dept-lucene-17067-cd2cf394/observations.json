@@ -1,0 +1,103 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "7e1936b6e75492118a2b346343a3b531329b419c08ac3aa2f3064bb7f103ac58",
+  "runtimeSha256": "7b1484682203583008ffcaf4b54fde28c1800b63c3ee4b5fd982a4602f78b22e",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "3b4509a3af894f62e72b499015f417623d555d70d5078fb8178f81300d2ade5f"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "d7f6a67e8efbff70f9605056dd1a3d10e5b3ea80528b073ab4722d0b339d19bd",
+        "PublicCaller$2.class": "9f09f266fbe720abb3863bdc6088427cc9a60a6077f8dd2ac5335119314c39ff",
+        "PublicCaller$3$1.class": "4ed649c6bf16b937f427d87590d0c202cdab3a660a4256cebd10f71e80dfb458",
+        "PublicCaller$3.class": "e7ae8f7bfcb2666e8d5b70523b4869271239df3ad5ff7b0c57945cbc6cc472c4",
+        "PublicCaller.class": "e43f872200aa4084818617b0f38e587ba298c5073f6b1016c3303ca04cfff3ec",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[1.0, 2.0, 77.0]|2.0|[score0, score1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[2.0, 1.0, 77.0]|2.0|[score1, score0]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "2.0|[score1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[1.0, -1.0, 77.0]|1.0|[score0]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "ClassCastException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[1.0, 2.0, 77.0]|2.0|[bulk[0, 1]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[2.0, 1.0, 77.0]|2.0|[bulk[1, 0]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "2.0|[score1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[1.0, -1.0, 77.0]|1.0|[bulk[0]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "ClassCastException"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+pins parent q1 {'return': 'getId|true|42'}
+pins parent q2 {'return': 'isActive|true|true'}
+pins parent q3 {'return': 'getLabel|false|L'}
+pins parent q4 {'return': '[active, id, label]'}
+pins fix q1 {'return': 'absent'}
+pins fix q2 {'return': 'absent'}
+pins fix q3 {'return': 'getLabel|false|L'}
+pins fix q4 {'return': '[label]'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]

@@ -1,0 +1,13 @@
+pins parent q1 {'return': 'A|true|B|null|B'}
+pins parent q2 {'return': 'B|true|A|A|null'}
+pins parent q3 {'return': 'A|false|A|A|B'}
+pins parent q4 {'return': 'A|true|true|null|null|null'}
+pins parent q5 {'return': 'A|true|B|null|B'}
+pins parent q6 {'return': 'A|false|A|A|null'}
+pins fix q1 {'return': 'A|true|null|null|null'}
+pins fix q2 {'return': 'B|true|null|null|null'}
+pins fix q3 {'return': 'A|false|A|A|B'}
+pins fix q4 {'return': 'A|true|false|null|null|null'}
+pins fix q5 {'return': 'A|true|B|null|B'}
+pins fix q6 {'return': 'A|false|A|A|null'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established'), ('q6', 'established')]

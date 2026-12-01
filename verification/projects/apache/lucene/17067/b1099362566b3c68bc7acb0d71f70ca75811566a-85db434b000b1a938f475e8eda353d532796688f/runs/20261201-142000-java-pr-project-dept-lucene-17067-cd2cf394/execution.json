@@ -1,0 +1,110 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/lucene/pull/17067",
+  "revisions": {
+    "parent": "b1099362566b3c68bc7acb0d71f70ca75811566a",
+    "fix": "85db434b000b1a938f475e8eda353d532796688f"
+  },
+  "job": "20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394",
+  "planSha256": "92edbad815b53a0c1b3510d4f89f96c69550c8962b8447c1a4cb74a023158b7a",
+  "handoffSha256": "edef4999f565f450adae3c84c5beec5093a922ed1a245ea9f73e4d2f273a9a32",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[1.0, 2.0, 77.0]|2.0|[score0, score1]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[2.0, 1.0, 77.0]|2.0|[score1, score0]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "2.0|[score1]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[1.0, -1.0, 77.0]|1.0|[score0]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "ClassCastException"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1.0, 2.0, 77.0]|2.0|[bulk[0, 1]]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[2.0, 1.0, 77.0]|2.0|[bulk[1, 0]]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "2.0|[score1]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1.0, -1.0, 77.0]|1.0|[bulk[0]]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "ClassCastException"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/lucene-core-12.0.0-SNAPSHOT.jar",
+          "sha256": "861aa636adaf5666b5b0c6958f45ec65f39c11a7ec7795cf1d312acf92401cdc"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/lucene-core-12.0.0-SNAPSHOT.jar",
+          "sha256": "4595724dcfea283af157171af400084d5312ad1c1a4f4cc5b369576e2367313c"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}
