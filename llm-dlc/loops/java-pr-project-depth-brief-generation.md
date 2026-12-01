@@ -32,11 +32,11 @@ The list contains 50 bare URLs. Searches of the case directories in the availabl
 | apache/commons-io#868 | written | Read the landed loop and ByteArrayOutputStreamTest. Count/identity and public input-stream readback across a small buffer remain open. |
 | FasterXML/jackson-databind#6235 | written | Compared the serializer, before/after visitor behavior and the iteration of Month.values() in the landed source. Reversed array and visitor-to-writer agreement remain open. |
 | apache/lucene#17001 | written | Checked both tokenizers’ String constructors, migration notes, the pinned nondeterministic regressions and the issue. Derived exact match and gap offsets on xab!ac?. Reversal and public stream readback remain open. |
-| apache/parquet-java#3950 | not yet | Await the two-revision source review. |
-| spring-projects/spring-framework#37081 | not yet | Await the two-revision source review. |
-| apache/logging-log4j2#4469 | not yet | Await the two-revision source review. |
-| apache/avro#3726 | not yet | Await the two-revision source review. |
-| FasterXML/jackson-databind#6453 | not yet | Await the two-revision source review. |
+| apache/parquet-java#3950 | written | Compared primitive/group copy constructors, the rewriter’s former three-argument primitive reconstruction and both regressions. Reopened footer and aliased mutable field-list predictions remain open. |
+| spring-projects/spring-framework#37081 | written | Read the public BeanUtils entry, sorted descriptor table, get/is/static filters, and paired resolver regressions. Public BeanUtils cache lookup/enumeration under the default factory remain open. |
+| apache/logging-log4j2#4469 | written | Read both factories, constructor header writes and parameterized full-file tests. Reversal, mapped length and the pre-existing empty file remain open. |
+| apache/avro#3726 | written | Read both constructor paths, the public virtual getMetaString call, AVRO-4242 and the parse helper's absent and invalid branches. The unchecked-to-checked diagnostic and its cause on ordinary enum validation remain open. |
+| FasterXML/jackson-databind#6453 | written | Compared the dynamic lookup with the counting and cross-mapper tests. Derived the shorter callback histories. The reported writer-context retention remains open for the UTC/GMT+02 fixture. |
 | apache/lucene#16530 | not yet | Await the two-revision source review. |
 | FasterXML/jackson-core#1619 | not yet | Await the two-revision source review. |
 | apache/commons-io#877 | not yet | Await the two-revision source review. |
