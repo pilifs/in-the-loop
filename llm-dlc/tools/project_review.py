@@ -277,7 +277,7 @@ def render(review):
                 lines.append(f"**{label}.** The strict {row['engine']} checker established the property for "
                              f"`{row['assume']}`. {primary['domain']}")
             elif "observation" in row:
-                lines.append(f"**{label}.** The original JVM returned `{json.dumps(row['observation'], ensure_ascii=False)}`.")
+                lines.append(f"**{label}.** The original JVM observation was `{json.dumps(row['observation'], ensure_ascii=False)}`.")
             else:
                 lines.append(f"**{label}.** Open. {row.get('blocker', '')}")
             lines.append("")

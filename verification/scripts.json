@@ -1335,7 +1335,7 @@
     "llm-dlc/loops/organic-java-merged-pr-links-m01-m10-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-n01-n05-brief-results.md"
    ],
-   "recordsCount": 12
+   "recordsCount": 13
   },
   {
    "script": "verification/merged-pr-links/m01-m10/releases.py",
@@ -2134,9 +2134,10 @@
    ],
    "pagesCount": 10,
    "records": [
-    "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-results.md"
+    "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-results.md",
+    "verification/findings.md"
    ],
-   "recordsCount": 1
+   "recordsCount": 2
   },
   {
    "script": "verification/merged-pr-links/t01-t10/measure.py",
@@ -2189,6 +2190,26 @@
     "examples/643-boot-nio-directory-dispatch/recorded-comparison.json"
    ],
    "pagesCount": 11,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/merged-pr-links/t01-t10/t05-effects/replay_t05_effects.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "merged-pr-links",
+   "jobs": 1,
+   "lastJob": "20261201-023714-replay-the-t05-4-stdout-exception-and-fi",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
    "records": [],
    "recordsCount": 0
   },
@@ -2948,17 +2969,18 @@
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "setups",
    "jobs": 23,
-   "lastJob": "20261129-214500-boot-t-public-t10-d13569b8",
+   "lastJob": "20261130-005622-project-proof-gradle-t08-915e2f71",
    "lastJobStatus": "passed",
-   "lastWorkedAt": "3f9a50c74132cda18189897d026570be77251fc3",
+   "lastWorkedAt": "731628ddccffbed54592be5739e0935847fb42f1",
    "replayCheck": {
     "kind": "job",
-    "by": "20261129-214500-boot-t-public-t10-d13569b8",
-    "at": "3f9a50c74132cda18189897d026570be77251fc3"
+    "by": "20261130-005622-project-proof-gradle-t08-915e2f71",
+    "at": "731628ddccffbed54592be5739e0935847fb42f1"
    },
    "tests": [],
    "code": [
     "verification/merged-pr-links/t01-t10/replay.py",
+    "verification/merged-pr-links/t01-t10/t05-effects/replay_t05_effects.py",
     "verification/setups/spring-boot-t01-t10/make_request.py"
    ],
    "pages": [
@@ -3283,13 +3305,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 132,
+  "of": 133,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 7,
    "supported campaign replay": 58,
-   "historical-only tool": 45,
+   "historical-only tool": 46,
    "orphan candidate": 19
   }
  }

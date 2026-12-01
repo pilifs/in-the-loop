@@ -1,6 +1,9 @@
 """Class-file and observed-return checks used by the public dependency-upgrade review."""
+import hashlib
 import base64
 import sys
+import os
+from unittest.mock import patch
 import json
 import subprocess
 import tempfile
@@ -9,7 +12,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from targets import runtime_jar, runtime_jdk, upgrade_claims, upgrade_jdbc, upgrade_replay
+from targets import public_comparison, runtime_jar, runtime_jdk, upgrade_claims, upgrade_jdbc, upgrade_replay
 sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
 from cost_tier import cost
 sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
@@ -41,6 +44,57 @@ class UpgradeReviewTest(unittest.TestCase):
             prepared.append(path)
             dependencies.append(rows[1]["sha256"])
         return prepared, dependencies
+
+    @cost("tool")
+    def test_throwing_public_call_keeps_exact_stdout_and_destination_state(self):
+        jdk_home = runtime_jdk.home("8") or runtime_jdk.home("21")
+        if not jdk_home:
+            self.skipTest("requires JDK 8 or 21")
+        jdk = Path(jdk_home)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            methods = """
+                public static String call(String mode) throws Exception {
+                    if (mode.equals("return")) return "done";
+                    if (mode.equals("create")) java.nio.file.Files.createFile(java.nio.file.Paths.get("result.json"));
+                    System.out.write(new byte[]{(byte)(mode.equals("diagnostic") ? 0 : 255), 13, 10});
+                    throw new IllegalStateException(new IllegalArgumentException());
+                }
+            """
+            self.prepared_pair(root, jdk, "", {"fixture": methods})
+            jar = "fixture/Number.jar"
+            (root / "caller").mkdir()
+            (root / "caller/PublicCaller.java").write_text("public class PublicCaller {"
+                " public static String observe(String[] args) throws Exception { return dep.Number.call(args[0]); } }")
+            expected = {"throws": "java.lang.IllegalStateException", "stdoutBytes": "/w0K",
+                        "causes": ["java.lang.IllegalStateException", "java.lang.IllegalArgumentException"],
+                        "files": {"result.json": None}}
+            questions = [{"id": mode, "args": [mode], "basis": "independent stdout and file controls",
+                          "expected": {"parent": expected}, "omit": {"fix": "parent control"}}
+                         for mode in ["original", "diagnostic", "create"]]
+            for mode, outcome in [("throw", {"throws": expected["throws"]}), ("return", {"return": "done"})]:
+                questions.append({"id": mode, "args": [mode], "basis": "legacy outcome",
+                                  "expected": {"parent": outcome}, "omit": {"fix": "parent control"}})
+            (root / "comparison.json").write_text(json.dumps({"schema": "public-comparison/v1",
+                "revisions": {"parent": "old", "fix": "new"}, "questions": questions}))
+            (root / "runtime.json").write_text(json.dumps({"cache": "fixture", "jdk": jdk.name,
+                "jdkReleaseSha256": upgrade_replay.sha(jdk / "release"), "sha256": {jar: upgrade_replay.sha(root / jar)},
+                "deployments": {"fixture": {"classpath": {"parent": [jar], "fix": [jar]}, "providers": {"dep.Number": 0}}}}))
+            with patch.dict(os.environ, PUBLIC_COMPARISON_CACHE=str(root), PUBLIC_COMPARISON_JDK=str(jdk)):
+                receipt = public_comparison.replay(root, record=True)
+            original, diagnostic, created, thrown, returned = receipt["deployments"]["fixture"]["observations"]
+            self.assertEqual((original["prediction"], original["outcome"]), ("matched", expected))
+            self.assertEqual((diagnostic["prediction"], diagnostic["outcome"]),
+                             ("refuted", dict(expected, stdoutBytes="AA0K")))
+            self.assertEqual((created["prediction"], created["outcome"]),
+                             ("refuted", dict(expected, files={"result.json": hashlib.sha256(b"").hexdigest()})))
+            self.assertEqual((thrown["prediction"], thrown["outcome"]), ("matched", {"throws": expected["throws"]}))
+            self.assertEqual((returned["prediction"], returned["outcome"]), ("matched", {"return": "done"}))
+            for name in ("../outside", "observed/log", "/absolute"):
+                with self.assertRaises(ValueError):
+                    public_comparison.validate_effects({"files": {name: None}})
+            (root / "link").symlink_to(root / "missing")
+            self.assertEqual(public_comparison.observed_file(root, "link"), {"type": "symlink"})
 
     @cost("tool")
     def test_loading_a_caller_and_referencing_an_unexecuted_call_cannot_qualify_an_input(self):

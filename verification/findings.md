@@ -39,6 +39,8 @@ Implemented in the promotion preview. The promotion regression exercises separat
 
 Use one registered observation to check all three T05.4 facts from the same invocation. A changed diagnostic or an unexpected destination file independently refutes the claim even when the exception and cause match. Existing return-only and exception-only comparisons continue to work.
 
+Implemented in the shared comparison. The regression runs a throwing Java caller in a fresh JVM and independently changes its diagnostic bytes and destination state. Both changes refute the original prediction with its exception chain intact. The T05.4 job uses the registered parent and fix, checks their subject class digests against the campaign measurement, then replays the shared observer on both. Original-pair verification is pending. [Regression](../examples/tools/targets/test_upgrade_review.py) · [Registered predictions](merged-pr-links/t01-t10/t05-effects/comparison.json) · [Verification job](jobs/2026/12/01/20261201-023714-replay-the-t05-4-stdout-exception-and-fi.json)
+
 - **Closes when**: each acceptance check passes through its normal product entry point, with its regression evidence linked here. Start with the JAR comparison, for which the original build discrepancy and review are already recorded.
 
 ### VF-094: `brief_queue.py prove` queues a PR in the copy of the queue of whatever checkout runs it, which the watcher may never read

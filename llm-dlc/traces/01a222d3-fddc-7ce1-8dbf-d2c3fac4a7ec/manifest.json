@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T02:27:32.347Z",
-  "duration_seconds": 211302,
+  "ended": "2026-12-01T02:45:08.180Z",
+  "duration_seconds": 212358,
   "stats": {
     "turns": 25,
-    "api_calls": 434,
-    "tool_calls": 797,
-    "tool_errors": 18,
-    "compactions": 0,
-    "peak_context_tokens": 535008,
+    "api_calls": 499,
+    "tool_calls": 924,
+    "tool_errors": 21,
+    "compactions": 1,
+    "peak_context_tokens": 549598,
     "usage": {
-      "input_tokens": 870977,
-      "output_tokens": 133847,
-      "cache_read_input_tokens": 127799424,
+      "input_tokens": 968290,
+      "output_tokens": 158318,
+      "cache_read_input_tokens": 138698752,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 375,
-    "exec": 371,
-    "wait": 36,
+    "Bash": 438,
+    "exec": 432,
+    "wait": 39,
     "apply_patch": 12,
     "send_message_to_user_async": 3
   },
@@ -50,24 +50,38 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-12-01T02:27:32.347Z",
+      "ended": "2026-12-01T02:34:04.588Z",
       "turns": 25,
-      "api_calls": 434,
+      "api_calls": 446,
       "usage": {
-        "input_tokens": 870977,
-        "output_tokens": 133847,
-        "cache_read_input_tokens": 127799424,
+        "input_tokens": 880966,
+        "output_tokens": 144557,
+        "cache_read_input_tokens": 134299648,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 535008
+      "peak_context_tokens": 549598
+    },
+    {
+      "index": 1,
+      "started": "2026-12-01T02:34:04.596Z",
+      "ended": "2026-12-01T02:45:08.180Z",
+      "turns": 0,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 87324,
+        "output_tokens": 13761,
+        "cache_read_input_tokens": 4399104,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 110908
     }
   ],
   "log": {
-    "sha256": "cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4",
-    "bytes": 6122842,
-    "lines": 3018,
-    "gzip_bytes": 1118106,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4.jsonl.gz"
+    "sha256": "5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67",
+    "bytes": 7318703,
+    "lines": 3466,
+    "gzip_bytes": 1363278,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -569,11 +583,59 @@
     },
     {
       "change_id": "yvqvyrrvmoznmrqloszsvrxlpqvxxnvz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ef26bfe872aeba413f4eff64e1075e87ea538e58",
+      "immutable": true,
       "summary": "Locate missing promotion manifests and hash-verified log copies",
       "body": "Identify matching workspace manifests independently of snapshot files. Verify gzip content before counting a workspace copy, name damaged or missing copies, and keep a missing frozen manifest blocked. The historical three-reference control and a split-workspace regression passed, along with all 21 selected test files.",
       "log_sha256": "cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4"
+    },
+    {
+      "change_id": "tzwmvtwzprroztomqouwvlquryppyozo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10: passed: 1 passed step(s) in 1.6s, peak 58.2 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-015531-assembly-eclipse-col-pin-f62696a9: passed: 1 passed step(s) in 2.8s, peak 71.4 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-022528-resolve-4323475354e2-compile-one-public: passed: 1 passed step(s) in 2.2s, peak 360.7 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "c1a821eac6e3347063953351946ed1706d51b904b83fd1c04fb725f669e1b3e0"
+    },
+    {
+      "change_id": "sqytprvnyzntmrqmrtumtknsvtnxllmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 50 pull requests: java-pr-project-depth",
+      "body": "The list of pull requests ~/code/scripts/analysis/java-pr-assembly-line-project-depth-links.md is copied unchanged to llm-dlc/loops/java-pr-assembly-line-project-depth-links.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/java-pr-project-depth-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "c981bc44f8505389341fab44cb1dc9a32999bb83e9b872ae5006d9b82d939cab"
+    },
+    {
+      "change_id": "pxuvqvztnyvxspywvvnxowwzrttnxmsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "7a7f2db3d4f223c5cd8d2dc857c19ef9d64bc9d35188936c00083c79e02f6dbe"
+    },
+    {
+      "change_id": "vlnmuzxunupnnurksowrylrotmzxuyqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988: passed: 1 passed step(s) in 1.6s, peak 92.5 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-023653-resolve-edbabc899e1f-compile-one-public: passed: 1 passed step(s) in 2.2s, peak 134.5 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "cf07a1b8e765f2696d17e974779f119553fa49deafc3f73b0b3af9073fbcd0fa"
+    },
+    {
+      "change_id": "ooomtwnmnvyzyvlqrvpkzsxxmppwvuuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261201-015531-pr-commons-lang-1635-review-77ccc2e3: passed: 1 passed step(s) in 0.4s, peak 31.4 MiB (estimated 10m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-015531-pr-eclipse-collect-1-review-7d51e2e5: passed: 1 passed step(s) in 0.4s, peak 31.0 MiB (estimated 10m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792"
+    },
+    {
+      "change_id": "ntuvlyxzvnmtmqqvzmlyzznxuknkuskv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Capture stdout and file effects of a throwing public call (verification pending)",
+      "body": "A registered comparison can now observe exact stdout, the cause chain and named file contents or absence in the same JVM call. Negative controls on JDK 8 and 21 independently changed the diagnostic and created a file while preserving the exception. All 70 selected suites passed. Job 20261201-023714-replay-the-t05-4-stdout-exception-and-fi rebuilds both pinned T05.4 deployments against the prepared offline inputs and checks them with the shared observer.",
+      "log_sha256": "5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67"
     }
   ],
   "logs": {
@@ -595,6 +657,12 @@
       "gzip_bytes": 918752,
       "url": null
     },
+    "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "47c77dddf8f62162f771c308b408bd8f0254da6d7228bcba4ca1ea7918cdf96f": {
       "bytes": 5796762,
       "lines": 2834,
@@ -605,6 +673,12 @@
       "bytes": 5256853,
       "lines": 2676,
       "gzip_bytes": 950313,
+      "url": null
+    },
+    "5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67": {
+      "bytes": 7318703,
+      "lines": 3466,
+      "gzip_bytes": 1363278,
       "url": null
     },
     "5b091e66b0371ddb201d83d19dc50266f566aaec608da83fcd68bfb06b63f3ec": {
@@ -643,6 +717,12 @@
       "gzip_bytes": 572811,
       "url": null
     },
+    "7a7f2db3d4f223c5cd8d2dc857c19ef9d64bc9d35188936c00083c79e02f6dbe": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "7e6546f3367226f5af877e2394c22fab950b63611b090e2c0f775428bd2cb21d": {
       "bytes": 3102550,
       "lines": 1569,
@@ -667,10 +747,22 @@
       "gzip_bytes": 516690,
       "url": null
     },
+    "c1a821eac6e3347063953351946ed1706d51b904b83fd1c04fb725f669e1b3e0": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1": {
       "bytes": 3968154,
       "lines": 2001,
       "gzip_bytes": 716505,
+      "url": null
+    },
+    "c981bc44f8505389341fab44cb1dc9a32999bb83e9b872ae5006d9b82d939cab": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "cad74bc3772b8bd84f5e01379da58bb1605b701714cc3269fff642484db02fbf": {
@@ -683,6 +775,12 @@
       "bytes": 6122842,
       "lines": 3018,
       "gzip_bytes": 1118106,
+      "url": null
+    },
+    "cf07a1b8e765f2696d17e974779f119553fa49deafc3f73b0b3af9073fbcd0fa": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "d4c90cab19579ac4626d86ba5fd1953d132d783130c2c805800372ac16ab7798": {
@@ -704,9 +802,9 @@
       "url": null
     },
     "ef742e9aa276620cecb3384019fd70178aaf095f31d1cd361a125394ce6a314b": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 6073750,
+      "lines": 2981,
+      "gzip_bytes": 1109422,
       "url": null
     },
     "f2946384458af41ea647975b8402fd33463e3ac088049f49a2a45f2c046cce55": {

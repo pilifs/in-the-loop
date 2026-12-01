@@ -1,0 +1,38 @@
+{
+  "schema": "public-comparison/v1",
+  "revisions": {
+    "fix": "87cacdaabd38be0b8c0bc4a9809fbea35c9e48f8",
+    "parent": "a2869a0c6b38b37bc15a84a2388013ef68599986"
+  },
+  "questions": [
+    {
+      "id": "spring-projects/spring-boot#51505.4",
+      "basis": "T05.4 asks to copy the manifest-selected SBOM to a distinct destination. The parent rejects the option after printing its diagnostic. The fix copies the exact archive member.",
+      "args": [
+        "sbom",
+        "--destination",
+        "result.json"
+      ],
+      "expected": {
+        "parent": {
+          "throws": "java.lang.IllegalStateException",
+          "causes": [
+            "java.lang.IllegalStateException",
+            "org.springframework.boot.jarmode.tools.UnknownOptionException"
+          ],
+          "stdoutBytes": "RXJyb3I6IFVua25vd24gY29tbWFuZCAic2JvbSIKCg==",
+          "files": {
+            "result.json": null
+          }
+        },
+        "fix": {
+          "return": "completed",
+          "stdoutBytes": "",
+          "files": {
+            "result.json": "09c305950c5b0a160e4580d4476b7352c849043ee9a41fa3b05dc2b320efeec0"
+          }
+        }
+      }
+    }
+  ]
+}
