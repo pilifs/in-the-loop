@@ -1,0 +1,74 @@
+[
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Pin both sides each case compares, the parent and the landed commit, and not the submitted head or the reported target tip",
+    "why": "Every claim of the brief is a before-and-after comparison of the landed history; the brief records the submitted head and target tip separately and compares no claim on them",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Fetch the 82 revisions not in this machine's (shallow) mirrors from each project's own GitHub repository in the pin job",
+    "why": "The mirrors are the only local source and lacked them; apache, FasterXML and spring-projects on GitHub are on the machine's allowed list, and the pin job holds every revision to its id",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Set the batch up in two stages: the pins first, then the tasks, Gradle distributions and released candidates read from the pinned trees",
+    "why": "The build each task needs (each Gradle wrapper's version, Lucene's minJava, Avro's toolchains, parquet's thrift requirement) could only be read once the pins were in the mirrors",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "One task a buildable case, landed-tests at tests-run: the jars and the landed test classes at the fix, the parent's own copies at the parent, and the fix's tests on the parent's code (transplant) in the consuming job as evidence, not as a gate",
+    "why": "The brief compares public behaviour at the two pins and names each landed regression; this is the task shape with which the fast-follow setup brought 47 of 47 tasks to tests-run, and it gives the domain agent each pin's jars, class path and the landed test seen to run on both sides",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Maven builds (Commons IO, Jackson Core and Databind 2.x and 3.x, Avro, Log4j 2) run Maven 3.10.0 on JDK 21 with style, licence, API-baseline (bnd), signing and report plugins skipped; Avro's steps name JDK toolchains 11, 17 and 21 in a toolchains file of the step's own",
+    "why": "JDK 21 builds every one of these POMs' Java levels (Commons IO 8, Avro 11 with a JDK 21 build toolchain, Jackson and Log4j 2 17); Avro's root POM selects toolchains 11, 17 and 21 and fails fast without them; the skipped plugins check style and compatibility and produce nothing a claim reads",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Gradle builds (Lucene, Spring Framework) run each pin's own wrapper version (9.6.1 to 9.9.2, pinned and laid in the view) on JDK 25 with toolchains 17, 21 and 25, an emptied Gradle home each run, and up to 16 resolution rounds",
+    "why": "Lucene's minJava is 25 at every pin and its build refuses a Gradle other than the wrapper's; Spring built so in the fast-follow setup, where two Spring cases needed more than 6 rounds and a kept Gradle home remembered misses",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "For Lucene, write gradle.properties from gradle/template.gradle.properties with Lucene's own generator before the build, as its gradlew does",
+    "why": "The step calls the pinned Gradle directly, not gradlew, and Lucene's gradlew generates that file on a first build; running the same generator the same way keeps the build as upstream runs it",
+    "rely": "may",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Resolve Jackson's SNAPSHOT parents and siblings from Sonatype's Central snapshots, and Spring's from repo.spring.io, after the S-batch mirror and Maven Central",
+    "why": "Those are the repositories the projects' own builds declare for those modules; Sonatype's is not on the machine's list (it was proposed after the fast-follow setup and waits for the user), so its fetches are warned. A snapshot served now is not necessarily the one current at the commit",
+    "rely": "may-not",
+    "at": "2026-12-01T10:09:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Set the six parquet-java cases up from released inputs (each side against 1.19.0, 1.18.3, 1.18.2 and 1.18.1 by git blob id), with no task",
+    "why": "Every parquet module depends, through parquet-common, on parquet-format-structures, whose build runs a thrift 0.25.0 executable (checked by version) that this machine does not hold, and the pins' 1.19.0-SNAPSHOT siblings are not published; the user's standing decision of 2026-11-26 is to set such a case up from released inputs",
+    "case": "parquet-java-3870",
+    "rely": "may-not",
+    "at": "2026-12-01T10:09:45+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Give Lucene #17001's task 8G, 4 CPUs and 2 hours",
+    "why": "Its landed TestRandomChains lives in lucene/analysis.tests, which builds every analysis module",
+    "case": "lucene-17001",
+    "rely": "may",
+    "at": "2026-12-01T10:09:45+00:00"
+  }
+]

@@ -35,13 +35,337 @@
           {
             "name": "pin",
             "phase": "fetch",
-            "run": "python3 jobs/setup.py pin verification/setups/java-pr-project-depth/request.json --run --out verification/setups/java-pr-project-depth/pins.json --inputs ea014759fa0d4bd0e19df1acdbb270b5ba68f8ce8e9c854c9bf6fff26213fc1e"
+            "run": "python3 jobs/setup.py pin verification/setups/java-pr-project-depth/request.json --run --out verification/setups/java-pr-project-depth/pins.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
           }
         ],
         "outputs": [
           "verification/setups/java-pr-project-depth/pins.json"
         ],
         "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+      }
+    },
+    {
+      "row": "released-parquet-java-3870",
+      "override": {
+        "title": "Match released inputs for parquet-java-3870 of the setup java-pr-project-depth",
+        "case": "parquet-java-3870",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3870 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3870.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3870.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3870-parent-release",
+      "override": {
+        "title": "Match released inputs for parquet-java-3870-parent-release of the setup java-pr-project-depth",
+        "case": "parquet-java-3870-parent-release",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3870-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3870-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3886",
+      "override": {
+        "title": "Match released inputs for parquet-java-3886 of the setup java-pr-project-depth",
+        "case": "parquet-java-3886",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3886 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3886.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3886.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3886-parent-release",
+      "override": {
+        "title": "Match released inputs for parquet-java-3886-parent-release of the setup java-pr-project-depth",
+        "case": "parquet-java-3886-parent-release",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3886-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3886-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3886-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3915",
+      "override": {
+        "title": "Match released inputs for parquet-java-3915 of the setup java-pr-project-depth",
+        "case": "parquet-java-3915",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3915 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3915.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3915.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3915-parent-release",
+      "override": {
+        "title": "Match released inputs for parquet-java-3915-parent-release of the setup java-pr-project-depth",
+        "case": "parquet-java-3915-parent-release",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3915-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3915-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3915-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3950",
+      "override": {
+        "title": "Match released inputs for parquet-java-3950 of the setup java-pr-project-depth",
+        "case": "parquet-java-3950",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3950 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3950.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3950.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3950-parent-release",
+      "override": {
+        "title": "Match released inputs for parquet-java-3950-parent-release of the setup java-pr-project-depth",
+        "case": "parquet-java-3950-parent-release",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3950-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3950-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3950-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3867",
+      "override": {
+        "title": "Match released inputs for parquet-java-3867 of the setup java-pr-project-depth",
+        "case": "parquet-java-3867",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3867 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3867.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3867.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3867-parent-release",
+      "override": {
+        "title": "Match released inputs for parquet-java-3867-parent-release of the setup java-pr-project-depth",
+        "case": "parquet-java-3867-parent-release",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3867-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3867-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3867-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3805",
+      "override": {
+        "title": "Match released inputs for parquet-java-3805 of the setup java-pr-project-depth",
+        "case": "parquet-java-3805",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3805 --run --out verification/setups/java-pr-project-depth/released-parquet-java-3805.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3805.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-parquet-java-3805-parent-release",
+      "override": {
+        "title": "Match released inputs for parquet-java-3805-parent-release of the setup java-pr-project-depth",
+        "case": "parquet-java-3805-parent-release",
+        "description": "A released-input job of the setup request verification/setups/java-pr-project-depth/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-project-depth/request.json --case parquet-java-3805-parent-release --run --out verification/setups/java-pr-project-depth/released-parquet-java-3805-parent-release.json --inputs 5bfb7f20583311b2f354d2216c3ddfa7b890763458cf1c4567bccd465d352e75"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-project-depth/released-parquet-java-3805-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
       }
     }
   ]
