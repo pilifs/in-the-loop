@@ -1,0 +1,600 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc",
+  "title": "guava-8922: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 2m28s, peak 1.6 GiB (estimated 1h00m, 6.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc.json",
+    "sha256": "48e3349db321d1a58882edc25a43d3adfe2621e79eb98a14e1577d142ef1ca20",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc",
+      "title": "guava-8922: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-intake-2026-11-30"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "guava-8922",
+      "batch": {
+        "id": "java-pr-intake-2026-11-30",
+        "row": "guava-8922-landed-tests",
+        "work": "f094c5ccb178bd405bd4859e37e82a984ba5ec1d9ae060da6d48a3887589e0fc"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T17:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=369c3f82fa110b7bd70470bfc495dab005d05ce8 CASE_PARENT=616f95b51edc6814c33d2d9e465049bd605f9327 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8922 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=369c3f82fa110b7bd70470bfc495dab005d05ce8 CASE_PARENT=616f95b51edc6814c33d2d9e465049bd605f9327 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8922 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "dc1647e270932ab0f709414ca9dd74963b0f624e",
+  "startedAt": "2026-12-01T17:19:19+00:00",
+  "finishedAt": "2026-12-01T17:22:03+00:00",
+  "wallSeconds": 164.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3553886,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1712447488,
+    "wallSeconds": 148.2,
+    "cpuSeconds": 344.0,
+    "memoryOfEstimate": 0.27,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=369c3f82fa110b7bd70470bfc495dab005d05ce8 CASE_PARENT=616f95b51edc6814c33d2d9e465049bd605f9327 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8922 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 72.766,
+      "cpuSeconds": 167.656,
+      "cpuThrottledSeconds": 0.539,
+      "peakMemoryBytes": 1712447488,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 259,
+        "bytes": 20165,
+        "sha256": "eaecb4ca553b50d1ec0c876dc844c969d1eb6f7e439607558a2f81d712dda130",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running com.google.common.hash.FarmHashFingerprint64Test",
+        "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.097 s -- in com.google.common.hash.FarmHashFingerprint64Test",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- animal-sniffer:1.28:check (check-java-version-compatibility) @ guava-tests ---",
+        "[INFO] Signature checking is skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ guava-tests ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc/001-d68d92/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/.build-guava-8922-fix-UMTmj8/tree/guava-tests/target/guava-tests-",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ guava-tests ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-test-sources) @ guava-tests ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (create-test-jar) @ guava-tests ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc/001-d68d92/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/.build-guava-8922-fix-UMTmj8/tree/guava-tests/target/guava-tests-",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Guava Maven Parent 999.0.0-HEAD-jre-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Guava Maven Parent ................................. SUCCESS [  1.042 s]",
+        "[INFO] Guava: Google Core Libraries for Java .............. SUCCESS [ 27.012 s]",
+        "[INFO] Guava Testing Library .............................. SUCCESS [ 15.951 s]",
+        "[INFO] Guava Unit Tests ................................... SUCCESS [ 21.109 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:10 min",
+        "[INFO] Finished at: 2026-12-01T17:20:46Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"guava-8922\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"failuresAllowed\": false, \"reports\": 1, \"revision\": \"369c3f82fa110b7bd70470bfc495dab005d05ce8\", \"skipped\": 0, \"step\": \"fix\", \"testClasses\": [\"com.google.common.hash.FarmHashFingerprint64Test\"], \"tests\": 12}",
+        "1 jar(s) kept; changed classes found: 12"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "com.google.common.hash.FarmHashFingerprint64Test"
+          ],
+          "executed": 12,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=369c3f82fa110b7bd70470bfc495dab005d05ce8 CASE_PARENT=616f95b51edc6814c33d2d9e465049bd605f9327 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8922 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 75.432,
+      "cpuSeconds": 176.313,
+      "cpuThrottledSeconds": 0.246,
+      "peakMemoryBytes": 1600303104,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 259,
+        "bytes": 20225,
+        "sha256": "b88f3455608906d9e47b40ceb33934142adb48ea02d74309e52b77513811c47b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running com.google.common.hash.FarmHashFingerprint64Test",
+        "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.111 s -- in com.google.common.hash.FarmHashFingerprint64Test",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- animal-sniffer:1.28:check (check-java-version-compatibility) @ guava-tests ---",
+        "[INFO] Signature checking is skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ guava-tests ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc/001-d68d92/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/.build-guava-8922-parent-dbjpdW/tree/guava-tests/target/guava-tes",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ guava-tests ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-test-sources) @ guava-tests ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (create-test-jar) @ guava-tests ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem]",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc/001-d68d92/work/verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/.build-guava-8922-parent-dbjpdW/tree/guava-tests/target/guava-tes",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Guava Maven Parent 999.0.0-HEAD-jre-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Guava Maven Parent ................................. SUCCESS [  1.052 s]",
+        "[INFO] Guava: Google Core Libraries for Java .............. SUCCESS [ 26.047 s]",
+        "[INFO] Guava Testing Library .............................. SUCCESS [ 16.901 s]",
+        "[INFO] Guava Unit Tests ................................... SUCCESS [ 23.221 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:13 min",
+        "[INFO] Finished at: 2026-12-01T17:22:02Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"guava-8922\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"failuresAllowed\": false, \"reports\": 1, \"revision\": \"616f95b51edc6814c33d2d9e465049bd605f9327\", \"skipped\": 0, \"step\": \"parent\", \"testClasses\": [\"com.google.common.hash.FarmHashFingerprint64Test\"], \"tests\": 12}",
+        "1 jar(s) kept; changed classes found: 12"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "com.google.common.hash.FarmHashFingerprint64Test"
+          ],
+          "executed": 12,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 289,
+      "sha256": "af9dcbb3c9752f851fdaf9385ca10537ee0423b2f637a93d73949b6a5fcce0cc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 2177,
+      "sha256": "9e270a725b9f16ce58033b582a4545fc2ed1e43d9ab0b06a103041cd3fecd8cb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 292,
+      "sha256": "2ef77faad941e141480c7bf44e8302c0cab2ddc3523431c8130723ec64595b70",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 2180,
+      "sha256": "db5c0da0e0a70b73ab079e24e9e1a1dcc54fc2d508291b225964e1737661cb19",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T17:23:28+00:00",
+    "applied": [
+      "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "db3e7f50103382ab6754c533fc81ced310fa76aad347c3f573ea5d154c96dadd"
+  },
+  "attempt": {
+    "id": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc.001.d68d92",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc/001-d68d92",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc/001-d68d92/readiness/b6ffa2002dca8a96",
+      "env": "JPI_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc/001-d68d92/readiness/b6ffa2002dca8a96/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc/001-d68d92/readiness/b6ffa2002dca8a96/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc/001-d68d92/readiness/b6ffa2002dca8a96/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "4d127426a074b6ba816bd20aa6f4f66aef1dee28b44cb2e9edfdcd8d37fdecb8",
+      "receiptAt": "2026-12-01T17:10:32+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/guava.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-165831-resolve-b6ffa2002dca-guava-8922-google-g",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.7,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc.001.d68d92"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc.001.d68d92"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc.001.d68d92"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc.001.d68d92"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1159.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 164.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 148.2,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 344.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 148.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T172203Z-508934ec53c76dcc",
+      "outputs": "20261201T172203Z-540179494396d309",
+      "diff": "20261201T172203Z-5589777ca091a2e6"
+    }
+  }
+}
