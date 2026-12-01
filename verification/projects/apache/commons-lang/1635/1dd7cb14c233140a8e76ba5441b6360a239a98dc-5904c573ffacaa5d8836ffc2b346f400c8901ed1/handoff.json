@@ -1,0 +1,64 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1635",
+  "revisions": {
+    "parent": "1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+    "fix": "5904c573ffacaa5d8836ffc2b346f400c8901ed1"
+  },
+  "setup": {
+    "request": "verification/setups/assembly-commons-lang-1635/request.json",
+    "case": "pr-commons-lang-1635-6840590087fe",
+    "record": "verification/setups/assembly-commons-lang-1635/setup-record.json",
+    "created": true
+  },
+  "lock": "verification/setups/assembly-commons-lang-1635/input-lock.json",
+  "lockSha256": "b81342db6f806116fadbbe56f7650ac69c7109b53042d984b0ff3eff60b4f2b8",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "original-callers",
+      "level": "builds",
+      "operation": "verification/readiness/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json",
+      "receipt": "verification/readiness/receipts/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json",
+      "receiptKey": "4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b",
+      "job": "20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "8cce87c57bf97451617d5d6a15f69656f498dcd4e352b5a73314033e4e2f3c15",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/assembly-commons-lang-1635/out/pr-commons-lang-1635-6840590087fe/original-callers/deployment.json",
+          "sha256": "10cc38f025cd8494f535fe3e1e969f69880647d27a1ff310a6aa60fbe623bf78",
+          "contents": {
+            "sides": {
+              "fix": {
+                "classpath": [
+                  {
+                    "name": "commons-lang3-3.21.0-SNAPSHOT.jar",
+                    "role": "original",
+                    "sha256": "4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c"
+                  }
+                ],
+                "revision": "5904c573ffacaa5d8836ffc2b346f400c8901ed1"
+              },
+              "parent": {
+                "classpath": [
+                  {
+                    "name": "commons-lang3-3.21.0-SNAPSHOT.jar",
+                    "role": "original",
+                    "sha256": "e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38"
+                  }
+                ],
+                "revision": "1dd7cb14c233140a8e76ba5441b6360a239a98dc"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

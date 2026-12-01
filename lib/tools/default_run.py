@@ -238,8 +238,10 @@ def lock(root: Path = ROOT):
     try:
         fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
+        started = time.monotonic()
         print(f"{MARK} waiting: another test run holds {held.name}; one runs at a time", flush=True)
         fcntl.flock(held, fcntl.LOCK_EX)
+        print(f"{MARK} acquired the shared target lock after {time.monotonic() - started:.3f} s", flush=True)
     return held
 
 

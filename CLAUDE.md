@@ -43,6 +43,7 @@ Every test, Rust and Python, has a cost tier, listed in `lib/tests/costs.json` (
 - The tests marked `retier: pending` are proof tier by what they call or took but still run by default, as tool tier. The user decided on 2026-11-17 that they stay there for now: most run JBMC in a few seconds and are the default run's only real JBMC coverage. Moving one to the proof tier, behind a proxy, is still for the user to decide.
 - Write the cheapest test that shows the behaviour: unit before tool, tool before proof, a stand-in script for JBMC where it shows the same thing. A new proof-tier test gets its tag (`#[ignore = "cost:proof: WHAT IT RUNS, ~TIME; proxy: TEST"]`, or `@cost("proof", "WHAT IT RUNS, ~TIME; proxy: Class.test")`), with the reason a cheaper test can't show it, and a proxy that runs by default.
 - After adding or renaming tests, run `python3 lib/tools/test_costs.py estimate`, then `tag FILE`; the lint (`test_costs.py lint`, in the default run) says what is out of step.
+- In an assembly project workspace those commands use an ignored local inventory. Commit the tests and their immutable measured observations. The integration writer renders the public inventory from the merged source. [Cost evidence](lib/README.md#tests)
 - Adding a test to the `retier: pending` or `proxy: none yet` lists (`estimate --list`) is for a person to decide: don't do it yourself, ask.
 
 ## Examples

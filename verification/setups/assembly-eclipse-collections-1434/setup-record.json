@@ -1,0 +1,91 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "assembly-eclipse-collections-1434",
+  "request": "verification/setups/assembly-eclipse-collections-1434/request.json",
+  "folder": "verification/setups/assembly-eclipse-collections-1434",
+  "askedBy": "Proof assembly line mixed acceptance",
+  "lock": {
+    "path": "verification/setups/assembly-eclipse-collections-1434/input-lock.json",
+    "state": "pinned",
+    "entries": 4
+  },
+  "resolveFrom": [],
+  "asked": [
+    {
+      "case": "pr-eclipse-collect-1434-d3be70b705ed",
+      "source": "eclipse-collections",
+      "pullRequest": "https://github.com/eclipse-collections/eclipse-collections/pull/1434",
+      "revisions": {
+        "parent": "8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+        "fix": "88982ba82c3195039ace015ef8ba88ddc979cfe4"
+      },
+      "task": "original-callers",
+      "level": "builds"
+    }
+  ],
+  "ready": [
+    {
+      "case": "pr-eclipse-collect-1434-d3be70b705ed",
+      "task": "original-callers",
+      "level": "builds",
+      "key": "edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d",
+      "operation": "verification/readiness/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json",
+      "job": {
+        "id": "20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:eclipse-collections@88982ba82c3195039ace015ef8ba88ddc979cfe4",
+        "revision:eclipse-collections@8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+        "tool:jdk-21"
+      ],
+      "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "Proof assembly line",
+      "what": "Compile a public caller against the complete digest-bound original implementation and API JARs on each revision.",
+      "why": "The first local-only pin lacked both commits. The public pin recovered them and the offline caller build checked every captured dependency.",
+      "case": "pr-eclipse-collect-1434-d3be70b705ed",
+      "rely": "may",
+      "at": "2026-12-01T02:40:28+00:00",
+      "n": 1
+    }
+  ],
+  "rely": {
+    "may": [
+      "pr-eclipse-collect-1434-d3be70b705ed original-callers: ready at `builds` by receipt `edbabc899e1f`: the task ran through with no network on the base and the bundle the receipt names.",
+      "pr-eclipse-collect-1434-d3be70b705ed: Compile a public caller against the complete digest-bound original implementation and API JARs on each revision. (Proof assembly line: The first local-only pin lacked both commits. The public pin recovered them and the offline caller build checked every captured dependency.)"
+    ],
+    "mayNot": [
+      "revision `8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6` of eclipse-collections is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `4AEE18F83AFDEB23`).",
+      "revision `88982ba82c3195039ace015ef8ba88ddc979cfe4` of eclipse-collections is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `4AEE18F83AFDEB23`)."
+    ]
+  }
+}

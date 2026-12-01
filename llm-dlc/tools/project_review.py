@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import sys
 
-from project_evidence import JobOutput, ROOT, digest, job_setup, load, ordered_inputs, original_jars, registered_plan, within, write
+from project_evidence import JobOutput, ROOT, digest, job_setup, load, ordered_inputs, original_jars, registered_plan, target_side, within, write
 from project_pr import Problem, atomic_text, folder, public_reason
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
@@ -29,6 +29,9 @@ def verify_target(directory, row, plan, handoff, job):
     ident, side = row["execution"], row["side"]
     source = next(c for c in plan["claims"] if c["id"] == row["claim"])
     task = source["tasks"][side]
+    asset = within(ROOT, plan["route"]["asset"])
+    target = load(asset / "target.json")
+    alias = target_side(target, side, handoff["revisions"][side])
     if receipt != base / "receipts" / task / ident / "result.json":
         raise Problem("receipt path does not bind the requested execution and task")
     data = load(receipt)
@@ -37,13 +40,13 @@ def verify_target(directory, row, plan, handoff, job):
     attempt = load(execution / "attempt.json")
     if (attempt.get("job") != job or attempt.get("id") != ident or attempt.get("task") != task
             or frozen["key"] != workflow.canonical_digest(frozen["inputs"])
-            or frozen["inputs"]["task"] != task or frozen["inputs"]["revisions"] != [side]):
+            or frozen["inputs"]["task"] != task or frozen["inputs"]["revisions"] != [alias]):
         raise Problem("the qualified receipt was not produced for this job, revision and task")
     claim = frozen["inputs"]["claim"]
     actual_claim = within(within(ROOT, plan["route"]["asset"]), claim["file"])
     if digest(actual_claim.read_bytes()) != claim["sha256"]:
         raise Problem("the target receipt evaluated another claim")
-    if (data["format"] != 2 or data["claim"]["target"]["revisions"] != {side: handoff["revisions"][side]}
+    if (data["format"] != 2 or data["claim"]["target"]["revisions"] != {alias: handoff["revisions"][side]}
             or data["conclusion"]["attempt"] != ident or data["conclusion"]["claim"] != data["claim"]["id"]):
         raise Problem("the target conclusion belongs to another revision or claim")
     try:
@@ -53,11 +56,11 @@ def verify_target(directory, row, plan, handoff, job):
     records = load(receipt.parent / "records/execution.json")["records"]
     verifier = next(r for r in records if r["kind"] == "verifier")["identities"]
     control = next(r for r in records if r["kind"] == "jvm-control" and r["status"] == "exited" and r["exitCode"] == 0)
-    prepared = {a["sha256"] for t in handoff["tasks"] for output in t["outputs"]
-                if output["contents"].get("step") == side for a in output["contents"].get("jars", [])}
-    cp = verifier["classpath"][side]
+    prepared_task = next(t for t in handoff["tasks"] if t["task"] == plan["route"]["setupTask"])
+    prepared = {a["sha256"] for a in original_jars(handoff, prepared_task)[side]}
+    cp = verifier["classpath"][alias]
     originals = [a["sha256"] for a in cp if a["role"] == "original"]
-    if (not originals or not set(originals) <= prepared or verifier["commits"] != {side: handoff["revisions"][side]}
+    if (not originals or not set(originals) <= prepared or verifier["commits"] != {alias: handoff["revisions"][side]}
             or control["identities"]["commit"] != handoff["revisions"][side] or verifier["executionId"] != ident
             or control["identities"]["executionId"] != ident or verifier["gaps"] != "strict"):
         raise Problem("the strict checker and the public JVM control must bind the original setup bytes")
@@ -73,7 +76,7 @@ def verify_target(directory, row, plan, handoff, job):
               "jdk": verifier.get("jdk"), "engine": verifier["engine"]}
     if adapter := claim.get("adapter"):
         correspondence = load(execution / "correspondence.json")
-        if not any(c["revision"] == side and c["entry"] == adapter["entry"] and c["cases"] == adapter["cases"]
+        if not any(c["revision"] == alias and c["entry"] == adapter["entry"] and c["cases"] == adapter["cases"]
                    and not c["disagreements"] for c in correspondence):
             raise Problem("the declared adapter has no successful correspondence control on this deployment")
         result.update(correspondence=relative(execution / "correspondence.json", directory), mapping=adapter["mapping"])
@@ -241,6 +244,8 @@ def collect(root, pair, view):
             "summary": plan["summary"], "revisions": plan["revisions"], "compare": pair["compare"],
             "submittedHead": pair["submittedHead"], "targetTip": pair["targetTip"], "previousReport": pair.get("previousReport"),
             "state": state, "claims": claims, "attempts": attempts, "freshBuilds": fresh_builds,
+            **({"setupRecord": relative(root / pair["setup"]["record"], directory)}
+               if not handoff and pair.get("setup", {}).get("record") and (root / pair["setup"]["record"]).is_file() else {}),
             "setup": handoff and {"lock": handoff["lock"], "jdk": handoff["jdk"], "tasks": [
                 {k: t[k] for k in ("task", "level", "receipt", "job", "jobStatus")} for t in handoff["tasks"]]},
             "preservation": {"controls": [c["id"] for c in claims if c["role"].lower() == "control"],
@@ -277,9 +282,11 @@ def render(review):
             else:
                 lines.append(f"**{label}.** Open. {row.get('blocker', '')}")
             lines.append("")
+    setup_link = (" · [Setup and original bytes](handoff.json)" if review.get("setup") else
+                  f" · [Recorded setup]({review['setupRecord']})" if review.get("setupRecord") else "")
     lines += [
              f"[{review['kind'].capitalize()} comparison]({review['compare']}) · [Submitted PR]({review['url']}) · "
-             "[Registered plan](plan.json) · [Setup and original bytes](handoff.json)", "", "## Caller claims", ""]
+             "[Registered plan](plan.json)" + setup_link, "", "## Caller claims", ""]
     for claim in review["claims"]:
         lines += [f"### {claim['role']} · {claim['id']}", "", claim["statement"], "", claim["domain"], "", claim["basis"], ""]
         for side, row in claim["sides"].items():

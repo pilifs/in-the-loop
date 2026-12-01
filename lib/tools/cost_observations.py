@@ -1,0 +1,153 @@
+"""Immutable test timing evidence and the input to the inventory writer."""
+from __future__ import annotations
+
+import gzip
+import json
+import math
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+import immutable
+
+FOLDER = Path("verification/test-costs")
+BASELINE = FOLDER / "baseline.json.gz"
+KINDS = ("run alone", "at most", "over 60 s", "unknown")
+
+
+def observation(root, *, attempt, tree, profile, language, file, name, scope, seconds, outcome, producer):
+    """A job attempt can name a test once in each profile. A retry names a different attempt."""
+    if not all(isinstance(s, str) and s for s in (attempt, tree, profile, file, name, producer)):
+        raise ValueError("a timing needs an attempt, tested tree, profile, test and producer")
+    if not re.fullmatch(r"[0-9a-f]{40,64}", tree) or Path(file).is_absolute() or ".." in Path(file).parts:
+        raise ValueError("a timing needs an immutable tree and repository-relative test")
+    if language not in ("rust", "python") or scope not in KINDS or outcome not in ("passed", "failed", "skipped"):
+        raise ValueError("unknown test language, measurement scope or outcome")
+    if (scope == "unknown") != (seconds is None) or (seconds is not None and
+            (type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds < 0)):
+        raise ValueError("invalid duration in seconds")
+    identity = dict(attempt=attempt, tree=tree, profile=profile, language=language, file=file, name=name)
+    key = immutable.digest(immutable.encoded(identity))
+    record = dict(schema="test-cost-observation/v1", identity=identity, producer=producer, scope=scope,
+                  value=seconds, unit="seconds", outcome=outcome)
+    record["sha256"] = immutable.digest(immutable.encoded(record))
+    path = root / FOLDER / "observations" / key[:2] / (key + ".json")
+    immutable.publish(path, immutable.encoded(record))
+    return path
+
+
+def baseline(root):
+    with gzip.open(root / BASELINE, "rt") as stream:
+        return json.load(stream)
+
+
+def decisions(root, frozen):
+    out = {lang: list(rows) for lang, rows in frozen["exceptions"].items()}
+    for path in sorted((root / FOLDER / "decisions").glob("*.json")):
+        decision = json.loads(path.read_text())
+        if decision["schema"] != "test-cost-decision/v1" or path.stem != immutable.digest(immutable.encoded(decision)):
+            raise ValueError(f"invalid tier decision at {path}")
+        out[decision["language"]].append(decision["row"])
+    return out
+
+
+def authorize(root, doc, listed):
+    if (not sys.stdin.isatty() or not sys.stdout.isatty() or
+            any(os.environ.get(k) for k in ("CODEX_THREAD_ID", "CLAUDE_CODE_SESSION_ID", "VERIFY_JOB_ID"))):
+        raise ValueError("adding a tier exception requires a person's estimate --list")
+    for language in ("rust", "python"):
+        for row in doc[language]:
+            if row["file"] + "::" + row["name"] not in listed:
+                continue
+            accepted = {k: row[k] for k in ("file", "name", "retier", "ignored") if k in row}
+            if row.get("retier") != "pending" and "proxy: none yet" not in (row.get("ignored") or ""):
+                continue
+            doc_ = dict(schema="test-cost-decision/v1", language=language, row=accepted,
+                        sourceSha256=immutable.digest((root / row["file"]).read_bytes()), authority="estimate --list")
+            data = immutable.encoded(doc_)
+            immutable.publish(root / FOLDER / "decisions" / (immutable.digest(data) + ".json"), data)
+
+
+def events(root):
+    for path in sorted((root / FOLDER / "observations").glob("*/*.json")):
+        record = json.loads(path.read_bytes())
+        checksum = record.pop("sha256")
+        identity = record["identity"]
+        if (checksum != immutable.digest(immutable.encoded(record)) or
+                path.stem != immutable.digest(immutable.encoded(identity)) or
+                record["schema"] != "test-cost-observation/v1" or record["unit"] != "seconds"):
+            raise ValueError(f"invalid timing identity or units at {path}")
+        yield record, "timing:" + path.stem
+
+
+def apply(sample, record, source):
+    scope, val = record["scope"], record["value"]
+    if record["outcome"] == "skipped" or scope == "unknown":
+        return
+    if scope == "run alone":
+        sample["single"].append((val, source))
+    elif scope == "over 60 s":
+        sample["over_60"].append(source)
+    elif scope == "at most":
+        candidate = (val, source)
+        if not sample["bound"] or candidate < tuple(sample["bound"]):
+            sample["bound"] = candidate
+    else:
+        raise ValueError(f"unknown measurement scope {scope}")
+
+
+def project(root, frozen, tests, aggregate):
+    """Use the existing single/over-60/bound precedence and median for combined evidence."""
+    rows = {}
+    for language, items in tests.items():
+        for t in items:
+            key = (language, t["file"], t["name"])
+            sample = frozen["evidence"][language].get(t["file"] + "::" + t["name"], {})
+            rows[key] = (sample, [])
+    for record, source in events(root):
+        identity = record["identity"]
+        hit = rows.get(tuple(identity[k] for k in ("language", "file", "name")))
+        if hit is not None:
+            hit[1].append((record, source))
+    result = {}
+    for key, (history, new) in rows.items():
+        sample = {"single": list(history.get("single", [])), "over_60": list(history.get("over_60", [])),
+                  "bound": history.get("bound")}
+        for record, source in new:
+            apply(sample, record, source)
+        result[key] = aggregate(sample)
+    return result
+
+
+def collect_raw(root, raw, attempt, tree, source, ci):
+    """Use actual nextest attempts, including failures before success, and measured unittest cases."""
+    rust = {}
+    for t in ci.rust_tests(root):
+        binary = t["binary"]
+        target = ("jvmcontract::" + Path(binary).stem if binary.startswith("tests/") else
+                  "jvmcontract::bin/jvmcontract" if binary == "src/main.rs" else "jvmcontract")
+        rust[(target, t["name"])] = t["file"]
+    count = 0
+    for path in sorted((raw / "watch").glob("*.json")):
+        row = json.loads(path.read_text())
+        key = (row["binary"], row["name"])
+        if key not in rust:
+            raise ValueError(f"nextest measurement cannot be bound to a source test: {key}")
+        observation(root, attempt=f"{attempt}.{row.get('attempt') or 1}", tree=tree,
+                    profile=row.get("build_profile") or row.get("profile") or "nextest", language="rust",
+                    file=rust[key], name=key[1], scope="run alone", seconds=row["wall_s"],
+                    outcome="passed" if row["exit"] == 0 else "failed", producer=source)
+        count += 1
+    python = raw / "python.jsonl"
+    if python.is_file():
+        for line in python.read_text().splitlines():
+            row = json.loads(line)
+            if not row.get("name"):
+                continue
+            name = ".".join(row["name"].split(".")[-2:])
+            observation(root, attempt=attempt, tree=tree, profile="unittest", language="python", file=row["file"],
+                        name=name, scope="run alone", seconds=row["wall_s"], outcome=row["status"], producer=source)
+            count += 1
+    return count

@@ -1,0 +1,86 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "assembly-eclipse-collections-1434",
+  "created": "2026-12-01T01:55:31+00:00",
+  "title": "Pin and prepare Fixed a bug in addAllAtIndex method. Closes #1433.",
+  "askedBy": "Proof assembly line mixed acceptance",
+  "resolveFrom": [],
+  "sources": [
+    {
+      "name": "eclipse-collections",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+      "url": "https://github.com/eclipse-collections/eclipse-collections.git"
+    }
+  ],
+  "tools": [
+    {
+      "kind": "jdk",
+      "id": "jdk-21",
+      "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Each recorded original archive is a separate verified read."
+    },
+    "reads": [
+      {
+        "path": "/home/filip/.cache/in-the-loop/targets/sha256/c6/c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+        "sha256": "c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b"
+      },
+      {
+        "path": "/home/filip/.cache/in-the-loop/targets/sha256/5a/5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+        "sha256": "5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae"
+      },
+      {
+        "path": "/home/filip/.cache/in-the-loop/targets/sha256/10/10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+        "sha256": "10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75"
+      },
+      {
+        "path": "/home/filip/.cache/in-the-loop/targets/sha256/fe/fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+        "sha256": "fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f"
+      }
+    ],
+    "view": {
+      "env": "ASSEMBLY_INPUTS"
+    }
+  },
+  "cases": [
+    {
+      "case": "pr-eclipse-collect-1434-d3be70b705ed",
+      "source": "eclipse-collections",
+      "pullRequest": "https://github.com/eclipse-collections/eclipse-collections/pull/1434",
+      "revisions": {
+        "parent": "8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+        "fix": "88982ba82c3195039ace015ef8ba88ddc979cfe4"
+      },
+      "tasks": [
+        {
+          "name": "original-callers",
+          "level": "builds",
+          "title": "Compile one public caller against each captured original classpath",
+          "steps": [
+            {
+              "name": "both",
+              "run": "python3 verification/experiments/proof-assembly-line/deployment.py examples/359-eclipse-boolean-list-insertion /home/filip/.cache/in-the-loop/targets/sha256 /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "deployment.json",
+              "contains": "classpath"
+            }
+          ],
+          "resources": {
+            "cpus": 1,
+            "memory": "1G",
+            "duration": "2m"
+          }
+        }
+      ],
+      "jdk": "jdk-21"
+    }
+  ],
+  "pinNetwork": "fetch"
+}

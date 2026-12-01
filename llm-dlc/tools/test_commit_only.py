@@ -107,6 +107,22 @@ class CommitOnly(unittest.TestCase):
             self.assertEqual(sync.unpublished_commits(), [])
 
     @cost("tool")
+    def test_a_late_edit_to_an_excluded_new_file_does_not_publish_a_conflict(self):
+        self.write("jobs/ours.txt", "job")
+        self.write("lib/theirs.txt", "first edit")
+        other, _ = sync.set_aside(["jobs"])
+        self.jj("describe", "-m", "Only the job")
+        self.write("lib/theirs.txt", "second edit")
+        self.write("lib/late.txt", "a new file")
+        ident = self.jj("log", "-r", "@", "--no-graph", "-T", "change_id").strip()
+        self.jj("new")
+        sync.put_back(other, ident, ["jobs"])
+        self.assertEqual(self.jj("log", "-r", "@- & conflicts()", "--no-graph", "-T", "change_id"), "")
+        self.assertEqual(self.jj("diff", "-r", "@-", "--name-only").split(), ["jobs/ours.txt"])
+        self.assertEqual((self.root / "lib/theirs.txt").read_text(), "second edit")
+        self.assertEqual((self.root / "lib/late.txt").read_text(), "a new file")
+
+    @cost("tool")
     def test_with_nothing_else_changed_nothing_is_set_aside(self):
         self.write("verification/findings.md", "VF-1\n")
         self.assertEqual(self.commit(["verification"], "Record a finding"), [])

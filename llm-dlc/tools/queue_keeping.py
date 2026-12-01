@@ -72,8 +72,10 @@ def collect(run: Run) -> dict | None:
     with writer(root):
         status = queue(root)
         # Results that are back, or results an earlier collect wrote here and no commit followed (its keeper was stopped).
-        if not status or not (in_state(status, "finished") or status.get("collectedNotCommitted")):
-            return None
+        staging = root / "verification/.state/assembly-staging"
+        interrupted = staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None
+        if not status or not (in_state(status, "finished") or status.get("collectedNotCommitted") or interrupted):
+            return project_deliveries(run)
         r = pipeline(root, "collect", "--json")
         try:
             said = json.loads(r.stdout) if r.returncode == 0 else None
@@ -83,6 +85,8 @@ def collect(run: Run) -> dict | None:
             raise Problem(f"pipeline.py collect failed: {(r.stderr or r.stdout).strip()[-600:]}")
         ids = [row["id"] for row in said["collected"]] + [row["id"] for row in said.get("uncommitted") or []]
         if not ids:
+            if said.get("integrityFailures"):
+                return {"collected": [], "attention": said["integrityFailures"]}
             return None  # every result here was collected before and is committed: nothing new to commit
         title, body = said["commit"]["summary"], said["commit"]["body"]
         hooks = [h for h in said.get("hooks") or [] if h.get("exitCode")]
@@ -91,12 +95,15 @@ def collect(run: Run) -> dict | None:
                             "-m", title, "-m", f"{body} Collected by the watcher of the {run.name} run, which keeps the "
                                                f"queue while the run is under way."],
                            cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    results, attention = [], []
+    results, attention = [], list(said.get("integrityFailures") or [])
     for job in ids:
         try:
             result = json.loads(((layout.find_result(root, job) or root / layout.result_rel(job)) / "result.json").read_text())
         except (OSError, ValueError):
             result = {}
+        owners = result.get("job", {}).get("spec", {}).get("labels", {}).get("proof-producer") or []
+        if owners and run.name not in owners:
+            continue
         row = {"id": job, "status": result.get("status", "?"), "summary": result.get("summary")}
         flags = list(result.get("attention") or []) + [f"output not applied: {f}" for f in
                                                        (result.get("collected") or {}).get("conflicts") or []]
@@ -107,9 +114,27 @@ def collect(run: Run) -> dict | None:
         attention.append({"id": None, "status": "hook failed", "summary": f"after collect: {hook['command']}: exit {hook['exitCode']}",
                           "attention": [hook.get("output") or ""]})
     out = {"collected": results, "attention": attention, "commit": head_change(root)}
+    project_deliveries(run)  # Own attempts returned above, with durable history available from status.
     if c.returncode != 0:
         out["commitReported"] = (c.stderr or c.stdout).strip()[-600:]
     return out
+
+
+def project_deliveries(run, *, history=False):
+    """The origin can always reread its inbox, including after another watcher's successful collect."""
+    folder = run.root / "verification/assembly/notifications" / run.name
+    if not folder.is_dir():
+        return None
+    seen = set(run.read().get("assemblyDelivered") or [])
+    reports = [json.loads(p.read_bytes()) for p in sorted(folder.glob("*.json")) if history or p.stem not in seen]
+    if not reports:
+        return None
+    if not history:
+        run.update(assemblyDelivered=sorted(seen | {r["attempt"] for r in reports}))
+    rows = [{"id": r["job"], "attempt": r["attempt"], "case": r["case"], "generation": r["generation"],
+             "status": r["status"], "receipt": r["receiptSha256"], "attention": r.get("attention", []),
+             "integration": r.get("integration", [])} for r in reports]
+    return {"collected": rows, "attention": [r for r in rows if r["status"] != "passed" or r["attention"] or r["integration"]]}
 
 
 def start_runner(run: Run, status: dict) -> dict | None:
@@ -199,6 +224,16 @@ def tend(run: Run) -> dict | None:
         return {"kind": "attention", "what": f"the results that are back could not be collected: {e}",
                 "note": "read why and put it right if it is small (the run-verification skill's step 3); else tell the user"}
     run.update(collectFailed=None)
+    if (run.read().get("workspace") or "").startswith("proof-line-"):
+        import brief_queue
+        data = brief_queue.read(run.root)
+        if data.get("assembly") and brief_queue.proof_line.prefix(data["entries"]):
+            dispatch = brief_queue.cmd_next(run.root, False)
+            if dispatch.get("startedRuns"):
+                if got:
+                    got["dispatch"] = dispatch["startedRuns"]
+                else:
+                    return {"kind": "assembly", "startedRuns": dispatch["startedRuns"]}
     if got:
         return {"kind": "results", **got,
                 "note": "say what came back in a line. Triage each one in `attention` as the run-verification skill's "

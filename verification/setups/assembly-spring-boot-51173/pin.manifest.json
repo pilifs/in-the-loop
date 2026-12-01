@@ -1,0 +1,51 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "assembly-spring-boot-51173-pin",
+ "title": "Pin the inputs of the setup assembly-spring-boot-51173",
+ "created": "2026-12-01T01:55:31+00:00",
+ "submitted": {
+  "by": "Proof assembly line mixed acceptance"
+ },
+ "template": {
+  "purpose": "resolve",
+  "labels": {
+   "setup": [
+    "assembly-spring-boot-51173"
+   ]
+  },
+  "requires": [
+   "git"
+  ],
+  "resources": {
+   "cpus": 1,
+   "memory": "1G",
+   "duration": "5m"
+  },
+  "source": {
+   "revision": "87dd6c80b4cd1a6df692e4be6b833a77d99592f4"
+  }
+ },
+ "rows": [
+  {
+   "row": "pin",
+   "override": {
+    "title": "Pin the inputs of the setup assembly-spring-boot-51173",
+    "description": "The pin job of the setup request verification/setups/assembly-spring-boot-51173/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+    "environment": {
+     "network": "none"
+    },
+    "steps": [
+     {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/assembly-spring-boot-51173/request.json --run --out verification/setups/assembly-spring-boot-51173/pins.json --inputs ccc64274b7239ffdc613b7a1abffa03de8ef1158e1e8a3b7646f17487b9277e8"
+     }
+    ],
+    "outputs": [
+     "verification/setups/assembly-spring-boot-51173/pins.json"
+    ],
+    "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+   }
+  }
+ ]
+}

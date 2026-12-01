@@ -67,6 +67,10 @@ def _digits(version):
 
 
 def home(feature_):
+    if locked := os.environ.get("TARGETS_JDK_HOME"):
+        candidate = Path(locked)
+        version = release(candidate).get("JAVA_VERSION")
+        return str(candidate) if version and feature(version) == str(feature_) and (candidate / "bin/java").is_file() else None
     return homes().get(str(feature_))
 
 

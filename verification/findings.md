@@ -37,19 +37,6 @@ Use one registered observation to check all three T05.4 facts from the same invo
 
 - **Closes when**: each acceptance check passes through its normal product entry point, with its regression evidence linked here. Start with the JAR comparison, for which the original build discrepancy and review are already recorded.
 
-### VF-094: `brief_queue.py prove` queues a PR in the copy of the queue of whatever checkout runs it, which the watcher may never read
-
-- **Status**: open, for an upcoming workflow brief (the user, 2026-12-01).
-- **Raised**: 2026-12-01 by the advisor session, from what the watcher found after entry 35 (in-the-loop-project-pr-proof-workflow) ended.
-- **Found**:
-  - **What happens:** the queue file, `llm-dlc/loop-summaries/queue.json`, is gitignored, so every checkout and workspace keeps its own. `brief_queue.py prove` (and `add` given a URL) writes to the one beside its own copy of the script (`REPO`, unless `--root` is given). The watcher runs the queue of the default checkout.
-  - **The case:** entry 35's agent tested `prove` from its run workspace, `in-the-loop-foundation-domain-streams`, on 2026-11-30 at about 00:13. Three Proof Workflow entries were written there: `pr-commons-cli-443-4dde07de0306`, `pr-commons-io-879-0f0080995bae` and `pr-junit-framework-5839-1c0bc5216158`, each set to generate on Astra. `brief_queue.py status` in the default checkout listed none of them, and nothing would ever have run them. They were test submissions, and the run had produced fresh evidence for the three PRs anyway, so the user decided they are not to run.
-  - **The committed log disagrees with the live queue:** the three `add` lines did reach `llm-dlc/loops/queue.jsonl`, through entry 35's landing. The watcher resolved a conflict there as an append-only merge. `brief_queue.py` never rebuilds `queue.json` from the log, so the entries cannot run. But the log now records adds that the live queue never had, and a reader of the log alone would count three Proof Workflow entries that do not exist.
-  - **Why it matters:** the Proof Workflow's promise is that a maintainer submits a URL and it runs. Run from anywhere but the default checkout, a submission is accepted and then silently goes nowhere.
-- **Needs**: one queue for the machine, whichever checkout `prove` or `add` runs from. For example, the queue file lives in the machine's state folder, as the fetch queue does, or a workspace's `brief_queue.py` writes to the default checkout's queue. Failing that, `prove` should refuse, or warn, when its queue is not the one the watcher reads. `status` could also say which file it read, and the log should record which queue an add went to.
-- **Tracked in**: this entry; the Proof Workflow brief (the watcher's note "After the run: submissions made from a workspace").
-- **Closes when**: a `prove` run from a workspace other than the default checkout puts its entry where the watcher's `status` lists it and `next` reaches it, or is refused with that reason.
-
 ### VF-093: Commons CLI #443's refuted column prediction was our claim's error, not an upstream bug; the claim needs restating and a retest
 
 - **Status**: open. The upstream candidate is dismissed and stays out of VF-065 (the user, 2026-12-01). What remains is the local claim: restate it, then retest.
@@ -81,22 +68,6 @@ Use one registered observation to check all three T05.4 facts from the same invo
 - **Found**: the public caller passes its own writer to `HelpFormatter.printHelp`. The strict checker for `PublicCaller#aligned(int)` reaches a read of `java.lang.System.out` on both pins and returns unverifiable. Separate original JVMs evaluated the same predicate for every registered padding value. The submitted revision refutes the stronger fixed-column prediction at 6, 7 and 8. [Pinned plan, original readbacks and checker receipts](../verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md)
 - **Needs**: a product brief may investigate sound treatment of the stream read when an explicit writer is supplied, with a control where the default stream is observable. The project needs no credentials or intent clarification.
 - **Closes when**: strict verification on the original selected classpath gets past that operation with a justified model or binding, and the control preserves an observable use of the default stream.
-
-### VF-091: `single_run.py land` committed a merge with conflicted job outputs and reported it as an ordinary merge
-
-- **Status**: open, product work in `single_run.py land` (and the result collector, for the cause).
-- **Raised**: 2026-11-29 by the watcher, landing the T01-T10 domain run (`tqlnmtrn`).
-- **Found**:
-  - **What happened.** `land` answered `"landed": "merged: the line had moved since the workspace was made"` and named the merge commit, with no word of a conflict. The commit held 2-sided conflicts in `verification/merged-pr-links/t01-t10/measurements/T05.json` and `T06.json`: conflict markers in place of JSON. `land` is meant to take back a merge that conflicts in real work and say where.
-  - **How the two sides came apart.** The domain agent ran several jobs a case that write the same measurement file. The collector in the default checkout applied an earlier job's output to the line. When the newest jobs (`…-t05-e1f4d165`, `…-t06-2bdc5ebd`) came back, the collector found the file changed since their commit and kept their outputs in the results only ("output not applied"). The agent's workspace held the newest versions. So the line and the workspace each changed the same file.
-  - **How it was settled.** The watcher took both files from the agent's line (`jj restore --from foundation-domain-streams@- --into tqlnmtrn`). Each now matches the newest passing job's output byte for byte (T05 `1a039bd3fe79`, T06 `cb21d0679107`), parses as JSON, and `check` gives 0 errors.
-- **Second case, 2026-12-01, proof assembly line.** The agent resubmitted the Commons Lang, Eclipse Collections and Spring Boot pin jobs with `source.revision` set to the clean commit `87dd6c80b4cd`. Three successive revisions above it carried the same two-sided conflict in `llm-dlc/tools/proof_line.py`, with one side deleting the file: `rlqpxrkr` (`6b590cde1457`), `kumtukum` (`c2a6c5bd3aeb`), and `ypzvnllo` (`7823102dbfec`). The watcher caught this before landing. Re-pinning selected clean job inputs while leaving the conflicted revisions in the proposed landing history.
-- **Where the checks differ.** Landing inspects the resulting working copy. A later revision can resolve a conflict and leave a clean tip while still bringing the conflicted ancestor onto the integration line. Checkpoint scans every newly exposed revision and would refuse that history. [Landing](../llm-dlc/tools/landing.py) · [Checkpoint](../llm-dlc/tools/checkpoint.py)
-- **Needs**:
-  - Before moving the integration line, inspect every revision the landing would introduce, including ancestors brought in through a merge. If any is conflicted, refuse and report its revision and conflicted paths. This gives the author the information needed to repair the unpublished line.
-  - `land` should treat any conflicted path the merge leaves, outside the generated trace files it regenerates, as a conflict in real work. It should take the merge back and name the paths, as its contract says.
-  - Separately, the collector could leave a run's own outputs to the run when the run's workspace will bring a newer version, or `land` could prefer the workspace's side for job outputs that the line only has from an older result.
-- **Closes when**: regression tests cover both cases. A merge that creates a conflict in a job output must report the path and take back the merge. A clean tip above a conflicted parent must be refused on both fast-forward and merge landings, with the offending revision and path reported and the integration line still at its original commit. A clean incoming history must still land.
 
 ### VF-086: setup.py's default task job holds each step to the whole task's test promise, and looks for reports in the wrong place
 
@@ -626,35 +597,6 @@ Use one registered observation to check all three T05.4 facts from the same invo
   4. **Make commits fast enough not to background.** The ~15-minute `check` is the root pressure (see the slow `review show` too).
 - **When it closes**: a setup or domain run can wait for its own long commit without hanging, and a hung wait can be cleared by the watcher with a sanctioned command.
 - **Update 2026-11-28** (the generic-jobs-pipeline run, [results](../llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md)): the waits a keeper or an agent needs are commands with a typed answer, so none has to match a process by its command line: `wait --json` (`finished`, `no-runner`, `timeout`) and `wait --batch NAME --json` (`settled`, `timeout`, `unknown`), and the watcher's keeper reads the runner's state from the lifecycle view. What this finding asks of a hung run (`single_run.py unhang`) is as it was.
-
-### VF-068: merging a promotion's record back conflicts in the manifest of a session that kept working after the freeze
-
-- **Status**: open. The tooling needs fixing. Until then, each occurrence needs the user's decision, because agents may not edit `llm-dlc/traces/`. This occurrence is resolved: with the user's permission the watcher took the line's side whole and committed the merge (wzsnyuzr).
-- **Raised**: 2026-11-25 by the watcher, from the advisor's draft, at the user's request, after promotion `20261125T102804Z-6994ae80fc8f` (`main` 867fa025 → be470ab3, 360 commits).
-- **What happened.**
-  - The promotion froze `develop` at 6994ae80, uploaded the frozen commits' logs, and put its publication record commit `C` on top. The record adds the logs' URLs in their sessions' manifests (`llm-dlc/specification.md`, *Promotions*: "The publication record").
-  - Meanwhile the default line moved on. `develop` had moved too, so `C` had to be merged into the working line; the spec says "the generated files are regenerated".
-  - The merge conflicted in one session's `llm-dlc/traces/01a2115c-9513-7e00-92f4-2bec1d881ba5/manifest.json`. That is the trace of the **persistent brief-generation session** (Codex `ea63c5f6`), which the frozen commits of entry 6 reference. After the freeze it continued with entry 8 and committed again.
-    - **The promotion's side:** status `ended`, 6 logs, all with `url`, current log `04da…`.
-    - **The line's side:** status `open`, 10 logs (the same 5 older ones with `url: null`, 4 newer, `04da…` dropped), current log `b1ca…`.
-  - `sync.py regenerate` refuses while a session file is conflicted, by design. Agents may not edit `llm-dlc/traces/` (CLAUDE.md). A scripted field merge by the watcher was rightly refused.
-  - The queue paused at entry 8's checkpoint, since that revision is not a descendant of `develop`, until the user decided (2026-11-25: take the line's side).
-- **Why it recurs.**
-  - `cmd_regenerate` assumes that "every input (a session's manifest and metrics.json) is in a directory of its own, so it merges cleanly". That holds only when one line writes a session's files.
-  - A session that spans a promotion is written on both sides: the promotion adds URLs, and the line adds logs, commits and status.
-  - The queue's sessions are persistent by design: the domain session (`session=previous`) and the generation session (`generateSession=previous`). So almost every promotion taken while the queue runs will meet this, and so will any long watcher or advisor session that commits.
-- **The safe manual resolution, this time.**
-  - Take the **line's** side whole (`jj restore --from <line parent> <manifest>`), then `sync.py regenerate`, commit and checkpoint.
-  - Checked by the advisor: no commit's `LLM-Trace` names the dropped log `04da…`. So only the URLs of the 5 already-published logs are missing on `develop`, and the next promotion re-fills them from the store (`remote_matches`). `main` keeps its copy with the URLs.
-  - The promotion's side would be wrong: it drops 4 logs that entry 8's commits name, which `check` would report.
-- **The fix (to build).** When a session's `manifest.json` conflicts in this merge (or any merge), resolve it in the tool, field by field:
-  - the **union** of `logs`, keyed by SHA-256;
-  - each log's `url` from whichever side has one;
-  - the line's side for the session's live fields (`status`, `ended`, `log`, `commits`, `stats`, `context_windows`, …);
-  - then regenerate.
-
-  Do it in `promote`'s merge into `develop` and in `regenerate` (or `sync.py sync`), with a test of a session committed on both sides. Keep refusing a conflict in anything else under a session's folder.
-- **When it closes**: a promotion taken while a persistent session keeps committing merges back without a person.
 
 ### VF-067: three successor launches still need 12 signed Ubuntu packages; approved for a later beyond-jbmc follow-up
 
@@ -2043,6 +1985,65 @@ that did not execute can also cause refusal.
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-094: `brief_queue.py prove` queues a PR in the copy of the queue of whatever checkout runs it, which the watcher may never read
+
+- **Status**: Closed 2026-12-01. Project intake resolves the default jj workspace and records the queue and input position. A second-workspace submission is visible to the default watcher's status and reaches its generation handoff. [Workspace regression](../llm-dlc/tools/test_workspaces.py)
+- **Raised**: 2026-12-01 by the advisor session, from what the watcher found after entry 35 (in-the-loop-project-pr-proof-workflow) ended.
+- **Found**:
+  - **What happens:** the queue file, `llm-dlc/loop-summaries/queue.json`, is gitignored, so every checkout and workspace keeps its own. `brief_queue.py prove` (and `add` given a URL) writes to the one beside its own copy of the script (`REPO`, unless `--root` is given). The watcher runs the queue of the default checkout.
+  - **The case:** entry 35's agent tested `prove` from its run workspace, `in-the-loop-foundation-domain-streams`, on 2026-11-30 at about 00:13. Three Proof Workflow entries were written there: `pr-commons-cli-443-4dde07de0306`, `pr-commons-io-879-0f0080995bae` and `pr-junit-framework-5839-1c0bc5216158`, each set to generate on Astra. `brief_queue.py status` in the default checkout listed none of them, and nothing would ever have run them. They were test submissions, and the run had produced fresh evidence for the three PRs anyway, so the user decided they are not to run.
+  - **The committed log disagrees with the live queue:** the three `add` lines did reach `llm-dlc/loops/queue.jsonl`, through entry 35's landing. The watcher resolved a conflict there as an append-only merge. `brief_queue.py` never rebuilds `queue.json` from the log, so the entries cannot run. But the log now records adds that the live queue never had, and a reader of the log alone would count three Proof Workflow entries that do not exist.
+  - **Why it matters:** the Proof Workflow's promise is that a maintainer submits a URL and it runs. Run from anywhere but the default checkout, a submission is accepted and then silently goes nowhere.
+- **Needs**: one queue for the machine, whichever checkout `prove` or `add` runs from. For example, the queue file lives in the machine's state folder, as the fetch queue does, or a workspace's `brief_queue.py` writes to the default checkout's queue. Failing that, `prove` should refuse, or warn, when its queue is not the one the watcher reads. `status` could also say which file it read, and the log should record which queue an add went to.
+- **Tracked in**: this entry; the Proof Workflow brief (the watcher's note "After the run: submissions made from a workspace").
+- **Closes when**: a `prove` run from a workspace other than the default checkout puts its entry where the watcher's `status` lists it and `next` reaches it, or is refused with that reason.
+
+### VF-091: `single_run.py land` committed a merge with conflicted job outputs and reported it as an ordinary merge
+
+- **Status**: Closed 2026-12-01. Landing and collection share the integration lock. The landing writer checks incoming revisions and the landed tree for real conflicts. An input with a conflicted job output names the path, leaves the line in place, and an independent producer lands. [Landing regression](../llm-dlc/tools/test_landing.py) The second case below (a clean tip above a conflicted ancestor, added on the line on 2026-12-01) is refused by the same check: the landing refuses any conflicted revision in the incoming range (`(@-..incoming) & conflicts()` in `llm-dlc/tools/landing.py`).
+- **Raised**: 2026-11-29 by the watcher, landing the T01-T10 domain run (`tqlnmtrn`).
+- **Found**:
+  - **What happened.** `land` answered `"landed": "merged: the line had moved since the workspace was made"` and named the merge commit, with no word of a conflict. The commit held 2-sided conflicts in `verification/merged-pr-links/t01-t10/measurements/T05.json` and `T06.json`: conflict markers in place of JSON. `land` is meant to take back a merge that conflicts in real work and say where.
+  - **How the two sides came apart.** The domain agent ran several jobs a case that write the same measurement file. The collector in the default checkout applied an earlier job's output to the line. When the newest jobs (`…-t05-e1f4d165`, `…-t06-2bdc5ebd`) came back, the collector found the file changed since their commit and kept their outputs in the results only ("output not applied"). The agent's workspace held the newest versions. So the line and the workspace each changed the same file.
+  - **How it was settled.** The watcher took both files from the agent's line (`jj restore --from foundation-domain-streams@- --into tqlnmtrn`). Each now matches the newest passing job's output byte for byte (T05 `1a039bd3fe79`, T06 `cb21d0679107`), parses as JSON, and `check` gives 0 errors.
+- **Second case, 2026-12-01, proof assembly line.** The agent resubmitted the Commons Lang, Eclipse Collections and Spring Boot pin jobs with `source.revision` set to the clean commit `87dd6c80b4cd`. Three successive revisions above it carried the same two-sided conflict in `llm-dlc/tools/proof_line.py`, with one side deleting the file: `rlqpxrkr` (`6b590cde1457`), `kumtukum` (`c2a6c5bd3aeb`), and `ypzvnllo` (`7823102dbfec`). The watcher caught this before landing. Re-pinning selected clean job inputs while leaving the conflicted revisions in the proposed landing history.
+- **Where the checks differ.** Landing inspects the resulting working copy. A later revision can resolve a conflict and leave a clean tip while still bringing the conflicted ancestor onto the integration line. Checkpoint scans every newly exposed revision and would refuse that history. [Landing](../llm-dlc/tools/landing.py) · [Checkpoint](../llm-dlc/tools/checkpoint.py)
+- **Needs**:
+  - Before moving the integration line, inspect every revision the landing would introduce, including ancestors brought in through a merge. If any is conflicted, refuse and report its revision and conflicted paths. This gives the author the information needed to repair the unpublished line.
+  - `land` should treat any conflicted path the merge leaves, outside the generated trace files it regenerates, as a conflict in real work. It should take the merge back and name the paths, as its contract says.
+  - Separately, the collector could leave a run's own outputs to the run when the run's workspace will bring a newer version, or `land` could prefer the workspace's side for job outputs that the line only has from an older result.
+- **Closes when**: regression tests cover both cases. A merge that creates a conflict in a job output must report the path and take back the merge. A clean tip above a conflicted parent must be refused on both fast-forward and merge landings, with the offending revision and path reported and the integration line still at its original commit. A clean incoming history must still land.
+
+### VF-068: merging a promotion's record back conflicts in the manifest of a session that kept working after the freeze
+
+- **Status**: Closed 2026-12-01. The trace writer recognizes a freeze that changed only canonical publication URLs and preserves the continuing session and its other logs. A real two-parent jj merge retained the published digest and the newer log. A content or withdrawal change still requires its existing review. [Freeze regression](../llm-dlc/tools/test_workspaces.py)
+- **Raised**: 2026-11-25 by the watcher, from the advisor's draft, at the user's request, after promotion `20261125T102804Z-6994ae80fc8f` (`main` 867fa025 → be470ab3, 360 commits).
+- **What happened.**
+  - The promotion froze `develop` at 6994ae80, uploaded the frozen commits' logs, and put its publication record commit `C` on top. The record adds the logs' URLs in their sessions' manifests (`llm-dlc/specification.md`, *Promotions*: "The publication record").
+  - Meanwhile the default line moved on. `develop` had moved too, so `C` had to be merged into the working line; the spec says "the generated files are regenerated".
+  - The merge conflicted in one session's `llm-dlc/traces/01a2115c-9513-7e00-92f4-2bec1d881ba5/manifest.json`. That is the trace of the **persistent brief-generation session** (Codex `ea63c5f6`), which the frozen commits of entry 6 reference. After the freeze it continued with entry 8 and committed again.
+    - **The promotion's side:** status `ended`, 6 logs, all with `url`, current log `04da…`.
+    - **The line's side:** status `open`, 10 logs (the same 5 older ones with `url: null`, 4 newer, `04da…` dropped), current log `b1ca…`.
+  - `sync.py regenerate` refuses while a session file is conflicted, by design. Agents may not edit `llm-dlc/traces/` (CLAUDE.md). A scripted field merge by the watcher was rightly refused.
+  - The queue paused at entry 8's checkpoint, since that revision is not a descendant of `develop`, until the user decided (2026-11-25: take the line's side).
+- **Why it recurs.**
+  - `cmd_regenerate` assumes that "every input (a session's manifest and metrics.json) is in a directory of its own, so it merges cleanly". That holds only when one line writes a session's files.
+  - A session that spans a promotion is written on both sides: the promotion adds URLs, and the line adds logs, commits and status.
+  - The queue's sessions are persistent by design: the domain session (`session=previous`) and the generation session (`generateSession=previous`). So almost every promotion taken while the queue runs will meet this, and so will any long watcher or advisor session that commits.
+- **The safe manual resolution, this time.**
+  - Take the **line's** side whole (`jj restore --from <line parent> <manifest>`), then `sync.py regenerate`, commit and checkpoint.
+  - Checked by the advisor: no commit's `LLM-Trace` names the dropped log `04da…`. So only the URLs of the 5 already-published logs are missing on `develop`, and the next promotion re-fills them from the store (`remote_matches`). `main` keeps its copy with the URLs.
+  - The promotion's side would be wrong: it drops 4 logs that entry 8's commits name, which `check` would report.
+- **The fix (to build).** When a session's `manifest.json` conflicts in this merge (or any merge), resolve it in the tool, field by field:
+  - the **union** of `logs`, keyed by SHA-256;
+  - each log's `url` from whichever side has one;
+  - the line's side for the session's live fields (`status`, `ended`, `log`, `commits`, `stats`, `context_windows`, …);
+  - then regenerate.
+
+  Do it in `promote`'s merge into `develop` and in `regenerate` (or `sync.py sync`), with a test of a session committed on both sides. Keep refusing a conflict in anything else under a session's folder.
+- **When it closes**: a promotion taken while a persistent session keeps committing merges back without a person.
+
 
 ### VF-090: two door gaps in jobs/readiness.py that an older Gradle build meets: the first source's version list, and an init script buildSrc never reads
 - **Status**: closed 2026-11-30 in the project PR workflow implementation.

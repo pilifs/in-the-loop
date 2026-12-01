@@ -302,6 +302,21 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                       f"a run of another name works elsewhere")
     brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
     folder, made = workspace_folder(run, workspace) if workspace else (run.root, False)
+    if workspace and workspace.startswith("proof-line-"):
+        marker = folder / "verification/.state/assembly-worker"
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        scope = os.environ.get("ITL_PROOF_SCOPE")
+        if scope:
+            sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+            from assembly_records import identity
+            claim = json.loads(scope)
+            identity({"labels": {"proof-line": [claim["case"]], "proof-generation": [claim["generation"]],
+                                 "proof-producer": [claim["producer"]]}})
+            if marker.is_file() and marker.stat().st_size and json.loads(marker.read_bytes())["case"] != claim["case"]:
+                raise Problem("this workspace belongs to a different project comparison")
+            marker.write_text(scope)
+        else:
+            marker.touch()
     # A run restarted in its own workspace starts from the line when it can (VF-070, item 7): what the watcher
     # collected for it while it was stopped (its jobs' results) is committed on the line, not in the workspace, and an
     # agent that does not see it reads "recorded on another head", or waits for a commit that is already there. Moved
@@ -1237,7 +1252,10 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         if args.command == "message":
             return cmd_message(run, text_of(args.text, args.file, "the message"))
         if args.command == "status":
-            print(json.dumps(state(run), indent=1))
+            status = state(run)
+            if notices := queue_keeping.project_deliveries(run, history=True):
+                status["projectNotifications"] = notices
+            print(json.dumps(status, indent=1))
             return 0
         if args.command == "summary":
             if args.change_plan:

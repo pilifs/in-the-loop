@@ -45,6 +45,9 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cost_observations
+
 ROOT = Path(__file__).resolve().parents[2]
 LIB = ROOT / "lib"
 INVENTORY = LIB / "tests" / "costs.json"
@@ -158,7 +161,8 @@ def watch(argv, out_dir=None):
     spawned, peak = tree.take()
     if out_dir:
         record = {"binary": os.environ.get("NEXTEST_BINARY_ID"), "name": os.environ.get("NEXTEST_TEST_NAME"),
-                  "profile": os.environ.get("NEXTEST_PROFILE"), "attempt": os.environ.get("NEXTEST_ATTEMPT"),
+                  "profile": os.environ.get("NEXTEST_PROFILE"), "build_profile": os.environ.get("TEST_COSTS_BUILD_PROFILE"),
+                  "attempt": os.environ.get("NEXTEST_ATTEMPT"),
                   "wall_s": round(wall, 3), "cpu_s": round(usage.ru_utime + usage.ru_stime, 3),
                   "max_rss_mb": round(usage.ru_maxrss / 1024, 1), "tree_peak_mb": peak, "spawned": spawned,
                   "exit": os.waitstatus_to_exitcode(status)}
@@ -497,13 +501,29 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
     import cost_inventory as ci
     rust_tests = ci.rust_tests(root)
     py_tests = ci.python_tests(root)
-    cargo, py_runs, missing = ci.session_evidence(root, fetch, exclude)
-    jobs = ci.job_evidence(root)
-    rust_ev = ci.rust_evidence(rust_tests, cargo + jobs)
-    py_ev = ci.python_evidence(py_tests, py_runs)
+    historical = (root / cost_observations.BASELINE).is_file()
+    tests = {"rust": rust_tests, "python": py_tests}
+    if historical and not fetch and tuple(exclude) == ("test-cost",):
+        frozen = cost_observations.baseline(root)
+        samples = cost_observations.project(root, frozen, tests, ci.cost)
+        previous = cost_observations.decisions(root, frozen)
+        read = {k: frozen["read"][k] for k in ("session_logs", "jobs", "sessions_without_a_log_here", "left_out_loops")
+                if k in frozen["read"]}
+    else:
+        cargo, py_runs, missing = ci.session_evidence(root, fetch, exclude)
+        jobs = ci.job_evidence(root)
+        rust_ev = ci.rust_evidence(rust_tests, cargo + jobs)
+        py_ev = ci.python_evidence(py_tests, py_runs)
+        fetched = {"rust": {t["file"] + "::" + t["name"]: rust_ev[(t["binary"], t["name"])] for t in rust_tests},
+                   "python": {file + "::" + name: e for (file, name), e in py_ev.items()}}
+        samples = cost_observations.project(root, {"evidence": fetched}, tests, ci.cost)
+        if historical:
+            previous = cost_observations.decisions(root, cost_observations.baseline(root))
+        read = {"session_logs": len({e["source"] for e in cargo + py_runs}), "jobs": len({e["source"] for e in jobs}),
+                "sessions_without_a_log_here": len(missing), "left_out_loops": list(exclude)}
     rust = []
     for t in rust_tests:
-        row = _row({"file": t["file"], "name": t["name"]}, t, ci.cost(rust_ev[(t["binary"], t["name"])]), t["ignore"])
+        row = _row({"file": t["file"], "name": t["name"]}, t, samples[("rust", t["file"], t["name"])], t["ignore"])
         if row["tier"] == "proof" and t["ignore"] is None:
             row["retier"] = "pending"
         rust.append(row)
@@ -511,7 +531,7 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
     for t in py_tests:
         # Python's counterpart of an ignore reason
         skipped = (t["reason"] or '@cost("proof")') if t["cost"] == "proof" else None
-        row = _row({"file": t["file"], "name": t["name"]}, t, ci.cost(py_ev[(t["file"], t["name"])]), skipped)
+        row = _row({"file": t["file"], "name": t["name"]}, t, samples[("python", t["file"], t["name"])], skipped)
         if row["tier"] == "proof" and skipped is None:
             row["retier"] = "pending"
         python.append(row)
@@ -547,9 +567,7 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
                      "refuses. A later `measure` run replaces the estimates.",
         "thresholds": {"unit": f"no subprocess, under {UNIT_S:g} s", "tool": f"under {TOOL_S:g} s and {TOOL_MB} MB",
                        "proof": "JBMC, TLC, or over the tool tier's limits"},
-        "sources": {"read": {"session_logs": len({e["source"] for e in cargo + py_runs}),
-                             "jobs": len({e["source"] for e in jobs}),
-                             "sessions_without_a_log_here": len(missing), "left_out_loops": list(exclude)},
+        "sources": {"read": read,
                     "logs": {short[src]: src for src in used}},
         "summary": {"rust": counts(rust, "file"), "python": counts(python, "file")},
         "rust": rust,
@@ -614,6 +632,7 @@ def measure(out, threads, source):
     meta["default_cargo_test"] = {"exit": code, "wall_s": t, "binaries": read_cargo_test(out / "cargo-test.log")}
 
     for profile, flags, ignored in (("debug", [], "default"), ("release", ["--release"], "only")):
+        env["TEST_COSTS_BUILD_PROFILE"] = profile
         _run(["cargo", "nextest", "run", *flags, "--no-run"], out / f"nextest-{profile}-build.log", env)
         groups = out / f"groups-{profile}.toml"
         _group_config(groups, _binaries(env, flags, ignored))
@@ -636,7 +655,11 @@ def measure(out, threads, source):
     meta["steps"]["python"] = {"wall_s": round(time.monotonic() - py_start, 1)}
     meta["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     (out / "run.json").write_text(json.dumps(meta, indent=1) + "\n")
-    doc = write_inventory(out, source)
+    import cost_inventory as ci
+    attempt, tree = os.environ.get("VERIFY_ATTEMPT_ID"), os.environ.get("VERIFY_SOURCE_COMMIT")
+    if attempt and tree:
+        cost_observations.collect_raw(ROOT, out, attempt, tree, source, ci)
+    doc = write_inventory(out, source, out / "inventory.json")
     s = doc["summary"]
     print(json.dumps(s["rust"], indent=1))
     print(f"python: {s['python']['tests']} tests, {s['python']['failed']} failed")
@@ -1267,6 +1290,11 @@ def main(argv=None):
     i.add_argument("raw")
     i.add_argument("--source", default="a run of `measure`")
     i.add_argument("--path", default=str(INVENTORY))
+    o = sub.add_parser("observe", help="publish measured test attempts from a measure run's raw directory")
+    o.add_argument("raw", type=Path)
+    o.add_argument("--attempt", required=True)
+    o.add_argument("--tree", required=True)
+    o.add_argument("--source", required=True)
     e = sub.add_parser("estimate", help="write the inventory from past runs and what each test calls, running nothing")
     e.add_argument("--path", default=str(INVENTORY))
     e.add_argument("--fetch", action="store_true", help="download published session logs not stored here")
@@ -1306,15 +1334,29 @@ def main(argv=None):
     py.add_argument("file")
     py.add_argument("--out", required=True)
     a = p.parse_args(argv)
+    local = ROOT / "verification/.state/assembly-costs.json"
+    if (getattr(a, "path", None) == str(INVENTORY) and (local.parent / "assembly-worker").is_file()
+            and (a.command == "estimate" or local.exists())):
+        a.path = str(local)
     if a.command == "measure":
         return measure(a.out, a.test_threads, a.source)
     if a.command == "inventory":
         write_inventory(a.raw, a.source, a.path)
         return 0
+    if a.command == "observe":
+        import cost_inventory as ci
+        print(f"{cost_observations.collect_raw(ROOT, a.raw, a.attempt, a.tree, a.source, ci)} measured test records")
+        return 0
     if a.command == "estimate":
         previous = json.loads(Path(a.path).read_text()) if Path(a.path).exists() else None
         doc = estimate(ROOT, a.fetch, tuple(a.exclude) if a.exclude is not None else ("test-cost",), previous, a.list)
-        Path(a.path).write_text(dumps(doc))
+        if a.list and (ROOT / cost_observations.BASELINE).is_file():
+            cost_observations.authorize(ROOT, doc, a.list)
+        dest = Path(a.path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        partial = dest.with_name(dest.name + f".{os.getpid()}.partial")
+        partial.write_text(dumps(doc))
+        partial.replace(dest)
         for key in ("rust", "python"):
             rows = doc[key]
             tiers = {t: sum(r["tier"] == t for r in rows) for t in TIERS}

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-11-30T01:29:51.899Z",
-  "duration_seconds": 501541,
+  "ended": "2026-12-01T03:30:12.041Z",
+  "duration_seconds": 595161,
   "stats": {
-    "turns": 52,
-    "api_calls": 8531,
-    "tool_calls": 20831,
-    "tool_errors": 436,
+    "turns": 53,
+    "api_calls": 8947,
+    "tool_calls": 21662,
+    "tool_errors": 459,
     "compactions": 37,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 11412272,
-      "output_tokens": 5043130,
-      "cache_read_input_tokens": 2330116224,
+      "input_tokens": 11724959,
+      "output_tokens": 5257689,
+      "cache_read_input_tokens": 2467354624,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11342,
-    "exec": 8107,
-    "apply_patch": 1097,
+    "Bash": 11688,
+    "exec": 8523,
+    "apply_patch": 1166,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -41,6 +41,7 @@
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "CLAUDE.md",
     "README.md",
     "examples/403-lucene-sorted-range/caller/PublicCaller.java",
     "examples/404-jts-endpoint-projection/caller/PublicCaller.java",
@@ -208,6 +209,7 @@
     "examples/tools/targets/recorded_comparison.py",
     "examples/tools/targets/replay_candidate.py",
     "examples/tools/targets/resource_workflows.py",
+    "examples/tools/targets/runtime_jdk.py",
     "examples/tools/targets/startup_facts.py",
     "examples/tools/targets/test_change_plan.py",
     "examples/tools/targets/test_observer_generation.py",
@@ -219,9 +221,13 @@
     "examples/tools/test_build.py",
     "examples/tools/validate_example.py",
     "jobs/README.md",
+    "jobs/assembly_records.py",
+    "jobs/batch.py",
+    "jobs/immutable.py",
     "jobs/pipeline.py",
     "jobs/readiness.py",
     "jobs/setup.py",
+    "jobs/test_assembly_publication.py",
     "jobs/test_delayed_setup.py",
     "jobs/test_door.py",
     "jobs/test_readiness.py",
@@ -390,6 +396,10 @@
     "lib/tests/fixtures/claims/claims/Radix.java",
     "lib/tests/fixtures/claims/claims/Tokens.java",
     "lib/tests/fixtures/observed-countermodels/app/oc/MemberStartup.java",
+    "lib/tests/tiers.rs",
+    "lib/tools/cost_observations.py",
+    "lib/tools/default_run.py",
+    "lib/tools/test_costs.py",
     "llm-dlc/loops/beyond-jbmc-java-change-verification-campaign-results.md",
     "llm-dlc/loops/brief-generation-template.md",
     "llm-dlc/loops/domain-prompt-project.md",
@@ -398,6 +408,7 @@
     "llm-dlc/loops/in-the-loop-jvm-startup-facts-brief-results.md",
     "llm-dlc/loops/in-the-loop-preservation-and-unexamined-bytecode-brief-results.md",
     "llm-dlc/loops/in-the-loop-project-pr-proof-workflow-brief-results.md",
+    "llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-l01-l20-brief-results.md",
     "llm-dlc/loops/organic-java-merged-pr-links-l01-l20-brief-setup.md",
@@ -417,12 +428,18 @@
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/changes.py",
     "llm-dlc/tools/fixtures/project-build-correspondence-brief.md",
+    "llm-dlc/tools/landing.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/project_worker.py",
+    "llm-dlc/tools/proof_line.py",
+    "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_project_pr.py",
+    "llm-dlc/tools/test_proof_line.py",
+    "llm-dlc/tools/trace_publication.py",
     "llm-dlc/tools/watch.py",
     "verification/batches/pr-commons-io-879-0f0080995bae-proof.json",
     "verification/beyond-jbmc/integer-codecs/RESULTS.md",
@@ -445,6 +462,7 @@
     "verification/blind-caller/timezones.py",
     "verification/blind-caller/trace-policy.json",
     "verification/blind-caller/trace_control.py",
+    "verification/experiments/proof-assembly-line/replay.py",
     "verification/findings.md",
     "verification/generated-observers/campaign.py",
     "verification/generated-observers/falsifiers.py",
@@ -1335,24 +1353,24 @@
     {
       "index": 37,
       "started": "2026-11-30T01:26:13.455Z",
-      "ended": "2026-11-30T01:29:51.899Z",
-      "turns": 1,
-      "api_calls": 10,
+      "ended": "2026-12-01T03:30:12.041Z",
+      "turns": 2,
+      "api_calls": 426,
       "usage": {
-        "input_tokens": 58030,
-        "output_tokens": 8114,
-        "cache_read_input_tokens": 563200,
+        "input_tokens": 370717,
+        "output_tokens": 222673,
+        "cache_read_input_tokens": 137801600,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 75060
+      "peak_context_tokens": 510867
     }
   ],
   "log": {
-    "sha256": "f4507503f833283cbd72b16949c2bf638621d38e2718e096e7b8aaa3f1dd1c18",
-    "bytes": 138137152,
-    "lines": 67219,
-    "gzip_bytes": 25108950,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/f4507503f833283cbd72b16949c2bf638621d38e2718e096e7b8aaa3f1dd1c18.jsonl.gz"
+    "sha256": "77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404",
+    "bytes": 143496759,
+    "lines": 70289,
+    "gzip_bytes": 26044317,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4963,6 +4981,182 @@
       "summary": "Keep an unavailable revision explicit in the generated project brief",
       "body": "When GitHub cannot identify the submitted head or the landed range, send the URL to its brief author and retain the first missing revision fact beside the reopenable report. The handover test exercises the real missing-head path and verifies that the queue keeps the authored stop without passing a head-only input to setup. All four affected suites passed.",
       "log_sha256": "8a12b1e3a997157c4e16b20074ec69602c95419935ee67ac6cde1999948ebcb7"
+    },
+    {
+      "change_id": "mrxtvqrnvooourzupqzystplypuoksls",
+      "commit_id": "431ecacc78c4257c74c8be0a819cc71f7e988077",
+      "immutable": true,
+      "summary": "Set up the proof assembly line brief: pin the ten T01-T10 pairs its replay uses (verification pending)",
+      "body": "The brief changes the repository's own admission, scheduling and publication, and its acceptance runs 1, 3 and 4 are fixtures over the repository's tools. Its one outside workload with named pins is acceptance run 2, which replays the Spring Boot T batch's recorded dispositions, so the setup request (verification/setups/proof-assembly-line/request.json) is those ten pull requests, both sides copied by a command from the T batch's request, pinned again from the local spring-boot mirror (which holds all twenty commits) with no task: nothing is built, fetched or resolved. Four judgment calls are recorded: the batch's scope (J1); that the replayed dispositions are the first pass in verification/results/2026/11/29/index.json at the baseline, with the later repairs as supersessions (J2); that acceptance run 5's PR list is not chosen or prepared, since that run must measure setup under matched cache conditions (J3); and that the fixtures need no input (J4). The setup page llm-dlc/loops/in-the-loop-proof-assembly-line-brief-setup.md says this and lists earlier setups whose receipts a mixed run could reuse; its Setup record section is provisional until the pin job settles.\n\nPin job: 20261201-013000-proof-assembly-line-pin-f103621d (batch proof-assembly-line-pin).",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "soqyyzyuyrslnrylnlkvsyzkrklnovqx",
+      "commit_id": "b137403cd71fc7c313f4405467726bb25faa27e4",
+      "immutable": true,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "tvyqrrtorxkuxqwlslownturoqtrswmw",
+      "commit_id": "322ebdc63f17f33ef76ff4ba2c1d9a5acfb34029",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-013000-proof-assembly-line-pin-f103621d: passed: 1 passed step(s) in 0.4s, peak 120.0 MiB (estimated 10m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "uwmmllnppkqpvlxrmmssrxwlnqyznuzt",
+      "commit_id": "132be8137b3d087d41691e8148630222ce3f18f9",
+      "immutable": true,
+      "summary": "Note in the Proof Workflow brief where a workspace's submissions went",
+      "body": "At the user's request: brief_queue.py prove adds to the queue of the checkout it runs in, so the domain run's three test submissions landed in its workspace's gitignored queue, which the watcher never reads; their add lines are in the committed log but nothing rebuilds the queue from it. By the user's decision they stay unused. The analysis original is updated to match.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "mtmwzrkyutqoqooxwnwkpktspzyqqzwn",
+      "commit_id": "66df94cb12ce20c343f50a123bd41b87eef226a5",
+      "immutable": true,
+      "summary": "Record the watcher's first stop of the proof assembly line setup",
+      "body": "The watcher stopped in-the-loop-proof-assembly-line-setup with only its already-passed pin job left (D001), to land and continue it.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "rykxvnklqnuqrmxkmmromqrttnouzqqp",
+      "commit_id": "5f8dfdcaf17c2608e00d5dd38b585835e460631e",
+      "immutable": true,
+      "summary": "Merge the single-agent run in-the-loop-proof-assembly-line-setup into the line",
+      "body": "The single-agent run in-the-loop-proof-assembly-line-setup (session e7e03e5e-c167-462a-bf6d-30e2ff26cfdb) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "wpuwwunxqxutppqsuqvzssxmmmrnzmoq",
+      "commit_id": "74e1d211b960bf7d1808218321951960492a5483",
+      "immutable": true,
+      "summary": "VF-093: Commons CLI #443's refuted column prediction was a claim error; restate and retest",
+      "body": "From the user's investigation: the JVM refuted our exact-column assertion (7 + p) at padding 6 to 8, but the submitted code places Since and its version at max(7, p + 2) + p, aligned at every padding, so it is not an upstream bug and stays out of VF-065. The original NegativeArraySizeException at padding 1 and 2 on 1.11.0 is real and already reported. The finding asks for the claim to be split into row == header alignment and a separate exact-column assertion, a retest at both revisions, and for the Proof Workflow to check a refutation against the code's own rule before reporting it.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "psnnnkxywyzluuxxzkvuzwtzvlonmuwp",
+      "commit_id": "d3a34d521fd0465292391a49e87de1d33edef77a",
+      "immutable": true,
+      "summary": "Compose the proof assembly line setup's input lock and write its record",
+      "body": "The pin job 20261201-013000-proof-assembly-line-pin-f103621d passed and is now on this line: jobs/setup.py lock composed verification/setups/proof-assembly-line/input-lock.json (pinned, 21 entries, no problems: all twenty T01-T10 revisions are in the local Spring Boot mirror). The request asks no task, so setup.py tasks has nothing to emit and no released input is needed. Judgment J5 records that the Gradle wrappers the revisions name are not pinned and that nineteen revisions are pinned by id alone (one signature verified, eighteen missing, one key not among the batch's keys and not looked up). The setup record was rewritten into llm-dlc/loops/in-the-loop-proof-assembly-line-brief-setup.md by setup.py record --into: nothing ready at a task level, nothing withheld, five judgments.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "urztssxnlruvlsnvlpksypwqrwmpyznv",
+      "commit_id": "e88e18eb4669be83f464a343f9a5749a0b9d7afb",
+      "immutable": true,
+      "summary": "Record VF-094, a prove submission lost in a workspace's own queue, and note VF-093's CLI #443 claim error in the Proof Workflow brief",
+      "body": "VF-094: the queue file is gitignored, so every checkout and workspace keeps its own, and brief_queue.py prove (or add given a URL) writes to the one beside its own copy of the script. Entry 35's agent tested prove from its run workspace on 2026-11-30. Three Proof Workflow entries (Commons CLI #443, Commons IO #879, JUnit #5839) went into that workspace's queue, which the watcher never reads; the user decided on 2026-12-01 that they are not to run. Their add lines did reach the committed log llm-dlc/loops/queue.jsonl through entry 35's landing, so the log records adds that the live queue never had. The finding gives two ways to have one queue for the machine, and when it closes. Numbered 094 because the watcher took 093. The Proof Workflow brief (in-the-loop-project-pr-proof-workflow) gains a section, 'After the run: a refutation that was the claim's error', beside the watcher's note on workspace submissions, at the user's request. It says that the run's CLI #443 refutation was our claim's error (7 + p against the code's max(7, p + 2) + p), not an upstream bug, and lists VF-093's three asks: restate the claim, retest both revisions, and check a refutation against the code's own rule before reporting it. The analysis-folder original was edited identically. Text only: no test reads these files.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "lywrqvwtltpzlsorkyolknqonvmrrsmw",
+      "commit_id": "bafdacd95f436da0f4fe13bc0c2e8d2618ad6ad1",
+      "immutable": true,
+      "summary": "Record the watcher's answers to the proof assembly line setup",
+      "body": "D002 ended in-the-loop-proof-assembly-line-setup as complete: the input lock pinned with no problems, no task asked, nothing withheld.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "qzoylqvxkkntsqyskxrvnksvulkyxrmx",
+      "commit_id": "fa04ee9fd4e7a44cad36805a343295b22ca95f37",
+      "immutable": true,
+      "summary": "Merge the single-agent run in-the-loop-proof-assembly-line-setup into the line",
+      "body": "The single-agent run in-the-loop-proof-assembly-line-setup (session e7e03e5e-c167-462a-bf6d-30e2ff26cfdb) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "ktnlptwwxqnvryxsnyrkosqvytrkzouz",
+      "commit_id": "fad3b0231be984fb64303ef9225c6df96dc86d00",
+      "immutable": true,
+      "summary": "Put the setup record of in-the-loop-proof-assembly-line into its brief",
+      "body": "The setup run in-the-loop-proof-assembly-line-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/in-the-loop-proof-assembly-line-brief.md and ~/code/scripts/analysis/in-the-loop-proof-assembly-line-brief.md, for the domain agent.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "nnyswloulrvsxyymtrvsstukpovmtqpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Capture serial PR dispatch and two admission collisions",
+      "body": "Three independent PR entries took 30 logical ticks through the existing brief queue with fixed 2/3/5 stage times. The job-name fixture reproduced the same-second collision, and redelivering a row after its repair restored its obsolete job. All fixtures ran against temporary state. The changed-test selector found no suites for the results page.",
+      "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
+    },
+    {
+      "change_id": "wxypuswtrprvqtltxnnzvzklmntwtwwm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin three independent comparisons for the mixed run (verification pending)",
+      "body": "Public PR metadata identified the exact landed pairs for Eclipse Collections #1434, Commons Lang #1635 and Spring Boot #51173. The two numeric and collection cases have content-addressed original builds and an offline public caller compilation. Boot retains its original network-dependent smoke-test gate. All three requests validated and the caller builder parsed. Separate pin jobs 20261201-015531-assembly-eclipse-col-pin-81a04f38, 20261201-015531-assembly-commons-lan-pin-7caceaec and 20261201-015531-assembly-spring-boot-pin-8f20ad3c can run independently.",
+      "log_sha256": "65e25a2691ada45076f3fdd8f7c59c030c612730bf2467555ebbd485cb2418ff"
+    },
+    {
+      "change_id": "rlqpxrkrvuuqxxvrlozrmyynqptypyux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Announce the three mixed-workload pin jobs (verification pending)",
+      "body": "Commit the independently validated job specifications and their row maps for the three selected public comparisons. The earlier selection commit contains the requests and pin manifests. Jobs 20261201-015531-assembly-eclipse-col-pin-81a04f38, 20261201-015531-assembly-commons-lan-pin-7caceaec and 20261201-015531-assembly-spring-boot-pin-8f20ad3c identify the original sources and JDKs where required.",
+      "log_sha256": "cfdc57a3b3a6155cc2f9bc4356f47d8d90d0c8f4477c8b150e02cfc995099d81"
+    },
+    {
+      "change_id": "kumtukumptvmmspuntlpzxzqvxuzooxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Project test costs from immutable observations after integration",
+      "body": "Pin the historical evidence and existing tier exceptions, record measured runs by test, profile, tree and actual attempt, and regenerate the compatible inventory at integration. Proof workspaces have a private projection and both tier readers accept it. Duplicate timings are idempotent, a failed retry stays visible, and a renamed test cannot inherit the earlier approval. All 2,602 historical rows compare equal, and timing both workers in either order produced byte-identical projections. The Rust tier checks and Python lint passed. Of 85 affected suites, 82 passed on the first selection and the three import-sensitive suites passed after a module lookup correction.",
+      "log_sha256": "2e20e3a97bd76f7b967cc719db72ff33ce725008d2fc7a7e445a481637a3396f"
+    },
+    {
+      "change_id": "ypzvnllosxkrnssuqsyxwqrntytvklpw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind each pin job to the clean request tree (verification pending)",
+      "body": "The runner correctly refused three jobs before execution because their submission commit held a conflict. The requests and build recipe already exist together in clean commit 87dd6c80b4cd. Set that exact execution source on each replacement. The compiler, source pairs and requested evidence are identical. The three validated job IDs end in 330a8915, 9d52d115 and 7d149ff1.",
+      "log_sha256": "f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273"
+    },
+    {
+      "change_id": "kpopzpkunztmqsovnxqtulnlryvqrpmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Dispatch independent project phases on one host (verification pending)",
+      "body": "Keep each Proof Workflow comparison on its own generation, workspace, frozen brief and exact setup receipts. The watcher admits stages within one host budget and can park, resume or drain. The result collector retains scoped attempt bytes, patch bases and per-origin notices. Late manifests cannot resurrect older work. The trace writer reconciles publication URLs with a continuing session. The original serial path still handles product briefs.\n\nThe real queue controller with simulated phase durations delivered all three fixture cases at tick 20 versus 30 serial, with identical outcomes. The ten-pair Spring Boot replay released T04 while T10 was withheld and served a late prerequisite with the speculative buffer full. Six focused assembly tests, seven project tests, nine batch tests, an actual frozen jj merge, and the inventory tests passed. The affected selection passed 82 of 83 suites initially and the eighth script-inventory test set passed after the new replay was included.\n\nThe registered mixed experiment now asks job 20261201-015531-assembly-commons-lan-pr-commons-lang-1635-61803e10 to compile a caller at each prepared revision. The first Eclipse pin found both commits absent from its retained mirror. Replacement 20261201-015531-assembly-eclipse-col-pin-f62696a9 authorizes the pin task to ask the named public upstream.",
+      "log_sha256": "18c448ab3695ffe171ff3f5f64328537317d2095aebb815069e3e08dddf8d8fd"
+    },
+    {
+      "change_id": "ppppwlwynvmzmottpxlykulwlouumopx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release the first proof while another PR prepares (verification pending)",
+      "body": "Commons Lang compiled its public caller on both original JARs. Its verified readiness, classpath and registered claims release native proof job 20261201-015531-pr-commons-lang-1635-review-77ccc2e3. Eclipse Collections obtained the two missing revisions from its public source and separately asks job 20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988 to prepare its callers. Both manifests carry the producer and generation. The Spring Boot review records the existing withheld provider operation as open. The project handoff and batch tests passed.",
+      "log_sha256": "88950fde9e31c92415d06782f476611c35b7571261bbf71b8355003b0a1fcbb8"
+    },
+    {
+      "change_id": "rpolkrpvnllkpywzxrkukqlnllvmxyuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release the original Eclipse Collections proof (verification pending)",
+      "body": "The checked readiness task compiled the public BooleanArrayList caller on both original deployments, binding four captured implementation and API JARs. The per-project setup handoff verified the regenerated lock, receipt and deployment order. The normal project worker manifest now asks fresh strict native and original-JVM checks for insertion and its ordinary-index control. Job 20261201-015531-pr-eclipse-collect-1-review-7d51e2e5 belongs to this PR's domain generation.",
+      "log_sha256": "4f727a53b3938e15cac4acf4d4695e628923c048e73e9a0c061a4cae845b382b"
+    },
+    {
+      "change_id": "uowlrxkvyqllxztvzzlwmpvnzzlyqmup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give prepared native checks their bound JDK (verification pending)",
+      "body": "The initial Commons Lang and Eclipse Collections checks ran on their prepared inputs but returned four open sides each because PATH in the isolated job home contained no compiler. The numbered project worker now supplies the JDK selected and hashed by setup for compilation and replay. A focused test resolves JDK 21 from that explicit home and refuses an unprepared JDK 17. All eight project regressions passed. Jobs 20261201-015531-pr-commons-lang-1635-review-ed72bfcb and 20261201-015531-pr-eclipse-collect-1-review-78c8f944 rerun the frozen claims with the same input bytes.",
+      "log_sha256": "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4"
+    },
+    {
+      "change_id": "zurspsxsrtltpqvnyqluwslxqnmunkwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the qualified assembly trial and recover interrupted deliveries",
+      "body": "Two independent project reports established six bounded side claims and replayed two parent counterexamples. Spring Boot #51173 records its missing offline provider. With identical pinned inputs, a warm checker, measured job times and collector pickup delays, one generation, two setup and one proof slot delivered the three dispositions in 96.29 seconds versus 215.94 serial. The real admission-to-report duration was 56 minutes 31 seconds including workflow development and repairs. Separate model handoffs were tested with stand-ins. All original attempts remain attributable.\n\nThe integration writer retains base-bound source proposals and their overlaps, reserves example numbers, and owns catalog and timing publication. Scoped acknowledgments, journaled batch recovery, attributed host and model budgets, an interrupted continuation and a frozen session publication have regressions. A selected-path commit now protects another session's newer edits. Independent collection verified four authentic receipts and 134 outputs in both orders. The two timing workers produced byte-identical inventories in opposite jj landing orders. All 2,602 historical test costs and all 56 existing tier exceptions were preserved. The final affected selection passed 93 of 93 suites, all three reports reopened by revision, and 53 local links resolved.",
+      "log_sha256": "77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404"
     }
   ],
   "logs": {
@@ -5049,6 +5243,12 @@
       "lines": 44400,
       "gzip_bytes": 16514134,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/18396ef8559e719c4e0294fc242334c444cfb2aa3b8a6f4f7974007c88fb12f8.jsonl.gz"
+    },
+    "18c448ab3695ffe171ff3f5f64328537317d2095aebb815069e3e08dddf8d8fd": {
+      "bytes": 141402789,
+      "lines": 68702,
+      "gzip_bytes": 25713683,
+      "url": null
     },
     "199054453c47ac20c10d7c29899902eaa78bd04ed479c96aadb5cdd420bfac80": {
       "bytes": 130171775,
@@ -5146,6 +5346,12 @@
       "gzip_bytes": 11196604,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/284a5a61110f0337401222b206b8c28ba6773467436813bb9e9cd863c1b04a11.jsonl.gz"
     },
+    "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98": {
+      "bytes": 138995218,
+      "lines": 67343,
+      "gzip_bytes": 25326961,
+      "url": null
+    },
     "28c47c8a04cba46e99bc32ccc65f1c5d9e5043fb55a447e3c204db5c671493c2": {
       "bytes": 51815026,
       "lines": 27732,
@@ -5175,6 +5381,12 @@
       "lines": 55538,
       "gzip_bytes": 20408747,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/2dacc18452f189eb54d78c9ea1bfe1f88d2dd175112540e63ffdf09c4ac2c4eb.jsonl.gz"
+    },
+    "2e20e3a97bd76f7b967cc719db72ff33ce725008d2fc7a7e445a481637a3396f": {
+      "bytes": 140320562,
+      "lines": 67994,
+      "gzip_bytes": 25547289,
+      "url": null
     },
     "2f1306bd5f1fd6e716cab8f53c4afd8f3d1c2d0206e53f3a6ddcce75146fe5f5": {
       "bytes": 5869643,
@@ -5386,6 +5598,12 @@
       "gzip_bytes": 3607444,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/4ea4da407305466d00a99d2aa47dcb4810f9f494b3fb388967bb15022d610094.jsonl.gz"
     },
+    "4f727a53b3938e15cac4acf4d4695e628923c048e73e9a0c061a4cae845b382b": {
+      "bytes": 142085777,
+      "lines": 69186,
+      "gzip_bytes": 25835113,
+      "url": null
+    },
     "525556710512620506de07524c254ed6771efaa19a2bc6a8ea11a08348011564": {
       "bytes": 112671276,
       "lines": 55827,
@@ -5488,6 +5706,12 @@
       "gzip_bytes": 5576316,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/64b8f20159e2e9b10c47968a54940572c4910335e9a736d9fe002a861060db96.jsonl.gz"
     },
+    "65e25a2691ada45076f3fdd8f7c59c030c612730bf2467555ebbd485cb2418ff": {
+      "bytes": 140182385,
+      "lines": 67910,
+      "gzip_bytes": 25525554,
+      "url": null
+    },
     "65ed480567338f06126f62d37ae74c6f733d938229f72cabf01db299421406ae": {
       "bytes": 105536450,
       "lines": 52051,
@@ -5559,6 +5783,12 @@
       "lines": 52254,
       "gzip_bytes": 19370545,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/72c5ff19051a547881861bd8fea472b55247406dc10fd8ceadbfd1333726c33b.jsonl.gz"
+    },
+    "77eda6e37136703c9396991b238c0ccfb89adc9bafdde9f9356c2cd030190404": {
+      "bytes": 143496759,
+      "lines": 70289,
+      "gzip_bytes": 26044317,
+      "url": null
     },
     "781546bed5dcab4c8887c0105e38a739b3a54b6d71484e20b70dba23a6f03375": {
       "bytes": 136057130,
@@ -5655,6 +5885,12 @@
       "lines": 32285,
       "gzip_bytes": 11095806,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/8363499cd5c024e30741f1be0d5eaec0cf2d80b4a6c9816d9a6b9915b01831f6.jsonl.gz"
+    },
+    "88950fde9e31c92415d06782f476611c35b7571261bbf71b8355003b0a1fcbb8": {
+      "bytes": 141784206,
+      "lines": 68987,
+      "gzip_bytes": 25779568,
+      "url": null
     },
     "8a12b1e3a997157c4e16b20074ec69602c95419935ee67ac6cde1999948ebcb7": {
       "bytes": 137507662,
@@ -5896,6 +6132,12 @@
       "gzip_bytes": 20408136,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/b4b9df396653d6e7fe6c8774ccd84248aea2966ce30cb68b86f12c5d6e953ebf.jsonl.gz"
     },
+    "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4": {
+      "bytes": 142342973,
+      "lines": 69356,
+      "gzip_bytes": 25876948,
+      "url": null
+    },
     "b6916ead65f9011b7ebb53e90e4b7a3d9d4467d7f3f3c0751ddb3935eccca615": {
       "bytes": 90868769,
       "lines": 45086,
@@ -6044,6 +6286,12 @@
       "bytes": 129731468,
       "lines": 63138,
       "gzip_bytes": 23575963,
+      "url": null
+    },
+    "cfdc57a3b3a6155cc2f9bc4356f47d8d90d0c8f4477c8b150e02cfc995099d81": {
+      "bytes": 140255854,
+      "lines": 67957,
+      "gzip_bytes": 25536783,
       "url": null
     },
     "d28fd392b0f61e434f991d889339c58d79769c7c9498cf7b5ce2281d8d1d1a09": {
@@ -6238,10 +6486,10 @@
       "gzip_bytes": 4477787,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/f41e194be85edbcc56a9f53c358aa2110725c9a7cd9a794333c756ba7a086131.jsonl.gz"
     },
-    "f4507503f833283cbd72b16949c2bf638621d38e2718e096e7b8aaa3f1dd1c18": {
-      "bytes": 138137152,
-      "lines": 67219,
-      "gzip_bytes": 25108950,
+    "f4bf5eb491337f885cb948e2a4b66738265021f3c39ddcade0a6b2a0f0569273": {
+      "bytes": 140393979,
+      "lines": 68056,
+      "gzip_bytes": 25557864,
       "url": null
     },
     "f55df9ffcb1cb32bf00926b42f1e2cc1248602352f94c18387d4fc7b9ec2a655": {
