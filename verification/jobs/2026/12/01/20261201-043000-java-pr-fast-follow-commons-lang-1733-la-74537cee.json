@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee",
+  "title": "commons-lang-1733: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "commons-lang-1733",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "commons-lang-1733-landed-tests",
+    "work": "74537ceefb392d9b341ba3c114b8b400c341a2ca2edab433e36f4253c37c42d8"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 fix verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 parent verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-f74349e6"
+}

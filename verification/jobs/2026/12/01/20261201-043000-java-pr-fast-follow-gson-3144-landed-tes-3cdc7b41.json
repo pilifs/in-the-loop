@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41",
+  "title": "gson-3144: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/72a0b4874d07e26d717de36be30a08fe6ebe67e6b2293f7f591b351335c14f81.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "gson-3144",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "gson-3144-landed-tests",
+    "work": "3cdc7b4111e78e9f1809a9538b7ea11ff3dc6067f8d27ceab65852ca072f83e6"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "72a0b4874d07e26d717de36be30a08fe6ebe67e6b2293f7f591b351335c14f81"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 fix verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 parent verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 transplant verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-0e5ec898"
+}

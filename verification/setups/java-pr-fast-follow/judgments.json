@@ -1,0 +1,143 @@
+[
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Both sides of every pair are pinned (parent and fix, as the brief compares them); the submitted head and the target tip the brief also names are not pinned",
+    "why": "Every claim of the brief compares the first parent with the landed commit; the head and tip are context the brief records, and pinning them would fetch fork commits no claim reads",
+    "rely": "may",
+    "at": "2026-12-01T04:27:25+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "The pins are fetched from each project's own GitHub repository into this machine's mirror: jhy/jsoup, vavr-io/vavr, assertj/assertj, ben-manes/caffeine and qos-ch/logback are not on the machine's list of sources, so their fetches are warned and proposed",
+    "why": "The 14 mirrors here predate these pull requests (only 7 of 100 revisions are held); each project's own repository is the one source of its commits, and the commit ids are what the lock holds them to",
+    "rely": "may",
+    "at": "2026-12-01T04:27:25+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Setup runs in two stages: the pin job first fetches the 100 revisions, then the tasks and the Gradle distributions each revision's wrapper names are added from the trees the mirrors then hold, and pinned again",
+    "why": "The build files a task depends on (the Gradle wrapper of 13 Gradle cases, the Java level and the SNAPSHOT parents of the Jackson poms) can only be read once the revisions are in the mirrors, and a session does not fetch them itself",
+    "rely": "may",
+    "at": "2026-12-01T04:27:25+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Maven builds run on Maven 3.10.0 on JDK 21 (Commons IO, Codec, Collections, Lang; Gson; jsoup; Jackson Core and Databind; Vavr; Logback) and on JDK 25 for AssertJ, in place of the Maven wrappers some revisions name (3.9.11 to 3.10.0)",
+    "why": "Every pom compiles at release 8 to 21 and builds on JDK 21; AssertJ's assertj-tests module asks for Java 25 at the 4.x pin (21 at the 3.x one), and JDK 25 still compiles release 8. Maven 3.10.0 is the version earlier setups built Commons IO with; the wrapper's Maven changes no compiled class",
+    "rely": "may",
+    "at": "2026-12-01T04:42:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Maven builds skip the checks and reports that do not change a class: rat, checkstyle, spotbugs, pmd, japicmp, javadoc, jacoco, animal-sniffer, cyclonedx, spdx, enforcer, spotless, revapi, license, forbiddenapis, gpg, source jars, sortpom, impsort; and write each module's runtime class path (dependency:build-classpath) for the domain work",
+    "why": "The proof work reads the compiled classes and the landed tests; these plugins check style, licences or compatibility, or package something no claim reads, and several would need inputs or tools of their own. The class path saves each domain job from recomputing it",
+    "rely": "may",
+    "at": "2026-12-01T04:42:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Gradle builds (Spring Framework spring-core and spring-aop; JUnit) run the pin's own wrapper version, unpacked from the distribution pinned in the view, on JDK 25 with toolchains 17, 21 and 25 (and 24 for JUnit, which names JDK17/21/24/25 from the environment), no daemon, no build or configuration cache, Kotlin in process; JUnit with no retries and no predictive test selection",
+    "why": "Both builds compile with a JDK 25 toolchain (Spring at release 17; JUnit's daemon criteria ask for 25), and this is the configuration the pr-proof-workflow setup ran JUnit with on earlier pins; caches would serve what nothing checks",
+    "rely": "may",
+    "at": "2026-12-01T04:42:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Jackson builds resolve their SNAPSHOT parents (jackson-base 2.23.0, 3.1.9, 3.1.10, 3.4.0) and Databind's jackson-core SNAPSHOT through the door from Sonatype's Central snapshot repository, the one the projects' own poms declare; it is not on the machine's list of sources, so those fetches are warned and the source proposed",
+    "why": "No release holds a SNAPSHOT; the pins are 2 to 4 weeks old, so the repository still serves those versions. What it serves is the newest snapshot of each version on the day of resolution, which the receipts pin by checksum, and not necessarily the snapshot that existed at the commit: for jackson-core that is only a parent POM, for Databind it is also the jackson-core classes",
+    "rely": "may-not",
+    "at": "2026-12-01T04:42:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Spring cases resolve from repo.spring.io's milestone and snapshot repositories after this machine's mirror and Maven Central",
+    "why": "Spring's own RepositoriesPlugin declares them and its platform names a Micrometer 1.18.1-SNAPSHOT BOM at three pins; the snapshot served is the one current when resolved, pinned by checksum",
+    "rely": "may",
+    "at": "2026-12-01T04:42:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "A landed test class that is abstract (Vavr's AbstractSeqTest, Commons Collections' AbstractBagTest, AssertJ's UriAssertBaseTest and UrisBaseTest) is run through its concrete subclasses in the same test tree, found by extends, transitively",
+    "why": "An abstract class runs no test by itself; its subclasses are where the landed assertions execute",
+    "rely": "may",
+    "at": "2026-12-01T04:42:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "The task runs the landed test classes at the fix and the parent's own copies at the parent; the fix's tests laid over the parent (the landed regression on the parent's code) run only in each task's consuming job, which records a verdict (fails, passes, does-not-build) and is not a gate",
+    "why": "A readiness run must pass to be ready; whether the fix's tests fail on the parent is evidence for the domain agent, and for a refactor or an optimisation (AssertJ #4423, Spring #37776) the landed tests may well pass there",
+    "rely": "may",
+    "at": "2026-12-01T04:42:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Caffeine is not built from source here: its build asks for a JDK 26 (gradle-daemon-jvm.properties toolchainVersion=26, and its compiler toolchain is max(javaVersion, 26)) and this machine holds none (8, 11, 17, 21, 24, 25 and 27 only); the simulator cases caffeine-1982 and caffeine-1990 get no task, since no release publishes the simulator",
+    "why": "A JDK 26 could only be pinned by a digest from its publisher, which a session may not fetch, and the build offers no setting that avoids 26; changing the build files is not setup's to do. Placing a JDK 26 on this machine (the user's) would let a mid-proof setup.py add set them up from source",
+    "case": "caffeine-1982",
+    "rely": "may-not",
+    "at": "2026-12-01T04:42:03+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "caffeine-2028 (JCache) is set up from released inputs, both sides: the fix's TypesafeConfigurator against JCache 3.3.2 and 3.3.3 from Maven Central, and the parent's (case caffeine-2028-parent-release) against 3.3.1 and 3.3.0",
+    "why": "Its source build cannot be configured on this machine for want of a JDK 26 (the call before), and the standing decision of 2026-11-26 is to fall back to released inputs; the fix carries version 3.3.2-SNAPSHOT, so the first release after it is the candidate for the fix and the last before it for the parent. Whichever matches is evidence about the released classes, not a build of the revision",
+    "case": "caffeine-2028",
+    "rely": "may",
+    "at": "2026-12-01T04:42:03+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Caffeine #2028 is withheld as a comparison. The parent side keeps its released input (jcache 3.3.1 and 3.3.0 match the parent's TypesafeConfigurator by blob id, case caffeine-2028-parent-release). The fix side has none, and no snapshot or nearest release is used in its place.",
+    "why": "The fix landed after the last jcache release: 3.3.2 and 3.3.3 return HTTP 404 on Maven Central (job 20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08), and 3.3.1 and 3.3.0 hold the parent's file, not the fix's. A snapshot changes under its name and is not a release. The nearest release would be the parent's code, which cannot show any before/after claim. Building the fix from source needs a JDK 26 (J11), which this machine does not hold.",
+    "case": "caffeine-2028",
+    "rely": "may-not",
+    "at": "2026-12-01T04:50:07+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Each task lays a side's tree by fetching the pin by its id from the bare mirror into a repository of the step's own (depth 1; the mirror's upload-pack told to serve any id) instead of a shared clone (git clone --shared, then checkout). All 47 tasks are asked again with that recorded in their describes (new operations); jackson-core-1818 and 1838, ready by the first version, are among them so that every task is ready by the same script.",
+    "why": "The first resolutions (2026-12-01, jobs 20261201-045120-resolve-*) withheld 45 of 47 at the consumer stage, undiagnosed: 'unable to read tree' on checkout, before any build. The two that passed (jackson-core 1818, 1838) are the only ones whose pins a release tag in the mirror reaches; jackson-core 1846 and 1839, in the same mirror and at the same time, failed, and their pins are reachable from no branch or tag (the pin job fetched them by id). In the mirror itself every failing pin's commit and tree read correctly, and the step's own check of the mirror (git cat-file -e) passed in the sandbox. A fetch by id into a fresh repository, which the pr-proof-workflow setup's case_task.sh used in the same sandbox, does not depend on the shared clone's references.",
+    "at": "2026-12-01T05:25:53+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "commons-codec's source is moved from this machine's commons-codec.git to a full mirror beside it, commons-codec-full.git, which the pin job clones (git clone --mirror) from https://github.com/apache/commons-codec.git, a source the machine allows; the revisions are pinned again by their ids, and the case's task checks out from the new mirror.",
+    "why": "commons-codec.git is a partial clone (remote.origin.partialclonefilter=blob:none): its commits and trees are there, which is all the pin job checks (cat-file -e COMMIT^{tree}), but 144 of the 368 files at each of the two pins have no content on this machine, so no offline step can lay either tree. Fetching the missing contents into the shared mirror would change a mirror other setups read; a separate full mirror leaves it as it is.",
+    "case": "commons-codec-448",
+    "at": "2026-12-01T05:26:44+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "JUnit's Gradle builds are told to turn Isolated Projects off (-Dorg.gradle.isolated-projects=false) beside the configuration cache, which the task already turns off; the five JUnit cases (5852, 6046, 6111, 6180, 6281) are asked for again.",
+    "why": "Four of the five second resolutions (2026-12-01, jobs 20261201-052753-resolve-*-junit-framework-*) were withheld at the consumer stage, undiagnosed, in one or two seconds at both sides: 'Configuration Cache cannot be disabled when Isolated Projects is enabled'. The pins' gradle.properties set org.gradle.isolated-projects=true (all but #5852's); the task keeps the configuration cache off, as the earlier JUnit setups did, since its door init script and the offline run are what is proved, and Gradle allows Isolated Projects only with it on. Neither changes a class the build compiles or a test it selects.",
+    "at": "2026-12-01T06:45:55+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Each Gradle run of the task starts with an empty Gradle user home of its own (case_task.sh), and the Gradle cases asked for again say so (describes.gradleHome): JUnit's five and Spring #37593 and #37718. The Gradle cases already ready keep their receipts, made with a home kept between rounds.",
+    "why": "JUnit #5852's resolution was withheld as no-progress: its six rounds asked the door for nothing at the end, while Groovy 5.0.7's jars (groovy-ant, -astbuilder, -datetime and nine more, for compileTestGroovy's detached configuration) were staged under m2/ from round 2 on. The home in the step's scratch outlived each round and held Gradle's record of the first miss, so Gradle reported the jars missing at the door's address without asking it again. An empty home costs a re-read of what the door has staged, on loopback.",
+    "case": "junit-framework-5852",
+    "at": "2026-12-01T06:45:55+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Spring #37593 and #37718 get 16 rounds instead of the batch's 6 (their tasks' operation.rounds); the other Spring cases keep 6.",
+    "why": "Both were withheld at the rounds stage (round-limit) while still progressing: each round the door was asked for 2 to 8 paths it did not have yet (parent poms, the framework-docs project's jackson-annotations 2.13.2, JUnit 6.1.2's suite engine, Log4j 2.26.1's jars), which the next round had. Their builds configure more of the Spring build than the three ready Spring cases, and Gradle stops at the first configuration it cannot resolve, so each round finds one more layer.",
+    "at": "2026-12-01T06:45:55+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Logback #1077 runs its landed tests with Surefire on the class path (-Dsurefire.useModulePath=false, CASE_MAVEN_FLAGS in its steps) instead of the module path the project's own build uses.",
+    "why": "Its resolution was withheld at the consumer stage: the landed classes ran 39 tests at the fix (FileNamePatternTest 13 and SizeAndTimeBasedFNATP_Test 12 passed, as did RollingFileAppenderTest's two landed methods), but 3 methods RollingFileAppenderTest inherits from AbstractAppenderTest errored with InaccessibleObjectException: 'module ch.qos.logback.core does not exports ch.qos.logback.core.appender to unnamed module'. Surefire opens to JUnit only the packages of the classes it selects, and the task selects the landed classes alone; a run of the whole module selects classes in that package too. On the class path every package is reachable. The project's argLine still names the module in --add-opens, which the JVM then reports as an unknown module and ignores; a domain agent comparing Logback's own module-path behaviour may not rely on this receipt for it.",
+    "case": "logback-1077",
+    "rely": "may-not",
+    "at": "2026-12-01T06:45:55+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Setup stops here: the 47 landed-tests receipts at tests-run are taken as enough for the brief's claims, and nothing further is asked for. Caffeine #1982 and #1990 (no task) and #2028 as a comparison stay withheld until a JDK 26 is on the machine; the nearest jcache release is not used for #2028's fix side.",
+    "why": "Every claim in the brief is an observation through a public API of a module whose jars each receipt shows built at both pins, with the landed test classes run offline at the fix and the parent's own at the parent; the domain agent's fixtures compile against those jars and the inputs the operation holds. A further readiness level would add nothing a claim reads. What remains withheld needs a JDK 26 (J11) or a release that does not exist (J13), neither of which setup can supply; using jcache 3.3.1 for the fix side would be evidence about the fix's file on another release's classes, not a comparison of the two pins.",
+    "rely": "may",
+    "at": "2026-12-01T07:32:04+00:00"
+  }
+]

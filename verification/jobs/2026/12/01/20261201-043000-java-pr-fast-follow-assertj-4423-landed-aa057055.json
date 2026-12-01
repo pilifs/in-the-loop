@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-assertj-4423-landed-aa057055",
+  "title": "assertj-4423: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/78580f59413c0933c104d49081ebe6513792d5f6b96fe215b53a6cae1150b259.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "assertj-4423",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "assertj-4423-landed-tests",
+    "work": "aa057055d05841b5f73acd4e74b8f16ec0da67bb996e013feeda415d278eac3a"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "78580f59413c0933c104d49081ebe6513792d5f6b96fe215b53a6cae1150b259"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=ef7ca9655ec8200a072cc4bc2f81a1e1944927f3 CASE_PARENT=01230a16a2812f8596974c09b4fee9a128c556c0 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4423 fix verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=ef7ca9655ec8200a072cc4bc2f81a1e1944927f3 CASE_PARENT=01230a16a2812f8596974c09b4fee9a128c556c0 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4423 parent verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=ef7ca9655ec8200a072cc4bc2f81a1e1944927f3 CASE_PARENT=01230a16a2812f8596974c09b4fee9a128c556c0 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4423 transplant verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-assertj-4423-landed-f9cab917"
+}

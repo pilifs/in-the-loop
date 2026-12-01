@@ -1,0 +1,2680 @@
+{
+  "schema": "itl-input-lock/v1",
+  "batch": "java-pr-fast-follow",
+  "state": "pinned",
+  "request": {
+    "path": "verification/setups/java-pr-fast-follow/request.json",
+    "inputs": "364c9bc66ae59e5171370b9be9c62017b1b728998189ceeb57fa8771a931a1c6"
+  },
+  "pinnedAt": "2026-12-01T06:28:48+00:00",
+  "from": [
+    {
+      "row": "pin",
+      "job": "20261201-043000-java-pr-fast-follow-pin-d6c932c6",
+      "status": "passed",
+      "sha256": "1463028230700c21646816bb2180a6d190ec99dce67ecbb06f4849bd4904e55a"
+    },
+    {
+      "row": "released-caffeine-2028",
+      "job": "20261201-043000-java-pr-fast-follow-released-caffeine-20-649b91c3",
+      "status": "failed",
+      "sha256": "d53b3a44cbc7e7a285657be2bf6489685f601d1ec17e4558a3da7e7e4aada48b",
+      "matched": "no-match",
+      "chosen": {
+        "by": "the revision's own diff against parent (6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5)"
+      },
+      "candidates": [
+        {
+          "coordinates": "com.github.ben-manes.caffeine:jcache:3.3.2",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.3.2/jcache-3.3.2-sources.jar: HTTP 404"
+        },
+        {
+          "coordinates": "com.github.ben-manes.caffeine:jcache:3.3.3",
+          "state": "unreadable",
+          "matched": 0,
+          "of": 1,
+          "why": "its sources artifact could not be had: absent: https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.3.3/jcache-3.3.3-sources.jar: HTTP 404"
+        }
+      ]
+    },
+    {
+      "row": "released-caffeine-2028-parent-release",
+      "job": "20261201-043000-java-pr-fast-follow-released-caffeine-20-5a0ef9cd",
+      "status": "passed",
+      "sha256": "f74a9e6b217a7f48b1bbfaa63032f953e2ab79539930ce9b878c5474dae13887",
+      "matched": "matched",
+      "chosen": {
+        "by": "the revision's own diff against fix (b9e876532a618690936c933f593911d0e3a9ce63)"
+      },
+      "candidates": [
+        {
+          "coordinates": "com.github.ben-manes.caffeine:jcache:3.3.1",
+          "state": "matched",
+          "matched": 1,
+          "of": 1
+        },
+        {
+          "coordinates": "com.github.ben-manes.caffeine:jcache:3.3.0",
+          "state": "matched",
+          "matched": 1,
+          "of": 1
+        }
+      ]
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "entries": [
+    {
+      "id": "source:commons-io",
+      "kind": "git-mirror",
+      "name": "commons-io",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+      "url": "https://github.com/apache/commons-io.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:commons-io@8b35938f980905e35a0f5274d0afaf5f2d5e2bd9",
+      "kind": "revision",
+      "source": "commons-io",
+      "commit": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9",
+      "cases": [
+        {
+          "case": "commons-io-932",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "3fd3bec53125865614f1cf00d17946222dd72d3a",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-io@841736875c179084964a688753c3857003e709a1",
+      "kind": "revision",
+      "source": "commons-io",
+      "commit": "841736875c179084964a688753c3857003e709a1",
+      "cases": [
+        {
+          "case": "commons-io-932",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "3876d5d4eabc9d96a110c74674fc8f841bb99299",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "source:gson",
+      "kind": "git-mirror",
+      "name": "gson",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/gson.git",
+      "url": "https://github.com/google/gson.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:gson@fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab",
+      "kind": "revision",
+      "source": "gson",
+      "commit": "fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab",
+      "cases": [
+        {
+          "case": "gson-3035",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "56825f0a2932d7fa68b891a694706d8f6592011d",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:gson@c22b2dcf2a287da45d1d341dc3144cbdfa26fafc",
+      "kind": "revision",
+      "source": "gson",
+      "commit": "c22b2dcf2a287da45d1d341dc3144cbdfa26fafc",
+      "cases": [
+        {
+          "case": "gson-3035",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2cdb8e98936540647078e761774909e3607053e8",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:gson@c616243d1d78c0466b53be39f893094ebb7c6918",
+      "kind": "revision",
+      "source": "gson",
+      "commit": "c616243d1d78c0466b53be39f893094ebb7c6918",
+      "cases": [
+        {
+          "case": "gson-3130",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "45e30358e3135298edb7a212f811185a166c871b",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:gson@6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
+      "kind": "revision",
+      "source": "gson",
+      "commit": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4",
+      "cases": [
+        {
+          "case": "gson-3130",
+          "as": "parent"
+        },
+        {
+          "case": "gson-3144",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "558121541fc87e2fc4cce3a971c9167a408aa50a",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:gson@b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
+      "kind": "revision",
+      "source": "gson",
+      "commit": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
+      "cases": [
+        {
+          "case": "gson-3144",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "dee23322366679e61718b0ede6679042c7623b68",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:gson@698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f",
+      "kind": "revision",
+      "source": "gson",
+      "commit": "698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f",
+      "cases": [
+        {
+          "case": "gson-3112",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "8b519d8888d6ec1852bfaa967639344eb99cd97f",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:gson@115bcc7e1136f50eb89c9f7ae579e340fd27d117",
+      "kind": "revision",
+      "source": "gson",
+      "commit": "115bcc7e1136f50eb89c9f7ae579e340fd27d117",
+      "cases": [
+        {
+          "case": "gson-3112",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "d2c4d282aedf54ad337eff2a53e7e566a9bc3c45",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "source:spring-framework",
+      "kind": "git-mirror",
+      "name": "spring-framework",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+      "url": "https://github.com/spring-projects/spring-framework.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:spring-framework@02ae0d4790499ae81c66020f1fbaa1a5855234c4",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "02ae0d4790499ae81c66020f1fbaa1a5855234c4",
+      "cases": [
+        {
+          "case": "spring-framework-37593",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "0d1a8e58d2b9c38719ac32cc64dcc58cfff4956f",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.8.2"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:spring-framework@4b0880ef1b639c24cee7e27663d6a62af73df031",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "4b0880ef1b639c24cee7e27663d6a62af73df031",
+      "cases": [
+        {
+          "case": "spring-framework-37593",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "6003f2dbe945c1edbfa6b2750a652943d097b849",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.8.2"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "ssh",
+        "key": "SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ",
+        "why": "its key is not among the batch's allowed signers"
+      }
+    },
+    {
+      "id": "revision:spring-framework@797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1",
+      "cases": [
+        {
+          "case": "spring-framework-37718",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "4030a1cb26ea7566835992558756624be709ef77",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.9.2"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:spring-framework@ef3426f033060917e38d519c43dc47f30c036774",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "ef3426f033060917e38d519c43dc47f30c036774",
+      "cases": [
+        {
+          "case": "spring-framework-37718",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "eb51973724e29f93a1809b35f16976c8972502dd",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.9.2"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:spring-framework@a13ae0678b35b4d676f47ce3b05c0acae8b38163",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "a13ae0678b35b4d676f47ce3b05c0acae8b38163",
+      "cases": [
+        {
+          "case": "spring-framework-37586",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "0d02dce45c11c828b0857c971074f7c37f8a2164",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.8.2"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "ssh",
+        "key": "SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ",
+        "why": "its key is not among the batch's allowed signers"
+      }
+    },
+    {
+      "id": "revision:spring-framework@e52815a5cbb01bc9f3a585f1425644091f38d820",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "e52815a5cbb01bc9f3a585f1425644091f38d820",
+      "cases": [
+        {
+          "case": "spring-framework-37586",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "c4f072633bd9ed3b1e046a40ffb6ae7809465d32",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.8.2"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "ssh",
+        "key": "SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ",
+        "why": "its key is not among the batch's allowed signers"
+      }
+    },
+    {
+      "id": "revision:spring-framework@ee247528d86f68ec5bbd1c3321275e212e82731d",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "ee247528d86f68ec5bbd1c3321275e212e82731d",
+      "cases": [
+        {
+          "case": "spring-framework-37776",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "da6989de2f4bfe75cffacd06cbb16cd6813e8255",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.9.2"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:spring-framework@fe4f1859749febef72762b4b86e1ffff5d2d989c",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "fe4f1859749febef72762b4b86e1ffff5d2d989c",
+      "cases": [
+        {
+          "case": "spring-framework-37776",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "d3a30488dc10465f7032d8088d5941cfa03cebdf",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.9.2"
+      },
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:spring-framework@62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
+      "cases": [
+        {
+          "case": "spring-framework-37585",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "71915a80c526b212e7060cf46e444302d7cf9174",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.8.2"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:spring-framework@393e5c4b14baa4f56692299178d1fc9b6a7088fc",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
+      "cases": [
+        {
+          "case": "spring-framework-37585",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "799e1f282595a487634564a9df58ef058b3c14fa",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:gradle-9.8.2"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "ssh",
+        "key": "SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ",
+        "why": "its key is not among the batch's allowed signers"
+      }
+    },
+    {
+      "id": "source:jsoup",
+      "kind": "git-mirror",
+      "name": "jsoup",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jsoup.git",
+      "url": "https://github.com/jhy/jsoup.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:jsoup@cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
+      "kind": "revision",
+      "source": "jsoup",
+      "commit": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
+      "cases": [
+        {
+          "case": "jsoup-2596",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "e848b2cb33cc47a5e33e7b1c316d1b613f02250c",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jsoup@444c5a5d9ebf958aa5e834841455bf74384b9297",
+      "kind": "revision",
+      "source": "jsoup",
+      "commit": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+      "cases": [
+        {
+          "case": "jsoup-2596",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "6203e842eeba600dc226ab32e0e99ed4a503e8fc",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jsoup@da752cdcf8df5e960c8d51335263424147efdddd",
+      "kind": "revision",
+      "source": "jsoup",
+      "commit": "da752cdcf8df5e960c8d51335263424147efdddd",
+      "cases": [
+        {
+          "case": "jsoup-2610",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "1ad9be076e5ae95f31c21f89ae3bb3bea0d4c70e",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jsoup@922ee0113abc7c450819b07c3330b865d7961b84",
+      "kind": "revision",
+      "source": "jsoup",
+      "commit": "922ee0113abc7c450819b07c3330b865d7961b84",
+      "cases": [
+        {
+          "case": "jsoup-2610",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "5203f09be44e71d2226c9714b661b7ab80b6c9cc",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "F42E87F9665015C9",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:jsoup@25abf40684f598f93b1fdbb7ca80a99bf8107c94",
+      "kind": "revision",
+      "source": "jsoup",
+      "commit": "25abf40684f598f93b1fdbb7ca80a99bf8107c94",
+      "cases": [
+        {
+          "case": "jsoup-2567",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "bc504b450e081ab606ab1d0cba4cf0a9f67c0d47",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jsoup@3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94",
+      "kind": "revision",
+      "source": "jsoup",
+      "commit": "3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94",
+      "cases": [
+        {
+          "case": "jsoup-2567",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "c11896af719364490f5756483630eec547642142",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "F42E87F9665015C9",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:jsoup@37aea49902972cec9a53dc2c65023729f1c3715b",
+      "kind": "revision",
+      "source": "jsoup",
+      "commit": "37aea49902972cec9a53dc2c65023729f1c3715b",
+      "cases": [
+        {
+          "case": "jsoup-2630",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "db3f6278b021eef42ab6b562f010ac65b1203423",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jsoup@093e2f58492c531667e551e8793513a41b22443e",
+      "kind": "revision",
+      "source": "jsoup",
+      "commit": "093e2f58492c531667e551e8793513a41b22443e",
+      "cases": [
+        {
+          "case": "jsoup-2630",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "b648f43d5e3047d4e9ab3add03a0a16cd77ce716",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "F42E87F9665015C9",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:jsoup@fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e",
+      "kind": "revision",
+      "source": "jsoup",
+      "commit": "fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e",
+      "cases": [
+        {
+          "case": "jsoup-2616",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "6daee7143b06fb8e51dcef7c9792cb31f40cfd3b",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jsoup@1eb02ea3948ea7bc2aaac4019f615736f266828f",
+      "kind": "revision",
+      "source": "jsoup",
+      "commit": "1eb02ea3948ea7bc2aaac4019f615736f266828f",
+      "cases": [
+        {
+          "case": "jsoup-2616",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "bf2b73f8919a9908cd8615f819499a09023f6eaf",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "source:commons-collections",
+      "kind": "git-mirror",
+      "name": "commons-collections",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+      "url": "https://github.com/apache/commons-collections.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:commons-collections@95283b08ea1ec83b09b4bb8ae0c8004da5476b8d",
+      "kind": "revision",
+      "source": "commons-collections",
+      "commit": "95283b08ea1ec83b09b4bb8ae0c8004da5476b8d",
+      "cases": [
+        {
+          "case": "commons-collections-696",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "be81bb96e95a34451d803644717977dfc7608aa4",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-collections@970c4da2ad02562d82a6047088e1828e13413ca0",
+      "kind": "revision",
+      "source": "commons-collections",
+      "commit": "970c4da2ad02562d82a6047088e1828e13413ca0",
+      "cases": [
+        {
+          "case": "commons-collections-696",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "eb4a41b43f7ce6c358fcf6fc79257896fbc4d0ea",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:commons-collections@eca074f6e218df3a1da6da24e302f6d50914870b",
+      "kind": "revision",
+      "source": "commons-collections",
+      "commit": "eca074f6e218df3a1da6da24e302f6d50914870b",
+      "cases": [
+        {
+          "case": "commons-collections-692",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2333333d728b9ff74e38a6c010b9a17711c74dd4",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-collections@e776a1cc9ac10a968c34fac26417fe95435c3ed0",
+      "kind": "revision",
+      "source": "commons-collections",
+      "commit": "e776a1cc9ac10a968c34fac26417fe95435c3ed0",
+      "cases": [
+        {
+          "case": "commons-collections-692",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "45af3eab7a068b6affde5ffb9b5cb9a2677d5c1f",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:commons-collections@751a9868cb995423355ffe2d76c90109df20a7bf",
+      "kind": "revision",
+      "source": "commons-collections",
+      "commit": "751a9868cb995423355ffe2d76c90109df20a7bf",
+      "cases": [
+        {
+          "case": "commons-collections-702",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "a7a65c255d5315d5158cb3a0be1d776441838edd",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-collections@4db4327796f9679b9e57f6788d1d7bb2e8459360",
+      "kind": "revision",
+      "source": "commons-collections",
+      "commit": "4db4327796f9679b9e57f6788d1d7bb2e8459360",
+      "cases": [
+        {
+          "case": "commons-collections-702",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "dc474b0db5869a83899b76dc4aad3588c74b9338",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:commons-collections@6171ecbb1dc89f3e2d3bae659b6364995fbc6027",
+      "kind": "revision",
+      "source": "commons-collections",
+      "commit": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027",
+      "cases": [
+        {
+          "case": "commons-collections-704",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "97b5454ab37c8de3be07804fa9844c8a320c3a62",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-collections@b219ccbe7b95250abd3ba3143edf340b7fad1943",
+      "kind": "revision",
+      "source": "commons-collections",
+      "commit": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+      "cases": [
+        {
+          "case": "commons-collections-704",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "1b66f9533758dde16a78e473590c63f7d2b99f62",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "source:jackson-core",
+      "kind": "git-mirror",
+      "name": "jackson-core",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+      "url": "https://github.com/FasterXML/jackson-core.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:jackson-core@dfd3a5f6f09810759836313530d3fcf2d36e0789",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "dfd3a5f6f09810759836313530d3fcf2d36e0789",
+      "cases": [
+        {
+          "case": "jackson-core-1818",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "80874430706022dfbbfa9a0161a5392c370b8a7f",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jackson-core@fe1625a9d56849b459501488c484343e767ac2ab",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "fe1625a9d56849b459501488c484343e767ac2ab",
+      "cases": [
+        {
+          "case": "jackson-core-1818",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "0b18721ed6574fb555053d14a4eda4812fc1f400",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:jackson-core@7083c4c1f292bd285a083f493739ee3f4e42a006",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "7083c4c1f292bd285a083f493739ee3f4e42a006",
+      "cases": [
+        {
+          "case": "jackson-core-1846",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "01cce70d8d1c13d095c8b6c8d82a074b8aba1611",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jackson-core@2c6141a9916040d9013e0490d0d7859b63c11f76",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+      "cases": [
+        {
+          "case": "jackson-core-1846",
+          "as": "parent"
+        },
+        {
+          "case": "jackson-core-1839",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "6847c410cd5a4e6e4f4130a62118fd137b4833eb",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jackson-core@2d37cb842e1dd2d02c76b8ed2f2266874891d1fb",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb",
+      "cases": [
+        {
+          "case": "jackson-core-1838",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "885598fb315ce5da8bb57741ed743f34fa22f4af",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jackson-core@d5111cba1d2869cd1add583da3ddee1c83617d0c",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "d5111cba1d2869cd1add583da3ddee1c83617d0c",
+      "cases": [
+        {
+          "case": "jackson-core-1838",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "fff0d074402dbeaa5d19585a939fae4d2d8e9bff",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:jackson-core@3665a997cb889329f6c263013b24344ce4f8f902",
+      "kind": "revision",
+      "source": "jackson-core",
+      "commit": "3665a997cb889329f6c263013b24344ce4f8f902",
+      "cases": [
+        {
+          "case": "jackson-core-1839",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2cb550542b406df4bf7135e1726f129de3871e90",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "source:vavr",
+      "kind": "git-mirror",
+      "name": "vavr",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vavr.git",
+      "url": "https://github.com/vavr-io/vavr.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:vavr@e57be79979c946de8bb66eace3b0d6e416ee36b8",
+      "kind": "revision",
+      "source": "vavr",
+      "commit": "e57be79979c946de8bb66eace3b0d6e416ee36b8",
+      "cases": [
+        {
+          "case": "vavr-3387",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "b422d22875d67ff6b7658283b9ee5449bd555bfb",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:vavr@8a8e055575e649bb53b7978a0ac565e3fccee20b",
+      "kind": "revision",
+      "source": "vavr",
+      "commit": "8a8e055575e649bb53b7978a0ac565e3fccee20b",
+      "cases": [
+        {
+          "case": "vavr-3387",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "56de92c071f82cc30b3ba652b60e3eae8c4538d9",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:vavr@b4a639f209547a80834125a67274649392fcdb32",
+      "kind": "revision",
+      "source": "vavr",
+      "commit": "b4a639f209547a80834125a67274649392fcdb32",
+      "cases": [
+        {
+          "case": "vavr-3358",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "64175251c8380bebb79ffa506f5bfee176bcf666",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:vavr@5c05d6b53a805d3c52c2832c78475b22b00b8cba",
+      "kind": "revision",
+      "source": "vavr",
+      "commit": "5c05d6b53a805d3c52c2832c78475b22b00b8cba",
+      "cases": [
+        {
+          "case": "vavr-3358",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "187f9ab7dd3f3582e96f8a115233c972071f2d4e",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:vavr@6d4ac13c448599ebfe36512a4cae7c00c6f861fe",
+      "kind": "revision",
+      "source": "vavr",
+      "commit": "6d4ac13c448599ebfe36512a4cae7c00c6f861fe",
+      "cases": [
+        {
+          "case": "vavr-3353",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "59651b5a7146274cbc98eaeae41c17d653363d66",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:vavr@607177756008736c272fc42bd371c0761eb3ab07",
+      "kind": "revision",
+      "source": "vavr",
+      "commit": "607177756008736c272fc42bd371c0761eb3ab07",
+      "cases": [
+        {
+          "case": "vavr-3353",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "f80aaff514a30da585dc0a569bbeab52186c4e64",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:vavr@37a9398bec81f288ae789b65d974a851d25c3704",
+      "kind": "revision",
+      "source": "vavr",
+      "commit": "37a9398bec81f288ae789b65d974a851d25c3704",
+      "cases": [
+        {
+          "case": "vavr-3355",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "4d2cf4047ba43e79ff4f488ec952c45645903329",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:vavr@d8c77137bf2aea80fe918ef2861584725e84bf5d",
+      "kind": "revision",
+      "source": "vavr",
+      "commit": "d8c77137bf2aea80fe918ef2861584725e84bf5d",
+      "cases": [
+        {
+          "case": "vavr-3355",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "67b50ecf0a832124393b61dc4dbacd364ecae80d",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "source:commons-lang",
+      "kind": "git-mirror",
+      "name": "commons-lang",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+      "url": "https://github.com/apache/commons-lang.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:commons-lang@aafee70bfdfc7617ed509b54e3971441a3a5f57d",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "aafee70bfdfc7617ed509b54e3971441a3a5f57d",
+      "cases": [
+        {
+          "case": "commons-lang-1733",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "c40dbdf2583f6c8094606071d65f18cb34610e76",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-lang@c3e09d34864d434ad671944d693d67ee07206cfc",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "c3e09d34864d434ad671944d693d67ee07206cfc",
+      "cases": [
+        {
+          "case": "commons-lang-1733",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "a2e2775742c2dd9e6d43f94869ec8f2439a68dbc",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:commons-lang@98dc24990bf93234cf63ed5c5dd43a4f07847baa",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "98dc24990bf93234cf63ed5c5dd43a4f07847baa",
+      "cases": [
+        {
+          "case": "commons-lang-1749",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "3cbd16ad210d686ec04626c788fe7fb5fee3e086",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-lang@1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
+      "cases": [
+        {
+          "case": "commons-lang-1749",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "ab5082ba00d86403573be69004560d06ee788eee",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:commons-lang@7e29cde71c6c1673c2dd1d7f88f58416582d7158",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "7e29cde71c6c1673c2dd1d7f88f58416582d7158",
+      "cases": [
+        {
+          "case": "commons-lang-1729",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "f5d97cf3534081b4413036023b6e9398a0adfef8",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-lang@ae9c787a68a7a97aead7d2d7e02e78aed56922c9",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "ae9c787a68a7a97aead7d2d7e02e78aed56922c9",
+      "cases": [
+        {
+          "case": "commons-lang-1729",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2b215c476983d00e83c8bdc5f3259f3c524b139f",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-lang@4c83821cf01bfd13314ffb6a026b9c2e96fd2b63",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63",
+      "cases": [
+        {
+          "case": "commons-lang-1758",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "207d53c51522754608229e211ac2ba413d777fd8",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-lang@e0394dccff43d878051c7cbcbf3255b47858a439",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "e0394dccff43d878051c7cbcbf3255b47858a439",
+      "cases": [
+        {
+          "case": "commons-lang-1758",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "b006c1e4f292d956f5511a8252f3d147d72a70a1",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:commons-lang@3e50a7f9cf103357d781483d41ec9c9386e69e9d",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "3e50a7f9cf103357d781483d41ec9c9386e69e9d",
+      "cases": [
+        {
+          "case": "commons-lang-1718",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "e647aeb55c36c8a91d745e7f2e94a1161ef66186",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-lang@034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+      "kind": "revision",
+      "source": "commons-lang",
+      "commit": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+      "cases": [
+        {
+          "case": "commons-lang-1718",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "1ecab23f52688383dae0c81d2cb73d2c77297450",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "source:jackson-databind",
+      "kind": "git-mirror",
+      "name": "jackson-databind",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+      "url": "https://github.com/FasterXML/jackson-databind.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:jackson-databind@66ade176743438d3b8247348465aa31eb95e24f7",
+      "kind": "revision",
+      "source": "jackson-databind",
+      "commit": "66ade176743438d3b8247348465aa31eb95e24f7",
+      "cases": [
+        {
+          "case": "jackson-databind-6479",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "c693afbd24b470094f340b257feacdd1bdd48f3b",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jackson-databind@b2ab08ea9d8021c2bee036951bbaae2b44402f59",
+      "kind": "revision",
+      "source": "jackson-databind",
+      "commit": "b2ab08ea9d8021c2bee036951bbaae2b44402f59",
+      "cases": [
+        {
+          "case": "jackson-databind-6479",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "f820c4454cb009d8a3beddb6d2ec894cf898284e",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jackson-databind@d26cb644d4d9f914106462f77952e7d3e0af041c",
+      "kind": "revision",
+      "source": "jackson-databind",
+      "commit": "d26cb644d4d9f914106462f77952e7d3e0af041c",
+      "cases": [
+        {
+          "case": "jackson-databind-6427",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2ada49bf5e013fe8404c76b0a4584028218d304c",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jackson-databind@7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb",
+      "kind": "revision",
+      "source": "jackson-databind",
+      "commit": "7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb",
+      "cases": [
+        {
+          "case": "jackson-databind-6427",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "a90c791bbb2d8533b6ba97f11d74a6546a8af600",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:jackson-databind@b63b8749041d31159c24d46018559bdcc23dc3a9",
+      "kind": "revision",
+      "source": "jackson-databind",
+      "commit": "b63b8749041d31159c24d46018559bdcc23dc3a9",
+      "cases": [
+        {
+          "case": "jackson-databind-6454",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "0ab340acf82deb2ceb510b1851e4021f9958a959",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:jackson-databind@e47547ce754ca3f2bb2d588e72f93ead778038e6",
+      "kind": "revision",
+      "source": "jackson-databind",
+      "commit": "e47547ce754ca3f2bb2d588e72f93ead778038e6",
+      "cases": [
+        {
+          "case": "jackson-databind-6454",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "232428e067e45387b1eecf6a2fc843588595fbec",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "source:assertj",
+      "kind": "git-mirror",
+      "name": "assertj",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/assertj.git",
+      "url": "https://github.com/assertj/assertj.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:assertj@c7c7e93047ce934f3daf575f53a4ecb47d02946d",
+      "kind": "revision",
+      "source": "assertj",
+      "commit": "c7c7e93047ce934f3daf575f53a4ecb47d02946d",
+      "cases": [
+        {
+          "case": "assertj-4280",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "859639abc9672d8ddcd3348846fe7672990df018",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:assertj@74383c3c521fca354d3f2913d9e47b6b717f7a94",
+      "kind": "revision",
+      "source": "assertj",
+      "commit": "74383c3c521fca354d3f2913d9e47b6b717f7a94",
+      "cases": [
+        {
+          "case": "assertj-4280",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "4df3d339341a9c972daeaf62ed3b47f83bd992e8",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:assertj@ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
+      "kind": "revision",
+      "source": "assertj",
+      "commit": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
+      "cases": [
+        {
+          "case": "assertj-4423",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "30452fe20415aa3df17e588de361d0d70b3e7066",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:assertj@01230a16a2812f8596974c09b4fee9a128c556c0",
+      "kind": "revision",
+      "source": "assertj",
+      "commit": "01230a16a2812f8596974c09b4fee9a128c556c0",
+      "cases": [
+        {
+          "case": "assertj-4423",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "9ff5ec3de8d3f6160f240568033ed671fd18fe97",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "source:commons-codec",
+      "kind": "git-mirror",
+      "name": "commons-codec",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+      "url": "https://github.com/apache/commons-codec.git",
+      "how": "cloned"
+    },
+    {
+      "id": "revision:commons-codec@38087c0fc5233120a60c23de5318a4fb12ba648a",
+      "kind": "revision",
+      "source": "commons-codec",
+      "commit": "38087c0fc5233120a60c23de5318a4fb12ba648a",
+      "cases": [
+        {
+          "case": "commons-codec-448",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "4a311eca8dfd86376aa3372336687228e5472a77",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:commons-codec@98eead1dcb3c469210f04832cfd309be46f680be",
+      "kind": "revision",
+      "source": "commons-codec",
+      "commit": "98eead1dcb3c469210f04832cfd309be46f680be",
+      "cases": [
+        {
+          "case": "commons-codec-448",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "05df875288a866910c925558c6fcbaada0f5802c",
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "530AA5F25C25011F",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "source:caffeine",
+      "kind": "git-mirror",
+      "name": "caffeine",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+      "url": "https://github.com/ben-manes/caffeine.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:caffeine@a9454a0486cbd6e4949ff42eb2801e3b759b56fc",
+      "kind": "revision",
+      "source": "caffeine",
+      "commit": "a9454a0486cbd6e4949ff42eb2801e3b759b56fc",
+      "cases": [
+        {
+          "case": "caffeine-1982",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "c66ff30103e19230626420d6ed856e154f9a6dbb",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.6.0-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:caffeine@ca8d5a554f31312008fb69e6f2448dc5787ec575",
+      "kind": "revision",
+      "source": "caffeine",
+      "commit": "ca8d5a554f31312008fb69e6f2448dc5787ec575",
+      "cases": [
+        {
+          "case": "caffeine-1982",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "af1093a2903cb3b2b9895963466c784fa17751f2",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.6.0-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:caffeine@b1a39030476a7667bc1b78de687d901686d93618",
+      "kind": "revision",
+      "source": "caffeine",
+      "commit": "b1a39030476a7667bc1b78de687d901686d93618",
+      "cases": [
+        {
+          "case": "caffeine-1990",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "193140f02f5303c986cee94c131d0940b5af9c4f",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.6.1-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:caffeine@37b9bd971a122eb36f0dcd13c80deb263df1f935",
+      "kind": "revision",
+      "source": "caffeine",
+      "commit": "37b9bd971a122eb36f0dcd13c80deb263df1f935",
+      "cases": [
+        {
+          "case": "caffeine-1990",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2bbca0a9b9c1b656ba9ed3eb7c95ce874dd414b0",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.6.1-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:caffeine@b9e876532a618690936c933f593911d0e3a9ce63",
+      "kind": "revision",
+      "source": "caffeine",
+      "commit": "b9e876532a618690936c933f593911d0e3a9ce63",
+      "cases": [
+        {
+          "case": "caffeine-2028",
+          "as": "fix"
+        },
+        {
+          "case": "caffeine-2028-parent-release",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "e1b362057ba5fd1e57b6507605f5c18b9e6d7a1d",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:caffeine@6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+      "kind": "revision",
+      "source": "caffeine",
+      "commit": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5",
+      "cases": [
+        {
+          "case": "caffeine-2028",
+          "as": "parent"
+        },
+        {
+          "case": "caffeine-2028-parent-release",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2ddcd946d5417005a2a5d1c30c9c7016feb114c5",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+        "buildPins": false,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "source:logback",
+      "kind": "git-mirror",
+      "name": "logback",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/logback.git",
+      "url": "https://github.com/qos-ch/logback.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:logback@564e55695d01fe9aea9c14f28997f53e79f2c610",
+      "kind": "revision",
+      "source": "logback",
+      "commit": "564e55695d01fe9aea9c14f28997f53e79f2c610",
+      "cases": [
+        {
+          "case": "logback-1072",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "835f64a3b0a3bbabd5693aab662fcdadaceab141",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:logback@1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
+      "kind": "revision",
+      "source": "logback",
+      "commit": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
+      "cases": [
+        {
+          "case": "logback-1072",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "144920cb85d5bd116974a233f60b450ce43f67ab",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:logback@a82d3fa6e3a928a81bf01e0639c45feb362a203a",
+      "kind": "revision",
+      "source": "logback",
+      "commit": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
+      "cases": [
+        {
+          "case": "logback-1077",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "99ebd39e6a27552f3569978f8904f8980dd1e4d5",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:logback@c74b5f592959c2df6740b3a3cf1c951f561d02b3",
+      "kind": "revision",
+      "source": "logback",
+      "commit": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
+      "cases": [
+        {
+          "case": "logback-1077",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "94520120afc32b9a6e02682faf0bf6980ad7b4df",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:logback@ddc7459d0022d4c07b2800490f6e607258d1f567",
+      "kind": "revision",
+      "source": "logback",
+      "commit": "ddc7459d0022d4c07b2800490f6e607258d1f567",
+      "cases": [
+        {
+          "case": "logback-1051",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "157bee19b6fe07a374188e819e48519a85d34504",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:logback@42d75d76bebc4789edcd06869e8ad6f5b74c8da4",
+      "kind": "revision",
+      "source": "logback",
+      "commit": "42d75d76bebc4789edcd06869e8ad6f5b74c8da4",
+      "cases": [
+        {
+          "case": "logback-1051",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "22770d37e3763fe587ca7f1298a122b9ef6bcc6c",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:logback@92a42fede1379244af6a6cf4a5c5a2924dba0537",
+      "kind": "revision",
+      "source": "logback",
+      "commit": "92a42fede1379244af6a6cf4a5c5a2924dba0537",
+      "cases": [
+        {
+          "case": "logback-1052",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "dc46de266afaa8d1044f867154af1d75aaa140be",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "revision:logback@f4491a53f05db4298d4e53751597837933305daa",
+      "kind": "revision",
+      "source": "logback",
+      "commit": "f4491a53f05db4298d4e53751597837933305daa",
+      "cases": [
+        {
+          "case": "logback-1052",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "fb732199a680599c279cd30d18a4c01323889dda",
+      "signature": {
+        "state": "missing"
+      }
+    },
+    {
+      "id": "source:junit-framework",
+      "kind": "git-mirror",
+      "name": "junit-framework",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+      "url": "https://github.com/junit-team/junit-framework.git",
+      "how": "held"
+    },
+    {
+      "id": "revision:junit-framework@17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+      "kind": "revision",
+      "source": "junit-framework",
+      "commit": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+      "cases": [
+        {
+          "case": "junit-framework-6046",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "eeb7c56a8729e5762adb0f25533b497616bffced",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-rc-1-bin.zip",
+        "buildPins": true,
+        "pinnedAs": "tool:gradle-9.8.0-rc-1"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:junit-framework@2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
+      "kind": "revision",
+      "source": "junit-framework",
+      "commit": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
+      "cases": [
+        {
+          "case": "junit-framework-6046",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "4409b7266272dfd2aae73fd85de01c3c30133145",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-rc-1-bin.zip",
+        "buildPins": true,
+        "pinnedAs": "tool:gradle-9.8.0-rc-1"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:junit-framework@9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+      "kind": "revision",
+      "source": "junit-framework",
+      "commit": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+      "cases": [
+        {
+          "case": "junit-framework-5852",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2fa400c721b7b7d7ab240826e3dfd0abaed4b3f3",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.0-rc-1-bin.zip",
+        "buildPins": true,
+        "pinnedAs": "tool:gradle-9.7.0-rc-1"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:junit-framework@4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f",
+      "kind": "revision",
+      "source": "junit-framework",
+      "commit": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f",
+      "cases": [
+        {
+          "case": "junit-framework-5852",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "2adc852ddfa69fd37bb8143b65402d1dd815a747",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.0-rc-1-bin.zip",
+        "buildPins": true,
+        "pinnedAs": "tool:gradle-9.7.0-rc-1"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "85911F425EC61B51",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:junit-framework@df9857ddc678e459e9220c19779ed1ac3c76013b",
+      "kind": "revision",
+      "source": "junit-framework",
+      "commit": "df9857ddc678e459e9220c19779ed1ac3c76013b",
+      "cases": [
+        {
+          "case": "junit-framework-6180",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "8388a9c9dee6c6cf372d39caf2eae2951cf9f759",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+        "buildPins": true,
+        "pinnedAs": "tool:gradle-9.9.1"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:junit-framework@07663f0ccae40bfed632b42470c7a8456d62df30",
+      "kind": "revision",
+      "source": "junit-framework",
+      "commit": "07663f0ccae40bfed632b42470c7a8456d62df30",
+      "cases": [
+        {
+          "case": "junit-framework-6180",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "5f280d10fa1b7f7a07a87be31ea35159f25e8b34",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+        "buildPins": true,
+        "pinnedAs": "tool:gradle-9.9.1"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "82E1D008D5C49EA5",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      }
+    },
+    {
+      "id": "revision:junit-framework@eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+      "kind": "revision",
+      "source": "junit-framework",
+      "commit": "eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+      "cases": [
+        {
+          "case": "junit-framework-6111",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "6d9bc30265db1281d088f0c40122046fb40fc678",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
+        "buildPins": true,
+        "pinnedAs": "tool:gradle-9.8.0"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:junit-framework@6c686ef812a7830217bbd8b75e9213aa78880352",
+      "kind": "revision",
+      "source": "junit-framework",
+      "commit": "6c686ef812a7830217bbd8b75e9213aa78880352",
+      "cases": [
+        {
+          "case": "junit-framework-6111",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "696278960ade8df954f6c1236934a71590618830",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
+        "buildPins": true,
+        "pinnedAs": "tool:gradle-9.8.0"
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:junit-framework@7d2f611ee153f8cf031ef03093c393c26520ad6d",
+      "kind": "revision",
+      "source": "junit-framework",
+      "commit": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
+      "cases": [
+        {
+          "case": "junit-framework-6281",
+          "as": "fix"
+        }
+      ],
+      "inMirror": true,
+      "tree": "447bc077ea9fba2db551792379608bc1aaa5b981",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+        "buildPins": true,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "revision:junit-framework@d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
+      "kind": "revision",
+      "source": "junit-framework",
+      "commit": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
+      "cases": [
+        {
+          "case": "junit-framework-6281",
+          "as": "parent"
+        }
+      ],
+      "inMirror": true,
+      "tree": "980576facbb0af0f001a857e9e3761e5eea00c26",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+        "buildPins": true,
+        "pinnedAs": null
+      },
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      }
+    },
+    {
+      "id": "tool:jdk-8",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "tree": {
+        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+        "files": 407,
+        "bytes": 205694412
+      },
+      "release": {
+        "JAVA_VERSION": "1.8.0_512",
+        "IMPLEMENTOR": "Eclipse Adoptium"
+      }
+    },
+    {
+      "id": "tool:jdk-11",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "tree": {
+        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+        "files": 488,
+        "bytes": 325799546
+      },
+      "release": {
+        "JAVA_VERSION": "11.0.33",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "11.0.33+10"
+      }
+    },
+    {
+      "id": "tool:jdk-17",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "tree": {
+        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+        "files": 454,
+        "bytes": 332654293
+      },
+      "release": {
+        "JAVA_VERSION": "17.0.21",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "17.0.21+9"
+      }
+    },
+    {
+      "id": "tool:jdk-21",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "tree": {
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "files": 454,
+        "bytes": 361757417
+      },
+      "release": {
+        "JAVA_VERSION": "21.0.13",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
+      }
+    },
+    {
+      "id": "tool:jdk-25",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "tree": {
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+        "files": 399,
+        "bytes": 316636509
+      },
+      "release": {
+        "JAVA_VERSION": "25.0.5",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
+      }
+    },
+    {
+      "id": "tool:jdk-24",
+      "kind": "jdk",
+      "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
+      "tree": {
+        "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6",
+        "files": 369,
+        "bytes": 310934554
+      },
+      "release": {
+        "JAVA_VERSION": "24.0.2",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "24.0.2+12"
+      }
+    },
+    {
+      "id": "tool:maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "tree": {
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+        "files": 113,
+        "bytes": 11784219
+      }
+    },
+    {
+      "id": "tool:gradle-9.7.0-rc-1",
+      "kind": "gradle-distribution",
+      "version": "9.7.0-rc-1",
+      "wrapperOf": {
+        "source": "junit-framework",
+        "revision": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.7.0-rc-1-bin.zip",
+        "buildPins": true
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.7.0-rc-1-bin.zip",
+      "sha256": "43cb2c19da4a27473d2a129b973d1aab2b4a88cb0ec56c8a72b79421af6a5c53",
+      "pinnedBy": [
+        "the build's own wrapper properties (distributionSha256Sum)"
+      ],
+      "as": "downloads/gradle-9.7.0-rc-1-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.8.0",
+      "kind": "gradle-distribution",
+      "version": "9.8.0",
+      "wrapperOf": {
+        "source": "junit-framework",
+        "revision": "eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
+        "buildPins": true
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.8.0-bin.zip",
+      "held": {
+        "path": "~/.cache/in-the-loop/merged-pr-links-n01-n05/dl/gradle/gradle-9.8.0-bin.zip",
+        "sha256": "bafd5ce9cfaea0fbccfdc8439a1ac42fbd4cd9c89dc9a988228d8a2639a58e6c",
+        "bytes": 151611662
+      },
+      "sha256": "bafd5ce9cfaea0fbccfdc8439a1ac42fbd4cd9c89dc9a988228d8a2639a58e6c",
+      "pinnedBy": [
+        "the build's own wrapper properties (distributionSha256Sum)",
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/merged-pr-links-n01-n05/dl/gradle/gradle-9.8.0-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.8.0-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.8.0-rc-1",
+      "kind": "gradle-distribution",
+      "version": "9.8.0-rc-1",
+      "wrapperOf": {
+        "source": "junit-framework",
+        "revision": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.0-rc-1-bin.zip",
+        "buildPins": true
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.8.0-rc-1-bin.zip",
+      "sha256": "c86c14cd2c85d8b1df67d8330a07eb0d47682ce7370332d40ca2129c45fbe9ce",
+      "pinnedBy": [
+        "the build's own wrapper properties (distributionSha256Sum)"
+      ],
+      "as": "downloads/gradle-9.8.0-rc-1-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.8.2",
+      "kind": "gradle-distribution",
+      "version": "9.8.2",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "02ae0d4790499ae81c66020f1fbaa1a5855234c4",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip",
+      "sha256": "21bd5da2de49b642904077f38c0efdc7778e92b3ed0889392dca61b97e389607",
+      "pinnedBy": [
+        "the publisher's checksum at https://services.gradle.org/distributions/gradle-9.8.2-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.8.2-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.9.1",
+      "kind": "gradle-distribution",
+      "version": "9.9.1",
+      "wrapperOf": {
+        "source": "junit-framework",
+        "revision": "df9857ddc678e459e9220c19779ed1ac3c76013b",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+        "buildPins": true
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
+      "sha256": "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228",
+      "pinnedBy": [
+        "the build's own wrapper properties (distributionSha256Sum)"
+      ],
+      "as": "downloads/gradle-9.9.1-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.9.2",
+      "kind": "gradle-distribution",
+      "version": "9.9.2",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+      "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b",
+      "pinnedBy": [
+        "the publisher's checksum at https://services.gradle.org/distributions/gradle-9.9.2-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.9.2-bin.zip"
+    },
+    {
+      "id": "released:caffeine-2028-parent-release:com.github.ben-manes.caffeine:jcache:3.3.1",
+      "kind": "released-input",
+      "case": "caffeine-2028-parent-release",
+      "coordinates": "com.github.ben-manes.caffeine:jcache:3.3.1",
+      "jars": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.3.1/jcache-3.3.1.jar",
+          "sha256": "aa3c14147d06379435cf597233b9857dee8262852e7c3f1c5a580fb603067813",
+          "bytes": 130189,
+          "verifiedBy": "the repository's sha1",
+          "signature": {
+            "state": "not-checked",
+            "kind": "openpgp",
+            "key": "07D3516820BCF6B1",
+            "why": "its key is not among the batch's keys, and no key is looked up outside"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.3.1/jcache-3.3.1-sources.jar",
+          "sha256": "0b203080101eed81cb5569237fc6ce4e92d6952a02bd2c0de045bd96a851ee17",
+          "bytes": 68337,
+          "verifiedBy": "the repository's sha1"
+        }
+      ],
+      "evidence": {
+        "revision": {
+          "as": "parent",
+          "commit": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5"
+        },
+        "matched": 1,
+        "of": 1,
+        "chosen": {
+          "by": "the revision's own diff against fix (b9e876532a618690936c933f593911d0e3a9ce63)"
+        },
+        "files": [
+          {
+            "path": "jcache/src/main/java/com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.java",
+            "blob": "793ce6d35ecf4160f2931b752ded160d59d0575f",
+            "entry": "com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.java",
+            "artifact": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.3.1/jcache-3.3.1-sources.jar"
+          }
+        ],
+        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
+      },
+      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
+      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
+    },
+    {
+      "id": "released:caffeine-2028-parent-release:com.github.ben-manes.caffeine:jcache:3.3.0",
+      "kind": "released-input",
+      "case": "caffeine-2028-parent-release",
+      "coordinates": "com.github.ben-manes.caffeine:jcache:3.3.0",
+      "jars": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.3.0/jcache-3.3.0.jar",
+          "sha256": "978b419d7dfdc02967c8efeedfc24d622ce4be888ee5b32a7562ce3ffd9c2f78",
+          "bytes": 129982,
+          "verifiedBy": "the repository's sha1",
+          "signature": {
+            "state": "not-checked",
+            "kind": "openpgp",
+            "key": "07D3516820BCF6B1",
+            "why": "its key is not among the batch's keys, and no key is looked up outside"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "path": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.3.0/jcache-3.3.0-sources.jar",
+          "sha256": "e0c13ba1609d7e885dd2ba436515e39ab7f1fa0d4cf1a502730d2c0e5954e87b",
+          "bytes": 68193,
+          "verifiedBy": "the repository's sha1"
+        }
+      ],
+      "evidence": {
+        "revision": {
+          "as": "parent",
+          "commit": "6d66c47b7d86a5ad5a4ab930529f09f84e4d4de5"
+        },
+        "matched": 1,
+        "of": 1,
+        "chosen": {
+          "by": "the revision's own diff against fix (b9e876532a618690936c933f593911d0e3a9ce63)"
+        },
+        "files": [
+          {
+            "path": "jcache/src/main/java/com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.java",
+            "blob": "793ce6d35ecf4160f2931b752ded160d59d0575f",
+            "entry": "com/github/benmanes/caffeine/jcache/configuration/TypesafeConfigurator.java",
+            "artifact": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.3.0/jcache-3.3.0-sources.jar"
+          }
+        ],
+        "how": "the git blob id of each changed main source file at the revision equals that of the same file in a sources artifact of the release, and a file the revision deleted is in none of them"
+      },
+      "supports": "claims about the behaviour of the released classes whose sources are the revision's changed files, byte for byte",
+      "doesNotSupport": "a build of the revision: its other modules, its build and its tests were not built or run from this input"
+    }
+  ],
+  "problems": []
+}

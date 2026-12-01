@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-spring-framework-375-de286c89",
+  "title": "spring-framework-37586: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/db083046aca7c59d11df273a944c247009f8a103a55fa67eaa63291580012a90.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "spring-framework-37586",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "spring-framework-37586-landed-tests",
+    "work": "de286c89f6d70511726bdda3e96dc88d51c87f6a3455e6d401eb3b4e030b9ad3"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "db083046aca7c59d11df273a944c247009f8a103a55fa67eaa63291580012a90"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a13ae0678b35b4d676f47ce3b05c0acae8b38163 CASE_PARENT=e52815a5cbb01bc9f3a585f1425644091f38d820 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37586 fix verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a13ae0678b35b4d676f47ce3b05c0acae8b38163 CASE_PARENT=e52815a5cbb01bc9f3a585f1425644091f38d820 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37586 parent verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a13ae0678b35b4d676f47ce3b05c0acae8b38163 CASE_PARENT=e52815a5cbb01bc9f3a585f1425644091f38d820 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37586 transplant verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-spring-framework-375-f408aef0"
+}

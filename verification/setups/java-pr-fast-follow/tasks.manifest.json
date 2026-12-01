@@ -1,0 +1,3025 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "java-pr-fast-follow",
+  "title": "Setup for the Java fast-follow brief: 50 merged pull requests across 14 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+  "created": "2026-12-01T04:30:00+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "java-pr-fast-follow"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "commons-io-932-landed-tests",
+      "override": {
+        "title": "commons-io-932: landed-tests on the prepared inputs",
+        "case": "commons-io-932",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 CASE_PARENT=841736875c179084964a688753c3857003e709a1 bash verification/setups/java-pr-fast-follow/case_task.sh commons-io-932 fix verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 CASE_PARENT=841736875c179084964a688753c3857003e709a1 bash verification/setups/java-pr-fast-follow/case_task.sh commons-io-932 parent verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 CASE_PARENT=841736875c179084964a688753c3857003e709a1 bash verification/setups/java-pr-fast-follow/case_task.sh commons-io-932 transplant verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "gson-3035-landed-tests",
+      "override": {
+        "title": "gson-3035: landed-tests on the prepared inputs",
+        "case": "gson-3035",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/21758f18de9cd6282f2d0ac827066c14847a766ef0c9f4f5f28ff411d96824e5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "21758f18de9cd6282f2d0ac827066c14847a766ef0c9f4f5f28ff411d96824e5"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab CASE_PARENT=c22b2dcf2a287da45d1d341dc3144cbdfa26fafc bash verification/setups/java-pr-fast-follow/case_task.sh gson-3035 fix verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab CASE_PARENT=c22b2dcf2a287da45d1d341dc3144cbdfa26fafc bash verification/setups/java-pr-fast-follow/case_task.sh gson-3035 parent verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab CASE_PARENT=c22b2dcf2a287da45d1d341dc3144cbdfa26fafc bash verification/setups/java-pr-fast-follow/case_task.sh gson-3035 transplant verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3035/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37593-landed-tests",
+      "override": {
+        "title": "spring-framework-37593: landed-tests on the prepared inputs",
+        "case": "spring-framework-37593",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=02ae0d4790499ae81c66020f1fbaa1a5855234c4 CASE_PARENT=4b0880ef1b639c24cee7e27663d6a62af73df031 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37593 fix verification/setups/java-pr-fast-follow/out/spring-framework-37593/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/spring-framework-37593/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=02ae0d4790499ae81c66020f1fbaa1a5855234c4 CASE_PARENT=4b0880ef1b639c24cee7e27663d6a62af73df031 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37593 parent verification/setups/java-pr-fast-follow/out/spring-framework-37593/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/spring-framework-37593/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=02ae0d4790499ae81c66020f1fbaa1a5855234c4 CASE_PARENT=4b0880ef1b639c24cee7e27663d6a62af73df031 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37593 transplant verification/setups/java-pr-fast-follow/out/spring-framework-37593/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37593/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37593/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37593/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37593/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37593/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jsoup-2596-landed-tests",
+      "override": {
+        "title": "jsoup-2596: landed-tests on the prepared inputs",
+        "case": "jsoup-2596",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/51ff1c6ad8c682869e24455aac69b09d43f71f4676e7c86bef87eb8f63837403.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "51ff1c6ad8c682869e24455aac69b09d43f71f4676e7c86bef87eb8f63837403"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=cd22c55b4628e5bc4d02d46973df7cc57cd2493d CASE_PARENT=444c5a5d9ebf958aa5e834841455bf74384b9297 bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2596 fix verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=cd22c55b4628e5bc4d02d46973df7cc57cd2493d CASE_PARENT=444c5a5d9ebf958aa5e834841455bf74384b9297 bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2596 parent verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=cd22c55b4628e5bc4d02d46973df7cc57cd2493d CASE_PARENT=444c5a5d9ebf958aa5e834841455bf74384b9297 bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2596 transplant verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2596/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-collections-696-landed-tests",
+      "override": {
+        "title": "commons-collections-696: landed-tests on the prepared inputs",
+        "case": "commons-collections-696",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8184957b945550c3af0b7493b90b57aa9e7d6cec09aa44fe80dcec9a7a051dcf.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "8184957b945550c3af0b7493b90b57aa9e7d6cec09aa44fe80dcec9a7a051dcf"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=95283b08ea1ec83b09b4bb8ae0c8004da5476b8d CASE_PARENT=970c4da2ad02562d82a6047088e1828e13413ca0 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-696 fix verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=95283b08ea1ec83b09b4bb8ae0c8004da5476b8d CASE_PARENT=970c4da2ad02562d82a6047088e1828e13413ca0 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-696 parent verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=95283b08ea1ec83b09b4bb8ae0c8004da5476b8d CASE_PARENT=970c4da2ad02562d82a6047088e1828e13413ca0 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-696 transplant verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-696/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "gson-3130-landed-tests",
+      "override": {
+        "title": "gson-3130: landed-tests on the prepared inputs",
+        "case": "gson-3130",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/fb0453e21bd77c5efd8df5b04e086b649f61de1cb27101a98282420beec4a20a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "fb0453e21bd77c5efd8df5b04e086b649f61de1cb27101a98282420beec4a20a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=c616243d1d78c0466b53be39f893094ebb7c6918 CASE_PARENT=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3130 fix verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=c616243d1d78c0466b53be39f893094ebb7c6918 CASE_PARENT=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3130 parent verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=c616243d1d78c0466b53be39f893094ebb7c6918 CASE_PARENT=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3130 transplant verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3130/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1818-landed-tests",
+      "override": {
+        "title": "jackson-core-1818: landed-tests on the prepared inputs",
+        "case": "jackson-core-1818",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/dd447998c3559577b06f3398507f5745c6acc4d6a50de7576b7ed357bccf3d29.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "dd447998c3559577b06f3398507f5745c6acc4d6a50de7576b7ed357bccf3d29"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=dfd3a5f6f09810759836313530d3fcf2d36e0789 CASE_PARENT=fe1625a9d56849b459501488c484343e767ac2ab bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1818 fix verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=dfd3a5f6f09810759836313530d3fcf2d36e0789 CASE_PARENT=fe1625a9d56849b459501488c484343e767ac2ab bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1818 parent verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=dfd3a5f6f09810759836313530d3fcf2d36e0789 CASE_PARENT=fe1625a9d56849b459501488c484343e767ac2ab bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1818 transplant verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1818/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "vavr-3387-landed-tests",
+      "override": {
+        "title": "vavr-3387: landed-tests on the prepared inputs",
+        "case": "vavr-3387",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6361496915ca047a6141489821ad04e5a027135224b593865b358ce848aaa636.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "6361496915ca047a6141489821ad04e5a027135224b593865b358ce848aaa636"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=e57be79979c946de8bb66eace3b0d6e416ee36b8 CASE_PARENT=8a8e055575e649bb53b7978a0ac565e3fccee20b bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3387 fix verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=e57be79979c946de8bb66eace3b0d6e416ee36b8 CASE_PARENT=8a8e055575e649bb53b7978a0ac565e3fccee20b bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3387 parent verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=e57be79979c946de8bb66eace3b0d6e416ee36b8 CASE_PARENT=8a8e055575e649bb53b7978a0ac565e3fccee20b bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3387 transplant verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-collections-692-landed-tests",
+      "override": {
+        "title": "commons-collections-692: landed-tests on the prepared inputs",
+        "case": "commons-collections-692",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/70755baf481b1252fbc568c6588a1e6349e3d064a08634e7d0189f8aea651a1c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "70755baf481b1252fbc568c6588a1e6349e3d064a08634e7d0189f8aea651a1c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=eca074f6e218df3a1da6da24e302f6d50914870b CASE_PARENT=e776a1cc9ac10a968c34fac26417fe95435c3ed0 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-692 fix verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=eca074f6e218df3a1da6da24e302f6d50914870b CASE_PARENT=e776a1cc9ac10a968c34fac26417fe95435c3ed0 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-692 parent verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=eca074f6e218df3a1da6da24e302f6d50914870b CASE_PARENT=e776a1cc9ac10a968c34fac26417fe95435c3ed0 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-692 transplant verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-lang-1733-landed-tests",
+      "override": {
+        "title": "commons-lang-1733: landed-tests on the prepared inputs",
+        "case": "commons-lang-1733",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 fix verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 parent verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37718-landed-tests",
+      "override": {
+        "title": "spring-framework-37718: landed-tests on the prepared inputs",
+        "case": "spring-framework-37718",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/81cfa42f1b0a6f0c4ced366cfcb3ed1bd41ddbf0937e0b44cac16f95382dd3e9.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "81cfa42f1b0a6f0c4ced366cfcb3ed1bd41ddbf0937e0b44cac16f95382dd3e9"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1 CASE_PARENT=ef3426f033060917e38d519c43dc47f30c036774 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37718 fix verification/setups/java-pr-fast-follow/out/spring-framework-37718/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/spring-framework-37718/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1 CASE_PARENT=ef3426f033060917e38d519c43dc47f30c036774 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37718 parent verification/setups/java-pr-fast-follow/out/spring-framework-37718/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/spring-framework-37718/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1 CASE_PARENT=ef3426f033060917e38d519c43dc47f30c036774 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37718 transplant verification/setups/java-pr-fast-follow/out/spring-framework-37718/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37718/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37718/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37718/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37718/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37718/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-databind-6479-landed-tests",
+      "override": {
+        "title": "jackson-databind-6479: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6479",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/218164110d260bab019cccfef5b554ea26467254f3b9a6ead0b2a0dfd3fece3d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "218164110d260bab019cccfef5b554ea26467254f3b9a6ead0b2a0dfd3fece3d"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=66ade176743438d3b8247348465aa31eb95e24f7 CASE_PARENT=b2ab08ea9d8021c2bee036951bbaae2b44402f59 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6479 fix verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=66ade176743438d3b8247348465aa31eb95e24f7 CASE_PARENT=b2ab08ea9d8021c2bee036951bbaae2b44402f59 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6479 parent verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=66ade176743438d3b8247348465aa31eb95e24f7 CASE_PARENT=b2ab08ea9d8021c2bee036951bbaae2b44402f59 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6479 transplant verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6479/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "assertj-4280-landed-tests",
+      "override": {
+        "title": "assertj-4280: landed-tests on the prepared inputs",
+        "case": "assertj-4280",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8ae5da1ad657727f6abd752fc72e7095d202efaa0609bcf0e68c04c75a62811e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "8ae5da1ad657727f6abd752fc72e7095d202efaa0609bcf0e68c04c75a62811e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=c7c7e93047ce934f3daf575f53a4ecb47d02946d CASE_PARENT=74383c3c521fca354d3f2913d9e47b6b717f7a94 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4280 fix verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=c7c7e93047ce934f3daf575f53a4ecb47d02946d CASE_PARENT=74383c3c521fca354d3f2913d9e47b6b717f7a94 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4280 parent verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=c7c7e93047ce934f3daf575f53a4ecb47d02946d CASE_PARENT=74383c3c521fca354d3f2913d9e47b6b717f7a94 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4280 transplant verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-codec-448-landed-tests",
+      "override": {
+        "title": "commons-codec-448: landed-tests on the prepared inputs",
+        "case": "commons-codec-448",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 fix verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 parent verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-codec-full.git\" CASE_FIX=38087c0fc5233120a60c23de5318a4fb12ba648a CASE_PARENT=98eead1dcb3c469210f04832cfd309be46f680be bash verification/setups/java-pr-fast-follow/case_task.sh commons-codec-448 transplant verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-codec-448/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jsoup-2610-landed-tests",
+      "override": {
+        "title": "jsoup-2610: landed-tests on the prepared inputs",
+        "case": "jsoup-2610",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5503e8d00b1abb73c54d7597330a9e1429fd824a72ea314efda3919f55a2ee29.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "5503e8d00b1abb73c54d7597330a9e1429fd824a72ea314efda3919f55a2ee29"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=da752cdcf8df5e960c8d51335263424147efdddd CASE_PARENT=922ee0113abc7c450819b07c3330b865d7961b84 bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2610 fix verification/setups/java-pr-fast-follow/out/jsoup-2610/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jsoup-2610/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=da752cdcf8df5e960c8d51335263424147efdddd CASE_PARENT=922ee0113abc7c450819b07c3330b865d7961b84 bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2610 parent verification/setups/java-pr-fast-follow/out/jsoup-2610/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jsoup-2610/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=da752cdcf8df5e960c8d51335263424147efdddd CASE_PARENT=922ee0113abc7c450819b07c3330b865d7961b84 bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2610 transplant verification/setups/java-pr-fast-follow/out/jsoup-2610/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jsoup-2610/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2610/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2610/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2610/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2610/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1846-landed-tests",
+      "override": {
+        "title": "jackson-core-1846: landed-tests on the prepared inputs",
+        "case": "jackson-core-1846",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ac58c27b2d1d5e0f423eeea36d721ac0688749f3fe4d1b83a2e4f25a75eccee1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "ac58c27b2d1d5e0f423eeea36d721ac0688749f3fe4d1b83a2e4f25a75eccee1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=7083c4c1f292bd285a083f493739ee3f4e42a006 CASE_PARENT=2c6141a9916040d9013e0490d0d7859b63c11f76 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1846 fix verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=7083c4c1f292bd285a083f493739ee3f4e42a006 CASE_PARENT=2c6141a9916040d9013e0490d0d7859b63c11f76 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1846 parent verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=7083c4c1f292bd285a083f493739ee3f4e42a006 CASE_PARENT=2c6141a9916040d9013e0490d0d7859b63c11f76 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1846 transplant verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1846/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "vavr-3358-landed-tests",
+      "override": {
+        "title": "vavr-3358: landed-tests on the prepared inputs",
+        "case": "vavr-3358",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f5b4e1b83e6d2fe2e34d46c19da007390bf453bc46bbc46f7454592a38db7401.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "f5b4e1b83e6d2fe2e34d46c19da007390bf453bc46bbc46f7454592a38db7401"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=b4a639f209547a80834125a67274649392fcdb32 CASE_PARENT=5c05d6b53a805d3c52c2832c78475b22b00b8cba bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3358 fix verification/setups/java-pr-fast-follow/out/vavr-3358/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/vavr-3358/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=b4a639f209547a80834125a67274649392fcdb32 CASE_PARENT=5c05d6b53a805d3c52c2832c78475b22b00b8cba bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3358 parent verification/setups/java-pr-fast-follow/out/vavr-3358/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/vavr-3358/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=b4a639f209547a80834125a67274649392fcdb32 CASE_PARENT=5c05d6b53a805d3c52c2832c78475b22b00b8cba bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3358 transplant verification/setups/java-pr-fast-follow/out/vavr-3358/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/vavr-3358/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3358/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3358/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3358/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3358/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logback-1072-landed-tests",
+      "override": {
+        "title": "logback-1072: landed-tests on the prepared inputs",
+        "case": "logback-1072",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 fix verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 parent verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=564e55695d01fe9aea9c14f28997f53e79f2c610 CASE_PARENT=1c6f0bd528882cfb75e760116f3c5f5f0e277ae3 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1072 transplant verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1072/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-lang-1749-landed-tests",
+      "override": {
+        "title": "commons-lang-1749: landed-tests on the prepared inputs",
+        "case": "commons-lang-1749",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=98dc24990bf93234cf63ed5c5dd43a4f07847baa CASE_PARENT=1a7ffb62400e6d7a666943de7f0c81d218ea7d0c bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1749 fix verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=98dc24990bf93234cf63ed5c5dd43a4f07847baa CASE_PARENT=1a7ffb62400e6d7a666943de7f0c81d218ea7d0c bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1749 parent verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=98dc24990bf93234cf63ed5c5dd43a4f07847baa CASE_PARENT=1a7ffb62400e6d7a666943de7f0c81d218ea7d0c bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1749 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "junit-framework-6046-landed-tests",
+      "override": {
+        "title": "junit-framework-6046: landed-tests on the prepared inputs",
+        "case": "junit-framework-6046",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ac36aeaed5065ebad8227ccd2abf073fb7799b61b04b338ab484d21615901ff1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "ac36aeaed5065ebad8227ccd2abf073fb7799b61b04b338ab484d21615901ff1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 CASE_PARENT=2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6046 fix verification/setups/java-pr-fast-follow/out/junit-framework-6046/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/junit-framework-6046/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 CASE_PARENT=2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6046 parent verification/setups/java-pr-fast-follow/out/junit-framework-6046/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/junit-framework-6046/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 CASE_PARENT=2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6046 transplant verification/setups/java-pr-fast-follow/out/junit-framework-6046/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6046/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6046/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6046/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6046/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6046/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logback-1077-landed-tests",
+      "override": {
+        "title": "logback-1077: landed-tests on the prepared inputs",
+        "case": "logback-1077",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5fc4e0ccd5bbad8d8786242e071a010327de4235390fa5a59d025ad9153b35f1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "5fc4e0ccd5bbad8d8786242e071a010327de4235390fa5a59d025ad9153b35f1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 CASE_MAVEN_FLAGS=-Dsurefire.useModulePath=false bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 fix verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 CASE_MAVEN_FLAGS=-Dsurefire.useModulePath=false bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 parent verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=a82d3fa6e3a928a81bf01e0639c45feb362a203a CASE_PARENT=c74b5f592959c2df6740b3a3cf1c951f561d02b3 CASE_MAVEN_FLAGS=-Dsurefire.useModulePath=false bash verification/setups/java-pr-fast-follow/case_task.sh logback-1077 transplant verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "junit-framework-5852-landed-tests",
+      "override": {
+        "title": "junit-framework-5852: landed-tests on the prepared inputs",
+        "case": "junit-framework-5852",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5ef3f37799459b333aeb8f35206146230798afb596220cb44fe3910d32eb4a6e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "5ef3f37799459b333aeb8f35206146230798afb596220cb44fe3910d32eb4a6e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441 CASE_PARENT=4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-5852 fix verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441 CASE_PARENT=4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-5852 parent verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441 CASE_PARENT=4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-5852 transplant verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-5852/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-databind-6427-landed-tests",
+      "override": {
+        "title": "jackson-databind-6427: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6427",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e49bee8233c6274f44e5e84c510c9a034215b9359514698cc1f5bc7d9d632633.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "e49bee8233c6274f44e5e84c510c9a034215b9359514698cc1f5bc7d9d632633"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=d26cb644d4d9f914106462f77952e7d3e0af041c CASE_PARENT=7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6427 fix verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=d26cb644d4d9f914106462f77952e7d3e0af041c CASE_PARENT=7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6427 parent verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=d26cb644d4d9f914106462f77952e7d3e0af041c CASE_PARENT=7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6427 transplant verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6427/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "assertj-4423-landed-tests",
+      "override": {
+        "title": "assertj-4423: landed-tests on the prepared inputs",
+        "case": "assertj-4423",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/78580f59413c0933c104d49081ebe6513792d5f6b96fe215b53a6cae1150b259.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "78580f59413c0933c104d49081ebe6513792d5f6b96fe215b53a6cae1150b259"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=ef7ca9655ec8200a072cc4bc2f81a1e1944927f3 CASE_PARENT=01230a16a2812f8596974c09b4fee9a128c556c0 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4423 fix verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=ef7ca9655ec8200a072cc4bc2f81a1e1944927f3 CASE_PARENT=01230a16a2812f8596974c09b4fee9a128c556c0 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4423 parent verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=ef7ca9655ec8200a072cc4bc2f81a1e1944927f3 CASE_PARENT=01230a16a2812f8596974c09b4fee9a128c556c0 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4423 transplant verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jsoup-2567-landed-tests",
+      "override": {
+        "title": "jsoup-2567: landed-tests on the prepared inputs",
+        "case": "jsoup-2567",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b76e6ec486b2ef80a681df23422fd6eb3edd52e89a2abe99586cb92795c5e677.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "b76e6ec486b2ef80a681df23422fd6eb3edd52e89a2abe99586cb92795c5e677"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=25abf40684f598f93b1fdbb7ca80a99bf8107c94 CASE_PARENT=3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94 bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2567 fix verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=25abf40684f598f93b1fdbb7ca80a99bf8107c94 CASE_PARENT=3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94 bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2567 parent verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=25abf40684f598f93b1fdbb7ca80a99bf8107c94 CASE_PARENT=3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94 bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2567 transplant verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2567/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-lang-1729-landed-tests",
+      "override": {
+        "title": "commons-lang-1729: landed-tests on the prepared inputs",
+        "case": "commons-lang-1729",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4575a7e2c0c6419ffef09500337c8d5a500c532e95ca668a7b04746678644f14.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "4575a7e2c0c6419ffef09500337c8d5a500c532e95ca668a7b04746678644f14"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=7e29cde71c6c1673c2dd1d7f88f58416582d7158 CASE_PARENT=ae9c787a68a7a97aead7d2d7e02e78aed56922c9 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1729 fix verification/setups/java-pr-fast-follow/out/commons-lang-1729/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-lang-1729/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=7e29cde71c6c1673c2dd1d7f88f58416582d7158 CASE_PARENT=ae9c787a68a7a97aead7d2d7e02e78aed56922c9 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1729 parent verification/setups/java-pr-fast-follow/out/commons-lang-1729/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-lang-1729/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=7e29cde71c6c1673c2dd1d7f88f58416582d7158 CASE_PARENT=ae9c787a68a7a97aead7d2d7e02e78aed56922c9 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1729 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1729/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1729/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1729/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1729/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1729/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1729/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37586-landed-tests",
+      "override": {
+        "title": "spring-framework-37586: landed-tests on the prepared inputs",
+        "case": "spring-framework-37586",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/db083046aca7c59d11df273a944c247009f8a103a55fa67eaa63291580012a90.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "db083046aca7c59d11df273a944c247009f8a103a55fa67eaa63291580012a90"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a13ae0678b35b4d676f47ce3b05c0acae8b38163 CASE_PARENT=e52815a5cbb01bc9f3a585f1425644091f38d820 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37586 fix verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a13ae0678b35b4d676f47ce3b05c0acae8b38163 CASE_PARENT=e52815a5cbb01bc9f3a585f1425644091f38d820 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37586 parent verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=a13ae0678b35b4d676f47ce3b05c0acae8b38163 CASE_PARENT=e52815a5cbb01bc9f3a585f1425644091f38d820 bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37586 transplant verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37586/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "junit-framework-6180-landed-tests",
+      "override": {
+        "title": "junit-framework-6180: landed-tests on the prepared inputs",
+        "case": "junit-framework-6180",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4781a0ff64d90da05951ceeee605a6eced28c912d8ea1cef5c762c0f74489e63.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "4781a0ff64d90da05951ceeee605a6eced28c912d8ea1cef5c762c0f74489e63"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=df9857ddc678e459e9220c19779ed1ac3c76013b CASE_PARENT=07663f0ccae40bfed632b42470c7a8456d62df30 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6180 fix verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=df9857ddc678e459e9220c19779ed1ac3c76013b CASE_PARENT=07663f0ccae40bfed632b42470c7a8456d62df30 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6180 parent verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=df9857ddc678e459e9220c19779ed1ac3c76013b CASE_PARENT=07663f0ccae40bfed632b42470c7a8456d62df30 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6180 transplant verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6180/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1838-landed-tests",
+      "override": {
+        "title": "jackson-core-1838: landed-tests on the prepared inputs",
+        "case": "jackson-core-1838",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/106692fc5d46ae450b15375b872a0b434c22c2f2ff040be52102a8b91ad74559.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "106692fc5d46ae450b15375b872a0b434c22c2f2ff040be52102a8b91ad74559"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2d37cb842e1dd2d02c76b8ed2f2266874891d1fb CASE_PARENT=d5111cba1d2869cd1add583da3ddee1c83617d0c bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1838 fix verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2d37cb842e1dd2d02c76b8ed2f2266874891d1fb CASE_PARENT=d5111cba1d2869cd1add583da3ddee1c83617d0c bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1838 parent verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2d37cb842e1dd2d02c76b8ed2f2266874891d1fb CASE_PARENT=d5111cba1d2869cd1add583da3ddee1c83617d0c bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1838 transplant verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1838/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "gson-3144-landed-tests",
+      "override": {
+        "title": "gson-3144: landed-tests on the prepared inputs",
+        "case": "gson-3144",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/72a0b4874d07e26d717de36be30a08fe6ebe67e6b2293f7f591b351335c14f81.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "72a0b4874d07e26d717de36be30a08fe6ebe67e6b2293f7f591b351335c14f81"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 fix verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 parent verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 transplant verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-collections-702-landed-tests",
+      "override": {
+        "title": "commons-collections-702: landed-tests on the prepared inputs",
+        "case": "commons-collections-702",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a663ece1ff52dbe0bca84b0f34e7279cc981e64ab39fa155450d9289bd959cc3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "a663ece1ff52dbe0bca84b0f34e7279cc981e64ab39fa155450d9289bd959cc3"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=751a9868cb995423355ffe2d76c90109df20a7bf CASE_PARENT=4db4327796f9679b9e57f6788d1d7bb2e8459360 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-702 fix verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=751a9868cb995423355ffe2d76c90109df20a7bf CASE_PARENT=4db4327796f9679b9e57f6788d1d7bb2e8459360 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-702 parent verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=751a9868cb995423355ffe2d76c90109df20a7bf CASE_PARENT=4db4327796f9679b9e57f6788d1d7bb2e8459360 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-702 transplant verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "vavr-3353-landed-tests",
+      "override": {
+        "title": "vavr-3353: landed-tests on the prepared inputs",
+        "case": "vavr-3353",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/fe036e08c224718628f21870bb395e04e438bdd92af246dfed6a7ecbb600e309.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "fe036e08c224718628f21870bb395e04e438bdd92af246dfed6a7ecbb600e309"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=6d4ac13c448599ebfe36512a4cae7c00c6f861fe CASE_PARENT=607177756008736c272fc42bd371c0761eb3ab07 bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3353 fix verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=6d4ac13c448599ebfe36512a4cae7c00c6f861fe CASE_PARENT=607177756008736c272fc42bd371c0761eb3ab07 bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3353 parent verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=6d4ac13c448599ebfe36512a4cae7c00c6f861fe CASE_PARENT=607177756008736c272fc42bd371c0761eb3ab07 bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3353 transplant verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3353/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logback-1051-landed-tests",
+      "override": {
+        "title": "logback-1051: landed-tests on the prepared inputs",
+        "case": "logback-1051",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/53fd7a7ddf66db0bb2be89f1b0fe5b7c16669e4714bf9612569fbfccd944112e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "53fd7a7ddf66db0bb2be89f1b0fe5b7c16669e4714bf9612569fbfccd944112e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=ddc7459d0022d4c07b2800490f6e607258d1f567 CASE_PARENT=42d75d76bebc4789edcd06869e8ad6f5b74c8da4 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1051 fix verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=ddc7459d0022d4c07b2800490f6e607258d1f567 CASE_PARENT=42d75d76bebc4789edcd06869e8ad6f5b74c8da4 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1051 parent verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=ddc7459d0022d4c07b2800490f6e607258d1f567 CASE_PARENT=42d75d76bebc4789edcd06869e8ad6f5b74c8da4 bash verification/setups/java-pr-fast-follow/case_task.sh logback-1051 transplant verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1051/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jsoup-2630-landed-tests",
+      "override": {
+        "title": "jsoup-2630: landed-tests on the prepared inputs",
+        "case": "jsoup-2630",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7ffa999a2c6a7995caf6d171d954ca7b8a053b00b6d0545a6ca7ccb3346ec409.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7ffa999a2c6a7995caf6d171d954ca7b8a053b00b6d0545a6ca7ccb3346ec409"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=37aea49902972cec9a53dc2c65023729f1c3715b CASE_PARENT=093e2f58492c531667e551e8793513a41b22443e bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2630 fix verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=37aea49902972cec9a53dc2c65023729f1c3715b CASE_PARENT=093e2f58492c531667e551e8793513a41b22443e bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2630 parent verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=37aea49902972cec9a53dc2c65023729f1c3715b CASE_PARENT=093e2f58492c531667e551e8793513a41b22443e bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2630 transplant verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2630/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-databind-6454-landed-tests",
+      "override": {
+        "title": "jackson-databind-6454: landed-tests on the prepared inputs",
+        "case": "jackson-databind-6454",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1a884ae510a47c821be3207aad57b5e84b7229f4c144c471b59e6382d6383bcc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "1a884ae510a47c821be3207aad57b5e84b7229f4c144c471b59e6382d6383bcc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=b63b8749041d31159c24d46018559bdcc23dc3a9 CASE_PARENT=e47547ce754ca3f2bb2d588e72f93ead778038e6 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6454 fix verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=b63b8749041d31159c24d46018559bdcc23dc3a9 CASE_PARENT=e47547ce754ca3f2bb2d588e72f93ead778038e6 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6454 parent verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-databind.git\" CASE_FIX=b63b8749041d31159c24d46018559bdcc23dc3a9 CASE_PARENT=e47547ce754ca3f2bb2d588e72f93ead778038e6 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-databind-6454 transplant verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-databind-6454/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-lang-1758-landed-tests",
+      "override": {
+        "title": "commons-lang-1758: landed-tests on the prepared inputs",
+        "case": "commons-lang-1758",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/528322a734553683b4dff9df49b88f7215a84befa9892fe4d3c55e1d74908fdd.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "528322a734553683b4dff9df49b88f7215a84befa9892fe4d3c55e1d74908fdd"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 fix verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 parent verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37776-landed-tests",
+      "override": {
+        "title": "spring-framework-37776: landed-tests on the prepared inputs",
+        "case": "spring-framework-37776",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/84eb1ebabdcfc7f46b46257b8b08d2ab60ae5c2fa4429158acdd5060095b80c5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "84eb1ebabdcfc7f46b46257b8b08d2ab60ae5c2fa4429158acdd5060095b80c5"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=ee247528d86f68ec5bbd1c3321275e212e82731d CASE_PARENT=fe4f1859749febef72762b4b86e1ffff5d2d989c bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37776 fix verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=ee247528d86f68ec5bbd1c3321275e212e82731d CASE_PARENT=fe4f1859749febef72762b4b86e1ffff5d2d989c bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37776 parent verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=ee247528d86f68ec5bbd1c3321275e212e82731d CASE_PARENT=fe4f1859749febef72762b4b86e1ffff5d2d989c bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37776 transplant verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37776/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-core-1839-landed-tests",
+      "override": {
+        "title": "jackson-core-1839: landed-tests on the prepared inputs",
+        "case": "jackson-core-1839",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/406cbb1a444650da63be1a371627d0e7ae8815cfe77519979572cbfd6a7aae2f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "406cbb1a444650da63be1a371627d0e7ae8815cfe77519979572cbfd6a7aae2f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2c6141a9916040d9013e0490d0d7859b63c11f76 CASE_PARENT=3665a997cb889329f6c263013b24344ce4f8f902 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1839 fix verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2c6141a9916040d9013e0490d0d7859b63c11f76 CASE_PARENT=3665a997cb889329f6c263013b24344ce4f8f902 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1839 parent verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jackson-core.git\" CASE_FIX=2c6141a9916040d9013e0490d0d7859b63c11f76 CASE_PARENT=3665a997cb889329f6c263013b24344ce4f8f902 bash verification/setups/java-pr-fast-follow/case_task.sh jackson-core-1839 transplant verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "junit-framework-6111-landed-tests",
+      "override": {
+        "title": "junit-framework-6111: landed-tests on the prepared inputs",
+        "case": "junit-framework-6111",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b97fbdcaf02d94a798c2683a8ec59859a48976dc5647e2214762c6474afe3141.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "b97fbdcaf02d94a798c2683a8ec59859a48976dc5647e2214762c6474afe3141"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=eb84c3c12895b8346f6a9f2faa0f703720e199d7 CASE_PARENT=6c686ef812a7830217bbd8b75e9213aa78880352 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6111 fix verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=eb84c3c12895b8346f6a9f2faa0f703720e199d7 CASE_PARENT=6c686ef812a7830217bbd8b75e9213aa78880352 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6111 parent verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=eb84c3c12895b8346f6a9f2faa0f703720e199d7 CASE_PARENT=6c686ef812a7830217bbd8b75e9213aa78880352 bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6111 transplant verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6111/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "vavr-3355-landed-tests",
+      "override": {
+        "title": "vavr-3355: landed-tests on the prepared inputs",
+        "case": "vavr-3355",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/587a008f289e20031429236d6e418be27d2a44e701c01164a4dab76d6ff8f477.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "587a008f289e20031429236d6e418be27d2a44e701c01164a4dab76d6ff8f477"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=37a9398bec81f288ae789b65d974a851d25c3704 CASE_PARENT=d8c77137bf2aea80fe918ef2861584725e84bf5d bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3355 fix verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=37a9398bec81f288ae789b65d974a851d25c3704 CASE_PARENT=d8c77137bf2aea80fe918ef2861584725e84bf5d bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3355 parent verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=37a9398bec81f288ae789b65d974a851d25c3704 CASE_PARENT=d8c77137bf2aea80fe918ef2861584725e84bf5d bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3355 transplant verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/vavr-3355/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-collections-704-landed-tests",
+      "override": {
+        "title": "commons-collections-704: landed-tests on the prepared inputs",
+        "case": "commons-collections-704",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=6171ecbb1dc89f3e2d3bae659b6364995fbc6027 CASE_PARENT=b219ccbe7b95250abd3ba3143edf340b7fad1943 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-704 fix verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=6171ecbb1dc89f3e2d3bae659b6364995fbc6027 CASE_PARENT=b219ccbe7b95250abd3ba3143edf340b7fad1943 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-704 parent verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=6171ecbb1dc89f3e2d3bae659b6364995fbc6027 CASE_PARENT=b219ccbe7b95250abd3ba3143edf340b7fad1943 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-704 transplant verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "gson-3112-landed-tests",
+      "override": {
+        "title": "gson-3112: landed-tests on the prepared inputs",
+        "case": "gson-3112",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b6540b285b970dae60522fbba8ce7a780fd7d678dcc11ae3fc409e98ebc2049c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "b6540b285b970dae60522fbba8ce7a780fd7d678dcc11ae3fc409e98ebc2049c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f CASE_PARENT=115bcc7e1136f50eb89c9f7ae579e340fd27d117 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3112 fix verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f CASE_PARENT=115bcc7e1136f50eb89c9f7ae579e340fd27d117 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3112 parent verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f CASE_PARENT=115bcc7e1136f50eb89c9f7ae579e340fd27d117 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3112 transplant verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/gson-3112/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "logback-1052-landed-tests",
+      "override": {
+        "title": "logback-1052: landed-tests on the prepared inputs",
+        "case": "logback-1052",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bce09553d641eb62d14c21a85df64a28b3418c7ac44dd698f9d680dda864338a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "bce09553d641eb62d14c21a85df64a28b3418c7ac44dd698f9d680dda864338a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=92a42fede1379244af6a6cf4a5c5a2924dba0537 CASE_PARENT=f4491a53f05db4298d4e53751597837933305daa bash verification/setups/java-pr-fast-follow/case_task.sh logback-1052 fix verification/setups/java-pr-fast-follow/out/logback-1052/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/logback-1052/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=92a42fede1379244af6a6cf4a5c5a2924dba0537 CASE_PARENT=f4491a53f05db4298d4e53751597837933305daa bash verification/setups/java-pr-fast-follow/case_task.sh logback-1052 parent verification/setups/java-pr-fast-follow/out/logback-1052/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/logback.git\" CASE_FIX=92a42fede1379244af6a6cf4a5c5a2924dba0537 CASE_PARENT=f4491a53f05db4298d4e53751597837933305daa bash verification/setups/java-pr-fast-follow/case_task.sh logback-1052 transplant verification/setups/java-pr-fast-follow/out/logback-1052/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/logback-1052/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1052/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1052/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1052/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/logback-1052/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "spring-framework-37585-landed-tests",
+      "override": {
+        "title": "spring-framework-37585: landed-tests on the prepared inputs",
+        "case": "spring-framework-37585",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/893c46fc3c9e57b3f298b7d8d5b039b6dd29e50a5a5c72dfbdf1730570cde732.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "893c46fc3c9e57b3f298b7d8d5b039b6dd29e50a5a5c72dfbdf1730570cde732"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=62c0f6f59e6be8cd4f20046cceceb5b31f56f63c CASE_PARENT=393e5c4b14baa4f56692299178d1fc9b6a7088fc bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37585 fix verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=62c0f6f59e6be8cd4f20046cceceb5b31f56f63c CASE_PARENT=393e5c4b14baa4f56692299178d1fc9b6a7088fc bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37585 parent verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=62c0f6f59e6be8cd4f20046cceceb5b31f56f63c CASE_PARENT=393e5c4b14baa4f56692299178d1fc9b6a7088fc bash verification/setups/java-pr-fast-follow/case_task.sh spring-framework-37585 transplant verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/spring-framework-37585/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jsoup-2616-landed-tests",
+      "override": {
+        "title": "jsoup-2616: landed-tests on the prepared inputs",
+        "case": "jsoup-2616",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e1265de391a2c43676b720b941dce1beaf72c9740f665a318326f5805ce14877.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "e1265de391a2c43676b720b941dce1beaf72c9740f665a318326f5805ce14877"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e CASE_PARENT=1eb02ea3948ea7bc2aaac4019f615736f266828f bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2616 fix verification/setups/java-pr-fast-follow/out/jsoup-2616/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jsoup-2616/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e CASE_PARENT=1eb02ea3948ea7bc2aaac4019f615736f266828f bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2616 parent verification/setups/java-pr-fast-follow/out/jsoup-2616/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/jsoup-2616/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/jsoup.git\" CASE_FIX=fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e CASE_PARENT=1eb02ea3948ea7bc2aaac4019f615736f266828f bash verification/setups/java-pr-fast-follow/case_task.sh jsoup-2616 transplant verification/setups/java-pr-fast-follow/out/jsoup-2616/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/jsoup-2616/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2616/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2616/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2616/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/jsoup-2616/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "junit-framework-6281-landed-tests",
+      "override": {
+        "title": "junit-framework-6281: landed-tests on the prepared inputs",
+        "case": "junit-framework-6281",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9fcd93dd7b5f5cf0971abfa7c2de0f9c843c26cc151c61509c47c9000342ac0b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "9fcd93dd7b5f5cf0971abfa7c2de0f9c843c26cc151c61509c47c9000342ac0b"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7d2f611ee153f8cf031ef03093c393c26520ad6d CASE_PARENT=d5bb51782c9c66addfdecb22b9cd7cdd1609f57b bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6281 fix verification/setups/java-pr-fast-follow/out/junit-framework-6281/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/junit-framework-6281/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7d2f611ee153f8cf031ef03093c393c26520ad6d CASE_PARENT=d5bb51782c9c66addfdecb22b9cd7cdd1609f57b bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6281 parent verification/setups/java-pr-fast-follow/out/junit-framework-6281/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/junit-framework-6281/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/junit-framework.git\" CASE_FIX=7d2f611ee153f8cf031ef03093c393c26520ad6d CASE_PARENT=d5bb51782c9c66addfdecb22b9cd7cdd1609f57b bash verification/setups/java-pr-fast-follow/case_task.sh junit-framework-6281 transplant verification/setups/java-pr-fast-follow/out/junit-framework-6281/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6281/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6281/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6281/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6281/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/junit-framework-6281/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "commons-lang-1718-landed-tests",
+      "override": {
+        "title": "commons-lang-1718: landed-tests on the prepared inputs",
+        "case": "commons-lang-1718",
+        "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=3e50a7f9cf103357d781483d41ec9c9386e69e9d CASE_PARENT=034fea0a8d8b87cd3bacdf52334186d3ec74aa97 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1718 fix verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=3e50a7f9cf103357d781483d41ec9c9386e69e9d CASE_PARENT=034fea0a8d8b87cd3bacdf52334186d3ec74aa97 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1718 parent verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/reports/parent/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=3e50a7f9cf103357d781483d41ec9c9386e69e9d CASE_PARENT=034fea0a8d8b87cd3bacdf52334186d3ec74aa97 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1718 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/tests-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/artifacts-fix.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/tests-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/artifacts-parent.json",
+          "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}

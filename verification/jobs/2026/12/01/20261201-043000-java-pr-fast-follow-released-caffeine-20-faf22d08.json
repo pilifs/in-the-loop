@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-released-caffeine-20-faf22d08",
+  "title": "Match released inputs for caffeine-2028 of the setup java-pr-fast-follow",
+  "description": "A released-input job of the setup request verification/setups/java-pr-fast-follow/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+  "case": "caffeine-2028",
+  "batch": {
+    "id": "java-pr-fast-follow-pin",
+    "row": "released-caffeine-2028",
+    "work": "faf22d08e353aba41ecf4b4d7fa833f4dcf4ed2983da1dfebd9aaab2a96cd6df"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-pin-a2f21d98"
+    }
+  ],
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "match",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py released verification/setups/java-pr-fast-follow/request.json --case caffeine-2028 --run --out verification/setups/java-pr-fast-follow/released-caffeine-2028.json --inputs 578fec3be8ee8e08b4a459411eba8027d8b2667592794b3a28e3fd11780d598a"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/released-caffeine-2028.json"
+  ]
+}

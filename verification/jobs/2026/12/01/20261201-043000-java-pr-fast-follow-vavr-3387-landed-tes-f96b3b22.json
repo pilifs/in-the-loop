@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-vavr-3387-landed-tes-f96b3b22",
+  "title": "vavr-3387: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/49e123fe9ec1e05e2bbb5f9877d36bde520a0c5adb4a69fbfcb9640301bf2b41.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "vavr-3387",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "vavr-3387-landed-tests",
+    "work": "f96b3b224bd51fda8ee79bfa35033f7c6aeadcd842bfe18095fa7259c305c71b"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "49e123fe9ec1e05e2bbb5f9877d36bde520a0c5adb4a69fbfcb9640301bf2b41"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=e57be79979c946de8bb66eace3b0d6e416ee36b8 CASE_PARENT=8a8e055575e649bb53b7978a0ac565e3fccee20b bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3387 fix verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=e57be79979c946de8bb66eace3b0d6e416ee36b8 CASE_PARENT=8a8e055575e649bb53b7978a0ac565e3fccee20b bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3387 parent verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/vavr.git\" CASE_FIX=e57be79979c946de8bb66eace3b0d6e416ee36b8 CASE_PARENT=8a8e055575e649bb53b7978a0ac565e3fccee20b bash verification/setups/java-pr-fast-follow/case_task.sh vavr-3387 transplant verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-fast-follow/out/vavr-3387/landed-tests/tests-transplant.json"
+  ]
+}
