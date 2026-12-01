@@ -47,6 +47,7 @@ The judgment calls are numbered in the record below; in short:
 
 - Stage 1: the pin job fetched the 100 revisions into the mirrors (job
   `20261201-100000-java-pr-project-dept-pin-af55a312`, passed) and the lock composed with no problems. Signatures:
-  85 verified against the batch's keys, 9 missing, 11 not checked (a key not among the batch's), none failed.
+  79 verified against the batch's keys, 9 missing, 11 not checked (a key not among the batch's), none failed,
+  over 99 distinct revisions (parquet #3886's fix is #3950's parent).
 - Stage 2: the request gained the 44 tasks, the JDKs, Maven, the seven Gradle distributions and the parquet
   fallback, and is pinned again (batch `java-pr-project-depth-pin`: the pin job and 12 released-input jobs).
