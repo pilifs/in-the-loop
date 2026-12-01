@@ -1,0 +1,72 @@
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "avro-3813", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.avro.data.TestTimeConversions"], "reports": 1, "revision": "912ab25169ab829d5c523fd231b5abb286c4dbe1", "skipped": 0, "step": "fix", "tests": 11}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/artifacts-fix.json
+@@ -0,0 +1,27 @@
++{
++ "case": "avro-3813",
++ "changedSources": [
++  "org/apache/avro/data/TimeConversions"
++ ],
++ "jars": [
++  {
++   "bytes": 732691,
++   "changedClasses": {
++    "org/apache/avro/data/TimeConversions$DateConversion.class": "4675f82420676f419385aac3e37025c15fb185f36bed7afa8bd5090c72a4d404",
++    "org/apache/avro/data/TimeConversions$LocalTimestampMicrosConversion.class": "eb386350333bce42df53638a3f3cf07af0bb1ba0f8d2eb8854dec6e44bc520f4",
++    "org/apache/avro/data/TimeConversions$LocalTimestampMillisConversion.class": "1bd170ce63a9afef8503b77c60c5507c7fd13c32d35baae3272f2fd9903ec6d9",
++    "org/apache/avro/data/TimeConversions$LocalTimestampNanosConversion.class": "3bc5b1cd64749459a6e5f707aea17e9502e75141e7d28956b3ff049e6dae34c4",
++    "org/apache/avro/data/TimeConversions$TimeMicrosConversion.class": "fe0c91d65f6f4504147421e046bdac8da863bf44ebe6763ba8d94217ee68e5a9",
++    "org/apache/avro/data/TimeConversions$TimeMillisConversion.class": "2b2c535119cdda44685f03527ecacca80c1f168345acea6ec29649ff5354cb5e",
++    "org/apache/avro/data/TimeConversions$TimestampMicrosConversion.class": "2abc19ac7571d439a10eb643b86690e750af13e0ccf2e3625783122eee6a9a9c",
++    "org/apache/avro/data/TimeConversions$TimestampMillisConversion.class": "708ae051a0c4705585b03248908086ade130de1d4f94650c7565553cc86c067a",
++    "org/apache/avro/data/TimeConversions$TimestampNanosConversion.class": "6e59d6d483ac817b1bebf9eb0dc40631eb10ded46e7b912423158c10fe3a8bb4",
++    "org/apache/avro/data/TimeConversions.class": "8951348e27e0056fc039b80432d6d804b98490ab79f2b731b506e209b8b46071"
++   },
++   "name": "avro-1.13.0-SNAPSHOT.jar",
++   "sha256": "abc3963df4ce33bce5e7336b9f5f138a4f98d8ee7875726acd9f26c250ee8e05"
++  }
++ ],
++ "revision": "912ab25169ab829d5c523fd231b5abb286c4dbe1",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "avro-3813", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.avro.data.TestTimeConversions"], "reports": 1, "revision": "4bec628b057d2c55447e8e228ceb20158b1c91a4", "skipped": 0, "step": "parent", "tests": 10}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/artifacts-parent.json
+@@ -0,0 +1,27 @@
++{
++ "case": "avro-3813",
++ "changedSources": [
++  "org/apache/avro/data/TimeConversions"
++ ],
++ "jars": [
++  {
++   "bytes": 732698,
++   "changedClasses": {
++    "org/apache/avro/data/TimeConversions$DateConversion.class": "4675f82420676f419385aac3e37025c15fb185f36bed7afa8bd5090c72a4d404",
++    "org/apache/avro/data/TimeConversions$LocalTimestampMicrosConversion.class": "eb386350333bce42df53638a3f3cf07af0bb1ba0f8d2eb8854dec6e44bc520f4",
++    "org/apache/avro/data/TimeConversions$LocalTimestampMillisConversion.class": "1bd170ce63a9afef8503b77c60c5507c7fd13c32d35baae3272f2fd9903ec6d9",
++    "org/apache/avro/data/TimeConversions$LocalTimestampNanosConversion.class": "3bc5b1cd64749459a6e5f707aea17e9502e75141e7d28956b3ff049e6dae34c4",
++    "org/apache/avro/data/TimeConversions$TimeMicrosConversion.class": "fe0c91d65f6f4504147421e046bdac8da863bf44ebe6763ba8d94217ee68e5a9",
++    "org/apache/avro/data/TimeConversions$TimeMillisConversion.class": "2b2c535119cdda44685f03527ecacca80c1f168345acea6ec29649ff5354cb5e",
++    "org/apache/avro/data/TimeConversions$TimestampMicrosConversion.class": "2abc19ac7571d439a10eb643b86690e750af13e0ccf2e3625783122eee6a9a9c",
++    "org/apache/avro/data/TimeConversions$TimestampMillisConversion.class": "708ae051a0c4705585b03248908086ade130de1d4f94650c7565553cc86c067a",
++    "org/apache/avro/data/TimeConversions$TimestampNanosConversion.class": "c3368f7367519799a8ea079a7a29d167982c135de30bee9749cd0e1ea9e2aa1a",
++    "org/apache/avro/data/TimeConversions.class": "8951348e27e0056fc039b80432d6d804b98490ab79f2b731b506e209b8b46071"
++   },
++   "name": "avro-1.13.0-SNAPSHOT.jar",
++   "sha256": "dc6fd7da287ef0c8f5b826f2fdb2f97faa98ae6d8dec396db5ea4faf4b7ec8be"
++  }
++ ],
++ "revision": "4bec628b057d2c55447e8e228ceb20158b1c91a4",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-project-depth/out/avro-3813/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "avro-3813", "errors": 0, "failing": ["org.apache.avro.data.TestTimeConversions.timestampNanosConversionBeforeEpochWithPositiveNanos"], "failures": 1, "landedClasses": ["org.apache.avro.data.TestTimeConversions"], "reports": 1, "revision": "4bec628b057d2c55447e8e228ceb20158b1c91a4", "skipped": 0, "step": "transplant", "tests": 11, "verdict": "fails"}

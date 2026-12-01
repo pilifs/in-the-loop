@@ -1,0 +1,723 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92",
+  "title": "avro-3726: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m13s, peak 996.5 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92.json",
+    "sha256": "452e3c95a4d0bba47455c8ebc1f5d9ed6cba81f4cfd25da51663d8a622f49216",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92",
+      "title": "avro-3726: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9581b2d9e711c722546d42536dfae047ee34bdacc80226f6e8f90f8eb70bea1d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "avro-3726",
+      "batch": {
+        "id": "java-pr-project-depth",
+        "row": "avro-3726-landed-tests",
+        "work": "206cfa92bdbfa457903c95c080840be90a5ce4b1e520847e10365e4a0fac89b6"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "9581b2d9e711c722546d42536dfae047ee34bdacc80226f6e8f90f8eb70bea1d"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=bb72c294b1c9a6290b6b190edef75fb51340bc2e CASE_PARENT=e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c bash verification/setups/java-pr-project-depth/case_task.sh avro-3726 fix verification/setups/java-pr-project-depth/out/avro-3726/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=bb72c294b1c9a6290b6b190edef75fb51340bc2e CASE_PARENT=e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c bash verification/setups/java-pr-project-depth/case_task.sh avro-3726 parent verification/setups/java-pr-project-depth/out/avro-3726/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=bb72c294b1c9a6290b6b190edef75fb51340bc2e CASE_PARENT=e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c bash verification/setups/java-pr-project-depth/case_task.sh avro-3726 transplant verification/setups/java-pr-project-depth/out/avro-3726/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "5ebcb8202ba6f2977629258efca13795b99183f9",
+  "startedAt": "2026-12-01T10:56:04+00:00",
+  "finishedAt": "2026-12-01T10:58:46+00:00",
+  "wallSeconds": 162.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3962229,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1044918272,
+    "wallSeconds": 133.2,
+    "cpuSeconds": 161.7,
+    "memoryOfEstimate": 0.24,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=bb72c294b1c9a6290b6b190edef75fb51340bc2e CASE_PARENT=e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c bash verification/setups/java-pr-project-depth/case_task.sh avro-3726 fix verification/setups/java-pr-project-depth/out/avro-3726/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 45.479,
+      "cpuSeconds": 54.218,
+      "cpuThrottledSeconds": 6.225,
+      "peakMemoryBytes": 1044918272,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 310,
+        "bytes": 42623,
+        "sha256": "7cdb8f69a884ddd5155f83139facfbaabd377279bcbce1fa2f540304923a5079",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running org.apache.avro.TestDataFileReader",
+        "[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.353 s -- in org.apache.avro.TestDataFileReader",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- bundle:6.0.2:bundle (default-bundle) @ avro ---",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-fix-neDzgL/tree/lang/java/avro/target/avro-1.13.0",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-fix-neDzgL/tree/lang/java/avro/target/classes/ME",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeBom (default) @ avro ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ avro ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-fix-neDzgL/tree/lang/java/avro/target/avro-1.13.0-SN",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ avro ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-fix-neDzgL/tree/lang/java/avro/target/itl-ru",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Avro Toplevel 1.13.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Avro Toplevel ............................... SUCCESS [  8.067 s]",
+        "[INFO] Apache Avro Java ................................... SUCCESS [  5.289 s]",
+        "[INFO] Apache Avro ........................................ SUCCESS [ 18.195 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  40.026 s",
+        "[INFO] Finished at: 2026-12-01T10:57:16Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"avro-3726\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.avro.TestDataFileReader\"], \"reports\": 1, \"revision\": \"bb72c294b1c9a6290b6b190edef75fb51340bc2e\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 8}",
+        "1 jar(s) kept; changed classes found: 4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.avro.TestDataFileReader"
+          ],
+          "executed": 8,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=bb72c294b1c9a6290b6b190edef75fb51340bc2e CASE_PARENT=e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c bash verification/setups/java-pr-project-depth/case_task.sh avro-3726 parent verification/setups/java-pr-project-depth/out/avro-3726/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 44.751,
+      "cpuSeconds": 54.331,
+      "cpuThrottledSeconds": 7.243,
+      "peakMemoryBytes": 940486656,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 310,
+        "bytes": 42863,
+        "sha256": "4fc4a2ae23b6c57aee2d2ddc7c1e781db9be4ea1ccef19c59337c6bc781e7a7c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running org.apache.avro.TestDataFileReader",
+        "[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.330 s -- in org.apache.avro.TestDataFileReader",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- bundle:6.0.2:bundle (default-bundle) @ avro ---",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-parent-TpccXN/tree/lang/java/avro/target/avro-1.1",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-parent-TpccXN/tree/lang/java/avro/target/classes",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeBom (default) @ avro ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ avro ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-parent-TpccXN/tree/lang/java/avro/target/avro-1.13.0",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ avro ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-parent-TpccXN/tree/lang/java/avro/target/itl",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Avro Toplevel 1.13.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Avro Toplevel ............................... SUCCESS [  8.186 s]",
+        "[INFO] Apache Avro Java ................................... SUCCESS [  5.439 s]",
+        "[INFO] Apache Avro ........................................ SUCCESS [ 18.074 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  39.942 s",
+        "[INFO] Finished at: 2026-12-01T10:58:01Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"avro-3726\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.avro.TestDataFileReader\"], \"reports\": 1, \"revision\": \"e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 6}",
+        "1 jar(s) kept; changed classes found: 4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.avro.TestDataFileReader"
+          ],
+          "executed": 6,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/avro.git\" CASE_FIX=bb72c294b1c9a6290b6b190edef75fb51340bc2e CASE_PARENT=e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c bash verification/setups/java-pr-project-depth/case_task.sh avro-3726 transplant verification/setups/java-pr-project-depth/out/avro-3726/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 42.972,
+      "cpuSeconds": 53.175,
+      "cpuThrottledSeconds": 7.091,
+      "peakMemoryBytes": 843587584,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 470,
+        "bytes": 56500,
+        "sha256": "ef76b4f1acaed28caa39a0b7efea2c2a5a7c01f0e87d7c3e274496e180419cf8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[ERROR] Failures: ",
+        "[ERROR]   TestDataFileReader.missingSchemaMetadataDoesNotThrowNullPointerException:252 Unexpected exception type thrown, expected: <java.io.IOException> but was: <org.apache.avro.SchemaParseException>",
+        "[ERROR]   TestDataFileReader.missingSchemaMetadataInVersion12DoesNotThrowNullPointerException:284 Unexpected exception type thrown, expected: <java.io.IOException> but was: <org.apache.avro.SchemaParseException>",
+        "[INFO] ",
+        "[ERROR] Tests run: 8, Failures: 2, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-transplant-tjPcC7/tree/lang/java/avro/target/surefire-reports for the",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- bundle:6.0.2:bundle (default-bundle) @ avro ---",
+        "[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-transplant-tjPcC7/tree/lang/java/avro/target/avro",
+        "[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-transplant-tjPcC7/tree/lang/java/avro/target/cla",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.2:makeBom (default) @ avro ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ avro ---",
+        "[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/work/verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/.build-avro-3726-transplant-tjPcC7/tree/lang/java/avro/target/avro-1.",
+        "[INFO] Saved Build to local file: /home/filip/.m2/build-cache/v1/org.apache.avro/avro/50cdb345b3bdc7d3/local/buildinfo.xml",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Avro Toplevel 1.13.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Avro Toplevel ............................... SUCCESS [  6.650 s]",
+        "[INFO] Apache Avro Java ................................... SUCCESS [  5.497 s]",
+        "[INFO] Apache Avro ........................................ SUCCESS [ 18.325 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  38.127 s",
+        "[INFO] Finished at: 2026-12-01T10:58:45Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"avro-3726\", \"errors\": 0, \"failing\": [\"org.apache.avro.TestDataFileReader.missingSchemaMetadataDoesNotThrowNullPointerException\", \"org.apache.avro.TestDataFileReader.missingSchemaMetadataInVersion12DoesNotThrowNullPointerException\"], \"failures\": 2, \"landedClasses\": [\"org.apa"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 249,
+      "sha256": "656257851924cba6166bb059df67a293f9f01eb3e5b5edce4aeb8074577797da",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 883,
+      "sha256": "bab44d5776579c0ac084459f3ed10f6f82942eac38d8335d1f8ecbac78963947",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 252,
+      "sha256": "43bff5e8394a8991d0e0d4d2b1fee256b4820a77faa014e9c751ff37a0a855b8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 886,
+      "sha256": "5ca0d35d22753bc899c7d2034050e4961e26f81f4045366fb73a3b3805805ab2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 469,
+      "sha256": "a49d48d272bdd2309441e8c23fb1f0941fa2e4ead554cfb20c5cf2c74470d90f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T11:02:16+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "49a861496863b87c92ff517d771506295bdf40dce320fae963eb53eb00bdeb7b"
+  },
+  "attempt": {
+    "id": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92.001.19a31e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9581b2d9e711c722546d42536dfae047ee34bdacc80226f6e8f90f8eb70bea1d",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/readiness/9581b2d9e711c722",
+      "env": "JPPD_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/readiness/9581b2d9e711c722/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/readiness/9581b2d9e711c722/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92/001-19a31e/readiness/9581b2d9e711c722/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "da8c6ed55cb272ba434740fbb82b18fa60c5fbe8f574dcca7add50f8bfacb51b",
+      "receiptAt": "2026-12-01T10:45:34+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/avro.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-102337-resolve-9581b2d9e711-avro-3726-apache-av",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 27.3,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92.001.19a31e"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92.001.19a31e"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92.001.19a31e"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92.001.19a31e"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/avro-3726/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92.001.19a31e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3364.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 162.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 27.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 133.2,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 161.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 133.3
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T105846Z-278392fae314a7f1",
+      "outputs": "20261201T105846Z-3190210d6ece8a66",
+      "diff": "20261201T105846Z-357121099f7aba6c"
+    }
+  }
+}
