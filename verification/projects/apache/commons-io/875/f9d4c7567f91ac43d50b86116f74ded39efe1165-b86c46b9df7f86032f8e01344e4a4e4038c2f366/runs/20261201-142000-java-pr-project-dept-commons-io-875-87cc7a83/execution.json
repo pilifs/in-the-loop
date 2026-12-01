@@ -1,0 +1,94 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/commons-io/pull/875",
+  "revisions": {
+    "parent": "f9d4c7567f91ac43d50b86116f74ded39efe1165",
+    "fix": "b86c46b9df7f86032f8e01344e4a4e4038c2f366"
+  },
+  "job": "20261201-142000-java-pr-project-dept-commons-io-875-87cc7a83",
+  "planSha256": "8aa5b21d862ba713dcac06f7c2bbdae99c7c5eb50412267faf51d6419f508a40",
+  "handoffSha256": "c9be266c4e62c025060507d6cc72e9b5b1f35227cba492c8ab2466464ff85d89",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[0, 127, 65408, 65535, -1]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[65535, 65408, 127, 0, -1]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[0, 127, -1]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[0, 127, 128, 255]|[0, 127, 65408, 65535, -1]"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[0, 127, 128, 255, -1]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[255, 128, 127, 0, -1]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[0, 127, -1]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[0, 127, 128, 255]|[0, 127, 128, 255, -1]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/commons-io-2.23.0-SNAPSHOT.jar",
+          "sha256": "59b3d524c9a16b114f692ee0ee0f8c427e977113eae8195600c7388eef02e34c"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/commons-io-2.23.0-SNAPSHOT.jar",
+          "sha256": "3d12eca6fc91fa9a0ba61fca8716efe743ba168dac31aab2777f26337df394de"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}
