@@ -21168,146 +21168,154 @@
     },
     {
       "change_id": "nntvrrrylursprxzullpolvmlwnxxpnl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9f614b4bd81ed105e55137f1d7312cfb7a61ae4c",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "eddf79747080f6014267dc01ce430c0c70c8e15b030fe801818a26bdde7bd7c8"
     },
     {
       "change_id": "ozrnopqynulmslllwtupsxtznzmkvqzm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cc674aaece2e358fc67e3c739c3409c74eb0981f",
+      "immutable": true,
       "summary": "VF-096: a commit's second trace line for one session is left out of the manifest",
       "body": "The third log the promotion dry run calls missing, 01a20c2d/e5cf5761e486, is named by commit c00c6f585c7b (uqwkxwwz), which carries two trace lines for that session since the watcher folded wquvktkr into it at the user's choice. link_commits records only the first log per commit and session, so the second stays unreferenced and a re-sync cannot list it (tried and taken back). The finding asks link_commits to record every log a commit names, so the next promotion sees none missing.",
       "log_sha256": "9bf299e4767668d01d9c1b06e5b9611227003bba47e8b15618fc32e63dc55b15"
     },
     {
       "change_id": "muptukturnmqnytozqqturturuqtxwzz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a30a1cba87f5188dcaca27be58d3a4e926c421f9",
+      "immutable": true,
       "summary": "VF-096: record every log a folded commit names, so its second log is kept, uploaded and found by a promotion",
       "body": "A fold (jj squash of one change into another) keeps both descriptions, and with them both LLM-Trace lines when the two changes came from the same session. link_commits recorded only the first log of a session per commit (log_sha256: shas[0]), and everything that collects a session's referenced logs read that one field. So the second log was listed nowhere, finalize_logs deleted its stored copy as unreferenced, and promote reported it missing. That happened to 01a20c2d/e5cf5761e486 on commit c00c6f585c7b (uqwkxwwz), after the watcher folded the conflicted wquvktkr into it at the user's choice. A commit entry now keeps log_sha256 as the first log, so pages, metrics and the manifest's readers are unchanged, and adds also_log_sha256 for any further logs of the session; a commit with one trailer gets no new key. A new commit_logs(c) gives every log an entry names, and every collector reads it: finalize_logs' keep set, the upload set, check's referenced and append-only sets, the unpublish warning, and the publishing check of which logs commits already point at. The checks that read trailers straight from descriptions (check's upload check, promote's trace plan, checkpoint) already read every trailer. On the real commit, the new code records 25bae63f0809 with e5cf5761e486 as the further log. Test (unit): a folded commit with two trailers of one session records both, keeps both stored files and deletes only the unreferenced one, and a one-trailer commit is recorded as before. test_costs.py run --changed: 33 of 33 files passed. The only copy of e5cf5761e486 on this machine is in this workspace's trace store, with a hash-verified backup in ~/.cache/in-the-loop/advisor/log-backup/.",
       "log_sha256": "fae034c69103544b84fa8672f6686e91cd053a3547127adcae02992467619d4c"
     },
     {
       "change_id": "ntoovpvsorossuvooxurpotzznqnszwq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0ed211316f9c206e54e028e00440f73a469ac8ae",
+      "immutable": true,
       "summary": "Merge the VF-096 fix and list the folded commit's second log",
       "body": "Lands muptuktu from workspace advisor-notes: link_commits keeps log_sha256 as the first log and records any further log of the same session in one commit as also_log_sha256, and every collector (finalize_logs, the upload set, check, the unpublish warning and the publishing check) reads them all; its selected tests passed 33 of 33. Then the watcher put the log e5cf5761e486 back in this checkout's store from the advisor's hash-verified backup (its sha256 matches the trace line of c00c6f585c7b), and re-synced session 01a20c2d with the merged sync.py: its manifest now lists the log under its logs and under uqwkxwwz's also_log_sha256. Other sessions' re-rendered files were put back; only this session's trace files and the generated index changed.",
       "log_sha256": "fae034c69103544b84fa8672f6686e91cd053a3547127adcae02992467619d4c"
     },
     {
       "change_id": "womonkmvttrtvoyklrkwrounpmvkkrxm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "122c27272765f24e28a329b81258592fe50e769f",
+      "immutable": true,
       "summary": "Record the watcher's answer to the java-pr-fast-follow brief generation",
       "body": "D001 ended java-pr-fast-follow-generate with its outcome reached: the 50-case brief and its generation record are committed and audited.",
       "log_sha256": "d07f6375555a5517af6279d682cc1cd5b03fa7b936570f73eff6e14dfa5576d6"
     },
     {
       "change_id": "ywrkkquzovswkkxyslwnpxyrwpvzpmny",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "56be464b9e3f2185ca4ebbc3883139328876c778",
+      "immutable": true,
       "summary": "Specify skip, arbitrary-precision number and profile parser cases",
       "body": "Record the landed revisions, submitted heads, target tips and public observations for the first three pull requests. The audit checked 14 claims and nine pinned file citations. The changed-file test selector found no applicable tests for the two Markdown files.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "oszlyymylumunzruoskxykwyqqnpqkuv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e39fd9e46fcf75ff8272160b63f64730b8e2a6c2",
+      "immutable": true,
       "summary": "Document entity decoding, switch dispatch and adapter I/O failures",
       "body": "Add PRs four through six. Compare the returned DOM text, original map order and exception identity on the parent and landed code. The six-case audit checked 27 claims and 19 source links. The changed-file selector found no applicable tests.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "yokqorummnvsrxvommoklmmkzvponmys",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f87521eb87ccd5ef2bea6b9bb9c317bca4f54e0c",
+      "immutable": true,
       "summary": "Describe numeric access order, nested iteration and multiset counts",
       "body": "Add cases seven through ten, including accessor and iterator order reversals, directional bag retention and signed zero. The cumulative audit checked 44 claims and 32 immutable file links. No repository tests apply to these Markdown changes.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "zwqwstxptuoskqlonkmlllyvttyrowml",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "774889abbeccb0fd7a9a00590c0b4681eb9707c6",
+      "immutable": true,
       "summary": "Cover self-copy, precision, recursive assertions and HTML selectors",
       "body": "Document source byte preservation, numeric precision, Iterable traversal, phonetic comparison and relative selector order. The audit checked the input prefix, full revisions, claim roles and revision-pinned file citations. The changed-file selector found no applicable repository tests.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "ltkrwpzmrpqqnxsuvsmxqnssunknznsu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0d7d6f4e285d3adc3257ada7c55b18d078a9e889",
+      "immutable": true,
       "summary": "Specify filter output, cache weights, queue and encoder order",
       "body": "Trace filtered token streams, weighted eviction, comparator-based distinctness, encoder teardown and sign-bit fields. The audit checked the input prefix, full revisions, claim roles and revision-pinned file citations. The changed-file selector found no applicable repository tests.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "qzxmqnqzpqqzqtnuqvlppsroyplxprwp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b3c57f424b259ac2f5b6ef2795c92987dfc8b899",
+      "immutable": true,
       "summary": "Cover launcher paths, log patterns, CSV, creators and reports",
       "body": "Specify placeholder order, literal archive patterns, CSV parsing, delegating varargs arity and console stream ownership. The audit checked the input prefix, full revisions, claim roles and revision-pinned file citations. The changed-file selector found no applicable repository tests.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "xrvnlyumtlmotvrrlmxloqvwtoomtnww",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c4af84bb4de23480fb8fa48ed5e7d104e0f9568c",
+      "immutable": true,
       "summary": "Record URI, DOM, Unicode, conversion and locale contracts",
       "body": "Compare fragment assertions, node insertion, supplementary digits, integral boundaries and locale restoration. The audit checked the input prefix, full revisions, claim roles and revision-pinned file citations. The changed-file selector found no applicable repository tests.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "yoovxnqqoovrwmqzlukwowlkzovstquo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c96668d617aa6e3d73f045dd6ef461bfd3bbcc30",
+      "immutable": true,
       "summary": "Specify quoted output, URI adapters, ordered views and rollover",
       "body": "Cover generator callback selection, relative URI readback, ordered property mutations, one-shot traversal and civil-time rollover. The audit checked the input prefix, full revisions, claim roles and revision-pinned file citations. The changed-file selector found no applicable repository tests.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "muxzzuznswltmnlrvqvppopvpsywwrzo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "58a2149e80a6f012636ba660eb8679d1e63c5e89",
+      "immutable": true,
       "summary": "Cover foreign names, array suppression and pointcut matching",
       "body": "Trace DOM casing, singleton serialization, UTF-16 boundaries, listener defaults and class-filter evaluation. The audit checked the input prefix, full revisions, claim roles and revision-pinned file citations. The changed-file selector found no applicable repository tests.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "oyuuwnzrystklsskvozorrqnvorzunpw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "05b1900e1ee96e5351742716b012d74a3a0092a5",
+      "immutable": true,
       "summary": "Document filtering, diagnostics, ordered trees and typed reads",
       "body": "Cover token-filter state, pool-size diagnostics, persistent set operations, integer width and wildcard adapter selection. The audit checked the input prefix, full revisions, claim roles and revision-pinned file citations. The changed-file selector found no applicable repository tests.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "ylroyxzywzvmknkyxuywvzknrqrzzwmt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eeff3ea053d41e600eb0bb475a36053e3182ddbe",
+      "immutable": true,
       "summary": "Complete the 50-case Java fast-follow verification brief",
       "body": "Add the final five cases and incorporate the two-revision source review across the batch. The final audit matched 50 inputs, 231 changed paths, 403 before/after blobs, 241 immutable file citations and 233 claim rows. It found 50 variations including 35 reversals, no open orders, 17 observations with additional fixture requirements, and 33 remaining-defect predictions. Runtime results are open.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "puznqumslxvrkxtzxxkxwomxmmlynlmw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fe9379cfcc71c84fcf3a633975bee813e08b004a",
+      "immutable": true,
       "summary": "Merge the single-agent run java-pr-fast-follow-generate into the line",
       "body": "The single-agent run java-pr-fast-follow-generate (session ea63c5f6-1929-4c3f-9921-139ac43a8b86) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     },
     {
       "change_id": "knvpuoryxryxpzsskyumlnszklpqxuun",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "be7e8b97cd2484e7ce6c76fa0b412f9e0a9b1758",
+      "immutable": true,
       "summary": "Queue the brief java-pr-fast-follow-brief",
       "body": "The brief ~/code/scripts/analysis/java-pr-fast-follow-brief.md is copied unchanged to llm-dlc/loops/java-pr-fast-follow-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after java-pr-fast-follow, with its own settings {\"generate\": \"none\"}. It was written by the generation run java-pr-fast-follow-generate from the pull requests of ~/code/scripts/analysis/java-pr-assembly-line-fast-follow-links.md.",
+      "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
+    },
+    {
+      "change_id": "ssmnkovyzmpmkmvrlkxyzwqqsxorxquq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "18ff4ecc7158fe11e2c636e0a7c2447096a2ef15b7fbf120df40bda5a44abce9"
     }
   ],
