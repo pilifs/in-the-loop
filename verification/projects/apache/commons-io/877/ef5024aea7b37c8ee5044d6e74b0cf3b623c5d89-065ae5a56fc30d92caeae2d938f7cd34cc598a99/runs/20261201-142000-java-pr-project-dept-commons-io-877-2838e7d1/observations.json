@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "04538b093695797c4a19da560b5b6829e1e67439cf21146b9a110df226d54665",
+  "runtimeSha256": "cfe1a44fa469d9ac9928ef677dfe11aec3040f62d47ac438bf5cfe54c6548eb4",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "299429a84dacc0d604136e704d2b3f650336a0e3d34b7a69b814c3c08cbdd130"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "de09c400ba639c7a5139ae84e4a475ac9949baa290a5f75ef9e05c6b06ed3c97",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "throws": "java.lang.NoSuchMethodError"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "throws": "java.lang.NoSuchMethodError"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "throws": "java.lang.NoSuchMethodError"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "throws": "java.lang.NoSuchMethodError"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "UTF-16LE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "ISO-8859-1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[-23, 0]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

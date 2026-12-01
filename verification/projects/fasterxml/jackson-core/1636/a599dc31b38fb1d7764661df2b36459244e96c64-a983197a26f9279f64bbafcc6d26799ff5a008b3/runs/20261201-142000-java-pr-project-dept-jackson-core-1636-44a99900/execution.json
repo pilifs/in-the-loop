@@ -1,0 +1,94 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1636",
+  "revisions": {
+    "parent": "a599dc31b38fb1d7764661df2b36459244e96c64",
+    "fix": "a983197a26f9279f64bbafcc6d26799ff5a008b3"
+  },
+  "job": "20261201-142000-java-pr-project-dept-jackson-core-1636-44a99900",
+  "planSha256": "76cdaf018561f73eb0f3183a8276a8dc5f7fad36e2a9bc4e1d91834d2cdc8f65",
+  "handoffSha256": "056e84cba2589b4d2d50f5013042c4963d19605b806094c3e52ff6f076ae28e1",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[a/b, 0]|[a/b]|true|absent"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[a/b]|[a/b, 0]|false|absent"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[abc]|[ab]|false|absent"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[~x]|[~x]|true|absent|false"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[a/b, 0]|[a/b]|true|true"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[a/b]|[a/b, 0]|false|false"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[abc]|[ab]|false|false"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[~x]|[~x]|true|true,true|false"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-core-3.3.0-SNAPSHOT.jar",
+          "sha256": "f65d80606aacb80757e5571ef433fb40f1403575e4f901e0ded25e05b1eea2ec"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-core-3.3.0-SNAPSHOT.jar",
+          "sha256": "fd68e6c42bacc80439620b4108cbf0ba535c75dee3a887dc2343c1e797d4250e"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

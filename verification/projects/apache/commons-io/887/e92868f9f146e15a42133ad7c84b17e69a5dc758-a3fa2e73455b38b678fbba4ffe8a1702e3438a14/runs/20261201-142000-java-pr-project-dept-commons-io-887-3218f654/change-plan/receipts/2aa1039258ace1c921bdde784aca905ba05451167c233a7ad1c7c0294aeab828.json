@@ -1,0 +1,259 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Options [WRITE,NOFOLLOW_LINKS], using StandardOpenOption and LinkOption.",
+  "domainBasis": "Java enum constants from unrelated enum classes cannot be sorted by their natural comparison. Only WRITE affects writability here.",
+  "cases": [
+    {
+      "args": [
+        "1"
+      ],
+      "expected": {
+        "return": "ClassCastException"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "e92868f9f146e15a42133ad7c84b17e69a5dc758",
+      "sourceSha256": "626cb53936f6414bd53869754000de0d16dfe13917850e963137c628717a0b0f",
+      "callerClassSha256": "a0a8baf022304caddf67cdaff34d810bdb6e917d1eafc8c0026b2bbf318e9828",
+      "classpath": [
+        "630800c4c407271b3269a2c5e93964c5824f3511f57c5ad97efd41d2c6974474",
+        "dd307e9c1db8ea32719b4d1da48ba09486891c2376ac6e82d67f4e2e035b5adb"
+      ],
+      "dependency": "dd307e9c1db8ea32719b4d1da48ba09486891c2376ac6e82d67f4e2e035b5adb",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "630800c4c407271b3269a2c5e93964c5824f3511f57c5ad97efd41d2c6974474",
+      "clientArtifactSha256": "630800c4c407271b3269a2c5e93964c5824f3511f57c5ad97efd41d2c6974474",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "bef34651e3290dcfc835ea2a258be1d3365c38c5fdb17b7bd4822f73f67bbb57",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "ClassCastException"
+            },
+            {
+              "return": "ClassCastException"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.commons.io.CloseableURLConnection",
+        "org.apache.commons.io.IOUtils",
+        "org.apache.commons.io.StandardLineSeparator",
+        "org.apache.commons.io.build.AbstractOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$AbstractRandomAccessFileOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$ByteArrayOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$ChannelOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$CharSequenceOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$FileOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$IORandomAccessFileOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$InputStreamOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$OutputStreamOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$PathOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$RandomAccessFileOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$ReaderOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$URIOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$WriterOrigin",
+        "org.apache.commons.io.build.AbstractOriginSupplier",
+        "org.apache.commons.io.build.AbstractStreamBuilder",
+        "org.apache.commons.io.build.AbstractSupplier",
+        "org.apache.commons.io.channels.ByteArraySeekableByteChannel",
+        "org.apache.commons.io.channels.ByteArraySeekableByteChannel$Builder",
+        "org.apache.commons.io.file.CopyDirectoryVisitor",
+        "org.apache.commons.io.file.CountingPathVisitor",
+        "org.apache.commons.io.file.DeleteOption",
+        "org.apache.commons.io.file.PathUtils",
+        "org.apache.commons.io.file.PathUtils$1",
+        "org.apache.commons.io.file.PathVisitor",
+        "org.apache.commons.io.file.SimplePathVisitor",
+        "org.apache.commons.io.function.IOSupplier",
+        "org.apache.commons.io.input.BoundedInputStream",
+        "org.apache.commons.io.input.CharSequenceReader",
+        "org.apache.commons.io.input.ProxyInputStream",
+        "org.apache.commons.io.output.AbstractByteArrayOutputStream",
+        "org.apache.commons.io.output.AppendableWriter",
+        "org.apache.commons.io.output.ByteArrayOutputStream",
+        "org.apache.commons.io.output.NullOutputStream",
+        "org.apache.commons.io.output.NullWriter",
+        "org.apache.commons.io.output.QueueOutputStream",
+        "org.apache.commons.io.output.StringBuilderWriter"
+      ]
+    },
+    "new": {
+      "commit": "a3fa2e73455b38b678fbba4ffe8a1702e3438a14",
+      "sourceSha256": "626cb53936f6414bd53869754000de0d16dfe13917850e963137c628717a0b0f",
+      "callerClassSha256": "a0a8baf022304caddf67cdaff34d810bdb6e917d1eafc8c0026b2bbf318e9828",
+      "classpath": [
+        "630800c4c407271b3269a2c5e93964c5824f3511f57c5ad97efd41d2c6974474",
+        "39e289880f9e4eb901a8937a30966a9c2d49d95b69c37422f4ff2c99e229cfb0"
+      ],
+      "dependency": "39e289880f9e4eb901a8937a30966a9c2d49d95b69c37422f4ff2c99e229cfb0",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "630800c4c407271b3269a2c5e93964c5824f3511f57c5ad97efd41d2c6974474",
+      "clientArtifactSha256": "630800c4c407271b3269a2c5e93964c5824f3511f57c5ad97efd41d2c6974474",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "c1d8e83100b6593d0cc149deec83d5185650e454bd737803dd083b048567dc15",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "1|1|2|2|[30, 20]"
+            },
+            {
+              "return": "1|1|2|2|[30, 20]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.commons.io.CloseableURLConnection",
+        "org.apache.commons.io.IOUtils",
+        "org.apache.commons.io.StandardLineSeparator",
+        "org.apache.commons.io.build.AbstractOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$AbstractRandomAccessFileOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$ByteArrayOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$ChannelOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$CharSequenceOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$FileOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$IORandomAccessFileOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$InputStreamOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$OutputStreamOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$PathOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$RandomAccessFileOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$ReaderOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$URIOrigin",
+        "org.apache.commons.io.build.AbstractOrigin$WriterOrigin",
+        "org.apache.commons.io.build.AbstractOriginSupplier",
+        "org.apache.commons.io.build.AbstractStreamBuilder",
+        "org.apache.commons.io.build.AbstractSupplier",
+        "org.apache.commons.io.channels.ByteArraySeekableByteChannel",
+        "org.apache.commons.io.channels.ByteArraySeekableByteChannel$Builder",
+        "org.apache.commons.io.file.CopyDirectoryVisitor",
+        "org.apache.commons.io.file.CountingPathVisitor",
+        "org.apache.commons.io.file.DeleteOption",
+        "org.apache.commons.io.file.PathUtils",
+        "org.apache.commons.io.file.PathUtils$1",
+        "org.apache.commons.io.file.PathVisitor",
+        "org.apache.commons.io.file.SimplePathVisitor",
+        "org.apache.commons.io.function.IOSupplier",
+        "org.apache.commons.io.input.BoundedInputStream",
+        "org.apache.commons.io.input.CharSequenceReader",
+        "org.apache.commons.io.input.ProxyInputStream",
+        "org.apache.commons.io.output.AbstractByteArrayOutputStream",
+        "org.apache.commons.io.output.AppendableWriter",
+        "org.apache.commons.io.output.ByteArrayOutputStream",
+        "org.apache.commons.io.output.NullOutputStream",
+        "org.apache.commons.io.output.NullWriter",
+        "org.apache.commons.io.output.QueueOutputStream",
+        "org.apache.commons.io.output.StringBuilderWriter"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.995
+}
