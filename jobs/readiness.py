@@ -388,8 +388,9 @@ class Store:
         if receipt is None:
             return {"state": "waiting", "why": f"readiness {k[:12]} has no receipt here yet"}
         if receipt.get("state") != "ready":
+            # A receipt written before VF-088's fix may hold a redirect's signed URL in its reason: shown without the query.
             return {"state": "failed", "why": f"readiness {k[:12]} was withheld at the {receipt.get('stage')} stage "
-                                              f"({receipt.get('outcome')}): {receipt.get('why')}"}
+                                              f"({receipt.get('outcome')}): {without_queries(str(receipt.get('why')))}"}
         wrong = self.verify_once(k)
         if wrong:
             return {"state": "failed", "why": f"readiness {k[:12]}: {wrong[0]}; resolve it again"}
@@ -1730,7 +1731,7 @@ def main(argv=None) -> int:
     rounds = receipt["rounds"]
     print(f"readiness {receipt['key'][:12]}: {receipt['state']}" + (" (reused: already certified here)" if receipt.get("reused") else "") +
           (f" after {'a fetch run and ' if receipt.get('fetchRun') else ''}{len(rounds)} round(s), {receipt['fetch']['files']} file(s) fetched" if not receipt.get("reused") else "") +
-          (f"; withheld at the {receipt['stage']} stage ({receipt['outcome']}): {receipt['why']}" if receipt["state"] != "ready" else ""))
+          (f"; withheld at the {receipt['stage']} stage ({receipt['outcome']}): {without_queries(str(receipt['why']))}" if receipt["state"] != "ready" else ""))
     return 0 if receipt["state"] == "ready" else 1
 
 

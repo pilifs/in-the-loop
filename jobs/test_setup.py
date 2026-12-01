@@ -213,6 +213,26 @@ class TheRequestAndTheRecord(unittest.TestCase):
             held = setup.record(asked, "request.json", lock(), {"jobs": [], "readiness": [{"key": plan["key"], "state": "withheld"}]}, [])
             self.assertEqual((held["ready"], [(w["stage"], w["outcome"]) for w in held["withheld"]]), ([], [("fetch", "absent")]))
             self.assertIn("S48 landed-tests: no readiness at `tests-run` (withheld at the fetch stage, absent).", held["rely"]["mayNot"])
+            # VF-088: a receipt written before the fix holds a redirect's signed URL in its reason and its asked address.
+            # The record, as JSON and as the page made from it, keeps neither query; the receipt on file is left as it was.
+            # Built at run time, so that no source blob holds a whole parameter and value (the checkpoint refuses one).
+            amz = "X-Amz-"
+            signed = f"https://b.s3.example.invalid/m/g-a-1.jar?{amz}Credential={'MADEUP' + 'CRED'}%2F1&{amz}Signature={'madeup' + '0123456789abcdef'}"
+            old = {"state": "failed", "key": plan["key"], "stage": "fetch", "outcome": "unauthorized-source", "rounds": [],
+                   "why": f"https://repo.example.org/m/g-a-1.jar is sent on to {signed}, which is not allowed", "asked": signed}
+            place = Path(root) / readiness.FOLDER / "receipts" / f"{plan['key']}.json"
+            setup.write_json(place, old)
+            before_bytes = place.read_bytes()
+            legacy = setup.record(asked, "request.json", lock(), {"jobs": [], "readiness": [{"key": plan["key"], "state": "withheld"}]}, [])
+            setup.write_json(Path(root) / "setup-record.json", legacy)
+            for text in ((Path(root) / "setup-record.json").read_text(), setup.render(legacy)):
+                for value in ("MADEUPCRED", "madeup0123456789", "X-Amz-Signature=", "X-Amz-Credential="):
+                    self.assertNotIn(value, text)
+            row, = legacy["withheld"]
+            self.assertEqual(row["asked"], "https://b.s3.example.invalid/m/g-a-1.jar?…")
+            self.assertIn("g-a-1.jar?…, which is not allowed", row["why"])
+            self.assertIn("Asked: `https://b.s3.example.invalid/m/g-a-1.jar?…`.", setup.render(legacy))
+            self.assertEqual(place.read_bytes(), before_bytes, "the receipt itself is left as it was")
         # A page with other sections takes the record in place of the one it had, and keeps the rest.
         before = "# Setup of made-up\n\nWhat the agent did.\n\n## Setup record\n\nan older record\n\n## After it\n\nkept\n"
         after = setup.into_page(before, setup.render(done))

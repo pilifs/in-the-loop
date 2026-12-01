@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T01:50:35.991Z",
-  "duration_seconds": 209086,
+  "ended": "2026-12-01T01:55:14.661Z",
+  "duration_seconds": 209365,
   "stats": {
-    "turns": 21,
-    "api_calls": 314,
-    "tool_calls": 579,
-    "tool_errors": 10,
+    "turns": 22,
+    "api_calls": 328,
+    "tool_calls": 613,
+    "tool_errors": 11,
     "compactions": 0,
-    "peak_context_tokens": 406693,
+    "peak_context_tokens": 436980,
     "usage": {
-      "input_tokens": 759917,
-      "output_tokens": 97046,
-      "cache_read_input_tokens": 70889984,
+      "input_tokens": 787867,
+      "output_tokens": 101874,
+      "cache_read_input_tokens": 76877312,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 274,
-    "exec": 261,
+    "Bash": 295,
+    "exec": 274,
     "wait": 29,
     "apply_patch": 12,
     "send_message_to_user_async": 3
@@ -50,24 +50,24 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-12-01T01:50:35.991Z",
-      "turns": 21,
-      "api_calls": 314,
+      "ended": "2026-12-01T01:55:14.661Z",
+      "turns": 22,
+      "api_calls": 328,
       "usage": {
-        "input_tokens": 759917,
-        "output_tokens": 97046,
-        "cache_read_input_tokens": 70889984,
+        "input_tokens": 787867,
+        "output_tokens": 101874,
+        "cache_read_input_tokens": 76877312,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 406693
+      "peak_context_tokens": 436980
     }
   ],
   "log": {
-    "sha256": "22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa",
-    "bytes": 4502318,
-    "lines": 2204,
-    "gzip_bytes": 820157,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa.jsonl.gz"
+    "sha256": "03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341",
+    "bytes": 4821340,
+    "lines": 2311,
+    "gzip_bytes": 890959,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -494,9 +494,31 @@
       "summary": "Queue a brief to be generated from 50 pull requests: java-pr-fast-follow",
       "body": "The list of pull requests ~/code/scripts/analysis/java-pr-assembly-line-fast-follow-links.md is copied unchanged to llm-dlc/loops/java-pr-assembly-line-fast-follow-links.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/java-pr-fast-follow-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa"
+    },
+    {
+      "change_id": "vprsspzvwtwnrynqkyowwzyykvoqvnks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show an old receipt's reason without its signed URL, build the setup record clean, and leave superseded jobs out of status's default list (VF-088 follow-up)",
+      "body": "pipeline.py status still printed the expired signed S3 link of T01's old blocked attempt. Readiness 124e28c83817's receipt was written before VF-088's fix and holds the redirect's full URL in its reason, and Store.check built the scheduler's 'withheld at the … stage' reason from it verbatim. Fix 1: every reason built from a receipt is shown without any URL's query, through readiness.without_queries. That covers Store.check, the resolver's own summary line and the setup record. The record (jobs/setup.py record) now sanitizes each withheld row's why and asked as it is built, so setup-record.json and the Markdown page made from it are both clean. Receipts themselves are not touched; 124e28c83817 stays as it is, at the user's word. Fix 2, display only: status leaves out a job whose supersession chain (supersededBy, followed through) reached a job collected as passed, and prints how many it left out. status --all, the view and status --json still list every job, and the scheduler, which reads the same chain in jobs/scheduling.py, is unchanged. On the live queue, status lists 0 pending and 9 superseded by a pass, and status and status --all both print 0 signed values; preservation's 538 is left out correctly, since its chain passes at de406c21 after a failed superseder. Tests, with made-up values only: Store.check on an old-format receipt prints no query; a setup record built from an old-format receipt, written as setup-record.json and rendered as Markdown, holds no value or X-Amz parameter, and the receipt's bytes are unchanged; status on a small view leaves out exactly the jobs whose chain passed (a failed superseder keeps its job listed, a priority mark is read through), --all lists them, and legacy_rows (status --json) is unchanged. test_costs.py run --changed: 77 of 77 files passed.",
+      "log_sha256": "03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341"
+    },
+    {
+      "change_id": "mksksuqwlrlmnvtmxyuqmykzrwtxqyms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's VF-088 display and record fix into the line",
+      "body": "Lands vprsspzv from workspace advisor-notes: a reason built from a readiness receipt prints without any URL's query (Store.check, status, the scheduler and the resolver's summary line), setup.py record sanitizes each withheld row as it builds it, and pipeline.py status leaves out a job whose supersededBy chain reaches a passed job (status --all, view and --json still list every job; scheduling is unchanged). No receipt is touched. Its selected tests passed 77 of 77; the merge had no conflict and only the generated trace files were regenerated.",
+      "log_sha256": "03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341"
     }
   ],
   "logs": {
+    "03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341": {
+      "bytes": 4821340,
+      "lines": 2311,
+      "gzip_bytes": 890959,
+      "url": null
+    },
     "22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa": {
       "bytes": 4502318,
       "lines": 2204,

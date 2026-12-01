@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T01:50:17.872Z",
-  "duration_seconds": 1170754,
+  "ended": "2026-12-01T01:54:43.361Z",
+  "duration_seconds": 1171020,
   "stats": {
-    "turns": 420,
-    "api_calls": 4357,
-    "tool_calls": 3799,
+    "turns": 421,
+    "api_calls": 4366,
+    "tool_calls": 3809,
     "tool_errors": 33,
     "compactions": 13,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 109877,
-      "output_tokens": 2693111,
-      "cache_read_input_tokens": 1536931799,
-      "cache_creation_input_tokens": 8732229
+      "input_tokens": 109897,
+      "output_tokens": 2699620,
+      "cache_read_input_tokens": 1542809471,
+      "cache_creation_input_tokens": 8740582
     }
   },
   "tools": {
-    "Bash": 3385,
-    "SendMessage": 146,
+    "Bash": 3392,
+    "SendMessage": 148,
     "Edit": 83,
     "Read": 62,
-    "Write": 44,
+    "Write": 45,
     "ToolSearch": 25,
     "AskUserQuestion": 9,
     "ListAgents": 9,
@@ -78,6 +78,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/filter-stops-no-fallback.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/fresh-workspace-test-costs.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/hung-wait-kill-delegation.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/java-pr-fast-follow-rationale.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/optimization-backlog-2026-11-27.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/organic-pr-composition-productize.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/runs-2026-11-23.md",
@@ -302,24 +303,24 @@
     {
       "index": 13,
       "started": "2026-11-29T14:53:46.770Z",
-      "ended": "2026-12-01T01:50:17.872Z",
-      "turns": 29,
-      "api_calls": 447,
+      "ended": "2026-12-01T01:54:43.361Z",
+      "turns": 30,
+      "api_calls": 456,
       "usage": {
-        "input_tokens": 1118,
-        "output_tokens": 235575,
-        "cache_read_input_tokens": 186587173,
-        "cache_creation_input_tokens": 620407
+        "input_tokens": 1138,
+        "output_tokens": 242084,
+        "cache_read_input_tokens": 192464845,
+        "cache_creation_input_tokens": 628760
       },
-      "peak_context_tokens": 648944
+      "peak_context_tokens": 657297
     }
   ],
   "log": {
-    "sha256": "b1ffb7b33a5ed976cc7737bcc93762c8eced8682ca1d5492b7a0f8679a533cd2",
-    "bytes": 72748861,
-    "lines": 35997,
-    "gzip_bytes": 11915707,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/b1ffb7b33a5ed976cc7737bcc93762c8eced8682ca1d5492b7a0f8679a533cd2.jsonl.gz"
+    "sha256": "4fa873f0239dcef595f54ad8d8214c77e403b1975ab8b8f188aa614bb9699098",
+    "bytes": 72890410,
+    "lines": 36082,
+    "gzip_bytes": 11937115,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/4fa873f0239dcef595f54ad8d8214c77e403b1975ab8b8f188aa614bb9699098.jsonl.gz"
   },
   "subagents": [
     {
@@ -18536,6 +18537,22 @@
       "summary": "Queue a brief to be generated from 50 pull requests: java-pr-fast-follow",
       "body": "The list of pull requests ~/code/scripts/analysis/java-pr-assembly-line-fast-follow-links.md is copied unchanged to llm-dlc/loops/java-pr-assembly-line-fast-follow-links.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/java-pr-fast-follow-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "b1ffb7b33a5ed976cc7737bcc93762c8eced8682ca1d5492b7a0f8679a533cd2"
+    },
+    {
+      "change_id": "vprsspzvwtwnrynqkyowwzyykvoqvnks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show an old receipt's reason without its signed URL, build the setup record clean, and leave superseded jobs out of status's default list (VF-088 follow-up)",
+      "body": "pipeline.py status still printed the expired signed S3 link of T01's old blocked attempt. Readiness 124e28c83817's receipt was written before VF-088's fix and holds the redirect's full URL in its reason, and Store.check built the scheduler's 'withheld at the … stage' reason from it verbatim. Fix 1: every reason built from a receipt is shown without any URL's query, through readiness.without_queries. That covers Store.check, the resolver's own summary line and the setup record. The record (jobs/setup.py record) now sanitizes each withheld row's why and asked as it is built, so setup-record.json and the Markdown page made from it are both clean. Receipts themselves are not touched; 124e28c83817 stays as it is, at the user's word. Fix 2, display only: status leaves out a job whose supersession chain (supersededBy, followed through) reached a job collected as passed, and prints how many it left out. status --all, the view and status --json still list every job, and the scheduler, which reads the same chain in jobs/scheduling.py, is unchanged. On the live queue, status lists 0 pending and 9 superseded by a pass, and status and status --all both print 0 signed values; preservation's 538 is left out correctly, since its chain passes at de406c21 after a failed superseder. Tests, with made-up values only: Store.check on an old-format receipt prints no query; a setup record built from an old-format receipt, written as setup-record.json and rendered as Markdown, holds no value or X-Amz parameter, and the receipt's bytes are unchanged; status on a small view leaves out exactly the jobs whose chain passed (a failed superseder keeps its job listed, a priority mark is read through), --all lists them, and legacy_rows (status --json) is unchanged. test_costs.py run --changed: 77 of 77 files passed.",
+      "log_sha256": "4fa873f0239dcef595f54ad8d8214c77e403b1975ab8b8f188aa614bb9699098"
+    },
+    {
+      "change_id": "mksksuqwlrlmnvtmxyuqmykzrwtxqyms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's VF-088 display and record fix into the line",
+      "body": "Lands vprsspzv from workspace advisor-notes: a reason built from a readiness receipt prints without any URL's query (Store.check, status, the scheduler and the resolver's summary line), setup.py record sanitizes each withheld row as it builds it, and pipeline.py status leaves out a job whose supersededBy chain reaches a passed job (status --all, view and --json still list every job; scheduling is unchanged). No receipt is touched. Its selected tests passed 77 of 77; the merge had no conflict and only the generated trace files were regenerated.",
+      "log_sha256": "4fa873f0239dcef595f54ad8d8214c77e403b1975ab8b8f188aa614bb9699098"
     }
   ],
   "logs": {
@@ -19372,6 +19389,12 @@
       "lines": 58,
       "gzip_bytes": 189139,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/4e0211dffa68366e339df802a0986266cb47d2e7015475f52ba6d84dd194b75d.jsonl.gz"
+    },
+    "4fa873f0239dcef595f54ad8d8214c77e403b1975ab8b8f188aa614bb9699098": {
+      "bytes": 72890410,
+      "lines": 36082,
+      "gzip_bytes": 11937115,
+      "url": null
     },
     "4fdff2dab645ae09bd2448390cc96c1d970887d1f4fb9b1fa1a3362f1427fe57": {
       "bytes": 18565267,

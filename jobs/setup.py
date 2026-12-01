@@ -1378,7 +1378,10 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
         if call.get("rely") in ("may", "may-not") and not call.get("supersededBy"):
             (may if call["rely"] == "may" else may_not).append(f"{(call['case'] + ': ') if call.get('case') else ''}{call['what']} ({call['by']}: {call['why']})")
     may, may_not = [one_line(line) for line in may], [one_line(line) for line in may_not]
-    withheld = [{**row, **({"why": one_line(row["why"])} if row.get("why") else {})} for row in withheld]
+    # A receipt written before VF-088's fix may hold a redirect's signed URL in its reason and its asked address: the
+    # record (setup-record.json and the page made from it) keeps both without the query. The receipt is not touched.
+    withheld = [{**row, **({"why": one_line(readiness.without_queries(str(row["why"])))} if row.get("why") else {}),
+                 **({"asked": readiness.shown(row["asked"])} if row.get("asked") else {})} for row in withheld]
     return {"schema": RECORD, "batch": request["batch"], "request": request_path, "folder": folder, "askedBy": one_line(request.get("askedBy") or "") or None,
             "lock": {"path": f"{folder}/input-lock.json", "state": (lock or {}).get("state"), "entries": len((lock or {}).get("entries") or [])},
             "resolveFrom": request.get("resolveFrom") or [],
@@ -1409,8 +1412,8 @@ def render(document: dict) -> str:
                      + f". Lock entries: {', '.join(f'`{e}`' for e in r['lock'])}."
                      + (f" Job `{r['job']['id']}`: {r['job']['status'] or r['job']['state']}." if r.get("job") else ""))
     withheld = [(f"{r['case']}: {r['task']}" + (f" at `{r['level']}`" if r.get("level") else "") if r.get("case") else r["what"])
-                + (f": withheld at the {r['stage']} stage ({r['outcome']})" if r.get("stage") else "") + f": {r['why']}"
-                + (f" Asked: `{r['asked']}`." if r.get("asked") else "") for r in document["withheld"]]
+                + (f": withheld at the {r['stage']} stage ({r['outcome']})" if r.get("stage") else "") + f": {readiness.without_queries(str(r['why']))}"
+                + (f" Asked: `{readiness.shown(r['asked'])}`." if r.get("asked") else "") for r in document["withheld"]]
     calls = [(f"J{c['n']}. " if c.get("n") else "") + (f"~~withdrawn, replaced by J{c['supersededBy']}~~ " if c.get("supersededBy") else "")
              + f"{(c['case'] + ': ') if c.get('case') else ''}{c['what']} By {c['by']}: {c['why']}" + (f" ({c['note']})" if c.get("note") else "")
              + (f" Replaces J{c['supersedes']}." if c.get("supersedes") else "") for c in document["judgments"]]

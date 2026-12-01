@@ -2881,6 +2881,37 @@ def legacy_rows(view):
     return {**rows, "not committed": [job["id"] for job in view["jobs"] if job["state"] == "uncommitted"]}
 
 
+def superseded_by_pass(view) -> dict:
+    """The jobs whose work a later job did: each job not yet collected, running or finished, by the first job in its
+    chain of supersessions (`supersededBy`, followed through) that was collected as passed. The scheduler reads the
+    same chain (jobs/scheduling.py); this is only for showing: `status` leaves these out unless asked (--all), and
+    the view and `status --json` keep every job as it is."""
+    jobs = {job["id"]: job for job in view["jobs"]}
+    passed = {i for i, job in jobs.items() if job["state"] == "collected" and (job.get("result") or {}).get("status") == "passed"}
+    out = {}
+    for job_id, job in jobs.items():
+        if job["state"] in ("collected", "running", "finished", "recorded-elsewhere", "uncommitted"):
+            continue
+        seen, todo = set(), list(job.get("supersededBy") or [])
+        while todo:
+            later = todo.pop(0)
+            if later in seen:
+                continue
+            seen.add(later)
+            if later in passed:
+                out[job_id] = later
+                break
+            todo += list((jobs.get(later) or {}).get("supersededBy") or [])
+    return out
+
+
+def status_line_job(line: str) -> str:
+    """The job id a line of `legacy_rows` is about: its first word, after the priority mark a pending line may carry."""
+    if line.startswith("[priority ") and "]  " in line:
+        line = line.split("]  ", 1)[1]
+    return line.split("  ", 1)[0]
+
+
 def cmd_status(args):
     view = view_of(args)
     rows = legacy_rows(view)
@@ -2898,13 +2929,19 @@ def cmd_status(args):
     if proposed:
         print(f"{len(proposed)} source(s) fetched from outside the list wait for a person's answer: " +
               ", ".join(r["folder"] for r in proposed) + " (`pipeline.py sources`)")
+    # A job whose work a later job did (it superseded it and passed) is no longer waiting for anything: left out of
+    # the list unless asked, and counted. Its state, and the scheduler's, are untouched (superseded_by_pass).
+    done_later = {} if args.all else superseded_by_pass(view)
     for name, lines in rows.items():
         if name == "collected" and not args.all:
             print(f"{name}: {len(lines)}" + ("  (--all lists them)" if lines else ""))
             continue
-        print(f"{name}: {len(lines)}")
-        for l in lines:
+        shown = [l for l in lines if status_line_job(l) not in done_later]
+        print(f"{name}: {len(shown)}")
+        for l in shown:
             print("  " + l)
+    if done_later:
+        print(f"superseded by a job that passed: {len(done_later)}  (--all lists them; `view` has each job's state and supersededBy)")
     for job in view["jobs"]:
         if job["state"] == "invalid" and "revision" in job:
             print(f"not a job: {job['why']}")

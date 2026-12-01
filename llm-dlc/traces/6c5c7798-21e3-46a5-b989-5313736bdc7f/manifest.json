@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T01:45:55.270Z",
-  "duration_seconds": 1325909,
+  "ended": "2026-12-01T01:54:56.410Z",
+  "duration_seconds": 1326450,
   "stats": {
     "turns": 2153,
-    "api_calls": 9108,
-    "tool_calls": 7955,
+    "api_calls": 9113,
+    "tool_calls": 7959,
     "tool_errors": 92,
     "compactions": 20,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 22714,
-      "output_tokens": 3647625,
-      "cache_read_input_tokens": 2975400541,
-      "cache_creation_input_tokens": 12896515
+      "input_tokens": 22728,
+      "output_tokens": 3649098,
+      "cache_read_input_tokens": 2978358130,
+      "cache_creation_input_tokens": 12899530
     }
   },
   "tools": {
-    "Bash": 7598,
+    "Bash": 7602,
     "SendMessage": 160,
     "Edit": 59,
     "ToolSearch": 30,
@@ -371,24 +371,24 @@
     {
       "index": 20,
       "started": "2026-11-29T15:39:21.966Z",
-      "ended": "2026-12-01T01:45:55.270Z",
+      "ended": "2026-12-01T01:54:56.410Z",
       "turns": 100,
-      "api_calls": 476,
+      "api_calls": 481,
       "usage": {
-        "input_tokens": 1168,
-        "output_tokens": 228435,
-        "cache_read_input_tokens": 183935528,
-        "cache_creation_input_tokens": 1236419
+        "input_tokens": 1182,
+        "output_tokens": 229908,
+        "cache_read_input_tokens": 186893117,
+        "cache_creation_input_tokens": 1239434
       },
-      "peak_context_tokens": 590342
+      "peak_context_tokens": 593357
     }
   ],
   "log": {
-    "sha256": "4838c76b5684ede840b5a6afd415c4c2d2bf8970073b7b1889dd1cab2f9a0849",
-    "bytes": 136954909,
-    "lines": 80893,
-    "gzip_bytes": 20959303,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4838c76b5684ede840b5a6afd415c4c2d2bf8970073b7b1889dd1cab2f9a0849.jsonl.gz"
+    "sha256": "02d8e286863f22b2d3e1f3be237992f25db83be8b6b3487a2f367d4d99cfd288",
+    "bytes": 137024715,
+    "lines": 80939,
+    "gzip_bytes": 20970150,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/02d8e286863f22b2d3e1f3be237992f25db83be8b6b3487a2f367d4d99cfd288.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -20927,6 +20927,22 @@
       "summary": "Queue a brief to be generated from 50 pull requests: java-pr-fast-follow",
       "body": "The list of pull requests ~/code/scripts/analysis/java-pr-assembly-line-fast-follow-links.md is copied unchanged to llm-dlc/loops/java-pr-assembly-line-fast-follow-links.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/java-pr-fast-follow-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "4838c76b5684ede840b5a6afd415c4c2d2bf8970073b7b1889dd1cab2f9a0849"
+    },
+    {
+      "change_id": "vprsspzvwtwnrynqkyowwzyykvoqvnks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show an old receipt's reason without its signed URL, build the setup record clean, and leave superseded jobs out of status's default list (VF-088 follow-up)",
+      "body": "pipeline.py status still printed the expired signed S3 link of T01's old blocked attempt. Readiness 124e28c83817's receipt was written before VF-088's fix and holds the redirect's full URL in its reason, and Store.check built the scheduler's 'withheld at the … stage' reason from it verbatim. Fix 1: every reason built from a receipt is shown without any URL's query, through readiness.without_queries. That covers Store.check, the resolver's own summary line and the setup record. The record (jobs/setup.py record) now sanitizes each withheld row's why and asked as it is built, so setup-record.json and the Markdown page made from it are both clean. Receipts themselves are not touched; 124e28c83817 stays as it is, at the user's word. Fix 2, display only: status leaves out a job whose supersession chain (supersededBy, followed through) reached a job collected as passed, and prints how many it left out. status --all, the view and status --json still list every job, and the scheduler, which reads the same chain in jobs/scheduling.py, is unchanged. On the live queue, status lists 0 pending and 9 superseded by a pass, and status and status --all both print 0 signed values; preservation's 538 is left out correctly, since its chain passes at de406c21 after a failed superseder. Tests, with made-up values only: Store.check on an old-format receipt prints no query; a setup record built from an old-format receipt, written as setup-record.json and rendered as Markdown, holds no value or X-Amz parameter, and the receipt's bytes are unchanged; status on a small view leaves out exactly the jobs whose chain passed (a failed superseder keeps its job listed, a priority mark is read through), --all lists them, and legacy_rows (status --json) is unchanged. test_costs.py run --changed: 77 of 77 files passed.",
+      "log_sha256": "02d8e286863f22b2d3e1f3be237992f25db83be8b6b3487a2f367d4d99cfd288"
+    },
+    {
+      "change_id": "mksksuqwlrlmnvtmxyuqmykzrwtxqyms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's VF-088 display and record fix into the line",
+      "body": "Lands vprsspzv from workspace advisor-notes: a reason built from a readiness receipt prints without any URL's query (Store.check, status, the scheduler and the resolver's summary line), setup.py record sanitizes each withheld row as it builds it, and pipeline.py status leaves out a job whose supersededBy chain reaches a passed job (status --all, view and --json still list every job; scheduling is unchanged). No receipt is touched. Its selected tests passed 77 of 77; the merge had no conflict and only the generated trace files were regenerated.",
+      "log_sha256": "02d8e286863f22b2d3e1f3be237992f25db83be8b6b3487a2f367d4d99cfd288"
     }
   ],
   "logs": {
@@ -21007,6 +21023,12 @@
       "lines": 41275,
       "gzip_bytes": 11964384,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/029ba47668fa68abd9af2a5eff65482ee32362ba097ff6567298a405ede50ce8.jsonl.gz"
+    },
+    "02d8e286863f22b2d3e1f3be237992f25db83be8b6b3487a2f367d4d99cfd288": {
+      "bytes": 137024715,
+      "lines": 80939,
+      "gzip_bytes": 20970150,
+      "url": null
     },
     "02fe9fcd481083d2038a97e8f4ae655c0500c728b29ff54de9d71dbba2060b1a": {
       "bytes": 99205759,
