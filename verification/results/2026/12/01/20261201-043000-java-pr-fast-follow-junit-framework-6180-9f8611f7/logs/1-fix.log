@@ -1,0 +1,189 @@
+
+Welcome to Gradle 9.9.1!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :base:settings-conventions:checkKotlinCompilerVersion
+> Task :base:dsl-extensions:checkKotlinCompilerVersion
+> Task :base:settings-conventions:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :base:dsl-extensions:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :base:build-parameters:generatePluginCode
+> Task :base:settings-conventions:extractPrecompiledScriptPluginPlugins
+> Task :base:settings-conventions:generateScriptPluginAdapters
+> Task :base:settings-conventions:pluginDescriptors
+> Task :base:settings-conventions:processResources
+> Task :base:dsl-extensions:generateExternalPluginSpecBuilders
+> Task :base:dsl-extensions:extractPrecompiledScriptPluginPlugins
+> Task :base:dsl-extensions:generateScriptPluginAdapters
+> Task :base:dsl-extensions:pluginDescriptors
+> Task :base:dsl-extensions:processResources
+> Task :base:build-parameters:compileJava
+> Task :base:build-parameters:pluginDescriptors
+> Task :base:build-parameters:processResources
+> Task :base:build-parameters:classes
+> Task :base:build-parameters:jar
+> Task :base:settings-conventions:generateExternalPluginSpecBuilders
+> Task :base:dsl-extensions:compilePluginsBlocks
+> Task :base:settings-conventions:compilePluginsBlocks
+> Task :base:dsl-extensions:generatePrecompiledScriptPluginAccessors
+> Task :base:settings-conventions:generatePrecompiledScriptPluginAccessors
+> Task :base:settings-conventions:compileKotlin
+> Task :base:settings-conventions:compileJava NO-SOURCE
+> Task :base:settings-conventions:classes
+> Task :base:settings-conventions:jar
+> Task :base:dsl-extensions:compileKotlin
+> Task :base:dsl-extensions:compileJava NO-SOURCE
+> Task :base:dsl-extensions:classes
+> Task :base:dsl-extensions:jar
+Type-safe project accessors is an incubating feature.
+> Task :plugins:publishing:checkKotlinCompilerVersion
+> Task :plugins:publishing:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:publishing:generateExternalPluginSpecBuilders
+> Task :plugins:publishing:extractPrecompiledScriptPluginPlugins
+> Task :plugins:publishing:generateScriptPluginAdapters
+> Task :plugins:publishing:pluginDescriptors
+> Task :plugins:publishing:processResources
+> Task :plugins:publishing:compilePluginsBlocks
+> Task :plugins:publishing:generatePrecompiledScriptPluginAccessors
+> Task :plugins:publishing:compileKotlin
+> Task :plugins:publishing:compileJava NO-SOURCE
+> Task :plugins:publishing:classes
+> Task :plugins:publishing:jar
+> Task :plugins:common:checkKotlinCompilerVersion
+> Task :plugins:javadoc:checkKotlinCompilerVersion
+> Task :plugins:backward-compatibility:checkKotlinCompilerVersion
+> Task :plugins:javadoc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:backward-compatibility:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:common:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:common:extractPrecompiledScriptPluginPlugins
+> Task :plugins:common:generateScriptPluginAdapters
+> Task :plugins:javadoc:generateExternalPluginSpecBuilders
+> Task :plugins:javadoc:extractPrecompiledScriptPluginPlugins
+> Task :plugins:common:pluginDescriptors
+> Task :plugins:common:processResources
+> Task :plugins:backward-compatibility:generateExternalPluginSpecBuilders
+> Task :plugins:backward-compatibility:extractPrecompiledScriptPluginPlugins
+> Task :plugins:javadoc:generateScriptPluginAdapters
+> Task :plugins:javadoc:pluginDescriptors
+> Task :plugins:javadoc:processResources
+> Task :plugins:backward-compatibility:generateScriptPluginAdapters
+> Task :plugins:backward-compatibility:pluginDescriptors
+> Task :plugins:backward-compatibility:processResources
+> Task :plugins:javadoc:compilePluginsBlocks
+> Task :plugins:backward-compatibility:compilePluginsBlocks
+> Task :plugins:javadoc:generatePrecompiledScriptPluginAccessors
+> Task :plugins:backward-compatibility:generatePrecompiledScriptPluginAccessors
+> Task :plugins:backward-compatibility:compileKotlin
+> Task :plugins:backward-compatibility:compileJava NO-SOURCE
+> Task :plugins:backward-compatibility:classes
+> Task :plugins:backward-compatibility:jar
+> Task :plugins:javadoc:compileKotlin
+> Task :plugins:javadoc:compileJava NO-SOURCE
+> Task :plugins:javadoc:classes
+> Task :plugins:javadoc:jar
+> Task :plugins:common:generateExternalPluginSpecBuilders
+> Task :plugins:common:compilePluginsBlocks
+> Task :plugins:common:generatePrecompiledScriptPluginAccessors
+> Task :plugins:common:compileKotlin
+> Task :plugins:common:compileJava NO-SOURCE
+> Task :plugins:common:classes
+> Task :plugins:common:jar
+> Task :plugins:antora:checkKotlinCompilerVersion
+> Task :plugins:antora:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:antora:generateExternalPluginSpecBuilders
+> Task :plugins:antora:extractPrecompiledScriptPluginPlugins
+> Task :plugins:antora:generateScriptPluginAdapters
+> Task :plugins:antora:pluginDescriptors
+> Task :plugins:antora:processResources
+> Task :plugins:antora:compilePluginsBlocks
+> Task :plugins:antora:generatePrecompiledScriptPluginAccessors
+> Task :plugins:antora:compileKotlin
+> Task :plugins:antora:compileJava NO-SOURCE
+> Task :plugins:antora:classes
+> Task :plugins:antora:jar
+> Task :plugins:code-generator:checkKotlinCompilerVersion
+> Task :base:code-generator-model:checkKotlinCompilerVersion
+> Task :base:code-generator-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:code-generator:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:code-generator:extractPrecompiledScriptPluginPlugins
+> Task :plugins:code-generator:generateScriptPluginAdapters
+> Task :plugins:code-generator:pluginDescriptors
+> Task :plugins:code-generator:processResources
+> Task :base:code-generator-model:pluginDescriptors
+> Task :base:code-generator-model:processResources
+> Task :base:code-generator-model:compileKotlin
+> Task :base:code-generator-model:compileJava NO-SOURCE
+> Task :base:code-generator-model:classes
+
+> Task :base:code-generator-model:jar
+:code-generator-model:jar: No valid plugin descriptors were found in META-INF/gradle-plugins
+
+> Task :plugins:code-generator:generateExternalPluginSpecBuilders
+> Task :plugins:code-generator:compilePluginsBlocks
+> Task :plugins:code-generator:generatePrecompiledScriptPluginAccessors
+> Task :plugins:code-generator:compileKotlin
+> Task :plugins:code-generator:compileJava NO-SOURCE
+> Task :plugins:code-generator:classes
+> Task :plugins:code-generator:jar
+> Task :junit-platform-commons:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :junit-jupiter-api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :junit-platform-commons:compileKotlin NO-SOURCE
+> Task :junit-jupiter-api:generateJreRelatedSourceCode
+> Task :junit-platform-engine:processResources
+> Task :junit-platform-configuration-processor:processResources
+> Task :junit-platform-configuration-processor:extractLicenses
+> Task :junit-jupiter-api:processResources NO-SOURCE
+> Task :junit-jupiter-engine:processResources
+> Task :junit-jupiter-params:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :junit-jupiter-params:processResources NO-SOURCE
+> Task :junit-jupiter-params:extractFastCSVLicense
+> Task :junit-platform-launcher:processResources
+> Task :junit-platform-configuration-api:compileJava
+> Task :junit-platform-configuration-api:processResources NO-SOURCE
+> Task :junit-platform-configuration-api:classes
+> Task :junit-platform-configuration-api:jar
+> Task :junit-platform-configuration-processor:compileJava
+> Task :junit-platform-configuration-processor:classes
+> Task :junit-platform-configuration-processor:shadowJar
+> Task :junit-platform-commons:compileJava
+> Task :junit-platform-commons:processResources NO-SOURCE
+> Task :junit-platform-commons:classes
+> Task :junit-platform-commons:jar
+> Task :junit-platform-engine:compileJava
+> Task :junit-platform-engine:classes
+> Task :junit-platform-engine:jar
+> Task :junit-platform-launcher:compileJava
+> Task :junit-platform-launcher:classes
+> Task :junit-platform-launcher:jar
+> Task :junit-jupiter-api:compileKotlin
+> Task :junit-jupiter-api:compileJava
+> Task :junit-jupiter-api:classes
+> Task :junit-jupiter-api:jar
+> Task :junit-jupiter-params:compileKotlin
+> Task :junit-jupiter-params:compileJava
+> Task :junit-jupiter-params:classes
+> Task :junit-jupiter-params:shadowJar
+> Task :junit-jupiter-params:jar SKIPPED
+> Task :junit-jupiter-engine:compileJava
+> Task :junit-jupiter-engine:classes
+> Task :junit-jupiter-engine:jar
+> Task :itlCallerRuntime
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-junit-framework-6180-9f8611f7/001-5e5252/work/verification/setups/java-pr-fast-follow/out/junit-framework-6180/caller-runtime/caller-launch-kxhHWa/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 31s
+116 actionable tasks: 116 executed

@@ -1,0 +1,3809 @@
+--- /dev/null
++++ b/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/change-plan/receipts/1c32f80f105766895cb4caea64eb4e7e11388e0083e2a30fe7ca301f02f71422.json
+@@ -0,0 +1,405 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup.",
++  "domainBasis": "A late request cannot roll back completed setup or interrupt a running method. Cleanup is still owed.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "[A-in, A-out, B, T-in, T-out, after]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
++      "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++      "callerClassSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++      "classpath": [
++        "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++        "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++        "7c19b7d2cbb0a62a05b3b86352c36e594c4fef754eb2c34ee11106e8ff3c74e3",
++        "345d92a962db2967c65506bb7ac1976adf6ecd08fc1c881fc0cf0b99d8405041",
++        "ef679351c240c7ccc885e4726065408ea41bc64a8d6ce77abcd5de106a31de46",
++        "226cbcd97f80f6d1d412b7585f77e52e87f3c42effd176f156b440cf2adda371",
++        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++        "43cd527c5dc69862d58e393f2d5307d9582f8c8b4ba7fa9a07d199a458aaba8e"
++      ],
++      "dependency": "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "clientArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "047d929545a7adec8d831c91c3157e0ec29bfc808fbee071aec08ae0ba5a137f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[A-in, A-out, B, T-in, T-out, after]"
++            },
++            {
++              "return": "[A-in, A-out, B, T-in, T-out, after]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.junit.jupiter.engine.JupiterTestEngine",
++        "org.junit.jupiter.engine.config.CachingJupiterConfiguration",
++        "org.junit.jupiter.engine.config.ConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.DefaultJupiterConfiguration",
++        "org.junit.jupiter.engine.config.EnumConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.FilteringConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.InstantiatingConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.JupiterConfiguration",
++        "org.junit.jupiter.engine.descriptor.AbstractExtensionContext",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport$CallbackInvoker",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$ClassInfo",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$LifecycleMethods",
++        "org.junit.jupiter.engine.descriptor.ClassExtensionContext",
++        "org.junit.jupiter.engine.descriptor.ClassTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DefaultTestInstanceFactoryContext",
++        "org.junit.jupiter.engine.descriptor.DisplayNameUtils",
++        "org.junit.jupiter.engine.descriptor.DynamicContainerTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicNodeTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicTestTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$1",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$DefaultExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExtensionUtils",
++        "org.junit.jupiter.engine.descriptor.Filterable",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineDescriptor",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineExtensionContext",
++        "org.junit.jupiter.engine.descriptor.JupiterTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.LifecycleMethodUtils",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor$MethodInfo",
++        "org.junit.jupiter.engine.descriptor.MethodExtensionContext",
++        "org.junit.jupiter.engine.descriptor.NestedClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware$1",
++        "org.junit.jupiter.engine.descriptor.TestClassAware",
++        "org.junit.jupiter.engine.descriptor.TestFactoryTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils",
++        "org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.Validatable",
++        "org.junit.jupiter.engine.discovery.AbstractAnnotatedDescriptorWrapper",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$DescriptorWrapperOrderer",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$MessageGenerator",
++        "org.junit.jupiter.engine.discovery.ClassOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.ClassSelectorResolver",
++        "org.junit.jupiter.engine.discovery.DeclaredMethodSelector",
++        "org.junit.jupiter.engine.discovery.DefaultClassDescriptor",
++        "org.junit.jupiter.engine.discovery.DefaultMethodDescriptor",
++        "org.junit.jupiter.engine.discovery.DiscoverySelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.MethodSegmentResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType$TestDescriptorFactory",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestFactoryMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestTemplateMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestableMethod",
++        "org.junit.jupiter.engine.discovery.predicates.TestClassPredicates",
++        "org.junit.jupiter.engine.execution.AfterEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.BeforeEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.ConditionEvaluationException",
++        "org.junit.jupiter.engine.execution.ConditionEvaluator",
++        "org.junit.jupiter.engine.execution.ConstructorInvocation",
++        "org.junit.jupiter.engine.execution.DefaultExecutableInvoker",
++        "org.junit.jupiter.engine.execution.DefaultTestInstances",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier$ScopeBasedExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall$VoidMethodInterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$Builder",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$State",
++        "org.junit.jupiter.engine.execution.LauncherStoreFacade",
++        "org.junit.jupiter.engine.execution.MethodInvocation",
++        "org.junit.jupiter.engine.execution.NamespaceAwareStore",
++        "org.junit.jupiter.engine.execution.ParameterResolutionUtils",
++        "org.junit.jupiter.engine.execution.TestInstancesProvider",
++        "org.junit.jupiter.engine.extension.AutoCloseExtension",
++        "org.junit.jupiter.engine.extension.DisabledCondition",
++        "org.junit.jupiter.engine.extension.ExtensionContextInternal",
++        "org.junit.jupiter.engine.extension.ExtensionRegistrar",
++        "org.junit.jupiter.engine.extension.ExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$Entry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$LateInitEntry",
++        "org.junit.jupiter.engine.extension.RepeatedTestExtension",
++        "org.junit.jupiter.engine.extension.TempDirectory",
++        "org.junit.jupiter.engine.extension.TempDirectory$FailureTracker",
++        "org.junit.jupiter.engine.extension.TestInfoParameterResolver",
++        "org.junit.jupiter.engine.extension.TestReporterParameterResolver",
++        "org.junit.jupiter.engine.extension.TimeoutConfiguration",
++        "org.junit.jupiter.engine.extension.TimeoutDuration",
++        "org.junit.jupiter.engine.extension.TimeoutDurationParser",
++        "org.junit.jupiter.engine.extension.TimeoutExtension",
++        "org.junit.jupiter.engine.extension.TimeoutExtension$TimeoutProvider",
++        "org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory",
++        "org.junit.jupiter.engine.support.MethodReflectionUtils",
++        "org.junit.jupiter.engine.support.OpenTest4JAndJUnit4AwareThrowableCollector"
++      ]
++    },
++    "new": {
++      "commit": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
++      "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++      "callerClassSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++      "classpath": [
++        "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++        "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++        "82256e27fc9f94a9d8d450670bc596095f33a8c96cb6d3ace10bc2b05c4e1207",
++        "b8adcded670edf406bf220ba33a3b3f71256d81e78a39a734f7761b21d0ea5d7",
++        "923beba589a6c378fb5c948d3f48063d9e62982bbb0b8f3a79705a8ff1351b2b",
++        "9da643cb17ae1355ca04f588496666a7f235b8b8d062375149735f629cbbd966",
++        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++        "f90d3c3ee44bee20726824a7bc072ee285e7d5e108f401e6f971d2f61b925ad6"
++      ],
++      "dependency": "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "clientArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "644801728754a4023db1e96ee507fcd6aba9662296786c2c574b5239565b2a99",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[A-in, A-out, B, T-in, T-out, after]"
++            },
++            {
++              "return": "[A-in, A-out, B, T-in, T-out, after]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.junit.jupiter.engine.JupiterTestEngine",
++        "org.junit.jupiter.engine.config.CachingJupiterConfiguration",
++        "org.junit.jupiter.engine.config.ConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.DefaultJupiterConfiguration",
++        "org.junit.jupiter.engine.config.EnumConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.FilteringConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.InstantiatingConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.JupiterConfiguration",
++        "org.junit.jupiter.engine.descriptor.AbstractExtensionContext",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport$CallbackInvoker",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$ClassInfo",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$LifecycleMethods",
++        "org.junit.jupiter.engine.descriptor.ClassExtensionContext",
++        "org.junit.jupiter.engine.descriptor.ClassTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DefaultTestInstanceFactoryContext",
++        "org.junit.jupiter.engine.descriptor.DisplayNameUtils",
++        "org.junit.jupiter.engine.descriptor.DynamicContainerTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicNodeTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicTestTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$1",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$DefaultExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExtensionUtils",
++        "org.junit.jupiter.engine.descriptor.Filterable",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineDescriptor",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineExtensionContext",
++        "org.junit.jupiter.engine.descriptor.JupiterTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.LifecycleMethodUtils",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor$MethodInfo",
++        "org.junit.jupiter.engine.descriptor.MethodExtensionContext",
++        "org.junit.jupiter.engine.descriptor.NestedClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware$1",
++        "org.junit.jupiter.engine.descriptor.TestClassAware",
++        "org.junit.jupiter.engine.descriptor.TestFactoryTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils",
++        "org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.Validatable",
++        "org.junit.jupiter.engine.discovery.AbstractAnnotatedDescriptorWrapper",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$DescriptorWrapperOrderer",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$MessageGenerator",
++        "org.junit.jupiter.engine.discovery.ClassOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.ClassSelectorResolver",
++        "org.junit.jupiter.engine.discovery.DeclaredMethodSelector",
++        "org.junit.jupiter.engine.discovery.DefaultClassDescriptor",
++        "org.junit.jupiter.engine.discovery.DefaultMethodDescriptor",
++        "org.junit.jupiter.engine.discovery.DiscoverySelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.MethodSegmentResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType$TestDescriptorFactory",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestFactoryMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestTemplateMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestableMethod",
++        "org.junit.jupiter.engine.discovery.predicates.TestClassPredicates",
++        "org.junit.jupiter.engine.execution.AfterEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.BeforeEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.ConditionEvaluationException",
++        "org.junit.jupiter.engine.execution.ConditionEvaluator",
++        "org.junit.jupiter.engine.execution.ConstructorInvocation",
++        "org.junit.jupiter.engine.execution.DefaultExecutableInvoker",
++        "org.junit.jupiter.engine.execution.DefaultTestInstances",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier$ScopeBasedExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall$VoidMethodInterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$Builder",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$State",
++        "org.junit.jupiter.engine.execution.LauncherStoreFacade",
++        "org.junit.jupiter.engine.execution.MethodInvocation",
++        "org.junit.jupiter.engine.execution.NamespaceAwareStore",
++        "org.junit.jupiter.engine.execution.ParameterResolutionUtils",
++        "org.junit.jupiter.engine.execution.TestInstancesProvider",
++        "org.junit.jupiter.engine.extension.AutoCloseExtension",
++        "org.junit.jupiter.engine.extension.DisabledCondition",
++        "org.junit.jupiter.engine.extension.ExtensionContextInternal",
++        "org.junit.jupiter.engine.extension.ExtensionRegistrar",
++        "org.junit.jupiter.engine.extension.ExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$Entry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$LateInitEntry",
++        "org.junit.jupiter.engine.extension.RepeatedTestExtension",
++        "org.junit.jupiter.engine.extension.TempDirectory",
++        "org.junit.jupiter.engine.extension.TempDirectory$FailureTracker",
++        "org.junit.jupiter.engine.extension.TestInfoParameterResolver",
++        "org.junit.jupiter.engine.extension.TestReporterParameterResolver",
++        "org.junit.jupiter.engine.extension.TimeoutConfiguration",
++        "org.junit.jupiter.engine.extension.TimeoutDuration",
++        "org.junit.jupiter.engine.extension.TimeoutDurationParser",
++        "org.junit.jupiter.engine.extension.TimeoutExtension",
++        "org.junit.jupiter.engine.extension.TimeoutExtension$TimeoutProvider",
++        "org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory",
++        "org.junit.jupiter.engine.support.MethodReflectionUtils",
++        "org.junit.jupiter.engine.support.OpenTest4JAndJUnit4AwareThrowableCollector"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 5.693
++}
+--- /dev/null
++++ b/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/change-plan/receipts/5047c750acbb79787ed3efc8c3bf79d49e6237fac8c837cff42f3636a6c38680.json
+@@ -0,0 +1,403 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Register A then B.",
++  "domainBasis": "Cancellation is cooperative. The callback already executing can finish. The next before callback and test body should be skipped while cleanup still runs.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "[A-in, A-out, B, test, after]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
++      "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++      "callerClassSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++      "classpath": [
++        "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++        "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++        "7c19b7d2cbb0a62a05b3b86352c36e594c4fef754eb2c34ee11106e8ff3c74e3",
++        "345d92a962db2967c65506bb7ac1976adf6ecd08fc1c881fc0cf0b99d8405041",
++        "ef679351c240c7ccc885e4726065408ea41bc64a8d6ce77abcd5de106a31de46",
++        "226cbcd97f80f6d1d412b7585f77e52e87f3c42effd176f156b440cf2adda371",
++        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++        "43cd527c5dc69862d58e393f2d5307d9582f8c8b4ba7fa9a07d199a458aaba8e"
++      ],
++      "dependency": "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "clientArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "047d929545a7adec8d831c91c3157e0ec29bfc808fbee071aec08ae0ba5a137f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[A-in, A-out, B, test, after]"
++            },
++            {
++              "return": "[A-in, A-out, B, test, after]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.junit.jupiter.engine.JupiterTestEngine",
++        "org.junit.jupiter.engine.config.CachingJupiterConfiguration",
++        "org.junit.jupiter.engine.config.ConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.DefaultJupiterConfiguration",
++        "org.junit.jupiter.engine.config.EnumConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.FilteringConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.InstantiatingConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.JupiterConfiguration",
++        "org.junit.jupiter.engine.descriptor.AbstractExtensionContext",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport$CallbackInvoker",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$ClassInfo",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$LifecycleMethods",
++        "org.junit.jupiter.engine.descriptor.ClassExtensionContext",
++        "org.junit.jupiter.engine.descriptor.ClassTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DefaultTestInstanceFactoryContext",
++        "org.junit.jupiter.engine.descriptor.DisplayNameUtils",
++        "org.junit.jupiter.engine.descriptor.DynamicContainerTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicNodeTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicTestTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$1",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$DefaultExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExtensionUtils",
++        "org.junit.jupiter.engine.descriptor.Filterable",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineDescriptor",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineExtensionContext",
++        "org.junit.jupiter.engine.descriptor.JupiterTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.LifecycleMethodUtils",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor$MethodInfo",
++        "org.junit.jupiter.engine.descriptor.MethodExtensionContext",
++        "org.junit.jupiter.engine.descriptor.NestedClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware$1",
++        "org.junit.jupiter.engine.descriptor.TestClassAware",
++        "org.junit.jupiter.engine.descriptor.TestFactoryTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils",
++        "org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.Validatable",
++        "org.junit.jupiter.engine.discovery.AbstractAnnotatedDescriptorWrapper",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$DescriptorWrapperOrderer",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$MessageGenerator",
++        "org.junit.jupiter.engine.discovery.ClassOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.ClassSelectorResolver",
++        "org.junit.jupiter.engine.discovery.DeclaredMethodSelector",
++        "org.junit.jupiter.engine.discovery.DefaultClassDescriptor",
++        "org.junit.jupiter.engine.discovery.DefaultMethodDescriptor",
++        "org.junit.jupiter.engine.discovery.DiscoverySelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.MethodSegmentResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType$TestDescriptorFactory",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestFactoryMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestTemplateMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestableMethod",
++        "org.junit.jupiter.engine.discovery.predicates.TestClassPredicates",
++        "org.junit.jupiter.engine.execution.AfterEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.BeforeEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.ConditionEvaluationException",
++        "org.junit.jupiter.engine.execution.ConditionEvaluator",
++        "org.junit.jupiter.engine.execution.ConstructorInvocation",
++        "org.junit.jupiter.engine.execution.DefaultExecutableInvoker",
++        "org.junit.jupiter.engine.execution.DefaultTestInstances",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier$ScopeBasedExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall$VoidMethodInterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$Builder",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$State",
++        "org.junit.jupiter.engine.execution.LauncherStoreFacade",
++        "org.junit.jupiter.engine.execution.MethodInvocation",
++        "org.junit.jupiter.engine.execution.NamespaceAwareStore",
++        "org.junit.jupiter.engine.execution.ParameterResolutionUtils",
++        "org.junit.jupiter.engine.execution.TestInstancesProvider",
++        "org.junit.jupiter.engine.extension.AutoCloseExtension",
++        "org.junit.jupiter.engine.extension.DisabledCondition",
++        "org.junit.jupiter.engine.extension.ExtensionContextInternal",
++        "org.junit.jupiter.engine.extension.ExtensionRegistrar",
++        "org.junit.jupiter.engine.extension.ExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$Entry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$LateInitEntry",
++        "org.junit.jupiter.engine.extension.RepeatedTestExtension",
++        "org.junit.jupiter.engine.extension.TempDirectory",
++        "org.junit.jupiter.engine.extension.TempDirectory$FailureTracker",
++        "org.junit.jupiter.engine.extension.TestInfoParameterResolver",
++        "org.junit.jupiter.engine.extension.TestReporterParameterResolver",
++        "org.junit.jupiter.engine.extension.TimeoutConfiguration",
++        "org.junit.jupiter.engine.extension.TimeoutDuration",
++        "org.junit.jupiter.engine.extension.TimeoutDurationParser",
++        "org.junit.jupiter.engine.extension.TimeoutExtension",
++        "org.junit.jupiter.engine.extension.TimeoutExtension$TimeoutProvider",
++        "org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory",
++        "org.junit.jupiter.engine.support.MethodReflectionUtils",
++        "org.junit.jupiter.engine.support.OpenTest4JAndJUnit4AwareThrowableCollector"
++      ]
++    },
++    "new": {
++      "commit": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
++      "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++      "callerClassSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++      "classpath": [
++        "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++        "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++        "82256e27fc9f94a9d8d450670bc596095f33a8c96cb6d3ace10bc2b05c4e1207",
++        "b8adcded670edf406bf220ba33a3b3f71256d81e78a39a734f7761b21d0ea5d7",
++        "923beba589a6c378fb5c948d3f48063d9e62982bbb0b8f3a79705a8ff1351b2b",
++        "9da643cb17ae1355ca04f588496666a7f235b8b8d062375149735f629cbbd966",
++        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++        "f90d3c3ee44bee20726824a7bc072ee285e7d5e108f401e6f971d2f61b925ad6"
++      ],
++      "dependency": "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "clientArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "644801728754a4023db1e96ee507fcd6aba9662296786c2c574b5239565b2a99",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[A-in, A-out]"
++            },
++            {
++              "return": "[A-in, A-out]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.junit.jupiter.engine.JupiterTestEngine",
++        "org.junit.jupiter.engine.config.CachingJupiterConfiguration",
++        "org.junit.jupiter.engine.config.ConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.DefaultJupiterConfiguration",
++        "org.junit.jupiter.engine.config.EnumConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.FilteringConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.InstantiatingConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.JupiterConfiguration",
++        "org.junit.jupiter.engine.descriptor.AbstractExtensionContext",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport$CallbackInvoker",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$ClassInfo",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$LifecycleMethods",
++        "org.junit.jupiter.engine.descriptor.ClassExtensionContext",
++        "org.junit.jupiter.engine.descriptor.ClassTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DefaultTestInstanceFactoryContext",
++        "org.junit.jupiter.engine.descriptor.DisplayNameUtils",
++        "org.junit.jupiter.engine.descriptor.DynamicContainerTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicNodeTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicTestTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$1",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$DefaultExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExtensionUtils",
++        "org.junit.jupiter.engine.descriptor.Filterable",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineDescriptor",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineExtensionContext",
++        "org.junit.jupiter.engine.descriptor.JupiterTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.LifecycleMethodUtils",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor$MethodInfo",
++        "org.junit.jupiter.engine.descriptor.MethodExtensionContext",
++        "org.junit.jupiter.engine.descriptor.NestedClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware$1",
++        "org.junit.jupiter.engine.descriptor.TestClassAware",
++        "org.junit.jupiter.engine.descriptor.TestFactoryTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils",
++        "org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.Validatable",
++        "org.junit.jupiter.engine.discovery.AbstractAnnotatedDescriptorWrapper",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$DescriptorWrapperOrderer",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$MessageGenerator",
++        "org.junit.jupiter.engine.discovery.ClassOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.ClassSelectorResolver",
++        "org.junit.jupiter.engine.discovery.DeclaredMethodSelector",
++        "org.junit.jupiter.engine.discovery.DefaultClassDescriptor",
++        "org.junit.jupiter.engine.discovery.DefaultMethodDescriptor",
++        "org.junit.jupiter.engine.discovery.DiscoverySelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.MethodSegmentResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType$TestDescriptorFactory",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestFactoryMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestTemplateMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestableMethod",
++        "org.junit.jupiter.engine.discovery.predicates.TestClassPredicates",
++        "org.junit.jupiter.engine.execution.AfterEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.BeforeEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.ConditionEvaluationException",
++        "org.junit.jupiter.engine.execution.ConditionEvaluator",
++        "org.junit.jupiter.engine.execution.ConstructorInvocation",
++        "org.junit.jupiter.engine.execution.DefaultExecutableInvoker",
++        "org.junit.jupiter.engine.execution.DefaultTestInstances",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier$ScopeBasedExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall$VoidMethodInterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$Builder",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$State",
++        "org.junit.jupiter.engine.execution.LauncherStoreFacade",
++        "org.junit.jupiter.engine.execution.NamespaceAwareStore",
++        "org.junit.jupiter.engine.execution.ParameterResolutionUtils",
++        "org.junit.jupiter.engine.execution.TestInstancesProvider",
++        "org.junit.jupiter.engine.extension.AutoCloseExtension",
++        "org.junit.jupiter.engine.extension.DisabledCondition",
++        "org.junit.jupiter.engine.extension.ExtensionContextInternal",
++        "org.junit.jupiter.engine.extension.ExtensionRegistrar",
++        "org.junit.jupiter.engine.extension.ExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$Entry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$LateInitEntry",
++        "org.junit.jupiter.engine.extension.RepeatedTestExtension",
++        "org.junit.jupiter.engine.extension.TempDirectory",
++        "org.junit.jupiter.engine.extension.TempDirectory$FailureTracker",
++        "org.junit.jupiter.engine.extension.TestInfoParameterResolver",
++        "org.junit.jupiter.engine.extension.TestReporterParameterResolver",
++        "org.junit.jupiter.engine.extension.TimeoutDuration",
++        "org.junit.jupiter.engine.extension.TimeoutExtension",
++        "org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory",
++        "org.junit.jupiter.engine.support.MethodReflectionUtils",
++        "org.junit.jupiter.engine.support.OpenTest4JAndJUnit4AwareThrowableCollector"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 5.806
++}
+--- /dev/null
++++ b/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/change-plan/receipts/5b24481ba6ed249771ca4ed08f1e499210e40a8837181b01721503fa86e03907.json
+@@ -0,0 +1,405 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Use the A-then-B registration with A recording the same two markers but leaving the token untouched.",
++  "domainBasis": "Normal lifecycle order supplies the baseline and checks the fixture can execute the body.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "[A-in, A-out, B, test, after]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
++      "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++      "callerClassSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++      "classpath": [
++        "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++        "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++        "7c19b7d2cbb0a62a05b3b86352c36e594c4fef754eb2c34ee11106e8ff3c74e3",
++        "345d92a962db2967c65506bb7ac1976adf6ecd08fc1c881fc0cf0b99d8405041",
++        "ef679351c240c7ccc885e4726065408ea41bc64a8d6ce77abcd5de106a31de46",
++        "226cbcd97f80f6d1d412b7585f77e52e87f3c42effd176f156b440cf2adda371",
++        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++        "43cd527c5dc69862d58e393f2d5307d9582f8c8b4ba7fa9a07d199a458aaba8e"
++      ],
++      "dependency": "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "clientArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "047d929545a7adec8d831c91c3157e0ec29bfc808fbee071aec08ae0ba5a137f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[A-in, A-out, B, test, after]"
++            },
++            {
++              "return": "[A-in, A-out, B, test, after]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.junit.jupiter.engine.JupiterTestEngine",
++        "org.junit.jupiter.engine.config.CachingJupiterConfiguration",
++        "org.junit.jupiter.engine.config.ConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.DefaultJupiterConfiguration",
++        "org.junit.jupiter.engine.config.EnumConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.FilteringConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.InstantiatingConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.JupiterConfiguration",
++        "org.junit.jupiter.engine.descriptor.AbstractExtensionContext",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport$CallbackInvoker",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$ClassInfo",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$LifecycleMethods",
++        "org.junit.jupiter.engine.descriptor.ClassExtensionContext",
++        "org.junit.jupiter.engine.descriptor.ClassTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DefaultTestInstanceFactoryContext",
++        "org.junit.jupiter.engine.descriptor.DisplayNameUtils",
++        "org.junit.jupiter.engine.descriptor.DynamicContainerTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicNodeTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicTestTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$1",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$DefaultExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExtensionUtils",
++        "org.junit.jupiter.engine.descriptor.Filterable",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineDescriptor",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineExtensionContext",
++        "org.junit.jupiter.engine.descriptor.JupiterTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.LifecycleMethodUtils",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor$MethodInfo",
++        "org.junit.jupiter.engine.descriptor.MethodExtensionContext",
++        "org.junit.jupiter.engine.descriptor.NestedClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware$1",
++        "org.junit.jupiter.engine.descriptor.TestClassAware",
++        "org.junit.jupiter.engine.descriptor.TestFactoryTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils",
++        "org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.Validatable",
++        "org.junit.jupiter.engine.discovery.AbstractAnnotatedDescriptorWrapper",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$DescriptorWrapperOrderer",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$MessageGenerator",
++        "org.junit.jupiter.engine.discovery.ClassOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.ClassSelectorResolver",
++        "org.junit.jupiter.engine.discovery.DeclaredMethodSelector",
++        "org.junit.jupiter.engine.discovery.DefaultClassDescriptor",
++        "org.junit.jupiter.engine.discovery.DefaultMethodDescriptor",
++        "org.junit.jupiter.engine.discovery.DiscoverySelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.MethodSegmentResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType$TestDescriptorFactory",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestFactoryMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestTemplateMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestableMethod",
++        "org.junit.jupiter.engine.discovery.predicates.TestClassPredicates",
++        "org.junit.jupiter.engine.execution.AfterEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.BeforeEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.ConditionEvaluationException",
++        "org.junit.jupiter.engine.execution.ConditionEvaluator",
++        "org.junit.jupiter.engine.execution.ConstructorInvocation",
++        "org.junit.jupiter.engine.execution.DefaultExecutableInvoker",
++        "org.junit.jupiter.engine.execution.DefaultTestInstances",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier$ScopeBasedExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall$VoidMethodInterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$Builder",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$State",
++        "org.junit.jupiter.engine.execution.LauncherStoreFacade",
++        "org.junit.jupiter.engine.execution.MethodInvocation",
++        "org.junit.jupiter.engine.execution.NamespaceAwareStore",
++        "org.junit.jupiter.engine.execution.ParameterResolutionUtils",
++        "org.junit.jupiter.engine.execution.TestInstancesProvider",
++        "org.junit.jupiter.engine.extension.AutoCloseExtension",
++        "org.junit.jupiter.engine.extension.DisabledCondition",
++        "org.junit.jupiter.engine.extension.ExtensionContextInternal",
++        "org.junit.jupiter.engine.extension.ExtensionRegistrar",
++        "org.junit.jupiter.engine.extension.ExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$Entry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$LateInitEntry",
++        "org.junit.jupiter.engine.extension.RepeatedTestExtension",
++        "org.junit.jupiter.engine.extension.TempDirectory",
++        "org.junit.jupiter.engine.extension.TempDirectory$FailureTracker",
++        "org.junit.jupiter.engine.extension.TestInfoParameterResolver",
++        "org.junit.jupiter.engine.extension.TestReporterParameterResolver",
++        "org.junit.jupiter.engine.extension.TimeoutConfiguration",
++        "org.junit.jupiter.engine.extension.TimeoutDuration",
++        "org.junit.jupiter.engine.extension.TimeoutDurationParser",
++        "org.junit.jupiter.engine.extension.TimeoutExtension",
++        "org.junit.jupiter.engine.extension.TimeoutExtension$TimeoutProvider",
++        "org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory",
++        "org.junit.jupiter.engine.support.MethodReflectionUtils",
++        "org.junit.jupiter.engine.support.OpenTest4JAndJUnit4AwareThrowableCollector"
++      ]
++    },
++    "new": {
++      "commit": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
++      "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++      "callerClassSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++      "classpath": [
++        "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++        "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++        "82256e27fc9f94a9d8d450670bc596095f33a8c96cb6d3ace10bc2b05c4e1207",
++        "b8adcded670edf406bf220ba33a3b3f71256d81e78a39a734f7761b21d0ea5d7",
++        "923beba589a6c378fb5c948d3f48063d9e62982bbb0b8f3a79705a8ff1351b2b",
++        "9da643cb17ae1355ca04f588496666a7f235b8b8d062375149735f629cbbd966",
++        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++        "f90d3c3ee44bee20726824a7bc072ee285e7d5e108f401e6f971d2f61b925ad6"
++      ],
++      "dependency": "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "clientArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "644801728754a4023db1e96ee507fcd6aba9662296786c2c574b5239565b2a99",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[A-in, A-out, B, test, after]"
++            },
++            {
++              "return": "[A-in, A-out, B, test, after]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.junit.jupiter.engine.JupiterTestEngine",
++        "org.junit.jupiter.engine.config.CachingJupiterConfiguration",
++        "org.junit.jupiter.engine.config.ConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.DefaultJupiterConfiguration",
++        "org.junit.jupiter.engine.config.EnumConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.FilteringConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.InstantiatingConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.JupiterConfiguration",
++        "org.junit.jupiter.engine.descriptor.AbstractExtensionContext",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport$CallbackInvoker",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$ClassInfo",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$LifecycleMethods",
++        "org.junit.jupiter.engine.descriptor.ClassExtensionContext",
++        "org.junit.jupiter.engine.descriptor.ClassTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DefaultTestInstanceFactoryContext",
++        "org.junit.jupiter.engine.descriptor.DisplayNameUtils",
++        "org.junit.jupiter.engine.descriptor.DynamicContainerTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicNodeTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicTestTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$1",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$DefaultExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExtensionUtils",
++        "org.junit.jupiter.engine.descriptor.Filterable",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineDescriptor",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineExtensionContext",
++        "org.junit.jupiter.engine.descriptor.JupiterTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.LifecycleMethodUtils",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor$MethodInfo",
++        "org.junit.jupiter.engine.descriptor.MethodExtensionContext",
++        "org.junit.jupiter.engine.descriptor.NestedClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware$1",
++        "org.junit.jupiter.engine.descriptor.TestClassAware",
++        "org.junit.jupiter.engine.descriptor.TestFactoryTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils",
++        "org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.Validatable",
++        "org.junit.jupiter.engine.discovery.AbstractAnnotatedDescriptorWrapper",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$DescriptorWrapperOrderer",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$MessageGenerator",
++        "org.junit.jupiter.engine.discovery.ClassOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.ClassSelectorResolver",
++        "org.junit.jupiter.engine.discovery.DeclaredMethodSelector",
++        "org.junit.jupiter.engine.discovery.DefaultClassDescriptor",
++        "org.junit.jupiter.engine.discovery.DefaultMethodDescriptor",
++        "org.junit.jupiter.engine.discovery.DiscoverySelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.MethodSegmentResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType$TestDescriptorFactory",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestFactoryMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestTemplateMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestableMethod",
++        "org.junit.jupiter.engine.discovery.predicates.TestClassPredicates",
++        "org.junit.jupiter.engine.execution.AfterEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.BeforeEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.ConditionEvaluationException",
++        "org.junit.jupiter.engine.execution.ConditionEvaluator",
++        "org.junit.jupiter.engine.execution.ConstructorInvocation",
++        "org.junit.jupiter.engine.execution.DefaultExecutableInvoker",
++        "org.junit.jupiter.engine.execution.DefaultTestInstances",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier$ScopeBasedExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall$VoidMethodInterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$Builder",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$State",
++        "org.junit.jupiter.engine.execution.LauncherStoreFacade",
++        "org.junit.jupiter.engine.execution.MethodInvocation",
++        "org.junit.jupiter.engine.execution.NamespaceAwareStore",
++        "org.junit.jupiter.engine.execution.ParameterResolutionUtils",
++        "org.junit.jupiter.engine.execution.TestInstancesProvider",
++        "org.junit.jupiter.engine.extension.AutoCloseExtension",
++        "org.junit.jupiter.engine.extension.DisabledCondition",
++        "org.junit.jupiter.engine.extension.ExtensionContextInternal",
++        "org.junit.jupiter.engine.extension.ExtensionRegistrar",
++        "org.junit.jupiter.engine.extension.ExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$Entry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$LateInitEntry",
++        "org.junit.jupiter.engine.extension.RepeatedTestExtension",
++        "org.junit.jupiter.engine.extension.TempDirectory",
++        "org.junit.jupiter.engine.extension.TempDirectory$FailureTracker",
++        "org.junit.jupiter.engine.extension.TestInfoParameterResolver",
++        "org.junit.jupiter.engine.extension.TestReporterParameterResolver",
++        "org.junit.jupiter.engine.extension.TimeoutConfiguration",
++        "org.junit.jupiter.engine.extension.TimeoutDuration",
++        "org.junit.jupiter.engine.extension.TimeoutDurationParser",
++        "org.junit.jupiter.engine.extension.TimeoutExtension",
++        "org.junit.jupiter.engine.extension.TimeoutExtension$TimeoutProvider",
++        "org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory",
++        "org.junit.jupiter.engine.support.MethodReflectionUtils",
++        "org.junit.jupiter.engine.support.OpenTest4JAndJUnit4AwareThrowableCollector"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 5.677
++}
+--- /dev/null
++++ b/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/change-plan/receipts/852af2ae4b706c51ee18860069c6f44c559502498ae68ca955ece3ce7616fb62.json
+@@ -0,0 +1,403 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Reverse only the @ExtendWith registration order to B then A.",
++  "domainBasis": "Declarative registration fixes extension order; B is already complete when A cancels.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "[B, A-in, A-out, test, after]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "25.0.5",
++    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
++      "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++      "callerClassSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++      "classpath": [
++        "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++        "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++        "7c19b7d2cbb0a62a05b3b86352c36e594c4fef754eb2c34ee11106e8ff3c74e3",
++        "345d92a962db2967c65506bb7ac1976adf6ecd08fc1c881fc0cf0b99d8405041",
++        "ef679351c240c7ccc885e4726065408ea41bc64a8d6ce77abcd5de106a31de46",
++        "226cbcd97f80f6d1d412b7585f77e52e87f3c42effd176f156b440cf2adda371",
++        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++        "43cd527c5dc69862d58e393f2d5307d9582f8c8b4ba7fa9a07d199a458aaba8e"
++      ],
++      "dependency": "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "clientArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "047d929545a7adec8d831c91c3157e0ec29bfc808fbee071aec08ae0ba5a137f",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[B, A-in, A-out, test, after]"
++            },
++            {
++              "return": "[B, A-in, A-out, test, after]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.junit.jupiter.engine.JupiterTestEngine",
++        "org.junit.jupiter.engine.config.CachingJupiterConfiguration",
++        "org.junit.jupiter.engine.config.ConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.DefaultJupiterConfiguration",
++        "org.junit.jupiter.engine.config.EnumConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.FilteringConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.InstantiatingConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.JupiterConfiguration",
++        "org.junit.jupiter.engine.descriptor.AbstractExtensionContext",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport$CallbackInvoker",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$ClassInfo",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$LifecycleMethods",
++        "org.junit.jupiter.engine.descriptor.ClassExtensionContext",
++        "org.junit.jupiter.engine.descriptor.ClassTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DefaultTestInstanceFactoryContext",
++        "org.junit.jupiter.engine.descriptor.DisplayNameUtils",
++        "org.junit.jupiter.engine.descriptor.DynamicContainerTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicNodeTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicTestTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$1",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$DefaultExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExtensionUtils",
++        "org.junit.jupiter.engine.descriptor.Filterable",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineDescriptor",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineExtensionContext",
++        "org.junit.jupiter.engine.descriptor.JupiterTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.LifecycleMethodUtils",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor$MethodInfo",
++        "org.junit.jupiter.engine.descriptor.MethodExtensionContext",
++        "org.junit.jupiter.engine.descriptor.NestedClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware$1",
++        "org.junit.jupiter.engine.descriptor.TestClassAware",
++        "org.junit.jupiter.engine.descriptor.TestFactoryTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils",
++        "org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.Validatable",
++        "org.junit.jupiter.engine.discovery.AbstractAnnotatedDescriptorWrapper",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$DescriptorWrapperOrderer",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$MessageGenerator",
++        "org.junit.jupiter.engine.discovery.ClassOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.ClassSelectorResolver",
++        "org.junit.jupiter.engine.discovery.DeclaredMethodSelector",
++        "org.junit.jupiter.engine.discovery.DefaultClassDescriptor",
++        "org.junit.jupiter.engine.discovery.DefaultMethodDescriptor",
++        "org.junit.jupiter.engine.discovery.DiscoverySelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.MethodSegmentResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType$TestDescriptorFactory",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestFactoryMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestTemplateMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestableMethod",
++        "org.junit.jupiter.engine.discovery.predicates.TestClassPredicates",
++        "org.junit.jupiter.engine.execution.AfterEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.BeforeEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.ConditionEvaluationException",
++        "org.junit.jupiter.engine.execution.ConditionEvaluator",
++        "org.junit.jupiter.engine.execution.ConstructorInvocation",
++        "org.junit.jupiter.engine.execution.DefaultExecutableInvoker",
++        "org.junit.jupiter.engine.execution.DefaultTestInstances",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier$ScopeBasedExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall$VoidMethodInterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$Builder",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$State",
++        "org.junit.jupiter.engine.execution.LauncherStoreFacade",
++        "org.junit.jupiter.engine.execution.MethodInvocation",
++        "org.junit.jupiter.engine.execution.NamespaceAwareStore",
++        "org.junit.jupiter.engine.execution.ParameterResolutionUtils",
++        "org.junit.jupiter.engine.execution.TestInstancesProvider",
++        "org.junit.jupiter.engine.extension.AutoCloseExtension",
++        "org.junit.jupiter.engine.extension.DisabledCondition",
++        "org.junit.jupiter.engine.extension.ExtensionContextInternal",
++        "org.junit.jupiter.engine.extension.ExtensionRegistrar",
++        "org.junit.jupiter.engine.extension.ExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$Entry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$LateInitEntry",
++        "org.junit.jupiter.engine.extension.RepeatedTestExtension",
++        "org.junit.jupiter.engine.extension.TempDirectory",
++        "org.junit.jupiter.engine.extension.TempDirectory$FailureTracker",
++        "org.junit.jupiter.engine.extension.TestInfoParameterResolver",
++        "org.junit.jupiter.engine.extension.TestReporterParameterResolver",
++        "org.junit.jupiter.engine.extension.TimeoutConfiguration",
++        "org.junit.jupiter.engine.extension.TimeoutDuration",
++        "org.junit.jupiter.engine.extension.TimeoutDurationParser",
++        "org.junit.jupiter.engine.extension.TimeoutExtension",
++        "org.junit.jupiter.engine.extension.TimeoutExtension$TimeoutProvider",
++        "org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory",
++        "org.junit.jupiter.engine.support.MethodReflectionUtils",
++        "org.junit.jupiter.engine.support.OpenTest4JAndJUnit4AwareThrowableCollector"
++      ]
++    },
++    "new": {
++      "commit": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
++      "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++      "callerClassSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++      "classpath": [
++        "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++        "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++        "82256e27fc9f94a9d8d450670bc596095f33a8c96cb6d3ace10bc2b05c4e1207",
++        "b8adcded670edf406bf220ba33a3b3f71256d81e78a39a734f7761b21d0ea5d7",
++        "923beba589a6c378fb5c948d3f48063d9e62982bbb0b8f3a79705a8ff1351b2b",
++        "9da643cb17ae1355ca04f588496666a7f235b8b8d062375149735f629cbbd966",
++        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++        "f90d3c3ee44bee20726824a7bc072ee285e7d5e108f401e6f971d2f61b925ad6"
++      ],
++      "dependency": "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "clientArtifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "644801728754a4023db1e96ee507fcd6aba9662296786c2c574b5239565b2a99",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[B, A-in, A-out]"
++            },
++            {
++              "return": "[B, A-in, A-out]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.junit.jupiter.engine.JupiterTestEngine",
++        "org.junit.jupiter.engine.config.CachingJupiterConfiguration",
++        "org.junit.jupiter.engine.config.ConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.DefaultJupiterConfiguration",
++        "org.junit.jupiter.engine.config.EnumConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.FilteringConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.InstantiatingConfigurationParameterConverter",
++        "org.junit.jupiter.engine.config.JupiterConfiguration",
++        "org.junit.jupiter.engine.descriptor.AbstractExtensionContext",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport",
++        "org.junit.jupiter.engine.descriptor.CallbackSupport$CallbackInvoker",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$ClassInfo",
++        "org.junit.jupiter.engine.descriptor.ClassBasedTestDescriptor$LifecycleMethods",
++        "org.junit.jupiter.engine.descriptor.ClassExtensionContext",
++        "org.junit.jupiter.engine.descriptor.ClassTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DefaultTestInstanceFactoryContext",
++        "org.junit.jupiter.engine.descriptor.DisplayNameUtils",
++        "org.junit.jupiter.engine.descriptor.DynamicContainerTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicNodeTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.DynamicTestTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$1",
++        "org.junit.jupiter.engine.descriptor.ExclusiveResourceCollector$DefaultExclusiveResourceCollector",
++        "org.junit.jupiter.engine.descriptor.ExtensionUtils",
++        "org.junit.jupiter.engine.descriptor.Filterable",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineDescriptor",
++        "org.junit.jupiter.engine.descriptor.JupiterEngineExtensionContext",
++        "org.junit.jupiter.engine.descriptor.JupiterTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.LifecycleMethodUtils",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.MethodBasedTestDescriptor$MethodInfo",
++        "org.junit.jupiter.engine.descriptor.MethodExtensionContext",
++        "org.junit.jupiter.engine.descriptor.NestedClassTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware",
++        "org.junit.jupiter.engine.descriptor.ResourceLockAware$1",
++        "org.junit.jupiter.engine.descriptor.TestClassAware",
++        "org.junit.jupiter.engine.descriptor.TestFactoryTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestInstanceLifecycleUtils",
++        "org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.TestTemplateTestDescriptor",
++        "org.junit.jupiter.engine.descriptor.Validatable",
++        "org.junit.jupiter.engine.discovery.AbstractAnnotatedDescriptorWrapper",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$DescriptorWrapperOrderer",
++        "org.junit.jupiter.engine.discovery.AbstractOrderingVisitor$MessageGenerator",
++        "org.junit.jupiter.engine.discovery.ClassOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.ClassSelectorResolver",
++        "org.junit.jupiter.engine.discovery.DeclaredMethodSelector",
++        "org.junit.jupiter.engine.discovery.DefaultClassDescriptor",
++        "org.junit.jupiter.engine.discovery.DefaultMethodDescriptor",
++        "org.junit.jupiter.engine.discovery.DiscoverySelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodOrderingVisitor",
++        "org.junit.jupiter.engine.discovery.MethodSegmentResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType",
++        "org.junit.jupiter.engine.discovery.MethodSelectorResolver$MethodType$TestDescriptorFactory",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestFactoryMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestTemplateMethod",
++        "org.junit.jupiter.engine.discovery.predicates.IsTestableMethod",
++        "org.junit.jupiter.engine.discovery.predicates.TestClassPredicates",
++        "org.junit.jupiter.engine.execution.AfterEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.BeforeEachMethodAdapter",
++        "org.junit.jupiter.engine.execution.ConditionEvaluationException",
++        "org.junit.jupiter.engine.execution.ConditionEvaluator",
++        "org.junit.jupiter.engine.execution.ConstructorInvocation",
++        "org.junit.jupiter.engine.execution.DefaultExecutableInvoker",
++        "org.junit.jupiter.engine.execution.DefaultTestInstances",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.ExtensionContextSupplier$ScopeBasedExtensionContextSupplier",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall",
++        "org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall$VoidMethodInterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptorCall",
++        "org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$Builder",
++        "org.junit.jupiter.engine.execution.JupiterEngineExecutionContext$State",
++        "org.junit.jupiter.engine.execution.LauncherStoreFacade",
++        "org.junit.jupiter.engine.execution.NamespaceAwareStore",
++        "org.junit.jupiter.engine.execution.ParameterResolutionUtils",
++        "org.junit.jupiter.engine.execution.TestInstancesProvider",
++        "org.junit.jupiter.engine.extension.AutoCloseExtension",
++        "org.junit.jupiter.engine.extension.DisabledCondition",
++        "org.junit.jupiter.engine.extension.ExtensionContextInternal",
++        "org.junit.jupiter.engine.extension.ExtensionRegistrar",
++        "org.junit.jupiter.engine.extension.ExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$Entry",
++        "org.junit.jupiter.engine.extension.MutableExtensionRegistry$LateInitEntry",
++        "org.junit.jupiter.engine.extension.RepeatedTestExtension",
++        "org.junit.jupiter.engine.extension.TempDirectory",
++        "org.junit.jupiter.engine.extension.TempDirectory$FailureTracker",
++        "org.junit.jupiter.engine.extension.TestInfoParameterResolver",
++        "org.junit.jupiter.engine.extension.TestReporterParameterResolver",
++        "org.junit.jupiter.engine.extension.TimeoutDuration",
++        "org.junit.jupiter.engine.extension.TimeoutExtension",
++        "org.junit.jupiter.engine.support.JupiterThrowableCollectorFactory",
++        "org.junit.jupiter.engine.support.MethodReflectionUtils",
++        "org.junit.jupiter.engine.support.OpenTest4JAndJUnit4AwareThrowableCollector"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
++    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
++    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
++    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
++    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
++    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
++    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 5.831
++}
+--- /dev/null
++++ b/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/change-plan/result.json
+@@ -0,0 +1,1765 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/junit-team/junit-framework/pull/6281",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "25.0.5",
++            "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/client.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/client.jar",
++            "sha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++            "sha256": "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++            "sha256": "7c19b7d2cbb0a62a05b3b86352c36e594c4fef754eb2c34ee11106e8ff3c74e3",
++            "introducedBy": {
++              "root": 2
++            }
++          },
++          {
++            "name": "junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++            "sha256": "345d92a962db2967c65506bb7ac1976adf6ecd08fc1c881fc0cf0b99d8405041",
++            "introducedBy": {
++              "root": 3
++            }
++          },
++          {
++            "name": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++            "sha256": "ef679351c240c7ccc885e4726065408ea41bc64a8d6ce77abcd5de106a31de46",
++            "introducedBy": {
++              "root": 4
++            }
++          },
++          {
++            "name": "junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++            "sha256": "226cbcd97f80f6d1d412b7585f77e52e87f3c42effd176f156b440cf2adda371",
++            "introducedBy": {
++              "root": 5
++            }
++          },
++          {
++            "name": "opentest4j-1.3.0.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/opentest4j-1.3.0.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/opentest4j-1.3.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/opentest4j-1.3.0.jar",
++            "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++            "introducedBy": {
++              "root": 6
++            }
++          },
++          {
++            "name": "junit-platform-commons-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++            "sha256": "43cd527c5dc69862d58e393f2d5307d9582f8c8b4ba7fa9a07d199a458aaba8e",
++            "introducedBy": {
++              "root": 7
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/parent/opentest4j-1.3.0.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-commons-6.2.0-SNAPSHOT.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "a49cab3af1f4bb9651edea47ae042d557fa97d09b30fc0a8af504a01c3cd4276",
++        "commit": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
++        "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 25,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++              "sha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "selected_by": "rule",
++          "sha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "25.0.5",
++            "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/client.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/client.jar",
++            "sha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++            "sha256": "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++            "sha256": "82256e27fc9f94a9d8d450670bc596095f33a8c96cb6d3ace10bc2b05c4e1207",
++            "introducedBy": {
++              "root": 2
++            }
++          },
++          {
++            "name": "junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++            "sha256": "b8adcded670edf406bf220ba33a3b3f71256d81e78a39a734f7761b21d0ea5d7",
++            "introducedBy": {
++              "root": 3
++            }
++          },
++          {
++            "name": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++            "sha256": "923beba589a6c378fb5c948d3f48063d9e62982bbb0b8f3a79705a8ff1351b2b",
++            "introducedBy": {
++              "root": 4
++            }
++          },
++          {
++            "name": "junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++            "sha256": "9da643cb17ae1355ca04f588496666a7f235b8b8d062375149735f629cbbd966",
++            "introducedBy": {
++              "root": 5
++            }
++          },
++          {
++            "name": "opentest4j-1.3.0.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/opentest4j-1.3.0.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/opentest4j-1.3.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/opentest4j-1.3.0.jar",
++            "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++            "introducedBy": {
++              "root": 6
++            }
++          },
++          {
++            "name": "junit-platform-commons-6.2.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++            "sha256": "f90d3c3ee44bee20726824a7bc072ee285e7d5e108f401e6f971d2f61b925ad6",
++            "introducedBy": {
++              "root": 7
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/fix/opentest4j-1.3.0.jar",
++          "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-commons-6.2.0-SNAPSHOT.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "7fe965432f9ca869b9b8907f24c4dfc48392564332fc79360a7ed24c0243ad60",
++        "commit": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
++        "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 25,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++              "sha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "selected_by": "rule",
++          "sha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 14,
++      "artifacts": {
++        "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c": {
++          "classes": 6,
++          "physicalDefinitions": 6,
++          "skipped": []
++        },
++        "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567": {
++          "classes": 169,
++          "physicalDefinitions": 169,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "7c19b7d2cbb0a62a05b3b86352c36e594c4fef754eb2c34ee11106e8ff3c74e3": {
++          "classes": 153,
++          "physicalDefinitions": 153,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "345d92a962db2967c65506bb7ac1976adf6ecd08fc1c881fc0cf0b99d8405041": {
++          "classes": 203,
++          "physicalDefinitions": 203,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "ef679351c240c7ccc885e4726065408ea41bc64a8d6ce77abcd5de106a31de46": {
++          "classes": 197,
++          "physicalDefinitions": 197,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "226cbcd97f80f6d1d412b7585f77e52e87f3c42effd176f156b440cf2adda371": {
++          "classes": 271,
++          "physicalDefinitions": 271,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b": {
++          "classes": 8,
++          "physicalDefinitions": 8,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "43cd527c5dc69862d58e393f2d5307d9582f8c8b4ba7fa9a07d199a458aaba8e": {
++          "classes": 88,
++          "physicalDefinitions": 88,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4": {
++          "classes": 169,
++          "physicalDefinitions": 169,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "82256e27fc9f94a9d8d450670bc596095f33a8c96cb6d3ace10bc2b05c4e1207": {
++          "classes": 153,
++          "physicalDefinitions": 153,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "b8adcded670edf406bf220ba33a3b3f71256d81e78a39a734f7761b21d0ea5d7": {
++          "classes": 203,
++          "physicalDefinitions": 203,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "923beba589a6c378fb5c948d3f48063d9e62982bbb0b8f3a79705a8ff1351b2b": {
++          "classes": 197,
++          "physicalDefinitions": 197,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "9da643cb17ae1355ca04f588496666a7f235b8b8d062375149735f629cbbd966": {
++          "classes": 271,
++          "physicalDefinitions": 271,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "f90d3c3ee44bee20726824a7bc072ee285e7d5e108f401e6f971d2f61b925ad6": {
++          "classes": 88,
++          "physicalDefinitions": 88,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "047d929545a7adec8d831c91c3157e0ec29bfc808fbee071aec08ae0ba5a137f": {
++      "schema": "java-entry-binding/v1",
++      "revision": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
++      "side": "old",
++      "profile": "production",
++      "graph": "a49cab3af1f4bb9651edea47ae042d557fa97d09b30fc0a8af504a01c3cd4276",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-3u0sb170/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 25,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++            "sha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++        "selected_by": "rule",
++        "sha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "status": "ordinary class members"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++      "artifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "artifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++          "entry": "PublicCaller.class",
++          "classSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "644801728754a4023db1e96ee507fcd6aba9662296786c2c574b5239565b2a99": {
++      "schema": "java-entry-binding/v1",
++      "revision": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
++      "side": "new",
++      "profile": "production",
++      "graph": "7fe965432f9ca869b9b8907f24c4dfc48392564332fc79360a7ed24c0243ad60",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-3u0sb170/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 25,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++            "sha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++        "selected_by": "rule",
++        "sha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "status": "ordinary class members"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++      "artifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "artifactSha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++          "entry": "PublicCaller.class",
++          "classSha256": "67335bf96d87c93b3a0bb6a961e9b4d8de68dc5030f3c02bdcf215d3b8934097",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "047d929545a7adec8d831c91c3157e0ec29bfc808fbee071aec08ae0ba5a137f": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/5047c750acbb79787ed3efc8c3bf79d49e6237fac8c837cff42f3636a6c38680.json",
++          "sha256": "b555d1bc8bbd4e9639ea35bba9d912927bb9f9caf625a77fb9479b3b858c0ae9"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/852af2ae4b706c51ee18860069c6f44c559502498ae68ca955ece3ce7616fb62.json",
++          "sha256": "04a17040951a00ac0a534298fd0739ab63106d7c007cb5f5ec93ead5e71a61ec"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/5b24481ba6ed249771ca4ed08f1e499210e40a8837181b01721503fa86e03907.json",
++          "sha256": "d1538e897ebc7c9254983d87b4ad8c71eb185a8b11e1de42891fe0fb05f6c93a"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/1c32f80f105766895cb4caea64eb4e7e11388e0083e2a30fe7ca301f02f71422.json",
++          "sha256": "dd82d2c24f1fcc4e246fe5135854deb6a10588f809ab10046a46d7a25264e498"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "644801728754a4023db1e96ee507fcd6aba9662296786c2c574b5239565b2a99": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/5047c750acbb79787ed3efc8c3bf79d49e6237fac8c837cff42f3636a6c38680.json",
++          "sha256": "b555d1bc8bbd4e9639ea35bba9d912927bb9f9caf625a77fb9479b3b858c0ae9"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/852af2ae4b706c51ee18860069c6f44c559502498ae68ca955ece3ce7616fb62.json",
++          "sha256": "04a17040951a00ac0a534298fd0739ab63106d7c007cb5f5ec93ead5e71a61ec"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/5b24481ba6ed249771ca4ed08f1e499210e40a8837181b01721503fa86e03907.json",
++          "sha256": "d1538e897ebc7c9254983d87b4ad8c71eb185a8b11e1de42891fe0fb05f6c93a"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/1c32f80f105766895cb4caea64eb4e7e11388e0083e2a30fe7ca301f02f71422.json",
++          "sha256": "dd82d2c24f1fcc4e246fe5135854deb6a10588f809ab10046a46d7a25264e498"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "a49cab3af1f4bb9651edea47ae042d557fa97d09b30fc0a8af504a01c3cd4276": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "25.0.5",
++          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "sha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "sha256": "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "sha256": "7c19b7d2cbb0a62a05b3b86352c36e594c4fef754eb2c34ee11106e8ff3c74e3",
++          "introducedBy": {
++            "root": 2
++          }
++        },
++        {
++          "name": "junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "sha256": "345d92a962db2967c65506bb7ac1976adf6ecd08fc1c881fc0cf0b99d8405041",
++          "introducedBy": {
++            "root": 3
++          }
++        },
++        {
++          "name": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "sha256": "ef679351c240c7ccc885e4726065408ea41bc64a8d6ce77abcd5de106a31de46",
++          "introducedBy": {
++            "root": 4
++          }
++        },
++        {
++          "name": "junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "sha256": "226cbcd97f80f6d1d412b7585f77e52e87f3c42effd176f156b440cf2adda371",
++          "introducedBy": {
++            "root": 5
++          }
++        },
++        {
++          "name": "opentest4j-1.3.0.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/opentest4j-1.3.0.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/opentest4j-1.3.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/opentest4j-1.3.0.jar",
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++          "introducedBy": {
++            "root": 6
++          }
++        },
++        {
++          "name": "junit-platform-commons-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++          "sha256": "43cd527c5dc69862d58e393f2d5307d9582f8c8b4ba7fa9a07d199a458aaba8e",
++          "introducedBy": {
++            "root": 7
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-3u0sb170/client.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/parent/opentest4j-1.3.0.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/parent/junit-platform-commons-6.2.0-SNAPSHOT.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "a49cab3af1f4bb9651edea47ae042d557fa97d09b30fc0a8af504a01c3cd4276",
++      "commit": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
++      "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "7fe965432f9ca869b9b8907f24c4dfc48392564332fc79360a7ed24c0243ad60": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "25.0.5",
++          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "32454b4efa43c32a5ba4fc0efeadf3814da31bdbb510f29722c31a98fd5b445d"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/client.jar",
++          "sha256": "356cd288ff67e22357acaed0664e01737e62f2b174f2f57b2c557ab2c699197c",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "sha256": "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "sha256": "82256e27fc9f94a9d8d450670bc596095f33a8c96cb6d3ace10bc2b05c4e1207",
++          "introducedBy": {
++            "root": 2
++          }
++        },
++        {
++          "name": "junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "sha256": "b8adcded670edf406bf220ba33a3b3f71256d81e78a39a734f7761b21d0ea5d7",
++          "introducedBy": {
++            "root": 3
++          }
++        },
++        {
++          "name": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "sha256": "923beba589a6c378fb5c948d3f48063d9e62982bbb0b8f3a79705a8ff1351b2b",
++          "introducedBy": {
++            "root": 4
++          }
++        },
++        {
++          "name": "junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "sha256": "9da643cb17ae1355ca04f588496666a7f235b8b8d062375149735f629cbbd966",
++          "introducedBy": {
++            "root": 5
++          }
++        },
++        {
++          "name": "opentest4j-1.3.0.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/opentest4j-1.3.0.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/opentest4j-1.3.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/opentest4j-1.3.0.jar",
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++          "introducedBy": {
++            "root": 6
++          }
++        },
++        {
++          "name": "junit-platform-commons-6.2.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++          "sha256": "f90d3c3ee44bee20726824a7bc072ee285e7d5e108f401e6f971d2f61b925ad6",
++          "introducedBy": {
++            "root": 7
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-3u0sb170/client.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/fix/opentest4j-1.3.0.jar",
++        "/tmp/fast-follow-job-3u0sb170/runtime/fix/junit-platform-commons-6.2.0-SNAPSHOT.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "7fe965432f9ca869b9b8907f24c4dfc48392564332fc79360a7ed24c0243ad60",
++      "commit": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
++      "sourceSha256": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "c71844832f0c7c97d208dd215d392e936d94d05245a8e4032fc972b09cbbcd76"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q1",
++      "claimKey": "4378011e129d3874c537b5bf7ec6b041d500fa2fc77f0ee6625d3947bd321581",
++      "executionKey": "d4eb2ac0d16612a71c2f579e94c13e06db9ec99b0b4b6ab89567d08bedc6def2",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Register A then B.",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "[A-in, A-out, B, test, after]"
++          }
++        }
++      ],
++      "scope": "Cancellation is cooperative. The callback already executing can finish. The next before callback and test body should be skipped while cleanup still runs.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "[A-in, A-out, after]"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Register A then B."
++      ],
++      "status": "refuted",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "047d929545a7adec8d831c91c3157e0ec29bfc808fbee071aec08ae0ba5a137f",
++        "new": "644801728754a4023db1e96ee507fcd6aba9662296786c2c574b5239565b2a99"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "[A-in, A-out, B, test, after]"
++          },
++          "old": {
++            "return": "[A-in, A-out, B, test, after]"
++          },
++          "new": {
++            "return": "[A-in, A-out]"
++          },
++          "intendedChange": {
++            "return": "[A-in, A-out, after]"
++          },
++          "status": "refuted",
++          "id": "68d6fb4507e0c8004343724d72b8f044ca692df00f3d68a23f1e60f67b2ef1ff"
++        }
++      ],
++      "witness": 0,
++      "dependsOn": [
++        {
++          "id": "68d6fb4507e0c8004343724d72b8f044ca692df00f3d68a23f1e60f67b2ef1ff",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/5047c750acbb79787ed3efc8c3bf79d49e6237fac8c837cff42f3636a6c38680.json",
++        "sha256": "b555d1bc8bbd4e9639ea35bba9d912927bb9f9caf625a77fb9479b3b858c0ae9"
++      },
++      "observerAndReplaySeconds": 5.806
++    },
++    {
++      "id": "q2",
++      "claimKey": "50191d08c28e91aed30b702a448525e232f255818d13c1a1292f203274b96cf5",
++      "executionKey": "bee5b6619e971efb59bf4781c4e015cb4b9ef88036b2f5708ff0940b559e831f",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Reverse only the @ExtendWith registration order to B then A.",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "[B, A-in, A-out, test, after]"
++          }
++        }
++      ],
++      "scope": "Declarative registration fixes extension order; B is already complete when A cancels.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "[B, A-in, A-out, after]"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Reverse only the @ExtendWith registration order to B then A."
++      ],
++      "status": "refuted",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "047d929545a7adec8d831c91c3157e0ec29bfc808fbee071aec08ae0ba5a137f",
++        "new": "644801728754a4023db1e96ee507fcd6aba9662296786c2c574b5239565b2a99"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "[B, A-in, A-out, test, after]"
++          },
++          "old": {
++            "return": "[B, A-in, A-out, test, after]"
++          },
++          "new": {
++            "return": "[B, A-in, A-out]"
++          },
++          "intendedChange": {
++            "return": "[B, A-in, A-out, after]"
++          },
++          "status": "refuted",
++          "id": "3ec6a42b5ecfba7726c1af5d931be0098e35cd5f2808ceee3609e0b8ce962e82"
++        }
++      ],
++      "witness": 0,
++      "dependsOn": [
++        {
++          "id": "3ec6a42b5ecfba7726c1af5d931be0098e35cd5f2808ceee3609e0b8ce962e82",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/852af2ae4b706c51ee18860069c6f44c559502498ae68ca955ece3ce7616fb62.json",
++        "sha256": "04a17040951a00ac0a534298fd0739ab63106d7c007cb5f5ec93ead5e71a61ec"
++      },
++      "observerAndReplaySeconds": 5.831
++    },
++    {
++      "id": "q3",
++      "claimKey": "76dce1565845d88c5b6ac4a100792f7529d1f7d084cf96b401cd450b73973873",
++      "executionKey": "fd184514fd927b6d468742bef4a4d67097a5d26da600a8a3b74d4aa6d0c9caf7",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Use the A-then-B registration with A recording the same two markers but leaving the token untouched.",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "[A-in, A-out, B, test, after]"
++          }
++        }
++      ],
++      "scope": "Normal lifecycle order supplies the baseline and checks the fixture can execute the body.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Use the A-then-B registration with A recording the same two markers but leaving the token untouched."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "047d929545a7adec8d831c91c3157e0ec29bfc808fbee071aec08ae0ba5a137f",
++        "new": "644801728754a4023db1e96ee507fcd6aba9662296786c2c574b5239565b2a99"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "[A-in, A-out, B, test, after]"
++          },
++          "old": {
++            "return": "[A-in, A-out, B, test, after]"
++          },
++          "new": {
++            "return": "[A-in, A-out, B, test, after]"
++          },
++          "status": "established",
++          "id": "fc0a21346048846d313db6d24975cb971665934069570e7227c8515915611c72"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "fc0a21346048846d313db6d24975cb971665934069570e7227c8515915611c72",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/5b24481ba6ed249771ca4ed08f1e499210e40a8837181b01721503fa86e03907.json",
++        "sha256": "d1538e897ebc7c9254983d87b4ad8c71eb185a8b11e1de42891fe0fb05f6c93a"
++      },
++      "observerAndReplaySeconds": 5.677
++    },
++    {
++      "id": "q4",
++      "claimKey": "c614a70419c7415cd5b717ce1f6668894d2debf9fd7054a4259a132abdbed94c",
++      "executionKey": "45b274ffc62e8532b59a69769d6259351f35fbd993c3360995b2100d86d3fa1c",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup.",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "[A-in, A-out, B, T-in, T-out, after]"
++          }
++        }
++      ],
++      "scope": "A late request cannot roll back completed setup or interrupt a running method. Cleanup is still owed.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "047d929545a7adec8d831c91c3157e0ec29bfc808fbee071aec08ae0ba5a137f",
++        "new": "644801728754a4023db1e96ee507fcd6aba9662296786c2c574b5239565b2a99"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "[A-in, A-out, B, T-in, T-out, after]"
++          },
++          "old": {
++            "return": "[A-in, A-out, B, T-in, T-out, after]"
++          },
++          "new": {
++            "return": "[A-in, A-out, B, T-in, T-out, after]"
++          },
++          "status": "established",
++          "id": "b90f53e321ef263390a0fc4c02454b3dab5e96a196fc9e63f6c07363d75d7287"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "b90f53e321ef263390a0fc4c02454b3dab5e96a196fc9e63f6c07363d75d7287",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/1c32f80f105766895cb4caea64eb4e7e11388e0083e2a30fe7ca301f02f71422.json",
++        "sha256": "dd82d2c24f1fcc4e246fe5135854deb6a10588f809ab10046a46d7a25264e498"
++      },
++      "observerAndReplaySeconds": 5.693
++    }
++  ],
++  "preparationSeconds": 1.1219,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "refuted": 2,
++      "established": 1
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 24.1869,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/junit-team/junit-framework/pull/6281",
++    "pair": "pair-61595611d982ef397db1828d",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-cce3448f1599983d7736ff94",
++        "name": "q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "4378011e129d3874c537b5bf7ec6b041d500fa2fc77f0ee6625d3947bd321581"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-61595611d982ef397db1828d",
++        "claimKey": "4378011e129d3874c537b5bf7ec6b041d500fa2fc77f0ee6625d3947bd321581",
++        "executionKey": "d4eb2ac0d16612a71c2f579e94c13e06db9ec99b0b4b6ab89567d08bedc6def2",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "[A-in, A-out, B, test, after]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Register A then B."
++        ],
++        "observation": "Register A then B.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "[A-in, A-out, after]"
++              }
++            }
++          ]
++        },
++        "status": "refuted",
++        "recordedStatus": "refuted",
++        "evidence": {
++          "path": "receipts/5047c750acbb79787ed3efc8c3bf79d49e6237fac8c837cff42f3636a6c38680.json",
++          "sha256": "b555d1bc8bbd4e9639ea35bba9d912927bb9f9caf625a77fb9479b3b858c0ae9"
++        },
++        "witness": {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "[A-in, A-out, B, test, after]"
++          },
++          "old": {
++            "return": "[A-in, A-out, B, test, after]"
++          },
++          "new": {
++            "return": "[A-in, A-out]"
++          },
++          "intendedChange": {
++            "return": "[A-in, A-out, after]"
++          },
++          "status": "refuted",
++          "id": "68d6fb4507e0c8004343724d72b8f044ca692df00f3d68a23f1e60f67b2ef1ff"
++        },
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "[A-in, A-out, B, test, after]"
++            },
++            "old": {
++              "return": "[A-in, A-out, B, test, after]"
++            },
++            "new": {
++              "return": "[A-in, A-out]"
++            },
++            "intendedChange": {
++              "return": "[A-in, A-out, after]"
++            },
++            "status": "refuted",
++            "id": "68d6fb4507e0c8004343724d72b8f044ca692df00f3d68a23f1e60f67b2ef1ff"
++          }
++        ]
++      },
++      {
++        "id": "claim-04c69e39a96d7b56d35ddcea",
++        "name": "q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "50191d08c28e91aed30b702a448525e232f255818d13c1a1292f203274b96cf5"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-61595611d982ef397db1828d",
++        "claimKey": "50191d08c28e91aed30b702a448525e232f255818d13c1a1292f203274b96cf5",
++        "executionKey": "bee5b6619e971efb59bf4781c4e015cb4b9ef88036b2f5708ff0940b559e831f",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "[B, A-in, A-out, test, after]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Reverse only the @ExtendWith registration order to B then A."
++        ],
++        "observation": "Reverse only the @ExtendWith registration order to B then A.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "[B, A-in, A-out, after]"
++              }
++            }
++          ]
++        },
++        "status": "refuted",
++        "recordedStatus": "refuted",
++        "evidence": {
++          "path": "receipts/852af2ae4b706c51ee18860069c6f44c559502498ae68ca955ece3ce7616fb62.json",
++          "sha256": "04a17040951a00ac0a534298fd0739ab63106d7c007cb5f5ec93ead5e71a61ec"
++        },
++        "witness": {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "[B, A-in, A-out, test, after]"
++          },
++          "old": {
++            "return": "[B, A-in, A-out, test, after]"
++          },
++          "new": {
++            "return": "[B, A-in, A-out]"
++          },
++          "intendedChange": {
++            "return": "[B, A-in, A-out, after]"
++          },
++          "status": "refuted",
++          "id": "3ec6a42b5ecfba7726c1af5d931be0098e35cd5f2808ceee3609e0b8ce962e82"
++        },
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "[B, A-in, A-out, test, after]"
++            },
++            "old": {
++              "return": "[B, A-in, A-out, test, after]"
++            },
++            "new": {
++              "return": "[B, A-in, A-out]"
++            },
++            "intendedChange": {
++              "return": "[B, A-in, A-out, after]"
++            },
++            "status": "refuted",
++            "id": "3ec6a42b5ecfba7726c1af5d931be0098e35cd5f2808ceee3609e0b8ce962e82"
++          }
++        ]
++      },
++      {
++        "id": "claim-200ec316262937d8ea14447f",
++        "name": "q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "76dce1565845d88c5b6ac4a100792f7529d1f7d084cf96b401cd450b73973873"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-61595611d982ef397db1828d",
++        "claimKey": "76dce1565845d88c5b6ac4a100792f7529d1f7d084cf96b401cd450b73973873",
++        "executionKey": "fd184514fd927b6d468742bef4a4d67097a5d26da600a8a3b74d4aa6d0c9caf7",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "[A-in, A-out, B, test, after]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Use the A-then-B registration with A recording the same two markers but leaving the token untouched."
++        ],
++        "observation": "Use the A-then-B registration with A recording the same two markers but leaving the token untouched.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/5b24481ba6ed249771ca4ed08f1e499210e40a8837181b01721503fa86e03907.json",
++          "sha256": "d1538e897ebc7c9254983d87b4ad8c71eb185a8b11e1de42891fe0fb05f6c93a"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "[A-in, A-out, B, test, after]"
++            },
++            "old": {
++              "return": "[A-in, A-out, B, test, after]"
++            },
++            "new": {
++              "return": "[A-in, A-out, B, test, after]"
++            },
++            "status": "established",
++            "id": "fc0a21346048846d313db6d24975cb971665934069570e7227c8515915611c72"
++          }
++        ]
++      },
++      {
++        "id": "claim-1d5ba463d8d682a5db7f30f7",
++        "name": "q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "c614a70419c7415cd5b717ce1f6668894d2debf9fd7054a4259a132abdbed94c"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-61595611d982ef397db1828d",
++        "claimKey": "c614a70419c7415cd5b717ce1f6668894d2debf9fd7054a4259a132abdbed94c",
++        "executionKey": "45b274ffc62e8532b59a69769d6259351f35fbd993c3360995b2100d86d3fa1c",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "[A-in, A-out, B, T-in, T-out, after]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup."
++        ],
++        "observation": "Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/1c32f80f105766895cb4caea64eb4e7e11388e0083e2a30fe7ca301f02f71422.json",
++          "sha256": "dd82d2c24f1fcc4e246fe5135854deb6a10588f809ab10046a46d7a25264e498"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "[A-in, A-out, B, T-in, T-out, after]"
++            },
++            "old": {
++              "return": "[A-in, A-out, B, T-in, T-out, after]"
++            },
++            "new": {
++              "return": "[A-in, A-out, B, T-in, T-out, after]"
++            },
++            "status": "established",
++            "id": "b90f53e321ef263390a0fc4c02454b3dab5e96a196fc9e63f6c07363d75d7287"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-cce3448f1599983d7736ff94",
++          "claim-04c69e39a96d7b56d35ddcea",
++          "claim-200ec316262937d8ea14447f",
++          "claim-1d5ba463d8d682a5db7f30f7"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-b369dc08029b0636c08f594f"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-61595611d982ef397db1828d",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/change-plan/result.preservation.md
+@@ -0,0 +1,73 @@
++## Preservation review
++
++- Registered checks [1 established, 2 refuted](#claim-cce3448f1599983d7736ff94).
++- Control checks [1 established](#claim-200ec316262937d8ea14447f).
++- Allowed differences [q1](#claim-cce3448f1599983d7736ff94), [q2](#claim-04c69e39a96d7b56d35ddcea).
++  [q1](#claim-cce3448f1599983d7736ff94) applies {"allowedChanges": [{"expectedNew": {"return": "[A-in, A-out, after]"}, "input": 0}]}. Source {"kind": "selected claim", "record": "4378011e129d3874c537b5bf7ec6b041d500fa2fc77f0ee6625d3947bd321581"}.
++  [q2](#claim-04c69e39a96d7b56d35ddcea) applies {"allowedChanges": [{"expectedNew": {"return": "[B, A-in, A-out, after]"}, "input": 0}]}. Source {"kind": "selected claim", "record": "50191d08c28e91aed30b702a448525e232f255818d13c1a1292f203274b96cf5"}.
++- Established [q4](#claim-1d5ba463d8d682a5db7f30f7). Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup.
++- Refuted [q1](#claim-cce3448f1599983d7736ff94). Input ["1"] gave {"return": "[A-in, A-out, B, test, after]"} on the parent and {"return": "[A-in, A-out]"} on the landing runtime.
++- Refuted [q2](#claim-04c69e39a96d7b56d35ddcea). Input ["2"] gave {"return": "[B, A-in, A-out, test, after]"} on the parent and {"return": "[B, A-in, A-out]"} on the landing runtime.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-cce3448f1599983d7736ff94"></a>
++**q1** · supplied deployments · refuted
++
++The observation is Register A then B..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "[A-in, A-out, after]"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "4378011e129d3874c537b5bf7ec6b041d500fa2fc77f0ee6625d3947bd321581"}.
++The domain is [{"args": ["1"], "expected": {"return": "[A-in, A-out, B, test, after]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Register A then B."].
++Witness: {"arguments": ["1"], "expected": {"return": "[A-in, A-out, B, test, after]"}, "id": "68d6fb4507e0c8004343724d72b8f044ca692df00f3d68a23f1e60f67b2ef1ff", "input": 0, "intendedChange": {"return": "[A-in, A-out, after]"}, "new": {"return": "[A-in, A-out]"}, "old": {"return": "[A-in, A-out, B, test, after]"}, "status": "refuted"}.
++
++[Original evidence](<receipts/5047c750acbb79787ed3efc8c3bf79d49e6237fac8c837cff42f3636a6c38680.json>).
++
++<a id="claim-04c69e39a96d7b56d35ddcea"></a>
++**q2** · supplied deployments · refuted
++
++The observation is Reverse only the @ExtendWith registration order to B then A..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "[B, A-in, A-out, after]"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "50191d08c28e91aed30b702a448525e232f255818d13c1a1292f203274b96cf5"}.
++The domain is [{"args": ["2"], "expected": {"return": "[B, A-in, A-out, test, after]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Reverse only the @ExtendWith registration order to B then A."].
++Witness: {"arguments": ["2"], "expected": {"return": "[B, A-in, A-out, test, after]"}, "id": "3ec6a42b5ecfba7726c1af5d931be0098e35cd5f2808ceee3609e0b8ce962e82", "input": 0, "intendedChange": {"return": "[B, A-in, A-out, after]"}, "new": {"return": "[B, A-in, A-out]"}, "old": {"return": "[B, A-in, A-out, test, after]"}, "status": "refuted"}.
++
++[Original evidence](<receipts/852af2ae4b706c51ee18860069c6f44c559502498ae68ca955ece3ce7616fb62.json>).
++
++<a id="claim-200ec316262937d8ea14447f"></a>
++**q3** · supplied deployments · established
++
++The observation is Use the A-then-B registration with A recording the same two markers but leaving the token untouched..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "76dce1565845d88c5b6ac4a100792f7529d1f7d084cf96b401cd450b73973873"}.
++The domain is [{"args": ["3"], "expected": {"return": "[A-in, A-out, B, test, after]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Use the A-then-B registration with A recording the same two markers but leaving the token untouched."].
++
++[Original evidence](<receipts/5b24481ba6ed249771ca4ed08f1e499210e40a8837181b01721503fa86e03907.json>).
++
++<a id="claim-1d5ba463d8d682a5db7f30f7"></a>
++**q4** · supplied deployments · established
++
++The observation is Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "c614a70419c7415cd5b717ce1f6668894d2debf9fd7054a4259a132abdbed94c"}.
++The domain is [{"args": ["4"], "expected": {"return": "[A-in, A-out, B, T-in, T-out, after]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Move the cancellation into the test body between markers T-in and T-out. Keep both before callbacks non-cancelling and the same cleanup."].
++
++[Original evidence](<receipts/1c32f80f105766895cb4caea64eb4e7e11388e0083e2a30fe7ca301f02f71422.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-b369dc08029b0636c08f594f"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/execution.json
+@@ -0,0 +1,143 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/junit-team/junit-framework/pull/6281",
++  "revisions": {
++    "parent": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
++    "fix": "7d2f611ee153f8cf031ef03093c393c26520ad6d"
++  },
++  "job": "20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7",
++  "planSha256": "1105c520d2ef20cc1147a4224cbc13d7efe72aa58c79c49d0ccdc1a45b40f6f4",
++  "handoffSha256": "dc19051e6eb73c1064090ce4732ba21452976bd001668ab5ee6f0b37c66d7add",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[A-in, A-out, B, test, after]"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[B, A-in, A-out, test, after]"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[A-in, A-out, B, test, after]"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[A-in, A-out, B, T-in, T-out, after]"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[A-in, A-out]"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[B, A-in, A-out]"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[A-in, A-out, B, test, after]"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[A-in, A-out, B, T-in, T-out, after]"
++      }
++    }
++  ],
++  "freshBuilds": "fresh-builds.json",
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "sha256": "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567"
++        },
++        {
++          "file": "parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "sha256": "7c19b7d2cbb0a62a05b3b86352c36e594c4fef754eb2c34ee11106e8ff3c74e3"
++        },
++        {
++          "file": "parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "sha256": "345d92a962db2967c65506bb7ac1976adf6ecd08fc1c881fc0cf0b99d8405041"
++        },
++        {
++          "file": "parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "sha256": "ef679351c240c7ccc885e4726065408ea41bc64a8d6ce77abcd5de106a31de46"
++        },
++        {
++          "file": "parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "sha256": "226cbcd97f80f6d1d412b7585f77e52e87f3c42effd176f156b440cf2adda371"
++        },
++        {
++          "file": "parent/opentest4j-1.3.0.jar",
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
++        },
++        {
++          "file": "parent/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++          "sha256": "43cd527c5dc69862d58e393f2d5307d9582f8c8b4ba7fa9a07d199a458aaba8e"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "sha256": "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4"
++        },
++        {
++          "file": "fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "sha256": "82256e27fc9f94a9d8d450670bc596095f33a8c96cb6d3ace10bc2b05c4e1207"
++        },
++        {
++          "file": "fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "sha256": "b8adcded670edf406bf220ba33a3b3f71256d81e78a39a734f7761b21d0ea5d7"
++        },
++        {
++          "file": "fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "sha256": "923beba589a6c378fb5c948d3f48063d9e62982bbb0b8f3a79705a8ff1351b2b"
++        },
++        {
++          "file": "fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "sha256": "9da643cb17ae1355ca04f588496666a7f235b8b8d062375149735f629cbbd966"
++        },
++        {
++          "file": "fix/opentest4j-1.3.0.jar",
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
++        },
++        {
++          "file": "fix/junit-platform-commons-6.2.0-SNAPSHOT.jar",
++          "sha256": "f90d3c3ee44bee20726824a7bc072ee285e7d5e108f401e6f971d2f61b925ad6"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/fresh-builds.json
+@@ -0,0 +1,46 @@
++[
++  {
++    "side": "parent",
++    "jar": "junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++    "setupSha256": "862eca15b181751e0e69f4dcba2784f8fa8da73ffe74ea0a5e36830addaa2604",
++    "executedSha256": "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++    "changedClasses": {
++      "org/junit/jupiter/engine/JupiterTestEngine.class": "39555a6fe0df16d36205867e679a76550143ff6dc7859fb331d8dc68010557d6",
++      "org/junit/jupiter/engine/descriptor/CallbackSupport$CallbackInvoker.class": "a107ac807436f6543fca88367e526e08e61ee405a838ad28a7649cdcbf768c39",
++      "org/junit/jupiter/engine/descriptor/CallbackSupport.class": "cb5e3095eca3d3a503b7378c7488071f1d4176de40f38695ae66af9570ba69e3",
++      "org/junit/jupiter/engine/descriptor/ClassBasedTestDescriptor$ClassInfo.class": "c245f001c7bad62d2b5dcea26d3ebad317a9b0375fa6a6e5f56db3edc95d2f6c",
++      "org/junit/jupiter/engine/descriptor/ClassBasedTestDescriptor$LifecycleMethods.class": "925707e707540c538af6af91dc5a8dd6c8a3075738daa04b42cda035542f4131",
++      "org/junit/jupiter/engine/descriptor/ClassBasedTestDescriptor.class": "4ecd4d8da9239b59cbf908a991d9799fdb264226f860f46333c1f8c73ad894f5",
++      "org/junit/jupiter/engine/descriptor/JupiterTestDescriptor$1.class": "0cd77e009b42c37364926e46d25988ab763a3fceb53297e03579a4e9c029d4ee",
++      "org/junit/jupiter/engine/descriptor/JupiterTestDescriptor$ExceptionHandlerInvoker.class": "fde684eec8702f6015e18b2401e9029547849a7cec24cf3e75c1bada3249e150",
++      "org/junit/jupiter/engine/descriptor/JupiterTestDescriptor.class": "20e9c2e7a648e8792e5859e736c475a61913fd64f82590e49b5c84dddae1456b",
++      "org/junit/jupiter/engine/descriptor/TestMethodTestDescriptor$1.class": "3082b35d9e6b0f547b8b785a2b7ab48f6036b12f251ae389f3a1ff0bdf0037dd",
++      "org/junit/jupiter/engine/descriptor/TestMethodTestDescriptor.class": "1fd70c12dd39a8bd27c94cd58f8479e108af80150fa1e24231022e0d333ea050",
++      "org/junit/jupiter/engine/execution/JupiterEngineExecutionContext$Builder.class": "355ba80d7c4c41deb96edda92edf972f9252ea112707362c3eeceffecc54bf5f",
++      "org/junit/jupiter/engine/execution/JupiterEngineExecutionContext$State.class": "e2a6e5a40bde141846c1a4a6864e7ea68984b0392ee6f0fe0ceded0ac9688ec3",
++      "org/junit/jupiter/engine/execution/JupiterEngineExecutionContext.class": "e6c59df6fa0f47c75508d33b92119b8cc13b7b54762a684003c9b3cb39df91a0"
++    }
++  },
++  {
++    "side": "fix",
++    "jar": "junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++    "setupSha256": "79de535d5fc63b979728d048291edbdc1cd4458fe26adbaef4635e8d78eec64e",
++    "executedSha256": "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++    "changedClasses": {
++      "org/junit/jupiter/engine/JupiterTestEngine.class": "be9c1dc1fbd455d485b69ef27fe2edfb3caeba577094bd4dd1fd24c45cc8a17f",
++      "org/junit/jupiter/engine/descriptor/CallbackSupport$CallbackInvoker.class": "a107ac807436f6543fca88367e526e08e61ee405a838ad28a7649cdcbf768c39",
++      "org/junit/jupiter/engine/descriptor/CallbackSupport.class": "52caa9974a72722198b7ae6bcf254653589fd472e3401f4b3e04d09cb0f97775",
++      "org/junit/jupiter/engine/descriptor/ClassBasedTestDescriptor$ClassInfo.class": "c245f001c7bad62d2b5dcea26d3ebad317a9b0375fa6a6e5f56db3edc95d2f6c",
++      "org/junit/jupiter/engine/descriptor/ClassBasedTestDescriptor$LifecycleMethods.class": "925707e707540c538af6af91dc5a8dd6c8a3075738daa04b42cda035542f4131",
++      "org/junit/jupiter/engine/descriptor/ClassBasedTestDescriptor.class": "082a853e6fef81324a2cd77140bce23dfc468848a5575d408bca7faf69913a6b",
++      "org/junit/jupiter/engine/descriptor/JupiterTestDescriptor$1.class": "9b1652df1e5abc56401de48cf727d5282173e63b038ba0192347c3cb1d456812",
++      "org/junit/jupiter/engine/descriptor/JupiterTestDescriptor$ExceptionHandlerInvoker.class": "fde684eec8702f6015e18b2401e9029547849a7cec24cf3e75c1bada3249e150",
++      "org/junit/jupiter/engine/descriptor/JupiterTestDescriptor.class": "d2dcb6a53c5a310c3e9439e06f1432de444d4d5e28cc4c771129db2f22ec7a07",
++      "org/junit/jupiter/engine/descriptor/TestMethodTestDescriptor$1.class": "33ba18e385125664765ab3e94c0d773ad082007b14ebad354279d15a6d459f43",
++      "org/junit/jupiter/engine/descriptor/TestMethodTestDescriptor.class": "724283ed0ab5815cd52f9d543710a44623bf54455359f263b5b43318c92ec508",
++      "org/junit/jupiter/engine/execution/JupiterEngineExecutionContext$Builder.class": "d2564bb5f4c6558ae1d7233af40ff87a5d345493130bde2a6634f3240667bd4f",
++      "org/junit/jupiter/engine/execution/JupiterEngineExecutionContext$State.class": "72a0ff86afecf256f4b652a73e37db585643f973cc40285fad71947f51ae4a58",
++      "org/junit/jupiter/engine/execution/JupiterEngineExecutionContext.class": "3efeb4f701a111ed8d881304aada30bbd9f0446f5ab1871c766a96e17444bb9d"
++    }
++  }
++]
+--- /dev/null
++++ b/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/observations.json
+@@ -0,0 +1,88 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "875f5fda6cdf468f6638b0a49df5484795490b7b99dbba36b871f14172288e81",
++  "runtimeSha256": "a43fde92f9691fcf3a9b676742e4d92e358c992ff611f82e0c6318e92fd94a89",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "bd52e20957c7cb29317774754d2b4fe90d0749b4c0739a03d197f09a13f857f9"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller$A.class": "1a16efced3577f225490eb504a31947394ed43bb3fc33963ba548f29e99271ff",
++        "PublicCaller$AB.class": "f59c461aa47b47bc25175f292562e606e348437f4530307b1d699af10fd68391",
++        "PublicCaller$B.class": "a411583833df217c2c32c29d77397f65b30814571a05b97f8cdc6a4fe7fddb4c",
++        "PublicCaller$BA.class": "90fbafc4ddbe6908ccde8878a7bd7ce8f63e390960d5ac052a483530d69693da",
++        "PublicCaller$Base.class": "d2eabf8da61a3719ee338f7ae40825e350c02ec53f23086bc8c22decddd2d3d4",
++        "PublicCaller.class": "4076b88fb1040bd5e1387e422bf94f40dbd2a5f198eb635388de642309ce6f03",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "[A-in, A-out, B, test, after]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "[B, A-in, A-out, test, after]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "[A-in, A-out, B, test, after]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "[A-in, A-out, B, T-in, T-out, after]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "[A-in, A-out]"
++          },
++          "prediction": "refuted"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "[B, A-in, A-out]"
++          },
++          "prediction": "refuted"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "[A-in, A-out, B, test, after]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "[A-in, A-out, B, T-in, T-out, after]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/runs/20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7/runtime.json
+@@ -0,0 +1,48 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar": "548697d62503bb593bbdad3ff91f7640e1a343244b95a0df475d7dca808d2567",
++    "parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar": "7c19b7d2cbb0a62a05b3b86352c36e594c4fef754eb2c34ee11106e8ff3c74e3",
++    "parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar": "345d92a962db2967c65506bb7ac1976adf6ecd08fc1c881fc0cf0b99d8405041",
++    "parent/junit-platform-engine-6.2.0-SNAPSHOT.jar": "ef679351c240c7ccc885e4726065408ea41bc64a8d6ce77abcd5de106a31de46",
++    "parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar": "226cbcd97f80f6d1d412b7585f77e52e87f3c42effd176f156b440cf2adda371",
++    "parent/opentest4j-1.3.0.jar": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++    "parent/junit-platform-commons-6.2.0-SNAPSHOT.jar": "43cd527c5dc69862d58e393f2d5307d9582f8c8b4ba7fa9a07d199a458aaba8e",
++    "fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar": "5c4cf24d2555f53c22ff36833bb723372ed6d736eeec617ecde30d512b8bd3c4",
++    "fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar": "82256e27fc9f94a9d8d450670bc596095f33a8c96cb6d3ace10bc2b05c4e1207",
++    "fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar": "b8adcded670edf406bf220ba33a3b3f71256d81e78a39a734f7761b21d0ea5d7",
++    "fix/junit-platform-engine-6.2.0-SNAPSHOT.jar": "923beba589a6c378fb5c948d3f48063d9e62982bbb0b8f3a79705a8ff1351b2b",
++    "fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar": "9da643cb17ae1355ca04f588496666a7f235b8b8d062375149735f629cbbd966",
++    "fix/opentest4j-1.3.0.jar": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++    "fix/junit-platform-commons-6.2.0-SNAPSHOT.jar": "f90d3c3ee44bee20726824a7bc072ee285e7d5e108f401e6f971d2f61b925ad6"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "parent/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "parent/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "parent/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "parent/opentest4j-1.3.0.jar",
++          "parent/junit-platform-commons-6.2.0-SNAPSHOT.jar"
++        ],
++        "fix": [
++          "fix/junit-jupiter-engine-6.2.0-SNAPSHOT.jar",
++          "fix/junit-platform-launcher-6.2.0-SNAPSHOT.jar",
++          "fix/junit-jupiter-params-6.2.0-SNAPSHOT.jar",
++          "fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
++          "fix/junit-jupiter-api-6.2.0-SNAPSHOT.jar",
++          "fix/opentest4j-1.3.0.jar",
++          "fix/junit-platform-commons-6.2.0-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "org.junit.jupiter.engine.JupiterTestEngine": 0
++      }
++    }
++  }
++}
