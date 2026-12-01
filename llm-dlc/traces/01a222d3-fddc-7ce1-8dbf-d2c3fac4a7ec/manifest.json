@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-01T02:01:51.064Z",
-  "duration_seconds": 209761,
+  "ended": "2026-12-01T02:11:16.541Z",
+  "duration_seconds": 210326,
   "stats": {
-    "turns": 22,
-    "api_calls": 350,
-    "tool_calls": 648,
-    "tool_errors": 12,
+    "turns": 24,
+    "api_calls": 378,
+    "tool_calls": 693,
+    "tool_errors": 13,
     "compactions": 0,
-    "peak_context_tokens": 446595,
+    "peak_context_tokens": 461183,
     "usage": {
-      "input_tokens": 796475,
-      "output_tokens": 107078,
-      "cache_read_input_tokens": 87079424,
+      "input_tokens": 809928,
+      "output_tokens": 113124,
+      "cache_read_input_tokens": 99781248,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 307,
-    "exec": 293,
-    "wait": 33,
+    "Bash": 326,
+    "exec": 317,
+    "wait": 35,
     "apply_patch": 12,
     "send_message_to_user_async": 3
   },
@@ -50,24 +50,24 @@
     {
       "index": 0,
       "started": "2026-11-28T15:45:50.043Z",
-      "ended": "2026-12-01T02:01:51.064Z",
-      "turns": 22,
-      "api_calls": 350,
+      "ended": "2026-12-01T02:11:16.541Z",
+      "turns": 24,
+      "api_calls": 378,
       "usage": {
-        "input_tokens": 796475,
-        "output_tokens": 107078,
-        "cache_read_input_tokens": 87079424,
+        "input_tokens": 809928,
+        "output_tokens": 113124,
+        "cache_read_input_tokens": 99781248,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 446595
+      "peak_context_tokens": 461183
     }
   ],
   "log": {
-    "sha256": "e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e",
-    "bytes": 4967378,
-    "lines": 2455,
-    "gzip_bytes": 911177,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e.jsonl.gz"
+    "sha256": "760ee325683687a31d5601d26c9579c22a9789aefd9f156ba4164cc3ebffd33b",
+    "bytes": 5218338,
+    "lines": 2634,
+    "gzip_bytes": 945818,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/760ee325683687a31d5601d26c9579c22a9789aefd9f156ba4164cc3ebffd33b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -526,16 +526,38 @@
       "summary": "Track three evidence improvements from recent runs in VF-095",
       "body": "Record the JUnit JAR comparison, promotion trace-location diagnostics and observations of command output and file state when a public call throws. Each has a reproducible acceptance check. Confirmed the evidence links, the 16 differing JARs and 14 empty changed-class maps. All seven selected test files passed.",
       "log_sha256": "e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e"
+    },
+    {
+      "change_id": "lotyktvnolnwmqqzmzpvkwrmmrszvuvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 2 of the 3 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-015531-assembly-commons-lan-pin-330a8915: passed: 1 passed step(s) in 0.6s, peak 179.1 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-015531-assembly-eclipse-col-pin-9d52d115: failed: 1 failed step(s) in 0.6s, peak 207.8 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed 20261201-015531-assembly-spring-boot-pin-7d149ff1: passed: 1 passed step(s) in 0.4s, peak 72.2 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-assembly-line run, which keeps the queue while the run is under way.",
+      "log_sha256": "2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503"
+    },
+    {
+      "change_id": "smyxvntrupkstproxqsmuuxqnywvwsrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Extend VF-091 to conflicted ancestors of a clean landing tip",
+      "body": "Document the three successive proof_line.py conflicts and the independent clean source revision used by the replacement pin jobs. Require landing to identify conflicted incoming revisions before changing the integration line. Verified the historical jj ancestry and resolution listings, all three source pins, and the seven affected test files.",
+      "log_sha256": "760ee325683687a31d5601d26c9579c22a9789aefd9f156ba4164cc3ebffd33b"
     }
   ],
   "logs": {
     "03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 4821340,
+      "lines": 2311,
+      "gzip_bytes": 890959,
       "url": null
     },
     "22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa": {
+      "bytes": 4502318,
+      "lines": 2204,
+      "gzip_bytes": 820157,
+      "url": null
+    },
+    "2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
@@ -565,6 +587,12 @@
       "gzip_bytes": 739388,
       "url": null
     },
+    "760ee325683687a31d5601d26c9579c22a9789aefd9f156ba4164cc3ebffd33b": {
+      "bytes": 5218338,
+      "lines": 2634,
+      "gzip_bytes": 945818,
+      "url": null
+    },
     "76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4": {
       "bytes": 3080967,
       "lines": 1551,
@@ -584,9 +612,9 @@
       "url": null
     },
     "9bf5e9dd2d0780ebcd22016a25f733bf601bd61970d54a098d00137b77559ebc": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 4940484,
+      "lines": 2419,
+      "gzip_bytes": 907365,
       "url": null
     },
     "bd29520e2c1ed88bc30be66d83a0e307de79c8a214ce0a03d3257332996c3a7c": {
