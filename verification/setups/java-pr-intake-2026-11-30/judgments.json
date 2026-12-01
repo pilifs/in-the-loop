@@ -87,5 +87,36 @@
     "why": "Kafka 3.9's Gradle 8.10.2 runs on JDK 17 and its build applies spotless only on 11 or 17; trunk's non-client modules need 17 and its CI matrix is 17 and 25, so one JDK serves both lines. Lucene's build needs 25 (as the project-depth setup found). Guava builds with a recent JDK (see the toolchain call)",
     "rely": "may",
     "at": "2026-12-01T16:47:24+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Stop setup at tests-run for the nine buildable cases: each case's jars build and its named test classes run offline at both pins from the prepared bundle, and no further task is asked for",
+    "why": "All nine receipts are ready at tests-run, with no unlisted source fetched. Every step that runs a pin's tests ran them with none failing; at the parent the counts are guava-8919 323,709, guava-8882 9,267, guava-8920 8,081, kafka-24440 135, kafka-24425 69, guava-8921 40, kafka-24444 21, guava-8922 12, lucene-16982 11. The brief's claims are new public observations (a recording Admin, a SecurityManager count, a faulty map, synthetic histories) that a domain agent writes and runs on these bundles; deciding them is domain work, not setup. kafka-24438 needs no build (J4).",
+    "rely": "may",
+    "at": "2026-12-01T17:39:41+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Accept kafka-24425's transplant result (does-not-build) and do not adapt the landed ShareSessionCacheTest or SharePartitionManagerTest to the parent's API",
+    "why": "The landed test calls ShareGroupListener.onMemberLeave with the disconnected connection id, which the parent's interface does not take (the brief notes the signature differs on each pin). Rewriting the test for the parent would be a fixture of the domain agent's own, not the landed regression. Rely on the landed tests running at the fix and the parent's own tests at the parent, not on the landed tests at the parent.",
+    "case": "kafka-24425",
+    "rely": "may-not",
+    "at": "2026-12-01T17:39:41+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Accept kafka-24440's transplant result (does-not-build) as expected: the landed ClassicGroupConverterTest names ClassicGroupConverter, which the parent lacks",
+    "why": "The brief says each revision has its own conversion entry (parent ConsumerGroup.fromClassicGroup, landed ClassicGroupConverter builder); a parent-side observation needs a fixture that calls the parent's entry, which is the domain agent's. Rely on ConsumerGroupTest at both pins and ClassicGroupConverterTest at the fix only.",
+    "case": "kafka-24440",
+    "rely": "may-not",
+    "at": "2026-12-01T17:39:41+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Record guava-8882's transplant as distinguishing evidence: the landed Android ImmutableMapTest run on the parent fails exactly one test, testBuildKeepingLastShrinksHashTable (9,270 run, 1 failure), and passes in full at the fix",
+    "why": "The transplant step reports the failure without failing the job, which is what J3 set it up to do. The failing test is the landed regression of keep-last compaction, not the brief's first-duplicate diagnostic, so it says the parent and landed builders differ in the table they build, not which duplicate they name.",
+    "case": "guava-8882",
+    "rely": "may",
+    "at": "2026-12-01T17:39:41+00:00"
   }
 ]

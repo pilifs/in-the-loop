@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-01T16:28:31.381Z",
-  "ended": "2026-12-01T16:57:21.708Z",
-  "duration_seconds": 1730,
+  "ended": "2026-12-01T17:40:19.860Z",
+  "duration_seconds": 4308,
   "stats": {
-    "turns": 11,
-    "api_calls": 81,
-    "tool_calls": 84,
+    "turns": 16,
+    "api_calls": 112,
+    "tool_calls": 117,
     "tool_errors": 1,
-    "compactions": 2,
+    "compactions": 3,
     "peak_context_tokens": 186755,
     "usage": {
-      "input_tokens": 166,
-      "output_tokens": 80106,
-      "cache_read_input_tokens": 8244703,
-      "cache_creation_input_tokens": 366981
+      "input_tokens": 230,
+      "output_tokens": 96445,
+      "cache_read_input_tokens": 11250994,
+      "cache_creation_input_tokens": 498959
     }
   },
   "tools": {
-    "Bash": 73,
-    "Read": 7,
+    "Bash": 102,
+    "Read": 10,
     "Write": 3,
-    "Edit": 1
+    "Edit": 2
   },
   "files_touched": [
     "llm-dlc/loops/java-pr-intake-2026-11-30-brief-setup.md",
@@ -71,24 +71,38 @@
     {
       "index": 2,
       "started": "2026-12-01T16:50:39.832Z",
-      "ended": "2026-12-01T16:57:21.708Z",
+      "ended": "2026-12-01T16:59:57.985Z",
       "turns": 5,
-      "api_calls": 19,
+      "api_calls": 21,
       "usage": {
-        "input_tokens": 40,
-        "output_tokens": 8993,
-        "cache_read_input_tokens": 1422844,
-        "cache_creation_input_tokens": 88696
+        "input_tokens": 44,
+        "output_tokens": 10013,
+        "cache_read_input_tokens": 1629056,
+        "cache_creation_input_tokens": 91325
       },
-      "peak_context_tokens": 102460
+      "peak_context_tokens": 105089
+    },
+    {
+      "index": 3,
+      "started": "2026-12-01T17:00:42.154Z",
+      "ended": "2026-12-01T17:40:19.860Z",
+      "turns": 5,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 15319,
+        "cache_read_input_tokens": 2800079,
+        "cache_creation_input_tokens": 129349
+      },
+      "peak_context_tokens": 143113
     }
   ],
   "log": {
-    "sha256": "d3b4db24f063188ac14fbd4e0bfb482888092b114595c353c8bff37e2f8170fc",
-    "bytes": 3345103,
-    "lines": 873,
-    "gzip_bytes": 760066,
-    "path": "llm-dlc/traces/9e60edc0-134b-4f50-96e0-3d25448489bf/logs/d3b4db24f063188ac14fbd4e0bfb482888092b114595c353c8bff37e2f8170fc.jsonl.gz"
+    "sha256": "10440d67fe39d166cbbc4ff517038039cf88dd1b86cba70ece5298c757666cdf",
+    "bytes": 4545001,
+    "lines": 1222,
+    "gzip_bytes": 1002562,
+    "path": "llm-dlc/traces/9e60edc0-134b-4f50-96e0-3d25448489bf/logs/10440d67fe39d166cbbc4ff517038039cf88dd1b86cba70ece5298c757666cdf.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -131,9 +145,23 @@
       "summary": "Make the nine tasks of the Java PR intake setup of 30 November ready (verification pending)",
       "body": "setup.py tasks wrote one readiness operation for each of the nine landed-tests tasks (kafka-24444, kafka-24425, kafka-24440, lucene-16982, guava-8922, guava-8882, guava-8921, guava-8919, guava-8920), all at tests-run, from the input lock of 25 entries, and the manifest of the jobs that need them. Each job builds the changed modules' jars and runs the named test classes at the fix and at the parent behind a Maven or Gradle repository door. Batch java-pr-intake-2026-11-30, jobs 20261201-170000-java-pr-intake-2026-*-landed-te* (ebcb8608, 69359f1c, 549f2466, 1b1962ea, f094c5cc, 05735ddf, 601f9836, 6e037720, 5010ee61). The setup record was written with setup.py record into the setup page: nothing is ready yet, every task waits for its resolution. Verified by setup.py tasks and record and by sync.py check; nothing was built here.",
       "log_sha256": "d3b4db24f063188ac14fbd4e0bfb482888092b114595c353c8bff37e2f8170fc"
+    },
+    {
+      "change_id": "tqyutkmlpoyszozwlkstpormzynkkxux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Java PR intake setup of 30 November as complete: nine tasks ready at tests-run",
+      "body": "All nine readiness receipts of batch java-pr-intake-2026-11-30 came back ready at tests-run, each with an offline run that passed and no fetch from a source outside the list; the nine landed-tests jobs passed at the fix and the parent. Their results are recorded in commit a16b6e9d066a on another head, and setup.py record reads them there. The record (setup-record.json/.md and the Setup record section of llm-dlc/loops/java-pr-intake-2026-11-30-brief-setup.md) now says 9 asked, 9 ready, 0 withheld.\n\nFour judgment calls were added with setup.py judge. J13: setup stops at tests-run; the brief's observations are the domain agent's to write. J14 and J15: kafka-24425's and kafka-24440's landed tests do not compile against the parent's API and are not adapted. J16: guava-8882's landed ImmutableMapTest fails one test (testBuildKeepingLastShrinksHashTable) on the parent, recorded as evidence. Guava's JDK 27 stand-in (J8) held without any foojay fetch. Still waiting for the user: J8, J9 (Temurin 17.0.21 for the brief's OpenJDK 17.0.10+7), and kafka a6615d4a's signing key 72E522CC9FCBBAC9, which is not among the batch's keys.",
+      "log_sha256": "10440d67fe39d166cbbc4ff517038039cf88dd1b86cba70ece5298c757666cdf"
     }
   ],
   "logs": {
+    "10440d67fe39d166cbbc4ff517038039cf88dd1b86cba70ece5298c757666cdf": {
+      "bytes": 4545001,
+      "lines": 1222,
+      "gzip_bytes": 1002562,
+      "url": null
+    },
     "5539bc955c434c773bf10bb789c3d56e5035ef47e00c441041616d76d5060fa6": {
       "bytes": 1751388,
       "lines": 391,
