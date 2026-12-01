@@ -1,0 +1,110 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/qos-ch/logback/pull/1052",
+  "revisions": {
+    "parent": "f4491a53f05db4298d4e53751597837933305daa",
+    "fix": "92a42fede1379244af6a6cf4a5c5a2924dba0537"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647",
+  "planSha256": "762e8833f481699aea98751e80ec0250e9b2d1d03b50744dc9473d2ac1a71f59",
+  "handoffSha256": "c075790697a14fa2cc309d1b5a7e6693c5c724436697100a1e24384c080f5880",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "0,NullPointerException"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "NullPointerException,0,0"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "0,6f6e65"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "0,NullPointerException,NullPointerException,0"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "true,0,NullPointerException"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "1,null"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "null,0,1"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "0,6f6e65"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "1,null,null,1"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "true,1,null"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/logback-core-1.6.1-SNAPSHOT.jar",
+          "sha256": "83537ef156d394365dd5a2eea2b7005044856326e722fccb4b4c65c1b3ca8ec8"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/logback-core-1.6.1-SNAPSHOT.jar",
+          "sha256": "e0149e6d0eb8342e7554d11f3fb2396ac762ce8f17d89386ab5174b754b7be97"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

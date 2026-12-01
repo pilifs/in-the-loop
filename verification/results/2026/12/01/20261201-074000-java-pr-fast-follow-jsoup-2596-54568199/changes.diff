@@ -1,0 +1,4060 @@
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/receipts/9ec5dcc93c026895e114464b24731ccc95434831c95ea894ade49b7176cef51d.json
+@@ -0,0 +1,589 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Use `\"&copy=\"` as the full attribute value.",
++  "domainBasis": "Equals triggers the semicolonless attribute exception.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "&copy="
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++      "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++      "callerClassSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++      "classpath": [
++        "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++        "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c"
++      ],
++      "dependency": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "clientArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6840295cd2f811d79f7d242e5302509ddb386e238a8ed9e58579899ff6d13f7d",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "&copy="
++            },
++            {
++              "return": "&copy="
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.jsoup.helper.DataUtil",
++        "org.jsoup.helper.Validate",
++        "org.jsoup.helper.ValidationException",
++        "org.jsoup.internal.ControllableInputStream",
++        "org.jsoup.internal.Normalizer",
++        "org.jsoup.internal.SharedConstants",
++        "org.jsoup.internal.SimpleStreamReader",
++        "org.jsoup.internal.SoftPool",
++        "org.jsoup.internal.StringUtil",
++        "org.jsoup.nodes.Attributes",
++        "org.jsoup.nodes.CDataNode",
++        "org.jsoup.nodes.Comment",
++        "org.jsoup.nodes.DataNode",
++        "org.jsoup.nodes.Document",
++        "org.jsoup.nodes.Document$OutputSettings",
++        "org.jsoup.nodes.Document$OutputSettings$Syntax",
++        "org.jsoup.nodes.Document$QuirksMode",
++        "org.jsoup.nodes.DocumentType",
++        "org.jsoup.nodes.Element",
++        "org.jsoup.nodes.Element$NodeList",
++        "org.jsoup.nodes.Entities",
++        "org.jsoup.nodes.Entities$EscapeMode",
++        "org.jsoup.nodes.EntitiesData",
++        "org.jsoup.nodes.FormElement",
++        "org.jsoup.nodes.LeafNode",
++        "org.jsoup.nodes.Node",
++        "org.jsoup.nodes.TextNode",
++        "org.jsoup.nodes.XmlDeclaration",
++        "org.jsoup.parser.CharacterReader",
++        "org.jsoup.parser.HtmlTagOptions",
++        "org.jsoup.parser.HtmlTreeBuilder",
++        "org.jsoup.parser.HtmlTreeBuilderState",
++        "org.jsoup.parser.HtmlTreeBuilderState$1",
++        "org.jsoup.parser.HtmlTreeBuilderState$10",
++        "org.jsoup.parser.HtmlTreeBuilderState$11",
++        "org.jsoup.parser.HtmlTreeBuilderState$12",
++        "org.jsoup.parser.HtmlTreeBuilderState$13",
++        "org.jsoup.parser.HtmlTreeBuilderState$14",
++        "org.jsoup.parser.HtmlTreeBuilderState$15",
++        "org.jsoup.parser.HtmlTreeBuilderState$16",
++        "org.jsoup.parser.HtmlTreeBuilderState$17",
++        "org.jsoup.parser.HtmlTreeBuilderState$18",
++        "org.jsoup.parser.HtmlTreeBuilderState$19",
++        "org.jsoup.parser.HtmlTreeBuilderState$2",
++        "org.jsoup.parser.HtmlTreeBuilderState$20",
++        "org.jsoup.parser.HtmlTreeBuilderState$21",
++        "org.jsoup.parser.HtmlTreeBuilderState$22",
++        "org.jsoup.parser.HtmlTreeBuilderState$23",
++        "org.jsoup.parser.HtmlTreeBuilderState$3",
++        "org.jsoup.parser.HtmlTreeBuilderState$4",
++        "org.jsoup.parser.HtmlTreeBuilderState$5",
++        "org.jsoup.parser.HtmlTreeBuilderState$6",
++        "org.jsoup.parser.HtmlTreeBuilderState$7",
++        "org.jsoup.parser.HtmlTreeBuilderState$8",
++        "org.jsoup.parser.HtmlTreeBuilderState$9",
++        "org.jsoup.parser.ParseErrorList",
++        "org.jsoup.parser.ParseSettings",
++        "org.jsoup.parser.Parser",
++        "org.jsoup.parser.Tag",
++        "org.jsoup.parser.TagSet",
++        "org.jsoup.parser.Token",
++        "org.jsoup.parser.Token$CData",
++        "org.jsoup.parser.Token$Character",
++        "org.jsoup.parser.Token$Comment",
++        "org.jsoup.parser.Token$Doctype",
++        "org.jsoup.parser.Token$EOF",
++        "org.jsoup.parser.Token$EndTag",
++        "org.jsoup.parser.Token$StartTag",
++        "org.jsoup.parser.Token$Tag",
++        "org.jsoup.parser.Token$TokenType",
++        "org.jsoup.parser.Token$XmlDecl",
++        "org.jsoup.parser.TokenData",
++        "org.jsoup.parser.TokenQueue",
++        "org.jsoup.parser.Tokeniser",
++        "org.jsoup.parser.TokeniserState",
++        "org.jsoup.parser.TokeniserState$1",
++        "org.jsoup.parser.TokeniserState$10",
++        "org.jsoup.parser.TokeniserState$11",
++        "org.jsoup.parser.TokeniserState$12",
++        "org.jsoup.parser.TokeniserState$13",
++        "org.jsoup.parser.TokeniserState$14",
++        "org.jsoup.parser.TokeniserState$15",
++        "org.jsoup.parser.TokeniserState$16",
++        "org.jsoup.parser.TokeniserState$17",
++        "org.jsoup.parser.TokeniserState$18",
++        "org.jsoup.parser.TokeniserState$19",
++        "org.jsoup.parser.TokeniserState$2",
++        "org.jsoup.parser.TokeniserState$20",
++        "org.jsoup.parser.TokeniserState$21",
++        "org.jsoup.parser.TokeniserState$22",
++        "org.jsoup.parser.TokeniserState$23",
++        "org.jsoup.parser.TokeniserState$24",
++        "org.jsoup.parser.TokeniserState$25",
++        "org.jsoup.parser.TokeniserState$26",
++        "org.jsoup.parser.TokeniserState$27",
++        "org.jsoup.parser.TokeniserState$28",
++        "org.jsoup.parser.TokeniserState$29",
++        "org.jsoup.parser.TokeniserState$3",
++        "org.jsoup.parser.TokeniserState$30",
++        "org.jsoup.parser.TokeniserState$31",
++        "org.jsoup.parser.TokeniserState$32",
++        "org.jsoup.parser.TokeniserState$33",
++        "org.jsoup.parser.TokeniserState$34",
++        "org.jsoup.parser.TokeniserState$35",
++        "org.jsoup.parser.TokeniserState$36",
++        "org.jsoup.parser.TokeniserState$37",
++        "org.jsoup.parser.TokeniserState$38",
++        "org.jsoup.parser.TokeniserState$39",
++        "org.jsoup.parser.TokeniserState$4",
++        "org.jsoup.parser.TokeniserState$40",
++        "org.jsoup.parser.TokeniserState$41",
++        "org.jsoup.parser.TokeniserState$42",
++        "org.jsoup.parser.TokeniserState$43",
++        "org.jsoup.parser.TokeniserState$44",
++        "org.jsoup.parser.TokeniserState$45",
++        "org.jsoup.parser.TokeniserState$46",
++        "org.jsoup.parser.TokeniserState$47",
++        "org.jsoup.parser.TokeniserState$48",
++        "org.jsoup.parser.TokeniserState$49",
++        "org.jsoup.parser.TokeniserState$5",
++        "org.jsoup.parser.TokeniserState$50",
++        "org.jsoup.parser.TokeniserState$51",
++        "org.jsoup.parser.TokeniserState$52",
++        "org.jsoup.parser.TokeniserState$53",
++        "org.jsoup.parser.TokeniserState$54",
++        "org.jsoup.parser.TokeniserState$55",
++        "org.jsoup.parser.TokeniserState$56",
++        "org.jsoup.parser.TokeniserState$57",
++        "org.jsoup.parser.TokeniserState$58",
++        "org.jsoup.parser.TokeniserState$59",
++        "org.jsoup.parser.TokeniserState$6",
++        "org.jsoup.parser.TokeniserState$60",
++        "org.jsoup.parser.TokeniserState$61",
++        "org.jsoup.parser.TokeniserState$62",
++        "org.jsoup.parser.TokeniserState$63",
++        "org.jsoup.parser.TokeniserState$64",
++        "org.jsoup.parser.TokeniserState$65",
++        "org.jsoup.parser.TokeniserState$66",
++        "org.jsoup.parser.TokeniserState$67",
++        "org.jsoup.parser.TokeniserState$68",
++        "org.jsoup.parser.TokeniserState$69",
++        "org.jsoup.parser.TokeniserState$7",
++        "org.jsoup.parser.TokeniserState$8",
++        "org.jsoup.parser.TokeniserState$9",
++        "org.jsoup.parser.TreeBuilder",
++        "org.jsoup.parser.XmlTreeBuilder",
++        "org.jsoup.select.CombiningEvaluator",
++        "org.jsoup.select.CombiningEvaluator$And",
++        "org.jsoup.select.CombiningEvaluator$Or",
++        "org.jsoup.select.Evaluator",
++        "org.jsoup.select.Evaluator$AllElements",
++        "org.jsoup.select.Evaluator$Attribute",
++        "org.jsoup.select.Evaluator$AttributeKeyPair",
++        "org.jsoup.select.Evaluator$AttributeStarting",
++        "org.jsoup.select.Evaluator$AttributeWithValue",
++        "org.jsoup.select.Evaluator$AttributeWithValueContaining",
++        "org.jsoup.select.Evaluator$AttributeWithValueEnding",
++        "org.jsoup.select.Evaluator$AttributeWithValueMatching",
++        "org.jsoup.select.Evaluator$AttributeWithValueNot",
++        "org.jsoup.select.Evaluator$AttributeWithValueStarting",
++        "org.jsoup.select.Evaluator$Class",
++        "org.jsoup.select.Evaluator$ContainsData",
++        "org.jsoup.select.Evaluator$ContainsOwnText",
++        "org.jsoup.select.Evaluator$ContainsText",
++        "org.jsoup.select.Evaluator$ContainsWholeOwnText",
++        "org.jsoup.select.Evaluator$ContainsWholeText",
++        "org.jsoup.select.Evaluator$CssNthEvaluator",
++        "org.jsoup.select.Evaluator$Id",
++        "org.jsoup.select.Evaluator$IndexEquals",
++        "org.jsoup.select.Evaluator$IndexEvaluator",
++        "org.jsoup.select.Evaluator$IndexGreaterThan",
++        "org.jsoup.select.Evaluator$IndexLessThan",
++        "org.jsoup.select.Evaluator$IsEmpty",
++        "org.jsoup.select.Evaluator$IsFirstChild",
++        "org.jsoup.select.Evaluator$IsFirstOfType",
++        "org.jsoup.select.Evaluator$IsLastChild",
++        "org.jsoup.select.Evaluator$IsLastOfType",
++        "org.jsoup.select.Evaluator$IsNthChild",
++        "org.jsoup.select.Evaluator$IsNthLastChild",
++        "org.jsoup.select.Evaluator$IsNthLastOfType",
++        "org.jsoup.select.Evaluator$IsNthOfType",
++        "org.jsoup.select.Evaluator$IsOnlyChild",
++        "org.jsoup.select.Evaluator$IsOnlyOfType",
++        "org.jsoup.select.Evaluator$IsRoot",
++        "org.jsoup.select.Evaluator$MatchText",
++        "org.jsoup.select.Evaluator$Matches",
++        "org.jsoup.select.Evaluator$MatchesOwn",
++        "org.jsoup.select.Evaluator$MatchesWholeOwnText",
++        "org.jsoup.select.Evaluator$MatchesWholeText",
++        "org.jsoup.select.Evaluator$Tag",
++        "org.jsoup.select.Evaluator$TagStartsWith",
++        "org.jsoup.select.NodeEvaluator",
++        "org.jsoup.select.NodeEvaluator$BlankValue",
++        "org.jsoup.select.NodeEvaluator$ContainsValue",
++        "org.jsoup.select.NodeEvaluator$InstanceType",
++        "org.jsoup.select.NodeEvaluator$MatchesValue",
++        "org.jsoup.select.QueryParser",
++        "org.jsoup.select.Selector",
++        "org.jsoup.select.Selector$SelectorParseException",
++        "org.jsoup.select.StructuralEvaluator",
++        "org.jsoup.select.StructuralEvaluator$Ancestor",
++        "org.jsoup.select.StructuralEvaluator$ImmediateParentRun",
++        "org.jsoup.select.StructuralEvaluator$ImmediatePreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Not",
++        "org.jsoup.select.StructuralEvaluator$PreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Root"
++      ]
++    },
++    "new": {
++      "commit": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
++      "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++      "callerClassSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++      "classpath": [
++        "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++        "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59"
++      ],
++      "dependency": "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "clientArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "0710d30dc1be4835f37f390a8c4f765566f99b3726ff4fd5dad29a1a2738123e",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "&copy="
++            },
++            {
++              "return": "&copy="
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.jsoup.helper.DataUtil",
++        "org.jsoup.helper.Validate",
++        "org.jsoup.helper.ValidationException",
++        "org.jsoup.internal.ControllableInputStream",
++        "org.jsoup.internal.Normalizer",
++        "org.jsoup.internal.SharedConstants",
++        "org.jsoup.internal.SimpleStreamReader",
++        "org.jsoup.internal.SoftPool",
++        "org.jsoup.internal.StringUtil",
++        "org.jsoup.nodes.Attributes",
++        "org.jsoup.nodes.CDataNode",
++        "org.jsoup.nodes.Comment",
++        "org.jsoup.nodes.DataNode",
++        "org.jsoup.nodes.Document",
++        "org.jsoup.nodes.Document$OutputSettings",
++        "org.jsoup.nodes.Document$OutputSettings$Syntax",
++        "org.jsoup.nodes.Document$QuirksMode",
++        "org.jsoup.nodes.DocumentType",
++        "org.jsoup.nodes.Element",
++        "org.jsoup.nodes.Element$NodeList",
++        "org.jsoup.nodes.Entities",
++        "org.jsoup.nodes.Entities$EscapeMode",
++        "org.jsoup.nodes.EntitiesData",
++        "org.jsoup.nodes.FormElement",
++        "org.jsoup.nodes.LeafNode",
++        "org.jsoup.nodes.Node",
++        "org.jsoup.nodes.TextNode",
++        "org.jsoup.nodes.XmlDeclaration",
++        "org.jsoup.parser.CharacterReader",
++        "org.jsoup.parser.HtmlTagOptions",
++        "org.jsoup.parser.HtmlTreeBuilder",
++        "org.jsoup.parser.HtmlTreeBuilderState",
++        "org.jsoup.parser.HtmlTreeBuilderState$1",
++        "org.jsoup.parser.HtmlTreeBuilderState$10",
++        "org.jsoup.parser.HtmlTreeBuilderState$11",
++        "org.jsoup.parser.HtmlTreeBuilderState$12",
++        "org.jsoup.parser.HtmlTreeBuilderState$13",
++        "org.jsoup.parser.HtmlTreeBuilderState$14",
++        "org.jsoup.parser.HtmlTreeBuilderState$15",
++        "org.jsoup.parser.HtmlTreeBuilderState$16",
++        "org.jsoup.parser.HtmlTreeBuilderState$17",
++        "org.jsoup.parser.HtmlTreeBuilderState$18",
++        "org.jsoup.parser.HtmlTreeBuilderState$19",
++        "org.jsoup.parser.HtmlTreeBuilderState$2",
++        "org.jsoup.parser.HtmlTreeBuilderState$20",
++        "org.jsoup.parser.HtmlTreeBuilderState$21",
++        "org.jsoup.parser.HtmlTreeBuilderState$22",
++        "org.jsoup.parser.HtmlTreeBuilderState$23",
++        "org.jsoup.parser.HtmlTreeBuilderState$3",
++        "org.jsoup.parser.HtmlTreeBuilderState$4",
++        "org.jsoup.parser.HtmlTreeBuilderState$5",
++        "org.jsoup.parser.HtmlTreeBuilderState$6",
++        "org.jsoup.parser.HtmlTreeBuilderState$7",
++        "org.jsoup.parser.HtmlTreeBuilderState$8",
++        "org.jsoup.parser.HtmlTreeBuilderState$9",
++        "org.jsoup.parser.ParseErrorList",
++        "org.jsoup.parser.ParseSettings",
++        "org.jsoup.parser.Parser",
++        "org.jsoup.parser.Tag",
++        "org.jsoup.parser.TagSet",
++        "org.jsoup.parser.Token",
++        "org.jsoup.parser.Token$CData",
++        "org.jsoup.parser.Token$Character",
++        "org.jsoup.parser.Token$Comment",
++        "org.jsoup.parser.Token$Doctype",
++        "org.jsoup.parser.Token$EOF",
++        "org.jsoup.parser.Token$EndTag",
++        "org.jsoup.parser.Token$StartTag",
++        "org.jsoup.parser.Token$Tag",
++        "org.jsoup.parser.Token$TokenType",
++        "org.jsoup.parser.Token$XmlDecl",
++        "org.jsoup.parser.TokenData",
++        "org.jsoup.parser.TokenQueue",
++        "org.jsoup.parser.Tokeniser",
++        "org.jsoup.parser.TokeniserState",
++        "org.jsoup.parser.TokeniserState$1",
++        "org.jsoup.parser.TokeniserState$10",
++        "org.jsoup.parser.TokeniserState$11",
++        "org.jsoup.parser.TokeniserState$12",
++        "org.jsoup.parser.TokeniserState$13",
++        "org.jsoup.parser.TokeniserState$14",
++        "org.jsoup.parser.TokeniserState$15",
++        "org.jsoup.parser.TokeniserState$16",
++        "org.jsoup.parser.TokeniserState$17",
++        "org.jsoup.parser.TokeniserState$18",
++        "org.jsoup.parser.TokeniserState$19",
++        "org.jsoup.parser.TokeniserState$2",
++        "org.jsoup.parser.TokeniserState$20",
++        "org.jsoup.parser.TokeniserState$21",
++        "org.jsoup.parser.TokeniserState$22",
++        "org.jsoup.parser.TokeniserState$23",
++        "org.jsoup.parser.TokeniserState$24",
++        "org.jsoup.parser.TokeniserState$25",
++        "org.jsoup.parser.TokeniserState$26",
++        "org.jsoup.parser.TokeniserState$27",
++        "org.jsoup.parser.TokeniserState$28",
++        "org.jsoup.parser.TokeniserState$29",
++        "org.jsoup.parser.TokeniserState$3",
++        "org.jsoup.parser.TokeniserState$30",
++        "org.jsoup.parser.TokeniserState$31",
++        "org.jsoup.parser.TokeniserState$32",
++        "org.jsoup.parser.TokeniserState$33",
++        "org.jsoup.parser.TokeniserState$34",
++        "org.jsoup.parser.TokeniserState$35",
++        "org.jsoup.parser.TokeniserState$36",
++        "org.jsoup.parser.TokeniserState$37",
++        "org.jsoup.parser.TokeniserState$38",
++        "org.jsoup.parser.TokeniserState$39",
++        "org.jsoup.parser.TokeniserState$4",
++        "org.jsoup.parser.TokeniserState$40",
++        "org.jsoup.parser.TokeniserState$41",
++        "org.jsoup.parser.TokeniserState$42",
++        "org.jsoup.parser.TokeniserState$43",
++        "org.jsoup.parser.TokeniserState$44",
++        "org.jsoup.parser.TokeniserState$45",
++        "org.jsoup.parser.TokeniserState$46",
++        "org.jsoup.parser.TokeniserState$47",
++        "org.jsoup.parser.TokeniserState$48",
++        "org.jsoup.parser.TokeniserState$49",
++        "org.jsoup.parser.TokeniserState$5",
++        "org.jsoup.parser.TokeniserState$50",
++        "org.jsoup.parser.TokeniserState$51",
++        "org.jsoup.parser.TokeniserState$52",
++        "org.jsoup.parser.TokeniserState$53",
++        "org.jsoup.parser.TokeniserState$54",
++        "org.jsoup.parser.TokeniserState$55",
++        "org.jsoup.parser.TokeniserState$56",
++        "org.jsoup.parser.TokeniserState$57",
++        "org.jsoup.parser.TokeniserState$58",
++        "org.jsoup.parser.TokeniserState$59",
++        "org.jsoup.parser.TokeniserState$6",
++        "org.jsoup.parser.TokeniserState$60",
++        "org.jsoup.parser.TokeniserState$61",
++        "org.jsoup.parser.TokeniserState$62",
++        "org.jsoup.parser.TokeniserState$63",
++        "org.jsoup.parser.TokeniserState$64",
++        "org.jsoup.parser.TokeniserState$65",
++        "org.jsoup.parser.TokeniserState$66",
++        "org.jsoup.parser.TokeniserState$67",
++        "org.jsoup.parser.TokeniserState$68",
++        "org.jsoup.parser.TokeniserState$69",
++        "org.jsoup.parser.TokeniserState$7",
++        "org.jsoup.parser.TokeniserState$8",
++        "org.jsoup.parser.TokeniserState$9",
++        "org.jsoup.parser.TreeBuilder",
++        "org.jsoup.parser.XmlTreeBuilder",
++        "org.jsoup.select.CombiningEvaluator",
++        "org.jsoup.select.CombiningEvaluator$And",
++        "org.jsoup.select.CombiningEvaluator$Or",
++        "org.jsoup.select.Evaluator",
++        "org.jsoup.select.Evaluator$AllElements",
++        "org.jsoup.select.Evaluator$Attribute",
++        "org.jsoup.select.Evaluator$AttributeKeyPair",
++        "org.jsoup.select.Evaluator$AttributeStarting",
++        "org.jsoup.select.Evaluator$AttributeWithValue",
++        "org.jsoup.select.Evaluator$AttributeWithValueContaining",
++        "org.jsoup.select.Evaluator$AttributeWithValueEnding",
++        "org.jsoup.select.Evaluator$AttributeWithValueMatching",
++        "org.jsoup.select.Evaluator$AttributeWithValueNot",
++        "org.jsoup.select.Evaluator$AttributeWithValueStarting",
++        "org.jsoup.select.Evaluator$Class",
++        "org.jsoup.select.Evaluator$ContainsData",
++        "org.jsoup.select.Evaluator$ContainsOwnText",
++        "org.jsoup.select.Evaluator$ContainsText",
++        "org.jsoup.select.Evaluator$ContainsWholeOwnText",
++        "org.jsoup.select.Evaluator$ContainsWholeText",
++        "org.jsoup.select.Evaluator$CssNthEvaluator",
++        "org.jsoup.select.Evaluator$Id",
++        "org.jsoup.select.Evaluator$IndexEquals",
++        "org.jsoup.select.Evaluator$IndexEvaluator",
++        "org.jsoup.select.Evaluator$IndexGreaterThan",
++        "org.jsoup.select.Evaluator$IndexLessThan",
++        "org.jsoup.select.Evaluator$IsEmpty",
++        "org.jsoup.select.Evaluator$IsFirstChild",
++        "org.jsoup.select.Evaluator$IsFirstOfType",
++        "org.jsoup.select.Evaluator$IsLastChild",
++        "org.jsoup.select.Evaluator$IsLastOfType",
++        "org.jsoup.select.Evaluator$IsNthChild",
++        "org.jsoup.select.Evaluator$IsNthLastChild",
++        "org.jsoup.select.Evaluator$IsNthLastOfType",
++        "org.jsoup.select.Evaluator$IsNthOfType",
++        "org.jsoup.select.Evaluator$IsOnlyChild",
++        "org.jsoup.select.Evaluator$IsOnlyOfType",
++        "org.jsoup.select.Evaluator$IsRoot",
++        "org.jsoup.select.Evaluator$MatchText",
++        "org.jsoup.select.Evaluator$Matches",
++        "org.jsoup.select.Evaluator$MatchesOwn",
++        "org.jsoup.select.Evaluator$MatchesWholeOwnText",
++        "org.jsoup.select.Evaluator$MatchesWholeText",
++        "org.jsoup.select.Evaluator$Tag",
++        "org.jsoup.select.Evaluator$TagStartsWith",
++        "org.jsoup.select.NodeEvaluator",
++        "org.jsoup.select.NodeEvaluator$BlankValue",
++        "org.jsoup.select.NodeEvaluator$ContainsValue",
++        "org.jsoup.select.NodeEvaluator$InstanceType",
++        "org.jsoup.select.NodeEvaluator$MatchesValue",
++        "org.jsoup.select.QueryParser",
++        "org.jsoup.select.Selector",
++        "org.jsoup.select.Selector$SelectorParseException",
++        "org.jsoup.select.StructuralEvaluator",
++        "org.jsoup.select.StructuralEvaluator$Ancestor",
++        "org.jsoup.select.StructuralEvaluator$ImmediateParentRun",
++        "org.jsoup.select.StructuralEvaluator$ImmediatePreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Not",
++        "org.jsoup.select.StructuralEvaluator$PreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Root"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.332
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/receipts/a67b6727a39ccab92b46216092c0be5c6d604f43b4e32016453c2a6ffccc0b13.json
+@@ -0,0 +1,613 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Parse `<a title=\"&copy-\">&copy-</a>` with Jsoup.parse, then read attr(\"title\") and text() in that order.",
++  "domainBasis": "Text context has no attribute exception. Reading the parsed DOM checks tokenizer state and both consumers.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "&copy-|\u00a9-"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++      "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++      "callerClassSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++      "classpath": [
++        "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++        "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c"
++      ],
++      "dependency": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "clientArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6840295cd2f811d79f7d242e5302509ddb386e238a8ed9e58579899ff6d13f7d",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "&copy-|\u00a9-"
++            },
++            {
++              "return": "&copy-|\u00a9-"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.jsoup.Connection",
++        "org.jsoup.Jsoup",
++        "org.jsoup.helper.DataUtil",
++        "org.jsoup.helper.Validate",
++        "org.jsoup.helper.ValidationException",
++        "org.jsoup.internal.ControllableInputStream",
++        "org.jsoup.internal.Normalizer",
++        "org.jsoup.internal.SharedConstants",
++        "org.jsoup.internal.SimpleStreamReader",
++        "org.jsoup.internal.SoftPool",
++        "org.jsoup.internal.StringUtil",
++        "org.jsoup.nodes.Attributes",
++        "org.jsoup.nodes.CDataNode",
++        "org.jsoup.nodes.Comment",
++        "org.jsoup.nodes.DataNode",
++        "org.jsoup.nodes.Document",
++        "org.jsoup.nodes.Document$OutputSettings",
++        "org.jsoup.nodes.Document$OutputSettings$Syntax",
++        "org.jsoup.nodes.Document$QuirksMode",
++        "org.jsoup.nodes.DocumentType",
++        "org.jsoup.nodes.Element",
++        "org.jsoup.nodes.Element$NodeList",
++        "org.jsoup.nodes.Element$TextAccumulator",
++        "org.jsoup.nodes.Entities",
++        "org.jsoup.nodes.Entities$EscapeMode",
++        "org.jsoup.nodes.EntitiesData",
++        "org.jsoup.nodes.FormElement",
++        "org.jsoup.nodes.LeafNode",
++        "org.jsoup.nodes.LeafNode$TrackedValue",
++        "org.jsoup.nodes.Node",
++        "org.jsoup.nodes.NodeIterator",
++        "org.jsoup.nodes.NodeUtils",
++        "org.jsoup.nodes.TextNode",
++        "org.jsoup.nodes.XmlDeclaration",
++        "org.jsoup.parser.CharacterReader",
++        "org.jsoup.parser.HtmlTagOptions",
++        "org.jsoup.parser.HtmlTreeBuilder",
++        "org.jsoup.parser.HtmlTreeBuilderState",
++        "org.jsoup.parser.HtmlTreeBuilderState$1",
++        "org.jsoup.parser.HtmlTreeBuilderState$10",
++        "org.jsoup.parser.HtmlTreeBuilderState$11",
++        "org.jsoup.parser.HtmlTreeBuilderState$12",
++        "org.jsoup.parser.HtmlTreeBuilderState$13",
++        "org.jsoup.parser.HtmlTreeBuilderState$14",
++        "org.jsoup.parser.HtmlTreeBuilderState$15",
++        "org.jsoup.parser.HtmlTreeBuilderState$16",
++        "org.jsoup.parser.HtmlTreeBuilderState$17",
++        "org.jsoup.parser.HtmlTreeBuilderState$18",
++        "org.jsoup.parser.HtmlTreeBuilderState$19",
++        "org.jsoup.parser.HtmlTreeBuilderState$2",
++        "org.jsoup.parser.HtmlTreeBuilderState$20",
++        "org.jsoup.parser.HtmlTreeBuilderState$21",
++        "org.jsoup.parser.HtmlTreeBuilderState$22",
++        "org.jsoup.parser.HtmlTreeBuilderState$23",
++        "org.jsoup.parser.HtmlTreeBuilderState$24",
++        "org.jsoup.parser.HtmlTreeBuilderState$3",
++        "org.jsoup.parser.HtmlTreeBuilderState$4",
++        "org.jsoup.parser.HtmlTreeBuilderState$5",
++        "org.jsoup.parser.HtmlTreeBuilderState$6",
++        "org.jsoup.parser.HtmlTreeBuilderState$7",
++        "org.jsoup.parser.HtmlTreeBuilderState$8",
++        "org.jsoup.parser.HtmlTreeBuilderState$9",
++        "org.jsoup.parser.HtmlTreeBuilderState$Constants",
++        "org.jsoup.parser.ParseErrorList",
++        "org.jsoup.parser.ParseSettings",
++        "org.jsoup.parser.Parser",
++        "org.jsoup.parser.Tag",
++        "org.jsoup.parser.TagSet",
++        "org.jsoup.parser.Token",
++        "org.jsoup.parser.Token$CData",
++        "org.jsoup.parser.Token$Character",
++        "org.jsoup.parser.Token$Comment",
++        "org.jsoup.parser.Token$Doctype",
++        "org.jsoup.parser.Token$EOF",
++        "org.jsoup.parser.Token$EndTag",
++        "org.jsoup.parser.Token$StartTag",
++        "org.jsoup.parser.Token$Tag",
++        "org.jsoup.parser.Token$TokenType",
++        "org.jsoup.parser.Token$XmlDecl",
++        "org.jsoup.parser.TokenData",
++        "org.jsoup.parser.TokenQueue",
++        "org.jsoup.parser.Tokeniser",
++        "org.jsoup.parser.TokeniserState",
++        "org.jsoup.parser.TokeniserState$1",
++        "org.jsoup.parser.TokeniserState$10",
++        "org.jsoup.parser.TokeniserState$11",
++        "org.jsoup.parser.TokeniserState$12",
++        "org.jsoup.parser.TokeniserState$13",
++        "org.jsoup.parser.TokeniserState$14",
++        "org.jsoup.parser.TokeniserState$15",
++        "org.jsoup.parser.TokeniserState$16",
++        "org.jsoup.parser.TokeniserState$17",
++        "org.jsoup.parser.TokeniserState$18",
++        "org.jsoup.parser.TokeniserState$19",
++        "org.jsoup.parser.TokeniserState$2",
++        "org.jsoup.parser.TokeniserState$20",
++        "org.jsoup.parser.TokeniserState$21",
++        "org.jsoup.parser.TokeniserState$22",
++        "org.jsoup.parser.TokeniserState$23",
++        "org.jsoup.parser.TokeniserState$24",
++        "org.jsoup.parser.TokeniserState$25",
++        "org.jsoup.parser.TokeniserState$26",
++        "org.jsoup.parser.TokeniserState$27",
++        "org.jsoup.parser.TokeniserState$28",
++        "org.jsoup.parser.TokeniserState$29",
++        "org.jsoup.parser.TokeniserState$3",
++        "org.jsoup.parser.TokeniserState$30",
++        "org.jsoup.parser.TokeniserState$31",
++        "org.jsoup.parser.TokeniserState$32",
++        "org.jsoup.parser.TokeniserState$33",
++        "org.jsoup.parser.TokeniserState$34",
++        "org.jsoup.parser.TokeniserState$35",
++        "org.jsoup.parser.TokeniserState$36",
++        "org.jsoup.parser.TokeniserState$37",
++        "org.jsoup.parser.TokeniserState$38",
++        "org.jsoup.parser.TokeniserState$39",
++        "org.jsoup.parser.TokeniserState$4",
++        "org.jsoup.parser.TokeniserState$40",
++        "org.jsoup.parser.TokeniserState$41",
++        "org.jsoup.parser.TokeniserState$42",
++        "org.jsoup.parser.TokeniserState$43",
++        "org.jsoup.parser.TokeniserState$44",
++        "org.jsoup.parser.TokeniserState$45",
++        "org.jsoup.parser.TokeniserState$46",
++        "org.jsoup.parser.TokeniserState$47",
++        "org.jsoup.parser.TokeniserState$48",
++        "org.jsoup.parser.TokeniserState$49",
++        "org.jsoup.parser.TokeniserState$5",
++        "org.jsoup.parser.TokeniserState$50",
++        "org.jsoup.parser.TokeniserState$51",
++        "org.jsoup.parser.TokeniserState$52",
++        "org.jsoup.parser.TokeniserState$53",
++        "org.jsoup.parser.TokeniserState$54",
++        "org.jsoup.parser.TokeniserState$55",
++        "org.jsoup.parser.TokeniserState$56",
++        "org.jsoup.parser.TokeniserState$57",
++        "org.jsoup.parser.TokeniserState$58",
++        "org.jsoup.parser.TokeniserState$59",
++        "org.jsoup.parser.TokeniserState$6",
++        "org.jsoup.parser.TokeniserState$60",
++        "org.jsoup.parser.TokeniserState$61",
++        "org.jsoup.parser.TokeniserState$62",
++        "org.jsoup.parser.TokeniserState$63",
++        "org.jsoup.parser.TokeniserState$64",
++        "org.jsoup.parser.TokeniserState$65",
++        "org.jsoup.parser.TokeniserState$66",
++        "org.jsoup.parser.TokeniserState$67",
++        "org.jsoup.parser.TokeniserState$68",
++        "org.jsoup.parser.TokeniserState$69",
++        "org.jsoup.parser.TokeniserState$7",
++        "org.jsoup.parser.TokeniserState$8",
++        "org.jsoup.parser.TokeniserState$9",
++        "org.jsoup.parser.TreeBuilder",
++        "org.jsoup.parser.XmlTreeBuilder",
++        "org.jsoup.select.Collector",
++        "org.jsoup.select.CombiningEvaluator",
++        "org.jsoup.select.CombiningEvaluator$And",
++        "org.jsoup.select.CombiningEvaluator$Or",
++        "org.jsoup.select.Evaluator",
++        "org.jsoup.select.Evaluator$AllElements",
++        "org.jsoup.select.Evaluator$Attribute",
++        "org.jsoup.select.Evaluator$AttributeKeyPair",
++        "org.jsoup.select.Evaluator$AttributeStarting",
++        "org.jsoup.select.Evaluator$AttributeWithValue",
++        "org.jsoup.select.Evaluator$AttributeWithValueContaining",
++        "org.jsoup.select.Evaluator$AttributeWithValueEnding",
++        "org.jsoup.select.Evaluator$AttributeWithValueMatching",
++        "org.jsoup.select.Evaluator$AttributeWithValueNot",
++        "org.jsoup.select.Evaluator$AttributeWithValueStarting",
++        "org.jsoup.select.Evaluator$Class",
++        "org.jsoup.select.Evaluator$ContainsData",
++        "org.jsoup.select.Evaluator$ContainsOwnText",
++        "org.jsoup.select.Evaluator$ContainsText",
++        "org.jsoup.select.Evaluator$ContainsWholeOwnText",
++        "org.jsoup.select.Evaluator$ContainsWholeText",
++        "org.jsoup.select.Evaluator$CssNthEvaluator",
++        "org.jsoup.select.Evaluator$Id",
++        "org.jsoup.select.Evaluator$IndexEquals",
++        "org.jsoup.select.Evaluator$IndexEvaluator",
++        "org.jsoup.select.Evaluator$IndexGreaterThan",
++        "org.jsoup.select.Evaluator$IndexLessThan",
++        "org.jsoup.select.Evaluator$IsEmpty",
++        "org.jsoup.select.Evaluator$IsFirstChild",
++        "org.jsoup.select.Evaluator$IsFirstOfType",
++        "org.jsoup.select.Evaluator$IsLastChild",
++        "org.jsoup.select.Evaluator$IsLastOfType",
++        "org.jsoup.select.Evaluator$IsNthChild",
++        "org.jsoup.select.Evaluator$IsNthLastChild",
++        "org.jsoup.select.Evaluator$IsNthLastOfType",
++        "org.jsoup.select.Evaluator$IsNthOfType",
++        "org.jsoup.select.Evaluator$IsOnlyChild",
++        "org.jsoup.select.Evaluator$IsOnlyOfType",
++        "org.jsoup.select.Evaluator$IsRoot",
++        "org.jsoup.select.Evaluator$MatchText",
++        "org.jsoup.select.Evaluator$Matches",
++        "org.jsoup.select.Evaluator$MatchesOwn",
++        "org.jsoup.select.Evaluator$MatchesWholeOwnText",
++        "org.jsoup.select.Evaluator$MatchesWholeText",
++        "org.jsoup.select.Evaluator$Tag",
++        "org.jsoup.select.Evaluator$TagStartsWith",
++        "org.jsoup.select.NodeEvaluator",
++        "org.jsoup.select.NodeEvaluator$BlankValue",
++        "org.jsoup.select.NodeEvaluator$ContainsValue",
++        "org.jsoup.select.NodeEvaluator$InstanceType",
++        "org.jsoup.select.NodeEvaluator$MatchesValue",
++        "org.jsoup.select.NodeTraversor",
++        "org.jsoup.select.NodeVisitor",
++        "org.jsoup.select.QueryParser",
++        "org.jsoup.select.Selector",
++        "org.jsoup.select.Selector$SelectorParseException",
++        "org.jsoup.select.StructuralEvaluator",
++        "org.jsoup.select.StructuralEvaluator$Ancestor",
++        "org.jsoup.select.StructuralEvaluator$ImmediateParentRun",
++        "org.jsoup.select.StructuralEvaluator$ImmediatePreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Not",
++        "org.jsoup.select.StructuralEvaluator$PreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Root"
++      ]
++    },
++    "new": {
++      "commit": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
++      "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++      "callerClassSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++      "classpath": [
++        "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++        "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59"
++      ],
++      "dependency": "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "clientArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "0710d30dc1be4835f37f390a8c4f765566f99b3726ff4fd5dad29a1a2738123e",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "\u00a9-|\u00a9-"
++            },
++            {
++              "return": "\u00a9-|\u00a9-"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.jsoup.Connection",
++        "org.jsoup.Jsoup",
++        "org.jsoup.helper.DataUtil",
++        "org.jsoup.helper.Validate",
++        "org.jsoup.helper.ValidationException",
++        "org.jsoup.internal.ControllableInputStream",
++        "org.jsoup.internal.Normalizer",
++        "org.jsoup.internal.SharedConstants",
++        "org.jsoup.internal.SimpleStreamReader",
++        "org.jsoup.internal.SoftPool",
++        "org.jsoup.internal.StringUtil",
++        "org.jsoup.nodes.Attributes",
++        "org.jsoup.nodes.CDataNode",
++        "org.jsoup.nodes.Comment",
++        "org.jsoup.nodes.DataNode",
++        "org.jsoup.nodes.Document",
++        "org.jsoup.nodes.Document$OutputSettings",
++        "org.jsoup.nodes.Document$OutputSettings$Syntax",
++        "org.jsoup.nodes.Document$QuirksMode",
++        "org.jsoup.nodes.DocumentType",
++        "org.jsoup.nodes.Element",
++        "org.jsoup.nodes.Element$NodeList",
++        "org.jsoup.nodes.Element$TextAccumulator",
++        "org.jsoup.nodes.Entities",
++        "org.jsoup.nodes.Entities$EscapeMode",
++        "org.jsoup.nodes.EntitiesData",
++        "org.jsoup.nodes.FormElement",
++        "org.jsoup.nodes.LeafNode",
++        "org.jsoup.nodes.LeafNode$TrackedValue",
++        "org.jsoup.nodes.Node",
++        "org.jsoup.nodes.NodeIterator",
++        "org.jsoup.nodes.NodeUtils",
++        "org.jsoup.nodes.TextNode",
++        "org.jsoup.nodes.XmlDeclaration",
++        "org.jsoup.parser.CharacterReader",
++        "org.jsoup.parser.HtmlTagOptions",
++        "org.jsoup.parser.HtmlTreeBuilder",
++        "org.jsoup.parser.HtmlTreeBuilderState",
++        "org.jsoup.parser.HtmlTreeBuilderState$1",
++        "org.jsoup.parser.HtmlTreeBuilderState$10",
++        "org.jsoup.parser.HtmlTreeBuilderState$11",
++        "org.jsoup.parser.HtmlTreeBuilderState$12",
++        "org.jsoup.parser.HtmlTreeBuilderState$13",
++        "org.jsoup.parser.HtmlTreeBuilderState$14",
++        "org.jsoup.parser.HtmlTreeBuilderState$15",
++        "org.jsoup.parser.HtmlTreeBuilderState$16",
++        "org.jsoup.parser.HtmlTreeBuilderState$17",
++        "org.jsoup.parser.HtmlTreeBuilderState$18",
++        "org.jsoup.parser.HtmlTreeBuilderState$19",
++        "org.jsoup.parser.HtmlTreeBuilderState$2",
++        "org.jsoup.parser.HtmlTreeBuilderState$20",
++        "org.jsoup.parser.HtmlTreeBuilderState$21",
++        "org.jsoup.parser.HtmlTreeBuilderState$22",
++        "org.jsoup.parser.HtmlTreeBuilderState$23",
++        "org.jsoup.parser.HtmlTreeBuilderState$24",
++        "org.jsoup.parser.HtmlTreeBuilderState$3",
++        "org.jsoup.parser.HtmlTreeBuilderState$4",
++        "org.jsoup.parser.HtmlTreeBuilderState$5",
++        "org.jsoup.parser.HtmlTreeBuilderState$6",
++        "org.jsoup.parser.HtmlTreeBuilderState$7",
++        "org.jsoup.parser.HtmlTreeBuilderState$8",
++        "org.jsoup.parser.HtmlTreeBuilderState$9",
++        "org.jsoup.parser.HtmlTreeBuilderState$Constants",
++        "org.jsoup.parser.ParseErrorList",
++        "org.jsoup.parser.ParseSettings",
++        "org.jsoup.parser.Parser",
++        "org.jsoup.parser.Tag",
++        "org.jsoup.parser.TagSet",
++        "org.jsoup.parser.Token",
++        "org.jsoup.parser.Token$CData",
++        "org.jsoup.parser.Token$Character",
++        "org.jsoup.parser.Token$Comment",
++        "org.jsoup.parser.Token$Doctype",
++        "org.jsoup.parser.Token$EOF",
++        "org.jsoup.parser.Token$EndTag",
++        "org.jsoup.parser.Token$StartTag",
++        "org.jsoup.parser.Token$Tag",
++        "org.jsoup.parser.Token$TokenType",
++        "org.jsoup.parser.Token$XmlDecl",
++        "org.jsoup.parser.TokenData",
++        "org.jsoup.parser.TokenQueue",
++        "org.jsoup.parser.Tokeniser",
++        "org.jsoup.parser.TokeniserState",
++        "org.jsoup.parser.TokeniserState$1",
++        "org.jsoup.parser.TokeniserState$10",
++        "org.jsoup.parser.TokeniserState$11",
++        "org.jsoup.parser.TokeniserState$12",
++        "org.jsoup.parser.TokeniserState$13",
++        "org.jsoup.parser.TokeniserState$14",
++        "org.jsoup.parser.TokeniserState$15",
++        "org.jsoup.parser.TokeniserState$16",
++        "org.jsoup.parser.TokeniserState$17",
++        "org.jsoup.parser.TokeniserState$18",
++        "org.jsoup.parser.TokeniserState$19",
++        "org.jsoup.parser.TokeniserState$2",
++        "org.jsoup.parser.TokeniserState$20",
++        "org.jsoup.parser.TokeniserState$21",
++        "org.jsoup.parser.TokeniserState$22",
++        "org.jsoup.parser.TokeniserState$23",
++        "org.jsoup.parser.TokeniserState$24",
++        "org.jsoup.parser.TokeniserState$25",
++        "org.jsoup.parser.TokeniserState$26",
++        "org.jsoup.parser.TokeniserState$27",
++        "org.jsoup.parser.TokeniserState$28",
++        "org.jsoup.parser.TokeniserState$29",
++        "org.jsoup.parser.TokeniserState$3",
++        "org.jsoup.parser.TokeniserState$30",
++        "org.jsoup.parser.TokeniserState$31",
++        "org.jsoup.parser.TokeniserState$32",
++        "org.jsoup.parser.TokeniserState$33",
++        "org.jsoup.parser.TokeniserState$34",
++        "org.jsoup.parser.TokeniserState$35",
++        "org.jsoup.parser.TokeniserState$36",
++        "org.jsoup.parser.TokeniserState$37",
++        "org.jsoup.parser.TokeniserState$38",
++        "org.jsoup.parser.TokeniserState$39",
++        "org.jsoup.parser.TokeniserState$4",
++        "org.jsoup.parser.TokeniserState$40",
++        "org.jsoup.parser.TokeniserState$41",
++        "org.jsoup.parser.TokeniserState$42",
++        "org.jsoup.parser.TokeniserState$43",
++        "org.jsoup.parser.TokeniserState$44",
++        "org.jsoup.parser.TokeniserState$45",
++        "org.jsoup.parser.TokeniserState$46",
++        "org.jsoup.parser.TokeniserState$47",
++        "org.jsoup.parser.TokeniserState$48",
++        "org.jsoup.parser.TokeniserState$49",
++        "org.jsoup.parser.TokeniserState$5",
++        "org.jsoup.parser.TokeniserState$50",
++        "org.jsoup.parser.TokeniserState$51",
++        "org.jsoup.parser.TokeniserState$52",
++        "org.jsoup.parser.TokeniserState$53",
++        "org.jsoup.parser.TokeniserState$54",
++        "org.jsoup.parser.TokeniserState$55",
++        "org.jsoup.parser.TokeniserState$56",
++        "org.jsoup.parser.TokeniserState$57",
++        "org.jsoup.parser.TokeniserState$58",
++        "org.jsoup.parser.TokeniserState$59",
++        "org.jsoup.parser.TokeniserState$6",
++        "org.jsoup.parser.TokeniserState$60",
++        "org.jsoup.parser.TokeniserState$61",
++        "org.jsoup.parser.TokeniserState$62",
++        "org.jsoup.parser.TokeniserState$63",
++        "org.jsoup.parser.TokeniserState$64",
++        "org.jsoup.parser.TokeniserState$65",
++        "org.jsoup.parser.TokeniserState$66",
++        "org.jsoup.parser.TokeniserState$67",
++        "org.jsoup.parser.TokeniserState$68",
++        "org.jsoup.parser.TokeniserState$69",
++        "org.jsoup.parser.TokeniserState$7",
++        "org.jsoup.parser.TokeniserState$8",
++        "org.jsoup.parser.TokeniserState$9",
++        "org.jsoup.parser.TreeBuilder",
++        "org.jsoup.parser.XmlTreeBuilder",
++        "org.jsoup.select.Collector",
++        "org.jsoup.select.CombiningEvaluator",
++        "org.jsoup.select.CombiningEvaluator$And",
++        "org.jsoup.select.CombiningEvaluator$Or",
++        "org.jsoup.select.Evaluator",
++        "org.jsoup.select.Evaluator$AllElements",
++        "org.jsoup.select.Evaluator$Attribute",
++        "org.jsoup.select.Evaluator$AttributeKeyPair",
++        "org.jsoup.select.Evaluator$AttributeStarting",
++        "org.jsoup.select.Evaluator$AttributeWithValue",
++        "org.jsoup.select.Evaluator$AttributeWithValueContaining",
++        "org.jsoup.select.Evaluator$AttributeWithValueEnding",
++        "org.jsoup.select.Evaluator$AttributeWithValueMatching",
++        "org.jsoup.select.Evaluator$AttributeWithValueNot",
++        "org.jsoup.select.Evaluator$AttributeWithValueStarting",
++        "org.jsoup.select.Evaluator$Class",
++        "org.jsoup.select.Evaluator$ContainsData",
++        "org.jsoup.select.Evaluator$ContainsOwnText",
++        "org.jsoup.select.Evaluator$ContainsText",
++        "org.jsoup.select.Evaluator$ContainsWholeOwnText",
++        "org.jsoup.select.Evaluator$ContainsWholeText",
++        "org.jsoup.select.Evaluator$CssNthEvaluator",
++        "org.jsoup.select.Evaluator$Id",
++        "org.jsoup.select.Evaluator$IndexEquals",
++        "org.jsoup.select.Evaluator$IndexEvaluator",
++        "org.jsoup.select.Evaluator$IndexGreaterThan",
++        "org.jsoup.select.Evaluator$IndexLessThan",
++        "org.jsoup.select.Evaluator$IsEmpty",
++        "org.jsoup.select.Evaluator$IsFirstChild",
++        "org.jsoup.select.Evaluator$IsFirstOfType",
++        "org.jsoup.select.Evaluator$IsLastChild",
++        "org.jsoup.select.Evaluator$IsLastOfType",
++        "org.jsoup.select.Evaluator$IsNthChild",
++        "org.jsoup.select.Evaluator$IsNthLastChild",
++        "org.jsoup.select.Evaluator$IsNthLastOfType",
++        "org.jsoup.select.Evaluator$IsNthOfType",
++        "org.jsoup.select.Evaluator$IsOnlyChild",
++        "org.jsoup.select.Evaluator$IsOnlyOfType",
++        "org.jsoup.select.Evaluator$IsRoot",
++        "org.jsoup.select.Evaluator$MatchText",
++        "org.jsoup.select.Evaluator$Matches",
++        "org.jsoup.select.Evaluator$MatchesOwn",
++        "org.jsoup.select.Evaluator$MatchesWholeOwnText",
++        "org.jsoup.select.Evaluator$MatchesWholeText",
++        "org.jsoup.select.Evaluator$Tag",
++        "org.jsoup.select.Evaluator$TagStartsWith",
++        "org.jsoup.select.NodeEvaluator",
++        "org.jsoup.select.NodeEvaluator$BlankValue",
++        "org.jsoup.select.NodeEvaluator$ContainsValue",
++        "org.jsoup.select.NodeEvaluator$InstanceType",
++        "org.jsoup.select.NodeEvaluator$MatchesValue",
++        "org.jsoup.select.NodeTraversor",
++        "org.jsoup.select.NodeVisitor",
++        "org.jsoup.select.QueryParser",
++        "org.jsoup.select.Selector",
++        "org.jsoup.select.Selector$SelectorParseException",
++        "org.jsoup.select.StructuralEvaluator",
++        "org.jsoup.select.StructuralEvaluator$Ancestor",
++        "org.jsoup.select.StructuralEvaluator$ImmediateParentRun",
++        "org.jsoup.select.StructuralEvaluator$ImmediatePreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Not",
++        "org.jsoup.select.StructuralEvaluator$PreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Root"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.278
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/receipts/a8824def80d95c1f5319123c11ccf0d01e19c55dbf7c93955170626fc657bdcd.json
+@@ -0,0 +1,591 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Pass `\"&copy-\"`.",
++  "domainBasis": "HTML\u2019s historical attribute exception for a missing semicolon applies before an ASCII alphanumeric or equals sign. A hyphen satisfies neither condition.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "&copy-"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++      "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++      "callerClassSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++      "classpath": [
++        "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++        "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c"
++      ],
++      "dependency": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "clientArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6840295cd2f811d79f7d242e5302509ddb386e238a8ed9e58579899ff6d13f7d",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "&copy-"
++            },
++            {
++              "return": "&copy-"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.jsoup.helper.DataUtil",
++        "org.jsoup.helper.Validate",
++        "org.jsoup.helper.ValidationException",
++        "org.jsoup.internal.ControllableInputStream",
++        "org.jsoup.internal.Normalizer",
++        "org.jsoup.internal.SharedConstants",
++        "org.jsoup.internal.SimpleStreamReader",
++        "org.jsoup.internal.SoftPool",
++        "org.jsoup.internal.StringUtil",
++        "org.jsoup.nodes.Attributes",
++        "org.jsoup.nodes.CDataNode",
++        "org.jsoup.nodes.Comment",
++        "org.jsoup.nodes.DataNode",
++        "org.jsoup.nodes.Document",
++        "org.jsoup.nodes.Document$OutputSettings",
++        "org.jsoup.nodes.Document$OutputSettings$Syntax",
++        "org.jsoup.nodes.Document$QuirksMode",
++        "org.jsoup.nodes.DocumentType",
++        "org.jsoup.nodes.Element",
++        "org.jsoup.nodes.Element$NodeList",
++        "org.jsoup.nodes.Entities",
++        "org.jsoup.nodes.Entities$EscapeMode",
++        "org.jsoup.nodes.EntitiesData",
++        "org.jsoup.nodes.FormElement",
++        "org.jsoup.nodes.LeafNode",
++        "org.jsoup.nodes.Node",
++        "org.jsoup.nodes.TextNode",
++        "org.jsoup.nodes.XmlDeclaration",
++        "org.jsoup.parser.CharacterReader",
++        "org.jsoup.parser.HtmlTagOptions",
++        "org.jsoup.parser.HtmlTreeBuilder",
++        "org.jsoup.parser.HtmlTreeBuilderState",
++        "org.jsoup.parser.HtmlTreeBuilderState$1",
++        "org.jsoup.parser.HtmlTreeBuilderState$10",
++        "org.jsoup.parser.HtmlTreeBuilderState$11",
++        "org.jsoup.parser.HtmlTreeBuilderState$12",
++        "org.jsoup.parser.HtmlTreeBuilderState$13",
++        "org.jsoup.parser.HtmlTreeBuilderState$14",
++        "org.jsoup.parser.HtmlTreeBuilderState$15",
++        "org.jsoup.parser.HtmlTreeBuilderState$16",
++        "org.jsoup.parser.HtmlTreeBuilderState$17",
++        "org.jsoup.parser.HtmlTreeBuilderState$18",
++        "org.jsoup.parser.HtmlTreeBuilderState$19",
++        "org.jsoup.parser.HtmlTreeBuilderState$2",
++        "org.jsoup.parser.HtmlTreeBuilderState$20",
++        "org.jsoup.parser.HtmlTreeBuilderState$21",
++        "org.jsoup.parser.HtmlTreeBuilderState$22",
++        "org.jsoup.parser.HtmlTreeBuilderState$23",
++        "org.jsoup.parser.HtmlTreeBuilderState$3",
++        "org.jsoup.parser.HtmlTreeBuilderState$4",
++        "org.jsoup.parser.HtmlTreeBuilderState$5",
++        "org.jsoup.parser.HtmlTreeBuilderState$6",
++        "org.jsoup.parser.HtmlTreeBuilderState$7",
++        "org.jsoup.parser.HtmlTreeBuilderState$8",
++        "org.jsoup.parser.HtmlTreeBuilderState$9",
++        "org.jsoup.parser.ParseErrorList",
++        "org.jsoup.parser.ParseSettings",
++        "org.jsoup.parser.Parser",
++        "org.jsoup.parser.Tag",
++        "org.jsoup.parser.TagSet",
++        "org.jsoup.parser.Token",
++        "org.jsoup.parser.Token$CData",
++        "org.jsoup.parser.Token$Character",
++        "org.jsoup.parser.Token$Comment",
++        "org.jsoup.parser.Token$Doctype",
++        "org.jsoup.parser.Token$EOF",
++        "org.jsoup.parser.Token$EndTag",
++        "org.jsoup.parser.Token$StartTag",
++        "org.jsoup.parser.Token$Tag",
++        "org.jsoup.parser.Token$TokenType",
++        "org.jsoup.parser.Token$XmlDecl",
++        "org.jsoup.parser.TokenData",
++        "org.jsoup.parser.TokenQueue",
++        "org.jsoup.parser.Tokeniser",
++        "org.jsoup.parser.TokeniserState",
++        "org.jsoup.parser.TokeniserState$1",
++        "org.jsoup.parser.TokeniserState$10",
++        "org.jsoup.parser.TokeniserState$11",
++        "org.jsoup.parser.TokeniserState$12",
++        "org.jsoup.parser.TokeniserState$13",
++        "org.jsoup.parser.TokeniserState$14",
++        "org.jsoup.parser.TokeniserState$15",
++        "org.jsoup.parser.TokeniserState$16",
++        "org.jsoup.parser.TokeniserState$17",
++        "org.jsoup.parser.TokeniserState$18",
++        "org.jsoup.parser.TokeniserState$19",
++        "org.jsoup.parser.TokeniserState$2",
++        "org.jsoup.parser.TokeniserState$20",
++        "org.jsoup.parser.TokeniserState$21",
++        "org.jsoup.parser.TokeniserState$22",
++        "org.jsoup.parser.TokeniserState$23",
++        "org.jsoup.parser.TokeniserState$24",
++        "org.jsoup.parser.TokeniserState$25",
++        "org.jsoup.parser.TokeniserState$26",
++        "org.jsoup.parser.TokeniserState$27",
++        "org.jsoup.parser.TokeniserState$28",
++        "org.jsoup.parser.TokeniserState$29",
++        "org.jsoup.parser.TokeniserState$3",
++        "org.jsoup.parser.TokeniserState$30",
++        "org.jsoup.parser.TokeniserState$31",
++        "org.jsoup.parser.TokeniserState$32",
++        "org.jsoup.parser.TokeniserState$33",
++        "org.jsoup.parser.TokeniserState$34",
++        "org.jsoup.parser.TokeniserState$35",
++        "org.jsoup.parser.TokeniserState$36",
++        "org.jsoup.parser.TokeniserState$37",
++        "org.jsoup.parser.TokeniserState$38",
++        "org.jsoup.parser.TokeniserState$39",
++        "org.jsoup.parser.TokeniserState$4",
++        "org.jsoup.parser.TokeniserState$40",
++        "org.jsoup.parser.TokeniserState$41",
++        "org.jsoup.parser.TokeniserState$42",
++        "org.jsoup.parser.TokeniserState$43",
++        "org.jsoup.parser.TokeniserState$44",
++        "org.jsoup.parser.TokeniserState$45",
++        "org.jsoup.parser.TokeniserState$46",
++        "org.jsoup.parser.TokeniserState$47",
++        "org.jsoup.parser.TokeniserState$48",
++        "org.jsoup.parser.TokeniserState$49",
++        "org.jsoup.parser.TokeniserState$5",
++        "org.jsoup.parser.TokeniserState$50",
++        "org.jsoup.parser.TokeniserState$51",
++        "org.jsoup.parser.TokeniserState$52",
++        "org.jsoup.parser.TokeniserState$53",
++        "org.jsoup.parser.TokeniserState$54",
++        "org.jsoup.parser.TokeniserState$55",
++        "org.jsoup.parser.TokeniserState$56",
++        "org.jsoup.parser.TokeniserState$57",
++        "org.jsoup.parser.TokeniserState$58",
++        "org.jsoup.parser.TokeniserState$59",
++        "org.jsoup.parser.TokeniserState$6",
++        "org.jsoup.parser.TokeniserState$60",
++        "org.jsoup.parser.TokeniserState$61",
++        "org.jsoup.parser.TokeniserState$62",
++        "org.jsoup.parser.TokeniserState$63",
++        "org.jsoup.parser.TokeniserState$64",
++        "org.jsoup.parser.TokeniserState$65",
++        "org.jsoup.parser.TokeniserState$66",
++        "org.jsoup.parser.TokeniserState$67",
++        "org.jsoup.parser.TokeniserState$68",
++        "org.jsoup.parser.TokeniserState$69",
++        "org.jsoup.parser.TokeniserState$7",
++        "org.jsoup.parser.TokeniserState$8",
++        "org.jsoup.parser.TokeniserState$9",
++        "org.jsoup.parser.TreeBuilder",
++        "org.jsoup.parser.XmlTreeBuilder",
++        "org.jsoup.select.CombiningEvaluator",
++        "org.jsoup.select.CombiningEvaluator$And",
++        "org.jsoup.select.CombiningEvaluator$Or",
++        "org.jsoup.select.Evaluator",
++        "org.jsoup.select.Evaluator$AllElements",
++        "org.jsoup.select.Evaluator$Attribute",
++        "org.jsoup.select.Evaluator$AttributeKeyPair",
++        "org.jsoup.select.Evaluator$AttributeStarting",
++        "org.jsoup.select.Evaluator$AttributeWithValue",
++        "org.jsoup.select.Evaluator$AttributeWithValueContaining",
++        "org.jsoup.select.Evaluator$AttributeWithValueEnding",
++        "org.jsoup.select.Evaluator$AttributeWithValueMatching",
++        "org.jsoup.select.Evaluator$AttributeWithValueNot",
++        "org.jsoup.select.Evaluator$AttributeWithValueStarting",
++        "org.jsoup.select.Evaluator$Class",
++        "org.jsoup.select.Evaluator$ContainsData",
++        "org.jsoup.select.Evaluator$ContainsOwnText",
++        "org.jsoup.select.Evaluator$ContainsText",
++        "org.jsoup.select.Evaluator$ContainsWholeOwnText",
++        "org.jsoup.select.Evaluator$ContainsWholeText",
++        "org.jsoup.select.Evaluator$CssNthEvaluator",
++        "org.jsoup.select.Evaluator$Id",
++        "org.jsoup.select.Evaluator$IndexEquals",
++        "org.jsoup.select.Evaluator$IndexEvaluator",
++        "org.jsoup.select.Evaluator$IndexGreaterThan",
++        "org.jsoup.select.Evaluator$IndexLessThan",
++        "org.jsoup.select.Evaluator$IsEmpty",
++        "org.jsoup.select.Evaluator$IsFirstChild",
++        "org.jsoup.select.Evaluator$IsFirstOfType",
++        "org.jsoup.select.Evaluator$IsLastChild",
++        "org.jsoup.select.Evaluator$IsLastOfType",
++        "org.jsoup.select.Evaluator$IsNthChild",
++        "org.jsoup.select.Evaluator$IsNthLastChild",
++        "org.jsoup.select.Evaluator$IsNthLastOfType",
++        "org.jsoup.select.Evaluator$IsNthOfType",
++        "org.jsoup.select.Evaluator$IsOnlyChild",
++        "org.jsoup.select.Evaluator$IsOnlyOfType",
++        "org.jsoup.select.Evaluator$IsRoot",
++        "org.jsoup.select.Evaluator$MatchText",
++        "org.jsoup.select.Evaluator$Matches",
++        "org.jsoup.select.Evaluator$MatchesOwn",
++        "org.jsoup.select.Evaluator$MatchesWholeOwnText",
++        "org.jsoup.select.Evaluator$MatchesWholeText",
++        "org.jsoup.select.Evaluator$Tag",
++        "org.jsoup.select.Evaluator$TagStartsWith",
++        "org.jsoup.select.NodeEvaluator",
++        "org.jsoup.select.NodeEvaluator$BlankValue",
++        "org.jsoup.select.NodeEvaluator$ContainsValue",
++        "org.jsoup.select.NodeEvaluator$InstanceType",
++        "org.jsoup.select.NodeEvaluator$MatchesValue",
++        "org.jsoup.select.QueryParser",
++        "org.jsoup.select.Selector",
++        "org.jsoup.select.Selector$SelectorParseException",
++        "org.jsoup.select.StructuralEvaluator",
++        "org.jsoup.select.StructuralEvaluator$Ancestor",
++        "org.jsoup.select.StructuralEvaluator$ImmediateParentRun",
++        "org.jsoup.select.StructuralEvaluator$ImmediatePreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Not",
++        "org.jsoup.select.StructuralEvaluator$PreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Root"
++      ]
++    },
++    "new": {
++      "commit": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
++      "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++      "callerClassSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++      "classpath": [
++        "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++        "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59"
++      ],
++      "dependency": "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "clientArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "0710d30dc1be4835f37f390a8c4f765566f99b3726ff4fd5dad29a1a2738123e",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "\u00a9-"
++            },
++            {
++              "return": "\u00a9-"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.jsoup.helper.DataUtil",
++        "org.jsoup.helper.Validate",
++        "org.jsoup.helper.ValidationException",
++        "org.jsoup.internal.ControllableInputStream",
++        "org.jsoup.internal.Normalizer",
++        "org.jsoup.internal.SharedConstants",
++        "org.jsoup.internal.SimpleStreamReader",
++        "org.jsoup.internal.SoftPool",
++        "org.jsoup.internal.StringUtil",
++        "org.jsoup.nodes.Attributes",
++        "org.jsoup.nodes.CDataNode",
++        "org.jsoup.nodes.Comment",
++        "org.jsoup.nodes.DataNode",
++        "org.jsoup.nodes.Document",
++        "org.jsoup.nodes.Document$OutputSettings",
++        "org.jsoup.nodes.Document$OutputSettings$Syntax",
++        "org.jsoup.nodes.Document$QuirksMode",
++        "org.jsoup.nodes.DocumentType",
++        "org.jsoup.nodes.Element",
++        "org.jsoup.nodes.Element$NodeList",
++        "org.jsoup.nodes.Entities",
++        "org.jsoup.nodes.Entities$EscapeMode",
++        "org.jsoup.nodes.EntitiesData",
++        "org.jsoup.nodes.FormElement",
++        "org.jsoup.nodes.LeafNode",
++        "org.jsoup.nodes.Node",
++        "org.jsoup.nodes.TextNode",
++        "org.jsoup.nodes.XmlDeclaration",
++        "org.jsoup.parser.CharacterReader",
++        "org.jsoup.parser.HtmlTagOptions",
++        "org.jsoup.parser.HtmlTreeBuilder",
++        "org.jsoup.parser.HtmlTreeBuilderState",
++        "org.jsoup.parser.HtmlTreeBuilderState$1",
++        "org.jsoup.parser.HtmlTreeBuilderState$10",
++        "org.jsoup.parser.HtmlTreeBuilderState$11",
++        "org.jsoup.parser.HtmlTreeBuilderState$12",
++        "org.jsoup.parser.HtmlTreeBuilderState$13",
++        "org.jsoup.parser.HtmlTreeBuilderState$14",
++        "org.jsoup.parser.HtmlTreeBuilderState$15",
++        "org.jsoup.parser.HtmlTreeBuilderState$16",
++        "org.jsoup.parser.HtmlTreeBuilderState$17",
++        "org.jsoup.parser.HtmlTreeBuilderState$18",
++        "org.jsoup.parser.HtmlTreeBuilderState$19",
++        "org.jsoup.parser.HtmlTreeBuilderState$2",
++        "org.jsoup.parser.HtmlTreeBuilderState$20",
++        "org.jsoup.parser.HtmlTreeBuilderState$21",
++        "org.jsoup.parser.HtmlTreeBuilderState$22",
++        "org.jsoup.parser.HtmlTreeBuilderState$23",
++        "org.jsoup.parser.HtmlTreeBuilderState$3",
++        "org.jsoup.parser.HtmlTreeBuilderState$4",
++        "org.jsoup.parser.HtmlTreeBuilderState$5",
++        "org.jsoup.parser.HtmlTreeBuilderState$6",
++        "org.jsoup.parser.HtmlTreeBuilderState$7",
++        "org.jsoup.parser.HtmlTreeBuilderState$8",
++        "org.jsoup.parser.HtmlTreeBuilderState$9",
++        "org.jsoup.parser.ParseErrorList",
++        "org.jsoup.parser.ParseSettings",
++        "org.jsoup.parser.Parser",
++        "org.jsoup.parser.Tag",
++        "org.jsoup.parser.TagSet",
++        "org.jsoup.parser.Token",
++        "org.jsoup.parser.Token$CData",
++        "org.jsoup.parser.Token$Character",
++        "org.jsoup.parser.Token$Comment",
++        "org.jsoup.parser.Token$Doctype",
++        "org.jsoup.parser.Token$EOF",
++        "org.jsoup.parser.Token$EndTag",
++        "org.jsoup.parser.Token$StartTag",
++        "org.jsoup.parser.Token$Tag",
++        "org.jsoup.parser.Token$TokenType",
++        "org.jsoup.parser.Token$XmlDecl",
++        "org.jsoup.parser.TokenData",
++        "org.jsoup.parser.TokenQueue",
++        "org.jsoup.parser.Tokeniser",
++        "org.jsoup.parser.TokeniserState",
++        "org.jsoup.parser.TokeniserState$1",
++        "org.jsoup.parser.TokeniserState$10",
++        "org.jsoup.parser.TokeniserState$11",
++        "org.jsoup.parser.TokeniserState$12",
++        "org.jsoup.parser.TokeniserState$13",
++        "org.jsoup.parser.TokeniserState$14",
++        "org.jsoup.parser.TokeniserState$15",
++        "org.jsoup.parser.TokeniserState$16",
++        "org.jsoup.parser.TokeniserState$17",
++        "org.jsoup.parser.TokeniserState$18",
++        "org.jsoup.parser.TokeniserState$19",
++        "org.jsoup.parser.TokeniserState$2",
++        "org.jsoup.parser.TokeniserState$20",
++        "org.jsoup.parser.TokeniserState$21",
++        "org.jsoup.parser.TokeniserState$22",
++        "org.jsoup.parser.TokeniserState$23",
++        "org.jsoup.parser.TokeniserState$24",
++        "org.jsoup.parser.TokeniserState$25",
++        "org.jsoup.parser.TokeniserState$26",
++        "org.jsoup.parser.TokeniserState$27",
++        "org.jsoup.parser.TokeniserState$28",
++        "org.jsoup.parser.TokeniserState$29",
++        "org.jsoup.parser.TokeniserState$3",
++        "org.jsoup.parser.TokeniserState$30",
++        "org.jsoup.parser.TokeniserState$31",
++        "org.jsoup.parser.TokeniserState$32",
++        "org.jsoup.parser.TokeniserState$33",
++        "org.jsoup.parser.TokeniserState$34",
++        "org.jsoup.parser.TokeniserState$35",
++        "org.jsoup.parser.TokeniserState$36",
++        "org.jsoup.parser.TokeniserState$37",
++        "org.jsoup.parser.TokeniserState$38",
++        "org.jsoup.parser.TokeniserState$39",
++        "org.jsoup.parser.TokeniserState$4",
++        "org.jsoup.parser.TokeniserState$40",
++        "org.jsoup.parser.TokeniserState$41",
++        "org.jsoup.parser.TokeniserState$42",
++        "org.jsoup.parser.TokeniserState$43",
++        "org.jsoup.parser.TokeniserState$44",
++        "org.jsoup.parser.TokeniserState$45",
++        "org.jsoup.parser.TokeniserState$46",
++        "org.jsoup.parser.TokeniserState$47",
++        "org.jsoup.parser.TokeniserState$48",
++        "org.jsoup.parser.TokeniserState$49",
++        "org.jsoup.parser.TokeniserState$5",
++        "org.jsoup.parser.TokeniserState$50",
++        "org.jsoup.parser.TokeniserState$51",
++        "org.jsoup.parser.TokeniserState$52",
++        "org.jsoup.parser.TokeniserState$53",
++        "org.jsoup.parser.TokeniserState$54",
++        "org.jsoup.parser.TokeniserState$55",
++        "org.jsoup.parser.TokeniserState$56",
++        "org.jsoup.parser.TokeniserState$57",
++        "org.jsoup.parser.TokeniserState$58",
++        "org.jsoup.parser.TokeniserState$59",
++        "org.jsoup.parser.TokeniserState$6",
++        "org.jsoup.parser.TokeniserState$60",
++        "org.jsoup.parser.TokeniserState$61",
++        "org.jsoup.parser.TokeniserState$62",
++        "org.jsoup.parser.TokeniserState$63",
++        "org.jsoup.parser.TokeniserState$64",
++        "org.jsoup.parser.TokeniserState$65",
++        "org.jsoup.parser.TokeniserState$66",
++        "org.jsoup.parser.TokeniserState$67",
++        "org.jsoup.parser.TokeniserState$68",
++        "org.jsoup.parser.TokeniserState$69",
++        "org.jsoup.parser.TokeniserState$7",
++        "org.jsoup.parser.TokeniserState$8",
++        "org.jsoup.parser.TokeniserState$9",
++        "org.jsoup.parser.TreeBuilder",
++        "org.jsoup.parser.XmlTreeBuilder",
++        "org.jsoup.select.CombiningEvaluator",
++        "org.jsoup.select.CombiningEvaluator$And",
++        "org.jsoup.select.CombiningEvaluator$Or",
++        "org.jsoup.select.Evaluator",
++        "org.jsoup.select.Evaluator$AllElements",
++        "org.jsoup.select.Evaluator$Attribute",
++        "org.jsoup.select.Evaluator$AttributeKeyPair",
++        "org.jsoup.select.Evaluator$AttributeStarting",
++        "org.jsoup.select.Evaluator$AttributeWithValue",
++        "org.jsoup.select.Evaluator$AttributeWithValueContaining",
++        "org.jsoup.select.Evaluator$AttributeWithValueEnding",
++        "org.jsoup.select.Evaluator$AttributeWithValueMatching",
++        "org.jsoup.select.Evaluator$AttributeWithValueNot",
++        "org.jsoup.select.Evaluator$AttributeWithValueStarting",
++        "org.jsoup.select.Evaluator$Class",
++        "org.jsoup.select.Evaluator$ContainsData",
++        "org.jsoup.select.Evaluator$ContainsOwnText",
++        "org.jsoup.select.Evaluator$ContainsText",
++        "org.jsoup.select.Evaluator$ContainsWholeOwnText",
++        "org.jsoup.select.Evaluator$ContainsWholeText",
++        "org.jsoup.select.Evaluator$CssNthEvaluator",
++        "org.jsoup.select.Evaluator$Id",
++        "org.jsoup.select.Evaluator$IndexEquals",
++        "org.jsoup.select.Evaluator$IndexEvaluator",
++        "org.jsoup.select.Evaluator$IndexGreaterThan",
++        "org.jsoup.select.Evaluator$IndexLessThan",
++        "org.jsoup.select.Evaluator$IsEmpty",
++        "org.jsoup.select.Evaluator$IsFirstChild",
++        "org.jsoup.select.Evaluator$IsFirstOfType",
++        "org.jsoup.select.Evaluator$IsLastChild",
++        "org.jsoup.select.Evaluator$IsLastOfType",
++        "org.jsoup.select.Evaluator$IsNthChild",
++        "org.jsoup.select.Evaluator$IsNthLastChild",
++        "org.jsoup.select.Evaluator$IsNthLastOfType",
++        "org.jsoup.select.Evaluator$IsNthOfType",
++        "org.jsoup.select.Evaluator$IsOnlyChild",
++        "org.jsoup.select.Evaluator$IsOnlyOfType",
++        "org.jsoup.select.Evaluator$IsRoot",
++        "org.jsoup.select.Evaluator$MatchText",
++        "org.jsoup.select.Evaluator$Matches",
++        "org.jsoup.select.Evaluator$MatchesOwn",
++        "org.jsoup.select.Evaluator$MatchesWholeOwnText",
++        "org.jsoup.select.Evaluator$MatchesWholeText",
++        "org.jsoup.select.Evaluator$Tag",
++        "org.jsoup.select.Evaluator$TagStartsWith",
++        "org.jsoup.select.NodeEvaluator",
++        "org.jsoup.select.NodeEvaluator$BlankValue",
++        "org.jsoup.select.NodeEvaluator$ContainsValue",
++        "org.jsoup.select.NodeEvaluator$InstanceType",
++        "org.jsoup.select.NodeEvaluator$MatchesValue",
++        "org.jsoup.select.QueryParser",
++        "org.jsoup.select.Selector",
++        "org.jsoup.select.Selector$SelectorParseException",
++        "org.jsoup.select.StructuralEvaluator",
++        "org.jsoup.select.StructuralEvaluator$Ancestor",
++        "org.jsoup.select.StructuralEvaluator$ImmediateParentRun",
++        "org.jsoup.select.StructuralEvaluator$ImmediatePreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Not",
++        "org.jsoup.select.StructuralEvaluator$PreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Root"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 5.058
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/receipts/aba5324a2f497f24c3a4f7b1da2c55eb32dcd2cdf36c14510e17bdebaa6bd1eb.json
+@@ -0,0 +1,591 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Replace only the following hyphen with underscore.",
++  "domainBasis": "Underscore is likewise outside the attribute exception.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "&copy_"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++      "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++      "callerClassSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++      "classpath": [
++        "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++        "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c"
++      ],
++      "dependency": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "clientArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "6840295cd2f811d79f7d242e5302509ddb386e238a8ed9e58579899ff6d13f7d",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "&copy_"
++            },
++            {
++              "return": "&copy_"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.jsoup.helper.DataUtil",
++        "org.jsoup.helper.Validate",
++        "org.jsoup.helper.ValidationException",
++        "org.jsoup.internal.ControllableInputStream",
++        "org.jsoup.internal.Normalizer",
++        "org.jsoup.internal.SharedConstants",
++        "org.jsoup.internal.SimpleStreamReader",
++        "org.jsoup.internal.SoftPool",
++        "org.jsoup.internal.StringUtil",
++        "org.jsoup.nodes.Attributes",
++        "org.jsoup.nodes.CDataNode",
++        "org.jsoup.nodes.Comment",
++        "org.jsoup.nodes.DataNode",
++        "org.jsoup.nodes.Document",
++        "org.jsoup.nodes.Document$OutputSettings",
++        "org.jsoup.nodes.Document$OutputSettings$Syntax",
++        "org.jsoup.nodes.Document$QuirksMode",
++        "org.jsoup.nodes.DocumentType",
++        "org.jsoup.nodes.Element",
++        "org.jsoup.nodes.Element$NodeList",
++        "org.jsoup.nodes.Entities",
++        "org.jsoup.nodes.Entities$EscapeMode",
++        "org.jsoup.nodes.EntitiesData",
++        "org.jsoup.nodes.FormElement",
++        "org.jsoup.nodes.LeafNode",
++        "org.jsoup.nodes.Node",
++        "org.jsoup.nodes.TextNode",
++        "org.jsoup.nodes.XmlDeclaration",
++        "org.jsoup.parser.CharacterReader",
++        "org.jsoup.parser.HtmlTagOptions",
++        "org.jsoup.parser.HtmlTreeBuilder",
++        "org.jsoup.parser.HtmlTreeBuilderState",
++        "org.jsoup.parser.HtmlTreeBuilderState$1",
++        "org.jsoup.parser.HtmlTreeBuilderState$10",
++        "org.jsoup.parser.HtmlTreeBuilderState$11",
++        "org.jsoup.parser.HtmlTreeBuilderState$12",
++        "org.jsoup.parser.HtmlTreeBuilderState$13",
++        "org.jsoup.parser.HtmlTreeBuilderState$14",
++        "org.jsoup.parser.HtmlTreeBuilderState$15",
++        "org.jsoup.parser.HtmlTreeBuilderState$16",
++        "org.jsoup.parser.HtmlTreeBuilderState$17",
++        "org.jsoup.parser.HtmlTreeBuilderState$18",
++        "org.jsoup.parser.HtmlTreeBuilderState$19",
++        "org.jsoup.parser.HtmlTreeBuilderState$2",
++        "org.jsoup.parser.HtmlTreeBuilderState$20",
++        "org.jsoup.parser.HtmlTreeBuilderState$21",
++        "org.jsoup.parser.HtmlTreeBuilderState$22",
++        "org.jsoup.parser.HtmlTreeBuilderState$23",
++        "org.jsoup.parser.HtmlTreeBuilderState$3",
++        "org.jsoup.parser.HtmlTreeBuilderState$4",
++        "org.jsoup.parser.HtmlTreeBuilderState$5",
++        "org.jsoup.parser.HtmlTreeBuilderState$6",
++        "org.jsoup.parser.HtmlTreeBuilderState$7",
++        "org.jsoup.parser.HtmlTreeBuilderState$8",
++        "org.jsoup.parser.HtmlTreeBuilderState$9",
++        "org.jsoup.parser.ParseErrorList",
++        "org.jsoup.parser.ParseSettings",
++        "org.jsoup.parser.Parser",
++        "org.jsoup.parser.Tag",
++        "org.jsoup.parser.TagSet",
++        "org.jsoup.parser.Token",
++        "org.jsoup.parser.Token$CData",
++        "org.jsoup.parser.Token$Character",
++        "org.jsoup.parser.Token$Comment",
++        "org.jsoup.parser.Token$Doctype",
++        "org.jsoup.parser.Token$EOF",
++        "org.jsoup.parser.Token$EndTag",
++        "org.jsoup.parser.Token$StartTag",
++        "org.jsoup.parser.Token$Tag",
++        "org.jsoup.parser.Token$TokenType",
++        "org.jsoup.parser.Token$XmlDecl",
++        "org.jsoup.parser.TokenData",
++        "org.jsoup.parser.TokenQueue",
++        "org.jsoup.parser.Tokeniser",
++        "org.jsoup.parser.TokeniserState",
++        "org.jsoup.parser.TokeniserState$1",
++        "org.jsoup.parser.TokeniserState$10",
++        "org.jsoup.parser.TokeniserState$11",
++        "org.jsoup.parser.TokeniserState$12",
++        "org.jsoup.parser.TokeniserState$13",
++        "org.jsoup.parser.TokeniserState$14",
++        "org.jsoup.parser.TokeniserState$15",
++        "org.jsoup.parser.TokeniserState$16",
++        "org.jsoup.parser.TokeniserState$17",
++        "org.jsoup.parser.TokeniserState$18",
++        "org.jsoup.parser.TokeniserState$19",
++        "org.jsoup.parser.TokeniserState$2",
++        "org.jsoup.parser.TokeniserState$20",
++        "org.jsoup.parser.TokeniserState$21",
++        "org.jsoup.parser.TokeniserState$22",
++        "org.jsoup.parser.TokeniserState$23",
++        "org.jsoup.parser.TokeniserState$24",
++        "org.jsoup.parser.TokeniserState$25",
++        "org.jsoup.parser.TokeniserState$26",
++        "org.jsoup.parser.TokeniserState$27",
++        "org.jsoup.parser.TokeniserState$28",
++        "org.jsoup.parser.TokeniserState$29",
++        "org.jsoup.parser.TokeniserState$3",
++        "org.jsoup.parser.TokeniserState$30",
++        "org.jsoup.parser.TokeniserState$31",
++        "org.jsoup.parser.TokeniserState$32",
++        "org.jsoup.parser.TokeniserState$33",
++        "org.jsoup.parser.TokeniserState$34",
++        "org.jsoup.parser.TokeniserState$35",
++        "org.jsoup.parser.TokeniserState$36",
++        "org.jsoup.parser.TokeniserState$37",
++        "org.jsoup.parser.TokeniserState$38",
++        "org.jsoup.parser.TokeniserState$39",
++        "org.jsoup.parser.TokeniserState$4",
++        "org.jsoup.parser.TokeniserState$40",
++        "org.jsoup.parser.TokeniserState$41",
++        "org.jsoup.parser.TokeniserState$42",
++        "org.jsoup.parser.TokeniserState$43",
++        "org.jsoup.parser.TokeniserState$44",
++        "org.jsoup.parser.TokeniserState$45",
++        "org.jsoup.parser.TokeniserState$46",
++        "org.jsoup.parser.TokeniserState$47",
++        "org.jsoup.parser.TokeniserState$48",
++        "org.jsoup.parser.TokeniserState$49",
++        "org.jsoup.parser.TokeniserState$5",
++        "org.jsoup.parser.TokeniserState$50",
++        "org.jsoup.parser.TokeniserState$51",
++        "org.jsoup.parser.TokeniserState$52",
++        "org.jsoup.parser.TokeniserState$53",
++        "org.jsoup.parser.TokeniserState$54",
++        "org.jsoup.parser.TokeniserState$55",
++        "org.jsoup.parser.TokeniserState$56",
++        "org.jsoup.parser.TokeniserState$57",
++        "org.jsoup.parser.TokeniserState$58",
++        "org.jsoup.parser.TokeniserState$59",
++        "org.jsoup.parser.TokeniserState$6",
++        "org.jsoup.parser.TokeniserState$60",
++        "org.jsoup.parser.TokeniserState$61",
++        "org.jsoup.parser.TokeniserState$62",
++        "org.jsoup.parser.TokeniserState$63",
++        "org.jsoup.parser.TokeniserState$64",
++        "org.jsoup.parser.TokeniserState$65",
++        "org.jsoup.parser.TokeniserState$66",
++        "org.jsoup.parser.TokeniserState$67",
++        "org.jsoup.parser.TokeniserState$68",
++        "org.jsoup.parser.TokeniserState$69",
++        "org.jsoup.parser.TokeniserState$7",
++        "org.jsoup.parser.TokeniserState$8",
++        "org.jsoup.parser.TokeniserState$9",
++        "org.jsoup.parser.TreeBuilder",
++        "org.jsoup.parser.XmlTreeBuilder",
++        "org.jsoup.select.CombiningEvaluator",
++        "org.jsoup.select.CombiningEvaluator$And",
++        "org.jsoup.select.CombiningEvaluator$Or",
++        "org.jsoup.select.Evaluator",
++        "org.jsoup.select.Evaluator$AllElements",
++        "org.jsoup.select.Evaluator$Attribute",
++        "org.jsoup.select.Evaluator$AttributeKeyPair",
++        "org.jsoup.select.Evaluator$AttributeStarting",
++        "org.jsoup.select.Evaluator$AttributeWithValue",
++        "org.jsoup.select.Evaluator$AttributeWithValueContaining",
++        "org.jsoup.select.Evaluator$AttributeWithValueEnding",
++        "org.jsoup.select.Evaluator$AttributeWithValueMatching",
++        "org.jsoup.select.Evaluator$AttributeWithValueNot",
++        "org.jsoup.select.Evaluator$AttributeWithValueStarting",
++        "org.jsoup.select.Evaluator$Class",
++        "org.jsoup.select.Evaluator$ContainsData",
++        "org.jsoup.select.Evaluator$ContainsOwnText",
++        "org.jsoup.select.Evaluator$ContainsText",
++        "org.jsoup.select.Evaluator$ContainsWholeOwnText",
++        "org.jsoup.select.Evaluator$ContainsWholeText",
++        "org.jsoup.select.Evaluator$CssNthEvaluator",
++        "org.jsoup.select.Evaluator$Id",
++        "org.jsoup.select.Evaluator$IndexEquals",
++        "org.jsoup.select.Evaluator$IndexEvaluator",
++        "org.jsoup.select.Evaluator$IndexGreaterThan",
++        "org.jsoup.select.Evaluator$IndexLessThan",
++        "org.jsoup.select.Evaluator$IsEmpty",
++        "org.jsoup.select.Evaluator$IsFirstChild",
++        "org.jsoup.select.Evaluator$IsFirstOfType",
++        "org.jsoup.select.Evaluator$IsLastChild",
++        "org.jsoup.select.Evaluator$IsLastOfType",
++        "org.jsoup.select.Evaluator$IsNthChild",
++        "org.jsoup.select.Evaluator$IsNthLastChild",
++        "org.jsoup.select.Evaluator$IsNthLastOfType",
++        "org.jsoup.select.Evaluator$IsNthOfType",
++        "org.jsoup.select.Evaluator$IsOnlyChild",
++        "org.jsoup.select.Evaluator$IsOnlyOfType",
++        "org.jsoup.select.Evaluator$IsRoot",
++        "org.jsoup.select.Evaluator$MatchText",
++        "org.jsoup.select.Evaluator$Matches",
++        "org.jsoup.select.Evaluator$MatchesOwn",
++        "org.jsoup.select.Evaluator$MatchesWholeOwnText",
++        "org.jsoup.select.Evaluator$MatchesWholeText",
++        "org.jsoup.select.Evaluator$Tag",
++        "org.jsoup.select.Evaluator$TagStartsWith",
++        "org.jsoup.select.NodeEvaluator",
++        "org.jsoup.select.NodeEvaluator$BlankValue",
++        "org.jsoup.select.NodeEvaluator$ContainsValue",
++        "org.jsoup.select.NodeEvaluator$InstanceType",
++        "org.jsoup.select.NodeEvaluator$MatchesValue",
++        "org.jsoup.select.QueryParser",
++        "org.jsoup.select.Selector",
++        "org.jsoup.select.Selector$SelectorParseException",
++        "org.jsoup.select.StructuralEvaluator",
++        "org.jsoup.select.StructuralEvaluator$Ancestor",
++        "org.jsoup.select.StructuralEvaluator$ImmediateParentRun",
++        "org.jsoup.select.StructuralEvaluator$ImmediatePreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Not",
++        "org.jsoup.select.StructuralEvaluator$PreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Root"
++      ]
++    },
++    "new": {
++      "commit": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
++      "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++      "callerClassSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++      "classpath": [
++        "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++        "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59"
++      ],
++      "dependency": "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "clientArtifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "0710d30dc1be4835f37f390a8c4f765566f99b3726ff4fd5dad29a1a2738123e",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "\u00a9_"
++            },
++            {
++              "return": "\u00a9_"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.jsoup.helper.DataUtil",
++        "org.jsoup.helper.Validate",
++        "org.jsoup.helper.ValidationException",
++        "org.jsoup.internal.ControllableInputStream",
++        "org.jsoup.internal.Normalizer",
++        "org.jsoup.internal.SharedConstants",
++        "org.jsoup.internal.SimpleStreamReader",
++        "org.jsoup.internal.SoftPool",
++        "org.jsoup.internal.StringUtil",
++        "org.jsoup.nodes.Attributes",
++        "org.jsoup.nodes.CDataNode",
++        "org.jsoup.nodes.Comment",
++        "org.jsoup.nodes.DataNode",
++        "org.jsoup.nodes.Document",
++        "org.jsoup.nodes.Document$OutputSettings",
++        "org.jsoup.nodes.Document$OutputSettings$Syntax",
++        "org.jsoup.nodes.Document$QuirksMode",
++        "org.jsoup.nodes.DocumentType",
++        "org.jsoup.nodes.Element",
++        "org.jsoup.nodes.Element$NodeList",
++        "org.jsoup.nodes.Entities",
++        "org.jsoup.nodes.Entities$EscapeMode",
++        "org.jsoup.nodes.EntitiesData",
++        "org.jsoup.nodes.FormElement",
++        "org.jsoup.nodes.LeafNode",
++        "org.jsoup.nodes.Node",
++        "org.jsoup.nodes.TextNode",
++        "org.jsoup.nodes.XmlDeclaration",
++        "org.jsoup.parser.CharacterReader",
++        "org.jsoup.parser.HtmlTagOptions",
++        "org.jsoup.parser.HtmlTreeBuilder",
++        "org.jsoup.parser.HtmlTreeBuilderState",
++        "org.jsoup.parser.HtmlTreeBuilderState$1",
++        "org.jsoup.parser.HtmlTreeBuilderState$10",
++        "org.jsoup.parser.HtmlTreeBuilderState$11",
++        "org.jsoup.parser.HtmlTreeBuilderState$12",
++        "org.jsoup.parser.HtmlTreeBuilderState$13",
++        "org.jsoup.parser.HtmlTreeBuilderState$14",
++        "org.jsoup.parser.HtmlTreeBuilderState$15",
++        "org.jsoup.parser.HtmlTreeBuilderState$16",
++        "org.jsoup.parser.HtmlTreeBuilderState$17",
++        "org.jsoup.parser.HtmlTreeBuilderState$18",
++        "org.jsoup.parser.HtmlTreeBuilderState$19",
++        "org.jsoup.parser.HtmlTreeBuilderState$2",
++        "org.jsoup.parser.HtmlTreeBuilderState$20",
++        "org.jsoup.parser.HtmlTreeBuilderState$21",
++        "org.jsoup.parser.HtmlTreeBuilderState$22",
++        "org.jsoup.parser.HtmlTreeBuilderState$23",
++        "org.jsoup.parser.HtmlTreeBuilderState$3",
++        "org.jsoup.parser.HtmlTreeBuilderState$4",
++        "org.jsoup.parser.HtmlTreeBuilderState$5",
++        "org.jsoup.parser.HtmlTreeBuilderState$6",
++        "org.jsoup.parser.HtmlTreeBuilderState$7",
++        "org.jsoup.parser.HtmlTreeBuilderState$8",
++        "org.jsoup.parser.HtmlTreeBuilderState$9",
++        "org.jsoup.parser.ParseErrorList",
++        "org.jsoup.parser.ParseSettings",
++        "org.jsoup.parser.Parser",
++        "org.jsoup.parser.Tag",
++        "org.jsoup.parser.TagSet",
++        "org.jsoup.parser.Token",
++        "org.jsoup.parser.Token$CData",
++        "org.jsoup.parser.Token$Character",
++        "org.jsoup.parser.Token$Comment",
++        "org.jsoup.parser.Token$Doctype",
++        "org.jsoup.parser.Token$EOF",
++        "org.jsoup.parser.Token$EndTag",
++        "org.jsoup.parser.Token$StartTag",
++        "org.jsoup.parser.Token$Tag",
++        "org.jsoup.parser.Token$TokenType",
++        "org.jsoup.parser.Token$XmlDecl",
++        "org.jsoup.parser.TokenData",
++        "org.jsoup.parser.TokenQueue",
++        "org.jsoup.parser.Tokeniser",
++        "org.jsoup.parser.TokeniserState",
++        "org.jsoup.parser.TokeniserState$1",
++        "org.jsoup.parser.TokeniserState$10",
++        "org.jsoup.parser.TokeniserState$11",
++        "org.jsoup.parser.TokeniserState$12",
++        "org.jsoup.parser.TokeniserState$13",
++        "org.jsoup.parser.TokeniserState$14",
++        "org.jsoup.parser.TokeniserState$15",
++        "org.jsoup.parser.TokeniserState$16",
++        "org.jsoup.parser.TokeniserState$17",
++        "org.jsoup.parser.TokeniserState$18",
++        "org.jsoup.parser.TokeniserState$19",
++        "org.jsoup.parser.TokeniserState$2",
++        "org.jsoup.parser.TokeniserState$20",
++        "org.jsoup.parser.TokeniserState$21",
++        "org.jsoup.parser.TokeniserState$22",
++        "org.jsoup.parser.TokeniserState$23",
++        "org.jsoup.parser.TokeniserState$24",
++        "org.jsoup.parser.TokeniserState$25",
++        "org.jsoup.parser.TokeniserState$26",
++        "org.jsoup.parser.TokeniserState$27",
++        "org.jsoup.parser.TokeniserState$28",
++        "org.jsoup.parser.TokeniserState$29",
++        "org.jsoup.parser.TokeniserState$3",
++        "org.jsoup.parser.TokeniserState$30",
++        "org.jsoup.parser.TokeniserState$31",
++        "org.jsoup.parser.TokeniserState$32",
++        "org.jsoup.parser.TokeniserState$33",
++        "org.jsoup.parser.TokeniserState$34",
++        "org.jsoup.parser.TokeniserState$35",
++        "org.jsoup.parser.TokeniserState$36",
++        "org.jsoup.parser.TokeniserState$37",
++        "org.jsoup.parser.TokeniserState$38",
++        "org.jsoup.parser.TokeniserState$39",
++        "org.jsoup.parser.TokeniserState$4",
++        "org.jsoup.parser.TokeniserState$40",
++        "org.jsoup.parser.TokeniserState$41",
++        "org.jsoup.parser.TokeniserState$42",
++        "org.jsoup.parser.TokeniserState$43",
++        "org.jsoup.parser.TokeniserState$44",
++        "org.jsoup.parser.TokeniserState$45",
++        "org.jsoup.parser.TokeniserState$46",
++        "org.jsoup.parser.TokeniserState$47",
++        "org.jsoup.parser.TokeniserState$48",
++        "org.jsoup.parser.TokeniserState$49",
++        "org.jsoup.parser.TokeniserState$5",
++        "org.jsoup.parser.TokeniserState$50",
++        "org.jsoup.parser.TokeniserState$51",
++        "org.jsoup.parser.TokeniserState$52",
++        "org.jsoup.parser.TokeniserState$53",
++        "org.jsoup.parser.TokeniserState$54",
++        "org.jsoup.parser.TokeniserState$55",
++        "org.jsoup.parser.TokeniserState$56",
++        "org.jsoup.parser.TokeniserState$57",
++        "org.jsoup.parser.TokeniserState$58",
++        "org.jsoup.parser.TokeniserState$59",
++        "org.jsoup.parser.TokeniserState$6",
++        "org.jsoup.parser.TokeniserState$60",
++        "org.jsoup.parser.TokeniserState$61",
++        "org.jsoup.parser.TokeniserState$62",
++        "org.jsoup.parser.TokeniserState$63",
++        "org.jsoup.parser.TokeniserState$64",
++        "org.jsoup.parser.TokeniserState$65",
++        "org.jsoup.parser.TokeniserState$66",
++        "org.jsoup.parser.TokeniserState$67",
++        "org.jsoup.parser.TokeniserState$68",
++        "org.jsoup.parser.TokeniserState$69",
++        "org.jsoup.parser.TokeniserState$7",
++        "org.jsoup.parser.TokeniserState$8",
++        "org.jsoup.parser.TokeniserState$9",
++        "org.jsoup.parser.TreeBuilder",
++        "org.jsoup.parser.XmlTreeBuilder",
++        "org.jsoup.select.CombiningEvaluator",
++        "org.jsoup.select.CombiningEvaluator$And",
++        "org.jsoup.select.CombiningEvaluator$Or",
++        "org.jsoup.select.Evaluator",
++        "org.jsoup.select.Evaluator$AllElements",
++        "org.jsoup.select.Evaluator$Attribute",
++        "org.jsoup.select.Evaluator$AttributeKeyPair",
++        "org.jsoup.select.Evaluator$AttributeStarting",
++        "org.jsoup.select.Evaluator$AttributeWithValue",
++        "org.jsoup.select.Evaluator$AttributeWithValueContaining",
++        "org.jsoup.select.Evaluator$AttributeWithValueEnding",
++        "org.jsoup.select.Evaluator$AttributeWithValueMatching",
++        "org.jsoup.select.Evaluator$AttributeWithValueNot",
++        "org.jsoup.select.Evaluator$AttributeWithValueStarting",
++        "org.jsoup.select.Evaluator$Class",
++        "org.jsoup.select.Evaluator$ContainsData",
++        "org.jsoup.select.Evaluator$ContainsOwnText",
++        "org.jsoup.select.Evaluator$ContainsText",
++        "org.jsoup.select.Evaluator$ContainsWholeOwnText",
++        "org.jsoup.select.Evaluator$ContainsWholeText",
++        "org.jsoup.select.Evaluator$CssNthEvaluator",
++        "org.jsoup.select.Evaluator$Id",
++        "org.jsoup.select.Evaluator$IndexEquals",
++        "org.jsoup.select.Evaluator$IndexEvaluator",
++        "org.jsoup.select.Evaluator$IndexGreaterThan",
++        "org.jsoup.select.Evaluator$IndexLessThan",
++        "org.jsoup.select.Evaluator$IsEmpty",
++        "org.jsoup.select.Evaluator$IsFirstChild",
++        "org.jsoup.select.Evaluator$IsFirstOfType",
++        "org.jsoup.select.Evaluator$IsLastChild",
++        "org.jsoup.select.Evaluator$IsLastOfType",
++        "org.jsoup.select.Evaluator$IsNthChild",
++        "org.jsoup.select.Evaluator$IsNthLastChild",
++        "org.jsoup.select.Evaluator$IsNthLastOfType",
++        "org.jsoup.select.Evaluator$IsNthOfType",
++        "org.jsoup.select.Evaluator$IsOnlyChild",
++        "org.jsoup.select.Evaluator$IsOnlyOfType",
++        "org.jsoup.select.Evaluator$IsRoot",
++        "org.jsoup.select.Evaluator$MatchText",
++        "org.jsoup.select.Evaluator$Matches",
++        "org.jsoup.select.Evaluator$MatchesOwn",
++        "org.jsoup.select.Evaluator$MatchesWholeOwnText",
++        "org.jsoup.select.Evaluator$MatchesWholeText",
++        "org.jsoup.select.Evaluator$Tag",
++        "org.jsoup.select.Evaluator$TagStartsWith",
++        "org.jsoup.select.NodeEvaluator",
++        "org.jsoup.select.NodeEvaluator$BlankValue",
++        "org.jsoup.select.NodeEvaluator$ContainsValue",
++        "org.jsoup.select.NodeEvaluator$InstanceType",
++        "org.jsoup.select.NodeEvaluator$MatchesValue",
++        "org.jsoup.select.QueryParser",
++        "org.jsoup.select.Selector",
++        "org.jsoup.select.Selector$SelectorParseException",
++        "org.jsoup.select.StructuralEvaluator",
++        "org.jsoup.select.StructuralEvaluator$Ancestor",
++        "org.jsoup.select.StructuralEvaluator$ImmediateParentRun",
++        "org.jsoup.select.StructuralEvaluator$ImmediatePreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Not",
++        "org.jsoup.select.StructuralEvaluator$PreviousSibling",
++        "org.jsoup.select.StructuralEvaluator$Root"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.715
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/result.json
+@@ -0,0 +1,1378 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/jhy/jsoup/pull/2596",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++            "originalFile": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++            "sha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "jsoup-1.24.1-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-0vwjoed_/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-0vwjoed_/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-0vwjoed_/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
++            "sha256": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
++            "introducedBy": {
++              "root": 1
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "/tmp/fast-follow-job-0vwjoed_/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "ae56a74ab8ff44f3b9cb7eb3b106c47cdb3f7ec139c5c62af1203140e6774c5f",
++        "commit": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++        "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++              "sha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "selected_by": "rule",
++          "sha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++            "originalFile": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++            "sha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "jsoup-1.24.1-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-0vwjoed_/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-0vwjoed_/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-0vwjoed_/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
++            "sha256": "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59",
++            "introducedBy": {
++              "root": 1
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "/tmp/fast-follow-job-0vwjoed_/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "837bb0944bac26633ebc7980c26d6d5cb613457d466e88e44078b96ec435a85c",
++        "commit": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
++        "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++              "sha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "selected_by": "rule",
++          "sha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 3,
++      "artifacts": {
++        "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab": {
++          "classes": 1,
++          "physicalDefinitions": 1,
++          "skipped": []
++        },
++        "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c": {
++          "classes": 315,
++          "physicalDefinitions": 315,
++          "skipped": [
++            [
++              "META-INF/versions/11/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59": {
++          "classes": 315,
++          "physicalDefinitions": 315,
++          "skipped": [
++            [
++              "META-INF/versions/11/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "6840295cd2f811d79f7d242e5302509ddb386e238a8ed9e58579899ff6d13f7d": {
++      "schema": "java-entry-binding/v1",
++      "revision": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++      "side": "old",
++      "profile": "production",
++      "graph": "ae56a74ab8ff44f3b9cb7eb3b106c47cdb3f7ec139c5c62af1203140e6774c5f",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-0vwjoed_/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++            "sha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++        "selected_by": "rule",
++        "sha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for org/jsoup/helper/HttpClientExecutor$ClientState.class in provider 1 (/tmp/fast-follow-job-0vwjoed_/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar, JDK 21): the deployed class may be META-INF/versions/11/org/jsoup/helper/HttpClientExecutor$ClientState.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++      "artifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "artifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++          "entry": "PublicCaller.class",
++          "classSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "0710d30dc1be4835f37f390a8c4f765566f99b3726ff4fd5dad29a1a2738123e": {
++      "schema": "java-entry-binding/v1",
++      "revision": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
++      "side": "new",
++      "profile": "production",
++      "graph": "837bb0944bac26633ebc7980c26d6d5cb613457d466e88e44078b96ec435a85c",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-0vwjoed_/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++            "sha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++        "selected_by": "rule",
++        "sha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for org/jsoup/helper/HttpClientExecutor$ClientState.class in provider 1 (/tmp/fast-follow-job-0vwjoed_/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar, JDK 21): the deployed class may be META-INF/versions/11/org/jsoup/helper/HttpClientExecutor$ClientState.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++      "artifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "artifactSha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++          "entry": "PublicCaller.class",
++          "classSha256": "17273efc79397a6a4fd3e0f3305bb3d4f56a2af3cf30d4177306c80b43f7d3a4",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "6840295cd2f811d79f7d242e5302509ddb386e238a8ed9e58579899ff6d13f7d": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/a8824def80d95c1f5319123c11ccf0d01e19c55dbf7c93955170626fc657bdcd.json",
++          "sha256": "f45461b1dc54771e1d945ae9bb2bc6502d6667529a76807b395a08c58ddfd281"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/aba5324a2f497f24c3a4f7b1da2c55eb32dcd2cdf36c14510e17bdebaa6bd1eb.json",
++          "sha256": "c3d10701e05da6689e48d7a797e5845709c7665e2103e4efcf533b1c5462888b"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/9ec5dcc93c026895e114464b24731ccc95434831c95ea894ade49b7176cef51d.json",
++          "sha256": "84b2cd7e63402f2654c6ae6989ff6a56eb538a474fa455174d11bcf4a780262b"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/a67b6727a39ccab92b46216092c0be5c6d604f43b4e32016453c2a6ffccc0b13.json",
++          "sha256": "f046e48e0dd5fa54490e7c21be39df2c13f4f4004f257aa2530aff095f74addc"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "0710d30dc1be4835f37f390a8c4f765566f99b3726ff4fd5dad29a1a2738123e": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/a8824def80d95c1f5319123c11ccf0d01e19c55dbf7c93955170626fc657bdcd.json",
++          "sha256": "f45461b1dc54771e1d945ae9bb2bc6502d6667529a76807b395a08c58ddfd281"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/aba5324a2f497f24c3a4f7b1da2c55eb32dcd2cdf36c14510e17bdebaa6bd1eb.json",
++          "sha256": "c3d10701e05da6689e48d7a797e5845709c7665e2103e4efcf533b1c5462888b"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/9ec5dcc93c026895e114464b24731ccc95434831c95ea894ade49b7176cef51d.json",
++          "sha256": "84b2cd7e63402f2654c6ae6989ff6a56eb538a474fa455174d11bcf4a780262b"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/a67b6727a39ccab92b46216092c0be5c6d604f43b4e32016453c2a6ffccc0b13.json",
++          "sha256": "f046e48e0dd5fa54490e7c21be39df2c13f4f4004f257aa2530aff095f74addc"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "ae56a74ab8ff44f3b9cb7eb3b106c47cdb3f7ec139c5c62af1203140e6774c5f": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "originalFile": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "sha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "jsoup-1.24.1-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-0vwjoed_/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-0vwjoed_/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-0vwjoed_/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
++          "introducedBy": {
++            "root": 1
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-0vwjoed_/client.jar",
++        "/tmp/fast-follow-job-0vwjoed_/runtime/parent/jsoup-1.24.1-SNAPSHOT.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "ae56a74ab8ff44f3b9cb7eb3b106c47cdb3f7ec139c5c62af1203140e6774c5f",
++      "commit": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++      "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "837bb0944bac26633ebc7980c26d6d5cb613457d466e88e44078b96ec435a85c": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "originalFile": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-0vwjoed_/client.jar",
++          "sha256": "9f68e4fca82181ebc18a9500942945139c99f7597405a59d2d67d0c767f833ab",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "jsoup-1.24.1-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-0vwjoed_/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-0vwjoed_/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-0vwjoed_/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59",
++          "introducedBy": {
++            "root": 1
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-0vwjoed_/client.jar",
++        "/tmp/fast-follow-job-0vwjoed_/runtime/fix/jsoup-1.24.1-SNAPSHOT.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "837bb0944bac26633ebc7980c26d6d5cb613457d466e88e44078b96ec435a85c",
++      "commit": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
++      "sourceSha256": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "1724f3ac67c633ad76a767ed13d8d430d588f53dfe625d58acc8fbb9670d2bae"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q1",
++      "claimKey": "460c8ba1d20104626f749d87c28485e7a573d4009c4379536fdbbd4e7bffdbd4",
++      "executionKey": "5b952b60a00c160c1f5d75f1d5a427187056c2430948c31880c5193745a319b7",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Pass `\"&copy-\"`.",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "&copy-"
++          }
++        }
++      ],
++      "scope": "HTML\u2019s historical attribute exception for a missing semicolon applies before an ASCII alphanumeric or equals sign. A hyphen satisfies neither condition.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "\u00a9-"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Pass `\"&copy-\"`."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "6840295cd2f811d79f7d242e5302509ddb386e238a8ed9e58579899ff6d13f7d",
++        "new": "0710d30dc1be4835f37f390a8c4f765566f99b3726ff4fd5dad29a1a2738123e"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "&copy-"
++          },
++          "old": {
++            "return": "&copy-"
++          },
++          "new": {
++            "return": "\u00a9-"
++          },
++          "intendedChange": {
++            "return": "\u00a9-"
++          },
++          "status": "established",
++          "id": "bcd58f37d84bb6c1deef09c4c6ec8a74f66f1c305f6791ccedcac1b03f5a6bae"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "bcd58f37d84bb6c1deef09c4c6ec8a74f66f1c305f6791ccedcac1b03f5a6bae",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/a8824def80d95c1f5319123c11ccf0d01e19c55dbf7c93955170626fc657bdcd.json",
++        "sha256": "f45461b1dc54771e1d945ae9bb2bc6502d6667529a76807b395a08c58ddfd281"
++      },
++      "observerAndReplaySeconds": 5.058
++    },
++    {
++      "id": "q2",
++      "claimKey": "ae05f21b9e7a1f735d0b49a98241fca5d26573ce913fd4c8450457a3f1a30350",
++      "executionKey": "1473c116f4f1416bcf93125f84df5879c6cf6b383e4014d5191f8210e515df41",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Replace only the following hyphen with underscore.",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "&copy_"
++          }
++        }
++      ],
++      "scope": "Underscore is likewise outside the attribute exception.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "\u00a9_"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Replace only the following hyphen with underscore."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "6840295cd2f811d79f7d242e5302509ddb386e238a8ed9e58579899ff6d13f7d",
++        "new": "0710d30dc1be4835f37f390a8c4f765566f99b3726ff4fd5dad29a1a2738123e"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "&copy_"
++          },
++          "old": {
++            "return": "&copy_"
++          },
++          "new": {
++            "return": "\u00a9_"
++          },
++          "intendedChange": {
++            "return": "\u00a9_"
++          },
++          "status": "established",
++          "id": "793e48fef836258cd0d3357c7c30ec752e3bc073e18a84aa8c3184d5c7918483"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "793e48fef836258cd0d3357c7c30ec752e3bc073e18a84aa8c3184d5c7918483",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/aba5324a2f497f24c3a4f7b1da2c55eb32dcd2cdf36c14510e17bdebaa6bd1eb.json",
++        "sha256": "c3d10701e05da6689e48d7a797e5845709c7665e2103e4efcf533b1c5462888b"
++      },
++      "observerAndReplaySeconds": 4.715
++    },
++    {
++      "id": "q3",
++      "claimKey": "e92150f2c634bd8eca79e043d193ac54d2a30e6cb7cfbf9487ddbac644e67c16",
++      "executionKey": "8b8930e128be39326f8ada037ba098533d232205539418cb16d3c970f05e0e7a",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Use `\"&copy=\"` as the full attribute value.",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "&copy="
++          }
++        }
++      ],
++      "scope": "Equals triggers the semicolonless attribute exception.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Use `\"&copy=\"` as the full attribute value."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "6840295cd2f811d79f7d242e5302509ddb386e238a8ed9e58579899ff6d13f7d",
++        "new": "0710d30dc1be4835f37f390a8c4f765566f99b3726ff4fd5dad29a1a2738123e"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "&copy="
++          },
++          "old": {
++            "return": "&copy="
++          },
++          "new": {
++            "return": "&copy="
++          },
++          "status": "established",
++          "id": "e2e9f535b2ba1296dd76f298547ebc948097a940502222492f4f1541a8d6c831"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "e2e9f535b2ba1296dd76f298547ebc948097a940502222492f4f1541a8d6c831",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/9ec5dcc93c026895e114464b24731ccc95434831c95ea894ade49b7176cef51d.json",
++        "sha256": "84b2cd7e63402f2654c6ae6989ff6a56eb538a474fa455174d11bcf4a780262b"
++      },
++      "observerAndReplaySeconds": 4.332
++    },
++    {
++      "id": "q4",
++      "claimKey": "e090dcb1cfae493cdb8bd82ccf7b893df6c2dce79f5e44ddabf52d9d7be57e13",
++      "executionKey": "492dd1b5b8e60078875d66d14556b8ab6ebd9ab05d42b6015132478cd8de7fee",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Parse `<a title=\"&copy-\">&copy-</a>` with Jsoup.parse, then read attr(\"title\") and text() in that order.",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "&copy-|\u00a9-"
++          }
++        }
++      ],
++      "scope": "Text context has no attribute exception. Reading the parsed DOM checks tokenizer state and both consumers.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "\u00a9-|\u00a9-"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Parse `<a title=\"&copy-\">&copy-</a>` with Jsoup.parse, then read attr(\"title\") and text() in that order."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "6840295cd2f811d79f7d242e5302509ddb386e238a8ed9e58579899ff6d13f7d",
++        "new": "0710d30dc1be4835f37f390a8c4f765566f99b3726ff4fd5dad29a1a2738123e"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "&copy-|\u00a9-"
++          },
++          "old": {
++            "return": "&copy-|\u00a9-"
++          },
++          "new": {
++            "return": "\u00a9-|\u00a9-"
++          },
++          "intendedChange": {
++            "return": "\u00a9-|\u00a9-"
++          },
++          "status": "established",
++          "id": "1c2a5d292bb18c5c477ad5b23c59c5f29488d01e2b09a185425e3e449e104912"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "1c2a5d292bb18c5c477ad5b23c59c5f29488d01e2b09a185425e3e449e104912",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/a67b6727a39ccab92b46216092c0be5c6d604f43b4e32016453c2a6ffccc0b13.json",
++        "sha256": "f046e48e0dd5fa54490e7c21be39df2c13f4f4004f257aa2530aff095f74addc"
++      },
++      "observerAndReplaySeconds": 4.278
++    }
++  ],
++  "preparationSeconds": 1.2005,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "established": 3
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 19.6264,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/jhy/jsoup/pull/2596",
++    "pair": "pair-0580d511e7c4f967a087b4ad",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-c593450d72392918be29c05b",
++        "name": "q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "460c8ba1d20104626f749d87c28485e7a573d4009c4379536fdbbd4e7bffdbd4"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-0580d511e7c4f967a087b4ad",
++        "claimKey": "460c8ba1d20104626f749d87c28485e7a573d4009c4379536fdbbd4e7bffdbd4",
++        "executionKey": "5b952b60a00c160c1f5d75f1d5a427187056c2430948c31880c5193745a319b7",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "&copy-"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Pass `\"&copy-\"`."
++        ],
++        "observation": "Pass `\"&copy-\"`.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "\u00a9-"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/a8824def80d95c1f5319123c11ccf0d01e19c55dbf7c93955170626fc657bdcd.json",
++          "sha256": "f45461b1dc54771e1d945ae9bb2bc6502d6667529a76807b395a08c58ddfd281"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "&copy-"
++            },
++            "old": {
++              "return": "&copy-"
++            },
++            "new": {
++              "return": "\u00a9-"
++            },
++            "intendedChange": {
++              "return": "\u00a9-"
++            },
++            "status": "established",
++            "id": "bcd58f37d84bb6c1deef09c4c6ec8a74f66f1c305f6791ccedcac1b03f5a6bae"
++          }
++        ]
++      },
++      {
++        "id": "claim-335fa16badfa94ad3ee3bfc1",
++        "name": "q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "ae05f21b9e7a1f735d0b49a98241fca5d26573ce913fd4c8450457a3f1a30350"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-0580d511e7c4f967a087b4ad",
++        "claimKey": "ae05f21b9e7a1f735d0b49a98241fca5d26573ce913fd4c8450457a3f1a30350",
++        "executionKey": "1473c116f4f1416bcf93125f84df5879c6cf6b383e4014d5191f8210e515df41",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "&copy_"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Replace only the following hyphen with underscore."
++        ],
++        "observation": "Replace only the following hyphen with underscore.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "\u00a9_"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/aba5324a2f497f24c3a4f7b1da2c55eb32dcd2cdf36c14510e17bdebaa6bd1eb.json",
++          "sha256": "c3d10701e05da6689e48d7a797e5845709c7665e2103e4efcf533b1c5462888b"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "&copy_"
++            },
++            "old": {
++              "return": "&copy_"
++            },
++            "new": {
++              "return": "\u00a9_"
++            },
++            "intendedChange": {
++              "return": "\u00a9_"
++            },
++            "status": "established",
++            "id": "793e48fef836258cd0d3357c7c30ec752e3bc073e18a84aa8c3184d5c7918483"
++          }
++        ]
++      },
++      {
++        "id": "claim-946ccadf2b0c7a63de397afd",
++        "name": "q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "e92150f2c634bd8eca79e043d193ac54d2a30e6cb7cfbf9487ddbac644e67c16"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-0580d511e7c4f967a087b4ad",
++        "claimKey": "e92150f2c634bd8eca79e043d193ac54d2a30e6cb7cfbf9487ddbac644e67c16",
++        "executionKey": "8b8930e128be39326f8ada037ba098533d232205539418cb16d3c970f05e0e7a",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "&copy="
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Use `\"&copy=\"` as the full attribute value."
++        ],
++        "observation": "Use `\"&copy=\"` as the full attribute value.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/9ec5dcc93c026895e114464b24731ccc95434831c95ea894ade49b7176cef51d.json",
++          "sha256": "84b2cd7e63402f2654c6ae6989ff6a56eb538a474fa455174d11bcf4a780262b"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "&copy="
++            },
++            "old": {
++              "return": "&copy="
++            },
++            "new": {
++              "return": "&copy="
++            },
++            "status": "established",
++            "id": "e2e9f535b2ba1296dd76f298547ebc948097a940502222492f4f1541a8d6c831"
++          }
++        ]
++      },
++      {
++        "id": "claim-0fc9b23c9e9f8a5df82c27ab",
++        "name": "q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "e090dcb1cfae493cdb8bd82ccf7b893df6c2dce79f5e44ddabf52d9d7be57e13"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-0580d511e7c4f967a087b4ad",
++        "claimKey": "e090dcb1cfae493cdb8bd82ccf7b893df6c2dce79f5e44ddabf52d9d7be57e13",
++        "executionKey": "492dd1b5b8e60078875d66d14556b8ab6ebd9ab05d42b6015132478cd8de7fee",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "&copy-|\u00a9-"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Parse `<a title=\"&copy-\">&copy-</a>` with Jsoup.parse, then read attr(\"title\") and text() in that order."
++        ],
++        "observation": "Parse `<a title=\"&copy-\">&copy-</a>` with Jsoup.parse, then read attr(\"title\") and text() in that order.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "\u00a9-|\u00a9-"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/a67b6727a39ccab92b46216092c0be5c6d604f43b4e32016453c2a6ffccc0b13.json",
++          "sha256": "f046e48e0dd5fa54490e7c21be39df2c13f4f4004f257aa2530aff095f74addc"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "&copy-|\u00a9-"
++            },
++            "old": {
++              "return": "&copy-|\u00a9-"
++            },
++            "new": {
++              "return": "\u00a9-|\u00a9-"
++            },
++            "intendedChange": {
++              "return": "\u00a9-|\u00a9-"
++            },
++            "status": "established",
++            "id": "1c2a5d292bb18c5c477ad5b23c59c5f29488d01e2b09a185425e3e449e104912"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-c593450d72392918be29c05b",
++          "claim-335fa16badfa94ad3ee3bfc1",
++          "claim-946ccadf2b0c7a63de397afd",
++          "claim-0fc9b23c9e9f8a5df82c27ab"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-81d02577288decf695c21c4f"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-0580d511e7c4f967a087b4ad",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/result.preservation.md
+@@ -0,0 +1,70 @@
++## Preservation review
++
++- Registered checks [3 established](#claim-c593450d72392918be29c05b).
++- Control checks [1 established](#claim-946ccadf2b0c7a63de397afd).
++- Allowed differences [q1](#claim-c593450d72392918be29c05b), [q2](#claim-335fa16badfa94ad3ee3bfc1), [q4](#claim-0fc9b23c9e9f8a5df82c27ab).
++  [q1](#claim-c593450d72392918be29c05b) applies {"allowedChanges": [{"expectedNew": {"return": "©-"}, "input": 0}]}. Source {"kind": "selected claim", "record": "460c8ba1d20104626f749d87c28485e7a573d4009c4379536fdbbd4e7bffdbd4"}.
++  [q2](#claim-335fa16badfa94ad3ee3bfc1) applies {"allowedChanges": [{"expectedNew": {"return": "©_"}, "input": 0}]}. Source {"kind": "selected claim", "record": "ae05f21b9e7a1f735d0b49a98241fca5d26573ce913fd4c8450457a3f1a30350"}.
++  [q4](#claim-0fc9b23c9e9f8a5df82c27ab) applies {"allowedChanges": [{"expectedNew": {"return": "©-|©-"}, "input": 0}]}. Source {"kind": "selected claim", "record": "e090dcb1cfae493cdb8bd82ccf7b893df6c2dce79f5e44ddabf52d9d7be57e13"}.
++- Established [q1](#claim-c593450d72392918be29c05b). Pass `"&copy-"`.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-c593450d72392918be29c05b"></a>
++**q1** · supplied deployments · established
++
++The observation is Pass `"&copy-"`..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "©-"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "460c8ba1d20104626f749d87c28485e7a573d4009c4379536fdbbd4e7bffdbd4"}.
++The domain is [{"args": ["1"], "expected": {"return": "&copy-"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Pass `\"&copy-\"`."].
++
++[Original evidence](<receipts/a8824def80d95c1f5319123c11ccf0d01e19c55dbf7c93955170626fc657bdcd.json>).
++
++<a id="claim-335fa16badfa94ad3ee3bfc1"></a>
++**q2** · supplied deployments · established
++
++The observation is Replace only the following hyphen with underscore..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "©_"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "ae05f21b9e7a1f735d0b49a98241fca5d26573ce913fd4c8450457a3f1a30350"}.
++The domain is [{"args": ["2"], "expected": {"return": "&copy_"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Replace only the following hyphen with underscore."].
++
++[Original evidence](<receipts/aba5324a2f497f24c3a4f7b1da2c55eb32dcd2cdf36c14510e17bdebaa6bd1eb.json>).
++
++<a id="claim-946ccadf2b0c7a63de397afd"></a>
++**q3** · supplied deployments · established
++
++The observation is Use `"&copy="` as the full attribute value..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "e92150f2c634bd8eca79e043d193ac54d2a30e6cb7cfbf9487ddbac644e67c16"}.
++The domain is [{"args": ["3"], "expected": {"return": "&copy="}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Use `\"&copy=\"` as the full attribute value."].
++
++[Original evidence](<receipts/9ec5dcc93c026895e114464b24731ccc95434831c95ea894ade49b7176cef51d.json>).
++
++<a id="claim-0fc9b23c9e9f8a5df82c27ab"></a>
++**q4** · supplied deployments · established
++
++The observation is Parse `<a title="&copy-">&copy-</a>` with Jsoup.parse, then read attr("title") and text() in that order..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "©-|©-"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "e090dcb1cfae493cdb8bd82ccf7b893df6c2dce79f5e44ddabf52d9d7be57e13"}.
++The domain is [{"args": ["4"], "expected": {"return": "&copy-|©-"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Parse `<a title=\"&copy-\">&copy-</a>` with Jsoup.parse, then read attr(\"title\") and text() in that order."].
++
++[Original evidence](<receipts/a67b6727a39ccab92b46216092c0be5c6d604f43b4e32016453c2a6ffccc0b13.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-81d02577288decf695c21c4f"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/execution.json
+@@ -0,0 +1,94 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/jhy/jsoup/pull/2596",
++  "revisions": {
++    "parent": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++    "fix": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d"
++  },
++  "job": "20261201-074000-java-pr-fast-follow-jsoup-2596-54568199",
++  "planSha256": "452b3d9c8f704d14217a068ec628b0a9b472c0d06cde91834fe5d9dd5fd960f1",
++  "handoffSha256": "c8ae80d5e346539fa26a761d586e05f6d75c9fd27551a13c6bcd29be565307e7",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "&copy-"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "&copy_"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "&copy="
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "&copy-|©-"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "©-"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "©_"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "&copy="
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "©-|©-"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/observations.json
+@@ -0,0 +1,83 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "9d083edbbbe9695686ea13318e9ca7f3200574afa60efd908b0eb71f645380c4",
++  "runtimeSha256": "fc2976b6aa6d7fb93e46bd0cfa460bcb77746c7202949a344b6b0116aebbd307",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "932b32a55cc76eba84d4bd39dec299d7145226587967b0a75bbaecef606cccb5"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "051ccfb2108c03a16dad219484509e873a0c7a4cef523aed63a06cf07c498c55",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "&copy-"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "&copy_"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "&copy="
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "&copy-|©-"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "©-"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "©_"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "&copy="
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "©-|©-"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/runtime.json
+@@ -0,0 +1,24 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/jsoup-1.24.1-SNAPSHOT.jar": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
++    "fix/jsoup-1.24.1-SNAPSHOT.jar": "64f9e91202444381876d04a37f770e300c197d3c7dabde62f979408a39aefb59"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/jsoup-1.24.1-SNAPSHOT.jar"
++        ],
++        "fix": [
++          "fix/jsoup-1.24.1-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "org.jsoup.parser.Parser": 0
++      }
++    }
++  }
++}

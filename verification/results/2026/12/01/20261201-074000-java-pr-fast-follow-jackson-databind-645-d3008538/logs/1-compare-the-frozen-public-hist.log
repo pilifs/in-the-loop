@@ -1,0 +1,13 @@
+pins parent q1 {'return': 'read error'}
+pins parent q2 {'return': 'write error'}
+pins parent q3 {'return': '[START_OBJECT, a, 1, v, x, END_OBJECT]'}
+pins parent q4 {'return': '[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]'}
+pins parent q5 {'return': 'path=true,true'}
+pins parent q6 {'return': 'read error'}
+pins fix q1 {'return': '[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]'}
+pins fix q2 {'return': '[START_OBJECT, v, START_ARRAY, END_ARRAY, a, 1, END_OBJECT]'}
+pins fix q3 {'return': '[START_OBJECT, a, 1, v, x, END_OBJECT]'}
+pins fix q4 {'return': '[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]'}
+pins fix q5 {'return': 'path=true,false'}
+pins fix q6 {'return': '[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established'), ('q6', 'established')]

@@ -1,0 +1,121 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "a0e79036c67879cb79825c93489f282ea7b3fcc85bd205cf4b3dba6f37176ca6",
+  "runtimeSha256": "fd5725c2bcd21b5978e60e0ecf4e050a408ef2557fa89f48a9d037431d16589e",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "11f184ff8c1ed508aedff9242de4cb54199f29cce51a45d6ad7d56647c6e6190"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Bad.class": "bb1de49abec6436933526758aafa48a009d1bbae7ab20cfd518e5a82dc438fcf",
+        "PublicCaller$Bean.class": "6a3785377aa6c16afd9d3419b72ef82d740461e7ac42b88daac65177138b6573",
+        "PublicCaller$Fault.class": "a93b7c15cceb8ffb2f2c1b0bfd9c42d73a85e7705a897c145fa628a01286faf0",
+        "PublicCaller$Forward.class": "eda4797c39f7a45ee92fea0a906cf609219df0028748100c72ec25f6b5f6c883",
+        "PublicCaller$OneShot.class": "ef7a7f391e42009bba1d4f39c5781a6d34998becd3d7af0be3c54e2b51ec78a3",
+        "PublicCaller$Reverse.class": "6f8e36dc117b90748de357f982126265cb7509b279dfd0c8422099a865f692c6",
+        "PublicCaller.class": "15af798e4c0e07c8887633e1c74eba38cc63d9dca5a3e722d4c5a90d883fd984",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "read error"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "write error"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "path=true,true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "read error"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[START_OBJECT, v, START_ARRAY, END_ARRAY, a, 1, END_OBJECT]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "path=true,false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

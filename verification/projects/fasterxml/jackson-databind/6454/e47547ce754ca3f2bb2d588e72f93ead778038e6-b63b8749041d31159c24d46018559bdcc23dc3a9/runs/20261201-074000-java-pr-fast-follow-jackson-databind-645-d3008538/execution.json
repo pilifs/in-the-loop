@@ -1,0 +1,142 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6454",
+  "revisions": {
+    "parent": "e47547ce754ca3f2bb2d588e72f93ead778038e6",
+    "fix": "b63b8749041d31159c24d46018559bdcc23dc3a9"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-jackson-databind-645-d3008538",
+  "planSha256": "b426c5949d4d6b35b6970384619d72003f56f4e00685af5bf95214f383f764d5",
+  "handoffSha256": "4d047d915a895929535c83a681b66f1c8ad1fec1360c49a2d2045ecd05ffab25",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "read error"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "write error"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "path=true,true"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "read error"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[START_OBJECT, v, START_ARRAY, END_ARRAY, a, 1, END_OBJECT]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[START_OBJECT, a, 1, v, x, END_OBJECT]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[START_OBJECT, a, 1, v, START_ARRAY, x, END_ARRAY, END_OBJECT]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "path=true,false"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-databind-3.4.0-SNAPSHOT.jar",
+          "sha256": "54b684180f5b060f6bf386076e55a9316802b8c192138af62b4cfd785a0ec99e"
+        },
+        {
+          "file": "parent/jackson-annotations-2.24-20261124.040648-4.jar",
+          "sha256": "178d396bc61050c6181519d390537464a223383d70e04bf3abee30ad1719d7a5"
+        },
+        {
+          "file": "parent/jackson-core-3.4.0-20261130.013606-20.jar",
+          "sha256": "64afb9c0be51d8f6760d7035b03f7077a0ccc65b2f70ed81d88ac7e043287702"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-databind-3.4.0-SNAPSHOT.jar",
+          "sha256": "8df547588b0486618b777e35d2040bd83c5f1cb64a3b881700d95eda98637a61"
+        },
+        {
+          "file": "fix/jackson-annotations-2.24-20261124.040648-4.jar",
+          "sha256": "178d396bc61050c6181519d390537464a223383d70e04bf3abee30ad1719d7a5"
+        },
+        {
+          "file": "fix/jackson-core-3.4.0-20261130.013606-20.jar",
+          "sha256": "64afb9c0be51d8f6760d7035b03f7077a0ccc65b2f70ed81d88ac7e043287702"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

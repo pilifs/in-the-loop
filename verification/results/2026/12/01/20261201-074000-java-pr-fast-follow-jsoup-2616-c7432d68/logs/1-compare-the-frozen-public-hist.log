@@ -1,0 +1,11 @@
+pins parent q1 {'return': '[10, 65]'}
+pins parent q2 {'return': '[65, 10]'}
+pins parent q3 {'return': '[97, 98]|[97, 65533, 98]'}
+pins parent q4 {'return': '1,1,[65]'}
+pins parent q5 {'return': '2,1,[65]'}
+pins fix q1 {'return': '[65]'}
+pins fix q2 {'return': '[65, 10]'}
+pins fix q3 {'return': '[97, 98]|[97, 65533, 98]'}
+pins fix q4 {'return': '1,2,[10, 65]'}
+pins fix q5 {'return': '2,1,[65]'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'open'), ('q4', 'open'), ('q5', 'established')]

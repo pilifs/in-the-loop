@@ -1,0 +1,365 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647",
+  "title": "Review https://github.com/qos-ch/logback/pull/1052 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 24.5s, peak 167.1 MiB (estimated 4m00s, 4.0 GiB); 10 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-074000-java-pr-fast-follow-logback-1052-209f0647.json",
+    "sha256": "847eed0db93f8f906673cf2eae4aeecab7c65c9b3a63630145f2e7384ed8e8f7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647",
+      "title": "Review https://github.com/qos-ch/logback/pull/1052 on the pinned landed change",
+      "description": "Starting a layout-wrapping encoder without a layout should report that configuration error before an event needs formatting.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-logback-1052-de50c75931ad",
+      "batch": {
+        "id": "java-pr-fast-follow-proofs",
+        "row": "logback-1052",
+        "work": "209f0647b51eac743be4eb058fab66b8a01dd4109235f8e11ee9d83efdca9c99"
+      },
+      "submitted": {
+        "at": "2026-12-01T07:40:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-043000-java-pr-fast-follow-logback-1052-landed-9b98099c"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537 42f51c423823e8b5f1b03cdde4861bc53141c924f415668eee27009185b000d2"
+        }
+      ],
+      "outputs": [
+        "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs"
+      ]
+    }
+  },
+  "sourceCommit": "83a47f2f7dfca6bc9121eff4daf7783e17ad8a91",
+  "startedAt": "2026-12-01T08:11:23+00:00",
+  "finishedAt": "2026-12-01T08:12:22+00:00",
+  "wallSeconds": 59.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2819340,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 175169536,
+    "wallSeconds": 24.5,
+    "cpuSeconds": 32.1,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537 42f51c423823e8b5f1b03cdde4861bc53141c924f415668eee27009185b000d2",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 24.527,
+      "cpuSeconds": 32.059,
+      "cpuThrottledSeconds": 3.824,
+      "peakMemoryBytes": 175169536,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 11,
+        "bytes": 578,
+        "sha256": "ada62635cce2fc75e673c0b32ab32b09e8ba75f0051af1f9e1f19441de3ae224",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': '0,NullPointerException'}",
+        "pins parent q2 {'return': 'NullPointerException,0,0'}",
+        "pins parent q3 {'return': '0,6f6e65'}",
+        "pins parent q4 {'return': '0,NullPointerException,NullPointerException,0'}",
+        "pins parent q5 {'return': 'true,0,NullPointerException'}",
+        "pins fix q1 {'return': '1,null'}",
+        "pins fix q2 {'return': 'null,0,1'}",
+        "pins fix q3 {'return': '0,6f6e65'}",
+        "pins fix q4 {'return': '1,null,null,1'}",
+        "pins fix q5 {'return': 'true,1,null'}",
+        "change-plan [('q1', 'established'), ('q2', 'open'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/25e1cc96aa3e834d2e8c90b2159286676323c74a06e5b183c1e62d2f6a37a8cf.json",
+      "change": "added",
+      "bytes": 8461,
+      "sha256": "462072eaa7c37bd618c1a0b4230d6a62433346344c600f1085d361cbbc3feadf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/4aa9ea9f9ce5ee0f7d49b408c5aeb8d0c1a50c10be953c4bf4c05e4806f01225.json",
+      "change": "added",
+      "bytes": 8578,
+      "sha256": "98354365bedbe616d557642f5cd93c1f378b70962e5f41ebb63c52820db97b3f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/caee2762340d1941887ffbbfd2075c27eeab1187cc24fdf621e0d914c9de3933.json",
+      "change": "added",
+      "bytes": 7593,
+      "sha256": "77931cf1c1d402473b06b8563d22096d27cfa7d176557744c8f673dbed4733a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/f0c820a63322f5caa811c5e5bffab7680dcc886c3fb7816b8e76bd394e7eab16.json",
+      "change": "added",
+      "bytes": 8394,
+      "sha256": "2e7b598cec76c83b9095d805ce8c8203a98d1d2da02eea083aa8250b24aa711b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/f807065e16dbb09ba563cd72c7b96fa2d9c623df46af57d86c8f7c017e8dd534.json",
+      "change": "added",
+      "bytes": 8609,
+      "sha256": "121f8d72ddf8e6a865e910f00e3f4e3f6ed9622308cfebea155dd0abdd118806",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/result.json",
+      "change": "added",
+      "bytes": 54392,
+      "sha256": "71daf3428a8440e1eabad2c35e4ab8f453724abadf0d06813ffae1f9dfa4d44b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 5929,
+      "sha256": "5d88001f1dcdbd6ad801f472ce9c476a6d0a3f225552754928b6f6eadacc1f51",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/execution.json",
+      "change": "added",
+      "bytes": 2405,
+      "sha256": "8e42913e08ab4c6508f1e8bcdd168f656cdc6be325303db86617739758b529cf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/observations.json",
+      "change": "added",
+      "bytes": 2651,
+      "sha256": "bc996fccd5795f969f7419c12b71bcab3242ed28b697a779ee21dccbee535096",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/runtime.json",
+      "change": "added",
+      "bytes": 716,
+      "sha256": "f504f660497f9999b05672e28701c3b76f81d3c0786b50b5eb53474c3be663cd",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T08:16:40+00:00",
+    "applied": [
+      "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/25e1cc96aa3e834d2e8c90b2159286676323c74a06e5b183c1e62d2f6a37a8cf.json",
+      "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/4aa9ea9f9ce5ee0f7d49b408c5aeb8d0c1a50c10be953c4bf4c05e4806f01225.json",
+      "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/caee2762340d1941887ffbbfd2075c27eeab1187cc24fdf621e0d914c9de3933.json",
+      "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/f0c820a63322f5caa811c5e5bffab7680dcc886c3fb7816b8e76bd394e7eab16.json",
+      "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/receipts/f807065e16dbb09ba563cd72c7b96fa2d9c623df46af57d86c8f7c017e8dd534.json",
+      "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/result.json",
+      "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/change-plan/result.preservation.md",
+      "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/execution.json",
+      "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/observations.json",
+      "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "34acb748be9c1b847db3498d7b0a6a4959c4327741972c48ffe2067b295b71cc"
+  },
+  "attempt": {
+    "id": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647.001.7b3375",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-074000-java-pr-fast-follow-logback-1052-209f0647/001-7b3375",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "3d940ac919ee185daf1cfe0e8a76b7690875fa34",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/3d940ac919ee185daf1cfe0e8a76b7690875fa34/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 34.3,
+  "declared": [
+    {
+      "path": "verification/projects/qos-ch/logback/1052/f4491a53f05db4298d4e53751597837933305daa-92a42fede1379244af6a6cf4a5c5a2924dba0537/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 10
+      },
+      "producer": "20261201-074000-java-pr-fast-follow-logback-1052-209f0647.001.7b3375"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1883.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 59.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 34.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 24.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 32.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 24.5
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T081223Z-02257272d7411f76",
+      "outputs": "20261201T081223Z-1318328491b3cd72",
+      "diff": "20261201T081223Z-189776244c761509"
+    }
+  }
+}

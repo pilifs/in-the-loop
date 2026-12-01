@@ -1,0 +1,375 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again.",
+  "domainBasis": "An independent JSON writer enforces object structure, and the reader checks the retained property\u2019s value.",
+  "cases": [
+    {
+      "args": [
+        "4"
+      ],
+      "expected": {
+        "return": "writer rejected"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
+      "callerClassSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
+      "classpath": [
+        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
+        "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
+        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      ],
+      "dependency": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
+      "clientArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "writer rejected"
+            },
+            {
+              "return": "writer rejected"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "tools.jackson.core.ErrorReportConfiguration",
+        "tools.jackson.core.FormatFeature",
+        "tools.jackson.core.JacksonException",
+        "tools.jackson.core.JsonGenerator",
+        "tools.jackson.core.JsonParser",
+        "tools.jackson.core.JsonParser$NumberType",
+        "tools.jackson.core.JsonToken",
+        "tools.jackson.core.ObjectReadContext",
+        "tools.jackson.core.ObjectReadContext$Base",
+        "tools.jackson.core.ObjectWriteContext",
+        "tools.jackson.core.ObjectWriteContext$Base",
+        "tools.jackson.core.PrettyPrinter",
+        "tools.jackson.core.SerializableString",
+        "tools.jackson.core.StreamReadCapability",
+        "tools.jackson.core.StreamReadConstraints",
+        "tools.jackson.core.StreamReadFeature",
+        "tools.jackson.core.StreamWriteCapability",
+        "tools.jackson.core.StreamWriteConstraints",
+        "tools.jackson.core.StreamWriteFeature",
+        "tools.jackson.core.TSFBuilder",
+        "tools.jackson.core.TokenStreamContext",
+        "tools.jackson.core.TokenStreamFactory",
+        "tools.jackson.core.TokenStreamFactory$Feature",
+        "tools.jackson.core.TokenStreamLocation",
+        "tools.jackson.core.Versioned",
+        "tools.jackson.core.async.ByteArrayFeeder",
+        "tools.jackson.core.async.ByteBufferFeeder",
+        "tools.jackson.core.async.NonBlockingInputFeeder",
+        "tools.jackson.core.base.DecorableTSFactory",
+        "tools.jackson.core.base.DecorableTSFactory$DecorableTSFBuilder",
+        "tools.jackson.core.base.GeneratorBase",
+        "tools.jackson.core.base.ParserBase",
+        "tools.jackson.core.base.ParserMinimalBase",
+        "tools.jackson.core.base.TextualTSFactory",
+        "tools.jackson.core.exc.InputCoercionException",
+        "tools.jackson.core.exc.JacksonIOException",
+        "tools.jackson.core.exc.StreamConstraintsException",
+        "tools.jackson.core.exc.StreamReadException",
+        "tools.jackson.core.exc.StreamWriteException",
+        "tools.jackson.core.exc.UnexpectedEndOfInputException",
+        "tools.jackson.core.filter.FilteringParserDelegate",
+        "tools.jackson.core.filter.TokenFilter",
+        "tools.jackson.core.filter.TokenFilter$Inclusion",
+        "tools.jackson.core.filter.TokenFilterContext",
+        "tools.jackson.core.io.CharTypes",
+        "tools.jackson.core.io.CharTypes$AltQuoteEscapes",
+        "tools.jackson.core.io.ContentReference",
+        "tools.jackson.core.io.DataOutputAsStream",
+        "tools.jackson.core.io.IOContext",
+        "tools.jackson.core.io.IOContext$EncodingWriter",
+        "tools.jackson.core.io.JsonStringEncoder",
+        "tools.jackson.core.io.NumberInput",
+        "tools.jackson.core.io.SerializedString",
+        "tools.jackson.core.io.UTF8Writer",
+        "tools.jackson.core.json.JsonFactory",
+        "tools.jackson.core.json.JsonFactoryBuilder",
+        "tools.jackson.core.json.JsonGeneratorBase",
+        "tools.jackson.core.json.JsonParserBase",
+        "tools.jackson.core.json.JsonReadContext",
+        "tools.jackson.core.json.JsonReadFeature",
+        "tools.jackson.core.json.JsonWriteContext",
+        "tools.jackson.core.json.JsonWriteFeature",
+        "tools.jackson.core.json.ReaderBasedJsonParser",
+        "tools.jackson.core.json.UTF8DataInputJsonParser",
+        "tools.jackson.core.json.UTF8JsonGenerator",
+        "tools.jackson.core.json.WriterBasedJsonGenerator",
+        "tools.jackson.core.json.async.NonBlockingByteArrayJsonParser",
+        "tools.jackson.core.json.async.NonBlockingByteBufferJsonParser",
+        "tools.jackson.core.json.async.NonBlockingJsonParserBase",
+        "tools.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
+        "tools.jackson.core.sym.BinaryNameMatcher",
+        "tools.jackson.core.sym.ByteQuadsCanonicalizer",
+        "tools.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
+        "tools.jackson.core.sym.CharsToNameCanonicalizer",
+        "tools.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
+        "tools.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
+        "tools.jackson.core.sym.HashedMatcherBase",
+        "tools.jackson.core.sym.PropertyNameMatcher",
+        "tools.jackson.core.sym.SimpleNameMatcher",
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.BufferRecycler$Gettable",
+        "tools.jackson.core.util.DefaultPrettyPrinter",
+        "tools.jackson.core.util.Instantiatable",
+        "tools.jackson.core.util.JacksonFeature",
+        "tools.jackson.core.util.JacksonFeatureSet",
+        "tools.jackson.core.util.JsonParserDelegate",
+        "tools.jackson.core.util.JsonRecyclerPools",
+        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
+        "tools.jackson.core.util.ReadConstrainedTextBuffer",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
+        "tools.jackson.core.util.RecyclerPool$StatefulImplBase",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.Separators",
+        "tools.jackson.core.util.Separators$Spacing",
+        "tools.jackson.core.util.Snapshottable",
+        "tools.jackson.core.util.TextBuffer"
+      ]
+    },
+    "new": {
+      "commit": "7083c4c1f292bd285a083f493739ee3f4e42a006",
+      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
+      "callerClassSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
+      "classpath": [
+        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
+        "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
+        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      ],
+      "dependency": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
+      "clientArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+            },
+            {
+              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "tools.jackson.core.ErrorReportConfiguration",
+        "tools.jackson.core.FormatFeature",
+        "tools.jackson.core.JacksonException",
+        "tools.jackson.core.JsonGenerator",
+        "tools.jackson.core.JsonParser",
+        "tools.jackson.core.JsonParser$NumberType",
+        "tools.jackson.core.JsonToken",
+        "tools.jackson.core.ObjectReadContext",
+        "tools.jackson.core.ObjectReadContext$Base",
+        "tools.jackson.core.ObjectWriteContext",
+        "tools.jackson.core.ObjectWriteContext$Base",
+        "tools.jackson.core.PrettyPrinter",
+        "tools.jackson.core.SerializableString",
+        "tools.jackson.core.StreamReadCapability",
+        "tools.jackson.core.StreamReadConstraints",
+        "tools.jackson.core.StreamReadFeature",
+        "tools.jackson.core.StreamWriteCapability",
+        "tools.jackson.core.StreamWriteConstraints",
+        "tools.jackson.core.StreamWriteFeature",
+        "tools.jackson.core.TSFBuilder",
+        "tools.jackson.core.TokenStreamContext",
+        "tools.jackson.core.TokenStreamFactory",
+        "tools.jackson.core.TokenStreamFactory$Feature",
+        "tools.jackson.core.Versioned",
+        "tools.jackson.core.async.ByteArrayFeeder",
+        "tools.jackson.core.async.ByteBufferFeeder",
+        "tools.jackson.core.async.NonBlockingInputFeeder",
+        "tools.jackson.core.base.DecorableTSFactory",
+        "tools.jackson.core.base.DecorableTSFactory$DecorableTSFBuilder",
+        "tools.jackson.core.base.GeneratorBase",
+        "tools.jackson.core.base.ParserBase",
+        "tools.jackson.core.base.ParserMinimalBase",
+        "tools.jackson.core.base.TextualTSFactory",
+        "tools.jackson.core.exc.InputCoercionException",
+        "tools.jackson.core.exc.JacksonIOException",
+        "tools.jackson.core.exc.StreamConstraintsException",
+        "tools.jackson.core.exc.StreamReadException",
+        "tools.jackson.core.exc.StreamWriteException",
+        "tools.jackson.core.exc.UnexpectedEndOfInputException",
+        "tools.jackson.core.filter.FilteringParserDelegate",
+        "tools.jackson.core.filter.TokenFilter",
+        "tools.jackson.core.filter.TokenFilter$Inclusion",
+        "tools.jackson.core.filter.TokenFilterContext",
+        "tools.jackson.core.io.CharTypes",
+        "tools.jackson.core.io.CharTypes$AltQuoteEscapes",
+        "tools.jackson.core.io.ContentReference",
+        "tools.jackson.core.io.DataOutputAsStream",
+        "tools.jackson.core.io.IOContext",
+        "tools.jackson.core.io.IOContext$EncodingWriter",
+        "tools.jackson.core.io.JsonStringEncoder",
+        "tools.jackson.core.io.NumberInput",
+        "tools.jackson.core.io.NumberOutput",
+        "tools.jackson.core.io.SerializedString",
+        "tools.jackson.core.io.UTF8Writer",
+        "tools.jackson.core.json.JsonFactory",
+        "tools.jackson.core.json.JsonFactoryBuilder",
+        "tools.jackson.core.json.JsonGeneratorBase",
+        "tools.jackson.core.json.JsonParserBase",
+        "tools.jackson.core.json.JsonReadContext",
+        "tools.jackson.core.json.JsonReadFeature",
+        "tools.jackson.core.json.JsonWriteContext",
+        "tools.jackson.core.json.JsonWriteFeature",
+        "tools.jackson.core.json.ReaderBasedJsonParser",
+        "tools.jackson.core.json.UTF8DataInputJsonParser",
+        "tools.jackson.core.json.UTF8JsonGenerator",
+        "tools.jackson.core.json.WriterBasedJsonGenerator",
+        "tools.jackson.core.json.async.NonBlockingByteArrayJsonParser",
+        "tools.jackson.core.json.async.NonBlockingByteBufferJsonParser",
+        "tools.jackson.core.json.async.NonBlockingJsonParserBase",
+        "tools.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
+        "tools.jackson.core.sym.BinaryNameMatcher",
+        "tools.jackson.core.sym.ByteQuadsCanonicalizer",
+        "tools.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
+        "tools.jackson.core.sym.CharsToNameCanonicalizer",
+        "tools.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
+        "tools.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
+        "tools.jackson.core.sym.HashedMatcherBase",
+        "tools.jackson.core.sym.PropertyNameMatcher",
+        "tools.jackson.core.sym.SimpleNameMatcher",
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.BufferRecycler$Gettable",
+        "tools.jackson.core.util.DefaultPrettyPrinter",
+        "tools.jackson.core.util.Instantiatable",
+        "tools.jackson.core.util.JacksonFeature",
+        "tools.jackson.core.util.JacksonFeatureSet",
+        "tools.jackson.core.util.JsonParserDelegate",
+        "tools.jackson.core.util.JsonRecyclerPools",
+        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
+        "tools.jackson.core.util.ReadConstrainedTextBuffer",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
+        "tools.jackson.core.util.RecyclerPool$StatefulImplBase",
+        "tools.jackson.core.util.RecyclerPool$WithPool",
+        "tools.jackson.core.util.Separators",
+        "tools.jackson.core.util.Separators$Spacing",
+        "tools.jackson.core.util.Snapshottable",
+        "tools.jackson.core.util.TextBuffer"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 4.622
+}

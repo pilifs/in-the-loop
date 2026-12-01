@@ -1,0 +1,3190 @@
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/receipts/10063fa1cb8033c83e4c74074268fcb5a3df2ae2464fd1f8091e561245cb48da.json
+@@ -0,0 +1,375 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again.",
++  "domainBasis": "An independent JSON writer enforces object structure, and the reader checks the retained property\u2019s value.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "writer rejected"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "2c6141a9916040d9013e0490d0d7859b63c11f76",
++      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++      "callerClassSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++      "classpath": [
++        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++        "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++      ],
++      "dependency": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "clientArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "writer rejected"
++            },
++            {
++              "return": "writer rejected"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "tools.jackson.core.ErrorReportConfiguration",
++        "tools.jackson.core.FormatFeature",
++        "tools.jackson.core.JacksonException",
++        "tools.jackson.core.JsonGenerator",
++        "tools.jackson.core.JsonParser",
++        "tools.jackson.core.JsonParser$NumberType",
++        "tools.jackson.core.JsonToken",
++        "tools.jackson.core.ObjectReadContext",
++        "tools.jackson.core.ObjectReadContext$Base",
++        "tools.jackson.core.ObjectWriteContext",
++        "tools.jackson.core.ObjectWriteContext$Base",
++        "tools.jackson.core.PrettyPrinter",
++        "tools.jackson.core.SerializableString",
++        "tools.jackson.core.StreamReadCapability",
++        "tools.jackson.core.StreamReadConstraints",
++        "tools.jackson.core.StreamReadFeature",
++        "tools.jackson.core.StreamWriteCapability",
++        "tools.jackson.core.StreamWriteConstraints",
++        "tools.jackson.core.StreamWriteFeature",
++        "tools.jackson.core.TSFBuilder",
++        "tools.jackson.core.TokenStreamContext",
++        "tools.jackson.core.TokenStreamFactory",
++        "tools.jackson.core.TokenStreamFactory$Feature",
++        "tools.jackson.core.TokenStreamLocation",
++        "tools.jackson.core.Versioned",
++        "tools.jackson.core.async.ByteArrayFeeder",
++        "tools.jackson.core.async.ByteBufferFeeder",
++        "tools.jackson.core.async.NonBlockingInputFeeder",
++        "tools.jackson.core.base.DecorableTSFactory",
++        "tools.jackson.core.base.DecorableTSFactory$DecorableTSFBuilder",
++        "tools.jackson.core.base.GeneratorBase",
++        "tools.jackson.core.base.ParserBase",
++        "tools.jackson.core.base.ParserMinimalBase",
++        "tools.jackson.core.base.TextualTSFactory",
++        "tools.jackson.core.exc.InputCoercionException",
++        "tools.jackson.core.exc.JacksonIOException",
++        "tools.jackson.core.exc.StreamConstraintsException",
++        "tools.jackson.core.exc.StreamReadException",
++        "tools.jackson.core.exc.StreamWriteException",
++        "tools.jackson.core.exc.UnexpectedEndOfInputException",
++        "tools.jackson.core.filter.FilteringParserDelegate",
++        "tools.jackson.core.filter.TokenFilter",
++        "tools.jackson.core.filter.TokenFilter$Inclusion",
++        "tools.jackson.core.filter.TokenFilterContext",
++        "tools.jackson.core.io.CharTypes",
++        "tools.jackson.core.io.CharTypes$AltQuoteEscapes",
++        "tools.jackson.core.io.ContentReference",
++        "tools.jackson.core.io.DataOutputAsStream",
++        "tools.jackson.core.io.IOContext",
++        "tools.jackson.core.io.IOContext$EncodingWriter",
++        "tools.jackson.core.io.JsonStringEncoder",
++        "tools.jackson.core.io.NumberInput",
++        "tools.jackson.core.io.SerializedString",
++        "tools.jackson.core.io.UTF8Writer",
++        "tools.jackson.core.json.JsonFactory",
++        "tools.jackson.core.json.JsonFactoryBuilder",
++        "tools.jackson.core.json.JsonGeneratorBase",
++        "tools.jackson.core.json.JsonParserBase",
++        "tools.jackson.core.json.JsonReadContext",
++        "tools.jackson.core.json.JsonReadFeature",
++        "tools.jackson.core.json.JsonWriteContext",
++        "tools.jackson.core.json.JsonWriteFeature",
++        "tools.jackson.core.json.ReaderBasedJsonParser",
++        "tools.jackson.core.json.UTF8DataInputJsonParser",
++        "tools.jackson.core.json.UTF8JsonGenerator",
++        "tools.jackson.core.json.WriterBasedJsonGenerator",
++        "tools.jackson.core.json.async.NonBlockingByteArrayJsonParser",
++        "tools.jackson.core.json.async.NonBlockingByteBufferJsonParser",
++        "tools.jackson.core.json.async.NonBlockingJsonParserBase",
++        "tools.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
++        "tools.jackson.core.sym.BinaryNameMatcher",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.HashedMatcherBase",
++        "tools.jackson.core.sym.PropertyNameMatcher",
++        "tools.jackson.core.sym.SimpleNameMatcher",
++        "tools.jackson.core.util.BufferRecycler",
++        "tools.jackson.core.util.BufferRecycler$Gettable",
++        "tools.jackson.core.util.DefaultPrettyPrinter",
++        "tools.jackson.core.util.Instantiatable",
++        "tools.jackson.core.util.JacksonFeature",
++        "tools.jackson.core.util.JacksonFeatureSet",
++        "tools.jackson.core.util.JsonParserDelegate",
++        "tools.jackson.core.util.JsonRecyclerPools",
++        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
++        "tools.jackson.core.util.ReadConstrainedTextBuffer",
++        "tools.jackson.core.util.RecyclerPool",
++        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
++        "tools.jackson.core.util.RecyclerPool$StatefulImplBase",
++        "tools.jackson.core.util.RecyclerPool$WithPool",
++        "tools.jackson.core.util.Separators",
++        "tools.jackson.core.util.Separators$Spacing",
++        "tools.jackson.core.util.Snapshottable",
++        "tools.jackson.core.util.TextBuffer"
++      ]
++    },
++    "new": {
++      "commit": "7083c4c1f292bd285a083f493739ee3f4e42a006",
++      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++      "callerClassSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++      "classpath": [
++        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++        "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++      ],
++      "dependency": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "clientArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "tools.jackson.core.ErrorReportConfiguration",
++        "tools.jackson.core.FormatFeature",
++        "tools.jackson.core.JacksonException",
++        "tools.jackson.core.JsonGenerator",
++        "tools.jackson.core.JsonParser",
++        "tools.jackson.core.JsonParser$NumberType",
++        "tools.jackson.core.JsonToken",
++        "tools.jackson.core.ObjectReadContext",
++        "tools.jackson.core.ObjectReadContext$Base",
++        "tools.jackson.core.ObjectWriteContext",
++        "tools.jackson.core.ObjectWriteContext$Base",
++        "tools.jackson.core.PrettyPrinter",
++        "tools.jackson.core.SerializableString",
++        "tools.jackson.core.StreamReadCapability",
++        "tools.jackson.core.StreamReadConstraints",
++        "tools.jackson.core.StreamReadFeature",
++        "tools.jackson.core.StreamWriteCapability",
++        "tools.jackson.core.StreamWriteConstraints",
++        "tools.jackson.core.StreamWriteFeature",
++        "tools.jackson.core.TSFBuilder",
++        "tools.jackson.core.TokenStreamContext",
++        "tools.jackson.core.TokenStreamFactory",
++        "tools.jackson.core.TokenStreamFactory$Feature",
++        "tools.jackson.core.Versioned",
++        "tools.jackson.core.async.ByteArrayFeeder",
++        "tools.jackson.core.async.ByteBufferFeeder",
++        "tools.jackson.core.async.NonBlockingInputFeeder",
++        "tools.jackson.core.base.DecorableTSFactory",
++        "tools.jackson.core.base.DecorableTSFactory$DecorableTSFBuilder",
++        "tools.jackson.core.base.GeneratorBase",
++        "tools.jackson.core.base.ParserBase",
++        "tools.jackson.core.base.ParserMinimalBase",
++        "tools.jackson.core.base.TextualTSFactory",
++        "tools.jackson.core.exc.InputCoercionException",
++        "tools.jackson.core.exc.JacksonIOException",
++        "tools.jackson.core.exc.StreamConstraintsException",
++        "tools.jackson.core.exc.StreamReadException",
++        "tools.jackson.core.exc.StreamWriteException",
++        "tools.jackson.core.exc.UnexpectedEndOfInputException",
++        "tools.jackson.core.filter.FilteringParserDelegate",
++        "tools.jackson.core.filter.TokenFilter",
++        "tools.jackson.core.filter.TokenFilter$Inclusion",
++        "tools.jackson.core.filter.TokenFilterContext",
++        "tools.jackson.core.io.CharTypes",
++        "tools.jackson.core.io.CharTypes$AltQuoteEscapes",
++        "tools.jackson.core.io.ContentReference",
++        "tools.jackson.core.io.DataOutputAsStream",
++        "tools.jackson.core.io.IOContext",
++        "tools.jackson.core.io.IOContext$EncodingWriter",
++        "tools.jackson.core.io.JsonStringEncoder",
++        "tools.jackson.core.io.NumberInput",
++        "tools.jackson.core.io.NumberOutput",
++        "tools.jackson.core.io.SerializedString",
++        "tools.jackson.core.io.UTF8Writer",
++        "tools.jackson.core.json.JsonFactory",
++        "tools.jackson.core.json.JsonFactoryBuilder",
++        "tools.jackson.core.json.JsonGeneratorBase",
++        "tools.jackson.core.json.JsonParserBase",
++        "tools.jackson.core.json.JsonReadContext",
++        "tools.jackson.core.json.JsonReadFeature",
++        "tools.jackson.core.json.JsonWriteContext",
++        "tools.jackson.core.json.JsonWriteFeature",
++        "tools.jackson.core.json.ReaderBasedJsonParser",
++        "tools.jackson.core.json.UTF8DataInputJsonParser",
++        "tools.jackson.core.json.UTF8JsonGenerator",
++        "tools.jackson.core.json.WriterBasedJsonGenerator",
++        "tools.jackson.core.json.async.NonBlockingByteArrayJsonParser",
++        "tools.jackson.core.json.async.NonBlockingByteBufferJsonParser",
++        "tools.jackson.core.json.async.NonBlockingJsonParserBase",
++        "tools.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
++        "tools.jackson.core.sym.BinaryNameMatcher",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.HashedMatcherBase",
++        "tools.jackson.core.sym.PropertyNameMatcher",
++        "tools.jackson.core.sym.SimpleNameMatcher",
++        "tools.jackson.core.util.BufferRecycler",
++        "tools.jackson.core.util.BufferRecycler$Gettable",
++        "tools.jackson.core.util.DefaultPrettyPrinter",
++        "tools.jackson.core.util.Instantiatable",
++        "tools.jackson.core.util.JacksonFeature",
++        "tools.jackson.core.util.JacksonFeatureSet",
++        "tools.jackson.core.util.JsonParserDelegate",
++        "tools.jackson.core.util.JsonRecyclerPools",
++        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
++        "tools.jackson.core.util.ReadConstrainedTextBuffer",
++        "tools.jackson.core.util.RecyclerPool",
++        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
++        "tools.jackson.core.util.RecyclerPool$StatefulImplBase",
++        "tools.jackson.core.util.RecyclerPool$WithPool",
++        "tools.jackson.core.util.Separators",
++        "tools.jackson.core.util.Separators$Spacing",
++        "tools.jackson.core.util.Snapshottable",
++        "tools.jackson.core.util.TextBuffer"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.622
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/receipts/32de14f0bc34fd9620fdf4ec1cfbd9eae6e06e344be7e9d0cd3bd0cb370fe0e8.json
+@@ -0,0 +1,361 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "For the original object use `INCLUDE_ALL_AND_PATH`.",
++  "domainBasis": "This inclusion policy already preserves the path to a fully included value.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "2c6141a9916040d9013e0490d0d7859b63c11f76",
++      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++      "callerClassSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++      "classpath": [
++        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++        "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++      ],
++      "dependency": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "clientArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "tools.jackson.core.ErrorReportConfiguration",
++        "tools.jackson.core.FormatFeature",
++        "tools.jackson.core.JacksonException",
++        "tools.jackson.core.JsonGenerator",
++        "tools.jackson.core.JsonParser",
++        "tools.jackson.core.JsonToken",
++        "tools.jackson.core.ObjectReadContext",
++        "tools.jackson.core.ObjectReadContext$Base",
++        "tools.jackson.core.ObjectWriteContext",
++        "tools.jackson.core.ObjectWriteContext$Base",
++        "tools.jackson.core.PrettyPrinter",
++        "tools.jackson.core.SerializableString",
++        "tools.jackson.core.StreamReadCapability",
++        "tools.jackson.core.StreamReadConstraints",
++        "tools.jackson.core.StreamReadFeature",
++        "tools.jackson.core.StreamWriteConstraints",
++        "tools.jackson.core.StreamWriteFeature",
++        "tools.jackson.core.TSFBuilder",
++        "tools.jackson.core.TokenStreamContext",
++        "tools.jackson.core.TokenStreamFactory",
++        "tools.jackson.core.TokenStreamFactory$Feature",
++        "tools.jackson.core.Versioned",
++        "tools.jackson.core.async.ByteArrayFeeder",
++        "tools.jackson.core.async.ByteBufferFeeder",
++        "tools.jackson.core.async.NonBlockingInputFeeder",
++        "tools.jackson.core.base.DecorableTSFactory",
++        "tools.jackson.core.base.DecorableTSFactory$DecorableTSFBuilder",
++        "tools.jackson.core.base.GeneratorBase",
++        "tools.jackson.core.base.ParserBase",
++        "tools.jackson.core.base.ParserMinimalBase",
++        "tools.jackson.core.base.TextualTSFactory",
++        "tools.jackson.core.exc.InputCoercionException",
++        "tools.jackson.core.exc.JacksonIOException",
++        "tools.jackson.core.exc.StreamConstraintsException",
++        "tools.jackson.core.exc.StreamReadException",
++        "tools.jackson.core.exc.UnexpectedEndOfInputException",
++        "tools.jackson.core.filter.FilteringParserDelegate",
++        "tools.jackson.core.filter.TokenFilter",
++        "tools.jackson.core.filter.TokenFilter$Inclusion",
++        "tools.jackson.core.filter.TokenFilterContext",
++        "tools.jackson.core.io.CharTypes",
++        "tools.jackson.core.io.ContentReference",
++        "tools.jackson.core.io.DataOutputAsStream",
++        "tools.jackson.core.io.IOContext",
++        "tools.jackson.core.io.IOContext$EncodingWriter",
++        "tools.jackson.core.io.JsonStringEncoder",
++        "tools.jackson.core.io.NumberInput",
++        "tools.jackson.core.io.SerializedString",
++        "tools.jackson.core.io.UTF8Writer",
++        "tools.jackson.core.json.JsonFactory",
++        "tools.jackson.core.json.JsonFactoryBuilder",
++        "tools.jackson.core.json.JsonGeneratorBase",
++        "tools.jackson.core.json.JsonParserBase",
++        "tools.jackson.core.json.JsonReadContext",
++        "tools.jackson.core.json.JsonReadFeature",
++        "tools.jackson.core.json.JsonWriteFeature",
++        "tools.jackson.core.json.ReaderBasedJsonParser",
++        "tools.jackson.core.json.UTF8DataInputJsonParser",
++        "tools.jackson.core.json.UTF8JsonGenerator",
++        "tools.jackson.core.json.WriterBasedJsonGenerator",
++        "tools.jackson.core.json.async.NonBlockingByteArrayJsonParser",
++        "tools.jackson.core.json.async.NonBlockingByteBufferJsonParser",
++        "tools.jackson.core.json.async.NonBlockingJsonParserBase",
++        "tools.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
++        "tools.jackson.core.sym.BinaryNameMatcher",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.HashedMatcherBase",
++        "tools.jackson.core.sym.PropertyNameMatcher",
++        "tools.jackson.core.sym.SimpleNameMatcher",
++        "tools.jackson.core.util.BufferRecycler",
++        "tools.jackson.core.util.BufferRecycler$Gettable",
++        "tools.jackson.core.util.DefaultPrettyPrinter",
++        "tools.jackson.core.util.Instantiatable",
++        "tools.jackson.core.util.JacksonFeature",
++        "tools.jackson.core.util.JacksonFeatureSet",
++        "tools.jackson.core.util.JsonParserDelegate",
++        "tools.jackson.core.util.JsonRecyclerPools",
++        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
++        "tools.jackson.core.util.ReadConstrainedTextBuffer",
++        "tools.jackson.core.util.RecyclerPool",
++        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
++        "tools.jackson.core.util.RecyclerPool$StatefulImplBase",
++        "tools.jackson.core.util.RecyclerPool$WithPool",
++        "tools.jackson.core.util.Separators",
++        "tools.jackson.core.util.Separators$Spacing",
++        "tools.jackson.core.util.Snapshottable",
++        "tools.jackson.core.util.TextBuffer"
++      ]
++    },
++    "new": {
++      "commit": "7083c4c1f292bd285a083f493739ee3f4e42a006",
++      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++      "callerClassSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++      "classpath": [
++        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++        "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++      ],
++      "dependency": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "clientArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "tools.jackson.core.ErrorReportConfiguration",
++        "tools.jackson.core.FormatFeature",
++        "tools.jackson.core.JacksonException",
++        "tools.jackson.core.JsonGenerator",
++        "tools.jackson.core.JsonParser",
++        "tools.jackson.core.JsonToken",
++        "tools.jackson.core.ObjectReadContext",
++        "tools.jackson.core.ObjectReadContext$Base",
++        "tools.jackson.core.ObjectWriteContext",
++        "tools.jackson.core.ObjectWriteContext$Base",
++        "tools.jackson.core.PrettyPrinter",
++        "tools.jackson.core.SerializableString",
++        "tools.jackson.core.StreamReadCapability",
++        "tools.jackson.core.StreamReadConstraints",
++        "tools.jackson.core.StreamReadFeature",
++        "tools.jackson.core.StreamWriteConstraints",
++        "tools.jackson.core.StreamWriteFeature",
++        "tools.jackson.core.TSFBuilder",
++        "tools.jackson.core.TokenStreamContext",
++        "tools.jackson.core.TokenStreamFactory",
++        "tools.jackson.core.TokenStreamFactory$Feature",
++        "tools.jackson.core.Versioned",
++        "tools.jackson.core.async.ByteArrayFeeder",
++        "tools.jackson.core.async.ByteBufferFeeder",
++        "tools.jackson.core.async.NonBlockingInputFeeder",
++        "tools.jackson.core.base.DecorableTSFactory",
++        "tools.jackson.core.base.DecorableTSFactory$DecorableTSFBuilder",
++        "tools.jackson.core.base.GeneratorBase",
++        "tools.jackson.core.base.ParserBase",
++        "tools.jackson.core.base.ParserMinimalBase",
++        "tools.jackson.core.base.TextualTSFactory",
++        "tools.jackson.core.exc.InputCoercionException",
++        "tools.jackson.core.exc.JacksonIOException",
++        "tools.jackson.core.exc.StreamConstraintsException",
++        "tools.jackson.core.exc.StreamReadException",
++        "tools.jackson.core.exc.UnexpectedEndOfInputException",
++        "tools.jackson.core.filter.FilteringParserDelegate",
++        "tools.jackson.core.filter.TokenFilter",
++        "tools.jackson.core.filter.TokenFilter$Inclusion",
++        "tools.jackson.core.filter.TokenFilterContext",
++        "tools.jackson.core.io.CharTypes",
++        "tools.jackson.core.io.ContentReference",
++        "tools.jackson.core.io.DataOutputAsStream",
++        "tools.jackson.core.io.IOContext",
++        "tools.jackson.core.io.IOContext$EncodingWriter",
++        "tools.jackson.core.io.JsonStringEncoder",
++        "tools.jackson.core.io.NumberInput",
++        "tools.jackson.core.io.SerializedString",
++        "tools.jackson.core.io.UTF8Writer",
++        "tools.jackson.core.json.JsonFactory",
++        "tools.jackson.core.json.JsonFactoryBuilder",
++        "tools.jackson.core.json.JsonGeneratorBase",
++        "tools.jackson.core.json.JsonParserBase",
++        "tools.jackson.core.json.JsonReadContext",
++        "tools.jackson.core.json.JsonReadFeature",
++        "tools.jackson.core.json.JsonWriteFeature",
++        "tools.jackson.core.json.ReaderBasedJsonParser",
++        "tools.jackson.core.json.UTF8DataInputJsonParser",
++        "tools.jackson.core.json.UTF8JsonGenerator",
++        "tools.jackson.core.json.WriterBasedJsonGenerator",
++        "tools.jackson.core.json.async.NonBlockingByteArrayJsonParser",
++        "tools.jackson.core.json.async.NonBlockingByteBufferJsonParser",
++        "tools.jackson.core.json.async.NonBlockingJsonParserBase",
++        "tools.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
++        "tools.jackson.core.sym.BinaryNameMatcher",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.HashedMatcherBase",
++        "tools.jackson.core.sym.PropertyNameMatcher",
++        "tools.jackson.core.sym.SimpleNameMatcher",
++        "tools.jackson.core.util.BufferRecycler",
++        "tools.jackson.core.util.BufferRecycler$Gettable",
++        "tools.jackson.core.util.DefaultPrettyPrinter",
++        "tools.jackson.core.util.Instantiatable",
++        "tools.jackson.core.util.JacksonFeature",
++        "tools.jackson.core.util.JacksonFeatureSet",
++        "tools.jackson.core.util.JsonParserDelegate",
++        "tools.jackson.core.util.JsonRecyclerPools",
++        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
++        "tools.jackson.core.util.ReadConstrainedTextBuffer",
++        "tools.jackson.core.util.RecyclerPool",
++        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
++        "tools.jackson.core.util.RecyclerPool$StatefulImplBase",
++        "tools.jackson.core.util.RecyclerPool$WithPool",
++        "tools.jackson.core.util.Separators",
++        "tools.jackson.core.util.Separators$Spacing",
++        "tools.jackson.core.util.Snapshottable",
++        "tools.jackson.core.util.TextBuffer"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.753
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/receipts/94dbce56bcbb18db26f0d875d48d825646c3f8254270196eb3863bd2bb9dd496.json
+@@ -0,0 +1,363 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Read `{\"a\":1,\"b\":2}`.",
++  "domainBasis": "JSON requires a name for each object value. Filtering out `a` leaves exactly the `b` member.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "2c6141a9916040d9013e0490d0d7859b63c11f76",
++      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++      "callerClassSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++      "classpath": [
++        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++        "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++      ],
++      "dependency": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "clientArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++            },
++            {
++              "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "tools.jackson.core.ErrorReportConfiguration",
++        "tools.jackson.core.FormatFeature",
++        "tools.jackson.core.JacksonException",
++        "tools.jackson.core.JsonGenerator",
++        "tools.jackson.core.JsonParser",
++        "tools.jackson.core.JsonToken",
++        "tools.jackson.core.ObjectReadContext",
++        "tools.jackson.core.ObjectReadContext$Base",
++        "tools.jackson.core.ObjectWriteContext",
++        "tools.jackson.core.ObjectWriteContext$Base",
++        "tools.jackson.core.PrettyPrinter",
++        "tools.jackson.core.SerializableString",
++        "tools.jackson.core.StreamReadCapability",
++        "tools.jackson.core.StreamReadConstraints",
++        "tools.jackson.core.StreamReadFeature",
++        "tools.jackson.core.StreamWriteConstraints",
++        "tools.jackson.core.StreamWriteFeature",
++        "tools.jackson.core.TSFBuilder",
++        "tools.jackson.core.TokenStreamContext",
++        "tools.jackson.core.TokenStreamFactory",
++        "tools.jackson.core.TokenStreamFactory$Feature",
++        "tools.jackson.core.Versioned",
++        "tools.jackson.core.async.ByteArrayFeeder",
++        "tools.jackson.core.async.ByteBufferFeeder",
++        "tools.jackson.core.async.NonBlockingInputFeeder",
++        "tools.jackson.core.base.DecorableTSFactory",
++        "tools.jackson.core.base.DecorableTSFactory$DecorableTSFBuilder",
++        "tools.jackson.core.base.GeneratorBase",
++        "tools.jackson.core.base.ParserBase",
++        "tools.jackson.core.base.ParserMinimalBase",
++        "tools.jackson.core.base.TextualTSFactory",
++        "tools.jackson.core.exc.InputCoercionException",
++        "tools.jackson.core.exc.JacksonIOException",
++        "tools.jackson.core.exc.StreamConstraintsException",
++        "tools.jackson.core.exc.StreamReadException",
++        "tools.jackson.core.exc.UnexpectedEndOfInputException",
++        "tools.jackson.core.filter.FilteringParserDelegate",
++        "tools.jackson.core.filter.TokenFilter",
++        "tools.jackson.core.filter.TokenFilter$Inclusion",
++        "tools.jackson.core.filter.TokenFilterContext",
++        "tools.jackson.core.io.CharTypes",
++        "tools.jackson.core.io.ContentReference",
++        "tools.jackson.core.io.DataOutputAsStream",
++        "tools.jackson.core.io.IOContext",
++        "tools.jackson.core.io.IOContext$EncodingWriter",
++        "tools.jackson.core.io.JsonStringEncoder",
++        "tools.jackson.core.io.NumberInput",
++        "tools.jackson.core.io.SerializedString",
++        "tools.jackson.core.io.UTF8Writer",
++        "tools.jackson.core.json.JsonFactory",
++        "tools.jackson.core.json.JsonFactoryBuilder",
++        "tools.jackson.core.json.JsonGeneratorBase",
++        "tools.jackson.core.json.JsonParserBase",
++        "tools.jackson.core.json.JsonReadContext",
++        "tools.jackson.core.json.JsonReadFeature",
++        "tools.jackson.core.json.JsonWriteFeature",
++        "tools.jackson.core.json.ReaderBasedJsonParser",
++        "tools.jackson.core.json.UTF8DataInputJsonParser",
++        "tools.jackson.core.json.UTF8JsonGenerator",
++        "tools.jackson.core.json.WriterBasedJsonGenerator",
++        "tools.jackson.core.json.async.NonBlockingByteArrayJsonParser",
++        "tools.jackson.core.json.async.NonBlockingByteBufferJsonParser",
++        "tools.jackson.core.json.async.NonBlockingJsonParserBase",
++        "tools.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
++        "tools.jackson.core.sym.BinaryNameMatcher",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.HashedMatcherBase",
++        "tools.jackson.core.sym.PropertyNameMatcher",
++        "tools.jackson.core.sym.SimpleNameMatcher",
++        "tools.jackson.core.util.BufferRecycler",
++        "tools.jackson.core.util.BufferRecycler$Gettable",
++        "tools.jackson.core.util.DefaultPrettyPrinter",
++        "tools.jackson.core.util.Instantiatable",
++        "tools.jackson.core.util.JacksonFeature",
++        "tools.jackson.core.util.JacksonFeatureSet",
++        "tools.jackson.core.util.JsonParserDelegate",
++        "tools.jackson.core.util.JsonRecyclerPools",
++        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
++        "tools.jackson.core.util.ReadConstrainedTextBuffer",
++        "tools.jackson.core.util.RecyclerPool",
++        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
++        "tools.jackson.core.util.RecyclerPool$StatefulImplBase",
++        "tools.jackson.core.util.RecyclerPool$WithPool",
++        "tools.jackson.core.util.Separators",
++        "tools.jackson.core.util.Separators$Spacing",
++        "tools.jackson.core.util.Snapshottable",
++        "tools.jackson.core.util.TextBuffer"
++      ]
++    },
++    "new": {
++      "commit": "7083c4c1f292bd285a083f493739ee3f4e42a006",
++      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++      "callerClassSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++      "classpath": [
++        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++        "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++      ],
++      "dependency": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "clientArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "tools.jackson.core.ErrorReportConfiguration",
++        "tools.jackson.core.FormatFeature",
++        "tools.jackson.core.JacksonException",
++        "tools.jackson.core.JsonGenerator",
++        "tools.jackson.core.JsonParser",
++        "tools.jackson.core.JsonToken",
++        "tools.jackson.core.ObjectReadContext",
++        "tools.jackson.core.ObjectReadContext$Base",
++        "tools.jackson.core.ObjectWriteContext",
++        "tools.jackson.core.ObjectWriteContext$Base",
++        "tools.jackson.core.PrettyPrinter",
++        "tools.jackson.core.SerializableString",
++        "tools.jackson.core.StreamReadCapability",
++        "tools.jackson.core.StreamReadConstraints",
++        "tools.jackson.core.StreamReadFeature",
++        "tools.jackson.core.StreamWriteConstraints",
++        "tools.jackson.core.StreamWriteFeature",
++        "tools.jackson.core.TSFBuilder",
++        "tools.jackson.core.TokenStreamContext",
++        "tools.jackson.core.TokenStreamFactory",
++        "tools.jackson.core.TokenStreamFactory$Feature",
++        "tools.jackson.core.Versioned",
++        "tools.jackson.core.async.ByteArrayFeeder",
++        "tools.jackson.core.async.ByteBufferFeeder",
++        "tools.jackson.core.async.NonBlockingInputFeeder",
++        "tools.jackson.core.base.DecorableTSFactory",
++        "tools.jackson.core.base.DecorableTSFactory$DecorableTSFBuilder",
++        "tools.jackson.core.base.GeneratorBase",
++        "tools.jackson.core.base.ParserBase",
++        "tools.jackson.core.base.ParserMinimalBase",
++        "tools.jackson.core.base.TextualTSFactory",
++        "tools.jackson.core.exc.InputCoercionException",
++        "tools.jackson.core.exc.JacksonIOException",
++        "tools.jackson.core.exc.StreamConstraintsException",
++        "tools.jackson.core.exc.StreamReadException",
++        "tools.jackson.core.exc.UnexpectedEndOfInputException",
++        "tools.jackson.core.filter.FilteringParserDelegate",
++        "tools.jackson.core.filter.TokenFilter",
++        "tools.jackson.core.filter.TokenFilter$Inclusion",
++        "tools.jackson.core.filter.TokenFilterContext",
++        "tools.jackson.core.io.CharTypes",
++        "tools.jackson.core.io.ContentReference",
++        "tools.jackson.core.io.DataOutputAsStream",
++        "tools.jackson.core.io.IOContext",
++        "tools.jackson.core.io.IOContext$EncodingWriter",
++        "tools.jackson.core.io.JsonStringEncoder",
++        "tools.jackson.core.io.NumberInput",
++        "tools.jackson.core.io.SerializedString",
++        "tools.jackson.core.io.UTF8Writer",
++        "tools.jackson.core.json.JsonFactory",
++        "tools.jackson.core.json.JsonFactoryBuilder",
++        "tools.jackson.core.json.JsonGeneratorBase",
++        "tools.jackson.core.json.JsonParserBase",
++        "tools.jackson.core.json.JsonReadContext",
++        "tools.jackson.core.json.JsonReadFeature",
++        "tools.jackson.core.json.JsonWriteFeature",
++        "tools.jackson.core.json.ReaderBasedJsonParser",
++        "tools.jackson.core.json.UTF8DataInputJsonParser",
++        "tools.jackson.core.json.UTF8JsonGenerator",
++        "tools.jackson.core.json.WriterBasedJsonGenerator",
++        "tools.jackson.core.json.async.NonBlockingByteArrayJsonParser",
++        "tools.jackson.core.json.async.NonBlockingByteBufferJsonParser",
++        "tools.jackson.core.json.async.NonBlockingJsonParserBase",
++        "tools.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
++        "tools.jackson.core.sym.BinaryNameMatcher",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.HashedMatcherBase",
++        "tools.jackson.core.sym.PropertyNameMatcher",
++        "tools.jackson.core.sym.SimpleNameMatcher",
++        "tools.jackson.core.util.BufferRecycler",
++        "tools.jackson.core.util.BufferRecycler$Gettable",
++        "tools.jackson.core.util.DefaultPrettyPrinter",
++        "tools.jackson.core.util.Instantiatable",
++        "tools.jackson.core.util.JacksonFeature",
++        "tools.jackson.core.util.JacksonFeatureSet",
++        "tools.jackson.core.util.JsonParserDelegate",
++        "tools.jackson.core.util.JsonRecyclerPools",
++        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
++        "tools.jackson.core.util.ReadConstrainedTextBuffer",
++        "tools.jackson.core.util.RecyclerPool",
++        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
++        "tools.jackson.core.util.RecyclerPool$StatefulImplBase",
++        "tools.jackson.core.util.RecyclerPool$WithPool",
++        "tools.jackson.core.util.Separators",
++        "tools.jackson.core.util.Separators$Spacing",
++        "tools.jackson.core.util.Snapshottable",
++        "tools.jackson.core.util.TextBuffer"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.14
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/receipts/d8d775c2cb91f9905d9a85452c009229cc0b3bf4b90783f0dbe0866b946ec011.json
+@@ -0,0 +1,361 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Reverse only input member order to `{\"b\":2,\"a\":1}`.",
++  "domainBasis": "A first matching property uses the main token path on both pins. The projected object is the same.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "2c6141a9916040d9013e0490d0d7859b63c11f76",
++      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++      "callerClassSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++      "classpath": [
++        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++        "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++      ],
++      "dependency": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "clientArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "tools.jackson.core.ErrorReportConfiguration",
++        "tools.jackson.core.FormatFeature",
++        "tools.jackson.core.JacksonException",
++        "tools.jackson.core.JsonGenerator",
++        "tools.jackson.core.JsonParser",
++        "tools.jackson.core.JsonToken",
++        "tools.jackson.core.ObjectReadContext",
++        "tools.jackson.core.ObjectReadContext$Base",
++        "tools.jackson.core.ObjectWriteContext",
++        "tools.jackson.core.ObjectWriteContext$Base",
++        "tools.jackson.core.PrettyPrinter",
++        "tools.jackson.core.SerializableString",
++        "tools.jackson.core.StreamReadCapability",
++        "tools.jackson.core.StreamReadConstraints",
++        "tools.jackson.core.StreamReadFeature",
++        "tools.jackson.core.StreamWriteConstraints",
++        "tools.jackson.core.StreamWriteFeature",
++        "tools.jackson.core.TSFBuilder",
++        "tools.jackson.core.TokenStreamContext",
++        "tools.jackson.core.TokenStreamFactory",
++        "tools.jackson.core.TokenStreamFactory$Feature",
++        "tools.jackson.core.Versioned",
++        "tools.jackson.core.async.ByteArrayFeeder",
++        "tools.jackson.core.async.ByteBufferFeeder",
++        "tools.jackson.core.async.NonBlockingInputFeeder",
++        "tools.jackson.core.base.DecorableTSFactory",
++        "tools.jackson.core.base.DecorableTSFactory$DecorableTSFBuilder",
++        "tools.jackson.core.base.GeneratorBase",
++        "tools.jackson.core.base.ParserBase",
++        "tools.jackson.core.base.ParserMinimalBase",
++        "tools.jackson.core.base.TextualTSFactory",
++        "tools.jackson.core.exc.InputCoercionException",
++        "tools.jackson.core.exc.JacksonIOException",
++        "tools.jackson.core.exc.StreamConstraintsException",
++        "tools.jackson.core.exc.StreamReadException",
++        "tools.jackson.core.exc.UnexpectedEndOfInputException",
++        "tools.jackson.core.filter.FilteringParserDelegate",
++        "tools.jackson.core.filter.TokenFilter",
++        "tools.jackson.core.filter.TokenFilter$Inclusion",
++        "tools.jackson.core.filter.TokenFilterContext",
++        "tools.jackson.core.io.CharTypes",
++        "tools.jackson.core.io.ContentReference",
++        "tools.jackson.core.io.DataOutputAsStream",
++        "tools.jackson.core.io.IOContext",
++        "tools.jackson.core.io.IOContext$EncodingWriter",
++        "tools.jackson.core.io.JsonStringEncoder",
++        "tools.jackson.core.io.NumberInput",
++        "tools.jackson.core.io.SerializedString",
++        "tools.jackson.core.io.UTF8Writer",
++        "tools.jackson.core.json.JsonFactory",
++        "tools.jackson.core.json.JsonFactoryBuilder",
++        "tools.jackson.core.json.JsonGeneratorBase",
++        "tools.jackson.core.json.JsonParserBase",
++        "tools.jackson.core.json.JsonReadContext",
++        "tools.jackson.core.json.JsonReadFeature",
++        "tools.jackson.core.json.JsonWriteFeature",
++        "tools.jackson.core.json.ReaderBasedJsonParser",
++        "tools.jackson.core.json.UTF8DataInputJsonParser",
++        "tools.jackson.core.json.UTF8JsonGenerator",
++        "tools.jackson.core.json.WriterBasedJsonGenerator",
++        "tools.jackson.core.json.async.NonBlockingByteArrayJsonParser",
++        "tools.jackson.core.json.async.NonBlockingByteBufferJsonParser",
++        "tools.jackson.core.json.async.NonBlockingJsonParserBase",
++        "tools.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
++        "tools.jackson.core.sym.BinaryNameMatcher",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.HashedMatcherBase",
++        "tools.jackson.core.sym.PropertyNameMatcher",
++        "tools.jackson.core.sym.SimpleNameMatcher",
++        "tools.jackson.core.util.BufferRecycler",
++        "tools.jackson.core.util.BufferRecycler$Gettable",
++        "tools.jackson.core.util.DefaultPrettyPrinter",
++        "tools.jackson.core.util.Instantiatable",
++        "tools.jackson.core.util.JacksonFeature",
++        "tools.jackson.core.util.JacksonFeatureSet",
++        "tools.jackson.core.util.JsonParserDelegate",
++        "tools.jackson.core.util.JsonRecyclerPools",
++        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
++        "tools.jackson.core.util.ReadConstrainedTextBuffer",
++        "tools.jackson.core.util.RecyclerPool",
++        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
++        "tools.jackson.core.util.RecyclerPool$StatefulImplBase",
++        "tools.jackson.core.util.RecyclerPool$WithPool",
++        "tools.jackson.core.util.Separators",
++        "tools.jackson.core.util.Separators$Spacing",
++        "tools.jackson.core.util.Snapshottable",
++        "tools.jackson.core.util.TextBuffer"
++      ]
++    },
++    "new": {
++      "commit": "7083c4c1f292bd285a083f493739ee3f4e42a006",
++      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++      "callerClassSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++      "classpath": [
++        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++        "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++      ],
++      "dependency": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "clientArtifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "tools.jackson.core.ErrorReportConfiguration",
++        "tools.jackson.core.FormatFeature",
++        "tools.jackson.core.JacksonException",
++        "tools.jackson.core.JsonGenerator",
++        "tools.jackson.core.JsonParser",
++        "tools.jackson.core.JsonToken",
++        "tools.jackson.core.ObjectReadContext",
++        "tools.jackson.core.ObjectReadContext$Base",
++        "tools.jackson.core.ObjectWriteContext",
++        "tools.jackson.core.ObjectWriteContext$Base",
++        "tools.jackson.core.PrettyPrinter",
++        "tools.jackson.core.SerializableString",
++        "tools.jackson.core.StreamReadCapability",
++        "tools.jackson.core.StreamReadConstraints",
++        "tools.jackson.core.StreamReadFeature",
++        "tools.jackson.core.StreamWriteConstraints",
++        "tools.jackson.core.StreamWriteFeature",
++        "tools.jackson.core.TSFBuilder",
++        "tools.jackson.core.TokenStreamContext",
++        "tools.jackson.core.TokenStreamFactory",
++        "tools.jackson.core.TokenStreamFactory$Feature",
++        "tools.jackson.core.Versioned",
++        "tools.jackson.core.async.ByteArrayFeeder",
++        "tools.jackson.core.async.ByteBufferFeeder",
++        "tools.jackson.core.async.NonBlockingInputFeeder",
++        "tools.jackson.core.base.DecorableTSFactory",
++        "tools.jackson.core.base.DecorableTSFactory$DecorableTSFBuilder",
++        "tools.jackson.core.base.GeneratorBase",
++        "tools.jackson.core.base.ParserBase",
++        "tools.jackson.core.base.ParserMinimalBase",
++        "tools.jackson.core.base.TextualTSFactory",
++        "tools.jackson.core.exc.InputCoercionException",
++        "tools.jackson.core.exc.JacksonIOException",
++        "tools.jackson.core.exc.StreamConstraintsException",
++        "tools.jackson.core.exc.StreamReadException",
++        "tools.jackson.core.exc.UnexpectedEndOfInputException",
++        "tools.jackson.core.filter.FilteringParserDelegate",
++        "tools.jackson.core.filter.TokenFilter",
++        "tools.jackson.core.filter.TokenFilter$Inclusion",
++        "tools.jackson.core.filter.TokenFilterContext",
++        "tools.jackson.core.io.CharTypes",
++        "tools.jackson.core.io.ContentReference",
++        "tools.jackson.core.io.DataOutputAsStream",
++        "tools.jackson.core.io.IOContext",
++        "tools.jackson.core.io.IOContext$EncodingWriter",
++        "tools.jackson.core.io.JsonStringEncoder",
++        "tools.jackson.core.io.NumberInput",
++        "tools.jackson.core.io.SerializedString",
++        "tools.jackson.core.io.UTF8Writer",
++        "tools.jackson.core.json.JsonFactory",
++        "tools.jackson.core.json.JsonFactoryBuilder",
++        "tools.jackson.core.json.JsonGeneratorBase",
++        "tools.jackson.core.json.JsonParserBase",
++        "tools.jackson.core.json.JsonReadContext",
++        "tools.jackson.core.json.JsonReadFeature",
++        "tools.jackson.core.json.JsonWriteFeature",
++        "tools.jackson.core.json.ReaderBasedJsonParser",
++        "tools.jackson.core.json.UTF8DataInputJsonParser",
++        "tools.jackson.core.json.UTF8JsonGenerator",
++        "tools.jackson.core.json.WriterBasedJsonGenerator",
++        "tools.jackson.core.json.async.NonBlockingByteArrayJsonParser",
++        "tools.jackson.core.json.async.NonBlockingByteBufferJsonParser",
++        "tools.jackson.core.json.async.NonBlockingJsonParserBase",
++        "tools.jackson.core.json.async.NonBlockingUtf8JsonParserBase",
++        "tools.jackson.core.sym.BinaryNameMatcher",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer",
++        "tools.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$Bucket",
++        "tools.jackson.core.sym.CharsToNameCanonicalizer$TableInfo",
++        "tools.jackson.core.sym.HashedMatcherBase",
++        "tools.jackson.core.sym.PropertyNameMatcher",
++        "tools.jackson.core.sym.SimpleNameMatcher",
++        "tools.jackson.core.util.BufferRecycler",
++        "tools.jackson.core.util.BufferRecycler$Gettable",
++        "tools.jackson.core.util.DefaultPrettyPrinter",
++        "tools.jackson.core.util.Instantiatable",
++        "tools.jackson.core.util.JacksonFeature",
++        "tools.jackson.core.util.JacksonFeatureSet",
++        "tools.jackson.core.util.JsonParserDelegate",
++        "tools.jackson.core.util.JsonRecyclerPools",
++        "tools.jackson.core.util.JsonRecyclerPools$ConcurrentDequePool",
++        "tools.jackson.core.util.ReadConstrainedTextBuffer",
++        "tools.jackson.core.util.RecyclerPool",
++        "tools.jackson.core.util.RecyclerPool$ConcurrentDequePoolBase",
++        "tools.jackson.core.util.RecyclerPool$StatefulImplBase",
++        "tools.jackson.core.util.RecyclerPool$WithPool",
++        "tools.jackson.core.util.Separators",
++        "tools.jackson.core.util.Separators$Spacing",
++        "tools.jackson.core.util.Snapshottable",
++        "tools.jackson.core.util.TextBuffer"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.432
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/result.json
+@@ -0,0 +1,1420 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/fasterxml/jackson-core/pull/1846",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++            "originalFile": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++            "sha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "jackson-core-3.1.10-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/jackson-core-3.1.10-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/jackson-core-3.1.10-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/jackson-core-3.1.10-SNAPSHOT.jar",
++            "sha256": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "fastdoubleparser-2.0.1.jar",
++            "file": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/fastdoubleparser-2.0.1.jar",
++            "originalFile": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/fastdoubleparser-2.0.1.jar",
++            "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/fastdoubleparser-2.0.1.jar",
++            "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
++            "introducedBy": {
++              "root": 2
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "/tmp/fast-follow-job-7b6dm19a/runtime/parent/jackson-core-3.1.10-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-7b6dm19a/runtime/parent/fastdoubleparser-2.0.1.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "5fb687a649287bc9c8f636f4a5813957dc9c1604bb758d560eaf15cf73cf08ea",
++        "commit": "2c6141a9916040d9013e0490d0d7859b63c11f76",
++        "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++              "sha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "selected_by": "rule",
++          "sha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++            "originalFile": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++            "sha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "jackson-core-3.1.10-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/jackson-core-3.1.10-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/jackson-core-3.1.10-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/jackson-core-3.1.10-SNAPSHOT.jar",
++            "sha256": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "fastdoubleparser-2.0.1.jar",
++            "file": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/fastdoubleparser-2.0.1.jar",
++            "originalFile": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/fastdoubleparser-2.0.1.jar",
++            "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/fastdoubleparser-2.0.1.jar",
++            "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
++            "introducedBy": {
++              "root": 2
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "/tmp/fast-follow-job-7b6dm19a/runtime/fix/jackson-core-3.1.10-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-7b6dm19a/runtime/fix/fastdoubleparser-2.0.1.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "aacf0527f7ab83ba9ddd48e3647516d853aa8d1141f0235b15974f5e0de82d64",
++        "commit": "7083c4c1f292bd285a083f493739ee3f4e42a006",
++        "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++              "sha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "selected_by": "rule",
++          "sha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 4,
++      "artifacts": {
++        "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34": {
++          "classes": 2,
++          "physicalDefinitions": 2,
++          "skipped": []
++        },
++        "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de": {
++          "classes": 212,
++          "physicalDefinitions": 218,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1": {
++          "classes": 89,
++          "physicalDefinitions": 98,
++          "skipped": [
++            [
++              "META-INF/versions/11/module-info.class",
++              "module descriptor or non-loadable class name"
++            ],
++            [
++              "META-INF/versions/17/module-info.class",
++              "module descriptor or non-loadable class name"
++            ],
++            [
++              "META-INF/versions/21/module-info.class",
++              "module descriptor or non-loadable class name"
++            ],
++            [
++              "META-INF/versions/23/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497": {
++          "classes": 212,
++          "physicalDefinitions": 218,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff": {
++      "schema": "java-entry-binding/v1",
++      "revision": "2c6141a9916040d9013e0490d0d7859b63c11f76",
++      "side": "old",
++      "profile": "production",
++      "graph": "5fb687a649287bc9c8f636f4a5813957dc9c1604bb758d560eaf15cf73cf08ea",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-7b6dm19a/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++            "sha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++        "selected_by": "rule",
++        "sha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for tools/jackson/core/internal/shaded/fdp/FastDoubleSwar.class in provider 1 (/tmp/fast-follow-job-7b6dm19a/runtime/parent/jackson-core-3.1.10-SNAPSHOT.jar, JDK 21): the deployed class may be META-INF/versions/21/tools/jackson/core/internal/shaded/fdp/FastDoubleSwar.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++      "artifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "artifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++          "entry": "PublicCaller.class",
++          "classSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98": {
++      "schema": "java-entry-binding/v1",
++      "revision": "7083c4c1f292bd285a083f493739ee3f4e42a006",
++      "side": "new",
++      "profile": "production",
++      "graph": "aacf0527f7ab83ba9ddd48e3647516d853aa8d1141f0235b15974f5e0de82d64",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-7b6dm19a/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++            "sha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++        "selected_by": "rule",
++        "sha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for tools/jackson/core/internal/shaded/fdp/FastDoubleSwar.class in provider 1 (/tmp/fast-follow-job-7b6dm19a/runtime/fix/jackson-core-3.1.10-SNAPSHOT.jar, JDK 21): the deployed class may be META-INF/versions/21/tools/jackson/core/internal/shaded/fdp/FastDoubleSwar.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++      "artifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "artifactSha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++          "entry": "PublicCaller.class",
++          "classSha256": "71360326c037e63872475026e7151c9182992ea6813b84b24d4c7fb7e0cdb95d",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/94dbce56bcbb18db26f0d875d48d825646c3f8254270196eb3863bd2bb9dd496.json",
++          "sha256": "19480e042186bcdf2be150638b87010b82c51b18bbf41bdd841b8c7a46e2894a"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/d8d775c2cb91f9905d9a85452c009229cc0b3bf4b90783f0dbe0866b946ec011.json",
++          "sha256": "82d790f0faa3f27397e945c8904fced36d803073e3abd5e91201ca4e9e567e04"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/32de14f0bc34fd9620fdf4ec1cfbd9eae6e06e344be7e9d0cd3bd0cb370fe0e8.json",
++          "sha256": "8e40600ac08d75207916c92dd3a04995c1c0980567d0386808c2f0cda02e9a91"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/10063fa1cb8033c83e4c74074268fcb5a3df2ae2464fd1f8091e561245cb48da.json",
++          "sha256": "043bd54a0c69ed455d2ac595ac69f7ce5e6530867d43362fe2a3d1e5b2e852e9"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/94dbce56bcbb18db26f0d875d48d825646c3f8254270196eb3863bd2bb9dd496.json",
++          "sha256": "19480e042186bcdf2be150638b87010b82c51b18bbf41bdd841b8c7a46e2894a"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/d8d775c2cb91f9905d9a85452c009229cc0b3bf4b90783f0dbe0866b946ec011.json",
++          "sha256": "82d790f0faa3f27397e945c8904fced36d803073e3abd5e91201ca4e9e567e04"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/32de14f0bc34fd9620fdf4ec1cfbd9eae6e06e344be7e9d0cd3bd0cb370fe0e8.json",
++          "sha256": "8e40600ac08d75207916c92dd3a04995c1c0980567d0386808c2f0cda02e9a91"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/10063fa1cb8033c83e4c74074268fcb5a3df2ae2464fd1f8091e561245cb48da.json",
++          "sha256": "043bd54a0c69ed455d2ac595ac69f7ce5e6530867d43362fe2a3d1e5b2e852e9"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "5fb687a649287bc9c8f636f4a5813957dc9c1604bb758d560eaf15cf73cf08ea": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "originalFile": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "sha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "jackson-core-3.1.10-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/jackson-core-3.1.10-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/jackson-core-3.1.10-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/jackson-core-3.1.10-SNAPSHOT.jar",
++          "sha256": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "fastdoubleparser-2.0.1.jar",
++          "file": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/fastdoubleparser-2.0.1.jar",
++          "originalFile": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/fastdoubleparser-2.0.1.jar",
++          "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/runtime/parent/fastdoubleparser-2.0.1.jar",
++          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
++          "introducedBy": {
++            "root": 2
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-7b6dm19a/client.jar",
++        "/tmp/fast-follow-job-7b6dm19a/runtime/parent/jackson-core-3.1.10-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-7b6dm19a/runtime/parent/fastdoubleparser-2.0.1.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "5fb687a649287bc9c8f636f4a5813957dc9c1604bb758d560eaf15cf73cf08ea",
++      "commit": "2c6141a9916040d9013e0490d0d7859b63c11f76",
++      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "aacf0527f7ab83ba9ddd48e3647516d853aa8d1141f0235b15974f5e0de82d64": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "originalFile": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/client.jar",
++          "sha256": "e4f9ea7590bcb816fbc262ddfe00330b3dfa304301c9d0c8c75db053634aca34",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "jackson-core-3.1.10-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/jackson-core-3.1.10-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/jackson-core-3.1.10-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/jackson-core-3.1.10-SNAPSHOT.jar",
++          "sha256": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "fastdoubleparser-2.0.1.jar",
++          "file": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/fastdoubleparser-2.0.1.jar",
++          "originalFile": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/fastdoubleparser-2.0.1.jar",
++          "deploymentPath": "/tmp/fast-follow-job-7b6dm19a/runtime/fix/fastdoubleparser-2.0.1.jar",
++          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
++          "introducedBy": {
++            "root": 2
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-7b6dm19a/client.jar",
++        "/tmp/fast-follow-job-7b6dm19a/runtime/fix/jackson-core-3.1.10-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-7b6dm19a/runtime/fix/fastdoubleparser-2.0.1.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "aacf0527f7ab83ba9ddd48e3647516d853aa8d1141f0235b15974f5e0de82d64",
++      "commit": "7083c4c1f292bd285a083f493739ee3f4e42a006",
++      "sourceSha256": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "1724f3ac67c633ad76a767ed13d8d430d588f53dfe625d58acc8fbb9670d2bae"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q1",
++      "claimKey": "7222dcd073f5167b2e0199532416bdfa9b288058e06394fa6d0c2277a475248a",
++      "executionKey": "1c3edcfc70c300ea4ae6fc44380415678367f625df0c1d0d54e20b04fe14c789",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Read `{\"a\":1,\"b\":2}`.",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++          }
++        }
++      ],
++      "scope": "JSON requires a name for each object value. Filtering out `a` leaves exactly the `b` member.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Read `{\"a\":1,\"b\":2}`."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff",
++        "new": "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++          },
++          "old": {
++            "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++          },
++          "new": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "intendedChange": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "status": "established",
++          "id": "32d0908ff67118f11882282227a1ee50c09c45fdfd174b700e1bcb8d4344b27b"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "32d0908ff67118f11882282227a1ee50c09c45fdfd174b700e1bcb8d4344b27b",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/94dbce56bcbb18db26f0d875d48d825646c3f8254270196eb3863bd2bb9dd496.json",
++        "sha256": "19480e042186bcdf2be150638b87010b82c51b18bbf41bdd841b8c7a46e2894a"
++      },
++      "observerAndReplaySeconds": 4.14
++    },
++    {
++      "id": "q2",
++      "claimKey": "29b13b7bf86b51faa64bda2cc17cbbd6cd94994db1dbfcbd77777e8570599dbb",
++      "executionKey": "6a00338e517431de1a3b6904b29699d54d165ea2d824e801200cbbfffdb3de58",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Reverse only input member order to `{\"b\":2,\"a\":1}`.",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          }
++        }
++      ],
++      "scope": "A first matching property uses the main token path on both pins. The projected object is the same.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Reverse only input member order to `{\"b\":2,\"a\":1}`."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff",
++        "new": "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "old": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "new": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "status": "established",
++          "id": "34f4106ec0f91ca0f934c57d8d37fd3f59496be86be0ce0d20b9cad87ba66196"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "34f4106ec0f91ca0f934c57d8d37fd3f59496be86be0ce0d20b9cad87ba66196",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/d8d775c2cb91f9905d9a85452c009229cc0b3bf4b90783f0dbe0866b946ec011.json",
++        "sha256": "82d790f0faa3f27397e945c8904fced36d803073e3abd5e91201ca4e9e567e04"
++      },
++      "observerAndReplaySeconds": 4.432
++    },
++    {
++      "id": "q3",
++      "claimKey": "6444df7e21d5e22d5153085ff5980e901b30326c84013af954ef036d3d89fa01",
++      "executionKey": "e6098edb0abe44ca39bcc84f605e7c703f216bd9bd589f64279a85bc73e53f69",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "For the original object use `INCLUDE_ALL_AND_PATH`.",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          }
++        }
++      ],
++      "scope": "This inclusion policy already preserves the path to a fully included value.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "For the original object use `INCLUDE_ALL_AND_PATH`."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff",
++        "new": "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "old": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "new": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "status": "established",
++          "id": "cd2281ce84ba981b201e63fb1dd93b82a59e608f66856de1849394dc5123e12c"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "cd2281ce84ba981b201e63fb1dd93b82a59e608f66856de1849394dc5123e12c",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/32de14f0bc34fd9620fdf4ec1cfbd9eae6e06e344be7e9d0cd3bd0cb370fe0e8.json",
++        "sha256": "8e40600ac08d75207916c92dd3a04995c1c0980567d0386808c2f0cda02e9a91"
++      },
++      "observerAndReplaySeconds": 4.753
++    },
++    {
++      "id": "q4",
++      "claimKey": "d26d8f544ea22f566c10975f0f10ab4888bb1ff4226dc80a7feb226f78f57cbe",
++      "executionKey": "3c657c1a28dbca91d50a62da349022ff28653b1fdd5f7c64412b8ed7d870d838",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again.",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "writer rejected"
++          }
++        }
++      ],
++      "scope": "An independent JSON writer enforces object structure, and the reader checks the retained property\u2019s value.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "a1bb3caa617e84bde9542fffd4ff187023146b11091cd3f64f8c8f8a5df068ff",
++        "new": "800f528dfa1dcb85245a83bcb41978683bc926b75d1a70b757806213aa551c98"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "writer rejected"
++          },
++          "old": {
++            "return": "writer rejected"
++          },
++          "new": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "intendedChange": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "status": "established",
++          "id": "a3668ed492e8c0301af9d622b3a077310cd7742c2e37a3e3e75055812971ea5b"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "a3668ed492e8c0301af9d622b3a077310cd7742c2e37a3e3e75055812971ea5b",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/10063fa1cb8033c83e4c74074268fcb5a3df2ae2464fd1f8091e561245cb48da.json",
++        "sha256": "043bd54a0c69ed455d2ac595ac69f7ce5e6530867d43362fe2a3d1e5b2e852e9"
++      },
++      "observerAndReplaySeconds": 4.622
++    }
++  ],
++  "preparationSeconds": 1.3077,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "established": 3
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 19.3208,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/fasterxml/jackson-core/pull/1846",
++    "pair": "pair-6dd7053cb1712eba8cedb05e",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-260ebc1f141c2909d593f203",
++        "name": "q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "7222dcd073f5167b2e0199532416bdfa9b288058e06394fa6d0c2277a475248a"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-6dd7053cb1712eba8cedb05e",
++        "claimKey": "7222dcd073f5167b2e0199532416bdfa9b288058e06394fa6d0c2277a475248a",
++        "executionKey": "1c3edcfc70c300ea4ae6fc44380415678367f625df0c1d0d54e20b04fe14c789",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Read `{\"a\":1,\"b\":2}`."
++        ],
++        "observation": "Read `{\"a\":1,\"b\":2}`.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/94dbce56bcbb18db26f0d875d48d825646c3f8254270196eb3863bd2bb9dd496.json",
++          "sha256": "19480e042186bcdf2be150638b87010b82c51b18bbf41bdd841b8c7a46e2894a"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++            },
++            "old": {
++              "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++            },
++            "new": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            "intendedChange": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            "status": "established",
++            "id": "32d0908ff67118f11882282227a1ee50c09c45fdfd174b700e1bcb8d4344b27b"
++          }
++        ]
++      },
++      {
++        "id": "claim-0c27d36a0a5bf1e982030241",
++        "name": "q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "29b13b7bf86b51faa64bda2cc17cbbd6cd94994db1dbfcbd77777e8570599dbb"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-6dd7053cb1712eba8cedb05e",
++        "claimKey": "29b13b7bf86b51faa64bda2cc17cbbd6cd94994db1dbfcbd77777e8570599dbb",
++        "executionKey": "6a00338e517431de1a3b6904b29699d54d165ea2d824e801200cbbfffdb3de58",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Reverse only input member order to `{\"b\":2,\"a\":1}`."
++        ],
++        "observation": "Reverse only input member order to `{\"b\":2,\"a\":1}`.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/d8d775c2cb91f9905d9a85452c009229cc0b3bf4b90783f0dbe0866b946ec011.json",
++          "sha256": "82d790f0faa3f27397e945c8904fced36d803073e3abd5e91201ca4e9e567e04"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            "old": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            "new": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            "status": "established",
++            "id": "34f4106ec0f91ca0f934c57d8d37fd3f59496be86be0ce0d20b9cad87ba66196"
++          }
++        ]
++      },
++      {
++        "id": "claim-083038904a8d1cf612836d28",
++        "name": "q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "6444df7e21d5e22d5153085ff5980e901b30326c84013af954ef036d3d89fa01"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-6dd7053cb1712eba8cedb05e",
++        "claimKey": "6444df7e21d5e22d5153085ff5980e901b30326c84013af954ef036d3d89fa01",
++        "executionKey": "e6098edb0abe44ca39bcc84f605e7c703f216bd9bd589f64279a85bc73e53f69",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "For the original object use `INCLUDE_ALL_AND_PATH`."
++        ],
++        "observation": "For the original object use `INCLUDE_ALL_AND_PATH`.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/32de14f0bc34fd9620fdf4ec1cfbd9eae6e06e344be7e9d0cd3bd0cb370fe0e8.json",
++          "sha256": "8e40600ac08d75207916c92dd3a04995c1c0980567d0386808c2f0cda02e9a91"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            "old": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            "new": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            "status": "established",
++            "id": "cd2281ce84ba981b201e63fb1dd93b82a59e608f66856de1849394dc5123e12c"
++          }
++        ]
++      },
++      {
++        "id": "claim-800b2926de6c1b9fa416cf2a",
++        "name": "q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "d26d8f544ea22f566c10975f0f10ab4888bb1ff4226dc80a7feb226f78f57cbe"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-6dd7053cb1712eba8cedb05e",
++        "claimKey": "d26d8f544ea22f566c10975f0f10ab4888bb1ff4226dc80a7feb226f78f57cbe",
++        "executionKey": "3c657c1a28dbca91d50a62da349022ff28653b1fdd5f7c64412b8ed7d870d838",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "writer rejected"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again."
++        ],
++        "observation": "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/10063fa1cb8033c83e4c74074268fcb5a3df2ae2464fd1f8091e561245cb48da.json",
++          "sha256": "043bd54a0c69ed455d2ac595ac69f7ce5e6530867d43362fe2a3d1e5b2e852e9"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "writer rejected"
++            },
++            "old": {
++              "return": "writer rejected"
++            },
++            "new": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            "intendedChange": {
++              "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++            },
++            "status": "established",
++            "id": "a3668ed492e8c0301af9d622b3a077310cd7742c2e37a3e3e75055812971ea5b"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-260ebc1f141c2909d593f203",
++          "claim-0c27d36a0a5bf1e982030241",
++          "claim-083038904a8d1cf612836d28",
++          "claim-800b2926de6c1b9fa416cf2a"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-09d4797c111dbb4fbd043008"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-6dd7053cb1712eba8cedb05e",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/change-plan/result.preservation.md
+@@ -0,0 +1,69 @@
++## Preservation review
++
++- Registered checks [3 established](#claim-260ebc1f141c2909d593f203).
++- Control checks [1 established](#claim-083038904a8d1cf612836d28).
++- Allowed differences [q1](#claim-260ebc1f141c2909d593f203), [q4](#claim-800b2926de6c1b9fa416cf2a).
++  [q1](#claim-260ebc1f141c2909d593f203) applies {"allowedChanges": [{"expectedNew": {"return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"}, "input": 0}]}. Source {"kind": "selected claim", "record": "7222dcd073f5167b2e0199532416bdfa9b288058e06394fa6d0c2277a475248a"}.
++  [q4](#claim-800b2926de6c1b9fa416cf2a) applies {"allowedChanges": [{"expectedNew": {"return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"}, "input": 0}]}. Source {"kind": "selected claim", "record": "d26d8f544ea22f566c10975f0f10ab4888bb1ff4226dc80a7feb226f78f57cbe"}.
++- Established [q1](#claim-260ebc1f141c2909d593f203). Read `{"a":1,"b":2}`.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-260ebc1f141c2909d593f203"></a>
++**q1** · supplied deployments · established
++
++The observation is Read `{"a":1,"b":2}`..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "7222dcd073f5167b2e0199532416bdfa9b288058e06394fa6d0c2277a475248a"}.
++The domain is [{"args": ["1"], "expected": {"return": "[START_OBJECT, 2, END_OBJECT, EOF]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Read `{\"a\":1,\"b\":2}`."].
++
++[Original evidence](<receipts/94dbce56bcbb18db26f0d875d48d825646c3f8254270196eb3863bd2bb9dd496.json>).
++
++<a id="claim-0c27d36a0a5bf1e982030241"></a>
++**q2** · supplied deployments · established
++
++The observation is Reverse only input member order to `{"b":2,"a":1}`..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "29b13b7bf86b51faa64bda2cc17cbbd6cd94994db1dbfcbd77777e8570599dbb"}.
++The domain is [{"args": ["2"], "expected": {"return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Reverse only input member order to `{\"b\":2,\"a\":1}`."].
++
++[Original evidence](<receipts/d8d775c2cb91f9905d9a85452c009229cc0b3bf4b90783f0dbe0866b946ec011.json>).
++
++<a id="claim-083038904a8d1cf612836d28"></a>
++**q3** · supplied deployments · established
++
++The observation is For the original object use `INCLUDE_ALL_AND_PATH`..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "6444df7e21d5e22d5153085ff5980e901b30326c84013af954ef036d3d89fa01"}.
++The domain is [{"args": ["3"], "expected": {"return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "For the original object use `INCLUDE_ALL_AND_PATH`."].
++
++[Original evidence](<receipts/32de14f0bc34fd9620fdf4ec1cfbd9eae6e06e344be7e9d0cd3bd0cb370fe0e8.json>).
++
++<a id="claim-800b2926de6c1b9fa416cf2a"></a>
++**q4** · supplied deployments · established
++
++The observation is Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "d26d8f544ea22f566c10975f0f10ab4888bb1ff4226dc80a7feb226f78f57cbe"}.
++The domain is [{"args": ["4"], "expected": {"return": "writer rejected"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again."].
++
++[Original evidence](<receipts/10063fa1cb8033c83e4c74074268fcb5a3df2ae2464fd1f8091e561245cb48da.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-09d4797c111dbb4fbd043008"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/execution.json
+@@ -0,0 +1,102 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/fasterxml/jackson-core/pull/1846",
++  "revisions": {
++    "parent": "2c6141a9916040d9013e0490d0d7859b63c11f76",
++    "fix": "7083c4c1f292bd285a083f493739ee3f4e42a006"
++  },
++  "job": "20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23",
++  "planSha256": "87b444ff9e633c1514fd377f9b5f2cb531d2bfc2781f58a9af2c492febb86374",
++  "handoffSha256": "ca70c6a958193c58d0246ea49e01982112eba170a17f3ad589e830b2819cf67d",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "writer rejected"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/jackson-core-3.1.10-SNAPSHOT.jar",
++          "sha256": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de"
++        },
++        {
++          "file": "parent/fastdoubleparser-2.0.1.jar",
++          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/jackson-core-3.1.10-SNAPSHOT.jar",
++          "sha256": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497"
++        },
++        {
++          "file": "fix/fastdoubleparser-2.0.1.jar",
++          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/observations.json
+@@ -0,0 +1,84 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "d446a4678a99f5f42aa06e3053be8a64c3b8c1b33849d328f60af6561e60e356",
++  "runtimeSha256": "e4c4ec25328100fc67a63b81d803f46b06b774abd20d4dfeb7bcd818c327b138",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "39e33ace882acf0a40456d503de2676513ffaaf582475318f4d4ddbd4c14ff0d"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller$1.class": "3ec87a5c6f69efe55ed24ce6cbf800c74fad89fa75356f29dd199d9f49ff4a85",
++        "PublicCaller.class": "aeddd526cfa45e7462b7dc3e7587294513b7192105e5692e16d1e79911c7a657",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "writer rejected"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/runs/20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23/runtime.json
+@@ -0,0 +1,28 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/jackson-core-3.1.10-SNAPSHOT.jar": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de",
++    "parent/fastdoubleparser-2.0.1.jar": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
++    "fix/jackson-core-3.1.10-SNAPSHOT.jar": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497",
++    "fix/fastdoubleparser-2.0.1.jar": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/jackson-core-3.1.10-SNAPSHOT.jar",
++          "parent/fastdoubleparser-2.0.1.jar"
++        ],
++        "fix": [
++          "fix/jackson-core-3.1.10-SNAPSHOT.jar",
++          "fix/fastdoubleparser-2.0.1.jar"
++        ]
++      },
++      "providers": {
++        "tools.jackson.core.filter.FilteringParserDelegate": 0
++      }
++    }
++  }
++}
