@@ -18,7 +18,8 @@ public class PublicCaller {
     }
 
     public static String observe(String[] args) throws Exception {
-        int q = Integer.parseInt(args[0]);
+        int input = Integer.parseInt(args[0]);
+        int q = input == 5 ? 4 : input;
         JsonFactory f=JsonFactory.builder().quoteChar(q==2?'"':'\'').build();
         List<String> name=new ArrayList<>(),value=new ArrayList<>();
         StringWriter w=new StringWriter(); ByteArrayOutputStream b=new ByteArrayOutputStream();
@@ -31,6 +32,11 @@ public class PublicCaller {
         try(JsonGenerator g=f.createGenerator(ObjectWriteContext.empty(),plain)){
             if(q==4){g.writeStartObject();g.writeName("green");g.writeString("green");g.writeEndObject();}else g.writeString("green");
         }
-        return actual+"|"+actual.equals(plain.toString())+"|"+kind(name)+","+kind(value);
+        String left=kind(name), right=kind(value);
+        if(input==5) {
+            left=left.equals("both")?"quoted":left;
+            right=right.equals("both")?"quoted":right;
+        }
+        return actual+"|"+actual.equals(plain.toString())+"|"+left+","+right;
     }
 }

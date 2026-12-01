@@ -33,11 +33,26 @@ if test "$repo" = junit-framework; then paths="$paths,$JDK24"; fi
     -Porg.gradle.java.installations.auto-download=false "-Porg.gradle.java.installations.paths=$paths" \
     -Pkotlin.compiler.execution.strategy=in-process itlCallerRuntime
 python3 - "$out" "$side" "$revision" "$case_id" <<'PY'
-import json, sys
+import hashlib, json, os, shutil, sys
 from pathlib import Path
 out, side, revision, case = sys.argv[1:]
 root = Path(out)
-jars = json.loads((root / f"runtime-{side}/order.json").read_bytes())
+base = root / f"runtime-{side}"
+modules = os.environ["JPFF_PROJECTS"].split(",")
+orders = [(base / m, json.loads((base / m / "order.json").read_bytes())) for m in modules]
+destination = base / "jars"
+destination.mkdir(exist_ok=True)
+by_name = {}
+for directory, row in ([(d, rows[0]) for d, rows in orders] + [(d, row) for d, rows in orders for row in rows[1:]]):
+    source = directory / row["name"]
+    if hashlib.sha256(source.read_bytes()).hexdigest() != row["sha256"]:
+        raise ValueError(f"Gradle runtime artifact changed: {source.name}")
+    if row["name"] in by_name and by_name[row["name"]] != row:
+        raise ValueError(f"Ambiguous classpath artifact: {source.name}")
+    if row["name"] not in by_name:
+        shutil.copyfile(source, destination / row["name"])
+        by_name[row["name"]] = row
+jars = list(by_name.values())
 if not jars:
     raise SystemExit("Gradle returned no runtime")
 (root / f"artifacts-{side}.json").write_text(json.dumps({"step": side, "revision": revision, "case": case, "jars": jars}, indent=2) + "\n")

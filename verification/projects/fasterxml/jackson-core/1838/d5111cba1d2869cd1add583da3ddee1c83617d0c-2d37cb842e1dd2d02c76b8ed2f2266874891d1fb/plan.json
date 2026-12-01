@@ -81,6 +81,24 @@
       }
     },
     {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "statement": "On the UTF-8 object history both wrappers receive a pre-quoted request on the parent, and both use raw text alone on the fix, yielding the same ordinary-string output.",
+      "domain": "Keep the same benign text and custom delimiter. In a ByteArrayOutputStream generator, write an object with separate recording wrappers for the name green and value green. Compare to both ordinary String overloads and decode as UTF-8.",
+      "basis": "Receiving a pre-quoted request allows the parent to consult the raw field name for context bookkeeping as well. The original exact-trace prediction is retained separately.",
+      "control": "q3",
+      "falsifier": "A wrapper sees no pre-quoted request on the parent, a pre-quoted request on the fix, or the object differs from its ordinary-string control.",
+      "follows": "q4",
+      "expected": {
+        "parent": {
+          "return": "{'green':'green'}|true|quoted,quoted"
+        },
+        "fix": {
+          "return": "{'green':'green'}|true|raw,raw"
+        }
+      }
+    },
+    {
       "id": "general",
       "role": "Formal obligation",
       "statement": "A generator using a custom quote delimiter should request the underlying text from a pre-serialized name or value so it can apply that delimiter.",

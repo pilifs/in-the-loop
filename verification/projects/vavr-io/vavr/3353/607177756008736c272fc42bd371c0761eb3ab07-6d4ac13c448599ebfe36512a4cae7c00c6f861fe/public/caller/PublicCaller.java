@@ -9,7 +9,11 @@ public class PublicCaller {
         if (q == 3) return "" + xs.lastIndexOfSlice(List.of(1,2));
         if (q == 5) {
             int[] consumed = {0};
-            Iterable<Integer> two = () -> Stream.of(7,8).peek(v -> consumed[0]++).iterator();
+            Iterable<Integer> two = () -> new java.util.Iterator<Integer>() {
+                final java.util.Iterator<Integer> values = java.util.List.of(7,8).iterator();
+                public boolean hasNext() { return values.hasNext(); }
+                public Integer next() { consumed[0]++; return values.next(); }
+            };
             return Vector.<Integer>empty().lastIndexOfSlice(two,0) + "," + consumed[0];
         }
         int[] calls = {0};

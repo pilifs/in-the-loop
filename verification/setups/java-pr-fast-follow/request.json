@@ -4680,9 +4680,9 @@
           "describes": {
             "modules": "spring-aop",
             "classpath": "Gradle production runtime configurations and original module jars in order",
-            "recipeSha256": "47d0af6560d7eacb6d9fed6c061e6a4b91eb70d22fce038d288e82c8bbe809a3"
+            "recipeSha256": "ea8c5f36638899be8470ca559f83cf9f1f0ae9b1d4dff02ff8e60479601e4d9b"
           },
-          "missing": "The first export visited an included plugin build or buildSrc before the application root. Scope the init task to the exact checked-out project.",
+          "missing": "Spring Gradle refuses runtime resolution from the root task because it does not own the project lock. Export the runtime in the spring-aop project and join its digests.",
           "askedBy": "Proof Workflow domain agent"
         }
       ],

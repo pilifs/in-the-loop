@@ -86,6 +86,26 @@
           "return": "{'green':'green'}|true|raw,raw"
         }
       }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "args": [
+        "5"
+      ],
+      "history": "Keep the same benign text and custom delimiter. In a ByteArrayOutputStream generator, write an object with separate recording wrappers for the name green and value green. Compare to both ordinary String overloads and decode as UTF-8.",
+      "prediction": "On the UTF-8 object history both wrappers receive a pre-quoted request on the parent, and both use raw text alone on the fix, yielding the same ordinary-string output.",
+      "basis": "Receiving a pre-quoted request allows the parent to consult the raw field name for context bookkeeping as well. The original exact-trace prediction is retained separately.",
+      "refutation": "A wrapper sees no pre-quoted request on the parent, a pre-quoted request on the fix, or the object differs from its ordinary-string control.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "{'green':'green'}|true|quoted,quoted"
+        },
+        "fix": {
+          "return": "{'green':'green'}|true|raw,raw"
+        }
+      }
     }
   ]
 }
