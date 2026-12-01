@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-125338-resolve-c15ca6c9b31c-logging-log4j2-4474",
+  "title": "Resolve readiness c15ca6c9b31c: logging-log4j2-4474 (apache/logging-log4j2#4474): build the jars and run the landed test classes, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-100000-java-pr-project-dept-logging-log4j2-4474-e5f454e2.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-100000-java-pr-project-dept-logging-log4j2-4474-e5f454e2"
+    ],
+    "paths": [
+      "verification/readiness/c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "logging-log4j2-4474",
+  "submitted": {
+    "at": "2026-12-01T12:53:38+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-project-depth-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "fc1ec250ccf0532e8402e4915853c8da4d2173c4"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "6G",
+    "duration": "45m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd.json --receipt verification/readiness/receipts/c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/c15ca6c9b31c86ee0477a477ccb3c7021e75e523135e0c1f13ec8c6452cfd8bd.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

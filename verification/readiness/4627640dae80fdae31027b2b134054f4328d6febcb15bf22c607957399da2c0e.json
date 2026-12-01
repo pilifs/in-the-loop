@@ -1,0 +1,117 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPPD_VIEW"
+  },
+  "rounds": 16,
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "lucene-16582 (apache/lucene#16582): build the jars and run the landed test classes, at the fix and at the parent",
+  "consumer": "lucene-16582",
+  "describes": {
+    "batch": "java-pr-project-depth",
+    "case": "lucene-16582",
+    "project": "https://github.com/apache/lucene.git",
+    "pullRequest": "https://github.com/apache/lucene/pull/16582",
+    "revisions": {
+      "fix": "a4d32c044e06430dd9ad452cc41ff4f6550073ef",
+      "parent": "bc9adc96cc58d1e20761d961a2ab865eaede3962"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "build": "gradle on jdk-25, gradle-9.7.1",
+    "landedTests": "every changed test file under a src/test (Lucene) or src/test/java whose name Surefire's default includes take (Test*, *Test, *Tests, *TestCase); an abstract one through its concrete subclasses",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentHasLandedTests": true,
+    "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
+    "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+    "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/lucene.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.7.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
+      "sha256": "acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-project-depth/input-lock.json",
+    "entries": [
+      "revision:lucene@a4d32c044e06430dd9ad452cc41ff4f6550073ef",
+      "revision:lucene@bc9adc96cc58d1e20761d961a2ab865eaede3962",
+      "tool:gradle-9.7.1",
+      "tool:jdk-17",
+      "tool:jdk-21",
+      "tool:jdk-25"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_GRADLE_TMPDIR=project CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=a4d32c044e06430dd9ad452cc41ff4f6550073ef CASE_PARENT=bc9adc96cc58d1e20761d961a2ab865eaede3962 bash verification/setups/java-pr-project-depth/case_task.sh lucene-16582 parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}

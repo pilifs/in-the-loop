@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-125338-resolve-414e24834fc0-lucene-16139-apache",
+  "title": "Resolve readiness 414e24834fc0: lucene-16139 (apache/lucene#16139): build the jars and run the landed test classes, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/414e24834fc0efdabc44343e449a7712ee1e8635d794a8b839636ca3d9a87e1b.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-100000-java-pr-project-dept-lucene-16139-landed-9cf0bc7d.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "414e24834fc0efdabc44343e449a7712ee1e8635d794a8b839636ca3d9a87e1b"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-100000-java-pr-project-dept-lucene-16139-landed-9cf0bc7d"
+    ],
+    "paths": [
+      "verification/readiness/414e24834fc0efdabc44343e449a7712ee1e8635d794a8b839636ca3d9a87e1b.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "lucene-16139",
+  "submitted": {
+    "at": "2026-12-01T12:53:38+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-project-depth-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "fc1ec250ccf0532e8402e4915853c8da4d2173c4"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/414e24834fc0efdabc44343e449a7712ee1e8635d794a8b839636ca3d9a87e1b.json --receipt verification/readiness/receipts/414e24834fc0efdabc44343e449a7712ee1e8635d794a8b839636ca3d9a87e1b.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/414e24834fc0efdabc44343e449a7712ee1e8635d794a8b839636ca3d9a87e1b.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

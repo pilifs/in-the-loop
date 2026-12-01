@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "open",
+  "status": "ended",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,37 +12,37 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-01T11:21:32.987Z",
-  "duration_seconds": 1205030,
+  "ended": "2026-12-01T12:42:29.789Z",
+  "duration_seconds": 1209886,
   "stats": {
-    "turns": 432,
-    "api_calls": 4535,
-    "tool_calls": 3958,
-    "tool_errors": 34,
+    "turns": 439,
+    "api_calls": 4569,
+    "tool_calls": 3985,
+    "tool_errors": 35,
     "compactions": 14,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 110315,
-      "output_tokens": 2794024,
-      "cache_read_input_tokens": 1588864596,
-      "cache_creation_input_tokens": 9062556
+      "input_tokens": 110399,
+      "output_tokens": 2815184,
+      "cache_read_input_tokens": 1601202960,
+      "cache_creation_input_tokens": 9106777
     }
   },
   "tools": {
-    "Bash": 3527,
+    "Bash": 3551,
     "SendMessage": 159,
     "Edit": 83,
     "Read": 63,
     "Write": 47,
-    "ToolSearch": 25,
+    "ToolSearch": 26,
     "AskUserQuestion": 9,
     "ListAgents": 9,
     "CronCreate": 8,
     "Agent": 7,
-    "CronDelete": 6,
+    "CronDelete": 7,
     "TaskStop": 5,
     "Monitor": 4,
-    "CronList": 2,
+    "CronList": 3,
     "PushNotification": 1,
     "Skill": 1,
     "WebFetch": 1,
@@ -319,24 +319,24 @@
     {
       "index": 14,
       "started": "2026-12-01T01:58:22.027Z",
-      "ended": "2026-12-01T11:21:32.987Z",
-      "turns": 11,
-      "api_calls": 161,
+      "ended": "2026-12-01T12:42:29.789Z",
+      "turns": 18,
+      "api_calls": 195,
       "usage": {
-        "input_tokens": 398,
-        "output_tokens": 88074,
-        "cache_read_input_tokens": 40766738,
-        "cache_creation_input_tokens": 314057
+        "input_tokens": 482,
+        "output_tokens": 109234,
+        "cache_read_input_tokens": 53105102,
+        "cache_creation_input_tokens": 358278
       },
-      "peak_context_tokens": 343652
+      "peak_context_tokens": 389668
     }
   ],
   "log": {
-    "sha256": "938f71e126a9d4156f94ea74dd2f801edf0dbbea08cdb16fc8f36fafddc42362",
-    "bytes": 76423074,
-    "lines": 37671,
-    "gzip_bytes": 12605079,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/938f71e126a9d4156f94ea74dd2f801edf0dbbea08cdb16fc8f36fafddc42362.jsonl.gz"
+    "sha256": "efef23f21337d9579ea16c3e11cb5716db9b8b4e2f358d28ab77479961d4a96e",
+    "bytes": 77211893,
+    "lines": 37968,
+    "gzip_bytes": 12790099,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/efef23f21337d9579ea16c3e11cb5716db9b8b4e2f358d28ab77479961d4a96e.jsonl.gz"
   },
   "subagents": [
     {
@@ -19908,232 +19908,232 @@
     },
     {
       "change_id": "runqytzrknxooslnqyzpqnuyswkstumy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b9b1be695603d27ad6081ae7e5f6202188548985",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "849e7a6c9ebf79a4fab2161bfb6f80a77963070ac480cce8276881943768f485"
     },
     {
       "change_id": "kntmswxoxrxwpkovkmrwuupwxtolwmlw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "01f65491e40227de3e10f792839e47c08c16dacf",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-100000-java-pr-project-dept-pin-af55a312: passed: 1 passed step(s) in 21.6s, peak 247.5 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "849e7a6c9ebf79a4fab2161bfb6f80a77963070ac480cce8276881943768f485"
     },
     {
       "change_id": "wmknnnkrmnooxxtwtznkzkxrorvwyskn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "018807c426ed8dbad8446b41ce1859bc9ec50dde",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261201-100000-java-pr-project-dept-pin-996e85d8: passed: 1 passed step(s) in 2.8s, peak 637.5 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8fe0021cf7ddbe207082e45947a29f123d6f9baf0bc8c43e799a7ee646562207"
     },
     {
       "change_id": "nloozkunomxxyxqrzlolwvknkyywrrqv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1ddf756392ddc3e3e0e85d70947edc8b829296c0",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-100000-java-pr-project-dept-released-parquet-jav-4745f60f: passed: 1 passed step(s) in 42.3s, peak 45.1 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8fe0021cf7ddbe207082e45947a29f123d6f9baf0bc8c43e799a7ee646562207"
     },
     {
       "change_id": "zrxuwylxrrztlsywrpzvwspnzlskqkkv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "360577f29d7f490fb2ae1fb38511444e63a8797f",
+      "immutable": true,
       "summary": "Record verification results for 11 job(s)",
       "body": "Outputs applied for 2 of the 11 job(s); 9 kept under outputs/, not applied (the job didn't pass). 20261201-100000-java-pr-project-dept-released-parquet-jav-2ccca057: failed: 1 failed step(s) in 46.2s, peak 58.9 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-2d33cec7: failed: 1 failed step(s) in 45.2s, peak 51.5 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-320e155d: passed: 1 passed step(s) in 44.4s, peak 59.4 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-100000-java-pr-project-dept-released-parquet-jav-336e493b: failed: 1 failed step(s) in 46.4s, peak 58.9 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-493338b7: failed: 1 failed step(s) in 45.8s, peak 59.4 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-6a86fc3d: failed: 1 failed step(s) in 47.0s, peak 43.6 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-6c14c542: passed: 1 passed step(s) in 43.5s, peak 60.4 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-100000-java-pr-project-dept-released-parquet-jav-9a6c2b0f: failed: 1 failed step(s) in 46.8s, peak 51.8 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-d247692b: failed: 1 failed step(s) in 44.8s, peak 59.4 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-e947dc5b: failed: 1 failed step(s) in 50.2s, peak 68.8 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed 20261201-100000-java-pr-project-dept-released-parquet-jav-f99cb1a5: failed: 1 failed step(s) in 11.2s, peak 69.4 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "849e7a6c9ebf79a4fab2161bfb6f80a77963070ac480cce8276881943768f485"
     },
     {
       "change_id": "nmqwmwnkklktxkruwwsuypmzwqsqpzzt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "303bde31a0b1c5a2620f1d58505587daf8970101",
+      "immutable": true,
       "summary": "Record the watcher's answer to the java-pr-project-depth setup",
       "body": "D001 ended the setup's first leg while its pin batch ran; it is continued now the batch is back.",
       "log_sha256": "849e7a6c9ebf79a4fab2161bfb6f80a77963070ac480cce8276881943768f485"
     },
     {
       "change_id": "szktpynwkqzpppuoytvmtrlkyrztkqpr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4bfa5be7b493c966b93d7d368b5d152a49f071ee",
+      "immutable": true,
       "summary": "Queue the resolution of 44 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "849e7a6c9ebf79a4fab2161bfb6f80a77963070ac480cce8276881943768f485"
     },
     {
       "change_id": "vuuuowrqwzzxyopmtuortsyluwtmwpqz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "049bd64ebfb1d55058b5a4b46354b04010775ae6",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-073b0471db17-logging-log4j2-4245: failed: 1 failed step(s) in 1m44s, peak 569.8 MiB (estimated 45m00s, 6.0 GiB); 1 output file(s) changed 20261201-102337-resolve-0f1589080b37-commons-io-887-apac: passed: 1 passed step(s) in 1m59s, peak 1.5 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8fe0021cf7ddbe207082e45947a29f123d6f9baf0bc8c43e799a7ee646562207"
     },
     {
       "change_id": "osvpupvvlzxzqtvtzpsqxprknqsxoqnu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b1c1ee508aedbe0738ae63fe678179089c9a252b",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261201-102337-resolve-123138f2be2e-jackson-databind-62: passed: 1 passed step(s) in 4m00s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-1e196a4429f7-commons-io-874-apac: passed: 1 passed step(s) in 2m37s, peak 1.6 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-2421dd0e18b8-commons-io-875-apac: passed: 1 passed step(s) in 2m10s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8fe0021cf7ddbe207082e45947a29f123d6f9baf0bc8c43e799a7ee646562207"
     },
     {
       "change_id": "skxrlpuomnpxxvzpqympwuqzolkmrkvo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "94da1517e93f21e1fc168d87b2dce1eabb0d47d4",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-28c2aab2ffa5-jackson-core-1636-f: failed: 1 failed step(s) in 2m12s, peak 1.0 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261201-102337-resolve-35246afe00a4-jackson-core-1674-f: passed: 1 passed step(s) in 2m09s, peak 1.0 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8fe0021cf7ddbe207082e45947a29f123d6f9baf0bc8c43e799a7ee646562207"
     },
     {
       "change_id": "xtpqsupzrsqwuwnpzyoyluqzlvyxslxw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6d09b57db32c4736ae5f7906be45bfa691cdbf4e",
+      "immutable": true,
       "summary": "Record verification results for 4 job(s)",
       "body": "Outputs applied for 3 of the 4 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-11a2013e9a34-avro-3813-apache-av: passed: 1 passed step(s) in 6m21s, peak 1.9 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-145ae530d467-lucene-16593-apache: failed: 1 failed step(s) in 9m00s, peak 3.3 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed 20261201-102337-resolve-3a72b199de45-jackson-databind-61: passed: 1 passed step(s) in 3m01s, peak 1.6 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-44601a14e2fd-commons-io-877-apac: passed: 1 passed step(s) in 2m12s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8fe0021cf7ddbe207082e45947a29f123d6f9baf0bc8c43e799a7ee646562207"
     },
     {
       "change_id": "ttyvpkworwslkxvtylwtoszmqrnomlws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "654490eedb5dc4ba80b4099736a7240c3be360c7",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-0e9852a8cdfb-spring-framework-37: passed: 1 passed step(s) in 10m04s, peak 6.2 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-22739364850f-lucene-17067-apache: failed: 1 failed step(s) in 7m31s, peak 3.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "ca36029d575739ab3d8f723b37ebf479dfa62654851d6bde97bfaed392717904"
     },
     {
       "change_id": "vpquvurnymokotwwllvsoqrlqzvqkpyr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ba25403c7dbad94e9897933b1591a422515cf701",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 2 of the 3 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-38596700d735-spring-framework-37: passed: 1 passed step(s) in 9m08s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-52d81845e8ef-avro-3822-apache-av: failed: 1 failed step(s) in 2m57s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261201-102337-resolve-5b5a3b7ad2ac-jackson-databind-64: passed: 1 passed step(s) in 3m12s, peak 1.6 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "854286ddd1de7285d71501d0f3a808c62e22926e22bd1e93a9b2cebee20880ae"
     },
     {
       "change_id": "otrwsyxskulrtryulxuwsrnnkplkryyw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "860e64e733721b3f6f47f18286d8b06d5f104f8f",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-0b9e6b696599-spring-framework-37: passed: 1 passed step(s) in 14m55s, peak 7.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-4b0a215c673a-lucene-16989-apache: failed: 1 failed step(s) in 5m03s, peak 3.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "0109c578f5830ca4a9693d65daecbfb9592629721c805318704b5195f5685c69"
     },
     {
       "change_id": "srsmuxlxxnnpvyxsysrxvoyttnzypznm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "906131b6195dbfa4c3728acc985ac9e2ae414afd",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-4db9e0f84fa8-lucene-16139-apache: failed: 1 failed step(s) in 5m13s, peak 3.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed 20261201-102337-resolve-7eb2de810b59-jackson-core-1695-f: failed: 1 failed step(s) in 16.0s, peak 167.9 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261201-102337-resolve-8ea4418a6362-jackson-databind-60: failed: 1 failed step(s) in 16.9s, peak 217.9 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "e8a8928f4643bb2451cbb03ca39970739401cdcddaa5f9b433a9d21492b47b14"
     },
     {
       "change_id": "nvrvnznkonkmxqxyvxvxtwprwmqwzorl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bdefaaf10b0fbf57b325c0ad3f1261eb31b0b443",
+      "immutable": true,
       "summary": "Record verification results for 8 job(s)",
       "body": "Outputs applied for 4 of the 8 job(s); 4 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-45e1f74ed3b3-spring-framework-37: passed: 1 passed step(s) in 12m49s, peak 7.5 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-658d081a31e9-jackson-databind-64: passed: 1 passed step(s) in 5m29s, peak 1.9 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-7553f89aa1c9-lucene-16382-apache: failed: 1 failed step(s) in 6m02s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed 20261201-102337-resolve-9581b2d9e711-avro-3726-apache-av: passed: 1 passed step(s) in 2m23s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-997eee26b1e0-lucene-17001-apache: failed: 1 failed step(s) in 5m32s, peak 3.2 GiB (estimated 1h30m, 8.0 GiB); 1 output file(s) changed 20261201-102337-resolve-a321d664470f-commons-io-868-apac: passed: 1 passed step(s) in 2m24s, peak 1.5 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-a69db36fc36a-logging-log4j2-4474: failed: 1 failed step(s) in 33.2s, peak 473.7 MiB (estimated 45m00s, 6.0 GiB); 1 output file(s) changed 20261201-102337-resolve-b4f90595d171-jackson-core-1619-f: failed: 1 failed step(s) in 11.8s, peak 179.9 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "88d9262ec9255fd87f4d9dff8c20c116b36a9ae4e400ac3846cd757e1d6df897"
     },
     {
       "change_id": "qqyrxtryworzzvqqyukptknxxlurrkyq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6e10ac9343671e6542053657332fbe533a3cfb2c",
+      "immutable": true,
       "summary": "Record the watcher's second answer to the java-pr-project-depth setup",
       "body": "D002 ended the setup's second leg while its 44 landed-test tasks ran; it is continued once they are back.",
       "log_sha256": "88d9262ec9255fd87f4d9dff8c20c116b36a9ae4e400ac3846cd757e1d6df897"
     },
     {
       "change_id": "rmmnnvzoruxlnqtkxptqvnlksmkqxqul",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "576d4937c5d9fa6edb7806d4efa14cbf935d2806",
+      "immutable": true,
       "summary": "Record verification results for 5 job(s)",
       "body": "Outputs applied for 2 of the 5 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-6a01c1a5c304-spring-framework-37: passed: 1 passed step(s) in 9m27s, peak 5.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-a13cdeea7fde-lucene-16530-apache: failed: 1 failed step(s) in 5m46s, peak 3.2 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed 20261201-102337-resolve-a7d33fd980e3-commons-io-905-apac: passed: 1 passed step(s) in 2m19s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-bc7d40b585fa-logging-log4j2-4420: failed: 1 failed step(s) in 31.5s, peak 477.3 MiB (estimated 45m00s, 6.0 GiB); 1 output file(s) changed 20261201-102337-resolve-d761490b8373-logging-log4j2-4469: failed: 1 failed step(s) in 30.3s, peak 485.5 MiB (estimated 45m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "88d9262ec9255fd87f4d9dff8c20c116b36a9ae4e400ac3846cd757e1d6df897"
     },
     {
       "change_id": "vstmlzupsqnyvsmowwvkokzxkruznwuu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "40870f1922a48f02bef22f389931ec0e7d5aacbb",
+      "immutable": true,
       "summary": "Record verification results for 6 job(s)",
       "body": "Outputs applied for 4 of the 6 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-5ddf4c3b225e-spring-framework-37: passed: 1 passed step(s) in 13m29s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-ba184d42c65c-jackson-databind-62: failed: 1 failed step(s) in 4m21s, peak 1.8 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261201-102337-resolve-c75dbdb967d1-jackson-core-1821-f: passed: 1 passed step(s) in 2m10s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-e41704c3a9d1-avro-3908-apache-av: passed: 1 passed step(s) in 2m16s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-e5b83a4af650-avro-3765-apache-av: passed: 1 passed step(s) in 2m26s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-102337-resolve-ee41ebea6777-logging-log4j2-4419: failed: 1 failed step(s) in 30.7s, peak 478.4 MiB (estimated 45m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8f3249d431e3e42153c21676961db59741b00b08231968caf3cf03e4ffbb5647"
     },
     {
       "change_id": "lmpmyzoznnptkruzwnxnosvuqwsyquzp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fe42d49f11f8d37b9050900e1790e6e9fe8af59d",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-102337-resolve-c63434dee14d-lucene-17045-apache: failed: 1 failed step(s) in 5m09s, peak 3.3 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c3ac1c2ef5cee477021b9440ba474c439ee32236590052bbfd2596b3b15ca53b"
     },
     {
       "change_id": "utvpmnmoqzxmkpqnzoxwmszmnsmvpnvz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "405946acd96b4b6d5913bcd90e0a38936f29cc72",
+      "immutable": true,
       "summary": "Record verification results for 6 job(s)",
       "body": "Outputs applied for 6 of the 6 job(s). 20261201-100000-java-pr-project-dept-avro-3726-landed-tes-206cfa92: passed: 3 passed step(s) in 2m13s, peak 996.5 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-avro-3765-landed-tes-8f323df0: passed: 3 passed step(s) in 2m12s, peak 792.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-avro-3813-landed-tes-b6cfa7e4: passed: 3 passed step(s) in 2m10s, peak 934.9 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-avro-3908-landed-tes-999d998e: passed: 3 passed step(s) in 2m08s, peak 812.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-commons-io-868-lande-e2541a59: passed: 3 passed step(s) in 2m12s, peak 913.3 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-102337-resolve-bbdf9ce172a8-spring-framework-37: passed: 1 passed step(s) in 9m09s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c3ac1c2ef5cee477021b9440ba474c439ee32236590052bbfd2596b3b15ca53b"
     },
     {
       "change_id": "spumooxoxyqouvmzvsyorkvnuuysoxov",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6d73df43efdec22a4fdf02ff3c2ee6b215e0d767",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 1 of the 3 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261201-100000-java-pr-project-dept-commons-io-874-lande-932db25e: passed: 3 passed step(s) in 2m27s, peak 1012.4 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-102337-resolve-ef85860ff533-lucene-16271-apache: failed: 1 failed step(s) in 5m08s, peak 3.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed 20261201-102337-resolve-f27e891720b4-lucene-16582-apache: failed: 1 failed step(s) in 5m12s, peak 3.5 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c3ac1c2ef5cee477021b9440ba474c439ee32236590052bbfd2596b3b15ca53b"
     },
     {
       "change_id": "oxkxzxlwoopwoltontwknmquxuonsrwr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5a08e0130dfbd8fd0257895301cbcd9fb7cc05bd",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-100000-java-pr-project-dept-commons-io-877-lande-dd706d9f: passed: 3 passed step(s) in 2m16s, peak 1.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c3ac1c2ef5cee477021b9440ba474c439ee32236590052bbfd2596b3b15ca53b"
     },
     {
       "change_id": "qunkxvppknowsyzpppuoonmtxrsqulqk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0d2bee1bfb4f695001b2226ebdfe709e04dae93b",
+      "immutable": true,
       "summary": "Record verification results for 9 job(s)",
       "body": "Outputs applied for 9 of the 9 job(s). 20261201-100000-java-pr-project-dept-commons-io-875-lande-ecfa8fcd: passed: 3 passed step(s) in 2m24s, peak 961.9 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-commons-io-887-lande-8291a681: passed: 3 passed step(s) in 2m13s, peak 906.2 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-commons-io-905-lande-c0a17953: passed: 3 passed step(s) in 2m15s, peak 846.9 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-jackson-core-1674-la-4d0efe11: passed: 3 passed step(s) in 2m00s, peak 690.3 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-jackson-core-1821-la-fd241a17: passed: 3 passed step(s) in 2m02s, peak 977.1 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-jackson-databind-619-a7bda5a7: passed: 3 passed step(s) in 2m36s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-jackson-databind-623-a8781ba7: passed: 3 passed step(s) in 2m38s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-jackson-databind-645-96bc3178: passed: 3 passed step(s) in 2m34s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-jackson-databind-646-d99f7473: passed: 3 passed step(s) in 3m44s, peak 1.8 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "938f71e126a9d4156f94ea74dd2f801edf0dbbea08cdb16fc8f36fafddc42362"
     },
     {
       "change_id": "lzoxrsrxmytvymruyqxnyvmxnyvrkvuw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6c0f9681612b09287a0d61a9a8c660fa5f37ccdc",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-100000-java-pr-project-dept-spring-framework-370-c811d051: passed: 3 passed step(s) in 6m45s, peak 4.2 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "938f71e126a9d4156f94ea74dd2f801edf0dbbea08cdb16fc8f36fafddc42362"
     },
     {
       "change_id": "mnntqosrruwtqltyzlsnvqrntpvmmsmv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "75606d9d86e994f0593b07ab19bdb6ef7df5401f",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261201-100000-java-pr-project-dept-spring-framework-373-1dfefd48: passed: 3 passed step(s) in 7m29s, peak 4.6 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-spring-framework-373-907cd4f4: passed: 3 passed step(s) in 7m28s, peak 4.1 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-spring-framework-374-d2eb7564: passed: 3 passed step(s) in 7m26s, peak 4.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "938f71e126a9d4156f94ea74dd2f801edf0dbbea08cdb16fc8f36fafddc42362"
     },
     {
       "change_id": "onytrwwntzyxuswwpowumlxqsnplwyxr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "045bdd6f498b6579289c6abd6846ba7b08da0f8c",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261201-100000-java-pr-project-dept-spring-framework-371-a66bf8c3: passed: 3 passed step(s) in 9m37s, peak 5.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261201-100000-java-pr-project-dept-spring-framework-374-99ceadd7: passed: 3 passed step(s) in 9m30s, peak 5.6 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c3ac1c2ef5cee477021b9440ba474c439ee32236590052bbfd2596b3b15ca53b"
     },
     {
       "change_id": "qyvwlvwmvoyvolrvlpvnpxlnzvuwtvun",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ca90dc24745c2fff11428110f892215df5cf2e5d",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-100000-java-pr-project-dept-spring-framework-375-d76fe645: passed: 3 passed step(s) in 7m48s, peak 5.6 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-project-depth-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "938f71e126a9d4156f94ea74dd2f801edf0dbbea08cdb16fc8f36fafddc42362"
     },
     {
       "change_id": "olspltlnvmrsvumxuwovuvmlrryyzxuz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5c530e8ac0460ae2a180a1bc7f58f4649e7ccc20",
+      "immutable": true,
       "summary": "Hold the brief queue for the user's VM restart",
       "body": "At the user's word (2026-12-01), the queue is held after entry 38's setup task wave so the machine can be restarted to enlarge its disk. Entry 38's setup agent is between legs: 23 of 44 tasks ready, 21 withheld for it to diagnose when it is continued.",
       "log_sha256": "938f71e126a9d4156f94ea74dd2f801edf0dbbea08cdb16fc8f36fafddc42362"
@@ -23017,6 +23017,12 @@
       "lines": 8989,
       "gzip_bytes": 4158518,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ef3b037f4885bb1b798a49fc19823fa88da8ad4ca88acb8c7257d92efa99678d.jsonl.gz"
+    },
+    "efef23f21337d9579ea16c3e11cb5716db9b8b4e2f358d28ab77479961d4a96e": {
+      "bytes": 77211893,
+      "lines": 37968,
+      "gzip_bytes": 12790099,
+      "url": null
     },
     "f0435b99411c7f64d9d59bfeea1c53012d266765247c54939865d9db4ced3af7": {
       "bytes": 37089894,
