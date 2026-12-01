@@ -1,0 +1,298 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-064725-resolve-1e4bcb726765-spring-framework-37",
+  "title": "Resolve readiness 1e4bcb726765: spring-framework-37593 (spring-projects/spring-framework#37593): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 9m30s, peak 5.2 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-064725-resolve-1e4bcb726765-spring-framework-37.json",
+    "sha256": "0dd739d54db27c6d2efad06f3430795b3a7cda3155ef3aebb5fc73e495de26f2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-064725-resolve-1e4bcb726765-spring-framework-37",
+      "title": "Resolve readiness 1e4bcb726765: spring-framework-37593 (spring-projects/spring-framework#37593): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-spring-framework-375-1d298b9f.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-043000-java-pr-fast-follow-spring-framework-375-1d298b9f"
+        ],
+        "paths": [
+          "verification/readiness/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "spring-framework-37593",
+      "submitted": {
+        "at": "2026-12-01T06:47:25+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "3f0760f7803ccec30730d588c2dc124c8c2e35ce"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json --receipt verification/readiness/receipts/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "3f0760f7803ccec30730d588c2dc124c8c2e35ce",
+  "startedAt": "2026-12-01T06:49:09+00:00",
+  "finishedAt": "2026-12-01T06:59:06+00:00",
+  "wallSeconds": 597.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2310524,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 5536227328,
+    "wallSeconds": 571.0,
+    "cpuSeconds": 1335.7,
+    "memoryOfEstimate": 0.86,
+    "durationOfEstimate": 0.16
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json --receipt verification/readiness/receipts/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 570.965,
+      "cpuSeconds": 1335.7,
+      "cpuThrottledSeconds": 128.812,
+      "peakMemoryBytes": 5536227328,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 84,
+        "sha256": "2d6ed8e1a4d1b5ea17d1e628113c781f0989163c5abe03a95a7699f13b5e0ebf",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 1e4bcb726765: ready after a fetch run and 1 round(s), 811 file(s) fetched"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json",
+      "change": "added",
+      "bytes": 976601,
+      "sha256": "9dc7087c2d2a08cb02c80a5c0b0449d7b1a9adadb228810a1e3559ed1fa88b11",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:59:49+00:00",
+    "applied": [
+      "verification/readiness/receipts/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0b4cb369e59af186a7e9834a61fdae7ca7d6e5f2967c6aedda7d65195ced5801"
+  },
+  "attempt": {
+    "id": "20261201-064725-resolve-1e4bcb726765-spring-framework-37.001.42f20f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-064725-resolve-1e4bcb726765-spring-framework-37/001-42f20f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 25.2,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-064725-resolve-1e4bcb726765-spring-framework-37.001.42f20f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 104.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 597.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 25.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 571.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1335.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 571.0
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "1e4bcb726765065b7bdc35787ee7c94e46e4b866dd4e25c80588ec829f25389e",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 811,
+          "bytes": 446090966,
+          "seconds": 1.426,
+          "reused": 811,
+          "reusedBytes": 446090966,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 1211,
+            "outside": 391
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "f0119ea4bfc2e7d80a693a4110af33dc524dba8073fe3f932b432cb61cb74ae6",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T065906Z-49144298f6dc3c82",
+      "outputs": "20261201T065906Z-52378228b83147ed",
+      "diff": "20261201T065906Z-54245122ee49b7b5"
+    }
+  }
+}
