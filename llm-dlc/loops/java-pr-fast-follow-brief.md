@@ -134,3 +134,88 @@ The submission lists bare PR URLs. It supplies no Proof Workflow comparison reco
 **Technical notes.** Maven gson module. The failing Reader and sentinel are in-memory objects. No socket or timeout clock is necessary.
 
 **Sources.** [TreeTypeAdapter.java](https://github.com/google/gson/blob/c616243d1d78c0466b53be39f893094ebb7c6918/gson/src/main/java/com/google/gson/internal/bind/TreeTypeAdapter.java) · [TreeTypeAdaptersTest.java](https://github.com/google/gson/blob/c616243d1d78c0466b53be39f893094ebb7c6918/gson/src/test/java/com/google/gson/functional/TreeTypeAdaptersTest.java) · [pom.xml](https://github.com/google/gson/blob/c616243d1d78c0466b53be39f893094ebb7c6918/gson/pom.xml) · [Issue #1907](https://github.com/google/gson/issues/1907)
+
+## FasterXML/jackson-core#1818 · jackson-core #1818 — Keep the exact integer available after reading its double approximation
+
+**Change and revisions.** Fix number accessor results depending on access order (fix #1814). Merged. Compare parent `fe1625a9d56849b459501488c484343e767ac2ab` with landed `dfd3a5f6f09810759836313530d3fcf2d36e0789`. Submitted head `d1d4a8ec302f082fe34a7c2c99586dc3d73ea99c`. Target tip `fe1625a9d56849b459501488c484343e767ac2ab`. [PR](https://github.com/FasterXML/jackson-core/pull/1818) · [Immutable comparison](https://github.com/FasterXML/jackson-core/compare/fe1625a9d56849b459501488c484343e767ac2ab...dfd3a5f6f09810759836313530d3fcf2d36e0789)
+
+**Public scenario.** Use new JsonFactory().createParser on the string 123456789012345678901234567890. Advance once to VALUE_NUMBER_INT, call getNumberType() and check BIG_INTEGER. On that same token observe both getter results in the specified order. Let N be the JDK BigInteger constructed directly from the literal, and D = N.doubleValue().
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| FasterXML/jackson-core#1818.1 · Intent | Call getDoubleValue() first, then getBigIntegerValue(). | Parent gives D, then IllegalStateException. Landed gives D, then N exactly. | Issue #1814 reports the failure. Only the approximation may round. It cannot supply the lost integer digits. | The exact getter throws or returns a rounded integer on the merge. |
+| FasterXML/jackson-core#1818.2 · Variation | Reverse only the two getter calls after getNumberType(). | Both give N first, then D. | The parent can convert a materialized BigInteger to double. The reverse conversion cannot reconstruct the literal. | Either pin fails or either value differs from its independently constructed oracle. |
+| FasterXML/jackson-core#1818.3 · Control | Keep the original order but parse 7, observing INT as its type. | Both give 7.0 then BigInteger.valueOf(7). | Seven is exactly representable in both domains. | An accessor changes the value of this small token. |
+| FasterXML/jackson-core#1818.4 · Challenge | Read the ASCII array [N,7], with N replaced by the decimal digits above. On the first integer call the original getter sequence, catching any failure. Advance and repeat on 7. | Parent fails only on the first exact getter. Landed returns N there. Both next tokens give INT, 7.0 and exact 7, followed by END_ARRAY. | The second token has independent lexical text and type. Retaining the first token’s text too long could make a single-token test pass. | Stale digits, stale type or a wrong token boundary on the second number. |
+
+**Evidence and limits.** The issue records the single-token exception. NumberDeferredAccess1814Test checks numeric access permutations on blocking and nonblocking parsers. The two-token public challenge tests invalidation as well as preservation.
+
+**Technical notes.** Jackson Core 2.x Maven root, com.fasterxml.jackson.core API. Use fresh parsers per history and the default numeric settings.
+
+**Sources.** [ParserBase.java](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/main/java/com/fasterxml/jackson/core/base/ParserBase.java) · [NumberDeferredAccess1814Test.java](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/src/test/java/com/fasterxml/jackson/core/read/NumberDeferredAccess1814Test.java) · [pom.xml](https://github.com/FasterXML/jackson-core/blob/dfd3a5f6f09810759836313530d3fcf2d36e0789/pom.xml) · [Issue #1814](https://github.com/FasterXML/jackson-core/issues/1814)
+
+## vavr-io/vavr#3387 · vavr #3387 — Keep the outer iterator’s tail after probing a nested concatenation
+
+**Change and revisions.** Fix ConcatIterator dropping subsequent iterables. Merged. Compare parent `8a8e055575e649bb53b7978a0ac565e3fccee20b` with landed `e57be79979c946de8bb66eace3b0d6e416ee36b8`. Submitted head `2c0a1f046ba6287881162d2cffd4fe48d37a9465`. Target tip `8a8e055575e649bb53b7978a0ac565e3fccee20b`. [PR](https://github.com/vavr-io/vavr/pull/3387) · [Immutable comparison](https://github.com/vavr-io/vavr/compare/8a8e055575e649bb53b7978a0ac565e3fccee20b...e57be79979c946de8bb66eace3b0d6e416ee36b8)
+
+**Public scenario.** Use io.vavr.collection.Iterator.concat(List.of(1,2)) to create an inner iterator. Call hasNext once and require true. Pass that very iterator and List.of(3,4) to the static varargs concat. Drain the returned iterator by alternating hasNext and next, recording exact order and final exhaustion.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| vavr-io/vavr#3387.1 · Intent | Place the probed inner iterator first and the plain list second. | Parent emits [1,2] and stops. Landed emits [1,2,3,4] and stops. | hasNext does not consume an element. Flattening a one-chunk inner iterator must preserve the outer continuation. | An early false, repeated value or reordered tail on the merge. |
+| vavr-io/vavr#3387.2 · Variation | Reverse only the two outer arguments, retaining the same initial probe. | Both emit [3,4,1,2] and stop. | The inner iterator now has no outer successor to lose. | The prefix or any inner value disappears or moves. |
+| vavr-io/vavr#3387.3 · Control | Use the original outer order and leave the inner iterator unprobed. | Both emit [1,2,3,4]. | All four values are still queued when flattening begins. | An unprobed concatenation loses a chunk. |
+| vavr-io/vavr#3387.4 · Challenge | Consume 1 via next() on the fresh inner iterator, then nest it first. | Parent emits [2]. Landed emits [2,3,4]. | One item was consumed. That changes only the remaining inner prefix, leaving both outer items due. | The merge replays 1 or omits any of the three outstanding values. |
+| vavr-io/vavr#3387.5 · Remaining defect | Fully drain the single-chunk iterator and explicitly see hasNext() return false. Call its instance concat(List.of(3).iterator()) and drain the returned iterator. | Predict both yield [] despite the appended 3. | The override appends a cell but leaves the cached negative hasNext result in place. Concatenating an empty remainder with a singleton should produce [3]. | The returned iterator exposes 3 after the cached exhaustion. |
+
+**Evidence and limits.** Issue #3386 reports loss after hasNext. IteratorTest covers peeking and consuming. Inspecting only the first inner item would reproduce the same answer on both revisions.
+
+**Technical notes.** Vavr Maven vavr module. Distinguish the static varargs constructor from the instance concat in the last row. Keep each iterator confined to its own history.
+
+**Sources.** [Iterator.java](https://github.com/vavr-io/vavr/blob/e57be79979c946de8bb66eace3b0d6e416ee36b8/vavr/src/main/java/io/vavr/collection/Iterator.java) · [IteratorTest.java](https://github.com/vavr-io/vavr/blob/e57be79979c946de8bb66eace3b0d6e416ee36b8/vavr/src/test/java/io/vavr/collection/IteratorTest.java) · [pom.xml](https://github.com/vavr-io/vavr/blob/e57be79979c946de8bb66eace3b0d6e416ee36b8/vavr/pom.xml) · [Issue #3386](https://github.com/vavr-io/vavr/issues/3386)
+
+## apache/commons-collections#692 · commons-collections #692 — Retain the minimum multiplicity and report whether the receiver changed
+
+**Change and revisions.** Fix AbstractMapBag.retainAll removing all copies when the other bag has more. Merged. Compare parent `e776a1cc9ac10a968c34fac26417fe95435c3ed0` with landed `eca074f6e218df3a1da6da24e302f6d50914870b`. Submitted head `0e3841ceb6c45ba2a3164ba598720b940e7a3d09`. Target tip `50241a5fbf40ade88c05c50ce096d3436daa18a4`. [PR](https://github.com/apache/commons-collections/pull/692) · [Immutable comparison](https://github.com/apache/commons-collections/compare/e776a1cc9ac10a968c34fac26417fe95435c3ed0...eca074f6e218df3a1da6da24e302f6d50914870b)
+
+**Public scenario.** Create two mutable HashBag<String> instances, A with two copies of "p" and B with five. Hold them through the public Bag interface. Read the retainAll return, receiver count and size, and the unchanged argument count after each call on fresh bags.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-collections#692.1 · Intent | Apply A.retainAll(B). | Parent reports true and leaves A empty. Landed reports false and leaves both copies in A. B keeps five on both. | Multiset intersection keeps min(2,5) = 2. No entry needs removal in A. | A count of zero, or a true change flag with the original merged multiplicity. |
+| apache/commons-collections#692.2 · Variation | Reverse only the direction, calling B.retainAll(A) with the same initial bags. | Both report true, leaving B with two and A with two. | min(5,2) is still two, but this receiver must lose three copies. | A false change flag, or either count differs from two. |
+| apache/commons-collections#692.3 · Control | Start A with two copies and retain against an empty bag. | Both report true and leave an empty receiver. | The intersection with zero copies has zero copies. | Either keeps a copy or reports false. |
+| apache/commons-collections#692.4 · Challenge | Use an ordinary List containing five "p" values as the retainAll argument. Read A’s count and size after the call and the original list length. | Parent reports true with count and size zero. Landed reports false with count and size two. The list still contains five entries. | The Collection overload constructs its counted argument. Supplying equal multiplicities through another public collection must agree with the bag case. | A result depends on the concrete type of the argument, or the argument is modified. |
+
+**Evidence and limits.** The pinned AbstractBagTest checks counts for two different entries with larger multiplicity in the argument. A contains-only check misses a loss of one copy or a wrong change flag.
+
+**Technical notes.** Commons Collections root Maven module. The Bag contract specifies cardinality. All observations are counts and flags so no hash iteration order is required.
+
+**Sources.** [AbstractMapBag.java](https://github.com/apache/commons-collections/blob/eca074f6e218df3a1da6da24e302f6d50914870b/src/main/java/org/apache/commons/collections4/bag/AbstractMapBag.java) · [AbstractBagTest.java](https://github.com/apache/commons-collections/blob/eca074f6e218df3a1da6da24e302f6d50914870b/src/test/java/org/apache/commons/collections4/bag/AbstractBagTest.java) · [pom.xml](https://github.com/apache/commons-collections/blob/eca074f6e218df3a1da6da24e302f6d50914870b/pom.xml) · [Bag.java](https://github.com/apache/commons-collections/blob/eca074f6e218df3a1da6da24e302f6d50914870b/src/main/java/org/apache/commons/collections4/Bag.java)
+
+## apache/commons-lang#1733 · commons-lang #1733 — Honor the sign of zero in the floating-point extrema
+
+**Change and revisions.** Fix NumberUtils min/max varargs dropping the sign of zero. Merged. Compare parent `c3e09d34864d434ad671944d693d67ee07206cfc` with landed `aafee70bfdfc7617ed509b54e3971441a3a5f57d`. Submitted head `15004851afd22d657d74756016060eb8e4083802`. Target tip `c3e09d34864d434ad671944d693d67ee07206cfc`. [PR](https://github.com/apache/commons-lang/pull/1733) · [Immutable comparison](https://github.com/apache/commons-lang/compare/c3e09d34864d434ad671944d693d67ee07206cfc...aafee70bfdfc7617ed509b54e3971441a3a5f57d)
+
+**Public scenario.** Pass a fresh double array to the public NumberUtils.max and min varargs overloads. Read each result with Double.doubleToRawLongBits. Below, +0 and −0 denote raw encodings 0x0000000000000000 and 0x8000000000000000.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-lang#1733.1 · Intent | Use the ordered pair [−0,+0] for both calls. | Parent (max,min) = (−0,−0). Landed = (+0,−0). | The parent’s strict comparisons keep the first equal value. JDK Math.max selects positive zero and Math.min selects negative zero. | The merged maximum has the sign bit set or its minimum loses that bit. |
+| apache/commons-lang#1733.2 · Variation | Reverse only the array order to [+0,−0]. | Parent gives (+0,+0). Landed gives (+0,−0). | Reversing a tie changes which value the parent retains. The mathematical extrema are invariant under permutation. | A different merged sign after reversing the pair. |
+| apache/commons-lang#1733.3 · Control | Supply the two finite values [−1,+1]. | Both yield (+1,−1), in (max,min) order. | Ordinary strict comparisons distinguish these inputs. | Any different returned pair. |
+| apache/commons-lang#1733.4 · Challenge | Use float[] [−0f,+0f]. Chain each result into 1.0f/result and observe its signed infinity. | Parent yields (negative infinity,negative infinity). Landed yields (positive infinity,negative infinity). | IEEE floating division exposes the selected sign through downstream arithmetic independently of a raw-bits assertion. | The max or min reciprocal has the wrong sign. |
+
+**Evidence and limits.** NumberUtilsTest asserts raw signed-zero bits for float and double in both orders. Ordinary == regards the two zeros as equal and can hide the regression.
+
+**Technical notes.** Commons Lang root Maven module. Use explicit arrays to select the varargs paths; the fixed three-argument overloads already delegate to the JDK.
+
+**Sources.** [NumberUtils.java](https://github.com/apache/commons-lang/blob/aafee70bfdfc7617ed509b54e3971441a3a5f57d/src/main/java/org/apache/commons/lang3/math/NumberUtils.java) · [NumberUtilsTest.java](https://github.com/apache/commons-lang/blob/aafee70bfdfc7617ed509b54e3971441a3a5f57d/src/test/java/org/apache/commons/lang3/math/NumberUtilsTest.java) · [pom.xml](https://github.com/apache/commons-lang/blob/aafee70bfdfc7617ed509b54e3971441a3a5f57d/pom.xml)

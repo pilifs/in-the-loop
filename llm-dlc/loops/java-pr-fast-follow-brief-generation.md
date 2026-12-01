@@ -10,10 +10,10 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | jhy/jsoup#2596 | written | Checked the two removed punctuation alternatives in Tokeniser and the parser and DOM fixtures for the attribute exception. Public string and DOM results remain open. |
 | apache/commons-collections#696 | written | Read the factory’s ordered copy and removal, first-match loop, and regression’s size-only assertion. Reversal, immutable view and comparator-key behavior remain open. |
 | google/gson#3130 | written | Checked TreeTypeAdapter’s catch scope and TreeTypeAdaptersTest’s identity, prefix and EOF assertions against issue #1907. Public exception and callback observations remain open. |
-| FasterXML/jackson-core#1818 | not yet | Await the case review and two-revision observations. |
-| vavr-io/vavr#3387 | not yet | Await the case review and two-revision observations. |
-| apache/commons-collections#692 | not yet | Await the case review and two-revision observations. |
-| apache/commons-lang#1733 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-core#1818 | written | Checked issue #1814, both deferred decoding branches, and the accessor permutation tests. Exact readback, reversal and the token boundary remain open. |
+| vavr-io/vavr#3387 | written | Read both ConcatIterator tail-splicing and cached exhaustion branches, issue #3386, and the nested regressions. All drain sequences, including the instance append, remain predictions. |
+| apache/commons-collections#692 | written | Read the public Collection overload, the counted retain branch, and AbstractBagTest. Directional change flags, list input and both containers’ final state remain open. |
+| apache/commons-lang#1733 | written | Read the four floating-point loop changes and exact-bit regression. Reciprocal results and public overload selection remain unexecuted. |
 | spring-projects/spring-framework#37718 | not yet | Await the case review and two-revision observations. |
 | FasterXML/jackson-databind#6479 | not yet | Await the case review and two-revision observations. |
 | assertj/assertj#4280 | not yet | Await the case review and two-revision observations. |
