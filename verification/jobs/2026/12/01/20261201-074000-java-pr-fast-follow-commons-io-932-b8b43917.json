@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-commons-io-932-b8b43917",
+  "title": "Review https://github.com/apache/commons-io/pull/932 on the pinned landed change",
+  "description": "A reader positioned partway through a sequence should skip at most the characters still available, even when the request is the largest positive long.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-commons-io-932-8e2ca49b0262",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "commons-io-932",
+    "work": "b8b4391732063e146b1d6391ba7188ba95e0bd469ba3acda695cf7bf3fcd6ccf"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-commons-io-932-lande-40147b10"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Requalify the caller and retain its JVM class-load diagnostic",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 c7572c9e085d75ab5b155d835782dd9307d74a6e40c7e4fac0473e2e7851d2d1"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/runs"
+  ],
+  "supersedes": "20261201-074000-java-pr-fast-follow-commons-io-932-799417d2"
+}

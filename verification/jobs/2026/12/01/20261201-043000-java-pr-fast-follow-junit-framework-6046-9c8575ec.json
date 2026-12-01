@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-043000-java-pr-fast-follow-junit-framework-6046-9c8575ec",
+  "title": "junit-framework-6046: caller-runtime on the prepared inputs",
+  "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-fast-follow"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "junit-framework-6046",
+  "batch": {
+    "id": "java-pr-fast-follow",
+    "row": "junit-framework-6046-caller-runtime",
+    "work": "9c8575ec58842a0e70008e6751911f556cc9cad13014e83b4e2ba58bf4d95f10"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-01T04:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6046 fix 17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94 junit-platform-launcher",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-6046 parent 2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08 junit-platform-launcher",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime/artifacts-fix.json",
+    "verification/setups/java-pr-fast-follow/out/junit-framework-6046/caller-runtime/artifacts-parent.json"
+  ],
+  "supersedes": "20261201-043000-java-pr-fast-follow-junit-framework-6046-f9a6ca3a"
+}

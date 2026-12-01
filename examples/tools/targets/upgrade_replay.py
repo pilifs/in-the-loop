@@ -159,8 +159,13 @@ def exception_types(escaping, causes):
 
 def parse_output(text, caller, original, dependency, observation_text=None, *, escape=None):
     loaded = class_origins(text)
-    if loaded.get(caller.split("#")[0]) != {original}:
-        raise ValueError("the JVM did not load the declared caller from the bound entry provider")
+    owner = caller.split("#")[0]
+    if loaded.get(owner) != {original}:
+        origins = sorted(map(str, loaded.get(owner, ())))
+        mentions = [line[:400] for line in text.splitlines()
+                    if f"] {owner} source: file:" in line or f"[Loaded {owner} from file:" in line]
+        raise ValueError(f"the JVM did not load the declared caller from the bound entry provider: "
+                         f"{owner}, expected {original}, observed {origins}, load records {mentions[:3]}")
     records = (observation_text if observation_text is not None else text).splitlines()
     outcome = typed_outcome(records)
     if "throws" in outcome and (not escape or escape["entry"] != caller or escape["throws"] != outcome["throws"]):

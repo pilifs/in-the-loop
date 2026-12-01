@@ -24,7 +24,7 @@ export JDK21="$HOME/.sdkman/candidates/java/21.0.13.0+9-tem"
 export JDK25="$HOME/.sdkman/candidates/java/25.0.5.0+8-tem"
 export JDK24="$HOME/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12"
 export JAVA_HOME="$JDK25" GRADLE_USER_HOME="$scratch/gradle-home"
-export JPFF_PROJECTS="$modules" JPFF_RUNTIME_OUT="$out/runtime-$side"
+export JPFF_ROOT="$PWD" JPFF_PROJECTS="$modules" JPFF_RUNTIME_OUT="$out/runtime-$side"
 paths="$JDK17,$JDK21,$JDK25"
 if test "$repo" = junit-framework; then paths="$paths,$JDK24"; fi
 "$scratch/gradle-$v/bin/gradle" -I "$ITL_READINESS_GRADLE_INIT" -I "$experiment/runtime.gradle" \
