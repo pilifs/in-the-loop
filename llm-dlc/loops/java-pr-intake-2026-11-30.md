@@ -1,0 +1,10 @@
+https://github.com/apache/kafka/pull/24444
+https://github.com/apache/lucene/pull/16982
+https://github.com/google/guava/pull/8922
+https://github.com/apache/kafka/pull/24425
+https://github.com/google/guava/pull/8882
+https://github.com/google/guava/pull/8921
+https://github.com/google/guava/pull/8919
+https://github.com/google/guava/pull/8920
+https://github.com/apache/kafka/pull/24438
+https://github.com/apache/kafka/pull/24440
