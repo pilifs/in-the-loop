@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-064018-resolve-00d4d5579244-commons-codec-448-a",
+  "title": "Resolve readiness 00d4d5579244: commons-codec-448 (apache/commons-codec#448): build the jars and run the landed test classes, at the fix and at the parent",
+  "description": "Makes the operation in verification/readiness/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-commons-codec-448-la-5dd2b7ab.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-043000-java-pr-fast-follow-commons-codec-448-la-5dd2b7ab"
+    ],
+    "paths": [
+      "verification/readiness/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "commons-codec-448",
+  "submitted": {
+    "at": "2026-12-01T06:40:18+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "e4b0dea1fba6e9c3c58b63a4368dc641407afbdc"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json --receipt verification/readiness/receipts/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
