@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T05:40:20.106Z",
-  "duration_seconds": 1339973,
+  "ended": "2026-12-01T05:55:30.947Z",
+  "duration_seconds": 1340884,
   "stats": {
-    "turns": 2202,
-    "api_calls": 9319,
-    "tool_calls": 8129,
+    "turns": 2203,
+    "api_calls": 9321,
+    "tool_calls": 8131,
     "tool_errors": 93,
     "compactions": 21,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 23246,
-      "output_tokens": 3730127,
-      "cache_read_input_tokens": 3062034156,
-      "cache_creation_input_tokens": 13186416
+      "input_tokens": 23252,
+      "output_tokens": 3730674,
+      "cache_read_input_tokens": 3062525391,
+      "cache_creation_input_tokens": 13187562
     }
   },
   "tools": {
-    "Bash": 7766,
+    "Bash": 7768,
     "SendMessage": 166,
     "Edit": 59,
     "ToolSearch": 30,
@@ -385,24 +385,24 @@
     {
       "index": 21,
       "started": "2026-12-01T04:00:00.690Z",
-      "ended": "2026-12-01T05:40:20.106Z",
-      "turns": 28,
-      "api_calls": 109,
+      "ended": "2026-12-01T05:55:30.947Z",
+      "turns": 29,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 276,
-        "output_tokens": 37483,
-        "cache_read_input_tokens": 22878517,
-        "cache_creation_input_tokens": 216933
+        "input_tokens": 282,
+        "output_tokens": 38030,
+        "cache_read_input_tokens": 23369752,
+        "cache_creation_input_tokens": 218079
       },
-      "peak_context_tokens": 245423
+      "peak_context_tokens": 246569
     }
   ],
   "log": {
-    "sha256": "c2753fe25c1759cf9d03d8d17be2bba0dadd338f52d9157c2aef665e5388f4d8",
-    "bytes": 140946060,
-    "lines": 83044,
-    "gzip_bytes": 21704178,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c2753fe25c1759cf9d03d8d17be2bba0dadd338f52d9157c2aef665e5388f4d8.jsonl.gz"
+    "sha256": "b4430c0be2adc9b729e3da8e749712534656d15c7531c437a53ceac73f85ccb3",
+    "bytes": 140977091,
+    "lines": 83067,
+    "gzip_bytes": 21706030,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b4430c0be2adc9b729e3da8e749712534656d15c7531c437a53ceac73f85ccb3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -21525,6 +21525,22 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261201-052753-resolve-72a0b4874d07-gson-3144-google-gs: passed: 1 passed step(s) in 4m33s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-052753-resolve-833db29a27d4-junit-framework-628: failed: 1 failed step(s) in 16.5s, peak 1.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-fast-follow-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c2753fe25c1759cf9d03d8d17be2bba0dadd338f52d9157c2aef665e5388f4d8"
+    },
+    {
+      "change_id": "yvrvotvwqxkymyrpllxsrmvvpzvkloxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "b4430c0be2adc9b729e3da8e749712534656d15c7531c437a53ceac73f85ccb3"
+    },
+    {
+      "change_id": "lxwpklxmtmykrnumlwrypotnqtyysnnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261201-052753-resolve-7ffa999a2c6a-jsoup-2630-jhy-jsou: passed: 1 passed step(s) in 2m45s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261201-052753-resolve-8184957b9455-commons-collections: passed: 1 passed step(s) in 2m20s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-fast-follow-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "b4430c0be2adc9b729e3da8e749712534656d15c7531c437a53ceac73f85ccb3"
     }
   ],
   "logs": {
@@ -27252,6 +27268,12 @@
       "bytes": 121143077,
       "lines": 71079,
       "gzip_bytes": 18619706,
+      "url": null
+    },
+    "b4430c0be2adc9b729e3da8e749712534656d15c7531c437a53ceac73f85ccb3": {
+      "bytes": 140977091,
+      "lines": 83067,
+      "gzip_bytes": 21706030,
       "url": null
     },
     "b48f24193823b2a0188e44d65021d123ea5cd7c126237d114efeaaee1dc234c0": {
