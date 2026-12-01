@@ -1,0 +1,302 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-102337-resolve-52d81845e8ef-avro-3822-apache-av",
+  "title": "Resolve readiness 52d81845e8ef: avro-3822 (apache/avro#3822): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2m57s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-102337-resolve-52d81845e8ef-avro-3822-apache-av.json",
+    "sha256": "c85a6d3e74ddeaf7d12a89109328c338d59ca230869748ac19c9d862b52a3a08",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-102337-resolve-52d81845e8ef-avro-3822-apache-av",
+      "title": "Resolve readiness 52d81845e8ef: avro-3822 (apache/avro#3822): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-100000-java-pr-project-dept-avro-3822-landed-tes-8e7c13d9.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-100000-java-pr-project-dept-avro-3822-landed-tes-8e7c13d9"
+        ],
+        "paths": [
+          "verification/readiness/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "avro-3822",
+      "submitted": {
+        "at": "2026-12-01T10:23:37+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-project-depth-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "5ebcb8202ba6f2977629258efca13795b99183f9"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json --receipt verification/readiness/receipts/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "5ebcb8202ba6f2977629258efca13795b99183f9",
+  "startedAt": "2026-12-01T10:36:22+00:00",
+  "finishedAt": "2026-12-01T10:39:34+00:00",
+  "wallSeconds": 192.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3962229,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1825792000,
+    "wallSeconds": 177.4,
+    "cpuSeconds": 215.6,
+    "memoryOfEstimate": 0.43,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json --receipt verification/readiness/receipts/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 177.437,
+      "cpuSeconds": 215.627,
+      "cpuThrottledSeconds": 47.379,
+      "peakMemoryBytes": 1825792000,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 590,
+        "sha256": "c50fc226ca6e2c7336f86c12cecacc41d63417b0416cdff111889a52035a9807",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 52d81845e8ef: failed after a fetch run and 1 round(s), 903 file(s) fetched; withheld at the consumer stage (undiagnosed): step parent exited 1 offline and named nothing it lacks: .avro.idl.IdlUtilsTest.validateNullToJson\", \"org.apache.avro.idl.IdlUtilsTest.validateStringToJson\", \"org.apach"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json",
+      "change": "added",
+      "bytes": 505857,
+      "sha256": "1fcd80e2c751cbb54c7add5eed65e7278a92901fc74d3ee912b4dc3546f606d9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T10:40:49+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "1c02a456be6aae2350b65f2412c9225a068f79e18280b050fa4e75a97d7b2602"
+  },
+  "attempt": {
+    "id": "20261201-102337-resolve-52d81845e8ef-avro-3822-apache-av.001.be86da",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-102337-resolve-52d81845e8ef-avro-3822-apache-av/001-be86da",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.7,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-102337-resolve-52d81845e8ef-avro-3822-apache-av.001.be86da"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 765.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 192.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 177.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 215.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 177.4
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "52d81845e8efec75d57b15369a2b69b283d3e6fe7ce8fd24e84ff804562742a1",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step parent exited 1 offline and named nothing it lacks: .avro.idl.IdlUtilsTest.validateNullToJson\", \"org.apache.avro.idl.IdlUtilsTest.validateStringToJson\", \"org.apache.avro.idl.IdlUtilsTest.validateUnknownCannotBeWrittenAsJson\"], \"failures\": 12, \"landedClasses\": [\"org.apache.avro.idl.IdlUtilsTest\"], \"reports\": 1, \"revision\": \"87212a6d47247a30dff247d16386d722c56d4390\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 18} 0 jar(s) kept; changed classes found: 0",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 903,
+          "bytes": 184301294,
+          "seconds": 36.034,
+          "reused": 869,
+          "reusedBytes": 159147583,
+          "outside": {
+            "files": 34,
+            "bytes": 25153711
+          },
+          "doorAsked": {
+            "questions": 1521,
+            "outside": 618
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T103934Z-637553d5fd0e3f13",
+      "outputs": "20261201T103934Z-6712551d99a74f00",
+      "diff": "20261201T103934Z-694974129d1504a3",
+      "workdir": "20261201T104018Z-34870648f73d9291"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-102337-resolve-52d81845e8ef-avro-3822-apache-av/001-be86da/work"
+}
