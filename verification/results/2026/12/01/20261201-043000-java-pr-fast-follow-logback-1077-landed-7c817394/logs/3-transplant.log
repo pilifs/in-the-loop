@@ -1,0 +1,629 @@
+transplanted logback-core/src/test/java/ch/qos/logback/core/rolling/RollingFileAppenderTest.java
+transplanted logback-core/src/test/java/ch/qos/logback/core/rolling/SizeAndTimeBasedFNATP_Test.java
+transplanted logback-core/src/test/java/ch/qos/logback/core/rolling/helper/FileNamePatternTest.java
+case=logback-1077 step=transplant revision=c74b5f592959c2df6740b3a3cf1c951f561d02b3 tool=maven door=http://127.0.0.1:18480/ phase=offline
+main modules: logback-core
+landed test classes at this pin: ch.qos.logback.core.rolling.RollingFileAppenderTest ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test ch.qos.logback.core.rolling.helper.FileNamePatternTest 
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 2 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Logback-Parent                                                     [pom]
+[INFO] Logback Core Module                                                [jar]
+[INFO] 
+[INFO] Using the MultiThreadedBuilder implementation with a thread count of 2
+[INFO] 
+[INFO] -------------------< ch.qos.logback:logback-parent >--------------------
+[INFO] Building Logback-Parent 1.7.0-rc0-SNAPSHOT                         [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] >>> source:3.2.0:jar (attach-sources) > generate-sources @ logback-parent >>>
+[INFO] 
+[INFO] <<< source:3.2.0:jar (attach-sources) < generate-sources @ logback-parent <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.2.0:jar (attach-sources) @ logback-parent ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] >>> source:3.2.0:test-jar (attach-sources) > generate-sources @ logback-parent >>>
+[INFO] 
+[INFO] <<< source:3.2.0:test-jar (attach-sources) < generate-sources @ logback-parent <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.2.0:test-jar (attach-sources) @ logback-parent ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --------------------< ch.qos.logback:logback-core >---------------------
+[INFO] Building Logback Core Module 1.7.0-rc0-SNAPSHOT                    [2/2]
+[INFO]   from logback-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.1.0:resources (default-resources) @ logback-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ logback-core ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 436 source files to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/target/classes
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/src/main/java/ch/qos/logback/core/status/OnPrintStreamStatusListenerBase.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/src/main/java/ch/qos/logback/core/status/OnPrintStreamStatusListenerBase.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/src/main/java/ch/qos/logback/core/model/processor/AppenderDeclarationAnalyser.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/src/main/java/ch/qos/logback/core/model/processor/AppenderDeclarationAnalyser.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ logback-core ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.1.0:testResources (default-testResources) @ logback-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 9 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ logback-core ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 194 source files to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/target/test-classes
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/src/test/java/ch/qos/logback/core/util/PrudentModeTest.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/src/test/java/ch/qos/logback/core/util/PrudentModeTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/src/test/java/ch/qos/logback/core/net/HardenedObjectInputStreamTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/src/test/java/ch/qos/logback/core/net/HardenedObjectInputStreamTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ logback-core ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+WARNING: Unknown module: ch.qos.logback.core specified to --add-reads
+WARNING: Unknown module: ch.qos.logback.core specified to --add-opens
+WARNING: Unknown module: ch.qos.logback.core specified to --add-opens
+WARNING: Unknown module: ch.qos.logback.core specified to --add-reads
+WARNING: Unknown module: ch.qos.logback.core specified to --add-opens
+WARNING: Unknown module: ch.qos.logback.core specified to --add-opens
+WARNING: Unknown module: ch.qos.logback.core specified to --add-reads
+WARNING: Unknown module: ch.qos.logback.core specified to --add-opens
+WARNING: Unknown module: ch.qos.logback.core specified to --add-opens
+[INFO] Running ch.qos.logback.core.rolling.RollingFileAppenderTest
+[INFO] Running ch.qos.logback.core.rolling.helper.FileNamePatternTest
+[INFO] Running ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test
+07:00:57,158 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[doh] - Attempted to append to non started appender [doh].
+
+Reading zip file [target/test-output/1820222263/test7-2025-10-18_21_20_46-0.txt.zip]
+Reading zip file [target/test-output/1820222263/test7-2025-10-18_21_20_46-1.txt.zip]
+Reading zip file [target/test-output/1820222263/test7-2025-10-18_21_20_46-2.txt.zip]
+Reading zip file [target/test-output/1820222263/test7-2025-10-18_21_20_47-0.txt.zip]
+Reading zip file [target/test-output/1820222263/test7-2025-10-18_21_20_47-1.txt.zip]
+Reading zip file [target/test-output/1820222263/test7-2025-10-18_21_20_47-2.txt.zip]
+Reading zip file [target/test-output/1820222263/test7-2025-10-18_21_20_47-3.txt.zip]
+Reading zip file [target/test-output/1820222263/test7-2025-10-18_21_20_47-4.txt.zip]
+Reading zip file [target/test-output/1820222263/test7-2025-10-18_21_20_48-0.txt.zip]
+[ERROR] Tests run: 13, Failures: 2, Errors: 1, Skipped: 0, Time elapsed: 0.665 s <<< FAILURE! -- in ch.qos.logback.core.rolling.helper.FileNamePatternTest
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.withBackslash -- Time elapsed: 0.161 s
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.testSmoke -- Time elapsed: 0.018 s
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.dateWithTimeZone -- Time elapsed: 0.103 s
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.convertMultipleDates -- Time elapsed: 0.058 s
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.asRegexByDate -- Time elapsed: 0.008 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <foo-2003\.05\.20-(\d+)\.txt> but was: <foo-2003.05.20-(\d+).txt>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1142)
+	at ch.qos.logback.core.rolling.helper.FileNamePatternTest.asRegexByDate(FileNamePatternTest.java:160)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:727)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:217)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:213)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:138)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:68)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:147)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:127)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:90)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:55)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:102)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:54)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:86)
+	at org.junit.platform.launcher.core.DefaultLauncherSession$DelegatingLauncher.execute(DefaultLauncherSession.java:86)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.lambda$execute$2(JUnitPlatformProvider.java:207)
+	at java.base/java.util.Iterator.forEachRemaining(Iterator.java:133)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:205)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:132)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.asRegex -- Time elapsed: 0.013 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <foo-\d{4}\.\d{2}\.\d{2}-\d+\.txt> but was: <foo-\d{4}\.\d{2}\.\d{2}-\d+.txt>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1142)
+	at ch.qos.logback.core.rolling.helper.FileNamePatternTest.asRegex(FileNamePatternTest.java:174)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:727)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:217)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:213)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:138)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:68)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:147)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:127)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:90)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:55)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:102)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:54)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:86)
+	at org.junit.platform.launcher.core.DefaultLauncherSession$DelegatingLauncher.execute(DefaultLauncherSession.java:86)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.lambda$execute$2(JUnitPlatformProvider.java:207)
+	at java.base/java.util.Iterator.forEachRemaining(Iterator.java:133)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:205)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:132)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.objectListConverter -- Time elapsed: 0.067 s
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.nullTimeZoneByDefault -- Time elapsed: 0.003 s
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.date -- Time elapsed: 0.005 s
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.settingTimeZoneOptionHasAnEffect -- Time elapsed: 0.008 s
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.regexMatchesLiteralRegexMetaCharacters -- Time elapsed: 0.005 s <<< ERROR!
+java.util.regex.PatternSyntaxException: 
+Unclosed group near index 34
+dir(x/foo+[2003.05.20].((\d+)).txt
+	at java.base/java.util.regex.Pattern.error(Pattern.java:2204)
+	at java.base/java.util.regex.Pattern.accept(Pattern.java:2054)
+	at java.base/java.util.regex.Pattern.group0(Pattern.java:3232)
+	at java.base/java.util.regex.Pattern.sequence(Pattern.java:2300)
+	at java.base/java.util.regex.Pattern.expr(Pattern.java:2245)
+	at java.base/java.util.regex.Pattern.compile(Pattern.java:1945)
+	at java.base/java.util.regex.Pattern.<init>(Pattern.java:1576)
+	at java.base/java.util.regex.Pattern.compile(Pattern.java:1101)
+	at ch.qos.logback.core.rolling.helper.FileNamePatternTest.regexMatchesLiteralRegexMetaCharacters(FileNamePatternTest.java:192)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:727)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:217)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:213)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:138)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:68)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:147)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:127)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:90)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:55)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:102)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:54)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:86)
+	at org.junit.platform.launcher.core.DefaultLauncherSession$DelegatingLauncher.execute(DefaultLauncherSession.java:86)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.lambda$execute$2(JUnitPlatformProvider.java:207)
+	at java.base/java.util.Iterator.forEachRemaining(Iterator.java:133)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:205)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:132)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.auxAndTimeZoneShouldNotConflict -- Time elapsed: 0.004 s
+[ERROR] ch.qos.logback.core.rolling.helper.FileNamePatternTest.flowingI -- Time elapsed: 0.052 s
+07:00:57,648 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@7b02881e - Since version 1.5.8, 'checkIncrement' property has no effect
+07:00:57,648 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@515715487 - No compression will be used
+07:00:57,648 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@515715487 - Will use the FileNamePattern [target/test-output/1373484571/checkInitialFileSize_withoutFile-%d-%i.txt]
+07:00:57,649 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@7b02881e - The date pattern is 'yyyy-MM-dd' from file name pattern 'target/test-output/1373484571/checkInitialFileSize_withoutFile-%d-%i.txt'.
+07:00:57,649 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@7b02881e - Roll-over at midnight.
+07:00:57,649 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@7b02881e - Setting initial period to 2025-10-18T21:20:46.333Z
+07:00:57,649 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@7b02881e - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+07:00:57,649 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@7b02881e - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+07:00:57,649 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy@7b02881e - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+07:00:57,650 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[null] - Active log file name: target/test-output/1373484571/checkInitialFileSize_withoutFile-2025-10-18-0.txt
+07:00:57,653 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[null] - Setting currentFileLength to 11 for target/test-output/1373484571/checkInitialFileSize_withoutFile-2025-10-18-0.txt
+07:00:57,653 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[null] - File property is set to [null]
+
+[ERROR] Tests run: 14, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.915 s <<< FAILURE! -- in ch.qos.logback.core.rolling.RollingFileAppenderTest
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testConfiguredAppender -- Time elapsed: 0.305 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testNoStart -- Time elapsed: 0.073 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testNewAppender -- Time elapsed: 0.002 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testFilePropertyAfterRollingPolicy -- Time elapsed: 0.006 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testFileNameWithUnbalancedParenthesis -- Time elapsed: 0.074 s <<< ERROR!
+java.util.regex.PatternSyntaxException: 
+Unclosed group near index 66
+target/test-output/527626608/user(trunc/toto-\d{4}-\d{2}-\d{2}.log
+	at java.base/java.util.regex.Pattern.error(Pattern.java:2204)
+	at java.base/java.util.regex.Pattern.accept(Pattern.java:2054)
+	at java.base/java.util.regex.Pattern.group0(Pattern.java:3232)
+	at java.base/java.util.regex.Pattern.sequence(Pattern.java:2300)
+	at java.base/java.util.regex.Pattern.expr(Pattern.java:2245)
+	at java.base/java.util.regex.Pattern.compile(Pattern.java:1945)
+	at java.base/java.util.regex.Pattern.<init>(Pattern.java:1576)
+	at java.base/java.util.regex.Pattern.compile(Pattern.java:1101)
+	at java.base/java.util.regex.Pattern.matches(Pattern.java:1220)
+	at java.base/java.lang.String.matches(String.java:2958)
+	at ch.qos.logback.core.rolling.RollingFileAppender.checkForFileAndPatternCollisions(RollingFileAppender.java:116)
+	at ch.qos.logback.core.rolling.RollingFileAppender.start(RollingFileAppender.java:84)
+	at ch.qos.logback.core.rolling.RollingFileAppenderTest.testFileNameWithUnbalancedParenthesis(RollingFileAppenderTest.java:162)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:727)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:217)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:213)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:138)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:68)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:147)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:127)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:90)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:55)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:102)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:54)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:86)
+	at org.junit.platform.launcher.core.DefaultLauncherSession$DelegatingLauncher.execute(DefaultLauncherSession.java:86)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.lambda$execute$2(JUnitPlatformProvider.java:207)
+	at java.base/java.util.Iterator.forEachRemaining(Iterator.java:133)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:205)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:132)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.stopTimeBasedRollingPolicy -- Time elapsed: 0.009 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testPrudentModeLogicalImplications -- Time elapsed: 0.005 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testHeaderFooterWritten -- Time elapsed: 0.195 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.stopFixedWindowRollingPolicy -- Time elapsed: 0.005 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.collidingTimeformat -- Time elapsed: 0.005 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testFileNameWithParenthesis -- Time elapsed: 0.006 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testFilePropertyAfterTriggeringPolicy -- Time elapsed: 0.003 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testFileShouldNotMatchFileNamePattern -- Time elapsed: 0.004 s
+[ERROR] ch.qos.logback.core.rolling.RollingFileAppenderTest.testPrudentModeLogicalImplicationsOnCompression -- Time elapsed: 0.005 s
+[ERROR] Tests run: 12, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.865 s <<< FAILURE! -- in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.withZipCompression_FileSet_NoRestart_7 -- Time elapsed: 0.366 s
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.withGZCompression_FileBlank_NoRestart_6 -- Time elapsed: 0.023 s
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.restartDoesNotOverwriteArchiveWithParenthesesInPattern -- Time elapsed: 0.063 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: array lengths differ, expected: <12> but was: <302>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertArrayEquals.assertArraysHaveSameLength(AssertArrayEquals.java:428)
+	at org.junit.jupiter.api.AssertArrayEquals.assertArrayEquals(AssertArrayEquals.java:205)
+	at org.junit.jupiter.api.AssertArrayEquals.assertArrayEquals(AssertArrayEquals.java:63)
+	at org.junit.jupiter.api.AssertArrayEquals.assertArrayEquals(AssertArrayEquals.java:59)
+	at org.junit.jupiter.api.Assertions.assertArrayEquals(Assertions.java:1226)
+	at ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.restartDoesNotOverwriteArchiveWithParenthesesInPattern(SizeAndTimeBasedFNATP_Test.java:324)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:727)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:217)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:213)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:138)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:68)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:147)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:127)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:90)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:55)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:102)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:54)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:86)
+	at org.junit.platform.launcher.core.DefaultLauncherSession$DelegatingLauncher.execute(DefaultLauncherSession.java:86)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.lambda$execute$2(JUnitPlatformProvider.java:207)
+	at java.base/java.util.Iterator.forEachRemaining(Iterator.java:133)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:205)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:132)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.noCompression_FileBlank_NoRestart_2 -- Time elapsed: 0.009 s
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.checkInitialFileSize_withoutFile -- Time elapsed: 0.011 s
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.checkDateCollision -- Time elapsed: 0.021 s
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.noCompression_FileSet_WithStopStart_4 -- Time elapsed: 0.033 s
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.checkInitialFileSize_withFile -- Time elapsed: 0.004 s
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.withGZCompression_FileSet_NoRestart_5 -- Time elapsed: 0.009 s
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.noCompression_FileSet_NoRestart_1 -- Time elapsed: 0.006 s
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.checkMissingIntToken -- Time elapsed: 0.003 s
+[ERROR] ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.noCompression_FileBlank_WithStopStart_3 -- Time elapsed: 0.009 s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   SizeAndTimeBasedFNATP_Test.restartDoesNotOverwriteArchiveWithParenthesesInPattern:324 array lengths differ, expected: <12> but was: <302>
+[ERROR]   FileNamePatternTest.asRegex:174 expected: <foo-\d{4}\.\d{2}\.\d{2}-\d+\.txt> but was: <foo-\d{4}\.\d{2}\.\d{2}-\d+.txt>
+[ERROR]   FileNamePatternTest.asRegexByDate:160 expected: <foo-2003\.05\.20-(\d+)\.txt> but was: <foo-2003.05.20-(\d+).txt>
+[ERROR] Errors: 
+[ERROR]   RollingFileAppenderTest.testFileNameWithUnbalancedParenthesis:162 » PatternSyntax Unclosed group near index 66
+target/test-output/527626608/user(trunc/toto-\d{4}-\d{2}-\d{2}.log
+[ERROR]   FileNamePatternTest.regexMatchesLiteralRegexMetaCharacters:192 » PatternSyntax Unclosed group near index 34
+dir(x/foo+[2003.05.20].((\d+)).txt
+[INFO] 
+[ERROR] Tests run: 39, Failures: 3, Errors: 2, Skipped: 0
+[INFO] 
+[ERROR] There are test failures.
+
+See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/target/surefire-reports for the individual test results.
+See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[INFO] 
+[INFO] --- jar:3.2.2:jar (default-jar) @ logback-core ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/target/logback-core-1.7.0-rc0-SNAPSHOT.jar
+[INFO] 
+[INFO] >>> source:3.2.0:jar (attach-sources) > generate-sources @ logback-core >>>
+[INFO] 
+[INFO] <<< source:3.2.0:jar (attach-sources) < generate-sources @ logback-core <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.2.0:jar (attach-sources) @ logback-core ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] >>> source:3.2.0:test-jar (attach-sources) > generate-sources @ logback-core >>>
+[INFO] 
+[INFO] <<< source:3.2.0:test-jar (attach-sources) < generate-sources @ logback-core <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.2.0:test-jar (attach-sources) @ logback-core ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- jar:3.2.2:test-jar (bundle-test-jar) @ logback-core ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-logback-1077-landed-7c817394/001-f2def5/work/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/.build-logback-1077-transplant-cwX1A9/tree/logback-core/target/logback-core-1.7.0-rc0-SNAPSHOT-tests.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Logback-Parent 1.7.0-rc0-SNAPSHOT:
+[INFO] 
+[INFO] Logback-Parent ..................................... SUCCESS [  2.914 s]
+[INFO] Logback Core Module ................................ SUCCESS [ 17.333 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  23.610 s (Wall Clock)
+[INFO] Finished at: 2026-12-01T07:00:59Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "logback-1077", "errors": 2, "failing": ["ch.qos.logback.core.rolling.RollingFileAppenderTest.testFileNameWithUnbalancedParenthesis", "ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.restartDoesNotOverwriteArchiveWithParenthesesInPattern", "ch.qos.logback.core.rolling.helper.FileNamePatternTest.asRegex", "ch.qos.logback.core.rolling.helper.FileNamePatternTest.asRegexByDate", "ch.qos.logback.core.rolling.helper.FileNamePatternTest.regexMatchesLiteralRegexMetaCharacters"], "failures": 3, "landedClasses": ["ch.qos.logback.core.rolling.RollingFileAppenderTest", "ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test", "ch.qos.logback.core.rolling.helper.FileNamePatternTest"], "reports": 3, "revision": "c74b5f592959c2df6740b3a3cf1c951f561d02b3", "skipped": 0, "step": "transplant", "tests": 39, "verdict": "fails"}

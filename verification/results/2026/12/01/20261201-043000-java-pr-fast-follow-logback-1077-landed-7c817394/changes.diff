@@ -1,0 +1,54 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logback-1077", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["ch.qos.logback.core.rolling.RollingFileAppenderTest", "ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test", "ch.qos.logback.core.rolling.helper.FileNamePatternTest"], "reports": 3, "revision": "a82d3fa6e3a928a81bf01e0639c45feb362a203a", "skipped": 0, "step": "fix", "tests": 39}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/artifacts-fix.json
+@@ -0,0 +1,18 @@
++{
++ "case": "logback-1077",
++ "changedSources": [
++  "ch/qos/logback/core/rolling/helper/FileNamePattern"
++ ],
++ "jars": [
++  {
++   "bytes": 660033,
++   "changedClasses": {
++    "ch/qos/logback/core/rolling/helper/FileNamePattern.class": "3b14575cb03192296a1284bd7b5b242ebedf32a17c8a3e63c82b66f18a114922"
++   },
++   "name": "logback-core-1.7.0-rc0-SNAPSHOT.jar",
++   "sha256": "0e183ab166a96ba4bd33eb5ee6e752d3f82fcc3ff53012b5efa9722815380589"
++  }
++ ],
++ "revision": "a82d3fa6e3a928a81bf01e0639c45feb362a203a",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logback-1077", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["ch.qos.logback.core.rolling.RollingFileAppenderTest", "ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test", "ch.qos.logback.core.rolling.helper.FileNamePatternTest"], "reports": 3, "revision": "c74b5f592959c2df6740b3a3cf1c951f561d02b3", "skipped": 0, "step": "parent", "tests": 36}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/artifacts-parent.json
+@@ -0,0 +1,18 @@
++{
++ "case": "logback-1077",
++ "changedSources": [
++  "ch/qos/logback/core/rolling/helper/FileNamePattern"
++ ],
++ "jars": [
++  {
++   "bytes": 659739,
++   "changedClasses": {
++    "ch/qos/logback/core/rolling/helper/FileNamePattern.class": "29b477e16fb2bb77c9389951755484ba3465abb635c5bdbb117a395f9d1c49e3"
++   },
++   "name": "logback-core-1.7.0-rc0-SNAPSHOT.jar",
++   "sha256": "73ab923e7473d143e280dac5aca2d44dbe32ddc52ef642c1363745010f2bdb16"
++  }
++ ],
++ "revision": "c74b5f592959c2df6740b3a3cf1c951f561d02b3",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/logback-1077/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "logback-1077", "errors": 2, "failing": ["ch.qos.logback.core.rolling.RollingFileAppenderTest.testFileNameWithUnbalancedParenthesis", "ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test.restartDoesNotOverwriteArchiveWithParenthesesInPattern", "ch.qos.logback.core.rolling.helper.FileNamePatternTest.asRegex", "ch.qos.logback.core.rolling.helper.FileNamePatternTest.asRegexByDate", "ch.qos.logback.core.rolling.helper.FileNamePatternTest.regexMatchesLiteralRegexMetaCharacters"], "failures": 3, "landedClasses": ["ch.qos.logback.core.rolling.RollingFileAppenderTest", "ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test", "ch.qos.logback.core.rolling.helper.FileNamePatternTest"], "reports": 3, "revision": "c74b5f592959c2df6740b3a3cf1c951f561d02b3", "skipped": 0, "step": "transplant", "tests": 39, "verdict": "fails"}
