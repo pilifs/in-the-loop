@@ -1,0 +1,9 @@
+pins parent q1 {'return': '[A=inherited, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]'}
+pins parent q2 {'return': '[B=inherited, A=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]'}
+pins parent q3 {'return': '[A=all, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, START_OBJECT, END_OBJECT, END_ARRAY]'}
+pins parent q4 {'return': '[]|[START_OBJECT, END_OBJECT]'}
+pins fix q1 {'return': '[A=none, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]'}
+pins fix q2 {'return': '[B=none, A=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]'}
+pins fix q3 {'return': '[A=all, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, START_OBJECT, END_OBJECT, END_ARRAY]'}
+pins fix q4 {'return': '[]|[START_OBJECT, a, START_OBJECT, END_OBJECT, END_OBJECT]'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]
