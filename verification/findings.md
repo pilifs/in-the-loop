@@ -72,25 +72,6 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
   - Folding a commit into another, as here, is the case that makes it; any commit described with two trace lines for one session would do the same.
 - **Closes when**: a test with a made-up commit carrying two trace lines for one session shows both logs in its manifest, and the promotion dry run of the line names no missing log.
 
-### VF-095: show which build bytes changed, where missing traces live, and what a throwing call produced
-
-- **Status**: open. The three checks below can be implemented and verified independently.
-- **Raised**: 2026-12-01, from the JUnit #5839 PR review, the promotion dry run for `086f91cab058`, and the Spring Boot T05 comparison. In each case the run had evidence that the shared tool left a reviewer to recover separately.
-
-**1. Explain differences between setup JARs and the JARs actually executed.** JUnit #5839's first repeat stopped on a whole-JAR hash mismatch. Its retry recorded 16 differing JARs across the two revisions. Fourteen had empty `changedClasses` maps. The executed digests identify the bytes used, but the record cannot say whether the differences were ZIP metadata, class bytes, or resources. Start with the setup artifact inventory and the comparison in `project_worker.rebuilt`. Retain both whole-JAR digests and compare member names and content digests, including added and removed entries. [Build correspondence](projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/fresh-builds.json) · [Worker](../llm-dlc/tools/project_worker.py)
-
-Verify this by rebuilding a fixture with different ZIP timestamps and checking that the report identifies identical member contents. Changing a service descriptor with identical class files identifies the descriptor by path. Changing a class identifies that class. Where the earlier member inventory is unavailable, the review says what can still be compared.
-
-**2. Locate the evidence behind a missing promotion reference.** The dry run reported three missing references: `01a20c2d/2859b635287e`, `e7e03e5e/ac561921f7fb`, and `01a20c2d/e5cf5761e486`. All three had hash-valid local copies. For the last, the default checkout had the bytes and another workspace had a manifest listing the digest. Today `promote.trace_plan` stops at the missing candidate manifest entry, and `stored_anywhere` returns only a boolean. [Promotion planner](../llm-dlc/tools/promote.py)
-
-Exercise the dry run with a candidate missing the entry, a workspace holding the correct bytes, and a different workspace holding the matching manifest. It should name both locations and explain what must land. A damaged copy fails the hash check. If no copy is found, the report says so. Discovery alone leaves the candidate blocked and the workspaces untouched.
-
-**3. Preserve caller-visible effects when a public call throws.** In T05.4 the parent printed a 31-byte diagnostic, threw `IllegalStateException` with an `UnknownOptionException` cause, and left the destination file absent. An early caller lost the diagnostic on the exceptional path. The campaign recovered the three facts with a case-specific observer and audit. Allow a public comparison to opt into exact stdout bytes and the post-call state of a named file alongside its return or exception. [T05 measurements](merged-pr-links/t01-t10/measurements/T05.json) · [Campaign audit](merged-pr-links/t01-t10/audit.py) · [Shared observation launcher](../examples/tools/targets/java/UpgradeObservation.java)
-
-Use one registered observation to check all three T05.4 facts from the same invocation. A changed diagnostic or an unexpected destination file independently refutes the claim even when the exception and cause match. Existing return-only and exception-only comparisons continue to work.
-
-- **Closes when**: each acceptance check passes through its normal product entry point, with its regression evidence linked here. Start with the JAR comparison, for which the original build discrepancy and review are already recorded.
-
 ### VF-093: Commons CLI #443's refuted column prediction was our claim's error, not an upstream bug; the claim needs restating and a retest
 
 - **Status**: open. The upstream candidate is dismissed and stays out of VF-065 (the user, 2026-12-01). What remains is the local claim: restate it, then retest.
@@ -2039,6 +2020,31 @@ that did not execute can also cause refusal.
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-095: show which build bytes changed, where missing traces live, and what a throwing call produced
+
+- **Status**: closed 2026-12-01. The three changes are `wznknxkolyuo`, `yvqvyrrvmozn` and `ntuvlyxzvnmt`. The T05.4 verification passed on `1ee50f71190e`, and the watcher collected its result in jj change `yvwkllpyztkl`.
+- **Raised**: 2026-12-01, from the JUnit #5839 PR review, the promotion dry run for `086f91cab058`, and the Spring Boot T05 comparison. In each case the run had evidence that the shared tool left a reviewer to recover separately.
+
+**1. Explain differences between setup JARs and the JARs actually executed.** JUnit #5839's first repeat stopped on a whole-JAR hash mismatch. Its retry recorded 16 differing JARs across the two revisions. Fourteen had empty `changedClasses` maps. The executed digests identify the bytes used, but the record cannot say whether the differences were ZIP metadata, class bytes, or resources. Start with the setup artifact inventory and the comparison in `project_worker.rebuilt`. Retain both whole-JAR digests and compare member names and content digests, including added and removed entries. [Build correspondence](projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/runs/20261130-001446-pr-junit-framework-5-review-256113fe/fresh-builds.json) · [Worker](../llm-dlc/tools/project_worker.py)
+
+Verify this by rebuilding a fixture with different ZIP timestamps and checking that the report identifies identical member contents. Changing a service descriptor with identical class files identifies the descriptor by path. Changing a class identifies that class. Where the earlier member inventory is unavailable, the review says what can still be compared.
+
+Implemented in the project worker, setup producer and PR review. The JAR regression covers timestamp-only repacks, changed classes and service descriptors, added and removed names, legacy inventories and a disputed executed inventory. [Regression test](../llm-dlc/tools/test_project_pr.py)
+
+**2. Locate the evidence behind a missing promotion reference.** The dry run reported three missing references: `01a20c2d/2859b635287e`, `e7e03e5e/ac561921f7fb`, and `01a20c2d/e5cf5761e486`. All three had hash-valid local copies. For the last, the default checkout had the bytes and another workspace had a manifest listing the digest. The original preview stopped at the missing candidate manifest entry and reported no workspace locations. [Promotion planner](../llm-dlc/tools/promote.py)
+
+Exercise the dry run with a candidate missing the entry, a workspace holding the correct bytes, and a different workspace holding the matching manifest. It should name both locations and explain what must land. A damaged copy fails the hash check. If no copy is found, the report says so. Discovery alone leaves the candidate blocked and the workspaces untouched.
+
+Implemented in the promotion preview. The promotion regression exercises separate manifest and byte holders, a damaged gzip payload, and the absence of a verified copy while the candidate stays blocked. Replaying the three original references against frozen revision `086f91cab058` found hash-valid copies for all three and identified a separate manifest workspace for `e5cf5761e486`. [Promotion test](../llm-dlc/tools/test_promote.py)
+
+**3. Preserve caller-visible effects when a public call throws.** In T05.4 the parent printed a 31-byte diagnostic, threw `IllegalStateException` with an `UnknownOptionException` cause, and left the destination file absent. An early caller lost the diagnostic on the exceptional path. The campaign recovered the three facts with a case-specific observer and audit. Allow a public comparison to opt into exact stdout bytes and the post-call state of a named file alongside its return or exception. [T05 measurements](merged-pr-links/t01-t10/measurements/T05.json) · [Campaign audit](merged-pr-links/t01-t10/audit.py) · [Shared observation launcher](../examples/tools/targets/java/UpgradeObservation.java)
+
+Use one registered observation to check all three T05.4 facts from the same invocation. A changed diagnostic or an unexpected destination file independently refutes the claim even when the exception and cause match. Existing return-only and exception-only comparisons continue to work.
+
+Implemented in the shared comparison. The regression runs a throwing Java caller in a fresh JVM and independently changes its diagnostic bytes and destination state. Both changes refute the original prediction with its exception chain intact. The offline T05.4 job rebuilt both pins and checked the subject class digests against the original measurement. On the parent the shared observer recorded the 31 diagnostic bytes, the outer exception and its cause, and an absent destination in one invocation. On the fix it recorded a normal return, zero stdout bytes and a destination matching the expected SBOM digest. Both predictions matched. The collector recorded receipt SHA-256 `d57a5ee1046556e998046fa4cff2af4ab6692ac346ffccc3a4d38a61692d5b6a`. [Regression](../examples/tools/targets/test_upgrade_review.py) · [Registered predictions](merged-pr-links/t01-t10/t05-effects/comparison.json) · [Verification job](jobs/2026/12/01/20261201-023714-replay-the-t05-4-stdout-exception-and-fi.json)
+
+The tests selected for the three changes passed (10, 21 and 70 suites respectively). The historical JUnit receipt lacked a complete member inventory, so the cause of those earlier archive differences remains unknown.
 
 ### VF-094: `brief_queue.py prove` queues a PR in the copy of the queue of whatever checkout runs it, which the watcher may never read
 

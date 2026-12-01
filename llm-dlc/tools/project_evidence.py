@@ -51,6 +51,26 @@ def registered_plan(directory, pair):
     return plan
 
 
+def compare_members(before, after):
+    """Preserve an unknown baseline for historical setup receipts."""
+    if before is None:
+        return None
+    return {name: {"setupSha256": before.get(name), "executedSha256": after.get(name)}
+            for name in sorted(before.keys() | after.keys()) if before.get(name) != after.get(name)}
+
+
+def describe_members(changes):
+    if changes is None:
+        return "Setup member inventory unavailable; member differences are unknown."
+    if not changes:
+        return "Identical member names and contents despite different archive hashes."
+    labels = []
+    for name, pair in changes.items():
+        status = "added" if pair["setupSha256"] is None else "removed" if pair["executedSha256"] is None else "changed"
+        labels.append(f"{status} {name}")
+    return ", ".join(labels)
+
+
 def original_jars(handoff, task):
     sides = {}
     for output in task["outputs"]:

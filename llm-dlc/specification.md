@@ -264,6 +264,8 @@ On 2026-10-30 they moved again, to `llm-dlc/traces/`, when the repo was split in
 
 ## Promotions
 
+For a missing trace reference, the promotion preview lists the registered workspaces whose manifests name its digest and those holding a gzip copy with the matching uncompressed SHA-256. It identifies damaged copies separately. Finding the material leaves the frozen candidate blocked until its own evidence is complete.
+
 `sync.py promote --rev REV` ([`tools/promote.py`](tools/promote.py)) moves `origin`'s `main` forward to a commit of `develop`, and says three things of it that a checkpoint does not: the default test run passed for this tree, the logs its commits point at are published, and the originals behind it are verified in the private archive. `main` moves at the close of a brief or when the user asks, and work on `develop` goes on throughout. `sync.py push --bookmark main` and `/publish` remain as the older entry point, for a workspace with nothing uncommitted.
 
 - **The frozen set.** `P` is `main` as the remote gives it, `D` the revision named, which must already be on the remote's `develop`. The promotion covers `ancestors(D) − ancestors(P)`, merge parents included, and nothing that lands on `develop` afterwards. A `main` that is not an ancestor of `D` was moved by another promotion: the command refuses, the line takes `main` in by an ordinary merge and is checkpointed, and that merge is promoted. `main` is never forced.

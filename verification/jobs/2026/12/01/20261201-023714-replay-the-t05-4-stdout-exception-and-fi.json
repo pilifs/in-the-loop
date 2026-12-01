@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-023714-replay-the-t05-4-stdout-exception-and-fi",
+  "title": "Replay the T05.4 stdout, exception and file predictions on both Spring Boot pins",
+  "description": "Rebuild the T05 Spring Boot pair with the prepared offline Gradle task, verify the original class digest, and run the shared public-comparison observer. The job requires both the throwing parent and the successful file-writing fix to match the registered outcomes.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm-replay"
+    ]
+  },
+  "case": "T05",
+  "submitted": {
+    "at": "2026-12-01T02:37:14+00:00",
+    "session": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
+  },
+  "needs": [
+    {
+      "readiness": "1e015abb7d98c48c8e02f8d564a34ee0703f1d88d1c92815e40844c215137625"
+    }
+  ],
+  "resources": {
+    "cpus": 4.0,
+    "memory": "8G",
+    "duration": "6m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Replay registered T05.4 through the public observer",
+      "run": "python3 verification/merged-pr-links/t01-t10/t05-effects/replay_t05_effects.py",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/merged-pr-links/t01-t10/t05-effects/receipt.json"
+  ]
+}

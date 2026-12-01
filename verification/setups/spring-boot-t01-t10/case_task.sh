@@ -145,7 +145,8 @@ if test -n "$public"; then
     "-Porg.gradle.java.installations.paths=${paths%,}" -Pkotlin.compiler.execution.strategy=in-process \
     -Dorg.gradle.jvmargs=-Xmx3g $skip "${public_tasks[@]}" || exit 1
   awk 'NF && !seen[$0]++' "${parts[@]}" > "$work/classpath" || exit 1
-  python3 "$public/measure.py" "$c" "$step" "$revision" "$work/classpath" "$out" "$tree" "$v"
+  # A consumer may supply its own measurement of this same built classpath as argument four.
+  python3 "${4:-$public/measure.py}" "$c" "$step" "$revision" "$work/classpath" "$out" "$tree" "$v"
   exit $?
 fi
 echo "case=$c step=$step revision=$revision gradle=$v launcher=$launcher door=${ITL_READINESS_DOOR:-none} phase=${ITL_READINESS_PHASE:-} tasks=$jars$tasks"

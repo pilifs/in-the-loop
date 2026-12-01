@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 import zipfile
@@ -24,8 +25,51 @@ def read(path):
 
 def agrees(expected, actual):
     if "contains" in expected:
-        return isinstance(actual.get("return"), str) and all(part in actual["return"] for part in expected["contains"])
+        return (isinstance(actual.get("return"), str) and all(part in actual["return"] for part in expected["contains"])
+                and all(actual.get(k) == v for k, v in expected.items() if k != "contains"))
     return actual == expected
+
+
+def validate_effects(outcome):
+    if "causes" in outcome:
+        chain = outcome["causes"]
+        if (not isinstance(chain, list) or not chain or len(chain) > 16 or chain[0] != outcome.get("throws")
+                or not all(isinstance(t, str) and t for t in chain)):
+            raise ValueError("the cause list starts at the thrown type and includes up to 16 observed throwables")
+    if "stdoutBytes" in outcome:
+        try:
+            if not isinstance(outcome["stdoutBytes"], str):
+                raise ValueError("stdoutBytes must be base64 text")
+            data = base64.b64decode(outcome["stdoutBytes"], validate=True)
+            if base64.b64encode(data).decode() != outcome["stdoutBytes"]:
+                raise ValueError("noncanonical base64")
+        except ValueError as exc:
+            raise ValueError("stdoutBytes must contain canonical base64") from exc
+    if "files" in outcome:
+        files = outcome["files"]
+        if not isinstance(files, dict) or not files:
+            raise ValueError("file predictions must name trial-relative paths")
+        for name, value in files.items():
+            if (not isinstance(name, str) or Path(name).is_absolute() or "\x00" in name
+                    or any(p in ("", ".", "..") for p in name.split("/")) or name.split("/")[0] in ("observed", "loaded")):
+                raise ValueError("file prediction needs a relative path separate from the observer records")
+            if value is not None and (not isinstance(value, str) or not re.fullmatch("[0-9a-f]{64}", value)):
+                raise ValueError("predict file absence with null or regular file contents with their SHA-256")
+
+
+def observed_file(trial, name):
+    path = trial
+    for part in Path(name).parts:
+        path = path / part
+        try:
+            mode = path.lstat().st_mode
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+        if stat.S_ISLNK(mode):
+            return {"type": "symlink"}
+    if stat.S_ISREG(mode):
+        return upgrade_replay.sha(path)
+    return {"type": "nonregular"}
 
 
 def comparison_plan(folder):
@@ -55,8 +99,12 @@ def comparison_plan(folder):
         if not row["basis"] or not row["args"] or not row.get("expected"):
             raise ValueError(f"incomplete question {row['id']}")
         for side, outcome in row["expected"].items():
-            if side not in SIDES or set(outcome) not in ({"return"}, {"throws"}, {"contains"}):
+            if side not in SIDES or not isinstance(outcome, dict):
                 raise ValueError(f"invalid {side} prediction in {row['id']}")
+            primary = outcome.keys() - {"stdoutBytes", "files", "causes"}
+            if primary not in ({"return"}, {"throws"}, {"contains"}):
+                raise ValueError(f"invalid {side} prediction in {row['id']}")
+            validate_effects(outcome)
             parts = outcome.get("contains", [])
             if "contains" in outcome and (not isinstance(parts, list) or not parts or not all(isinstance(p, str) and p for p in parts)):
                 raise ValueError("partial return prediction requires nonempty fragments")
@@ -112,27 +160,38 @@ def classpath(cache, runtime, deployment, side, work):
     return os.pathsep.join(map(str, files))
 
 
-def observe(jdk, classpath, trial, caller, args, providers, *, label, service_env=None, open_modules=()):
+def observe(jdk, classpath, trial, caller, args, providers, *, label, service_env=None, open_modules=(), expected=None):
     """Run one public history and check which artifact actually supplied each original class."""
     obs = trial / "observed"
     log = trial / "loaded"
     # HotSpot 8 writes class origins to stdout. Unified class logging starts with JDK 9.
     legacy = runtime_jdk.feature(runtime_jdk.release(jdk)["JAVA_VERSION"]) == "8"
-    class_log = "-verbose:class" if legacy else f"-Xlog:class+load=info:file={log}"
+    expected = expected or {}
+    class_log = ["-verbose:class"] if legacy else [f"-Xlog:class+load=info:file={log}"]
+    split_log = legacy and "stdoutBytes" in expected
+    if split_log:
+        class_log += ["-XX:+UnlockDiagnosticVMOptions", "-XX:+LogVMOutput", f"-XX:LogFile={log}", "-XX:-DisplayVMOutput"]
     encoded = [base64.b64encode(s.encode("utf-16-be")).decode() for s in args]
     cmd = [jdk / "bin/java", "-XX:-UsePerfData", "-Xmx256m",
            *(f"--add-opens={package}=ALL-UNNAMED" for package in open_modules), f"-Djava.io.tmpdir={trial}",
            f"-Duser.home={trial}", "-Duser.timezone=UTC", "-Dfile.encoding=UTF-8",
-           f"-Dupgrade.observation.file={obs}", class_log,
+           f"-Dupgrade.observation.file={obs}", *class_log,
            "-cp", classpath, "UpgradeObservation", caller, *encoded]
     env = {"PATH": str(jdk / "bin") + ":/usr/bin:/bin", "HOME": str(trial),
            "TMPDIR": str(trial), "TZ": "UTC", "LANG": "C.UTF-8", **(service_env or {})}
-    proc = subprocess.run(cmd, cwd=trial, env=env, capture_output=True, text=True, timeout=40)
+    proc = subprocess.run(cmd, cwd=trial, env=env, capture_output=True, timeout=40)
     if proc.returncode or not obs.is_file():
-        raise ValueError(f"{label} failed to run: {proc.stderr[-1200:]}")
+        raise ValueError(f"{label} failed to run: {proc.stderr[-1200:].decode(errors='replace')}")
     records = obs.read_text().splitlines()
     outcome = upgrade_replay.typed_outcome(records)
-    loaded = upgrade_replay.class_origins(proc.stdout if legacy else log.read_text())
+    origins = proc.stdout.decode(errors="replace") if legacy and not split_log else log.read_text(errors="replace")
+    loaded = upgrade_replay.class_origins(origins)
+    if "stdoutBytes" in expected:
+        outcome["stdoutBytes"] = base64.b64encode(proc.stdout).decode("ascii")
+    if "files" in expected:
+        outcome["files"] = {name: observed_file(trial, name) for name in expected["files"]}
+    if "causes" in expected:
+        outcome["causes"] = [line.removeprefix("UPGRADE-CAUSE ") for line in records if line.startswith("UPGRADE-CAUSE ")]
     for cls, required in providers.items():
         if loaded.get(cls) != {required.resolve()}:
             details = next((s.split(" ", 1)[1] for s in records if s.startswith("UPGRADE-DETAIL ")), "")
@@ -316,11 +375,11 @@ def replay(folder, record=False, *, authored=False):
                         if fixtures:
                             shutil.copytree(folder / "fixtures", trial / "fixtures")
                         caller_path = [str(classes[side]), *([str(resources)] if resources else []), cp[side]]
+                        expected = row["expected"].get(side)
                         actual = observe(jdk, os.pathsep.join(caller_path), trial, "PublicCaller",
                                          row["args"], providers, label=f"{folder.name} {side} {row['id']}",
-                                         service_env=service_env, open_modules=deploy.get("openModules", ()))
+                                         service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected)
                         print(f"{name} {side} {row['id']} {actual}", flush=True)
-                        expected = row["expected"].get(side)
                         runs.append({"side": side, "id": row["id"], "outcome": actual,
                                      "prediction": "observed only" if expected is None else
                                      ("matched" if agrees(expected, actual) else "refuted")})

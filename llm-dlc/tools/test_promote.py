@@ -312,6 +312,37 @@ class Promote(Promotion):
         self.assertEqual(status, 0, err)
         self.assertEqual(self.parents(self.remote_ref("main")), [head])
 
+        # A later commit's manifest no longer lists its trailer. The only correct copy and the
+        # manifest naming it are in different workspaces; the preview must not change any of them.
+        self.jj("new", self.remote_ref("develop"))
+        self.commit(f"A second slice\n\nLLM-Trace: {SESSION} sha256:{LOG}",
+                    {f"llm-dlc/traces/{SESSION}/manifest.json": json.dumps({"session_id": SESSION, "logs": {}})})
+        target = self.checkpointed()
+        rel = log.relative_to(self.root)
+        holders = [Path(self.tmp.name) / n for n in ("with-bytes", "with-manifest", "bad-copy")]
+        good, manifest_root, bad = holders
+        (good / rel).parent.mkdir(parents=True)
+        (good / rel).write_bytes(log.read_bytes())
+        manifest_file = manifest_root / rel.parent.parent / "manifest.json"
+        manifest_file.parent.mkdir(parents=True)
+        manifest_file.write_text(json.dumps({"session_id": SESSION, "logs": {LOG: {}}}))
+        (bad / rel).parent.mkdir(parents=True)
+        (bad / rel).write_bytes(gzip.compress(b"different"))
+        log.unlink()
+        before = self.remote_ref("main")
+        with mock.patch.object(sync, "workspace_roots", return_value=holders):
+            status, out, err = self.run_promote("--rev", target, "--dry-run")
+            self.assertEqual(status, 0, err)
+            self.assertIn("workspace manifests listing the digest: " + str(manifest_root), out)
+            self.assertIn("hash-verified workspace copies: " + str(good), out)
+            self.assertIn(str(bad) + " (damaged)", out)
+            self.assertIn(f"MISSING {SESSION}/{LOG[:12]}", out)
+            (good / rel).unlink()
+            _, out, _ = self.run_promote("--rev", target, "--dry-run")
+            self.assertIn("hash-verified workspace copies: none", out)
+            self.assertFalse(log.exists())
+            self.assertEqual(self.remote_ref("main"), before)
+
     @cost("tool")
     def test_an_original_not_yet_verified_blocks_and_one_never_captured_is_a_disclosed_gap(self):
         base = self.remote_ref("main")

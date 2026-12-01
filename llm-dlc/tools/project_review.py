@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import sys
 
-from project_evidence import JobOutput, ROOT, digest, job_setup, load, ordered_inputs, original_jars, registered_plan, target_side, within, write
+from project_evidence import JobOutput, ROOT, describe_members, digest, job_setup, load, ordered_inputs, original_jars, registered_plan, target_side, within, write
 from project_pr import Problem, atomic_text, folder, public_reason
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
@@ -179,6 +179,7 @@ def collect(root, pair, view):
     first_useful = None
     inventory = None
     fresh_builds = []
+    member_summaries = {}
     paired = {}
     for item in history:
         job = item["job"]
@@ -270,7 +271,11 @@ def collect(root, pair, view):
                         if jar not in previous or provider["sha256"] != executed.get(jar, previous[jar]["sha256"]):
                             raise Problem("the observed public provider is not the setup-bound original")
             if changes:
-                fresh_builds.append(relative(out / "fresh-builds.json", directory))
+                evidence_path = relative(out / "fresh-builds.json", directory)
+                fresh_builds.append(evidence_path)
+                member_summaries[evidence_path] = [
+                    f"{c['side']} {c['jar']}: {describe_members(c.get('memberChanges'))}" for c in changes
+                ]
             if change_path.is_file():
                 next_pairs = paired_claims(root, change_path, directory, plan, raw, observations)
                 attempt["openPairedClaims"] = {k: v for k, v in next_pairs.items() if v["status"] == "open"}
@@ -331,7 +336,7 @@ def collect(root, pair, view):
     return {"schema": "project-pr-review/v1", "workflow": "Proof Workflow", "url": pair["url"], "kind": pair["kind"],
             "summary": plan["summary"], "revisions": plan["revisions"], "compare": pair["compare"],
             "submittedHead": pair["submittedHead"], "targetTip": pair["targetTip"], "previousReport": pair.get("previousReport"),
-            "state": state, "claims": claims, "attempts": attempts, "freshBuilds": fresh_builds,
+            "state": state, "claims": claims, "attempts": attempts, "freshBuilds": fresh_builds, "jarComparisons": member_summaries,
             **({"setupRecord": relative(root / pair["setup"]["record"], directory)}
                if not handoff and pair.get("setup", {}).get("record") and (root / pair["setup"]["record"]).is_file() else {}),
             "setup": handoff and {"lock": handoff["lock"], "jdk": handoff["jdk"], "tasks": [
@@ -367,7 +372,7 @@ def render(review):
                 lines.append(f"**{label}.** The strict {row['engine']} checker established the property for "
                              f"`{row['assume']}`. {primary['domain']}")
             elif "observation" in row:
-                lines.append(f"**{label}.** The original JVM returned `{json.dumps(row['observation'], ensure_ascii=False)}`.")
+                lines.append(f"**{label}.** The original JVM observation was `{json.dumps(row['observation'], ensure_ascii=False)}`.")
             else:
                 lines.append(f"**{label}.** Open. {row.get('blocker', '')}")
             lines.append("")
@@ -448,6 +453,9 @@ def render(review):
             lines += ["", f"[`{attempt['job']}` job specification]({attempt['specification']})"]
     for path in review.get("freshBuilds", []):
         lines += ["", f"The rerun recorded the exact rebuilt archives used by the caller and checked their changed classes. [Build differences]({path})"]
+        summaries = review.get("jarComparisons", {}).get(path)
+        lines.append("")
+        lines.extend(f"- {detail}" for detail in summaries or [describe_members(None)])
     if limitation := review.get("setupLimitation"):
         lines += ["", "## Setup limitation", "", limitation["operation"], ""]
         lines.extend(f"- [{item['title']}]({item['path']})" for item in limitation["receipts"])
