@@ -74,6 +74,86 @@
       }
     },
     {
+      "row": "kafka-24444-caller-runtime",
+      "override": {
+        "title": "kafka-24444: caller-runtime on the prepared inputs",
+        "case": "kafka-24444",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime\" && CASE_CALLER_RUNTIME=tools CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime\" && CASE_CALLER_RUNTIME=tools CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "7G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "kafka-24444-retained-runtime",
+      "override": {
+        "title": "kafka-24444: retained-runtime on the prepared inputs",
+        "case": "kafka-24444",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4e5d337b839e603e8fa644dc1452292a4c9e032cd785b98ac009003cda620385.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "4e5d337b839e603e8fa644dc1452292a4c9e032cd785b98ac009003cda620385"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime\" && python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24444 parent",
+            "phase": "build"
+          },
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime\" && python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24444 fix",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/retained-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "1m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "lucene-16982-landed-tests",
       "override": {
         "title": "lucene-16982: landed-tests on the prepared inputs",
@@ -257,6 +337,86 @@
       }
     },
     {
+      "row": "kafka-24425-caller-runtime",
+      "override": {
+        "title": "kafka-24425: caller-runtime on the prepared inputs",
+        "case": "kafka-24425",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/caller-runtime\" && CASE_CALLER_RUNTIME=server CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/caller-runtime\" && CASE_CALLER_RUNTIME=server CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "7G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "kafka-24425-retained-runtime",
+      "override": {
+        "title": "kafka-24425: retained-runtime on the prepared inputs",
+        "case": "kafka-24425",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/retained-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/retained-runtime\" && python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24425 parent",
+            "phase": "build"
+          },
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/retained-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/retained-runtime\" && python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24425 fix",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/retained-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/retained-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "1m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "guava-8882-landed-tests",
       "override": {
         "title": "guava-8882: landed-tests on the prepared inputs",
@@ -381,6 +541,40 @@
       }
     },
     {
+      "row": "guava-8921-observation-jdk",
+      "override": {
+        "title": "guava-8921: observation-jdk on the prepared inputs",
+        "case": "guava-8921",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "check-version",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/guava-8921/observation-jdk && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/guava-8921/observation-jdk\" && python3 verification/setups/java-pr-intake-2026-11-30/prepare_observation_jdk.py",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/observation-jdk/observation-jdk.json"
+        ],
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "2m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "guava-8919-landed-tests",
       "override": {
         "title": "guava-8919: landed-tests on the prepared inputs",
@@ -440,6 +634,46 @@
       }
     },
     {
+      "row": "guava-8919-caller-runtime",
+      "override": {
+        "title": "guava-8919: caller-runtime on the prepared inputs",
+        "case": "guava-8919",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a5083d70d0620e62518ce3355e1c5b506db8f312497e191b87b4ba5c1a826b39.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "a5083d70d0620e62518ce3355e1c5b506db8f312497e191b87b4ba5c1a826b39"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/guava-8919/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/guava-8919/caller-runtime\" && CASE_CALLER_RUNTIME=guava-testlib CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/guava-8919/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/guava-8919/caller-runtime\" && CASE_CALLER_RUNTIME=guava-testlib CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "7G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "guava-8920-landed-tests",
       "override": {
         "title": "guava-8920: landed-tests on the prepared inputs",
@@ -496,6 +730,46 @@
         "requires": [],
         "stopOnFailure": false,
         "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "kafka-24438-workflow-documents",
+      "override": {
+        "title": "kafka-24438: workflow-documents on the prepared inputs",
+        "case": "kafka-24438",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24438/workflow-documents && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24438/workflow-documents\" && python3 verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py parent /home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar",
+            "phase": "build"
+          },
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24438/workflow-documents && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24438/workflow-documents\" && python3 verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py fix /home/filip/.cache/in-the-loop/readiness/bundles/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24438/workflow-documents/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24438/workflow-documents/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 1,
+          "memory": "512M",
+          "duration": "30s"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     },
     {
@@ -561,6 +835,86 @@
         "requires": [],
         "stopOnFailure": false,
         "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "kafka-24440-caller-runtime",
+      "override": {
+        "title": "kafka-24440: caller-runtime on the prepared inputs",
+        "case": "kafka-24440",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/caller-runtime\" && CASE_CALLER_RUNTIME=group-coordinator CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/caller-runtime\" && CASE_CALLER_RUNTIME=group-coordinator CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/caller-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/caller-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "7G",
+          "duration": "12m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "kafka-24440-retained-runtime",
+      "override": {
+        "title": "kafka-24440: retained-runtime on the prepared inputs",
+        "case": "kafka-24440",
+        "description": "A task of the setup java-pr-intake-2026-11-30 (request verification/setups/java-pr-intake-2026-11-30/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/retained-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/retained-runtime\" && python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24440 parent",
+            "phase": "build"
+          },
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/retained-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/retained-runtime\" && python3 verification/setups/java-pr-intake-2026-11-30/retain_runtime.py kafka-24440 fix",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/retained-runtime/artifacts-parent.json",
+          "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/retained-runtime/artifacts-fix.json"
+        ],
+        "resources": {
+          "cpus": 1,
+          "memory": "1G",
+          "duration": "1m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     }
   ]

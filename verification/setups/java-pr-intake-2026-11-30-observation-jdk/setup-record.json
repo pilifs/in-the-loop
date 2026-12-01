@@ -1,0 +1,89 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "java-pr-intake-2026-11-30-observation-jdk",
+  "request": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/request.json",
+  "folder": "verification/setups/java-pr-intake-2026-11-30-observation-jdk",
+  "askedBy": "Java intake Proof Workflow",
+  "lock": {
+    "path": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/input-lock.json",
+    "state": "pinned",
+    "entries": 4
+  },
+  "resolveFrom": [],
+  "asked": [
+    {
+      "case": "guava-8921",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8921",
+      "revisions": {
+        "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+      },
+      "task": "observation-runtime",
+      "level": "builds"
+    }
+  ],
+  "ready": [
+    {
+      "case": "guava-8921",
+      "task": "observation-runtime",
+      "level": "builds",
+      "key": "e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513",
+      "operation": "verification/readiness/e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513.json",
+      "job": {
+        "id": "20261201-181000-java-pr-intake-2026-guava-8921-observati-ba093fcd",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:guava@0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "revision:guava@9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "tool:jdk-17.0.10-7"
+      ],
+      "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "Java intake Proof Workflow",
+      "what": "Execute the original JRE-flavor Guava JARs on the separately pinned Eclipse Temurin OpenJDK 17.0.10+7 tree.",
+      "why": "The task takes the exact two archived JARs from the upstream build receipt. The additional lock identifies the runtime made by the checksum-verified distribution job; its release and both executable versions were checked.",
+      "case": "guava-8921",
+      "at": "2026-12-01T18:32:28+00:00",
+      "n": 1
+    }
+  ],
+  "rely": {
+    "may": [
+      "guava-8921 observation-runtime: ready at `builds` by receipt `e6c51401d3c0`: the task ran through with no network on the base and the bundle the receipt names."
+    ],
+    "mayNot": [
+      "revision `9d7e29c251d8ad9ae0401a5b21f795409661c99c` of guava is pinned by its id alone: its signature is missing.",
+      "revision `0934bda08fa75a2d3bfb30ba721904b436dd82d3` of guava is pinned by its id alone: its signature is missing."
+    ]
+  }
+}

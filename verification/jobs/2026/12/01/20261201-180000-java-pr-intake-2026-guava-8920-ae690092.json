@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-180000-java-pr-intake-2026-guava-8920-ae690092",
+  "title": "Review https://github.com/google/guava/pull/8920 on the pinned landed change",
+  "description": "Preserve grouped key and value order in the Android sized multimap builder",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Retain independent observations, the application change-plan receipts and the first unqualified operation on any open history.",
+  "case": "pr-guava-8920-00d445cf64be",
+  "batch": {
+    "id": "java-pr-intake-2026-11-30-proofs",
+    "row": "guava-8920",
+    "work": "ae690092a8f45393609f5beee2d81ab332f1ad7a46861bd56ecf3298e30cb545"
+  },
+  "submitted": {
+    "at": "2026-12-01T18:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-170000-java-pr-intake-2026-guava-8920-landed-te-549f2466"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "16m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Measure original caller histories and qualify the application change plan",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b 55eeb7ac488580236add64e2c767d8a02c8c2a4ba1fdef31e7cd91619e4f4d5d"
+    }
+  ],
+  "outputs": [
+    "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/runs"
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "example-target/v1",
+  "identity": {
+    "case": "guava-8921-root-identity",
+    "family": "guava-throwables",
+    "role": "control",
+    "sourceConfidence": "reproduced"
+  },
+  "history": {
+    "repository": "https://github.com/pilifs/in-the-loop",
+    "revisions": {
+      "parent": {
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "17",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "guava-parent"
+        ],
+        "runtimeLibraries": [
+          "guava-parent"
+        ]
+      },
+      "fix": {
+        "fixture": "caller",
+        "fixtureCompiler": {
+          "jdk": "17",
+          "flags": [
+            "-parameters"
+          ]
+        },
+        "compileLibraries": [
+          "guava-fix"
+        ],
+        "runtimeLibraries": [
+          "guava-fix"
+        ]
+      }
+    }
+  },
+  "preparation": {
+    "route": "fixture",
+    "jdks": [
+      "17"
+    ],
+    "libraryCatalog": "controls/libraries.json"
+  },
+  "tasks": [
+    {
+      "id": "bounded-chains-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "parent",
+      "target": "PublicCaller#terminalIsRoot(I)Z",
+      "claim": "claims/bounded-chains.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "established"
+    },
+    {
+      "id": "bounded-chains-fix",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "fix",
+      "target": "PublicCaller#terminalIsRoot(I)Z",
+      "claim": "claims/bounded-chains.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "established"
+    }
+  ],
+  "controls": [
+    {
+      "id": "chain-driver",
+      "kind": "driver",
+      "path": "controls/ChainControl.java"
+    },
+    {
+      "id": "terminal-identity",
+      "kind": "oracle",
+      "path": "controls/chain_oracle.py"
+    }
+  ]
+}

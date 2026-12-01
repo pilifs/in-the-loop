@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-guava-8922-5a4dc0bc2124-proof",
+  "created": "2026-12-01T17:54:35+00:00",
+  "title": "Review https://github.com/google/guava/pull/8922 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/google/guava/pull/8922 on the pinned landed change",
+        "description": "Preserve eight-byte FarmHash fingerprints at the end of a slice",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-guava-8922-5a4dc0bc2124",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "16m"
+        },
+        "steps": [
+          {
+            "name": "Measure original caller histories and qualify the application change plan",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8 bc6344cd88519983d849af2ecfb671fbbcbbe239f950e39db24dfbf4de78abc2"
+          }
+        ],
+        "outputs": [
+          "verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/runs"
+        ],
+        "expected": "Retain independent observations, the application change-plan receipts and the first unqualified operation on any open history."
+      }
+    }
+  ]
+}

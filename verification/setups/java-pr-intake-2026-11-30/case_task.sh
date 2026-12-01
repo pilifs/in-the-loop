@@ -132,6 +132,11 @@ echo "test classes at this pin: $(printf '%s\n' "$plan" | cut -f2 | tr '\n' ' ')
 test -z "$skipped" || echo "left out (the request says why): $skipped"
 if test "$step" = parent && test "${CASE_PARENT_FAILURES:-}" = allowed; then echo "CASE_PARENT_FAILURES=allowed: the parent's failing tests are recorded, not a failure of the step"; fi
 cd "$tree/$base" || exit 2
+if test -n "${CASE_CALLER_RUNTIME:-}"; then
+  # Only the public caller's runtime is requested. Its upstream test task has a separate receipt.
+  setup_scripts="$OLDPWD/verification/setups/java-pr-intake-2026-11-30"
+  export INTAKE_TREE="$tree" INTAKE_ORDER="$work/runtime-order.json"
+fi
 rc=0
 case $tool in
   maven)
@@ -153,6 +158,7 @@ case $tool in
       chains="--global-toolchains $chains --toolchains $chains"
     fi
     set -f   # the -Dtest patterns hold * and $ for nested classes: not for the shell to expand
+    if test -n "${CASE_CALLER_RUNTIME:-}"; then pl="-pl $CASE_CALLER_RUNTIME -am"; sel=-DskipTests; fi
     JAVA_HOME=$jdk PATH="$jdk/bin:$PATH" MAVEN_OPTS="-Xmx2g" "$MVN" -B -e --no-transfer-progress $how $ignore $pl $chains \
       -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true \
       -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true \
@@ -196,6 +202,10 @@ case $tool in
     test "$step" = transplant || for m in $jar_modules; do tasks="$tasks :$(echo "$m" | tr / :):jar"; done
     ignore=; test "$step" = transplant && ignore="--continue"
     test "$step" = parent && test "${CASE_PARENT_FAILURES:-}" = allowed && ignore="--continue"
+    if test -n "${CASE_CALLER_RUNTIME:-}"; then
+      tasks=":${CASE_CALLER_RUNTIME}:itlIntakeRuntime"
+      extra="$extra -I $setup_scripts/runtime.gradle"
+    fi
     JAVA_HOME=$jdk "$dist/gradle-$v/bin/gradle" $how ${ITL_READINESS_GRADLE_INIT:+-I "$ITL_READINESS_GRADLE_INIT"} \
       --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan \
       -Pkotlin.compiler.execution.strategy=in-process \
@@ -206,6 +216,11 @@ case $tool in
     jar_dir=build/libs ;;
 esac
 echo "build-exit=$rc"
+if test -n "${CASE_CALLER_RUNTIME:-}"; then
+  test "$rc" = 0 || exit "$rc"
+  python3 "$setup_scripts/export_runtime.py" "$c" "$side" "$revision" "$tree" "$out" "$INTAKE_ORDER"
+  exit $?
+fi
 cd "$tree" || exit 2
 rm -rf "$out/reports/$step"; mkdir -p "$out/reports/$step"
 find . -path '*/node_modules' -prune -o \( -path '*/target/surefire-reports/TEST-*.xml' -o -path '*/build/test-results/test/TEST-*.xml' \) -print 2>/dev/null | while read -r r; do

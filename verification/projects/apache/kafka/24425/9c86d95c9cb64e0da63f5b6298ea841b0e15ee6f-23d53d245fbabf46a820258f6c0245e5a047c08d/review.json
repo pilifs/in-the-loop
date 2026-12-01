@@ -1,0 +1,413 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "kind": "landed",
+  "summary": "Keep a replacement share session when the old connection disconnects",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "compare": "https://github.com/apache/kafka/compare/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f...23d53d245fbabf46a820258f6c0245e5a047c08d",
+  "submittedHead": "6497125dc4a8def81c9f3d6330919984c95c2207",
+  "targetTip": "e487d88812745efcf6188f97abf81547a6812cb4",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/kafka#24425.1",
+      "role": "Intent",
+      "domain": "Ownership of a replacement when disconnect and replacement overlap.",
+      "statement": "The parent loses the replacement ownership and reports an empty group. Landed retains the new owner, one member and five partitions.",
+      "basis": "Ownership belongs to the currently registered connection.",
+      "falsifier": "Either observed owner or notification sequence disagrees.",
+      "control": "q3",
+      "blocker": "Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/kafka#24425.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of replacement and completion of the old disconnect. Log leave but perform the identical replacement immediately after disconnect returns.",
+      "statement": "Both emit [leave, empty] in that order, then hold the new connection with cache size 1, member count 1 and total partitions 5.",
+      "basis": "The old session has genuinely left before the replacement arrives. Removing an absent key within replacement is a no-op.",
+      "falsifier": "A missing or late empty event, a missing new session or an incorrect count on either pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[leave, empty]|new|1|1|5"
+        },
+        "fix": {
+          "return": "[leave, empty]|new|1|1|5"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[leave, empty]|new|1|1|5"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[leave, empty]|new|1|1|5"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+        "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/c5e8faae7ddf30fea65909a756fe39925a6c0b7c1a8e5367deeb30f5c0608a1b.json",
+        "changePlan": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/kafka#24425.3",
+      "role": "Control",
+      "domain": "Start with the same old session, disconnect an unknown ID and make no replacement",
+      "statement": "Both emit no events. Lookup returns the original session, size 1, member count 1 and total partitions 1.",
+      "basis": "An unknown connection has no registration for G/M.",
+      "falsifier": "Any event, changed owner or changed count.",
+      "control": "Independent expected readback: An unknown connection has no registration for G/M.",
+      "expected": {
+        "parent": {
+          "return": "[]|old|1|1|1|same=true"
+        },
+        "fix": {
+          "return": "[]|old|1|1|1|same=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|old|1|1|1|same=true"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]|old|1|1|1|same=true"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+        "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+        "changePlan": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/kafka#24425.4",
+      "role": "Challenge",
+      "domain": "Accounting after overlapping ownership transitions.",
+      "statement": "The brief predicts four counted partitions and zero sessions on the parent after both lifetimes. Landed ends with zero partitions and zero sessions.",
+      "basis": "All retained partitions must belong to a live session.",
+      "falsifier": "The observed ownership, totals or callback sequence differs.",
+      "control": "q3",
+      "blocker": "Bind the partition-count changes to each ownership transition during the callback. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Bind the partition-count changes to each ownership transition during the callback. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Bind the partition-count changes to each ownership transition during the callback. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/kafka#24425.5",
+      "role": "Remaining defect",
+      "domain": "Availability following a failed observer notification.",
+      "statement": "The brief predicts both revisions propagate the observer exception and retain the prior session after retry.",
+      "basis": "Notification delivery and resulting ownership need separate observations.",
+      "falsifier": "The exception identity, retry notification or subsequent ownership differs.",
+      "control": "q3",
+      "blocker": "Read ownership and retry state at exceptional notification completion. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Read ownership and retry state at exceptional notification completion. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Read ownership and retry state at exceptional notification completion. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "apache/kafka#24425.6",
+      "role": "Remaining defect",
+      "domain": "Exclusive record ownership during overlapping updates.",
+      "statement": "The brief predicts both revisions can lose exclusive record ownership across overlapping updates. The landed session still belongs to the new connection.",
+      "basis": "A cache ownership readback cannot attest partition-level acquisition.",
+      "falsifier": "An unexpired ownership remains exclusive throughout the registered history.",
+      "control": "q3",
+      "blocker": "Associate a partition lease with a particular session generation. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Associate a partition lease with a particular session generation. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Associate a partition lease with a particular session generation. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Narrower obligation",
+      "domain": "Disconnect old, install new after return, then disconnect new after its successful installation.",
+      "statement": "Both completed ownership lifetimes deliver leave then empty and finish with zero sessions and partitions.",
+      "basis": "The first completed disconnect has released its owner before the second one is admitted. The independent unknown-connection control starts with one live partition.",
+      "falsifier": "A missing notification, surviving member, or nonzero count after the two completed lifetimes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[leave, empty, leave, empty]|absent|0|null|0"
+        },
+        "fix": {
+          "return": "[leave, empty, leave, empty]|absent|0|null|0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+        "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/6044a138423cf0be736eac7a3cadf10fb8f06adea5b3ad23a4deab760283ad26.json",
+        "changePlan": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q8",
+      "role": "Narrower obligation",
+      "domain": "After a completed ordinary departure, inspect the public listener method and the recorded notifications and totals.",
+      "statement": "The old listener receives group and member. The landed method also receives connection ID. Each serial departure leaves the group empty.",
+      "basis": "The public method parameter list identifies what the callback can receive. Membership and partition totals independently check completion.",
+      "falsifier": "A different method signature, event order or nonempty cache.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+        },
+        "fix": {
+          "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+        },
+        "fix": {
+          "claim": "q8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+        "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/968b00daeae3011acd7ae4e44885b3f02046a909e7585472ca84657529d3482d.json",
+        "changePlan": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep a replacement share session when the old connection disconnects",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "Serial ownership and accounting have independent public readbacks. A general claim also needs exceptional and overlapping transitions.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "2512c1c5b39ce4b0f7155f7d6dba55700064128b",
+      "finishedAt": "2026-12-01T18:44:18+00:00",
+      "receiptSha256": "b40766ba8ce165ce71102d62de8459256667aad14a3e5b1d7639cc65f68670f6",
+      "specification": "../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11.json",
+      "changePlan": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/result.json",
+      "evidence": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-17",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+        "job": "20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380.json",
+        "job": "20261201-170000-java-pr-intake-2026-kafka-24425-caller-r-f738bc80",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "retained-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json",
+        "job": "20261201-170000-java-pr-intake-2026-kafka-24425-retained-6b77278d",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 10,
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 2983.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "setupLimitation": {
+    "operation": "Bind the offline Gradle runtime by whole-JAR digest to the independently rebuilt consumer inventory. The two archives differ. The retained-runtime task verifies and reuses the exact offline bytes.",
+    "receipts": [
+      {
+        "title": "First differing archive, both inventory receipts and the retained runtime",
+        "path": "runtime-binding.json",
+        "sha256": "e544b4da4ef36ad02991c54e4c68117f3f869eb0ecd1b5fce10ebd5cdaf746c8"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "2853363c7b5854b322a5a0c4cca218fb50253acd23df61975a6c5d27f815311b"
+  }
+}

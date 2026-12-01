@@ -1,0 +1,92 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/google/guava/pull/8921",
+  "revisions": {
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+  },
+  "setup": {
+    "case": "guava-8921",
+    "request": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/request.json",
+    "record": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/setup-record.json",
+    "created": false
+  },
+  "originalSetup": {
+    "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+    "case": "guava-8921",
+    "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json",
+    "lock": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "lockSha256": "a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e"
+  },
+  "lock": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/input-lock.json",
+  "lockSha256": "382b07761929881825f924555f2a74252f89cc602aa7e8d78ec89043cc211539",
+  "jdk": {
+    "id": "tool:jdk-17.0.10-7",
+    "path": "~/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
+    "treeSha256": "4341edc2ad03b8a97b1ba3e2d60fca1065cc9bc75b2db99c9a63afa68fe1d47d"
+  },
+  "tasks": [
+    {
+      "task": "observation-runtime",
+      "level": "builds",
+      "operation": "verification/readiness/e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513.json",
+      "receipt": "verification/readiness/receipts/e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513.json",
+      "receiptKey": "e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513",
+      "job": "20261201-181000-java-pr-intake-2026-guava-8921-observati-ba093fcd",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "7e12d902f137881e7ca2fc449294c79ccbf2154414dd72080ad93eee1ef73416",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/out/guava-8921/observation-runtime/artifacts-parent.json",
+          "sha256": "776ebf744b315cfd126538781dc072779a9c6606ce2a84fdfb55d8f402777a70",
+          "contents": {
+            "case": "guava-8921",
+            "changedSources": [
+              "com/google/common/base/Throwables",
+              "com/google/common/base/Throwables"
+            ],
+            "jars": [
+              {
+                "bytes": 3086703,
+                "changedClasses": {
+                  "com/google/common/base/Throwables$1.class": "bd6f354c7cdc00013493e9665071b8232a7381043b063a705548910813b36414",
+                  "com/google/common/base/Throwables.class": "0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046"
+                },
+                "name": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+                "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+              }
+            ],
+            "revision": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+            "step": "parent"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/out/guava-8921/observation-runtime/artifacts-fix.json",
+          "sha256": "d6274d2baa0dfeee78ee27a4b335ef14cf5d610dc7edf46f105a618a01c482f8",
+          "contents": {
+            "case": "guava-8921",
+            "changedSources": [
+              "com/google/common/base/Throwables",
+              "com/google/common/base/Throwables"
+            ],
+            "jars": [
+              {
+                "bytes": 3087714,
+                "changedClasses": {
+                  "com/google/common/base/Throwables$JlaHolder$1.class": "289b41b6e4acf1782add6483263f5d1bec4f5fc4cc0059e40c9d1ee3bf0fd538",
+                  "com/google/common/base/Throwables$JlaHolder.class": "1cfbcb2d414f686dbfc9c01f582a02040dce5084e4f72711d9dfb40ffc34f593",
+                  "com/google/common/base/Throwables.class": "0e65e805a40d961960951ca247aa7b832d7607e3b20488cea96822946bb24c16"
+                },
+                "name": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+                "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+              }
+            ],
+            "revision": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+            "step": "fix"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/kafka/pull/24438",
+  "revisions": {
+    "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+    "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+  },
+  "entry": "Read the two workflow YAML documents at each revision. In `build.yml`, locate job `test`, then its step using `./.github/actions/setup-gradle`, by name and action reference. For a Java 25 matrix entry with both test-mode flags false, observe whether the step's `with` map binds `develocity-access-key`, the symbolic source if present, and the resolved Java version. Use symbolic configuration names only. In the completion workflow, trace the artifact name through the selector, download and publish condition.",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Inspect the Java 25 JUnit setup invocation",
+      "prediction": "Parent binds the access-key input to the repository's DEVELOCITY_ACCESS_KEY expression. Landed omits the input entirely. Both pass Java 25.",
+      "basis": "JUnit buffers the scan for later publication. A caller-supplied binding is visible in the action's input mapping without expanding a secret.",
+      "refutation": "Landed still supplies the field, even with an empty value, or either entry targets a different JDK.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "DEVELOCITY_ACCESS_KEY|25"
+        },
+        "fix": {
+          "return": "absent|25"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the matrix's Java version from 25 to 17",
+      "prediction": "Parent still binds the key and landed still omits it. The resolved Java argument becomes 17 on both.",
+      "basis": "Both supported JDKs share this setup step. The matrix changes the JDK argument alone in this observation.",
+      "refutation": "An explicit key reappears on the landed Java 17 path or the setup remains at 25.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "DEVELOCITY_ACCESS_KEY|17"
+        },
+        "fix": {
+          "return": "absent|17"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Inspect the Gradle setup in the separate `validate` job",
+      "prediction": "Both pins supply the key expression and JDK 25.",
+      "basis": "The validation job has its own setup for the compile-and-check step and explicitly selects its scan mode.",
+      "refutation": "Removing the JUnit binding also removes the validation binding or changes its JDK.",
+      "control": "Independent expected readback: The validation job has its own setup for the compile-and-check step and explicitly selects its scan mode.",
+      "expected": {
+        "parent": {
+          "return": "DEVELOCITY_ACCESS_KEY|25"
+        },
+        "fix": {
+          "return": "DEVELOCITY_ACCESS_KEY|25"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Follow the Java 25, nonflaky, ordinary JUnit artifact into the completion workflow. Give its selector a fixture page containing, in sequence, a JUnit XML artifact, this scan and a distinct Java 17 scan",
+      "prediction": "Both produce the name `build-scan-25-noflaky-nonew` for the JUnit run. The selector retains the 25 scan then the 17 scan, excluding XML. For the 25 matrix row, download selects that exact name and originating run ID. Its successful outcome enables the later publish step, whose job has the key binding.",
+      "basis": "The artifact-name prefix and the downloaded name connect two different workflow files. The artifact selector preserves the order of the supplied response page.",
+      "refutation": "The name misses the consumer prefix, retained names reverse, the download selects another name/run, or the publish step lacks its successful-download condition.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
+        },
+        "fix": {
+          "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Supply a synthetic paginated artifact listing. Put the Java 25 scan on page one and the Java 17 scan only on the linked next page. Inspect the configured request and resulting matrix input",
+      "prediction": "Both pins are predicted to list just the page-one scan. The completion job never creates a row for the page-two scan.",
+      "basis": "The configured `gh api` command makes one list request without `--paginate` or a page loop. Its client documents follow-up requests as an option.",
+      "refutation": "The command follows the next link and the published matrix includes both scan names in page order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pages=1|[build-scan-25-noflaky-nonew]"
+        },
+        "fix": {
+          "return": "pages=1|[build-scan-25-noflaky-nonew]"
+        }
+      }
+    }
+  ]
+}

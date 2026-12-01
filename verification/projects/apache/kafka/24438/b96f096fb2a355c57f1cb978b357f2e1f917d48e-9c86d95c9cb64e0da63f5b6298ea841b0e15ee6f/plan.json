@@ -1,0 +1,127 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/kafka/pull/24438",
+  "revisions": {
+    "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+    "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+  },
+  "summary": "Keep the build-scan key out of JUnit's Gradle setup",
+  "entry": "Read the two workflow YAML documents at each revision. In `build.yml`, locate job `test`, then its step using `./.github/actions/setup-gradle`, by name and action reference. For a Java 25 matrix entry with both test-mode flags false, observe whether the step's `with` map binds `develocity-access-key`, the symbolic source if present, and the resolved Java version. Use symbolic configuration names only. In the completion workflow, trace the artifact name through the selector, download and publish condition.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/kafka#24438.1",
+      "role": "Intent",
+      "domain": "Inspect the Java 25 JUnit setup invocation",
+      "statement": "Parent binds the access-key input to the repository's DEVELOCITY_ACCESS_KEY expression. Landed omits the input entirely. Both pass Java 25.",
+      "basis": "JUnit buffers the scan for later publication. A caller-supplied binding is visible in the action's input mapping without expanding a secret.",
+      "falsifier": "Landed still supplies the field, even with an empty value, or either entry targets a different JDK.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "DEVELOCITY_ACCESS_KEY|25"
+        },
+        "fix": {
+          "return": "absent|25"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/kafka#24438.2",
+      "role": "Variation",
+      "domain": "Change only the matrix's Java version from 25 to 17",
+      "statement": "Parent still binds the key and landed still omits it. The resolved Java argument becomes 17 on both.",
+      "basis": "Both supported JDKs share this setup step. The matrix changes the JDK argument alone in this observation.",
+      "falsifier": "An explicit key reappears on the landed Java 17 path or the setup remains at 25.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "DEVELOCITY_ACCESS_KEY|17"
+        },
+        "fix": {
+          "return": "absent|17"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/kafka#24438.3",
+      "role": "Control",
+      "domain": "Inspect the Gradle setup in the separate `validate` job",
+      "statement": "Both pins supply the key expression and JDK 25.",
+      "basis": "The validation job has its own setup for the compile-and-check step and explicitly selects its scan mode.",
+      "falsifier": "Removing the JUnit binding also removes the validation binding or changes its JDK.",
+      "control": "Independent expected readback: The validation job has its own setup for the compile-and-check step and explicitly selects its scan mode.",
+      "expected": {
+        "parent": {
+          "return": "DEVELOCITY_ACCESS_KEY|25"
+        },
+        "fix": {
+          "return": "DEVELOCITY_ACCESS_KEY|25"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/kafka#24438.4",
+      "role": "Challenge",
+      "domain": "Follow the Java 25, nonflaky, ordinary JUnit artifact into the completion workflow. Give its selector a fixture page containing, in sequence, a JUnit XML artifact, this scan and a distinct Java 17 scan",
+      "statement": "Both produce the name `build-scan-25-noflaky-nonew` for the JUnit run. The selector retains the 25 scan then the 17 scan, excluding XML. For the 25 matrix row, download selects that exact name and originating run ID. Its successful outcome enables the later publish step, whose job has the key binding.",
+      "basis": "The artifact-name prefix and the downloaded name connect two different workflow files. The artifact selector preserves the order of the supplied response page.",
+      "falsifier": "The name misses the consumer prefix, retained names reverse, the download selects another name/run, or the publish step lacks its successful-download condition.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
+        },
+        "fix": {
+          "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/kafka#24438.5",
+      "role": "Remaining defect",
+      "domain": "Supply a synthetic paginated artifact listing. Put the Java 25 scan on page one and the Java 17 scan only on the linked next page. Inspect the configured request and resulting matrix input",
+      "statement": "Both pins are predicted to list just the page-one scan. The completion job never creates a row for the page-two scan.",
+      "basis": "The configured `gh api` command makes one list request without `--paginate` or a page loop. Its client documents follow-up requests as an option.",
+      "falsifier": "The command follows the next link and the published matrix includes both scan names in page order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pages=1|[build-scan-25-noflaky-nonew]"
+        },
+        "fix": {
+          "return": "pages=1|[build-scan-25-noflaky-nonew]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep the build-scan key out of JUnit's Gradle setup",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "KAFKA-21691 and the PR say JUnit scan uploads were already deferred. The landed diff removes only the JUnit setup input. Counting references throughout the workflow would still find the key in other jobs. The arguments, matrix and conditions above are observable from the two committed documents. Actual CI scheduling and successful publication remain unmeasured. The page-two omission is a separate prediction about the unchanged completion workflow.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[Parent JUnit workflow](https://github.com/apache/kafka/blob/b96f096fb2a355c57f1cb978b357f2e1f917d48e/.github/workflows/build.yml) · [Landed JUnit workflow](https://github.com/apache/kafka/blob/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/.github/workflows/build.yml) · [Completion workflow](https://github.com/apache/kafka/blob/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/.github/workflows/ci-complete.yml) · [KAFKA-21691](https://issues.apache.org/jira/browse/KAFKA-21691) · [GitHub CLI pagination contract](https://github.com/cli/cli/blob/63837fb778d6a39f02be0ce76ff89f2bc8d74bdc/pkg/cmd/api/api.go) · [Actions matrix concurrency](https://github.com/github/docs/blob/3a9854131a9ba58a2e11fec473784739d9790d48/content/actions/reference/workflows-and-actions/workflow-syntax.md#L1356-L1358)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/public",
+    "setupTask": "workflow-documents",
+    "provider": "intake.workflow.WorkflowDocuments",
+    "sourceOnly": true,
+    "qualification": "Finite application change plan with independent original-JVM readbacks."
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "kafka-24438"
+  }
+}

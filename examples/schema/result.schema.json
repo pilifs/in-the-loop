@@ -1285,7 +1285,9 @@
       ]
     },
     "claim": {
-      "allOf": [{ "if": { "not": { "required": ["target"] } }, "then": { "properties": { "inputs": { "properties": { "patch": { "type": "string" } } } } } }],
+      "allOf": [{ "if": { "not": { "required": ["target"] } }, "then": { "properties": {
+        "example": { "pattern": "^[0-9]{3}$" }, "inputs": { "properties": { "patch": { "type": "string" } } }
+      } } }],
       "description": "What the run checked, frozen before it ran (written to the attempt's directory as claim.json before anything was built). Another input or scope is another claim, with another id; another engine, timeout or tool is another attempt at the same one. Absent in results written before 2026-11-05 (step 3b of llm-dlc/loops/build-orchestration.md).",
       "type": "object",
       "required": ["id", "format", "example", "statement", "scope", "inputs"],
@@ -1293,7 +1295,7 @@
       "properties": {
         "id": { "description": "The first 16 hex digits of the SHA-256 of the rest of the claim, canonical JSON. For a target task, the executed claim: the source-level claim bound to the prepared bytes, classpath, JDKs and files, so two receipts with one id ran one claim on the same artifacts (another attempt at it); a vulnerable and a fixed task stating one property have two ids. It is not the frozen source-level key a packet, a plan, a refusal record or a job names, which is `target.claimKey` (since 2026-11-15).", "type": "string", "pattern": "^[0-9a-f]{16}$" },
         "format": { "const": 1 },
-        "example": { "type": "string", "pattern": "^\\d{3}$" },
+        "example": { "description": "Numbered example ID, or a project comparison's revision-bound run name for a case-owned target.", "type": "string", "pattern": "^([0-9]{3}|pr-[a-z0-9-]{1,15}-[0-9]{1,8}-[0-9a-f]{12})$" },
         "statement": { "description": "What is checked, as build.py's plan() states it: the approach, the target and its file, behaviourChangeIntended, and for B9 the intended inputs, previous symbol and arguments, and result relation.", "type": "object" },
         "scope": {
           "description": "What a symbolic proof's statement is over (B9, B11): the array bound (null: the tool's default) and, for B9, the intended inputs the proof leaves out and, for a B9 proof run with the proof cache (approach.cache), that it may rest on helpers' proofs made in the same run (absent otherwise). Narrowing them is another claim.",

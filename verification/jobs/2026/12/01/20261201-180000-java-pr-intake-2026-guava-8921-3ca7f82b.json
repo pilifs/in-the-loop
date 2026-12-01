@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b",
+  "title": "Review https://github.com/google/guava/pull/8921 on the pinned landed change",
+  "description": "Defer the legacy stack-trace lookup until its public API is used",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Retain independent observations, the application change-plan receipts and the first unqualified operation on any open history.",
+  "case": "pr-guava-8921-fd76eebe95e8",
+  "batch": {
+    "id": "java-pr-intake-2026-11-30-proofs",
+    "row": "guava-8921",
+    "work": "3ca7f82bd379a4efed7f5c71d246ac6526996a10d279bdd7dfb64a311363435b"
+  },
+  "submitted": {
+    "at": "2026-12-01T18:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-181000-java-pr-intake-2026-guava-8921-observati-ba093fcd"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "16m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Measure original caller histories and qualify the application change plan",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c 147835b6ca054deed342ba036004338d7a4b868e0ad8492b817c173427a31e62"
+    }
+  ],
+  "outputs": [
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs"
+  ],
+  "supersedes": "20261201-180000-java-pr-intake-2026-guava-8921-b45128db"
+}

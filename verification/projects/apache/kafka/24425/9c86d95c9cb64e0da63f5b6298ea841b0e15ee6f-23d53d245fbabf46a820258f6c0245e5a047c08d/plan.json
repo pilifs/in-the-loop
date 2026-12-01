@@ -1,0 +1,160 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "summary": "Keep a replacement share session when the old connection disconnects",
+  "entry": "Observe ownership, member count, partition accounting and callback notifications on the real cache through completed public operations.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/kafka#24425.1",
+      "role": "Intent",
+      "domain": "Ownership of a replacement when disconnect and replacement overlap.",
+      "statement": "The parent loses the replacement ownership and reports an empty group. Landed retains the new owner, one member and five partitions.",
+      "basis": "Ownership belongs to the currently registered connection.",
+      "falsifier": "Either observed owner or notification sequence disagrees.",
+      "control": "q3",
+      "blocker": "Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/kafka#24425.2",
+      "role": "Variation",
+      "domain": "Reverse only the order of replacement and completion of the old disconnect. Log leave but perform the identical replacement immediately after disconnect returns.",
+      "statement": "Both emit [leave, empty] in that order, then hold the new connection with cache size 1, member count 1 and total partitions 5.",
+      "basis": "The old session has genuinely left before the replacement arrives. Removing an absent key within replacement is a no-op.",
+      "falsifier": "A missing or late empty event, a missing new session or an incorrect count on either pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[leave, empty]|new|1|1|5"
+        },
+        "fix": {
+          "return": "[leave, empty]|new|1|1|5"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/kafka#24425.3",
+      "role": "Control",
+      "domain": "Start with the same old session, disconnect an unknown ID and make no replacement",
+      "statement": "Both emit no events. Lookup returns the original session, size 1, member count 1 and total partitions 1.",
+      "basis": "An unknown connection has no registration for G/M.",
+      "falsifier": "Any event, changed owner or changed count.",
+      "control": "Independent expected readback: An unknown connection has no registration for G/M.",
+      "expected": {
+        "parent": {
+          "return": "[]|old|1|1|1|same=true"
+        },
+        "fix": {
+          "return": "[]|old|1|1|1|same=true"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/kafka#24425.4",
+      "role": "Challenge",
+      "domain": "Accounting after overlapping ownership transitions.",
+      "statement": "The brief predicts four counted partitions and zero sessions on the parent after both lifetimes. Landed ends with zero partitions and zero sessions.",
+      "basis": "All retained partitions must belong to a live session.",
+      "falsifier": "The observed ownership, totals or callback sequence differs.",
+      "control": "q3",
+      "blocker": "Bind the partition-count changes to each ownership transition during the callback. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/kafka#24425.5",
+      "role": "Remaining defect",
+      "domain": "Availability following a failed observer notification.",
+      "statement": "The brief predicts both revisions propagate the observer exception and retain the prior session after retry.",
+      "basis": "Notification delivery and resulting ownership need separate observations.",
+      "falsifier": "The exception identity, retry notification or subsequent ownership differs.",
+      "control": "q3",
+      "blocker": "Read ownership and retry state at exceptional notification completion. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+    },
+    {
+      "id": "q6",
+      "briefId": "apache/kafka#24425.6",
+      "role": "Remaining defect",
+      "domain": "Exclusive record ownership during overlapping updates.",
+      "statement": "The brief predicts both revisions can lose exclusive record ownership across overlapping updates. The landed session still belongs to the new connection.",
+      "basis": "A cache ownership readback cannot attest partition-level acquisition.",
+      "falsifier": "An unexpired ownership remains exclusive throughout the registered history.",
+      "control": "q3",
+      "blocker": "Associate a partition lease with a particular session generation. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+    },
+    {
+      "id": "q7",
+      "role": "Narrower obligation",
+      "domain": "Disconnect old, install new after return, then disconnect new after its successful installation.",
+      "statement": "Both completed ownership lifetimes deliver leave then empty and finish with zero sessions and partitions.",
+      "basis": "The first completed disconnect has released its owner before the second one is admitted. The independent unknown-connection control starts with one live partition.",
+      "falsifier": "A missing notification, surviving member, or nonzero count after the two completed lifetimes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[leave, empty, leave, empty]|absent|0|null|0"
+        },
+        "fix": {
+          "return": "[leave, empty, leave, empty]|absent|0|null|0"
+        }
+      }
+    },
+    {
+      "id": "q8",
+      "role": "Narrower obligation",
+      "domain": "After a completed ordinary departure, inspect the public listener method and the recorded notifications and totals.",
+      "statement": "The old listener receives group and member. The landed method also receives connection ID. Each serial departure leaves the group empty.",
+      "basis": "The public method parameter list identifies what the callback can receive. Membership and partition totals independently check completion.",
+      "falsifier": "A different method signature, event order or nonempty cache.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+        },
+        "fix": {
+          "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Keep a replacement share session when the old connection disconnects",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "Serial ownership and accounting have independent public readbacks. A general claim also needs exceptional and overlapping transitions.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[Session cache](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java) · [Parent eviction](https://github.com/apache/kafka/blob/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java) · [Cache regression](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java) · [Manager](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/core/src/main/java/kafka/server/share/SharePartitionManager.java) · [Manager regression](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/core/src/test/java/kafka/server/share/SharePartitionManagerTest.java) · [Client regression](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/consumer/ShareConsumerTest.java) · [Partition acquisition and release](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/core/src/main/java/kafka/server/share/SharePartition.java) · [Partition lookup](https://github.com/apache/kafka/blob/23d53d245fbabf46a820258f6c0245e5a047c08d/core/src/main/java/kafka/server/share/SharePartitionCache.java) · [KAFKA-21184](https://issues.apache.org/jira/browse/KAFKA-21184)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/public",
+    "setupTask": "retained-runtime",
+    "provider": "org.apache.kafka.server.share.session.ShareSessionCache",
+    "sourceOnly": true,
+    "qualification": "Finite application change plan with independent original-JVM readbacks."
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "kafka-24425"
+  },
+  "setupLimitation": {
+    "operation": "Bind the offline Gradle runtime by whole-JAR digest to the independently rebuilt consumer inventory. The two archives differ. The retained-runtime task verifies and reuses the exact offline bytes.",
+    "receipts": [
+      {
+        "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/runtime-binding.json",
+        "title": "First differing archive, both inventory receipts and the retained runtime"
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-180000-java-pr-intake-2026-guava-8921-4dbca553",
+  "title": "Qualify the frozen Guava root-cause predicate on both original revisions",
+  "description": "Use the existing case caller and the exact OpenJDK 17.0.10+7 Guava deployments. Obtain a separate target receipt for each side with the unchanged 0–8-link domain, strict native checker, nine fresh JVMs and the original single-node control.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:replay",
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "Two qualified target receipts with the registered caller and original Guava bytes. A checker gap remains visible on its own revision.",
+  "case": "pr-guava-8921-fd76eebe95e8",
+  "batch": {
+    "id": "java-pr-intake-2026-11-30-proofs",
+    "row": "guava-8921",
+    "work": "4dbca553fa784499469c99cf115cf83212c93b84d2c4d50a8bcf1f3d93c76f1e"
+  },
+  "submitted": {
+    "at": "2026-12-01T18:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "16m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Qualify both registered root-cause obligations",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-intake-2026-11-30/qualify_chains.py verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c 4b9f36aa8ee55db694af49927aa49a7955ecedd07926b70ae29f9d4fc8a2a194"
+    }
+  ],
+  "outputs": [
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs"
+  ],
+  "supersedes": "20261201-180000-java-pr-intake-2026-guava-8921-b4136479"
+}

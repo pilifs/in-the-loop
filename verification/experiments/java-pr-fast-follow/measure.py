@@ -143,10 +143,12 @@ def main():
     frozen = [HERE / "measure.py", HERE / "UpgradeProbe.java", directory / "plan.json",
               directory / "public/caller/PublicCaller.java", directory / "public/runtime.json",
               directory / "public/inputs.json", directory / "public/comparison.json", directory / "handoff.json"]
+    plan = load(directory / "plan.json")
+    if plan["route"].get("formalAttempt"):
+        frozen.append(ROOT / "llm-dlc/tools/project_worker.py")
     if hashlib.sha256("".join(digest(p.read_bytes()) for p in frozen).encode()).hexdigest() != sys.argv[2]:
         raise ValueError("the job source differs from its registered caller, worker or inputs")
     job = os.environ["VERIFY_JOB_ID"]
-    plan = load(directory / "plan.json")
     pair = load(directory / "comparison.json")
     handoff = load(directory / "handoff.json")
     assert pair["url"] == plan["url"] == handoff["url"]
@@ -179,6 +181,10 @@ def main():
             result["rows"] = [{"claim": r["id"], "kind": "finite", "side": r["side"], "outcome": r["outcome"]} for r in measured["deployments"]["pins"]["observations"]]
             operation = "qualify the bounded comparison through the application change-plan route"
             trace(directory, cache, runtime, jdk, out, work)
+            if spec := plan["route"].get("formalAttempt"):
+                from project_worker import run_native_attempt
+                operation = "check the registered symbolic obligation on both original runtimes"
+                run_native_attempt(spec, public, jdk, cache, order, work, out, result)
     except Exception as exc:
         result["blocker"] = f"{operation}: {exc}"
         write(out / "first-stop.json", {"operation": operation, "reason": str(exc)})

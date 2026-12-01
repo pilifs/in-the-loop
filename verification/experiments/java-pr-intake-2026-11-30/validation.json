@@ -1,0 +1,603 @@
+{
+  "schema": "java-pr-intake-validation/v1",
+  "brief": {
+    "path": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+    "sha256": "0a96b91581fa04d936b8dc78c2a7fd6a3348aadb493cf4552fab91fa0e1b2386",
+    "comparisons": 10,
+    "originalQuestions": 47
+  },
+  "inputLocks": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+      "entries": 25,
+      "state": "pinned",
+      "sha256": "a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e"
+    },
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/input-lock.json",
+      "entries": 4,
+      "state": "pinned",
+      "sha256": "382b07761929881825f924555f2a74252f89cc602aa7e8d78ec89043cc211539"
+    }
+  ],
+  "claims": {
+    "original": {
+      "established": 43,
+      "refuted": 0,
+      "open": 4
+    },
+    "additional": {
+      "established": 5,
+      "refuted": 0,
+      "open": 1
+    },
+    "generalObligationsOpen": 10,
+    "comparisonsWithQualifiedUnchangedControl": 10
+  },
+  "audit": {
+    "supportingLinks": 71,
+    "original_established": 43,
+    "observedSides": 96,
+    "currentPassed": 10,
+    "attempt_passed": 13,
+    "registrationsAtJobRevision": 18,
+    "outputFiles": 165,
+    "outputBytes": 2409209,
+    "verifiedClasspathEntries": 330,
+    "originalGitResources": 6,
+    "upstreamArchiveComparisons": 6,
+    "matchingUpstreamJarMembers": 1765,
+    "reopened": 10,
+    "comparisons": 10,
+    "reviewLinks": 300,
+    "original_open": 4,
+    "additional_established": 5,
+    "additional_open": 1,
+    "attempt_failed": 5,
+    "preExecutionStops": 1,
+    "nativeReplayInputs": 18,
+    "nativeReceipts": 2,
+    "qualifiedTargetSides": 2,
+    "independentTargetReadbacks": 18,
+    "rejectedTargetSubstitutions": 8,
+    "partialFirstReadbacks": 4,
+    "indexLinks": 27
+  },
+  "boundedNativeClaim": {
+    "entry": "PublicCaller#terminalIsRoot(int)",
+    "assumption": "links >= 0 && links <= 8",
+    "sides": {
+      "parent": {
+        "candidate": "unverifiable",
+        "engine": "native",
+        "gaps": "strict",
+        "unwind": 32,
+        "solverProof": null,
+        "firstProblem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+        "replayed": 9,
+        "finiteReplay": "matched on every replayed input",
+        "formalQualification": "open",
+        "receipt": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-parent.json",
+        "sha256": "2516593a7ae06c85ad6402026fda86cfd9f4c2671f45b1714f5dee01ebda98e2",
+        "qualifiedTarget": {
+          "status": "unresolved",
+          "receipt": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json",
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+          "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+          "engine": "native",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "links >= 0 && links <= 8",
+          "assert": "result",
+          "upstreamCommit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+          "upstreamJars": [
+            "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+          ],
+          "callerSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+          "jdk": "17.0.10+7",
+          "control": "q3",
+          "observations": 9,
+          "jvmClassOrigins": {
+            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+          },
+          "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "sha256": "88895ca4b46264d60a3dd98c7440686c931f8d7892f52088cd670e1268f13f9d"
+        }
+      },
+      "fix": {
+        "candidate": "verified",
+        "engine": "native",
+        "gaps": "strict",
+        "unwind": 32,
+        "solverProof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+        "firstProblem": null,
+        "replayed": 9,
+        "finiteReplay": "matched on every replayed input",
+        "formalQualification": "established",
+        "receipt": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-fix.json",
+        "sha256": "2667142cec224be0b6e194b11247c2ee13ad147e92e39b3940cf0bd928119503",
+        "qualifiedTarget": {
+          "status": "established",
+          "receipt": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json",
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+          "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+          "engine": "native",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "links >= 0 && links <= 8",
+          "assert": "result",
+          "upstreamCommit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+          "upstreamJars": [
+            "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+          ],
+          "callerSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+          "jdk": "17.0.10+7",
+          "control": "q3",
+          "observations": 9,
+          "jvmClassOrigins": {
+            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+            "com.google.common.base.Throwables": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+          },
+          "sha256": "2479d1c4dc19c0e2b7887d6092e040b8d2b01e236c2afb1b609021fcf91d1777"
+        }
+      }
+    }
+  },
+  "checks": {
+    "command": "python3 verification/experiments/java-pr-intake-2026-11-30/audit.py --collector --reopen",
+    "affectedTests": {
+      "from": "b48d4cdc",
+      "passed": 84,
+      "pythonSuites": [
+        "examples/tools/targets/test_acceptance.py",
+        "examples/tools/targets/test_array_induction.py",
+        "examples/tools/targets/test_case_pack.py",
+        "examples/tools/targets/test_change_plan.py",
+        "examples/tools/targets/test_claim_history.py",
+        "examples/tools/targets/test_class_binding.py",
+        "examples/tools/targets/test_fixtures.py",
+        "examples/tools/targets/test_gap_inventory.py",
+        "examples/tools/targets/test_interfaces.py",
+        "examples/tools/targets/test_observer_generation.py",
+        "examples/tools/targets/test_observer_review.py",
+        "examples/tools/targets/test_packets.py",
+        "examples/tools/targets/test_preservation_review.py",
+        "examples/tools/targets/test_preservation_scope.py",
+        "examples/tools/targets/test_proof_output.py",
+        "examples/tools/targets/test_qualification.py",
+        "examples/tools/targets/test_receipt_streams.py",
+        "examples/tools/targets/test_recipes.py",
+        "examples/tools/targets/test_route.py",
+        "examples/tools/targets/test_runtime.py",
+        "examples/tools/targets/test_runtime_upstream.py",
+        "examples/tools/targets/test_upgrade_review.py",
+        "examples/tools/targets/test_workflow.py",
+        "examples/tools/targets/test_workflow_refusal.py",
+        "examples/tools/test_accept.py",
+        "examples/tools/test_alignment.py",
+        "examples/tools/test_beside_route.py",
+        "examples/tools/test_build.py",
+        "examples/tools/test_economics.py",
+        "examples/tools/test_gap_table.py",
+        "examples/tools/test_scaffold_example.py",
+        "examples/tools/test_targets_contract.py",
+        "jobs/test_assembly_publication.py",
+        "jobs/test_audit.py",
+        "jobs/test_batch.py",
+        "jobs/test_coexistence.py",
+        "jobs/test_delayed_setup.py",
+        "jobs/test_door.py",
+        "jobs/test_evidence.py",
+        "jobs/test_formats.py",
+        "jobs/test_lifecycle.py",
+        "jobs/test_readiness.py",
+        "jobs/test_setup.py",
+        "jobs/test_view.py",
+        "jobs/test_workloads.py",
+        "lib/benchmark/external-upgrades/test_engineering.py",
+        "lib/benchmark/external-upgrades/test_scorecard.py",
+        "lib/benchmark/java-semantics-gap/test_monitor_schedules.py",
+        "lib/benchmark/java-semantics-gap/test_scorecard.py",
+        "lib/benchmark/spring-java-data/test_spring_startup_evidence.py",
+        "lib/python/test_jvmcontract_lrat.py",
+        "lib/tools/test_cost_inventory.py",
+        "lib/tools/test_default_run.py",
+        "lib/tools/test_tier_lint.py",
+        "llm-dlc/tools/test_agent_client.py",
+        "llm-dlc/tools/test_architecture.py",
+        "llm-dlc/tools/test_artifacts.py",
+        "llm-dlc/tools/test_brief_queue.py",
+        "llm-dlc/tools/test_changes.py",
+        "llm-dlc/tools/test_checkpoint.py",
+        "llm-dlc/tools/test_codex.py",
+        "llm-dlc/tools/test_commit_only.py",
+        "llm-dlc/tools/test_delegation.py",
+        "llm-dlc/tools/test_landing.py",
+        "llm-dlc/tools/test_loop_stats.py",
+        "llm-dlc/tools/test_performance.py",
+        "llm-dlc/tools/test_preflight.py",
+        "llm-dlc/tools/test_project_pr.py",
+        "llm-dlc/tools/test_promote.py",
+        "llm-dlc/tools/test_proof_line.py",
+        "llm-dlc/tools/test_prune_workspaces.py",
+        "llm-dlc/tools/test_queue_keeping.py",
+        "llm-dlc/tools/test_retired.py",
+        "llm-dlc/tools/test_review.py",
+        "llm-dlc/tools/test_runs.py",
+        "llm-dlc/tools/test_session_status.py",
+        "llm-dlc/tools/test_single_run.py",
+        "llm-dlc/tools/test_vm_inventory.py",
+        "llm-dlc/tools/test_workspaces.py",
+        "verification/merged-pr-links/t01-t10/test_audit.py",
+        "verification/test_capture.py",
+        "verification/test_layout.py",
+        "verification/test_merged_pr_qualification.py",
+        "verification/test_pipeline.py"
+      ]
+    },
+    "followupAffectedTests": {
+      "passed": 72,
+      "selectedPathsSha256": "217e0638b7830ef75c2d0499f53af691724a0cc53b486fd8d80d06a33ac66c68"
+    },
+    "finalSelectorMatched": true,
+    "reopenedIntake": {
+      "from": "5908c0de3fde",
+      "pythonSuitesPassed": 88,
+      "selectedPathsSha256": "1d87fd443cbc493f495b3d22b81dcc0d6f214c23353d4cc0599138ffd94d34ce",
+      "suiteSummaries": [
+        "default tier: 81 of 81 passed",
+        "default tier: 7 of 7 passed"
+      ],
+      "earlierRetry": "llm-dlc/tools/test_performance.py passed on its second run in the intermediate 76-suite selection.",
+      "originalReceiptRecovery": "python3 verification/experiments/java-pr-intake-2026-11-30/recover.py",
+      "collectorAudit": "python3 verification/experiments/java-pr-intake-2026-11-30/audit.py --collector --reopen"
+    }
+  },
+  "cases": [
+    {
+      "url": "https://github.com/apache/kafka/pull/24444",
+      "revisions": {
+        "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88",
+        "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4"
+      },
+      "review": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/review.md",
+      "originalQuestions": 4,
+      "established": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "open": [],
+      "refuted": [],
+      "attempts": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95",
+          "status": "passed",
+          "resultSha256": "c97c8e1067a3dcc601231df1ea2e7b5b45cf18870910bab9945dde7648454041"
+        }
+      ],
+      "supportingEvidence": {
+        "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/evidence-notes.md",
+        "sha256": "6a7d587fe50e83d8ec926106d8ea5336d7e0d36ec02ca6fe2da0ef32f1511010"
+      }
+    },
+    {
+      "url": "https://github.com/apache/lucene/pull/16982",
+      "revisions": {
+        "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+        "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+      },
+      "review": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/review.md",
+      "originalQuestions": 4,
+      "established": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "open": [],
+      "refuted": [],
+      "attempts": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406",
+          "status": "passed",
+          "resultSha256": "d779f54fe08643f552d930433945130585168fcec7c27c8b2683a3748157ce16"
+        }
+      ],
+      "supportingEvidence": {
+        "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/evidence-notes.md",
+        "sha256": "445c9a5ead2a7a67de27e0fedf5c1428ab9946bd1b3f1f01ca9f7dfee02b7a9e"
+      }
+    },
+    {
+      "url": "https://github.com/google/guava/pull/8922",
+      "revisions": {
+        "parent": "616f95b51edc6814c33d2d9e465049bd605f9327",
+        "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8"
+      },
+      "review": "verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/review.md",
+      "originalQuestions": 4,
+      "established": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "open": [],
+      "refuted": [],
+      "attempts": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8922-ca77531d",
+          "status": "passed",
+          "resultSha256": "4b5a14782c94b1756c938f9b640a4441d3955c77ece09f489276044a07a511b7"
+        }
+      ],
+      "supportingEvidence": {
+        "path": "verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/evidence-notes.md",
+        "sha256": "06e4c44a5d3743e541fc1f4c65e9a1b02d69cc4b68dd93f4c659526e87a5cece"
+      }
+    },
+    {
+      "url": "https://github.com/apache/kafka/pull/24425",
+      "revisions": {
+        "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+      },
+      "review": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/review.md",
+      "originalQuestions": 6,
+      "established": [
+        "q2",
+        "q3"
+      ],
+      "open": [
+        "q1",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "refuted": [],
+      "attempts": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+          "status": "passed",
+          "resultSha256": "b40766ba8ce165ce71102d62de8459256667aad14a3e5b1d7639cc65f68670f6"
+        }
+      ],
+      "supportingEvidence": {
+        "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/evidence-notes.md",
+        "sha256": "2853363c7b5854b322a5a0c4cca218fb50253acd23df61975a6c5d27f815311b"
+      }
+    },
+    {
+      "url": "https://github.com/google/guava/pull/8882",
+      "revisions": {
+        "parent": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "fix": "616f95b51edc6814c33d2d9e465049bd605f9327"
+      },
+      "review": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/review.md",
+      "originalQuestions": 6,
+      "established": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "open": [],
+      "refuted": [],
+      "attempts": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8882-6c823b05",
+          "status": "passed",
+          "resultSha256": "6cdc57642777876dc8e87717c2baee03771b912bdb58f5e11d0393db8fdef46b"
+        }
+      ],
+      "supportingEvidence": {
+        "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/evidence-notes.md",
+        "sha256": "dd7627077b8476a307bd3409c0fbda4d2442358f036f320750d5f81a5bc8d209"
+      }
+    },
+    {
+      "url": "https://github.com/google/guava/pull/8921",
+      "revisions": {
+        "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+      },
+      "review": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/review.md",
+      "originalQuestions": 4,
+      "established": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "open": [],
+      "refuted": [],
+      "attempts": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-b45128db",
+          "status": "passed",
+          "resultSha256": "ca7b3525140746456fd67eb2f1096eda80ee83a6e6f9695983c9af79b73d2087"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b",
+          "status": "passed",
+          "resultSha256": "966aed4ccf09d4ffb7903b468cfccdae60a42b899439b95e39828754c3b10636"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51",
+          "status": "failed",
+          "resultSha256": "e28692e5db40a1aaada9a280625488b7aae44d35573d5b40dee2489f4fc7caec"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-b4136479",
+          "status": "failed",
+          "resultSha256": "f04e95afc887d2557234de2036254ba9c4d1175383736327e086cfea5e55990d"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-4dbca553",
+          "status": "failed",
+          "resultSha256": "c14e0b5c134a37772c9d4edb770217bb0566562ab99d0ffb47168a5dc5f98e7f"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-9b29f008",
+          "status": "failed",
+          "resultSha256": "dca0bf504ab98bacc9ed5118abeb8652d8a9baff78c992a0f8172a92601d44a6"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+          "status": "passed",
+          "resultSha256": "908c28151e77fca2933988733b01017107b903a18b50b85dc80de55f82288a09"
+        }
+      ],
+      "supportingEvidence": {
+        "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/evidence-notes.md",
+        "sha256": "6d1765d1c728665293c1e643687a89ac2d19b36fc0af4b9f7ba7646ab88397e6"
+      }
+    },
+    {
+      "url": "https://github.com/google/guava/pull/8919",
+      "revisions": {
+        "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+        "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+      },
+      "review": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/review.md",
+      "originalQuestions": 4,
+      "established": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "open": [],
+      "refuted": [],
+      "attempts": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8",
+          "status": "failed",
+          "resultSha256": "50994bc11a1c7363b363c60f976e20a97945476da1bc475eec35f5ba4e4e65b9"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8919-259528ae",
+          "status": "passed",
+          "resultSha256": "7c7c1026a7d2aa181a2c08954f125d89ec4f9e6fe2afa02930d26404e5d2eab9"
+        }
+      ],
+      "supportingEvidence": {
+        "path": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/evidence-notes.md",
+        "sha256": "d5cf553fe249b1f934af1e84ed613072c52d0031e9b3ef5e4d83e724081b1681"
+      }
+    },
+    {
+      "url": "https://github.com/google/guava/pull/8920",
+      "revisions": {
+        "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+        "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+      },
+      "review": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/review.md",
+      "originalQuestions": 4,
+      "established": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "open": [],
+      "refuted": [],
+      "attempts": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8920-ae690092",
+          "status": "passed",
+          "resultSha256": "f716c7dc058114ce52cb2ead48a6f823342b61a38992c18be26045c938bb105b"
+        }
+      ],
+      "supportingEvidence": {
+        "path": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/evidence-notes.md",
+        "sha256": "8b9350b7f79cd6c1a2731ea78c89c0341f715c7f00f888464f75601ee84c6362"
+      }
+    },
+    {
+      "url": "https://github.com/apache/kafka/pull/24438",
+      "revisions": {
+        "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+      },
+      "review": "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/review.md",
+      "originalQuestions": 5,
+      "established": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "open": [],
+      "refuted": [],
+      "attempts": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af",
+          "status": "passed",
+          "resultSha256": "4c45f2def915b2ddee542a55fb20b7c4eaec5f7da54b342a4b90780547a9b3df"
+        }
+      ],
+      "supportingEvidence": {
+        "path": "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/evidence-notes.md",
+        "sha256": "1ef156e83004e10124f889bfbe86ac36969ea83452616e6c2001ba001a59c09f"
+      }
+    },
+    {
+      "url": "https://github.com/apache/kafka/pull/24440",
+      "revisions": {
+        "parent": "8cdab7aace97151927a14ad99899979bf418cb02",
+        "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+      },
+      "review": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/review.md",
+      "originalQuestions": 6,
+      "established": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "open": [],
+      "refuted": [],
+      "attempts": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-kafka-24440-cad6bb89",
+          "status": "passed",
+          "resultSha256": "14b9d791feffcec1ba5120ff8281da6befd7ca4a5e133c52c9e92944c064c6a6"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7",
+          "status": "passed",
+          "resultSha256": "9c2f5e03d180ddecc5461a17c65e1a07b3d18977774ecc5158f451341199026f"
+        }
+      ],
+      "supportingEvidence": {
+        "path": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/evidence-notes.md",
+        "sha256": "48cec6f0dc040e16856edb6b0f1b26e7993e2c7599ea717c6e15a445e9411703"
+      }
+    }
+  ],
+  "supportingEvidence": {
+    "path": "verification/experiments/java-pr-intake-2026-11-30/recovery.json",
+    "sha256": "429a8c8db0ddd320dd8b6e1ebb1b8a85819ac78ded6c53b29070cee1b6cc0af9",
+    "comparisons": 10,
+    "originalTestSummaries": 21,
+    "fixTestExecutions": 342193,
+    "parentTestExecutions": 341345,
+    "openObligationsWithControl": 15,
+    "transplantTestExecutions": 9270,
+    "transplants_does-not-build": 2,
+    "transplants_fails": 1
+  }
+}

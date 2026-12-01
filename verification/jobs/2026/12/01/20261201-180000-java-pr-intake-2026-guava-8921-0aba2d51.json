@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51",
+  "title": "Qualify the frozen Guava root-cause predicate on both original revisions",
+  "description": "Use the existing case caller and the exact OpenJDK 17.0.10+7 Guava deployments. Obtain a separate target receipt for each side with the unchanged 0–8-link domain, strict native checker, nine fresh JVMs and the original single-node control.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:replay",
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "Two qualified target receipts with the registered caller and original Guava bytes. A checker gap remains visible on its own revision.",
+  "case": "pr-guava-8921-fd76eebe95e8",
+  "batch": {
+    "id": "java-pr-intake-2026-11-30-proofs",
+    "row": "guava-8921",
+    "work": "0aba2d5123c9ee27ffee7beb150a391f6999ded19a14268e440eff1118d9fbdf"
+  },
+  "submitted": {
+    "at": "2026-12-01T18:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "16m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Qualify both registered root-cause obligations",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-intake-2026-11-30/qualify_chains.py verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c cb508984c0e365ceaabc160f0ce94692f45577ee33faa0ee1fd1b4b725931d89"
+    }
+  ],
+  "outputs": [
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs"
+  ],
+  "supersedes": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b"
+}

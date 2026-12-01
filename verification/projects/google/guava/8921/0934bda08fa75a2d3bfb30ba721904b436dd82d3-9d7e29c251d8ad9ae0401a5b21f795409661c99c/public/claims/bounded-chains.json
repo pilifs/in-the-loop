@@ -1,0 +1,16 @@
+{
+  "schema": "example-target-claim/v1",
+  "kind": "property",
+  "property": "bounded-chains",
+  "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+  "assume": "links >= 0 && links <= 8",
+  "assert": "result",
+  "observations": [
+    "result",
+    "exception"
+  ],
+  "bounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  }
+}

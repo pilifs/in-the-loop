@@ -1,0 +1,67 @@
+{
+  "schema": "project-caller-target/v1",
+  "url": "https://github.com/google/guava/pull/8921",
+  "revisions": {
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+  },
+  "claim": "bounded-chains",
+  "control": "q3",
+  "domain": "Fresh OpenJDK 17.0.10+7. One terminal Exception and zero through eight enclosing Exception objects.",
+  "falsifier": "A different object returned at any admitted chain length.",
+  "sourceJob": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b",
+  "sourceJobReceiptSha256": "966aed4ccf09d4ffb7903b468cfccdae60a42b899439b95e39828754c3b10636",
+  "planSha256": "4f11c16030c04f87a00b473ec9ec35e912debd8e0dcc92451ca20d922c77e027",
+  "handoffSha256": "f2057d5c57cf5b34f9a4ef269232fb6adc61d28b358505aacc4cb1e001794942",
+  "callerSha256": "a30e67446353e9560474c51c397f315b72fe76f5164a4d0d6a60d1e3d1e8c395",
+  "tasks": {
+    "parent": "bounded-chains-parent",
+    "fix": "bounded-chains-fix"
+  },
+  "bounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "seconds": 60,
+  "previousReceipts": {
+    "parent": {
+      "path": "runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-parent.json",
+      "sha256": "2516593a7ae06c85ad6402026fda86cfd9f4c2671f45b1714f5dee01ebda98e2",
+      "callerClasses": {
+        "PublicCaller.class": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
+        "PublicCaller$Counter.class": "c58fc662e0961f6726d4f81b48a937a795afa331f0d22d4466475ef71aa14102"
+      },
+      "classpath": [
+        {
+          "file": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+        }
+      ]
+    },
+    "fix": {
+      "path": "runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-fix.json",
+      "sha256": "2667142cec224be0b6e194b11247c2ee13ad147e92e39b3940cf0bd928119503",
+      "callerClasses": {
+        "PublicCaller.class": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
+        "PublicCaller$Counter.class": "c58fc662e0961f6726d4f81b48a937a795afa331f0d22d4466475ef71aa14102"
+      },
+      "classpath": [
+        {
+          "file": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+          "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+        }
+      ]
+    }
+  },
+  "targetInputs": {
+    "caller/PublicCaller.java": "a30e67446353e9560474c51c397f315b72fe76f5164a4d0d6a60d1e3d1e8c395",
+    "target.json": "77a8275cf19831bac7d33391edab07feb73375cd6f9c7cc10bd6d932848da9e4",
+    "claims/bounded-chains.json": "aee1a96e12d2055f2b1904b13085feb1e297266df7c1f78396ac55398fc9bd88",
+    "controls/ChainControl.java": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea",
+    "controls/chain_oracle.py": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9",
+    "controls/libraries.json": "740da0b5cc25884c157fdd4fa738c6d889007fe3262e00086a1e407a3bdb198f"
+  },
+  "workerSha256": "1d72073a1e335f912df11e1de5c821d7a30df274ffddb979e63800fef8c02590",
+  "targetRuntimeSha256": "a31d3d740c83990afb8a2058d9f2eba9ba88a58dfb4f766a77a01bc5acf0ba2b",
+  "resultSchemaSha256": "d9dbca4ba67567c05184803aa1523345ba833632bd3444f4a72a9eb185c3eda9"
+}

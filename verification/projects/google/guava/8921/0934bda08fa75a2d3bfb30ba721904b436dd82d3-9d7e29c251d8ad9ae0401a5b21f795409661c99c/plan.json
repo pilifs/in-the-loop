@@ -1,0 +1,180 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/google/guava/pull/8921",
+  "revisions": {
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+  },
+  "summary": "Defer the legacy stack-trace lookup until its public API is used",
+  "entry": "On stock OpenJDK 17.0.10+7, load Guava through a fresh non-bootstrap class loader per history and resolve the public methods without initializing Throwables. Prepare an outer exception with root cause R. Let G denote getRootCause(outer) and L denote lazyStackTraceIsLazy() on that loaded class. Record each return and the number of bootstrap-loader permission checks originating in Guava’s getJla → Class.forName during that operation. Use the in-process observation described below.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "google/guava#8921.1",
+      "role": "Intent",
+      "domain": "Call G then L, without prior initialization On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
+      "statement": "Both return R by identity then false. Parent lookup counts per call are [1,0]. Landed counts are [0,1].",
+      "basis": "On the parent the outer class initializes before G runs. On landed only L requires the holder. Both cache the unsuccessful lookup.",
+      "falsifier": "A lookup during landed G, no lookup during landed L, a different trace on parent, or different public values.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "root=true@1|lazy=false@0"
+        },
+        "fix": {
+          "return": "root=true@0|lazy=false@1"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "google/guava#8921.2",
+      "role": "Variation",
+      "domain": "Reverse only the calls to L then G On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
+      "statement": "Both return false then R. Both have lookup counts [1,0].",
+      "basis": "Calling L first needs the legacy service on either implementation. Reading the root cause afterward never retries the initialized helper.",
+      "falsifier": "A second lookup during G, no lookup during initial L, or an incorrect return.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "lazy=false@1|root=true@0"
+        },
+        "fix": {
+          "return": "lazy=false@1|root=true@0"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "google/guava#8921.3",
+      "role": "Control",
+      "domain": "Call getRootCause on an exception with no cause On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
+      "statement": "Both return the very same exception.",
+      "basis": "The terminal throwable in a one-element causal chain is its root.",
+      "falsifier": "A new exception object, a wrapper or null.",
+      "control": "Independent expected readback: The terminal throwable in a one-element causal chain is its root.",
+      "expected": {
+        "parent": {
+          "return": "same=true"
+        },
+        "fix": {
+          "return": "same=true"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "google/guava#8921.4",
+      "role": "Challenge",
+      "domain": "Set a throwable’s stack trace to two distinct synthetic frames [A,B]. Take lazyStackTrace(t), replace the throwable’s trace with [B,A], then take another list. On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
+      "statement": "On this JDK both pins return [A,B] for the first list and [B,A] for the second. The first list still reads [A,B]. Its set(0,B) throws UnsupportedOperationException.",
+      "basis": "The JDK 17 fallback takes a fresh array through getStackTrace and returns an unmodifiable view over that snapshot. Distinct synthetic frames make ordering and aliasing observable.",
+      "falsifier": "The first snapshot changes, either sequence is reordered, or the returned list accepts modification.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A,B|B,A|A,B|UnsupportedOperationException"
+        },
+        "fix": {
+          "return": "A,B|B,A|A,B|UnsupportedOperationException"
+        }
+      }
+    },
+    {
+      "id": "bounded-chains",
+      "role": "Additional formal obligation",
+      "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+      "domain": "Fresh OpenJDK 17.0.10+7. One terminal Exception and zero through eight enclosing Exception objects.",
+      "basis": "The fixture retains the terminal object before creating its enclosing objects. Each constructor adds one link.",
+      "control": "q3",
+      "falsifier": "A different object returned at any admitted chain length."
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "domain": "One fresh OpenJDK 17.0.10+7 JVM. In order, construct fresh acyclic Exception chains with 0 through 8 links and compare the root by object identity.",
+      "statement": "The original terminal object is returned at all nine lengths, on both revisions.",
+      "basis": "The previously registered bounded predicate retains the terminal independently of the traversal. This history exhausts the nine declared lengths in a single JVM. The strict attempt has a separate fresh JVM per length.",
+      "control": "q3",
+      "falsifier": "A false identity result, an omitted length or a different traversal result after startup.",
+      "expected": {
+        "parent": {
+          "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+        },
+        "fix": {
+          "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Defer the legacy stack-trace lookup until its public API is used",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The existing ThrowablesTest covers root-cause identity, lazy-mode availability, frame order and immutability. The two changed files are production copies. Identical public return values for G and L alone cannot reveal when reflection happened. Counts are source-derived predictions. The PR’s startup cost and shrinker benefits were not measured.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[JRE implementation](https://github.com/google/guava/blob/9d7e29c251d8ad9ae0401a5b21f795409661c99c/guava/src/com/google/common/base/Throwables.java) · [Android implementation](https://github.com/google/guava/blob/9d7e29c251d8ad9ae0401a5b21f795409661c99c/android/guava/src/com/google/common/base/Throwables.java) · [Existing regressions](https://github.com/google/guava/blob/9d7e29c251d8ad9ae0401a5b21f795409661c99c/guava-tests/test/com/google/common/base/ThrowablesTest.java) · [OpenJDK 17 Class.forName permission check](https://github.com/openjdk/jdk17u/blob/ca760c86642aa2e0d9b571aaabac054c0239fbdc/src/java.base/share/classes/java/lang/Class.java#L448-L467) · [Historical issue #2887](https://github.com/google/guava/issues/2887)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public",
+    "setupTask": "observation-runtime",
+    "provider": "com.google.common.base.Throwables",
+    "sourceOnly": true,
+    "qualification": "Finite application change plan with independent original-JVM readbacks.",
+    "formalAttempt": {
+      "claim": "bounded-chains",
+      "entry": "PublicCaller#terminalIsRoot(int)",
+      "assume": "links >= 0 && links <= 8",
+      "assert": "result",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "0"
+          ],
+          [
+            "1"
+          ],
+          [
+            "2"
+          ],
+          [
+            "3"
+          ],
+          [
+            "4"
+          ],
+          [
+            "5"
+          ],
+          [
+            "6"
+          ],
+          [
+            "7"
+          ],
+          [
+            "8"
+          ]
+        ]
+      }
+    }
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "guava-8921"
+  },
+  "sourceSetup": {
+    "case": "guava-8921",
+    "request": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/request.json",
+    "record": "verification/setups/java-pr-intake-2026-11-30-observation-jdk/setup-record.json",
+    "created": false
+  },
+  "priorWork": "The first native attempt checked the previously registered bounded chain predicate. The parent stopped at the bootstrap class lookup. The landed checker returned a verified candidate. Question q5 separately registers an ordered, exhaustive JVM history for the bounded predicate. The strict raw receipts and the broader API obligation are retained."
+}

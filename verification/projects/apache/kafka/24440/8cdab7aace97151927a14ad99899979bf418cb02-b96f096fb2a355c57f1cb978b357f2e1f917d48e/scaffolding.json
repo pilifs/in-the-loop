@@ -1,0 +1,18 @@
+{
+  "schema": "caller-compilation-attempts/v1",
+  "first": {
+    "operation": "Compile the registered case caller against the original landed classes.",
+    "registeredAt": "d922a095f80f",
+    "callerSha256": "ab8640975a2b89ddc99eb3e51935a40561dbd970ab392b40a511c6279aee7f8d",
+    "jdkReleaseSha256": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc",
+    "runtimeReceipt": "c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397",
+    "inventorySha256": "a0c6a8457cda16d9b12e047519d16702b52c535b1f3ecc89a2d467e6fe5a53e7",
+    "exitCode": 1,
+    "diagnostic": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/public/caller/PublicCaller.java:95: error: reference to ClassicGroupState is ambiguous\n        ClassicGroup classic = new ClassicGroup(log,\"G\",ClassicGroupState.STABLE,Time.SYSTEM,10,\n                                                        ^\n  both enum org.apache.kafka.coordinator.group.classic.ClassicGroupState in org.apache.kafka.coordinator.group.classic and enum org.apache.kafka.common.ClassicGroupState in org.apache.kafka.common match\n1 error"
+  },
+  "correction": {
+    "operation": "Import the coordinator ClassicGroupState explicitly on the same classpath.",
+    "callerSha256": "ccd5f2bfbb7fa945a8d5c1fb9a9a20c684cbfba38ff59b5e140eb2c7c9c7ecd2",
+    "exitCode": 0
+  }
+}

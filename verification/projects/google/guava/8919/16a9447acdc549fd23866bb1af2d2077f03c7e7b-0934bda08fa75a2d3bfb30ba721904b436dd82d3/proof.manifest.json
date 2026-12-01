@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-guava-8919-99ae7ba4fc11-proof",
+  "created": "2026-12-01T17:54:35+00:00",
+  "title": "Review https://github.com/google/guava/pull/8919 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/google/guava/pull/8919 on the pinned landed change",
+        "description": "Detect an ordered map that moves surviving entries after removal",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-guava-8919-99ae7ba4fc11",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-170000-java-pr-intake-2026-guava-8919-caller-ru-259e369c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "16m"
+        },
+        "steps": [
+          {
+            "name": "Measure original caller histories and qualify the application change plan",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3 122289897a56a97e3af88dca664e9041f9ad4e5b231300f9bc290f185f53127e"
+          }
+        ],
+        "outputs": [
+          "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/runs"
+        ],
+        "expected": "Retain independent observations, the application change-plan receipts and the first unqualified operation on any open history."
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/google/guava/pull/8919",
+  "revisions": {
+    "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+    "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+  },
+  "summary": "Detect an ordered map that moves surviving entries after removal",
+  "entry": "Call `MapTestSuiteBuilder.using(generator).named(\"ordered\").withFeatures(SUPPORTS_REMOVE, KNOWN_ORDER, SEVERAL).createTestSuite()`. Supply a `TestStringMapGenerator` whose first three sample entries are `C=c,B=b,A=a`, with two distinct unused samples. Preserve the supplied entries’ order in `create` and in the generator’s `order`. The diagnostic map delegates to a `LinkedHashMap`. Its only deliberate fault is to sort surviving entries by ascending key after successfully removing B. It still returns the correct old value. In the generated suite find the primary map’s `MapRemoveTester` leaves by method name. Run `testRemove_present` and then, in the caller’s chosen order, the first, middle and last `*PreservesOrder` methods where present. Record absence, pass, assertion failure or error separately for each.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "google/guava#8919.1",
+      "role": "Intent",
+      "domain": "Samples `[C,B,A]`, diagnostic map",
+      "statement": "Parent yields `[pass, absent, absent, absent]`. Landed yields `[pass, pass, assertion failure, pass]`. Middle removal returns b and leaves keys `[A,C]` against expected `[C,A]`.",
+      "basis": "Removing B from the generator’s order preserves the relative positions of C and A. Size, values and membership all remain correct.",
+      "falsifier": "Missing landed methods, a passing middle check, an error in place of its assertion, or a first/last failure.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"
+        },
+        "fix": {
+          "return": "pass,pass,assertion,pass|c=[B, A]/b=[A, C]/a=[C, B]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "google/guava#8919.2",
+      "role": "Variation",
+      "domain": "Reverse only the three used sample entries to `[A,B,C]`",
+      "statement": "Parent gives the same four outcomes as above. Landed gives four passes. The same faulty middle removal now leaves the expected `[A,C]`.",
+      "basis": "Sorting the two survivors happens to preserve their insertion order in this direction.",
+      "falsifier": "The landed middle check still fails, or any parent order-test leaf appears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "google/guava#8919.3",
+      "role": "Control",
+      "domain": "Original samples, ordinary `LinkedHashMap` with no sorting on removal",
+      "statement": "Parent gives `[pass, absent, absent, absent]`. All four landed checks pass. First, middle and last removal leave `[B,A]`, `[C,A]` and `[C,B]`, respectively.",
+      "basis": "Removing one key from an insertion-ordered map preserves the relative order of the other two.",
+      "falsifier": "Any order failure on the conforming map or an incorrect survivor sequence.",
+      "control": "Independent expected readback: Removing one key from an insertion-ordered map preserves the relative order of the other two.",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|c=[B, A]/b=[C, A]/a=[C, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|c=[B, A]/b=[C, A]/a=[C, B]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "google/guava#8919.4",
+      "role": "Challenge",
+      "domain": "Original input order, but a `TreeMap` generator that declares ascending key order in `order`",
+      "statement": "Parent gives `[pass, absent, absent, absent]`. Landed gives four passes. The three order tests remove A, B and C respectively, leaving `[B,C]`, `[A,C]`, `[A,B]`.",
+      "basis": "Both generation and removal expectations follow the sorted map’s contract even though its input arrives as C, B, A.",
+      "falsifier": "A landed failure or removal of C as the first ordered entry.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Control",
+      "domain": "Remove B from a fresh ordinary LinkedHashMap made by the public test generator with C, B, A in insertion order.",
+      "statement": "Both pins return b and retain the ordered entries C=c, A=a.",
+      "basis": "Deleting the middle mapping from an insertion-ordered map preserves the relative position and values of the survivors.",
+      "falsifier": "A different returned value, survivor value or entry order.",
+      "control": "The independently known deletion of B from C,B,A.",
+      "expected": {
+        "parent": {
+          "return": "b|[C=c, A=a]"
+        },
+        "fix": {
+          "return": "b|[C=c, A=a]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Detect an ordered map that moves surviving entries after removal",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "Issue #2097 describes the missing test-suite coverage. The earlier contribution #8914 reports running meta-tests against several map implementations. The landed patch here changes only the two copies of `MapRemoveTester`. Its old `testRemove_present` checked value, size and absence, allowing both orders of the survivors to escape detection. The deliberately faulty map and its two input directions are predictions for the public suite.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[JRE tester](https://github.com/google/guava/blob/0934bda08fa75a2d3bfb30ba721904b436dd82d3/guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java) · [Android tester](https://github.com/google/guava/blob/0934bda08fa75a2d3bfb30ba721904b436dd82d3/android/guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java) · [Suite builder](https://github.com/google/guava/blob/0934bda08fa75a2d3bfb30ba721904b436dd82d3/guava-testlib/src/com/google/common/collect/testing/MapTestSuiteBuilder.java) · [Issue #2097](https://github.com/google/guava/issues/2097) · [Earlier contribution #8914](https://github.com/google/guava/pull/8914) · [Sample entries and declared order](https://github.com/google/guava/blob/0934bda08fa75a2d3bfb30ba721904b436dd82d3/guava-testlib/src/com/google/common/collect/testing/TestStringMapGenerator.java)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/public",
+    "setupTask": "caller-runtime",
+    "provider": "com.google.common.collect.testing.TestStringMapGenerator",
+    "sourceOnly": true,
+    "qualification": "Finite application change plan with independent original-JVM readbacks."
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "guava-8919"
+  },
+  "setupLimitation": {
+    "operation": "Verify the MapRemoveTester class origin during q5 on the parent. The public comparison requires its deployment provider to load in every history. The direct map control uses the generator alone. The successor binds the common public generator and checks the origin of each actual tester leaf where one runs.",
+    "receipts": [
+      {
+        "title": "First failed provider check on the original parent JVM",
+        "path": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/runs/20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8/first-stop.json"
+      }
+    ]
+  }
+}

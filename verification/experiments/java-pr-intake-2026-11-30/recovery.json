@@ -1,0 +1,894 @@
+{
+  "schema": "java-pr-intake-recovery/v1",
+  "briefSha256": "0a96b91581fa04d936b8dc78c2a7fd6a3348aadb493cf4552fab91fa0e1b2386",
+  "inputLockSha256": "a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e",
+  "comparisons": [
+    {
+      "url": "https://github.com/apache/kafka/pull/24444",
+      "revisions": {
+        "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88",
+        "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4"
+      },
+      "planSha256": "c8d9d3cbe84a57d4caf3c8f2ff5af857c14b76480379ab8edf823f8cbb650e61",
+      "originalBriefAt": "2512c1c5b39ce4b0f7155f7d6dba55700064128b",
+      "upstream": {
+        "job": "20261201-170000-java-pr-intake-2026-kafka-24444-landed-t-6e037720",
+        "jobReceiptSha256": "07d911183f4b7b58fdb46689dc3da9aa1c7f9b74ca8e9588d42fa48df87e4dd6",
+        "readiness": "5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489",
+        "reports": [
+          {
+            "stage": "fix",
+            "revision": "fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+            "file": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/upstream-tests/tests-fix.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-fix.json",
+            "sha256": "e08a9bf2117d68655ef2e8d205d2b7968309761e0e542d88ab6714daeb8d8c36",
+            "executed": 21,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          },
+          {
+            "stage": "parent",
+            "revision": "a6615d4a795f1e5c4525bce20c871e9e86a17c88",
+            "file": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/upstream-tests/tests-parent.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-parent.json",
+            "sha256": "60ccba0c839ace10a73d4a1948d55018d0e6286c3ef838c5d6cbc62face7cc62",
+            "executed": 21,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          }
+        ]
+      },
+      "targetAttemptStops": [],
+      "openObligations": [
+        {
+          "id": "general",
+          "role": "Formal obligation",
+          "statement": "Scope the preferred-election regression to the partition whose ISR is ready",
+          "domain": "All supported public inputs, configurations and operation histories at this entry.",
+          "basis": "The PR attributes the intermittent parent failure to unsynchronized internal partitions after a restart. The upstream integration test orders the target leader checks as broker ID 1, then 2 after stopping 1, then 1 after restarting 1, waiting for its target ISR membership and running the election. The in-process observations isolate command scope and classify responses. They do not measure flake frequency or show an actual controller movement.",
+          "control": "q3",
+          "falsifier": "An in-domain caller observation contradicting the public contract.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/3afde45a6d7eddf7463f839ca6522606f78630fc9d3020ec59fcf9471bbbb3a2.json",
+            "job": "20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95",
+            "sha256": "745a07c43e1abb0a4e71786e351451c9a3f2265eb5a628ec379e8887d7dac688"
+          },
+          "firstOperation": "The finite histories do not exhaust the general public domain.",
+          "nextObservation": "Bind an actual controller leader transition to the affected partition. The recording Admin supplies completed command responses."
+        }
+      ],
+      "notesSha256": "6a7d587fe50e83d8ec926106d8ea5336d7e0d36ec02ca6fe2da0ef32f1511010"
+    },
+    {
+      "url": "https://github.com/apache/lucene/pull/16982",
+      "revisions": {
+        "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+        "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+      },
+      "planSha256": "27dd8bb8357079ec7e54125066ef3ef61a39caae7f760f8bf1c72a67764b2e88",
+      "originalBriefAt": "d922a095f80f2aa6432b55376e8de2e8beaa5a28",
+      "upstream": {
+        "job": "20261201-170000-java-pr-intake-2026-lucene-16982-landed-5010ee61",
+        "jobReceiptSha256": "c0550b9b0aef4ecae163eeb487a1f6f00c4703a9022f2c7cee9594a6e6593831",
+        "readiness": "875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37",
+        "reports": [
+          {
+            "stage": "fix",
+            "revision": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+            "file": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/upstream-tests/tests-fix.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/tests-fix.json",
+            "sha256": "eae654ec4ef47a34fd199b3de3aa726370b569dd0355085d0961b3c953346cd9",
+            "executed": 11,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          },
+          {
+            "stage": "parent",
+            "revision": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+            "file": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/upstream-tests/tests-parent.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/tests-parent.json",
+            "sha256": "018ec00b5beec1f2c55fd0c8880b9c5298a0392f68fa42581d8fee11f848e441",
+            "executed": 11,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          }
+        ]
+      },
+      "targetAttemptStops": [],
+      "openObligations": [
+        {
+          "id": "general",
+          "role": "Formal obligation",
+          "statement": "Resume bulk scoring at the next document window",
+          "domain": "All supported public inputs, configurations and operation histories at this entry.",
+          "basis": "The PR links the existing windowed use by `TimeLimitingBulkScorer` and the assertions introduced by #7246. It attributes the separate `DrillSidewaysScorer` fix to #16981. The single submitted change and the landed diff add exactly the same five comment lines. These public expectations apply on both revisions. A count of four hides reordered or misplaced hits. The caller's trace measures collection and continuation, while redundant internal work could remain invisible.",
+          "control": "q3",
+          "falsifier": "An in-domain caller observation contradicting the public contract.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/299db79150d178d379ac6e03453a771fc68d700a41cf5ad3c309ba8cf3cd8fff.json",
+            "job": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406",
+            "sha256": "742da9ddb9fdf7378604f73e47bf1b7233847862fd18d58bf16f4654c62996d0"
+          },
+          "firstOperation": "The finite histories do not exhaust the general public domain.",
+          "nextObservation": "Bind the continuation and delivered documents to arbitrary legal advancing windows and acceptance masks. The four histories use one all-matching four-document iterator."
+        }
+      ],
+      "notesSha256": "445c9a5ead2a7a67de27e0fedf5c1428ab9946bd1b3f1f01ca9f7dfee02b7a9e"
+    },
+    {
+      "url": "https://github.com/google/guava/pull/8922",
+      "revisions": {
+        "parent": "616f95b51edc6814c33d2d9e465049bd605f9327",
+        "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8"
+      },
+      "planSha256": "aa5a1a782771654e1d50e42a8906114ed28e64429eb6cc8e5ff9d9029a3e6d63",
+      "originalBriefAt": "d922a095f80f2aa6432b55376e8de2e8beaa5a28",
+      "upstream": {
+        "job": "20261201-170000-java-pr-intake-2026-guava-8922-landed-te-f094c5cc",
+        "jobReceiptSha256": "178c204f3cadb2112e5ac50deab836b3361cfa88929430b86878a739907c6392",
+        "readiness": "b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f",
+        "reports": [
+          {
+            "stage": "fix",
+            "revision": "369c3f82fa110b7bd70470bfc495dab005d05ce8",
+            "file": "verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/upstream-tests/tests-fix.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-fix.json",
+            "sha256": "af9dcbb3c9752f851fdaf9385ca10537ee0423b2f637a93d73949b6a5fcce0cc",
+            "executed": 12,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          },
+          {
+            "stage": "parent",
+            "revision": "616f95b51edc6814c33d2d9e465049bd605f9327",
+            "file": "verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/upstream-tests/tests-parent.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-parent.json",
+            "sha256": "2ef77faad941e141480c7bf44e8302c0cab2ddc3523431c8130723ec64595b70",
+            "executed": 12,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          }
+        ]
+      },
+      "targetAttemptStops": [],
+      "openObligations": [
+        {
+          "id": "general",
+          "role": "Formal obligation",
+          "statement": "Preserve eight-byte FarmHash fingerprints at the end of a slice",
+          "domain": "All supported public inputs, configurations and operation histories at this entry.",
+          "basis": "The PR describes tests of invalid offsets. The submitted and landed inventories contain just the two implementation files, with no test delta. The word constants above are authoring-time arithmetic, not runtime results. These public observations establish valid-input compatibility. A matching digest alone cannot establish which private backend ran or safety for callers outside the API contract.",
+          "control": "q3",
+          "falsifier": "An in-domain caller observation contradicting the public contract.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/ce33fc2c5d167b65b90341b75f7f593ef2c1a530ddc194f8ff0d160f5c9b7daf.json",
+            "job": "20261201-180000-java-pr-intake-2026-guava-8922-ca77531d",
+            "sha256": "d63817350061148d8b335957448ac84335967641ca99d126ada168bef83e4967"
+          },
+          "firstOperation": "The finite histories do not exhaust the general public domain.",
+          "nextObservation": "Identify the selected word reader and qualify other valid slice lengths and alignments on each supported backend."
+        }
+      ],
+      "notesSha256": "06e4c44a5d3743e541fc1f4c65e9a1b02d69cc4b68dd93f4c659526e87a5cece"
+    },
+    {
+      "url": "https://github.com/apache/kafka/pull/24425",
+      "revisions": {
+        "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+      },
+      "planSha256": "8099181fdedccb4998e65c93f9f51eb4a52af2318453b3af21863e7cb265b95c",
+      "originalBriefAt": "2512c1c5b39ce4b0f7155f7d6dba55700064128b",
+      "upstream": {
+        "job": "20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf",
+        "jobReceiptSha256": "cbbe68c8669567adba91866d4838e2057104f77b8e41199d647e54e72d6b6d56",
+        "readiness": "4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559",
+        "reports": [
+          {
+            "stage": "fix",
+            "revision": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+            "file": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/upstream-tests/tests-fix.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/tests-fix.json",
+            "sha256": "c893b09b8b5e2467dfad355367347d1bd7203fba52f0dc4d9014c9551dd363fe",
+            "executed": 74,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0,
+            "log": {
+              "path": "verification/results/2026/12/01/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/logs/1-fix.log",
+              "sha256": "c7d03da9390b97d7d00384ae8713d9c728218cb770b43b6675dc0aab3427439a",
+              "namedResults": [
+                {
+                  "test": "ShareSessionCacheTest.testRemoveIfConnectionMatches",
+                  "line": 213,
+                  "outcome": "PASSED"
+                },
+                {
+                  "test": "ShareSessionCacheTest.testMemberLeaveNotificationDoesNotEvictSessionReplacedDuringNotification",
+                  "line": 223,
+                  "outcome": "PASSED"
+                },
+                {
+                  "test": "SharePartitionManagerTest.testShareGroupListenerReleasesAcquiredRecordsOnGenuineMemberLeave",
+                  "line": 259,
+                  "outcome": "PASSED"
+                },
+                {
+                  "test": "SharePartitionManagerTest.testShareGroupListenerSkipsReleaseWhenSessionAlreadyReplacedByReconnect",
+                  "line": 263,
+                  "outcome": "PASSED"
+                }
+              ]
+            }
+          },
+          {
+            "stage": "parent",
+            "revision": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+            "file": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/upstream-tests/tests-parent.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/tests-parent.json",
+            "sha256": "811f68884adcf6d7dfb0d369e983c415e52ec73ae14eea94c8234f3c7a3727af",
+            "executed": 69,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0,
+            "log": {
+              "path": "verification/results/2026/12/01/20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf/logs/2-parent.log",
+              "sha256": "789ab61490d0b11bf160f9a4dcbc25988386105a95d08b6597c7310946301819",
+              "namedResults": []
+            }
+          },
+          {
+            "stage": "transplant",
+            "revision": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+            "file": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/upstream-tests/tests-transplant.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/tests-transplant.json",
+            "sha256": "826adf3e9c7c9b887105725073e8600409bf98b7717c874a039b512f7fa5048e",
+            "executed": 0,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 1,
+            "testSource": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+            "verdict": "does-not-build"
+          }
+        ]
+      },
+      "targetAttemptStops": [],
+      "openObligations": [
+        {
+          "id": "q1",
+          "role": "Intent",
+          "statement": "The parent loses the replacement ownership and reports an empty group. Landed retains the new owner, one member and five partitions.",
+          "domain": "Ownership of a replacement when disconnect and replacement overlap.",
+          "basis": "Ownership belongs to the currently registered connection.",
+          "control": "q3",
+          "falsifier": "Either observed owner or notification sequence disagrees.",
+          "originalRow": {
+            "id": "apache/kafka#24425.1",
+            "line": 80,
+            "sha256": "6f352024fa5886cdb387886c0040d9ca7c7dd2b127cf9e66141d7aa9ccdfbdf6"
+          },
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+            "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+            "sha256": "7fadc1a095d4f965c3239ca3134187e95812ea2859a03d57541cfcc8c5fc0838"
+          },
+          "firstOperation": "Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        },
+        {
+          "id": "q4",
+          "role": "Challenge",
+          "statement": "The brief predicts four counted partitions and zero sessions on the parent after both lifetimes. Landed ends with zero partitions and zero sessions.",
+          "domain": "Accounting after overlapping ownership transitions.",
+          "basis": "All retained partitions must belong to a live session.",
+          "control": "q3",
+          "falsifier": "The observed ownership, totals or callback sequence differs.",
+          "originalRow": {
+            "id": "apache/kafka#24425.4",
+            "line": 83,
+            "sha256": "36401cf57ed0ba708c8ca40191949197f028bb8c56cec5ac290ee7aa003847f9"
+          },
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+            "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+            "sha256": "7fadc1a095d4f965c3239ca3134187e95812ea2859a03d57541cfcc8c5fc0838"
+          },
+          "firstOperation": "Bind the partition-count changes to each ownership transition during the callback. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        },
+        {
+          "id": "q5",
+          "role": "Remaining defect",
+          "statement": "The brief predicts both revisions propagate the observer exception and retain the prior session after retry.",
+          "domain": "Availability following a failed observer notification.",
+          "basis": "Notification delivery and resulting ownership need separate observations.",
+          "control": "q3",
+          "falsifier": "The exception identity, retry notification or subsequent ownership differs.",
+          "originalRow": {
+            "id": "apache/kafka#24425.5",
+            "line": 84,
+            "sha256": "054a81da0852c4c80b0190ea03b8a9be4ecfeff76005219104925081b7803ec4"
+          },
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+            "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+            "sha256": "7fadc1a095d4f965c3239ca3134187e95812ea2859a03d57541cfcc8c5fc0838"
+          },
+          "firstOperation": "Read ownership and retry state at exceptional notification completion. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        },
+        {
+          "id": "q6",
+          "role": "Remaining defect",
+          "statement": "The brief predicts both revisions can lose exclusive record ownership across overlapping updates. The landed session still belongs to the new connection.",
+          "domain": "Exclusive record ownership during overlapping updates.",
+          "basis": "A cache ownership readback cannot attest partition-level acquisition.",
+          "control": "q3",
+          "falsifier": "An unexpired ownership remains exclusive throughout the registered history.",
+          "originalRow": {
+            "id": "apache/kafka#24425.6",
+            "line": 85,
+            "sha256": "a25f53600ea7438d136d3b85fe014e0060cc3f6f3bad20397ed60b5f4efe4b6e"
+          },
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+            "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+            "sha256": "7fadc1a095d4f965c3239ca3134187e95812ea2859a03d57541cfcc8c5fc0838"
+          },
+          "firstOperation": "Associate a partition lease with a particular session generation. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8."
+        },
+        {
+          "id": "general",
+          "role": "Formal obligation",
+          "statement": "Keep a replacement share session when the old connection disconnects",
+          "domain": "All supported public inputs, configurations and operation histories at this entry.",
+          "basis": "Serial ownership and accounting have independent public readbacks. A general claim also needs exceptional and overlapping transitions.",
+          "control": "q3",
+          "falsifier": "An in-domain caller observation contradicting the public contract.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/change-plan/receipts/0aeaccf4a8d4e3f2aa24493835d046b1ae43242e904c57d3273fcb5dd2c9fb4f.json",
+            "job": "20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11",
+            "sha256": "7fadc1a095d4f965c3239ca3134187e95812ea2859a03d57541cfcc8c5fc0838"
+          },
+          "firstOperation": "The finite histories do not exhaust the general public domain.",
+          "nextObservation": "Associate the notification, ownership generation and partition accounting in a single observation. The serial cache recorder supplies completed departures."
+        }
+      ],
+      "notesSha256": "2853363c7b5854b322a5a0c4cca218fb50253acd23df61975a6c5d27f815311b"
+    },
+    {
+      "url": "https://github.com/google/guava/pull/8882",
+      "revisions": {
+        "parent": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+        "fix": "616f95b51edc6814c33d2d9e465049bd605f9327"
+      },
+      "planSha256": "06325d1e3ed8cc968ecd3cb5e939ed272c005b42de1258a4f645103766c05b1e",
+      "originalBriefAt": "d922a095f80f2aa6432b55376e8de2e8beaa5a28",
+      "upstream": {
+        "job": "20261201-170000-java-pr-intake-2026-guava-8882-landed-te-ebcb8608",
+        "jobReceiptSha256": "cf853f8744f6e5f062c08f4b11047a997c2a986a198de20bc62f284dae309d69",
+        "readiness": "a8875ecbfccebea1da5d71c1f8068db7451ff9d3664bc01b047464fa6fe86686",
+        "reports": [
+          {
+            "stage": "fix",
+            "revision": "616f95b51edc6814c33d2d9e465049bd605f9327",
+            "file": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/upstream-tests/tests-fix.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/tests-fix.json",
+            "sha256": "d317f2963e27cb5ea6c16defc291a2ffa1272a8553191cf73c161124347a1611",
+            "executed": 9270,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          },
+          {
+            "stage": "parent",
+            "revision": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+            "file": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/upstream-tests/tests-parent.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/tests-parent.json",
+            "sha256": "2a1248cd3f751b8bc0571a7ab36f9f43115b9875498d2d94ab5f24c21e381fa3",
+            "executed": 9267,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          },
+          {
+            "stage": "transplant",
+            "revision": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+            "file": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/upstream-tests/tests-transplant.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/tests-transplant.json",
+            "sha256": "9097a5369cbac52fb35bc4d093ddff459b224dd67cb69632b891ac108d16c937",
+            "executed": 9270,
+            "failures": 1,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0,
+            "testSource": "616f95b51edc6814c33d2d9e465049bd605f9327",
+            "verdict": "fails"
+          }
+        ]
+      },
+      "targetAttemptStops": [],
+      "openObligations": [
+        {
+          "id": "general",
+          "role": "Formal obligation",
+          "statement": "Report the first duplicate in a fresh Android map builder",
+          "domain": "All supported public inputs, configurations and operation histories at this entry.",
+          "basis": "The landed regression checks ordered keep-last entries, table size tiers, and a throwing build followed by a nonthrowing build. The two reverse histories above distinguish which duplicate was detected. Merely observing an exception cannot do that. No allocation or timing result was measured.",
+          "control": "q3",
+          "falsifier": "An in-domain caller observation contradicting the public contract.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/235b5a9ee4dea14a1dc82a350ffdc6d2a509385d0d74e36b94ecc338daec3502.json",
+            "job": "20261201-180000-java-pr-intake-2026-guava-8882-6c823b05",
+            "sha256": "3d3722f2f3117570f3eabd1ff4b74216bd166fd00c797aa5e7db8e761b729883"
+          },
+          "firstOperation": "The finite histories do not exhaust the general public domain.",
+          "nextObservation": "Establish duplicate selection and retained-map ordering across other collision layouts, table sizes and builder histories."
+        }
+      ],
+      "notesSha256": "dd7627077b8476a307bd3409c0fbda4d2442358f036f320750d5f81a5bc8d209"
+    },
+    {
+      "url": "https://github.com/google/guava/pull/8921",
+      "revisions": {
+        "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+        "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+      },
+      "planSha256": "4f11c16030c04f87a00b473ec9ec35e912debd8e0dcc92451ca20d922c77e027",
+      "originalBriefAt": "2512c1c5b39ce4b0f7155f7d6dba55700064128b",
+      "upstream": {
+        "job": "20261201-170000-java-pr-intake-2026-guava-8921-landed-te-1b1962ea",
+        "jobReceiptSha256": "d394ca029e85a8a1fcb74a38278f02a94abd79cb73d4b3f4366fc4f6c55bf1f4",
+        "readiness": "f5bd5525372289a81a05c1104325984041a3d6900a66662d064ca3e280e4d949",
+        "reports": [
+          {
+            "stage": "fix",
+            "revision": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+            "file": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/upstream-tests/tests-fix.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/tests-fix.json",
+            "sha256": "0c89215bad84e8551aa36ee5c4cbaea6c6083475cfe66ca9702895ad4b676915",
+            "executed": 40,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          },
+          {
+            "stage": "parent",
+            "revision": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+            "file": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/upstream-tests/tests-parent.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/tests-parent.json",
+            "sha256": "c53ba3d15858ebfb350c2d43984cc266bf8ec35af30f97a2c0cb0f05987ae0b0",
+            "executed": 40,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          }
+        ]
+      },
+      "targetAttemptStops": [
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51",
+          "sourceCommit": "277dff45d5b7ece1139321137ef02737bb332f71",
+          "receiptSha256": "e28692e5db40a1aaada9a280625488b7aae44d35573d5b40dee2489f4fc7caec",
+          "receiptPath": "verification/results/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51/result.json",
+          "operation": "ImportError: cannot import name 'prepare' from 'measure'",
+          "step": "Qualify both registered root-cause obligations",
+          "log": "verification/results/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51/logs/1-qualify-both-registered-root-c.log",
+          "localReceipt": "worker-stops/20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51/receipt.json",
+          "localLog": "worker-stops/20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51/step.txt",
+          "logSha256": "7f1417719c8aadb986d84c68c75014a60c49f3a33e65bd6723cfc87acfa837d7",
+          "logLine": 4,
+          "jobOutputs": 0
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-b4136479",
+          "receiptSha256": "f04e95afc887d2557234de2036254ba9c4d1175383736327e086cfea5e55990d",
+          "stage": "build",
+          "operation": "Compile the JVM control on JDK 17 with --release 21",
+          "diagnostic": "error: release version 21 not supported",
+          "journal": "runs/20261201-180000-java-pr-intake-2026-guava-8921-b4136479/receipts/bounded-chains-parent/executions/20261201T194242Z-55f85a77/attempt.json",
+          "sha256": "33b74f6f6621b5290e5042eceb9689ba3ba9e0a9ad54b28ef31a5c20e32308c0"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-4dbca553",
+          "receiptSha256": "c14e0b5c134a37772c9d4edb770217bb0566562ab99d0ffb47168a5dc5f98e7f",
+          "stage": "classpath",
+          "operation": "Resolve the declared dependency class providers",
+          "diagnostic": "a declared ordered class does not have multiple dependency providers",
+          "journal": "runs/20261201-180000-java-pr-intake-2026-guava-8921-4dbca553/receipts/bounded-chains-parent/executions/20261201T194710Z-36b59dab/attempt.json",
+          "sha256": "ee62bcc3117fbd802d782ba054d9a65eff14e832d9414f2c9bc0ac8de0c2f2f5"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-9b29f008",
+          "receiptSha256": "dca0bf504ab98bacc9ed5118abeb8652d8a9baff78c992a0f8172a92601d44a6",
+          "stage": "receipt validation",
+          "operation": "Publish bounded-chains-fix under its project comparison ID",
+          "diagnostic": "'pr-guava-8921-fd76eebe95e8' does not match '^\\\\d{3}$'",
+          "journal": "runs/20261201-180000-java-pr-intake-2026-guava-8921-9b29f008/receipts/bounded-chains-fix/executions/20261201T195056Z-764f1e51/attempt.json",
+          "sha256": "df27680a2c0c20f98c59f004d5f3d4f3a9777788e97ccd89080e7123f1a8f56b"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-9b29f008",
+          "receiptSha256": "dca0bf504ab98bacc9ed5118abeb8652d8a9baff78c992a0f8172a92601d44a6",
+          "stage": "receipt validation",
+          "operation": "Publish bounded-chains-parent under its project comparison ID",
+          "diagnostic": "'pr-guava-8921-fd76eebe95e8' does not match '^\\\\d{3}$'",
+          "journal": "runs/20261201-180000-java-pr-intake-2026-guava-8921-9b29f008/receipts/bounded-chains-parent/executions/20261201T195053Z-83b1dec9/attempt.json",
+          "sha256": "05ec2c6d902328b709f220f4b23f089b68bd96db308f0a46ba0c6e89f41d16f8"
+        }
+      ],
+      "openObligations": [
+        {
+          "id": "bounded-chains",
+          "role": "Additional formal obligation",
+          "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+          "domain": "Fresh OpenJDK 17.0.10+7. One terminal Exception and zero through eight enclosing Exception objects.",
+          "basis": "The fixture retains the terminal object before creating its enclosing objects. Each constructor adds one link.",
+          "control": "q3",
+          "falsifier": "A different object returned at any admitted chain length.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/1a29c3b1ec899019189540025856d2bba5e65ff0f2ffcc6bb0ace978cecb4c04.json",
+            "job": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b",
+            "sha256": "5b867daf3944be23f4933ad97939ef8d6fd861bfd9fbe56822a34f9f649300d8"
+          },
+          "firstBySide": {
+            "parent": {
+              "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/native-parent.json",
+              "sha256": "a7895b5484e6fa244bf6cddb1c59833b7016f81063a5dcd5124eba4ec9d1f61d",
+              "job": "20261201-180000-java-pr-intake-2026-guava-8921-b45128db",
+              "operation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+              "candidate": "unverifiable",
+              "options": {
+                "--engine": "native",
+                "--gaps": "strict",
+                "--assume": "links >= 0 && links <= 8",
+                "--assert": "result",
+                "--unwind": "32",
+                "--max-array-length": "96",
+                "--timeout": "60"
+              }
+            },
+            "fix": {
+              "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-b45128db/native-fix.json",
+              "sha256": "2c112b4c4d6e7b24742958c1c2778d67b45357dc9c3c73d611f7429826da4b4a",
+              "job": "20261201-180000-java-pr-intake-2026-guava-8921-b45128db",
+              "operation": "qualify the checker candidate verified independently",
+              "candidate": "verified",
+              "options": {
+                "--engine": "native",
+                "--gaps": "strict",
+                "--assume": "links >= 0 && links <= 8",
+                "--assert": "result",
+                "--unwind": "32",
+                "--max-array-length": "96",
+                "--timeout": "60"
+              }
+            }
+          },
+          "latestTargets": {
+            "parent": {
+              "status": "unresolved",
+              "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json",
+              "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+              "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+              "engine": "native",
+              "bounds": {
+                "unwind": 32,
+                "maxArrayLength": 96
+              },
+              "assume": "links >= 0 && links <= 8",
+              "assert": "result",
+              "upstreamCommit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+              "upstreamJars": [
+                "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+              ],
+              "callerSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+              "jdk": "17.0.10+7",
+              "control": "q3",
+              "observations": 9,
+              "jvmClassOrigins": {
+                "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+                "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+              },
+              "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+              "sha256": "88895ca4b46264d60a3dd98c7440686c931f8d7892f52088cd670e1268f13f9d"
+            },
+            "fix": {
+              "status": "established",
+              "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json",
+              "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+              "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
+              "engine": "native",
+              "bounds": {
+                "unwind": 32,
+                "maxArrayLength": 96
+              },
+              "assume": "links >= 0 && links <= 8",
+              "assert": "result",
+              "upstreamCommit": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+              "upstreamJars": [
+                "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+              ],
+              "callerSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+              "jdk": "17.0.10+7",
+              "control": "q3",
+              "observations": 9,
+              "jvmClassOrigins": {
+                "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
+                "com.google.common.base.Throwables": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+              },
+              "sha256": "2479d1c4dc19c0e2b7887d6092e040b8d2b01e236c2afb1b609021fcf91d1777"
+            }
+          }
+        },
+        {
+          "id": "general",
+          "role": "Formal obligation",
+          "statement": "Defer the legacy stack-trace lookup until its public API is used",
+          "domain": "All supported public inputs, configurations and operation histories at this entry.",
+          "basis": "The existing ThrowablesTest covers root-cause identity, lazy-mode availability, frame order and immutability. The two changed files are production copies. Identical public return values for G and L alone cannot reveal when reflection happened. Counts are source-derived predictions. The PR’s startup cost and shrinker benefits were not measured.",
+          "control": "q3",
+          "falsifier": "An in-domain caller observation contradicting the public contract.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/1a29c3b1ec899019189540025856d2bba5e65ff0f2ffcc6bb0ace978cecb4c04.json",
+            "job": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b",
+            "sha256": "5b867daf3944be23f4933ad97939ef8d6fd861bfd9fbe56822a34f9f649300d8"
+          },
+          "firstOperation": "The finite histories do not exhaust the general public domain.",
+          "nextObservation": "Bind initialization and the observable stack-trace behavior for the remaining supported loader states and operation histories."
+        }
+      ],
+      "notesSha256": "6d1765d1c728665293c1e643687a89ac2d19b36fc0af4b9f7ba7646ab88397e6"
+    },
+    {
+      "url": "https://github.com/google/guava/pull/8919",
+      "revisions": {
+        "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+        "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+      },
+      "planSha256": "ecdf10617fd95d6753c06526aef3090000db660f72c7b9f9d642311f1ab293a6",
+      "originalBriefAt": "2512c1c5b39ce4b0f7155f7d6dba55700064128b",
+      "upstream": {
+        "job": "20261201-170000-java-pr-intake-2026-guava-8919-landed-te-69359f1c",
+        "jobReceiptSha256": "ba27f8d141436814eadd8ad26c3d91f162560505f95b0a7fa085ecc5db33b7e3",
+        "readiness": "51facb0752b0b1281f5ff1db8f67108f05f18a1d8894156ef2efe276ba433734",
+        "reports": [
+          {
+            "stage": "fix",
+            "revision": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+            "file": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/upstream-tests/tests-fix.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/tests-fix.json",
+            "sha256": "11dfb1b12dd5ea0ac9d2ebe302252daa2d31dd4c74b08e6732314f29234915db",
+            "executed": 324549,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          },
+          {
+            "stage": "parent",
+            "revision": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+            "file": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/upstream-tests/tests-parent.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/tests-parent.json",
+            "sha256": "be6f2692132dad04720be059f04efd53eb102c51dfcf7b7052a7890de74e625a",
+            "executed": 323709,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          }
+        ]
+      },
+      "targetAttemptStops": [],
+      "openObligations": [
+        {
+          "id": "general",
+          "role": "Formal obligation",
+          "statement": "Detect an ordered map that moves surviving entries after removal",
+          "domain": "All supported public inputs, configurations and operation histories at this entry.",
+          "basis": "Issue #2097 describes the missing test-suite coverage. The earlier contribution #8914 reports running meta-tests against several map implementations. The landed patch here changes only the two copies of `MapRemoveTester`. Its old `testRemove_present` checked value, size and absence, allowing both orders of the survivors to escape detection. The deliberately faulty map and its two input directions are predictions for the public suite.",
+          "control": "q3",
+          "falsifier": "An in-domain caller observation contradicting the public contract.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/51b71a4f20539340367b47c3b47b75ecc1ccc168c67b4d540d5c3797db29843a.json",
+            "job": "20261201-180000-java-pr-intake-2026-guava-8919-259528ae",
+            "sha256": "e9bd001bf7718cbe1ec41b5108dfd06b74a2d9c34a2ac061d6d9be6746ce408d"
+          },
+          "firstOperation": "The finite histories do not exhaust the general public domain.",
+          "nextObservation": "Qualify the generator’s declared order and the selected leaves for other map features, generators and sample orders."
+        }
+      ],
+      "notesSha256": "d5cf553fe249b1f934af1e84ed613072c52d0031e9b3ef5e4d83e724081b1681"
+    },
+    {
+      "url": "https://github.com/google/guava/pull/8920",
+      "revisions": {
+        "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+        "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+      },
+      "planSha256": "1a2a3ab732a82a082a9931553e856426d04edb9a919897965f4b1e205007846c",
+      "originalBriefAt": "d922a095f80f2aa6432b55376e8de2e8beaa5a28",
+      "upstream": {
+        "job": "20261201-170000-java-pr-intake-2026-guava-8920-landed-te-549f2466",
+        "jobReceiptSha256": "b87f64b91abba81c8a664f09466d8aee4a24f872ed222cb445735789029a4653",
+        "readiness": "7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d",
+        "reports": [
+          {
+            "stage": "fix",
+            "revision": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+            "file": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/upstream-tests/tests-fix.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/tests-fix.json",
+            "sha256": "a84f686485c535ef920bca434958c399122f19eaa20da7cdc09a3cc78e5a5376",
+            "executed": 8081,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          },
+          {
+            "stage": "parent",
+            "revision": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+            "file": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/upstream-tests/tests-parent.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/tests-parent.json",
+            "sha256": "126a497daa5f984d05704f761edad14abc63bc5c18304f4605ace62af959db9d",
+            "executed": 8081,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          }
+        ]
+      },
+      "targetAttemptStops": [],
+      "openObligations": [
+        {
+          "id": "general",
+          "role": "Formal obligation",
+          "statement": "Preserve grouped key and value order in the Android sized multimap builder",
+          "domain": "All supported public inputs, configurations and operation histories at this entry.",
+          "basis": "The one-line change is confined to the Android `Platform` factory. The existing expected-key tests check a single mapping for zero and positive hints. The PR attributes lower per-entry allocation to the compact representation. These ordered public results check semantic preservation through growth and reuse. Map equality alone could hide a change in first-key encounter order, and these histories do not measure allocation or throughput.",
+          "control": "q3",
+          "falsifier": "An in-domain caller observation contradicting the public contract.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/1a4340da8e56e0a803c23c8a242a794fa843077c179149d57d65fc8347dd7896.json",
+            "job": "20261201-180000-java-pr-intake-2026-guava-8920-ae690092",
+            "sha256": "9901765fc6f47893e9942d2e9ed3eead7b3f41b55cef3b0c56fccf225757a267"
+          },
+          "firstOperation": "The finite histories do not exhaust the general public domain.",
+          "nextObservation": "Establish the ordering and immutability relation through arbitrary supported growth, count hints and builder reuse."
+        }
+      ],
+      "notesSha256": "8b9350b7f79cd6c1a2731ea78c89c0341f715c7f00f888464f75601ee84c6362"
+    },
+    {
+      "url": "https://github.com/apache/kafka/pull/24438",
+      "revisions": {
+        "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+      },
+      "planSha256": "f8630604a33a4a011ae44a0b983f57831b1c355f72234f1a8f54068cc6417c3c",
+      "originalBriefAt": "d922a095f80f2aa6432b55376e8de2e8beaa5a28",
+      "upstream": null,
+      "targetAttemptStops": [],
+      "openObligations": [
+        {
+          "id": "general",
+          "role": "Formal obligation",
+          "statement": "Keep the build-scan key out of JUnit's Gradle setup",
+          "domain": "All supported public inputs, configurations and operation histories at this entry.",
+          "basis": "KAFKA-21691 and the PR say JUnit scan uploads were already deferred. The landed diff removes only the JUnit setup input. Counting references throughout the workflow would still find the key in other jobs. The arguments, matrix and conditions above are observable from the two committed documents. Actual CI scheduling and successful publication remain unmeasured. The page-two omission is a separate prediction about the unchanged completion workflow.",
+          "control": "q3",
+          "falsifier": "An in-domain caller observation contradicting the public contract.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/24aeebefa74203e6c21a9be91546211c98a1696174125d2cd176581c21755995.json",
+            "job": "20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af",
+            "sha256": "d5877d836331c9adee7685b381e3648d988e82b93c57202d668543dc4ebc237a"
+          },
+          "firstOperation": "The finite histories do not exhaust the general public domain.",
+          "nextObservation": "Bind the artifact identity and download outcome to an actual hosted completion run. The recorded comparisons use symbolic matrix rows and synthetic pages."
+        }
+      ],
+      "notesSha256": "1ef156e83004e10124f889bfbe86ac36969ea83452616e6c2001ba001a59c09f"
+    },
+    {
+      "url": "https://github.com/apache/kafka/pull/24440",
+      "revisions": {
+        "parent": "8cdab7aace97151927a14ad99899979bf418cb02",
+        "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+      },
+      "planSha256": "70be6d21c659a04084abd437967a8fcb04c5b3194767c7c274a1da2992f7c45f",
+      "originalBriefAt": "2512c1c5b39ce4b0f7155f7d6dba55700064128b",
+      "upstream": {
+        "job": "20261201-170000-java-pr-intake-2026-kafka-24440-landed-t-601f9836",
+        "jobReceiptSha256": "66e631b8e9f87ecd1481970c4a2f9f037df313cfe0b932ce8af274f44d74ed3f",
+        "readiness": "c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e",
+        "reports": [
+          {
+            "stage": "fix",
+            "revision": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+            "file": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/upstream-tests/tests-fix.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-fix.json",
+            "sha256": "85a889327f8a1312f04d9a88653bc5cfa96227943d811fff839717ee7b1ea158",
+            "executed": 135,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          },
+          {
+            "stage": "parent",
+            "revision": "8cdab7aace97151927a14ad99899979bf418cb02",
+            "file": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/upstream-tests/tests-parent.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-parent.json",
+            "sha256": "0cd3346ea43513e756970b2b6c6b1573275f34c4001eeea631de03b443fecb0e",
+            "executed": 135,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 0
+          },
+          {
+            "stage": "transplant",
+            "revision": "8cdab7aace97151927a14ad99899979bf418cb02",
+            "file": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/upstream-tests/tests-transplant.json",
+            "collectorOutput": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-transplant.json",
+            "sha256": "a1eb88e2f37397bedc2362019459827a76a0daa30bfa3304651868128747b4d0",
+            "executed": 0,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "buildExit": 1,
+            "testSource": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+            "verdict": "does-not-build"
+          }
+        ]
+      },
+      "targetAttemptStops": [],
+      "openObligations": [
+        {
+          "id": "general",
+          "role": "Formal obligation",
+          "statement": "Preserve epochs, assignments and protocol preference during classic-group conversion",
+          "domain": "All supported public inputs, configurations and operation histories at this entry.",
+          "basis": "The moved test checks a stable member and a separately recreated topic. In testBuild the expected target contains only foo although the current assignment contains foo and bar, and the assertions omit targetAssignment(). The recreated-topic test checks both maps. These tests motivate reading target, current and emitted records separately. The PR supplies no successful migration of overlapping owners. The duplicate-owner prediction is independent of which member the classic group visits first.",
+          "control": "q3",
+          "falsifier": "An in-domain caller observation contradicting the public contract.",
+          "controlEvidence": {
+            "receipt": "runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/07782cae4e6a36f0feca535347b55341f921588cb832e272b57ce2f9bb395d02.json",
+            "job": "20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7",
+            "sha256": "9d430a4a5827608eb335a9316dd041b01fdf4e4f7a843c38e98e12e7cd5d1b5f"
+          },
+          "firstOperation": "The finite histories do not exhaust the general public domain.",
+          "nextObservation": "Bind other supported classic-group states and membership histories to the converted ownership and the records replayed by the coordinator."
+        }
+      ],
+      "notesSha256": "48cec6f0dc040e16856edb6b0f1b26e7993e2c7599ea717c6e15a445e9411703"
+    }
+  ],
+  "totals": {
+    "comparisons": 10,
+    "originalTestSummaries": 21,
+    "fixTestExecutions": 342193,
+    "parentTestExecutions": 341345,
+    "openObligationsWithControl": 15,
+    "transplantTestExecutions": 9270,
+    "transplants_does-not-build": 2,
+    "transplants_fails": 1
+  }
+}

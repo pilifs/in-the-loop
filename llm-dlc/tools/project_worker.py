@@ -201,47 +201,52 @@ def run_public(plan, handoff, task, asset, out, work, result):
     result["rows"] = [{"claim": row["id"], "kind": "finite", "side": row["side"], "outcome": row["outcome"]}
                       for deployment in measured["deployments"].values() for row in deployment["observations"]]
     if spec := plan["route"].get("formalAttempt"):
-        classes = work / "checker-caller"
-        classes.mkdir()
-        before = os.pathsep.join(str(cache / f["file"]) for f in bound["pins"]["parent"])
-        subprocess.run([jdk / "bin/javac", "-parameters", "-cp", before, "-d", classes,
-                        *sorted((asset / "caller").rglob("*.java"))], check=True)
-        for side, cp in bound["pins"].items():
-            classpath = os.pathsep.join(str(cache / a["file"]) for a in cp)
-            samples = []
-            if replay := spec.get("replay"):
-                for args in replay["inputs"]:
-                    measured = subprocess.run([jdk / "bin/java", "-cp", str(classes) + os.pathsep + classpath,
-                                               replay["main"], *args], text=True, capture_output=True, timeout=15, check=True)
-                    value = measured.stdout.strip()
-                    if value not in ("true", "false"):
-                        raise Problem("a registered boolean JVM readback returned an unexpected value")
-                    samples.append({"args": args, "value": value == "true"})
-            invocation = [os.environ["JVMCONTRACT"], "prove", spec["entry"], "--classes", str(classes),
-                          "--classpath", classpath, "--engine", "native",
-                          "--gaps", "strict", "--assume", spec["assume"], "--assert", spec["assert"],
-                          "--timeout", "60", "--unwind", "32", "--max-array-length", "96", "--json"]
-            try:
-                run = subprocess.run(invocation, env={**os.environ, "JAVA_HOME": str(jdk),
-                           "PATH": str(jdk / "bin") + os.pathsep + os.environ["PATH"]}, capture_output=True, timeout=100)
-                code, stdout, stderr = run.returncode, run.stdout, run.stderr
-            except subprocess.TimeoutExpired as exc:
-                code, stdout, stderr = None, exc.stdout or b"", (exc.stderr or b"") + b"\nchecker wall-time limit of 100 seconds"
-            except OSError as exc:
-                code, stdout, stderr = None, b"", f"start the declared checker: {exc}".encode()
-            try:
-                verdicts = json.loads(stdout)
-            except ValueError:
-                verdicts = []
-            output = f"native-{side}.json"
-            write(out / output, {"argv": invocation, "exitCode": code, "verdicts": verdicts,
-                                 "jvmReadbacks": samples, "callerClassSha256": {p.name: digest(p.read_bytes()) for p in classes.rglob("*.class")},
-                                 "classpath": cp, "stdout": stdout.decode(errors="replace"), "stderr": stderr.decode(errors="replace")})
-            first = verdicts[0] if isinstance(verdicts, list) and verdicts else {}
-            blocker = (first.get("problem") or first.get("reason") or stderr.decode(errors="replace").strip()
-                       or f"qualify the checker candidate {first.get('verdict', 'without a verdict')} independently")
-            result["rows"].append({"claim": spec["claim"], "side": side, "kind": "open",
-                                   "blocker": str(blocker)[:900], "receipt": f"runs/{result['job']}/{output}"})
+        run_native_attempt(spec, asset, jdk, cache, bound["pins"], work, out, result)
+
+
+def run_native_attempt(spec, asset, jdk, cache, pins, work, out, result):
+    """Record the strict checker and independent JVM readbacks on each registered original classpath."""
+    classes = work / "checker-caller"
+    classes.mkdir()
+    before = os.pathsep.join(str(cache / f["file"]) for f in pins["parent"])
+    subprocess.run([jdk / "bin/javac", "-parameters", "-cp", before, "-d", classes,
+                    *sorted((asset / "caller").rglob("*.java"))], check=True)
+    for side, cp in pins.items():
+        classpath = os.pathsep.join(str(cache / a["file"]) for a in cp)
+        samples = []
+        if replay := spec.get("replay"):
+            for args in replay["inputs"]:
+                measured = subprocess.run([jdk / "bin/java", "-cp", str(classes) + os.pathsep + classpath,
+                                           replay["main"], *args], text=True, capture_output=True, timeout=15, check=True)
+                value = measured.stdout.strip()
+                if value not in ("true", "false"):
+                    raise Problem("a registered boolean JVM readback returned an unexpected value")
+                samples.append({"args": args, "value": value == "true"})
+        invocation = [os.environ["JVMCONTRACT"], "prove", spec["entry"], "--classes", str(classes),
+                      "--classpath", classpath, "--engine", "native",
+                      "--gaps", "strict", "--assume", spec["assume"], "--assert", spec["assert"],
+                      "--timeout", "60", "--unwind", "32", "--max-array-length", "96", "--json"]
+        try:
+            run = subprocess.run(invocation, env={**os.environ, "JAVA_HOME": str(jdk),
+                       "PATH": str(jdk / "bin") + os.pathsep + os.environ["PATH"]}, capture_output=True, timeout=100)
+            code, stdout, stderr = run.returncode, run.stdout, run.stderr
+        except subprocess.TimeoutExpired as exc:
+            code, stdout, stderr = None, exc.stdout or b"", (exc.stderr or b"") + b"\nchecker wall-time limit of 100 seconds"
+        except OSError as exc:
+            code, stdout, stderr = None, b"", f"start the declared checker: {exc}".encode()
+        try:
+            verdicts = json.loads(stdout)
+        except ValueError:
+            verdicts = []
+        output = f"native-{side}.json"
+        write(out / output, {"argv": invocation, "exitCode": code, "verdicts": verdicts,
+                             "jvmReadbacks": samples, "callerClassSha256": {p.name: digest(p.read_bytes()) for p in classes.rglob("*.class")},
+                             "classpath": cp, "stdout": stdout.decode(errors="replace"), "stderr": stderr.decode(errors="replace")})
+        first = verdicts[0] if isinstance(verdicts, list) and verdicts else {}
+        blocker = (first.get("problem") or first.get("reason") or stderr.decode(errors="replace").strip()
+                   or f"qualify the checker candidate {first.get('verdict', 'without a verdict')} independently")
+        result["rows"].append({"claim": spec["claim"], "side": side, "kind": "open",
+                               "blocker": str(blocker)[:900], "receipt": f"runs/{result['job']}/{output}"})
 
 
 def main(directory):

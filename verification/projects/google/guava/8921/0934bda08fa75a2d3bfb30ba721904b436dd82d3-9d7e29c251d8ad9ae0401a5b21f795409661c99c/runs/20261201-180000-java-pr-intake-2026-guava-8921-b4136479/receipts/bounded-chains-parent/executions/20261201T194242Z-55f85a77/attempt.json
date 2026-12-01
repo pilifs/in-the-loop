@@ -1,0 +1,44 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261201T194242Z-55f85a77",
+  "task": "bounded-chains-parent",
+  "claimKey": "c29b2c2380294466",
+  "revisions": [
+    "parent"
+  ],
+  "startedAt": "2026-12-01T19:42:42.352133+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 60
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261201-180000-java-pr-intake-2026-guava-8921-b4136479",
+  "sourceCommit": "0fd47ac3c67ca4792916a0c6bb3a835d9bf3af29",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    }
+  ],
+  "status": "refused",
+  "lastCompletedStage": "planned",
+  "refusal": {
+    "interface": "prepare",
+    "owner": "example-targets-runtime",
+    "reason": "revision parent is failed, not artifacts-ready",
+    "stage": "build",
+    "diagnostic": "javac-driver failed (exit 2): /home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7/bin/javac --release 21 -encoding UTF-8 -parameters -implicit:none -d /tmp/guava-chain-4s9cjcgz/target/20261201T194242Z-55f85a77/prepare/parent/classes/driver -cp /tmp/guava-chain-4s9cjcgz/target/20261201T194242Z-55f85a77/prepare/parent/parent.jar:/tmp/guava-chain-4s9cjcgz/target/20261201T194242Z-55f85a77/prepare/parent/libraries/guava-parent.jar /home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8921-b4136479/001-20a2ea/work/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/controls/ChainControl.java\nerror: release version 21 not supported\nUsage: javac <options> <source files>\nuse --help for a list of possible options"
+  },
+  "injected": false,
+  "endedAt": "2026-12-01T19:42:43.431227+00:00"
+}

@@ -1,0 +1,299 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/pull/16982",
+  "kind": "landed",
+  "summary": "Resume bulk scoring at the next document window",
+  "revisions": {
+    "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+    "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+  },
+  "compare": "https://github.com/apache/lucene/compare/a20960887bdb3fd760e04e7d60da5ce18251ae9a...99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+  "submittedHead": "4bbbc33ca8d4e0420615a0df8f409405d87c80cb",
+  "targetTip": "c1eb27be5ef6d50483b326e11d3b13bc4ed964cd",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/lucene#16982.1",
+      "role": "Intent",
+      "domain": "Starting at 0, score consecutive windows of widths `[1,3]`",
+      "statement": "Both emit `[0]` and return 1, then emit `[1,2,3]` and return END.",
+      "basis": "Every ID in `[0,4)` matches. A half-open window excludes its upper bound. The next match is exactly 1, so the first return is bounded both above and below by 1.",
+      "falsifier": "A duplicate, missing or out-of-order ID, an ID in the wrong window, or a different return.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0]->1|[1, 2, 3]->END"
+        },
+        "fix": {
+          "return": "[0]->1|[1, 2, 3]->END"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0]->1|[1, 2, 3]->END"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0]->1|[1, 2, 3]->END"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406",
+        "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/bdcaeefa187561367dd9d896c64a3933fe9abb97f6944518bbd9e8b1d6ca2205.json",
+        "changePlan": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/lucene#16982.2",
+      "role": "Variation",
+      "domain": "Reverse only the width sequence to `[3,1]`. Windows still advance from 0.",
+      "statement": "Both emit `[0,1,2]` and return 3, then emit `[3]` and return END.",
+      "basis": "Moving the boundary to 3 leaves the same four matching IDs and makes 3 the first possible uncollected match.",
+      "falsifier": "Doc 3 appears in the first batch, doc 2 reappears in the second, or either return differs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 1, 2]->3|[3]->END"
+        },
+        "fix": {
+          "return": "[0, 1, 2]->3|[3]->END"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 1, 2]->3|[3]->END"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 1, 2]->3|[3]->END"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406",
+        "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/ee21739e7d6179d26ac9b7806280f76e9bd58cc240c5428bd8f913f27d8b7252.json",
+        "changePlan": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/lucene#16982.3",
+      "role": "Control",
+      "domain": "Score the single window `[0,4)` on a fresh receiver.",
+      "statement": "Both collect `[0,1,2,3]` in order and return END.",
+      "basis": "The complete match list for `all(4)` is known independently of how the request is partitioned.",
+      "falsifier": "A different ordered list or a finite continuation.",
+      "control": "Independent expected readback: The complete match list for `all(4)` is known independently of how the request is partitioned.",
+      "expected": {
+        "parent": {
+          "return": "[0, 1, 2, 3]->END"
+        },
+        "fix": {
+          "return": "[0, 1, 2, 3]->END"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 1, 2, 3]->END"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0, 1, 2, 3]->END"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406",
+        "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/299db79150d178d379ac6e03453a771fc68d700a41cf5ad3c309ba8cf3cd8fff.json",
+        "changePlan": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/lucene#16982.4",
+      "role": "Challenge",
+      "domain": "Keep the first window `[0,1)`. Advance the second minimum past the saved continuation and score `[2,4)`.",
+      "statement": "Both emit `[0]` and return 1, then emit `[2,3]` and return END.",
+      "basis": "The next-call precondition admits a gap. Doc 1 is a real match, but belongs to neither requested interval.",
+      "falsifier": "Emitting doc 1 on resumption, dropping doc 2, or restarting collection from 0.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0]->1|[2, 3]->END"
+        },
+        "fix": {
+          "return": "[0]->1|[2, 3]->END"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0]->1|[2, 3]->END"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[0]->1|[2, 3]->END"
+          },
+          "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406",
+        "receipt": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/2917a42cdc622fc7f30805e9e0e239276fb93c9ffcc4653c5aaa89229a4617bf.json",
+        "changePlan": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Resume bulk scoring at the next document window",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR links the existing windowed use by `TimeLimitingBulkScorer` and the assertions introduced by #7246. It attributes the separate `DrillSidewaysScorer` fix to #16981. The single submitted change and the landed diff add exactly the same five comment lines. These public expectations apply on both revisions. A count of four hides reordered or misplaced hits. The caller's trace measures collection and continuation, while redundant internal work could remain invisible.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The finite histories do not exhaust the general public domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "d922a095f80f2aa6432b55376e8de2e8beaa5a28",
+      "finishedAt": "2026-12-01T18:17:28+00:00",
+      "receiptSha256": "d779f54fe08643f552d930433945130585168fcec7c27c8b2683a3748157ce16",
+      "specification": "../../../../../jobs/2026/12/01/20261201-180000-java-pr-intake-2026-lucene-16982-71842406.json",
+      "changePlan": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/result.json",
+      "evidence": "runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37.json",
+        "job": "20261201-170000-java-pr-intake-2026-lucene-16982-landed-5010ee61",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1373.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "445c9a5ead2a7a67de27e0fedf5c1428ab9946bd1b3f1f01ca9f7dfee02b7a9e"
+  }
+}

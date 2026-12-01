@@ -1,0 +1,147 @@
+{
+  "schema": "project-runtime-binding/v1",
+  "case": "kafka-24440",
+  "revisions": {
+    "parent": "8cdab7aace97151927a14ad99899979bf418cb02",
+    "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+  },
+  "firstOperation": "Match whole-archive digests across the two independently built original Gradle inventories.",
+  "offline": {
+    "key": "c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397",
+    "job": "20261201-180608-resolve-c0d0a1193c97-kafka-24440-ordered"
+  },
+  "consumer": {
+    "job": "20261201-170000-java-pr-intake-2026-kafka-24440-caller-r-ac065c92",
+    "receiptSha256": "78e083fe5085f3f357b3fe32dfa317b6990a86488634262246cf5163ffd681ec"
+  },
+  "upstreamTestReadiness": "c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e",
+  "sides": {
+    "parent": {
+      "offlineManifestSha256": "fe30adc7e629c4d3c04dfee2fd98c8ee2243b583c8e30bf4cbce2cca598b113a",
+      "consumerManifestSha256": "e3655cba13032bf143348333c56500c7144c589cf63ed334bbd36efec97f40f2",
+      "consumerManifest": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/caller-runtime/artifacts-parent.json",
+      "mismatches": [
+        {
+          "jar": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "70fe5656462d2f35c2815446f727c1040acb06c53b4b1c1a1caf521ca7a67026",
+          "consumerSha256": "dc29f184ac3a112b0183bcf5f9c662e61911658a51615015a89f13304263e5ca"
+        },
+        {
+          "jar": "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "3a4109b2e5a190dee74a9db3add4f386e9ca4f4c002440b1f8e50e1c8bd21419",
+          "consumerSha256": "2bca7613285b70d8819df37a6125363e8f1171ec53add5ab23351e47130f3147"
+        },
+        {
+          "jar": "kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "3d1eb22458b5f1eeab8e64aba88916d7fb5c9baa2b30f50c27dd376bdc9898b9",
+          "consumerSha256": "054fa3a703560306815c391de1e350033a222efef4ffa2fdcac1f60250a623d2"
+        },
+        {
+          "jar": "kafka-raft-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "ed6f2b4a84c54438e1acd2b5c770ec36597f32f821b4f127cc77a43ce0dbc404",
+          "consumerSha256": "37ebe17854141a355ab3ee195d098098de9eb05f9a4d9e820eadcab5ed3a338a"
+        },
+        {
+          "jar": "kafka-storage-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "bf61069050077dd36be9a520ac9ca850dd683063f7642b555553647f3593d761",
+          "consumerSha256": "f8c987fe010042481520b032e55ba06ff27f038b5a30b2670057fbc9d8f31f25"
+        },
+        {
+          "jar": "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "0bb95ca6764622f358d760a72ad1b6c606dfd25845905682d9ff4ef2fe17bda5",
+          "consumerSha256": "cc54d884ef0fda07892f5f32c08b85c7f2a741e33b02431685d80d7e4fadd5b1"
+        },
+        {
+          "jar": "kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "6d318b327dd8c5f87e9e0e17b482ef6d7edbef7004ac4eecf24ef5b796b7b37a",
+          "consumerSha256": "90a663d09c8824852ba4933738945de1e4998c23b9aa71f8393ca3b53e7d490b"
+        },
+        {
+          "jar": "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "09f4736dd253a7fdc99bfa412485427c667a08f4bfc5ec31c4879dd54698d72f",
+          "consumerSha256": "27b492cc59c4792153cfb62e7dd338eb070da66b8ea17092f24e084a04f828cd"
+        },
+        {
+          "jar": "kafka-clients-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "538fa515b843607c58e5d3ed032a15edc4bcfec3bc42b549da3bf8c6154f56d1",
+          "consumerSha256": "a9d3c4c4438102523ad264a57738b75f876faca805e95d0e991bf1037d90bba6"
+        }
+      ],
+      "upstreamModuleComparison": [
+        {
+          "jar": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "upstreamOfflineSha256": "c6c9f21f51b02b9e29c5ed3e566c4ddaa6302c68a812f8af5af1063fbad5bcc4",
+          "exportOfflineSha256": "70fe5656462d2f35c2815446f727c1040acb06c53b4b1c1a1caf521ca7a67026",
+          "matchingMembers": 407,
+          "memberListSha256": "e25c619da41a644e76faba205dbf743927e7a78d90c60afd60fc3f35b88f10e6"
+        }
+      ]
+    },
+    "fix": {
+      "offlineManifestSha256": "a0c6a8457cda16d9b12e047519d16702b52c535b1f3ecc89a2d467e6fe5a53e7",
+      "consumerManifestSha256": "25590e09e30baf41f53076c91b0980d48a8ae4b390cd8a4ad0e95edbab9a979d",
+      "consumerManifest": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/caller-runtime/artifacts-fix.json",
+      "mismatches": [
+        {
+          "jar": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "2c5c62eae4cfb2280c9a5363924fd990ecfd9a01577c32a0b815456263c6e844",
+          "consumerSha256": "ad9e9bd5030974e800ddbcfb852970cc0f87a4312b382e45ad35f3f42a98c35f"
+        },
+        {
+          "jar": "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "2daf623eeee1a85a2731f316c4d5d29869ddd872e4ee0647950b0fbccec3870b",
+          "consumerSha256": "583870e06ed1c3ad7733846bb1d542c175ca164464e4970e178895167b7bdf88"
+        },
+        {
+          "jar": "kafka-metadata-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "22f012953632d726c8a85c523f0cd19881032a282cc167e8bbec1776881bab2f",
+          "consumerSha256": "4ec526a376a732f718c9b32b256387ba15c6ea6d49b324f565ca4db7d1e279f8"
+        },
+        {
+          "jar": "kafka-raft-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "51da44906287dc9613951e96fe7e461bac9437b4020d57d167df7a205680cb4c",
+          "consumerSha256": "94afd4444475ec57c9200507a9d909bf2075106f9797313313c6565732920e8d"
+        },
+        {
+          "jar": "kafka-storage-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "71e18a4143d7ae3817f01d1452095d5b0f3afeba117619f8d81d7f663690d6b4",
+          "consumerSha256": "f3ade63e82d87c5b32a2543d61a739515fe832860f59313910da148859b295b0"
+        },
+        {
+          "jar": "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "cbaf8a6fdf32703660aeae61ce813b1f8bce97745b69175c6545aea41b2479ca",
+          "consumerSha256": "4b0603d4eed36c26c915d88e8697d715e688eb2de7056db823c14c13951a493e"
+        },
+        {
+          "jar": "kafka-server-common-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "7dcfaa5d0feccf1950d4b4514ef6b0e74397a571e020cfab6939912f5dba2318",
+          "consumerSha256": "429e048b44a64ea75b25cae9507ef57aa60e856559537fcd2cc6e22332e8a238"
+        },
+        {
+          "jar": "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "f58cc38f5217e8b9d628f09c0599e43685c7ed86e25fca0491ba4d0cb6b477d6",
+          "consumerSha256": "7952a941a91ace51e65f7c8b55557cbf9566abead5fff6d78e74f9b9fbfafeb3"
+        },
+        {
+          "jar": "kafka-clients-4.5.0-SNAPSHOT.jar",
+          "offlineSha256": "224b9cd0892b88afcb7b00479081f03fef9894d76e46fdbf7c5b98761344cb40",
+          "consumerSha256": "7fcaa0d5b8e5106e438fd8c15d0304bc32e0dd3b1680b35e8dd69607bd28e3a5"
+        }
+      ],
+      "upstreamModuleComparison": [
+        {
+          "jar": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+          "upstreamOfflineSha256": "4fe3589ccb9eb2f1afc9fa3a0e4e4c60dd6ff8cb9eee170bfaf8a87c6a8328ec",
+          "exportOfflineSha256": "2c5c62eae4cfb2280c9a5363924fd990ecfd9a01577c32a0b815456263c6e844",
+          "matchingMembers": 408,
+          "memberListSha256": "6d5eee9b9f755435efe70b6e8c8f5bac14659286eef416613118fb71aadbbfa8"
+        }
+      ]
+    }
+  },
+  "retainedRuntime": {
+    "key": "c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d",
+    "operation": "verification/readiness/c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d.json",
+    "basis": "The task copies each archive from the successful offline export after checking the original inventory and every SHA-256. The proof job checks the copied bytes again."
+  }
+}

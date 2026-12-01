@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/google/guava/pull/8920",
+  "revisions": {
+    "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+    "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+  },
+  "entry": "Call `ImmutableListMultimap.<String,Integer>builderWithExpectedKeys(1)`. Put `A=1,B=2,A=3,C=4` in that order and call `build()`. Iterate `keySet()`, then `entries()`, retaining encounter order. The hint underestimates the three distinct keys. Repeated A values exercise a different ordering rule within the first key group. Use a fresh builder per history.",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Positive hint 1 and the four specified puts",
+      "prediction": "Both yield keys `[A,B,C]` and entries `[A=1,A=3,B=2,C=4]`.",
+      "basis": "Group keys by first encounter. Retain the order of values within each group even when another key intervenes between two puts.",
+      "refutation": "An exception when the hint is exceeded, an entry in a different position, or a missing value.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        },
+        "fix": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the put sequence to `C=4,A=3,B=2,A=1`",
+      "prediction": "Both yield keys `[C,A,B]` and entries `[C=4,A=3,A=1,B=2]`.",
+      "basis": "Reversal changes both the first encounter of keys and the order of A’s two values.",
+      "refutation": "Keys appear sorted or in the previous order, or A’s values remain `[1,3]`.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+        },
+        "fix": {
+          "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Change only the hint to 0 on the original fixture",
+      "prediction": "Both yield `[A,B,C]` and `[A=1,A=3,B=2,C=4]`.",
+      "basis": "Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent.",
+      "refutation": "A different sequence solely from choosing the zero hint.",
+      "control": "Independent expected readback: Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent.",
+      "expected": {
+        "parent": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        },
+        "fix": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Retain the original built result. On its builder append `B=5` and a duplicate `A=1`, then build again.",
+      "prediction": "On both pins the first result still yields `[A=1,A=3,B=2,C=4]`. The second yields `[A=1,A=3,A=1,B=2,B=5,C=4]`.",
+      "basis": "Each built list multimap is immutable. Builder reuse appends within existing groups, including duplicate mappings, without moving the keys.",
+      "refutation": "The first snapshot changes, the duplicate disappears, or B shifts position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+        },
+        "fix": {
+          "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+        }
+      }
+    }
+  ]
+}

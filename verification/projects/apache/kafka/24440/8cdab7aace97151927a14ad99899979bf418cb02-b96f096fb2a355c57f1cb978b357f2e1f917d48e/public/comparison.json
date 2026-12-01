@@ -1,0 +1,151 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/kafka/pull/24440",
+  "revisions": {
+    "parent": "8cdab7aace97151927a14ad99899979bf418cb02",
+    "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+  },
+  "entry": "Construct a stable classic consumer group G at generation 10 with member M and the selected protocol `range`. Give M a join protocol collection in preference order [range, roundrobin]. Both entries carry the same serialized subscription to T. Use `ConsumerProtocol.serializeAssignment` for its last assignment [T/0, T/2] with empty user data. The metadata image gives T a fixed UUID and two partitions, numbered 0 and 1. Use a fresh log context, snapshot registry and mutable empty topic-hash cache. Use the corresponding public entry on each revision, parent `ConsumerGroup.fromClassicGroup(log,registry,G,hashes,image)`, landed `new ClassicGroupConverter(log,registry).withClassicGroup(G).withTopicHashCache(hashes).withMetadataImage(image).build()`. Read the resulting group by member ID and topic UUID. Use scalar membership and epoch lookups at partition numbers 0, 1, 2 in that order.",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Convert the one-member group and read group epoch, target epoch, member epoch, target partition membership, current partition epochs and stored classic protocol names",
+      "prediction": "Both give epochs [10,10,10], membership [true,false,false], current epochs [10,−1,−1], names [range,roundrobin]. M's current assignment contains T/0 at epoch 10 and has no T/1 or T/2.",
+      "basis": "A stable group's existing generation carries forward. Only T/0 was assigned and still exists. The two join preferences are retained for the classic member.",
+      "refutation": "Target and current disagree on partition 0, a stale partition survives, or the returned preference order changes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"
+        },
+        "fix": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only M's join protocol collection to [roundrobin,range], retaining both metadata byte arrays and the selected protocol range",
+      "prediction": "Both return names [roundrobin,range]. The three epochs and both partition vectors remain exactly as in the intent.",
+      "basis": "Both subscriptions describe the same topic. Reordering preferences changes stored priority while leaving the previously assigned partitions and generation intact.",
+      "refutation": "Either result rewrites the names in the original order or changes ownership or epochs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[roundrobin, range]"
+        },
+        "fix": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[roundrobin, range]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use Kafka's zero-length assignment bytes for an unsynced classic member, retaining the main subscription and protocol order",
+      "prediction": "Both return M with epochs [10,10,10], names [range,roundrobin], target membership [false,false,false] and current epochs [−1,−1,−1].",
+      "basis": "A joined member can have no assignment yet. Its membership metadata and subscription still exist.",
+      "refutation": "A decoding error or any reported ownership.",
+      "control": "Independent expected readback: A joined member can have no assignment yet. Its membership metadata and subscription still exist.",
+      "expected": {
+        "parent": {
+          "return": "[10, 10, 10]|[false, false, false]|[-1, -1, -1]|[-1, -1, -1]|[range, roundrobin]"
+        },
+        "fix": {
+          "return": "[10, 10, 10]|[false, false, false]|[-1, -1, -1]|[-1, -1, -1]|[range, roundrobin]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "On the unchanged intent result call createConsumerGroupRecords into a fresh list and inspect the records and their payloads",
+      "prediction": "Both append these five records in order — M's subscription, G's epoch, M's target assignment, G's target-assignment metadata, M's current assignment. The first retains [range,roundrobin]. Both assignment records name only T/0. The group and assignment epochs are 10.",
+      "basis": "Recovery needs the subscription and group metadata as well as both assignment views. A correct in-memory member alone cannot establish what will be replayed.",
+      "refutation": "Missing, reordered or extra records, a different protocol order, or a persisted target/current partition missing from its counterpart.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ConsumerGroupMemberMetadataKey=[range, roundrobin]|ConsumerGroupMetadataKey=10|ConsumerGroupTargetAssignmentMemberKey=[T[0]]|ConsumerGroupTargetAssignmentMetadataKey=10|ConsumerGroupCurrentMemberAssignmentKey=10/[T[0]]"
+        },
+        "fix": {
+          "return": "ConsumerGroupMemberMetadataKey=[range, roundrobin]|ConsumerGroupMetadataKey=10|ConsumerGroupTargetAssignmentMemberKey=[T[0]]|ConsumerGroupTargetAssignmentMetadataKey=10|ConsumerGroupCurrentMemberAssignmentKey=10/[T[0]]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Add member N with the same two protocols and an otherwise valid serialized assignment containing T/0, also claimed by M. Convert the group.",
+      "prediction": "Both are predicted to throw IllegalStateException naming T's UUID, partition 0 and the already-held epoch 10. No converted group returns.",
+      "basis": "A single partition can have at most one owner. The converter updates members independently at epoch 10. The second attempt to install that epoch for an already owned partition is rejected. The PR reserves single-owner resolution for later work.",
+      "refutation": "Either conversion returns a group with one resolved owner or returns a group with two owners, or a different error occurs before the ownership conflict.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|Cannot set the epoch of T-0 to 10 because the partition is still owned at epoch 10"
+        },
+        "fix": {
+          "return": "IllegalStateException|Cannot set the epoch of T-0 to 10 because the partition is still owned at epoch 10"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "args": [
+        "6"
+      ],
+      "history": "Give M session timeout 500 ms. After conversion, retain the returned member, read its classicProtocolSessionTimeout(), call classicMemberMetadata().orElseThrow().setSessionTimeoutMs(777) on that member, then read the timeout again through the group's member lookup.",
+      "prediction": "Both are predicted to report [500,777] even though the coordinator received no update. The source classic member should still report 500.",
+      "basis": "ConsumerGroupMember documents itself as immutable. Its public metadata accessor returns the stored mutable classic metadata value, and timeout lookup reads that value.",
+      "refutation": "The setter cannot affect the converted member or its timeout still reads 500 after mutation.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "500|777|500"
+        },
+        "fix": {
+          "return": "500|777|500"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Narrower obligation",
+      "args": [
+        "7"
+      ],
+      "history": "Convert the otherwise ordinary one-member group using the first adapter, whose valid partitions return immutable empty rack lists.",
+      "prediction": "Both conversions throw UnsupportedOperationException during the metadata hash computation when sorting the rack list.",
+      "basis": "Kafka sorts the list supplied by TopicMetadata.partitionRacks. The earlier adapter returned List.of() and the KRaft implementation returns a mutable list for an existing partition.",
+      "refutation": "A returned group, a different exception, or a failure outside the topic-hash sort.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "UnsupportedOperationException|sort=true|topicHash=true"
+        },
+        "fix": {
+          "return": "UnsupportedOperationException|sort=true|topicHash=true"
+        }
+      }
+    }
+  ]
+}

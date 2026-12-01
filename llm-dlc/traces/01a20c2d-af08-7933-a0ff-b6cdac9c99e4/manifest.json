@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,28 +12,28 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T16:03:03.400Z",
-  "duration_seconds": 640333,
+  "ended": "2026-12-01T20:04:50.580Z",
+  "duration_seconds": 654840,
   "stats": {
-    "turns": 58,
-    "api_calls": 9432,
-    "tool_calls": 22968,
-    "tool_errors": 480,
-    "compactions": 40,
+    "turns": 60,
+    "api_calls": 9868,
+    "tool_calls": 23906,
+    "tool_errors": 497,
+    "compactions": 41,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 12780018,
-      "output_tokens": 5605571,
-      "cache_read_input_tokens": 2613595904,
+      "input_tokens": 13237380,
+      "output_tokens": 5850724,
+      "cache_read_input_tokens": 2729707264,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12470,
-    "exec": 8997,
-    "apply_patch": 1214,
-    "wait": 128,
-    "sleep": 112,
+    "Bash": 12915,
+    "exec": 9423,
+    "apply_patch": 1273,
+    "wait": 129,
+    "sleep": 119,
     "send_message": 35,
     "send_message_to_user_async": 8,
     "request_user_input_async": 2,
@@ -167,9 +167,11 @@
     "examples/537-spring-manifest-dependency/caller/AssetReader.java",
     "examples/537-spring-manifest-dependency/caller/PublicCaller.java",
     "examples/schema/example.schema.json",
+    "examples/schema/result.schema.json",
     "examples/schema/target-claim.schema.json",
     "examples/tools/build.py",
     "examples/tools/scaffold_example.py",
+    "examples/tools/targets/README.md",
     "examples/tools/targets/approved_test_trace.py",
     "examples/tools/targets/blind_measure.py",
     "examples/tools/targets/blind_prediction.py",
@@ -209,6 +211,7 @@
     "examples/tools/targets/recorded_comparison.py",
     "examples/tools/targets/replay_candidate.py",
     "examples/tools/targets/resource_workflows.py",
+    "examples/tools/targets/runtime.py",
     "examples/tools/targets/runtime_jdk.py",
     "examples/tools/targets/startup_facts.py",
     "examples/tools/targets/test_change_plan.py",
@@ -216,6 +219,7 @@
     "examples/tools/targets/test_observer_review.py",
     "examples/tools/targets/test_preservation_review.py",
     "examples/tools/targets/test_recipes.py",
+    "examples/tools/targets/test_runtime.py",
     "examples/tools/targets/test_upgrade_review.py",
     "examples/tools/targets/upgrade_replay.py",
     "examples/tools/targets/workflow.py",
@@ -430,6 +434,7 @@
     "llm-dlc/tools/changes.py",
     "llm-dlc/tools/fixtures/project-build-correspondence-brief.md",
     "llm-dlc/tools/landing.py",
+    "llm-dlc/tools/project_caller_qualification.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_review.py",
@@ -464,6 +469,9 @@
     "verification/blind-caller/trace-policy.json",
     "verification/blind-caller/trace_control.py",
     "verification/experiments/java-pr-fast-follow/audit.py",
+    "verification/experiments/java-pr-intake-2026-11-30/audit.py",
+    "verification/experiments/java-pr-intake-2026-11-30/qualify_chains.py",
+    "verification/experiments/java-pr-intake-2026-11-30/recover.py",
     "verification/experiments/java-pr-project-depth/audit.py",
     "verification/experiments/java-pr-project-depth/source_runtime.py",
     "verification/experiments/proof-assembly-line/replay.py",
@@ -547,6 +555,16 @@
     "verification/product-behaviour/transfer_controls.py",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/hints.md",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public/caller/PublicCaller.java",
+    "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/WorkflowDocuments.java",
+    "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/controls/ChainControl.java",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/controls/chain_oracle.py",
+    "verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py",
+    "verification/setups/java-pr-intake-2026-11-30/case_task.sh",
+    "verification/setups/java-pr-intake-2026-11-30/export_runtime.py",
+    "verification/setups/java-pr-intake-2026-11-30/prepare_observation_jdk.py",
+    "verification/setups/java-pr-intake-2026-11-30/retain_runtime.py",
+    "verification/setups/java-pr-intake-2026-11-30/runtime.gradle",
     "verification/setups/java-pr-project-depth/case_task.sh",
     "verification/setups/pr-commons-cli-443-4dde07de0306/build.py",
     "verification/setups/spring-boot-t01-t10/case_task.sh",
@@ -673,6 +691,25 @@
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/campaign-qualify.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/class-names-implementation-check.log",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/finish_merged.py",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/bind.py",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/guava-8882.java",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/guava-8919.java",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/guava-8920.java",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/guava-8921.java",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/guava-8922.java",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/handoff.py",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/index.py",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/inventory.py",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/kafka-24425.java",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/kafka-24438.java",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/kafka-24440.java",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/kafka-24444.java",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/lucene-16982.java",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/plan.py",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/predictions.json",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/queue_rest.py",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/validation.py",
+    "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/intake-work/wait_proofs.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/l20-domain/cache_followup.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/l20-domain/describe.py",
     "~/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/l20-domain/diagnose.py",
@@ -1400,24 +1437,38 @@
     {
       "index": 40,
       "started": "2026-12-01T15:57:27.718Z",
-      "ended": "2026-12-01T16:03:03.400Z",
-      "turns": 1,
-      "api_calls": 10,
+      "ended": "2026-12-01T19:37:26.719Z",
+      "turns": 3,
+      "api_calls": 299,
       "usage": {
-        "input_tokens": 55205,
-        "output_tokens": 10645,
-        "cache_read_input_tokens": 564096,
+        "input_tokens": 386958,
+        "output_tokens": 203268,
+        "cache_read_input_tokens": 97450112,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 74421
+      "peak_context_tokens": 549840
+    },
+    {
+      "index": 41,
+      "started": "2026-12-01T19:37:26.760Z",
+      "ended": "2026-12-01T20:04:50.580Z",
+      "turns": 0,
+      "api_calls": 147,
+      "usage": {
+        "input_tokens": 125609,
+        "output_tokens": 52530,
+        "cache_read_input_tokens": 19225344,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 180686
     }
   ],
   "log": {
-    "sha256": "16f4b08c643fa01e7dcfc6e9e85e7e1bf880e62322a6e8a1a174c56165d4974f",
-    "bytes": 153388097,
-    "lines": 74331,
-    "gzip_bytes": 27913614,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/16f4b08c643fa01e7dcfc6e9e85e7e1bf880e62322a6e8a1a174c56165d4974f.jsonl.gz"
+    "sha256": "8a071e4884f1ec779f2e28b5e0e842211a7fdc23cad4f890b643933736f3c4c0",
+    "bytes": 160228655,
+    "lines": 77625,
+    "gzip_bytes": 29167870,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/8a071e4884f1ec779f2e28b5e0e842211a7fdc23cad4f890b643933736f3c4c0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5959,6 +6010,102 @@
       "summary": "Publish all 50 Java project-depth proof reviews",
       "body": "The change-plan route established 188 of the 217 original questions on their registered finite domains. Twenty-five of the 29 open questions have separately established source projections, three parent JVM observations contradict the frozen forecasts, and one internal Lucene generation cutoff remains unbound. All 31 separately registered questions passed, every comparison has a qualified independent control, and all 50 wider API obligations remain open.\n\nAll 50 latest jobs and all 54 proof attempts passed. The audit compared 508 original outputs (12,003,386 bytes) with their collector digests and checked 2,136 Git source-file digests across 18 supplemental deployments. All 50 public reports reopened by URL and landed revision, all 1,314 review and 67 index links resolved, and all 84 affected Python suites passed. The index and per-PR reports retain first attempts, shared qualification limits and exact build scope.",
       "log_sha256": "ad7b56d9788da589efd53f08849004172565ad3b42748d1f13864cdbbb08bf08"
+    },
+    {
+      "change_id": "vqsxkxssnuxsmnsutzztlylmnvkyvwln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register ten Java intake comparisons (verification pending)",
+      "body": "Bind all 47 questions and ten wider obligations to the original input lock, verify the ten Git parent pairs and recover nine offline test handoffs. The workflow-only change has both original YAML documents in scope. All 37 affected suites passed.\n\nJobs 9d2f6e57, f738bc80, ac065c92 and 259e369c prepare the callers' missing module classpaths. c65b17b0 retains the workflow documents and 7e96001d prepares the publisher-checksummed JDK 17.0.10+7.",
+      "log_sha256": "d5e70eabd86c14b45c4f0ea095dcfc42fca6db16ac1d39fc32949dc39315bba9"
+    },
+    {
+      "change_id": "oqumpvnkktovmxvtqknpwvzxwtsotxnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze Java intake callers and queue five pairs (verification pending)",
+      "body": "Freeze the caller histories and predicted readbacks for all ten cases. Jobs 71842406, 6c823b05, ae690092, ca77531d and 00dbb9af exercise Lucene, the two Android Guava builders, JRE hashing and Kafka's workflow documents on both pins. Five callers compiled and the affected selector passed 31 suites.\n\nThe JDK preparation ran java and javac at 17.0.10+7 and checked the publisher's SHA-256. Job 3d1a293d pins that actual toolchain tree for the Guava lookup caller.",
+      "log_sha256": "0fe511f42d554b8ef45a9bd23ea8a3851dd689b7a7397d0bc3f50a2c0087c129"
+    },
+    {
+      "change_id": "wtzkpszmquqskmqyrzuwqsslzxlrmxvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep original runtime bytes and first intake reviews (verification pending)",
+      "body": "Publish the first five paired reviews. They established 23 caller questions. The Guava map-suite job 73f7bbd8 tests real generated leaves and an unchanged ordered-map control. Register the bounded root-cause predicate alongside the fresh-loader caller, sharing the strict checker path with the original-JVM worker. All 76 affected suites passed. The caller compiles on the separately pinned 17.0.10+7 JDK.\n\nThe Kafka runtime handoffs stopped when independently built Gradle archives had different digests. Retain each first mismatch and verify every member of each primary offline module. Jobs b0de2580, 6b77278d and 46586a59 bind the original runtime inventories and bytes without rebuilding. Job ba093fcd binds both original Guava JARs to the named observation JDK.",
+      "log_sha256": "d7d6a944d2b9c416ae79043392b00d5874fe59eb36824ce13f5c7cada9080456"
+    },
+    {
+      "change_id": "xzmqlwwnqxzyvpkvyrpxrtoplrztmqzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the remaining Java intake histories (verification pending)",
+      "body": "The ten cases have compiled public callers. Queue f2ea1a11, cad6bb89 and fdb40e95 on the three original Kafka runtime pairs, and b45128db on the separately pinned JDK 17.0.10+7. The retained Kafka archives matched all 1,765 entries of their six primary module comparisons. All 38 affected suites passed.\n\nThe first Guava map-suite job stopped at its class-origin check on the independent direct-map control. Retain its four original parent readbacks and first-stop receipt. Job 259528ae binds the public generator shared by every history and separately checks each actual test leaf's archive.",
+      "log_sha256": "66ea5e6f58e8873dc13405eea9336ec55b133163aea71358a900773e04f3bcff"
+    },
+    {
+      "change_id": "rurlnoowwxltzywzrkzvtvtpvonrmrzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refine Kafka metadata and Guava chain proofs (verification pending)",
+      "body": "The first Kafka conversion caller reached an immutable rack list that Kafka sorts while hashing. Job db81b3e7 constructs the upstream KRaft image from real metadata records for the six original questions. A separate question keeps the earlier immutable-image behavior and checks the actual exception frames.\n\nThe Guava setup used OpenJDK 17.0.10+7. Its first qualified caller confirmed the lookup moved to the first lazy call. The strict parent checker stopped at Class.forName and the landed checker returned a verified candidate; both original JVMs passed the nine registered chain lengths. Job 3ca7f82b checks those lengths as one ordered public history. Both revised callers compiled, the full change-range selection passed 84 suites, and the follow-up selection passed 72.",
+      "log_sha256": "829d0a16fc37ce394119f112f8f50055ac1be4a9c97187cc3cb680d9fc0f72f0"
+    },
+    {
+      "change_id": "mrwrosyqvzuywwuxwnwqotpposwozqlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish ten revision-bound Java intake reviews",
+      "body": "Establish 43 of the brief's 47 questions and five separately registered finite histories. All ten unchanged controls passed. Four Kafka lifecycle questions and the broader API obligations remain open. The bounded native root-cause check stops at Class.forName on the parent and returns a verified candidate on landed. Both original JVMs return the terminal object at all nine registered chain lengths.\n\nAll ten current proof jobs passed. Keep all 13 attempts, including the failed first map-suite caller and its four partial JVM observations. The audit reopened all ten public reviews, checked the frozen registrations and 124 original output files, verified 330 classpath entries and resolved 304 local links. All 84 affected Python suites passed on the final caller revisions.",
+      "log_sha256": "69f631a71056c8b8c084fb8f87f6023a1e533b660868f9daefce24460c631379"
+    },
+    {
+      "change_id": "rowmtnztovmswvsynknzspywowxspwuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind Guava's recorded candidate to a target (verification pending)",
+      "body": "Job 0aba2d51 checks the already registered bounded root-cause predicate through the standard target route. It uses the same two original JARs, OpenJDK 17.0.10+7, caller class hashes, strict engine, unwind 32 and array bound 96. Its independent driver checks the original single-node control and every chain length in a fresh JVM.\n\nBoth target plans validated, both callers compiled to the exact previously measured classes, and all 35 affected Python suites passed. The earlier native attempts and finite comparisons remain in their job history.",
+      "log_sha256": "9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df"
+    },
+    {
+      "change_id": "zkxqopuzouquwurykltmpsqoplqlszqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load the registered Guava preparation by source path (verification pending)",
+      "body": "The first target job 0aba2d51 stopped during its import of the project preparation helper, before either checker ran. Its original collector receipt remains in the batch history. The replacement identifies the worker by SHA-256, loads the exact comparison preparation module, and retains the target journal if the route stops during preparation.\n\nBoth frozen task plans resolve with the registered bounds. A clean import selected the intended prepare function, and the new manifest command matches both the registration and worker digest. Queued job 20261201-180000-java-pr-intake-2026-guava-8921-b4136479.",
+      "log_sha256": "f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9"
+    },
+    {
+      "change_id": "mlltnokwlqvnwtxkomozzoousqmlsror",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compile fixture controls for their oldest registered JVM (verification pending)",
+      "body": "The original Java 17 Guava target retained the preparation journal showing that javac-driver requested release 21. When a fixture specifies its original compiler, prepare its support classes for the oldest declared observation JVM up to the usual fixture release. The original caller continues to use its own exact compiler and flags.\n\nFive lock tests passed, including Java 17 and 25 control selections. A synthetic fixture compiled its original, adapter and driver to classfile 61 on the case’s pinned JDK. The preceding affected test run passed all 68 suites. Job 20261201-180000-java-pr-intake-2026-guava-8921-4dbca553 retries both original deployments and seals the preparation implementation in its registration.",
+      "log_sha256": "90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07"
+    },
+    {
+      "change_id": "yyozzuuzsptlxuznovxwtylrryqsxrwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure both Guava class origins inside the original JVMs (verification pending)",
+      "body": "The next preparation reached classpath selection and refused a multiple-provider declaration on this single-provider deployment. The independent control now reads the SHA-256 of the actual code source of each loaded class. Each target keeps its journal, and a preparation refusal on one side allows the other side to run.\n\nThe new control compiles with both exact upstream JARs on the pinned JDK. Both numbered plans resolve and both original caller class hashes still match on each deployment. Job 20261201-180000-java-pr-intake-2026-guava-8921-9b29f008 checks the registered predicate.",
+      "log_sha256": "e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5"
+    },
+    {
+      "change_id": "szyztxxkrquvuptsvlwvwowllzurkosy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept revision-bound project names on target receipts (verification pending)",
+      "body": "Both Guava checkers returned, but the receipt schema rejected the case-owned target’s comparison identity. Permit the established comparison run-name format on target claims and keep the three-digit rule for ordinary examples. The case verifies its identity against the exact PR and both Git revisions before preparation.\n\nValidated an authentic target claim with its project name, rejected a partial name and a project name on a non-target claim, and retained the ordinary catalog case. The earlier per-side refusal and checker journals remain available. Job 20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b retries the two original targets.",
+      "log_sha256": "eb8cb66917521a965f5622695c79dea8034099099df9a1ffe7d002026fd97cf0"
+    },
+    {
+      "change_id": "skpoxnvrvrpqnozpoqmrnooxzowsmsrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the reopened Java intake with original tests and qualified Guava evidence",
+      "body": "On the ten original comparison pairs, 43 of 47 caller questions are established and four Kafka ownership or notification questions remain open. The reviews retain the full registered domains, controls, falsifiers and first missing observation on all 15 outstanding obligations. Recovered 21 collector-sealed upstream test summaries, four named landed Kafka regression outcomes and each target preparation failure. The upstream test transplants remain separate from caller conclusions.\n\nOn Temurin 17.0.10+7 the strict target establishes bounded terminal identity on landed Guava. The parent still stops at Class.forName in Throwables.getJla. The review checks the original upstream archives, caller class bytes, source revisions, bounds and independent fresh-JVM observations before attaching a side conclusion. Both native attempts and all earlier stops remain visible.\n\nReopened all ten public reports. The collector audit checked all 18 job registrations, 165 proof outputs, 330 classpath entries, and rejected eight substitutions of the bounds, controls, caller or upstream JAR. All ten current jobs and all 88 affected Python suites passed. The remaining four original obligations and the wider general scopes stay open.",
+      "log_sha256": "8a071e4884f1ec779f2e28b5e0e842211a7fdc23cad4f890b643933736f3c4c0"
     }
   ],
   "logs": {
@@ -6016,6 +6163,12 @@
       "gzip_bytes": 21131842,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/0c13bd0cd746502aa8d68d6c9a680e0a4c01afcc631aab471a7cddf57bbd6d91.jsonl.gz"
     },
+    "0fe511f42d554b8ef45a9bd23ea8a3851dd689b7a7397d0bc3f50a2c0087c129": {
+      "bytes": 155354506,
+      "lines": 74966,
+      "gzip_bytes": 28324803,
+      "url": null
+    },
     "11a3d39f9071659253d9e0d890f6c5ccf0b02d0755f76e581e5a5ab0613caccf": {
       "bytes": 110041328,
       "lines": 54555,
@@ -6033,12 +6186,6 @@
       "lines": 49349,
       "gzip_bytes": 18250910,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/1566d08aafeeae3dd6dd6aef16b7fa4679b618f4f75ac5ff18b16e4093507e0b.jsonl.gz"
-    },
-    "16f4b08c643fa01e7dcfc6e9e85e7e1bf880e62322a6e8a1a174c56165d4974f": {
-      "bytes": 153388097,
-      "lines": 74331,
-      "gzip_bytes": 27913614,
-      "url": null
     },
     "1794fc909be9a30ed3c12ff1283fb6dcc54b5ac1295040cc104d69569d26569e": {
       "bytes": 19056256,
@@ -6568,11 +6715,23 @@
       "gzip_bytes": 19300373,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/65ed480567338f06126f62d37ae74c6f733d938229f72cabf01db299421406ae.jsonl.gz"
     },
+    "66ea5e6f58e8873dc13405eea9336ec55b133163aea71358a900773e04f3bcff": {
+      "bytes": 156134928,
+      "lines": 75563,
+      "gzip_bytes": 28439581,
+      "url": null
+    },
     "68ff61f4ff7966d6f91506761ff8870245fbd6ba7eee84e6d89b926edf6389a0": {
       "bytes": 49998203,
       "lines": 26653,
       "gzip_bytes": 9084192,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/68ff61f4ff7966d6f91506761ff8870245fbd6ba7eee84e6d89b926edf6389a0.jsonl.gz"
+    },
+    "69f631a71056c8b8c084fb8f87f6023a1e533b660868f9daefce24460c631379": {
+      "bytes": 156632529,
+      "lines": 76045,
+      "gzip_bytes": 28506131,
+      "url": null
     },
     "6a30f77b02d19b3a8cff59ae96a281990dda9148ffc2f58418aeb65209aa0f8f": {
       "bytes": 25259646,
@@ -6748,6 +6907,12 @@
       "gzip_bytes": 6897725,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/829cba038409c1c63b70f9443b16b67954d1769ba6570d281e032892a24f88cd.jsonl.gz"
     },
+    "829d0a16fc37ce394119f112f8f50055ac1be4a9c97187cc3cb680d9fc0f72f0": {
+      "bytes": 156432343,
+      "lines": 75847,
+      "gzip_bytes": 28479672,
+      "url": null
+    },
     "836119f02aef22f6e7170c103c5443e24641094afc57c57b5cc97179bda3fe9d": {
       "bytes": 134920012,
       "lines": 65290,
@@ -6770,6 +6935,12 @@
       "bytes": 141784206,
       "lines": 68987,
       "gzip_bytes": 25779568,
+      "url": null
+    },
+    "8a071e4884f1ec779f2e28b5e0e842211a7fdc23cad4f890b643933736f3c4c0": {
+      "bytes": 160228655,
+      "lines": 77625,
+      "gzip_bytes": 29167870,
       "url": null
     },
     "8a12b1e3a997157c4e16b20074ec69602c95419935ee67ac6cde1999948ebcb7": {
@@ -6826,6 +6997,12 @@
       "gzip_bytes": 19462583,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/904be2b72c64cfdeeccbe56611a3ab35f93bba3b57305b792ed6f4d0e522210e.jsonl.gz"
     },
+    "90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07": {
+      "bytes": 159374894,
+      "lines": 76928,
+      "gzip_bytes": 29043863,
+      "url": null
+    },
     "91d547dc0336f869eb2930421a92444d7d10934ee4545fc0885c0fd68876bf3b": {
       "bytes": 132022229,
       "lines": 64349,
@@ -6849,6 +7026,12 @@
       "lines": 16914,
       "gzip_bytes": 5486475,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/93defd51f65229b730c32ecb567d3013692c656f0f1af7234e2394bdbdecceaf.jsonl.gz"
+    },
+    "9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df": {
+      "bytes": 158120141,
+      "lines": 76548,
+      "gzip_bytes": 28793601,
+      "url": null
     },
     "96ad815e211377ebef7befbfe88ea35f1ab0aea742a493cf67f227da4314f01a": {
       "bytes": 110114579,
@@ -7228,10 +7411,22 @@
       "gzip_bytes": 16087930,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/d5477a83b3cf942b2d87aa9f4acf88b2fb00cec8de44af0ea65da617588161b4.jsonl.gz"
     },
+    "d5e70eabd86c14b45c4f0ea095dcfc42fca6db16ac1d39fc32949dc39315bba9": {
+      "bytes": 155000812,
+      "lines": 74736,
+      "gzip_bytes": 28269419,
+      "url": null
+    },
     "d6f53be4a00d3c34b6ee5016d4a364a81a949bae958e0e79e9269c7d0e9f0072": {
       "bytes": 147555350,
       "lines": 71603,
       "gzip_bytes": 26874274,
+      "url": null
+    },
+    "d7d6a944d2b9c416ae79043392b00d5874fe59eb36824ce13f5c7cada9080456": {
+      "bytes": 155833519,
+      "lines": 75269,
+      "gzip_bytes": 28400510,
       "url": null
     },
     "d7ec58b3a7ef773b717d1ef06c0b49ebeab6847df98d2f92206b009c1c0229f3": {
@@ -7288,6 +7483,12 @@
       "gzip_bytes": 24964329,
       "url": null
     },
+    "e4816884b9eb062929c1be9368003e44e16f05d5a52b2579993a868fe1ca98f5": {
+      "bytes": 159521421,
+      "lines": 77028,
+      "gzip_bytes": 29066255,
+      "url": null
+    },
     "e486f5f1bf796a528ca76e9e3aa2d9e58605ec52561aa177f6be8b6c7c24d54a": {
       "bytes": 109514840,
       "lines": 54230,
@@ -7342,6 +7543,12 @@
       "gzip_bytes": 16021780,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/e8d6b46b546f0eefd29f0eb7181c002aac83224ddc5d20668886e1064fb143ba.jsonl.gz"
     },
+    "eb8cb66917521a965f5622695c79dea8034099099df9a1ffe7d002026fd97cf0": {
+      "bytes": 159772371,
+      "lines": 77204,
+      "gzip_bytes": 29105617,
+      "url": null
+    },
     "ebca8814fca272506039acce8722d0f896b26850480d0cf90231815d1a5e9cb4": {
       "bytes": 69481736,
       "lines": 36352,
@@ -7377,6 +7584,12 @@
       "lines": 4340,
       "gzip_bytes": 1592342,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/f02a9f4cd9336044ed39ce730be5610c1ac5fbcac7787369ab404fa7dd4d6518.jsonl.gz"
+    },
+    "f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9": {
+      "bytes": 159062288,
+      "lines": 76773,
+      "gzip_bytes": 28994442,
+      "url": null
     },
     "f0cf2952c0704bccf052e05f634f31666f8f2833f190db77e2941bbcf284f7a6": {
       "bytes": 26776406,

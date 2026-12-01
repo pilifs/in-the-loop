@@ -1,0 +1,118 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/kafka/pull/24444",
+  "revisions": {
+    "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88",
+    "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4"
+  },
+  "summary": "Scope the preferred-election regression to the partition whose ISR is ready",
+  "entry": "Call public `LeaderElectionCommand.main(String...)` in process with `--bootstrap-server localhost:9092 --election-type preferred` and one selector. Record `Exit.exit(int)` with an in-process exit procedure, restoring it afterward. Intercept `Admin.create(Properties)` as the sibling timeout test does. Return a recording Admin whose completed election result includes the requested partitions only. Use T = `preferred-topic-0` and U = `other-0`. T succeeds. U gives `PreferredLeaderNotAvailableException` if requested. Seed a LinkedHashMap with T then U and filter it by the actual `Admin.electLeaders` argument, treating null as all. Capture the actual selector with its election type, command output and final status. The parent's test uses `--all-topic-partitions` and the landed test uses `--topic preferred-topic --partition 0`.",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/kafka#24444.1",
+      "role": "Intent",
+      "domain": "Use the checked-in selector, with U unavailable",
+      "statement": "Parent requests PREFERRED on all partitions, reports T's election then U's error and fails. Landed requests PREFERRED on T alone, reports T's election and succeeds.",
+      "basis": "Only T's ISR has been awaited. U is outside the named target but inside the all-partitions domain.",
+      "falsifier": "A request for U from the landed arguments, a missing T, or success despite the requested U failing.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/kafka#24444.2",
+      "role": "Variation",
+      "domain": "Reverse only the mock response's source insertion order to U then T, filtering by the same selector",
+      "statement": "Parent still passes null, prints T's success before U's error, and exits 1. Landed still passes the singleton T, prints only T's success and exits 0.",
+      "basis": "Diagnostic category order is independent of the iteration order of the response. Each nonempty category has one member.",
+      "falsifier": "Parent prints U's error before T's success, or either status or scope changes on reversal.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/kafka#24444.3",
+      "role": "Control",
+      "domain": "Supply the same explicit T selector on both pins with U unavailable",
+      "statement": "Both request exactly T once, report T and succeed.",
+      "basis": "There is no production-file delta. Scope follows the argument vector even on the parent.",
+      "falsifier": "The parent requests all, U appears in either response, or either command fails.",
+      "control": "Independent expected readback: There is no production-file delta. Scope follows the argument vector even on the parent.",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/kafka#24444.4",
+      "role": "Challenge",
+      "domain": "Keep the intent fixture and selectors. Give U an ElectionNotNeededException, indicating its preferred leader is already elected",
+      "statement": "Parent reports T's successful election, then U's already-elected diagnostic and exits 0. Landed again reports only T and exits 0.",
+      "basis": "A legitimately unchanged partition is a successful no-op with a distinct diagnostic. It is visible only within the requested scope.",
+      "falsifier": "Failure on the no-op, U printed for the targeted invocation, or missing or reversed categories on the all-partitions call.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:all]|[success:T, noop:U]|[0]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Scope the preferred-election regression to the partition whose ISR is ready",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "basis": "The PR attributes the intermittent parent failure to unsynchronized internal partitions after a restart. The upstream integration test orders the target leader checks as broker ID 1, then 2 after stopping 1, then 1 after restarting 1, waiting for its target ISR membership and running the election. The in-process observations isolate command scope and classify responses. They do not measure flake frequency or show an actual controller movement.",
+      "control": "q3",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "blocker": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "questions": [],
+  "brief": "llm-dlc/loops/java-pr-intake-2026-11-30-brief.md",
+  "sourceEvidence": "[Changed test](https://github.com/apache/kafka/blob/fdad93e630bf00062b36bbee5c6f94d87eac15e4/tools/src/test/java/org/apache/kafka/tools/LeaderElectionCommandTest.java) · [Leader-election command](https://github.com/apache/kafka/blob/fdad93e630bf00062b36bbee5c6f94d87eac15e4/tools/src/main/java/org/apache/kafka/tools/LeaderElectionCommand.java) · [Public exit procedure](https://github.com/apache/kafka/blob/fdad93e630bf00062b36bbee5c6f94d87eac15e4/clients/src/main/java/org/apache/kafka/common/utils/Exit.java) · [Original PR](https://github.com/apache/kafka/pull/20976)",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/public",
+    "setupTask": "retained-runtime",
+    "provider": "org.apache.kafka.tools.LeaderElectionCommand",
+    "sourceOnly": true,
+    "qualification": "Finite application change plan with independent original-JVM readbacks."
+  },
+  "verificationBatch": {
+    "name": "java-pr-intake-2026-11-30-proofs",
+    "row": "kafka-24444"
+  },
+  "setupLimitation": {
+    "operation": "Bind the offline Gradle runtime by whole-JAR digest to the independently rebuilt consumer inventory. The two archives differ. The retained-runtime task verifies and reuses the exact offline bytes.",
+    "receipts": [
+      {
+        "path": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/runtime-binding.json",
+        "title": "First differing archive, both inventory receipts and the retained runtime"
+      }
+    ]
+  }
+}

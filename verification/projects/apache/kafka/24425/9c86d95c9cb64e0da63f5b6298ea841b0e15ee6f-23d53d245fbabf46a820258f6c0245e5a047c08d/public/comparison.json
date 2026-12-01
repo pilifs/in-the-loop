@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/kafka/pull/24425",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "entry": "Observe ownership, member count, partition accounting and callback notifications on the real cache through completed public operations.",
+  "questions": [
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of replacement and completion of the old disconnect. Log leave but perform the identical replacement immediately after disconnect returns.",
+      "prediction": "Both emit [leave, empty] in that order, then hold the new connection with cache size 1, member count 1 and total partitions 5.",
+      "basis": "The old session has genuinely left before the replacement arrives. Removing an absent key within replacement is a no-op.",
+      "refutation": "A missing or late empty event, a missing new session or an incorrect count on either pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[leave, empty]|new|1|1|5"
+        },
+        "fix": {
+          "return": "[leave, empty]|new|1|1|5"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Start with the same old session, disconnect an unknown ID and make no replacement",
+      "prediction": "Both emit no events. Lookup returns the original session, size 1, member count 1 and total partitions 1.",
+      "basis": "An unknown connection has no registration for G/M.",
+      "refutation": "Any event, changed owner or changed count.",
+      "control": "Independent expected readback: An unknown connection has no registration for G/M.",
+      "expected": {
+        "parent": {
+          "return": "[]|old|1|1|1|same=true"
+        },
+        "fix": {
+          "return": "[]|old|1|1|1|same=true"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Narrower obligation",
+      "args": [
+        "7"
+      ],
+      "history": "Disconnect old, install new after return, then disconnect new after its successful installation.",
+      "prediction": "Both completed ownership lifetimes deliver leave then empty and finish with zero sessions and partitions.",
+      "basis": "The first completed disconnect has released its owner before the second one is admitted. The independent unknown-connection control starts with one live partition.",
+      "refutation": "A missing notification, surviving member, or nonzero count after the two completed lifetimes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[leave, empty, leave, empty]|absent|0|null|0"
+        },
+        "fix": {
+          "return": "[leave, empty, leave, empty]|absent|0|null|0"
+        }
+      }
+    },
+    {
+      "id": "q8",
+      "role": "Narrower obligation",
+      "args": [
+        "8"
+      ],
+      "history": "After a completed ordinary departure, inspect the public listener method and the recorded notifications and totals.",
+      "prediction": "The old listener receives group and member. The landed method also receives connection ID. Each serial departure leaves the group empty.",
+      "basis": "The public method parameter list identifies what the callback can receive. Membership and partition totals independently check completion.",
+      "refutation": "A different method signature, event order or nonempty cache.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+        },
+        "fix": {
+          "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "cache": "receipt-inputs",
+  "jdk": "17.0.21.0+9-tem",
+  "jdkReleaseSha256": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc",
+  "sha256": {
+    "parent/kafka-workflow-documents.jar": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
+    "parent/snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
+    "fix/kafka-workflow-documents.jar": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
+    "fix/snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+  },
+  "deployments": {
+    "pins": {
+      "classpath": {
+        "parent": [
+          "parent/kafka-workflow-documents.jar",
+          "parent/snakeyaml-2.5.jar"
+        ],
+        "fix": [
+          "fix/kafka-workflow-documents.jar",
+          "fix/snakeyaml-2.5.jar"
+        ]
+      },
+      "providers": {
+        "intake.workflow.WorkflowDocuments": 0
+      }
+    }
+  },
+  "fixtureTools": [
+    "jq"
+  ]
+}
