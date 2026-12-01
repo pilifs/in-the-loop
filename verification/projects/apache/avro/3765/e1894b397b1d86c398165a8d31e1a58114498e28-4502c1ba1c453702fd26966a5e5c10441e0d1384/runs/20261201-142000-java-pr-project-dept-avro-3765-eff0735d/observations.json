@@ -1,0 +1,89 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "d2c6e2c5be07f04c7d33632051c304b0c7077638c2e83744928c9cf0ed8c858d",
+  "runtimeSha256": "7b23b4ef9f0f3041ebc6c8048bb70bdd8aff041e94d8d207bb70211310dd3e54",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "A.class": "21744ceb2059bd3f773b050d28d67aca09d3857885f7fc7a092fb7d6864dac5c",
+        "B.class": "75f4f67be4bc3d3c877bb86ee170bcebc1082bc2529b850e946a14410406debc",
+        "Leaf.class": "5056c8c37cc25a7553d77d2ec182bd832e11c520ae755b984dd922cacc2ffff4",
+        "PublicCaller$1.class": "e3a8c6784d4e75b666777dfc31d5fb17def528ddafc1e62d0b93c635b5216358",
+        "PublicCaller$AB.class": "999a0fae2aabe9613de121483ac6c78b67622ba9e2f6d4588310f7ff0096e339",
+        "PublicCaller$BA.class": "be3e60e8c25b843faf23afd19732bf2ae33799566630d3b28e9a834f94c85dda",
+        "PublicCaller.class": "2d2e96c556627cd893cf628e93958709801b5ef43ca7864c9d8c2562a2d2ea1b",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "INT|[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "INT|[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

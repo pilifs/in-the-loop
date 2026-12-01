@@ -1,0 +1,84 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "c0f9942477b96c824ddc9c2ffecd9cfe252f3ef42f3b00670a54984939cd464b",
+  "runtimeSha256": "f7fe8fcf44444801f599398d7d1892551f9a41c167145a4d9bf7a1755718acb5",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "7987c2252ebb63e31d0309ccbcf44834282e5379b7731cdea06230f9a778b4f2"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Bean.class": "8b670f439665e924c342dc4942f0718888be7f6c886c0ce9d66ae0646e5cf37a",
+        "PublicCaller.class": "7ecfe4ab337b94ea479498cec6f3a63b23c6bcfe793fe286cd838510e66d5090",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[ClassCastException, ClassCastException]|[]|[]|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[ClassCastException, ClassCastException]|[]|[]|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[ok]|[A]|[A]|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[ClassCastException]|[S]|[]|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[ok, ok]|[A, B]|[A, B]|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[ok, ok]|[B, A]|[B, A]|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[ok]|[A]|[A]|true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[DatabindException:true]|[A, S]|[A]|true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "43ce7a6d1f1b2defecc66d911d2972c64cf847dface1f8025116d3f4fc860a7a",
+  "runtimeSha256": "300804ff665ddc01139d29cf6554bf1c7593cb2b059c76ae1f19c150ed534595",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "0925e597c4248d6e27d0e9675e83506c0f27ffa6972a169fc0fca99d2809741e"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "a73f09e4399393277e57bd8529af38ab88de6d8db0ad7b0ab9d567e7cfdd1bdb",
+        "PublicCaller.class": "2ea92c5af77aa9cf6295729ebb1fafbb49a25e6c85319195d6978c56dce05800",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "NullPointerException|a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "NullPointerException|a"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "NullPointerException|a"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "NullPointerException|a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "NullPointerException|null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "true|b|b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "true|b|b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "true|b|b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "true|b|b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "false|b|null"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

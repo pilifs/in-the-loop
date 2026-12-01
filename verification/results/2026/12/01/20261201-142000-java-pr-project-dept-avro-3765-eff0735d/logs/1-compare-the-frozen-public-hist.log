@@ -1,0 +1,9 @@
+pins parent q1 {'return': '[A:false, B:false]|[Leaf, A, B]|[A, B]'}
+pins parent q2 {'return': '[B:false, A:false]|[Leaf, B, A]|[B, A]'}
+pins parent q3 {'return': 'INT|[]'}
+pins parent q4 {'return': '[Leaf, A, B]|[Leaf:INT, Leaf:INT]'}
+pins fix q1 {'return': '[A:true, B:true]|[Leaf, A, B]|[A, B]'}
+pins fix q2 {'return': '[B:true, A:true]|[Leaf, B, A]|[B, A]'}
+pins fix q3 {'return': 'INT|[]'}
+pins fix q4 {'return': '[Leaf, A, B]|[Leaf:INT, Leaf:INT]'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]

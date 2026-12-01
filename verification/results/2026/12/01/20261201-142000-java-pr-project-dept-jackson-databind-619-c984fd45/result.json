@@ -1,0 +1,355 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45",
+  "title": "Review https://github.com/fasterxml/jackson-databind/pull/6197 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 24.9s, peak 178.0 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45.json",
+    "sha256": "b5223a8e0df9b8b8125ed1b407bbd8ccc0498614f8a0c2debc5e6b0a7b05c20a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45",
+      "title": "Review https://github.com/fasterxml/jackson-databind/pull/6197 on the pinned landed change",
+      "description": "Serialize AutoCloseable beans before closing them on caller-owned generators",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+      "case": "pr-jackson-databin-6197-252607a66398",
+      "batch": {
+        "id": "java-pr-project-depth-proofs",
+        "row": "jackson-databind-6197",
+        "work": "c984fd4595e61766fd041101a5abb2e1ce324799b680945afb609778c2f5501b"
+      },
+      "submitted": {
+        "at": "2026-12-01T14:20:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-100000-java-pr-project-dept-jackson-databind-619-a7bda5a7"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "14m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare the frozen public histories on the original runtimes",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4 0da786f79167b1ebb7787568d91c028e5c65afc188ac7a1ef4800eba4f84e51b"
+        }
+      ],
+      "outputs": [
+        "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs"
+      ]
+    }
+  },
+  "sourceCommit": "7fd725e744471ca9fd3829fdab3f688e34c89f99",
+  "startedAt": "2026-12-01T14:47:49+00:00",
+  "finishedAt": "2026-12-01T14:48:48+00:00",
+  "wallSeconds": 59.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1445387,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 840.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 186691584,
+    "wallSeconds": 24.9,
+    "cpuSeconds": 36.9,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare the frozen public histories on the original runtimes",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4 0da786f79167b1ebb7787568d91c028e5c65afc188ac7a1ef4800eba4f84e51b",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 840.0,
+      "cancelled": false,
+      "wallSeconds": 24.909,
+      "cpuSeconds": 36.944,
+      "cpuThrottledSeconds": 5.456,
+      "peakMemoryBytes": 186691584,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-the-frozen-public-hist.log",
+        "lines": 9,
+        "bytes": 595,
+        "sha256": "b4d002350e9f5c3ed3a8477f199b004f68ae6cf8191b815d9fc4a77c1e71c6a8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': '[ClassCastException, ClassCastException]|[]|[]|true'}",
+        "pins parent q2 {'return': '[ClassCastException, ClassCastException]|[]|[]|true'}",
+        "pins parent q3 {'return': '[ok]|[A]|[A]|true'}",
+        "pins parent q4 {'return': '[ClassCastException]|[S]|[]|true'}",
+        "pins fix q1 {'return': '[ok, ok]|[A, B]|[A, B]|true'}",
+        "pins fix q2 {'return': '[ok, ok]|[B, A]|[B, A]|true'}",
+        "pins fix q3 {'return': '[ok]|[A]|[A]|true'}",
+        "pins fix q4 {'return': '[DatabindException:true]|[A, S]|[A]|true'}",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/1dc08c76a82971e93a89e54a764ec84f0ce6b15bf1f4ff095264378223449065.json",
+      "change": "added",
+      "bytes": 67001,
+      "sha256": "8bc6b919b3011c031c70b34a66f1b73e5428a8ebbf9de1ed9acd4b911f26862e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/3542b5896fc18f4e617f39e712bf37e3235974681c53d456af5af6fc6ea8ba16.json",
+      "change": "added",
+      "bytes": 61248,
+      "sha256": "59629b6f1072307fb54c8837e8161e71aa5d7a3faf9fb3d305f98ccd19090a9a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/3df505eba010946a12349e81df4ce117630dbf8cc9cde15bbdeed357210abd5f.json",
+      "change": "added",
+      "bytes": 61203,
+      "sha256": "b82328648f14e50490292db90629b01b4a33418a170ff850c62dbb6c7d094def",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/6c149098635ea2392f11cb26f40b418f0e9ed4a1d97437a1aa1e3815c3ec2a18.json",
+      "change": "added",
+      "bytes": 61252,
+      "sha256": "ffe78cb499e4fe87a7de8907511aa475fe3615f8ac6c6a243c2cd0e68ff3871f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/result.json",
+      "change": "added",
+      "bytes": 55258,
+      "sha256": "a75520cae7f971c484e9391c1d3e856d769ed8455cfc3dfe482b19774cbac4a0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 4824,
+      "sha256": "38c84f2bfe749f44cc5d2550e09d524efdb7ce1c4cc03e2ff274a39b36e3e596",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/execution.json",
+      "change": "added",
+      "bytes": 2987,
+      "sha256": "0350fd89f3b87fc6b46925d088be5c83da23c9444324285d3d5050662142690e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/observations.json",
+      "change": "added",
+      "bytes": 2415,
+      "sha256": "d0dcc74ef63a47323cd63f8ba7d2ca2464e1d370504c6e72c11c8a8d1e39e03a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/runtime.json",
+      "change": "added",
+      "bytes": 1478,
+      "sha256": "f7fe8fcf44444801f599398d7d1892551f9a41c167145a4d9bf7a1755718acb5",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T14:53:18+00:00",
+    "applied": [
+      "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/1dc08c76a82971e93a89e54a764ec84f0ce6b15bf1f4ff095264378223449065.json",
+      "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/3542b5896fc18f4e617f39e712bf37e3235974681c53d456af5af6fc6ea8ba16.json",
+      "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/3df505eba010946a12349e81df4ce117630dbf8cc9cde15bbdeed357210abd5f.json",
+      "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/receipts/6c149098635ea2392f11cb26f40b418f0e9ed4a1d97437a1aa1e3815c3ec2a18.json",
+      "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/result.json",
+      "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/change-plan/result.preservation.md",
+      "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/execution.json",
+      "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/observations.json",
+      "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "1ad90d6c620b738ca16c93a94e82fbc6b48db9f4c71b56cc6faa0370fe879d5e"
+  },
+  "attempt": {
+    "id": "20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45.001.0cf086",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45/001-0cf086",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "881651250c39ce4d012459eb423010508c9ab130",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/881651250c39ce4d012459eb423010508c9ab130/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 34.4,
+  "declared": [
+    {
+      "path": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 9
+      },
+      "producer": "20261201-142000-java-pr-project-dept-jackson-databind-619-c984fd45.001.0cf086"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1669.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 59.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 34.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 24.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 36.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 24.9
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T144848Z-78689520ad98bc5c",
+      "outputs": "20261201T144849Z-059029fcf196242d",
+      "diff": "20261201T144849Z-13896765e377054c"
+    }
+  }
+}

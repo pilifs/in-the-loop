@@ -1,0 +1,3911 @@
+--- /dev/null
++++ b/verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/runs/20261201-142000-java-pr-project-dept-avro-3765-eff0735d/change-plan/receipts/0046b4e644b28594d11afb4bfc0957eb1a4e886249e8b09f350f2e85566a217e.json
+@@ -0,0 +1,441 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Parameters [A,B] sharing Leaf.",
++  "domainBasis": "A schema must be available by name while its fields are being resolved. Its completed definition belongs after the definitions it depends on.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "e1894b397b1d86c398165a8d31e1a58114498e28",
++      "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++      "callerClassSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++      "classpath": [
++        "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++        "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++        "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++        "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++        "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++        "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++        "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++      ],
++      "dependency": "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "clientArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "ff1c1500958dca4990348831297e6bbaad4ec7458f48a3c38dafec6f6f8c02e3",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++            },
++            {
++              "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.avro.AvroMissingFieldException",
++        "org.apache.avro.AvroRuntimeException",
++        "org.apache.avro.AvroTypeException",
++        "org.apache.avro.Conversion",
++        "org.apache.avro.Conversions$BigDecimalConversion",
++        "org.apache.avro.Conversions$DurationConversion",
++        "org.apache.avro.Conversions$UUIDConversion",
++        "org.apache.avro.JsonProperties",
++        "org.apache.avro.JsonProperties$1",
++        "org.apache.avro.JsonProperties$2",
++        "org.apache.avro.JsonProperties$2$1",
++        "org.apache.avro.JsonProperties$2$1$1",
++        "org.apache.avro.JsonProperties$Null",
++        "org.apache.avro.LogicalType",
++        "org.apache.avro.NameValidator",
++        "org.apache.avro.NameValidator$1",
++        "org.apache.avro.NameValidator$2",
++        "org.apache.avro.NameValidator$3",
++        "org.apache.avro.NameValidator$Result",
++        "org.apache.avro.ParseContext",
++        "org.apache.avro.Protocol",
++        "org.apache.avro.Protocol$Message",
++        "org.apache.avro.Protocol$TwoWayMessage",
++        "org.apache.avro.Schema",
++        "org.apache.avro.Schema$1",
++        "org.apache.avro.Schema$ArraySchema",
++        "org.apache.avro.Schema$BooleanSchema",
++        "org.apache.avro.Schema$BytesSchema",
++        "org.apache.avro.Schema$DoubleSchema",
++        "org.apache.avro.Schema$EnumSchema",
++        "org.apache.avro.Schema$Field",
++        "org.apache.avro.Schema$Field$1",
++        "org.apache.avro.Schema$Field$Order",
++        "org.apache.avro.Schema$FixedSchema",
++        "org.apache.avro.Schema$FloatSchema",
++        "org.apache.avro.Schema$IntSchema",
++        "org.apache.avro.Schema$LockableArrayList",
++        "org.apache.avro.Schema$LongSchema",
++        "org.apache.avro.Schema$MapSchema",
++        "org.apache.avro.Schema$Name",
++        "org.apache.avro.Schema$NamedSchema",
++        "org.apache.avro.Schema$NullSchema",
++        "org.apache.avro.Schema$RecordSchema",
++        "org.apache.avro.Schema$StringSchema",
++        "org.apache.avro.Schema$Type",
++        "org.apache.avro.Schema$UnionSchema",
++        "org.apache.avro.SchemaParseException",
++        "org.apache.avro.SchemaParser$ParseResult",
++        "org.apache.avro.UnresolvedUnionException",
++        "org.apache.avro.data.TimeConversions$DateConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampNanosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
++        "org.apache.avro.generic.GenericContainer",
++        "org.apache.avro.generic.GenericData",
++        "org.apache.avro.generic.GenericFixed",
++        "org.apache.avro.generic.IndexedRecord",
++        "org.apache.avro.io.BinaryDecoder",
++        "org.apache.avro.io.BinaryEncoder",
++        "org.apache.avro.io.DatumReader",
++        "org.apache.avro.io.DatumWriter",
++        "org.apache.avro.io.Decoder",
++        "org.apache.avro.io.Encoder",
++        "org.apache.avro.reflect.AvroAlias",
++        "org.apache.avro.reflect.AvroAliases",
++        "org.apache.avro.reflect.AvroDefault",
++        "org.apache.avro.reflect.AvroDoc",
++        "org.apache.avro.reflect.AvroEncode",
++        "org.apache.avro.reflect.AvroIgnore",
++        "org.apache.avro.reflect.AvroMeta",
++        "org.apache.avro.reflect.AvroMeta$AvroMetas",
++        "org.apache.avro.reflect.AvroName",
++        "org.apache.avro.reflect.AvroSchema",
++        "org.apache.avro.reflect.FieldAccess",
++        "org.apache.avro.reflect.FieldAccessReflect",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasedAccessor",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasesAccessorCustomEncoded",
++        "org.apache.avro.reflect.FieldAccessor",
++        "org.apache.avro.reflect.Nullable",
++        "org.apache.avro.reflect.ReflectData",
++        "org.apache.avro.reflect.ReflectData$1",
++        "org.apache.avro.reflect.ReflectionUtil",
++        "org.apache.avro.reflect.ReflectionUtil$AccessorTestClass",
++        "org.apache.avro.reflect.Stringable",
++        "org.apache.avro.reflect.Union",
++        "org.apache.avro.specific.ExternalizableInput",
++        "org.apache.avro.specific.ExternalizableOutput",
++        "org.apache.avro.specific.SpecificData",
++        "org.apache.avro.specific.SpecificData$1",
++        "org.apache.avro.util.SchemaResolver",
++        "org.apache.avro.util.SchemaResolver$1",
++        "org.apache.avro.util.SchemaResolver$ResolvingVisitor",
++        "org.apache.avro.util.SchemaVisitor",
++        "org.apache.avro.util.SchemaVisitor$SchemaVisitorAction",
++        "org.apache.avro.util.Schemas",
++        "org.apache.avro.util.Schemas$1",
++        "org.apache.avro.util.TimePeriod",
++        "org.apache.avro.util.Utf8",
++        "org.apache.avro.util.internal.Accessor",
++        "org.apache.avro.util.internal.Accessor$FieldAccessor",
++        "org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor",
++        "org.apache.avro.util.internal.ClassValueCache",
++        "org.apache.avro.util.internal.ClassValueCache$1",
++        "org.apache.avro.util.internal.JacksonUtils",
++        "org.apache.avro.util.internal.ThreadLocalWithInitial",
++        "org.apache.avro.util.springframework.Assert",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$1",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$2",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$3",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$4",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$5",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Reference",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceManager",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceType",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Segment",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Task"
++      ]
++    },
++    "new": {
++      "commit": "4502c1ba1c453702fd26966a5e5c10441e0d1384",
++      "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++      "callerClassSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++      "classpath": [
++        "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++        "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++        "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++        "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++        "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++        "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++        "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++      ],
++      "dependency": "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "clientArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "78f8e21bfd1e9fbcbc414b87bb979f8db94c5c604db7ef27d664634391774a47",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
++            },
++            {
++              "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.avro.AvroMissingFieldException",
++        "org.apache.avro.AvroRuntimeException",
++        "org.apache.avro.AvroTypeException",
++        "org.apache.avro.Conversion",
++        "org.apache.avro.Conversions$BigDecimalConversion",
++        "org.apache.avro.Conversions$DurationConversion",
++        "org.apache.avro.Conversions$UUIDConversion",
++        "org.apache.avro.JsonProperties",
++        "org.apache.avro.JsonProperties$1",
++        "org.apache.avro.JsonProperties$2",
++        "org.apache.avro.JsonProperties$2$1",
++        "org.apache.avro.JsonProperties$2$1$1",
++        "org.apache.avro.JsonProperties$Null",
++        "org.apache.avro.LogicalType",
++        "org.apache.avro.NameValidator",
++        "org.apache.avro.NameValidator$1",
++        "org.apache.avro.NameValidator$2",
++        "org.apache.avro.NameValidator$3",
++        "org.apache.avro.NameValidator$Result",
++        "org.apache.avro.ParseContext",
++        "org.apache.avro.Protocol",
++        "org.apache.avro.Protocol$Message",
++        "org.apache.avro.Protocol$TwoWayMessage",
++        "org.apache.avro.Schema",
++        "org.apache.avro.Schema$1",
++        "org.apache.avro.Schema$ArraySchema",
++        "org.apache.avro.Schema$BooleanSchema",
++        "org.apache.avro.Schema$BytesSchema",
++        "org.apache.avro.Schema$DoubleSchema",
++        "org.apache.avro.Schema$EnumSchema",
++        "org.apache.avro.Schema$Field",
++        "org.apache.avro.Schema$Field$1",
++        "org.apache.avro.Schema$Field$Order",
++        "org.apache.avro.Schema$FixedSchema",
++        "org.apache.avro.Schema$FloatSchema",
++        "org.apache.avro.Schema$IntSchema",
++        "org.apache.avro.Schema$LockableArrayList",
++        "org.apache.avro.Schema$LongSchema",
++        "org.apache.avro.Schema$MapSchema",
++        "org.apache.avro.Schema$Name",
++        "org.apache.avro.Schema$NamedSchema",
++        "org.apache.avro.Schema$NullSchema",
++        "org.apache.avro.Schema$RecordSchema",
++        "org.apache.avro.Schema$StringSchema",
++        "org.apache.avro.Schema$Type",
++        "org.apache.avro.Schema$UnionSchema",
++        "org.apache.avro.SchemaParseException",
++        "org.apache.avro.SchemaParser$ParseResult",
++        "org.apache.avro.UnresolvedUnionException",
++        "org.apache.avro.data.TimeConversions$DateConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampNanosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
++        "org.apache.avro.generic.GenericContainer",
++        "org.apache.avro.generic.GenericData",
++        "org.apache.avro.generic.GenericFixed",
++        "org.apache.avro.generic.IndexedRecord",
++        "org.apache.avro.io.BinaryDecoder",
++        "org.apache.avro.io.BinaryEncoder",
++        "org.apache.avro.io.DatumReader",
++        "org.apache.avro.io.DatumWriter",
++        "org.apache.avro.io.Decoder",
++        "org.apache.avro.io.Encoder",
++        "org.apache.avro.reflect.AvroAlias",
++        "org.apache.avro.reflect.AvroAliases",
++        "org.apache.avro.reflect.AvroDefault",
++        "org.apache.avro.reflect.AvroDoc",
++        "org.apache.avro.reflect.AvroEncode",
++        "org.apache.avro.reflect.AvroIgnore",
++        "org.apache.avro.reflect.AvroMeta",
++        "org.apache.avro.reflect.AvroMeta$AvroMetas",
++        "org.apache.avro.reflect.AvroName",
++        "org.apache.avro.reflect.AvroSchema",
++        "org.apache.avro.reflect.FieldAccess",
++        "org.apache.avro.reflect.FieldAccessReflect",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasedAccessor",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasesAccessorCustomEncoded",
++        "org.apache.avro.reflect.FieldAccessor",
++        "org.apache.avro.reflect.Nullable",
++        "org.apache.avro.reflect.ReflectData",
++        "org.apache.avro.reflect.ReflectData$1",
++        "org.apache.avro.reflect.ReflectionUtil",
++        "org.apache.avro.reflect.ReflectionUtil$AccessorTestClass",
++        "org.apache.avro.reflect.Stringable",
++        "org.apache.avro.reflect.Union",
++        "org.apache.avro.specific.ExternalizableInput",
++        "org.apache.avro.specific.ExternalizableOutput",
++        "org.apache.avro.specific.SpecificData",
++        "org.apache.avro.specific.SpecificData$1",
++        "org.apache.avro.util.SchemaResolver",
++        "org.apache.avro.util.SchemaResolver$1",
++        "org.apache.avro.util.SchemaResolver$ResolvingVisitor",
++        "org.apache.avro.util.SchemaVisitor",
++        "org.apache.avro.util.SchemaVisitor$SchemaVisitorAction",
++        "org.apache.avro.util.Schemas",
++        "org.apache.avro.util.Schemas$1",
++        "org.apache.avro.util.TimePeriod",
++        "org.apache.avro.util.Utf8",
++        "org.apache.avro.util.internal.Accessor",
++        "org.apache.avro.util.internal.Accessor$FieldAccessor",
++        "org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor",
++        "org.apache.avro.util.internal.ClassValueCache",
++        "org.apache.avro.util.internal.ClassValueCache$1",
++        "org.apache.avro.util.internal.JacksonUtils",
++        "org.apache.avro.util.internal.ThreadLocalWithInitial",
++        "org.apache.avro.util.springframework.Assert",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$1",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$2",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$3",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$4",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$5",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Reference",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceManager",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceType",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Segment",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Task"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.735
++}
+--- /dev/null
++++ b/verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/runs/20261201-142000-java-pr-project-dept-avro-3765-eff0735d/change-plan/receipts/7fe7c73110d397125e7e586448843a2a7723dd38345bad58a53909c9f9775f4a.json
+@@ -0,0 +1,439 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Through the ordinary uninstrumented ReflectData read the original protocol. Fetch the field schema for each containing type by public field lookup and inspect both child types.",
++  "domainBasis": "The extension only observed the registry. Independent consumers must still receive complete field definitions and a usable order.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "e1894b397b1d86c398165a8d31e1a58114498e28",
++      "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++      "callerClassSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++      "classpath": [
++        "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++        "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++        "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++        "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++        "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++        "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++        "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++      ],
++      "dependency": "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "clientArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "ff1c1500958dca4990348831297e6bbaad4ec7458f48a3c38dafec6f6f8c02e3",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++            },
++            {
++              "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.avro.AvroMissingFieldException",
++        "org.apache.avro.AvroRuntimeException",
++        "org.apache.avro.AvroTypeException",
++        "org.apache.avro.Conversion",
++        "org.apache.avro.Conversions$BigDecimalConversion",
++        "org.apache.avro.Conversions$DurationConversion",
++        "org.apache.avro.Conversions$UUIDConversion",
++        "org.apache.avro.JsonProperties",
++        "org.apache.avro.JsonProperties$1",
++        "org.apache.avro.JsonProperties$2",
++        "org.apache.avro.JsonProperties$2$1",
++        "org.apache.avro.JsonProperties$2$1$1",
++        "org.apache.avro.JsonProperties$Null",
++        "org.apache.avro.LogicalType",
++        "org.apache.avro.NameValidator",
++        "org.apache.avro.NameValidator$1",
++        "org.apache.avro.NameValidator$2",
++        "org.apache.avro.NameValidator$3",
++        "org.apache.avro.NameValidator$Result",
++        "org.apache.avro.ParseContext",
++        "org.apache.avro.Protocol",
++        "org.apache.avro.Protocol$Message",
++        "org.apache.avro.Protocol$TwoWayMessage",
++        "org.apache.avro.Schema",
++        "org.apache.avro.Schema$1",
++        "org.apache.avro.Schema$ArraySchema",
++        "org.apache.avro.Schema$BooleanSchema",
++        "org.apache.avro.Schema$BytesSchema",
++        "org.apache.avro.Schema$DoubleSchema",
++        "org.apache.avro.Schema$EnumSchema",
++        "org.apache.avro.Schema$Field",
++        "org.apache.avro.Schema$Field$1",
++        "org.apache.avro.Schema$Field$Order",
++        "org.apache.avro.Schema$FixedSchema",
++        "org.apache.avro.Schema$FloatSchema",
++        "org.apache.avro.Schema$IntSchema",
++        "org.apache.avro.Schema$LockableArrayList",
++        "org.apache.avro.Schema$LongSchema",
++        "org.apache.avro.Schema$MapSchema",
++        "org.apache.avro.Schema$Name",
++        "org.apache.avro.Schema$NamedSchema",
++        "org.apache.avro.Schema$NullSchema",
++        "org.apache.avro.Schema$RecordSchema",
++        "org.apache.avro.Schema$StringSchema",
++        "org.apache.avro.Schema$Type",
++        "org.apache.avro.Schema$UnionSchema",
++        "org.apache.avro.SchemaParseException",
++        "org.apache.avro.SchemaParser$ParseResult",
++        "org.apache.avro.UnresolvedUnionException",
++        "org.apache.avro.data.TimeConversions$DateConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampNanosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
++        "org.apache.avro.generic.GenericContainer",
++        "org.apache.avro.generic.GenericData",
++        "org.apache.avro.generic.GenericFixed",
++        "org.apache.avro.generic.IndexedRecord",
++        "org.apache.avro.io.BinaryDecoder",
++        "org.apache.avro.io.BinaryEncoder",
++        "org.apache.avro.io.DatumReader",
++        "org.apache.avro.io.DatumWriter",
++        "org.apache.avro.io.Decoder",
++        "org.apache.avro.io.Encoder",
++        "org.apache.avro.reflect.AvroAlias",
++        "org.apache.avro.reflect.AvroAliases",
++        "org.apache.avro.reflect.AvroDefault",
++        "org.apache.avro.reflect.AvroDoc",
++        "org.apache.avro.reflect.AvroEncode",
++        "org.apache.avro.reflect.AvroIgnore",
++        "org.apache.avro.reflect.AvroMeta",
++        "org.apache.avro.reflect.AvroMeta$AvroMetas",
++        "org.apache.avro.reflect.AvroName",
++        "org.apache.avro.reflect.AvroSchema",
++        "org.apache.avro.reflect.FieldAccess",
++        "org.apache.avro.reflect.FieldAccessReflect",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasedAccessor",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasesAccessorCustomEncoded",
++        "org.apache.avro.reflect.FieldAccessor",
++        "org.apache.avro.reflect.Nullable",
++        "org.apache.avro.reflect.ReflectData",
++        "org.apache.avro.reflect.ReflectData$1",
++        "org.apache.avro.reflect.ReflectionUtil",
++        "org.apache.avro.reflect.ReflectionUtil$AccessorTestClass",
++        "org.apache.avro.reflect.Stringable",
++        "org.apache.avro.reflect.Union",
++        "org.apache.avro.specific.ExternalizableInput",
++        "org.apache.avro.specific.ExternalizableOutput",
++        "org.apache.avro.specific.SpecificData",
++        "org.apache.avro.specific.SpecificData$1",
++        "org.apache.avro.util.SchemaResolver",
++        "org.apache.avro.util.SchemaResolver$1",
++        "org.apache.avro.util.SchemaResolver$ResolvingVisitor",
++        "org.apache.avro.util.SchemaVisitor",
++        "org.apache.avro.util.SchemaVisitor$SchemaVisitorAction",
++        "org.apache.avro.util.Schemas",
++        "org.apache.avro.util.Schemas$1",
++        "org.apache.avro.util.TimePeriod",
++        "org.apache.avro.util.Utf8",
++        "org.apache.avro.util.internal.Accessor",
++        "org.apache.avro.util.internal.Accessor$FieldAccessor",
++        "org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor",
++        "org.apache.avro.util.internal.ClassValueCache",
++        "org.apache.avro.util.internal.ClassValueCache$1",
++        "org.apache.avro.util.internal.JacksonUtils",
++        "org.apache.avro.util.internal.ThreadLocalWithInitial",
++        "org.apache.avro.util.springframework.Assert",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$1",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$2",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$3",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$4",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$5",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Reference",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceManager",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceType",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Segment",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Task"
++      ]
++    },
++    "new": {
++      "commit": "4502c1ba1c453702fd26966a5e5c10441e0d1384",
++      "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++      "callerClassSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++      "classpath": [
++        "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++        "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++        "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++        "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++        "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++        "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++        "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++      ],
++      "dependency": "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "clientArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "78f8e21bfd1e9fbcbc414b87bb979f8db94c5c604db7ef27d664634391774a47",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++            },
++            {
++              "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.avro.AvroMissingFieldException",
++        "org.apache.avro.AvroRuntimeException",
++        "org.apache.avro.AvroTypeException",
++        "org.apache.avro.Conversion",
++        "org.apache.avro.Conversions$BigDecimalConversion",
++        "org.apache.avro.Conversions$DurationConversion",
++        "org.apache.avro.Conversions$UUIDConversion",
++        "org.apache.avro.JsonProperties",
++        "org.apache.avro.JsonProperties$1",
++        "org.apache.avro.JsonProperties$2",
++        "org.apache.avro.JsonProperties$2$1",
++        "org.apache.avro.JsonProperties$2$1$1",
++        "org.apache.avro.JsonProperties$Null",
++        "org.apache.avro.LogicalType",
++        "org.apache.avro.NameValidator",
++        "org.apache.avro.NameValidator$1",
++        "org.apache.avro.NameValidator$2",
++        "org.apache.avro.NameValidator$3",
++        "org.apache.avro.NameValidator$Result",
++        "org.apache.avro.ParseContext",
++        "org.apache.avro.Protocol",
++        "org.apache.avro.Protocol$Message",
++        "org.apache.avro.Protocol$TwoWayMessage",
++        "org.apache.avro.Schema",
++        "org.apache.avro.Schema$1",
++        "org.apache.avro.Schema$ArraySchema",
++        "org.apache.avro.Schema$BooleanSchema",
++        "org.apache.avro.Schema$BytesSchema",
++        "org.apache.avro.Schema$DoubleSchema",
++        "org.apache.avro.Schema$EnumSchema",
++        "org.apache.avro.Schema$Field",
++        "org.apache.avro.Schema$Field$1",
++        "org.apache.avro.Schema$Field$Order",
++        "org.apache.avro.Schema$FixedSchema",
++        "org.apache.avro.Schema$FloatSchema",
++        "org.apache.avro.Schema$IntSchema",
++        "org.apache.avro.Schema$LockableArrayList",
++        "org.apache.avro.Schema$LongSchema",
++        "org.apache.avro.Schema$MapSchema",
++        "org.apache.avro.Schema$Name",
++        "org.apache.avro.Schema$NamedSchema",
++        "org.apache.avro.Schema$NullSchema",
++        "org.apache.avro.Schema$RecordSchema",
++        "org.apache.avro.Schema$StringSchema",
++        "org.apache.avro.Schema$Type",
++        "org.apache.avro.Schema$UnionSchema",
++        "org.apache.avro.SchemaParseException",
++        "org.apache.avro.SchemaParser$ParseResult",
++        "org.apache.avro.UnresolvedUnionException",
++        "org.apache.avro.data.TimeConversions$DateConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampNanosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
++        "org.apache.avro.generic.GenericContainer",
++        "org.apache.avro.generic.GenericData",
++        "org.apache.avro.generic.GenericFixed",
++        "org.apache.avro.generic.IndexedRecord",
++        "org.apache.avro.io.BinaryDecoder",
++        "org.apache.avro.io.BinaryEncoder",
++        "org.apache.avro.io.DatumReader",
++        "org.apache.avro.io.DatumWriter",
++        "org.apache.avro.io.Decoder",
++        "org.apache.avro.io.Encoder",
++        "org.apache.avro.reflect.AvroAlias",
++        "org.apache.avro.reflect.AvroAliases",
++        "org.apache.avro.reflect.AvroDefault",
++        "org.apache.avro.reflect.AvroDoc",
++        "org.apache.avro.reflect.AvroEncode",
++        "org.apache.avro.reflect.AvroIgnore",
++        "org.apache.avro.reflect.AvroMeta",
++        "org.apache.avro.reflect.AvroMeta$AvroMetas",
++        "org.apache.avro.reflect.AvroName",
++        "org.apache.avro.reflect.AvroSchema",
++        "org.apache.avro.reflect.FieldAccess",
++        "org.apache.avro.reflect.FieldAccessReflect",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasedAccessor",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasesAccessorCustomEncoded",
++        "org.apache.avro.reflect.FieldAccessor",
++        "org.apache.avro.reflect.Nullable",
++        "org.apache.avro.reflect.ReflectData",
++        "org.apache.avro.reflect.ReflectData$1",
++        "org.apache.avro.reflect.ReflectionUtil",
++        "org.apache.avro.reflect.ReflectionUtil$AccessorTestClass",
++        "org.apache.avro.reflect.Stringable",
++        "org.apache.avro.reflect.Union",
++        "org.apache.avro.specific.ExternalizableInput",
++        "org.apache.avro.specific.ExternalizableOutput",
++        "org.apache.avro.specific.SpecificData",
++        "org.apache.avro.specific.SpecificData$1",
++        "org.apache.avro.util.SchemaResolver",
++        "org.apache.avro.util.SchemaResolver$1",
++        "org.apache.avro.util.SchemaResolver$ResolvingVisitor",
++        "org.apache.avro.util.SchemaVisitor",
++        "org.apache.avro.util.SchemaVisitor$SchemaVisitorAction",
++        "org.apache.avro.util.Schemas",
++        "org.apache.avro.util.Schemas$1",
++        "org.apache.avro.util.TimePeriod",
++        "org.apache.avro.util.Utf8",
++        "org.apache.avro.util.internal.Accessor",
++        "org.apache.avro.util.internal.Accessor$FieldAccessor",
++        "org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor",
++        "org.apache.avro.util.internal.ClassValueCache",
++        "org.apache.avro.util.internal.ClassValueCache$1",
++        "org.apache.avro.util.internal.JacksonUtils",
++        "org.apache.avro.util.internal.ThreadLocalWithInitial",
++        "org.apache.avro.util.springframework.Assert",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$1",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$2",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$3",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$4",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$5",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Reference",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceManager",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceType",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Segment",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Task"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.906
++}
+--- /dev/null
++++ b/verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/runs/20261201-142000-java-pr-project-dept-avro-3765-eff0735d/change-plan/receipts/b538ecec0437637a882cc9e9c3aec029c70e11746ef85bff673db404952272e9.json
+@@ -0,0 +1,441 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Reverse only the parameter order in the same one-method protocol.",
++  "domainBasis": "The resolver visits parameters in declaration order while emitting each shared type once.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "e1894b397b1d86c398165a8d31e1a58114498e28",
++      "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++      "callerClassSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++      "classpath": [
++        "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++        "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++        "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++        "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++        "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++        "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++        "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++      ],
++      "dependency": "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "clientArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "ff1c1500958dca4990348831297e6bbaad4ec7458f48a3c38dafec6f6f8c02e3",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++            },
++            {
++              "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.avro.AvroMissingFieldException",
++        "org.apache.avro.AvroRuntimeException",
++        "org.apache.avro.AvroTypeException",
++        "org.apache.avro.Conversion",
++        "org.apache.avro.Conversions$BigDecimalConversion",
++        "org.apache.avro.Conversions$DurationConversion",
++        "org.apache.avro.Conversions$UUIDConversion",
++        "org.apache.avro.JsonProperties",
++        "org.apache.avro.JsonProperties$1",
++        "org.apache.avro.JsonProperties$2",
++        "org.apache.avro.JsonProperties$2$1",
++        "org.apache.avro.JsonProperties$2$1$1",
++        "org.apache.avro.JsonProperties$Null",
++        "org.apache.avro.LogicalType",
++        "org.apache.avro.NameValidator",
++        "org.apache.avro.NameValidator$1",
++        "org.apache.avro.NameValidator$2",
++        "org.apache.avro.NameValidator$3",
++        "org.apache.avro.NameValidator$Result",
++        "org.apache.avro.ParseContext",
++        "org.apache.avro.Protocol",
++        "org.apache.avro.Protocol$Message",
++        "org.apache.avro.Protocol$TwoWayMessage",
++        "org.apache.avro.Schema",
++        "org.apache.avro.Schema$1",
++        "org.apache.avro.Schema$ArraySchema",
++        "org.apache.avro.Schema$BooleanSchema",
++        "org.apache.avro.Schema$BytesSchema",
++        "org.apache.avro.Schema$DoubleSchema",
++        "org.apache.avro.Schema$EnumSchema",
++        "org.apache.avro.Schema$Field",
++        "org.apache.avro.Schema$Field$1",
++        "org.apache.avro.Schema$Field$Order",
++        "org.apache.avro.Schema$FixedSchema",
++        "org.apache.avro.Schema$FloatSchema",
++        "org.apache.avro.Schema$IntSchema",
++        "org.apache.avro.Schema$LockableArrayList",
++        "org.apache.avro.Schema$LongSchema",
++        "org.apache.avro.Schema$MapSchema",
++        "org.apache.avro.Schema$Name",
++        "org.apache.avro.Schema$NamedSchema",
++        "org.apache.avro.Schema$NullSchema",
++        "org.apache.avro.Schema$RecordSchema",
++        "org.apache.avro.Schema$StringSchema",
++        "org.apache.avro.Schema$Type",
++        "org.apache.avro.Schema$UnionSchema",
++        "org.apache.avro.SchemaParseException",
++        "org.apache.avro.SchemaParser$ParseResult",
++        "org.apache.avro.UnresolvedUnionException",
++        "org.apache.avro.data.TimeConversions$DateConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampNanosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
++        "org.apache.avro.generic.GenericContainer",
++        "org.apache.avro.generic.GenericData",
++        "org.apache.avro.generic.GenericFixed",
++        "org.apache.avro.generic.IndexedRecord",
++        "org.apache.avro.io.BinaryDecoder",
++        "org.apache.avro.io.BinaryEncoder",
++        "org.apache.avro.io.DatumReader",
++        "org.apache.avro.io.DatumWriter",
++        "org.apache.avro.io.Decoder",
++        "org.apache.avro.io.Encoder",
++        "org.apache.avro.reflect.AvroAlias",
++        "org.apache.avro.reflect.AvroAliases",
++        "org.apache.avro.reflect.AvroDefault",
++        "org.apache.avro.reflect.AvroDoc",
++        "org.apache.avro.reflect.AvroEncode",
++        "org.apache.avro.reflect.AvroIgnore",
++        "org.apache.avro.reflect.AvroMeta",
++        "org.apache.avro.reflect.AvroMeta$AvroMetas",
++        "org.apache.avro.reflect.AvroName",
++        "org.apache.avro.reflect.AvroSchema",
++        "org.apache.avro.reflect.FieldAccess",
++        "org.apache.avro.reflect.FieldAccessReflect",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasedAccessor",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasesAccessorCustomEncoded",
++        "org.apache.avro.reflect.FieldAccessor",
++        "org.apache.avro.reflect.Nullable",
++        "org.apache.avro.reflect.ReflectData",
++        "org.apache.avro.reflect.ReflectData$1",
++        "org.apache.avro.reflect.ReflectionUtil",
++        "org.apache.avro.reflect.ReflectionUtil$AccessorTestClass",
++        "org.apache.avro.reflect.Stringable",
++        "org.apache.avro.reflect.Union",
++        "org.apache.avro.specific.ExternalizableInput",
++        "org.apache.avro.specific.ExternalizableOutput",
++        "org.apache.avro.specific.SpecificData",
++        "org.apache.avro.specific.SpecificData$1",
++        "org.apache.avro.util.SchemaResolver",
++        "org.apache.avro.util.SchemaResolver$1",
++        "org.apache.avro.util.SchemaResolver$ResolvingVisitor",
++        "org.apache.avro.util.SchemaVisitor",
++        "org.apache.avro.util.SchemaVisitor$SchemaVisitorAction",
++        "org.apache.avro.util.Schemas",
++        "org.apache.avro.util.Schemas$1",
++        "org.apache.avro.util.TimePeriod",
++        "org.apache.avro.util.Utf8",
++        "org.apache.avro.util.internal.Accessor",
++        "org.apache.avro.util.internal.Accessor$FieldAccessor",
++        "org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor",
++        "org.apache.avro.util.internal.ClassValueCache",
++        "org.apache.avro.util.internal.ClassValueCache$1",
++        "org.apache.avro.util.internal.JacksonUtils",
++        "org.apache.avro.util.internal.ThreadLocalWithInitial",
++        "org.apache.avro.util.springframework.Assert",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$1",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$2",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$3",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$4",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$5",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Reference",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceManager",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceType",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Segment",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Task"
++      ]
++    },
++    "new": {
++      "commit": "4502c1ba1c453702fd26966a5e5c10441e0d1384",
++      "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++      "callerClassSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++      "classpath": [
++        "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++        "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++        "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++        "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++        "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++        "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++        "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++      ],
++      "dependency": "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "clientArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "78f8e21bfd1e9fbcbc414b87bb979f8db94c5c604db7ef27d664634391774a47",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
++            },
++            {
++              "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.avro.AvroMissingFieldException",
++        "org.apache.avro.AvroRuntimeException",
++        "org.apache.avro.AvroTypeException",
++        "org.apache.avro.Conversion",
++        "org.apache.avro.Conversions$BigDecimalConversion",
++        "org.apache.avro.Conversions$DurationConversion",
++        "org.apache.avro.Conversions$UUIDConversion",
++        "org.apache.avro.JsonProperties",
++        "org.apache.avro.JsonProperties$1",
++        "org.apache.avro.JsonProperties$2",
++        "org.apache.avro.JsonProperties$2$1",
++        "org.apache.avro.JsonProperties$2$1$1",
++        "org.apache.avro.JsonProperties$Null",
++        "org.apache.avro.LogicalType",
++        "org.apache.avro.NameValidator",
++        "org.apache.avro.NameValidator$1",
++        "org.apache.avro.NameValidator$2",
++        "org.apache.avro.NameValidator$3",
++        "org.apache.avro.NameValidator$Result",
++        "org.apache.avro.ParseContext",
++        "org.apache.avro.Protocol",
++        "org.apache.avro.Protocol$Message",
++        "org.apache.avro.Protocol$TwoWayMessage",
++        "org.apache.avro.Schema",
++        "org.apache.avro.Schema$1",
++        "org.apache.avro.Schema$ArraySchema",
++        "org.apache.avro.Schema$BooleanSchema",
++        "org.apache.avro.Schema$BytesSchema",
++        "org.apache.avro.Schema$DoubleSchema",
++        "org.apache.avro.Schema$EnumSchema",
++        "org.apache.avro.Schema$Field",
++        "org.apache.avro.Schema$Field$1",
++        "org.apache.avro.Schema$Field$Order",
++        "org.apache.avro.Schema$FixedSchema",
++        "org.apache.avro.Schema$FloatSchema",
++        "org.apache.avro.Schema$IntSchema",
++        "org.apache.avro.Schema$LockableArrayList",
++        "org.apache.avro.Schema$LongSchema",
++        "org.apache.avro.Schema$MapSchema",
++        "org.apache.avro.Schema$Name",
++        "org.apache.avro.Schema$NamedSchema",
++        "org.apache.avro.Schema$NullSchema",
++        "org.apache.avro.Schema$RecordSchema",
++        "org.apache.avro.Schema$StringSchema",
++        "org.apache.avro.Schema$Type",
++        "org.apache.avro.Schema$UnionSchema",
++        "org.apache.avro.SchemaParseException",
++        "org.apache.avro.SchemaParser$ParseResult",
++        "org.apache.avro.UnresolvedUnionException",
++        "org.apache.avro.data.TimeConversions$DateConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampNanosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
++        "org.apache.avro.generic.GenericContainer",
++        "org.apache.avro.generic.GenericData",
++        "org.apache.avro.generic.GenericFixed",
++        "org.apache.avro.generic.IndexedRecord",
++        "org.apache.avro.io.BinaryDecoder",
++        "org.apache.avro.io.BinaryEncoder",
++        "org.apache.avro.io.DatumReader",
++        "org.apache.avro.io.DatumWriter",
++        "org.apache.avro.io.Decoder",
++        "org.apache.avro.io.Encoder",
++        "org.apache.avro.reflect.AvroAlias",
++        "org.apache.avro.reflect.AvroAliases",
++        "org.apache.avro.reflect.AvroDefault",
++        "org.apache.avro.reflect.AvroDoc",
++        "org.apache.avro.reflect.AvroEncode",
++        "org.apache.avro.reflect.AvroIgnore",
++        "org.apache.avro.reflect.AvroMeta",
++        "org.apache.avro.reflect.AvroMeta$AvroMetas",
++        "org.apache.avro.reflect.AvroName",
++        "org.apache.avro.reflect.AvroSchema",
++        "org.apache.avro.reflect.FieldAccess",
++        "org.apache.avro.reflect.FieldAccessReflect",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasedAccessor",
++        "org.apache.avro.reflect.FieldAccessReflect$ReflectionBasesAccessorCustomEncoded",
++        "org.apache.avro.reflect.FieldAccessor",
++        "org.apache.avro.reflect.Nullable",
++        "org.apache.avro.reflect.ReflectData",
++        "org.apache.avro.reflect.ReflectData$1",
++        "org.apache.avro.reflect.ReflectionUtil",
++        "org.apache.avro.reflect.ReflectionUtil$AccessorTestClass",
++        "org.apache.avro.reflect.Stringable",
++        "org.apache.avro.reflect.Union",
++        "org.apache.avro.specific.ExternalizableInput",
++        "org.apache.avro.specific.ExternalizableOutput",
++        "org.apache.avro.specific.SpecificData",
++        "org.apache.avro.specific.SpecificData$1",
++        "org.apache.avro.util.SchemaResolver",
++        "org.apache.avro.util.SchemaResolver$1",
++        "org.apache.avro.util.SchemaResolver$ResolvingVisitor",
++        "org.apache.avro.util.SchemaVisitor",
++        "org.apache.avro.util.SchemaVisitor$SchemaVisitorAction",
++        "org.apache.avro.util.Schemas",
++        "org.apache.avro.util.Schemas$1",
++        "org.apache.avro.util.TimePeriod",
++        "org.apache.avro.util.Utf8",
++        "org.apache.avro.util.internal.Accessor",
++        "org.apache.avro.util.internal.Accessor$FieldAccessor",
++        "org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor",
++        "org.apache.avro.util.internal.ClassValueCache",
++        "org.apache.avro.util.internal.ClassValueCache$1",
++        "org.apache.avro.util.internal.JacksonUtils",
++        "org.apache.avro.util.internal.ThreadLocalWithInitial",
++        "org.apache.avro.util.springframework.Assert",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$1",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$2",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$3",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$4",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$5",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Reference",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceManager",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceType",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Segment",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Task"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.962
++}
+--- /dev/null
++++ b/verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/runs/20261201-142000-java-pr-project-dept-avro-3765-eff0735d/change-plan/receipts/d3355218bfd67ea3cac3154ad6f9a1157b26572810005461420655e78d541ace.json
+@@ -0,0 +1,349 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Obtain getSchema(int.class) through the same extension instance with an empty recording list.",
++  "domainBasis": "A primitive declares no record fields.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "INT|[]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "e1894b397b1d86c398165a8d31e1a58114498e28",
++      "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++      "callerClassSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++      "classpath": [
++        "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++        "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++        "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++        "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++        "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++        "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++        "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++      ],
++      "dependency": "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "clientArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "ff1c1500958dca4990348831297e6bbaad4ec7458f48a3c38dafec6f6f8c02e3",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "INT|[]"
++            },
++            {
++              "return": "INT|[]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.avro.AvroMissingFieldException",
++        "org.apache.avro.AvroRuntimeException",
++        "org.apache.avro.AvroTypeException",
++        "org.apache.avro.Conversion",
++        "org.apache.avro.Conversions$BigDecimalConversion",
++        "org.apache.avro.Conversions$DurationConversion",
++        "org.apache.avro.Conversions$UUIDConversion",
++        "org.apache.avro.JsonProperties",
++        "org.apache.avro.JsonProperties$1",
++        "org.apache.avro.JsonProperties$2",
++        "org.apache.avro.JsonProperties$Null",
++        "org.apache.avro.NameValidator",
++        "org.apache.avro.Schema",
++        "org.apache.avro.Schema$1",
++        "org.apache.avro.Schema$ArraySchema",
++        "org.apache.avro.Schema$BooleanSchema",
++        "org.apache.avro.Schema$BytesSchema",
++        "org.apache.avro.Schema$DoubleSchema",
++        "org.apache.avro.Schema$EnumSchema",
++        "org.apache.avro.Schema$Field",
++        "org.apache.avro.Schema$FixedSchema",
++        "org.apache.avro.Schema$FloatSchema",
++        "org.apache.avro.Schema$IntSchema",
++        "org.apache.avro.Schema$LockableArrayList",
++        "org.apache.avro.Schema$LongSchema",
++        "org.apache.avro.Schema$MapSchema",
++        "org.apache.avro.Schema$NamedSchema",
++        "org.apache.avro.Schema$NullSchema",
++        "org.apache.avro.Schema$RecordSchema",
++        "org.apache.avro.Schema$StringSchema",
++        "org.apache.avro.Schema$Type",
++        "org.apache.avro.Schema$UnionSchema",
++        "org.apache.avro.SchemaParseException",
++        "org.apache.avro.UnresolvedUnionException",
++        "org.apache.avro.data.TimeConversions$DateConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampNanosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
++        "org.apache.avro.generic.GenericContainer",
++        "org.apache.avro.generic.GenericData",
++        "org.apache.avro.generic.GenericFixed",
++        "org.apache.avro.io.BinaryDecoder",
++        "org.apache.avro.io.BinaryEncoder",
++        "org.apache.avro.io.DatumReader",
++        "org.apache.avro.io.DatumWriter",
++        "org.apache.avro.io.Decoder",
++        "org.apache.avro.io.Encoder",
++        "org.apache.avro.reflect.ReflectData",
++        "org.apache.avro.reflect.ReflectData$1",
++        "org.apache.avro.specific.ExternalizableInput",
++        "org.apache.avro.specific.ExternalizableOutput",
++        "org.apache.avro.specific.SpecificData",
++        "org.apache.avro.specific.SpecificData$1",
++        "org.apache.avro.util.TimePeriod",
++        "org.apache.avro.util.Utf8",
++        "org.apache.avro.util.internal.Accessor",
++        "org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor",
++        "org.apache.avro.util.internal.ClassValueCache",
++        "org.apache.avro.util.internal.ClassValueCache$1",
++        "org.apache.avro.util.internal.ThreadLocalWithInitial",
++        "org.apache.avro.util.springframework.Assert",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$1",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$2",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$3",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$4",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$5",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Reference",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceManager",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceType",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Segment",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Task"
++      ]
++    },
++    "new": {
++      "commit": "4502c1ba1c453702fd26966a5e5c10441e0d1384",
++      "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++      "callerClassSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++      "classpath": [
++        "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++        "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++        "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++        "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++        "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++        "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++        "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++      ],
++      "dependency": "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "clientArtifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "78f8e21bfd1e9fbcbc414b87bb979f8db94c5c604db7ef27d664634391774a47",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "INT|[]"
++            },
++            {
++              "return": "INT|[]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "org.apache.avro.AvroMissingFieldException",
++        "org.apache.avro.AvroRuntimeException",
++        "org.apache.avro.AvroTypeException",
++        "org.apache.avro.Conversion",
++        "org.apache.avro.Conversions$BigDecimalConversion",
++        "org.apache.avro.Conversions$DurationConversion",
++        "org.apache.avro.Conversions$UUIDConversion",
++        "org.apache.avro.JsonProperties",
++        "org.apache.avro.JsonProperties$1",
++        "org.apache.avro.JsonProperties$2",
++        "org.apache.avro.JsonProperties$Null",
++        "org.apache.avro.NameValidator",
++        "org.apache.avro.Schema",
++        "org.apache.avro.Schema$1",
++        "org.apache.avro.Schema$ArraySchema",
++        "org.apache.avro.Schema$BooleanSchema",
++        "org.apache.avro.Schema$BytesSchema",
++        "org.apache.avro.Schema$DoubleSchema",
++        "org.apache.avro.Schema$EnumSchema",
++        "org.apache.avro.Schema$Field",
++        "org.apache.avro.Schema$FixedSchema",
++        "org.apache.avro.Schema$FloatSchema",
++        "org.apache.avro.Schema$IntSchema",
++        "org.apache.avro.Schema$LockableArrayList",
++        "org.apache.avro.Schema$LongSchema",
++        "org.apache.avro.Schema$MapSchema",
++        "org.apache.avro.Schema$NamedSchema",
++        "org.apache.avro.Schema$NullSchema",
++        "org.apache.avro.Schema$RecordSchema",
++        "org.apache.avro.Schema$StringSchema",
++        "org.apache.avro.Schema$Type",
++        "org.apache.avro.Schema$UnionSchema",
++        "org.apache.avro.SchemaParseException",
++        "org.apache.avro.UnresolvedUnionException",
++        "org.apache.avro.data.TimeConversions$DateConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$LocalTimestampNanosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimeMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMicrosConversion",
++        "org.apache.avro.data.TimeConversions$TimestampMillisConversion",
++        "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
++        "org.apache.avro.generic.GenericContainer",
++        "org.apache.avro.generic.GenericData",
++        "org.apache.avro.generic.GenericFixed",
++        "org.apache.avro.io.BinaryDecoder",
++        "org.apache.avro.io.BinaryEncoder",
++        "org.apache.avro.io.DatumReader",
++        "org.apache.avro.io.DatumWriter",
++        "org.apache.avro.io.Decoder",
++        "org.apache.avro.io.Encoder",
++        "org.apache.avro.reflect.ReflectData",
++        "org.apache.avro.reflect.ReflectData$1",
++        "org.apache.avro.specific.ExternalizableInput",
++        "org.apache.avro.specific.ExternalizableOutput",
++        "org.apache.avro.specific.SpecificData",
++        "org.apache.avro.specific.SpecificData$1",
++        "org.apache.avro.util.TimePeriod",
++        "org.apache.avro.util.Utf8",
++        "org.apache.avro.util.internal.Accessor",
++        "org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor",
++        "org.apache.avro.util.internal.ClassValueCache",
++        "org.apache.avro.util.internal.ClassValueCache$1",
++        "org.apache.avro.util.internal.ThreadLocalWithInitial",
++        "org.apache.avro.util.springframework.Assert",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$1",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$2",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$3",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$4",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$5",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Reference",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceManager",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceType",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Segment",
++        "org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Task"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
++    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
++    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
++    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
++    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
++    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
++    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.49
++}
+--- /dev/null
++++ b/verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/runs/20261201-142000-java-pr-project-dept-avro-3765-eff0735d/change-plan/result.json
+@@ -0,0 +1,1830 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/apache/avro/pull/3765",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/client.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/client.jar",
++            "sha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "avro-1.13.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/avro-1.13.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/avro-1.13.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/avro-1.13.0-SNAPSHOT.jar",
++            "sha256": "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "jackson-core-2.21.3.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-core-2.21.3.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-core-2.21.3.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-core-2.21.3.jar",
++            "sha256": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++            "introducedBy": {
++              "root": 2
++            }
++          },
++          {
++            "name": "jackson-databind-2.21.3.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-databind-2.21.3.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-databind-2.21.3.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-databind-2.21.3.jar",
++            "sha256": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++            "introducedBy": {
++              "root": 3
++            }
++          },
++          {
++            "name": "jackson-annotations-2.21.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-annotations-2.21.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-annotations-2.21.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-annotations-2.21.jar",
++            "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++            "introducedBy": {
++              "root": 4
++            }
++          },
++          {
++            "name": "commons-compress-1.28.0.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-compress-1.28.0.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-compress-1.28.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-compress-1.28.0.jar",
++            "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++            "introducedBy": {
++              "root": 5
++            }
++          },
++          {
++            "name": "commons-codec-1.19.0.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-codec-1.19.0.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-codec-1.19.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-codec-1.19.0.jar",
++            "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++            "introducedBy": {
++              "root": 6
++            }
++          },
++          {
++            "name": "commons-io-2.20.0.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-io-2.20.0.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-io-2.20.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-io-2.20.0.jar",
++            "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++            "introducedBy": {
++              "root": 7
++            }
++          },
++          {
++            "name": "commons-lang3-3.20.0.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-lang3-3.20.0.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-lang3-3.20.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-lang3-3.20.0.jar",
++            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++            "introducedBy": {
++              "root": 8
++            }
++          },
++          {
++            "name": "slf4j-api-2.0.17.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-api-2.0.17.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-api-2.0.17.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-api-2.0.17.jar",
++            "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++            "introducedBy": {
++              "root": 9
++            }
++          },
++          {
++            "name": "slf4j-simple-2.0.17.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-simple-2.0.17.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-simple-2.0.17.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-simple-2.0.17.jar",
++            "sha256": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964",
++            "introducedBy": {
++              "root": 10
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/parent/avro-1.13.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-core-2.21.3.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-databind-2.21.3.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-annotations-2.21.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-compress-1.28.0.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-codec-1.19.0.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-io-2.20.0.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-lang3-3.20.0.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-api-2.0.17.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-simple-2.0.17.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "17c98de192b63bf00082abb724b6d664132738384261b5ed96c3cd9a8fbf612d",
++        "commit": "e1894b397b1d86c398165a8d31e1a58114498e28",
++        "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++              "sha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "selected_by": "rule",
++          "sha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/client.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/client.jar",
++            "sha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "avro-1.13.0-SNAPSHOT.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/avro-1.13.0-SNAPSHOT.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/avro-1.13.0-SNAPSHOT.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/avro-1.13.0-SNAPSHOT.jar",
++            "sha256": "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "jackson-core-2.21.3.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-core-2.21.3.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-core-2.21.3.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-core-2.21.3.jar",
++            "sha256": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++            "introducedBy": {
++              "root": 2
++            }
++          },
++          {
++            "name": "jackson-databind-2.21.3.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-databind-2.21.3.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-databind-2.21.3.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-databind-2.21.3.jar",
++            "sha256": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++            "introducedBy": {
++              "root": 3
++            }
++          },
++          {
++            "name": "jackson-annotations-2.21.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-annotations-2.21.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-annotations-2.21.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-annotations-2.21.jar",
++            "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++            "introducedBy": {
++              "root": 4
++            }
++          },
++          {
++            "name": "commons-compress-1.28.0.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-compress-1.28.0.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-compress-1.28.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-compress-1.28.0.jar",
++            "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++            "introducedBy": {
++              "root": 5
++            }
++          },
++          {
++            "name": "commons-codec-1.19.0.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-codec-1.19.0.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-codec-1.19.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-codec-1.19.0.jar",
++            "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++            "introducedBy": {
++              "root": 6
++            }
++          },
++          {
++            "name": "commons-io-2.20.0.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-io-2.20.0.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-io-2.20.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-io-2.20.0.jar",
++            "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++            "introducedBy": {
++              "root": 7
++            }
++          },
++          {
++            "name": "commons-lang3-3.20.0.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-lang3-3.20.0.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-lang3-3.20.0.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-lang3-3.20.0.jar",
++            "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++            "introducedBy": {
++              "root": 8
++            }
++          },
++          {
++            "name": "slf4j-api-2.0.17.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-api-2.0.17.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-api-2.0.17.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-api-2.0.17.jar",
++            "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++            "introducedBy": {
++              "root": 9
++            }
++          },
++          {
++            "name": "slf4j-simple-2.0.17.jar",
++            "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-simple-2.0.17.jar",
++            "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-simple-2.0.17.jar",
++            "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-simple-2.0.17.jar",
++            "sha256": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964",
++            "introducedBy": {
++              "root": 10
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/fix/avro-1.13.0-SNAPSHOT.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-core-2.21.3.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-databind-2.21.3.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-annotations-2.21.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-compress-1.28.0.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-codec-1.19.0.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-io-2.20.0.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-lang3-3.20.0.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-api-2.0.17.jar",
++          "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-simple-2.0.17.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "5149d84b0866765ccabde0d06234993f1dbb6d28b61a5a6cb55f960e7b7404a5",
++        "commit": "4502c1ba1c453702fd26966a5e5c10441e0d1384",
++        "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 21,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++              "sha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "selected_by": "rule",
++          "sha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 12,
++      "artifacts": {
++        "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d": {
++          "classes": 7,
++          "physicalDefinitions": 7,
++          "skipped": []
++        },
++        "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5": {
++          "classes": 477,
++          "physicalDefinitions": 477,
++          "skipped": []
++        },
++        "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb": {
++          "classes": 213,
++          "physicalDefinitions": 220,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25": {
++          "classes": 812,
++          "physicalDefinitions": 812,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b": {
++          "classes": 75,
++          "physicalDefinitions": 75,
++          "skipped": [
++            [
++              "module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca": {
++          "classes": 589,
++          "physicalDefinitions": 589,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f": {
++          "classes": 115,
++          "physicalDefinitions": 115,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72": {
++          "classes": 387,
++          "physicalDefinitions": 387,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4": {
++          "classes": 421,
++          "physicalDefinitions": 421,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832": {
++          "classes": 55,
++          "physicalDefinitions": 55,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964": {
++          "classes": 6,
++          "physicalDefinitions": 6,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2": {
++          "classes": 477,
++          "physicalDefinitions": 477,
++          "skipped": []
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "ff1c1500958dca4990348831297e6bbaad4ec7458f48a3c38dafec6f6f8c02e3": {
++      "schema": "java-entry-binding/v1",
++      "revision": "e1894b397b1d86c398165a8d31e1a58114498e28",
++      "side": "old",
++      "profile": "production",
++      "graph": "17c98de192b63bf00082abb724b6d664132738384261b5ed96c3cd9a8fbf612d",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-5gw8wies/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++            "sha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++        "selected_by": "rule",
++        "sha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for com/fasterxml/jackson/core/internal/shaded/fdp/v2_21_3/BigSignificand.class in provider 2 (/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-core-2.21.3.jar, JDK 21): the deployed class may be META-INF/versions/11/com/fasterxml/jackson/core/internal/shaded/fdp/v2_21_3/BigSignificand.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++      "artifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "artifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++          "entry": "PublicCaller.class",
++          "classSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "78f8e21bfd1e9fbcbc414b87bb979f8db94c5c604db7ef27d664634391774a47": {
++      "schema": "java-entry-binding/v1",
++      "revision": "4502c1ba1c453702fd26966a5e5c10441e0d1384",
++      "side": "new",
++      "profile": "production",
++      "graph": "5149d84b0866765ccabde0d06234993f1dbb6d28b61a5a6cb55f960e7b7404a5",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-5gw8wies/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 21,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++            "sha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++        "selected_by": "rule",
++        "sha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for com/fasterxml/jackson/core/internal/shaded/fdp/v2_21_3/BigSignificand.class in provider 2 (/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-core-2.21.3.jar, JDK 21): the deployed class may be META-INF/versions/11/com/fasterxml/jackson/core/internal/shaded/fdp/v2_21_3/BigSignificand.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++      "artifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "artifactSha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++          "entry": "PublicCaller.class",
++          "classSha256": "4ef4e2ab5c35c5560851a7dc728110f4381157c16e2befc62c3338fb5e481868",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "ff1c1500958dca4990348831297e6bbaad4ec7458f48a3c38dafec6f6f8c02e3": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/0046b4e644b28594d11afb4bfc0957eb1a4e886249e8b09f350f2e85566a217e.json",
++          "sha256": "c66a7f06575b26a28536851f5180a0ae9c807ea2cad31cfd3a019e8c6df46bda"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/b538ecec0437637a882cc9e9c3aec029c70e11746ef85bff673db404952272e9.json",
++          "sha256": "85608b60cb294b1817aa4fba57b908707f62d06f406f22eb8a18d6a85bae3452"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/d3355218bfd67ea3cac3154ad6f9a1157b26572810005461420655e78d541ace.json",
++          "sha256": "b56090e7f2cab7f750e8fffb41eb73512590c351a876deef2f4084001c26b010"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/7fe7c73110d397125e7e586448843a2a7723dd38345bad58a53909c9f9775f4a.json",
++          "sha256": "78577ff14df303ea9fc88153e4cd5c0b09e1e8f1a8c5bd6e7ca5f93036936784"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "78f8e21bfd1e9fbcbc414b87bb979f8db94c5c604db7ef27d664634391774a47": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/0046b4e644b28594d11afb4bfc0957eb1a4e886249e8b09f350f2e85566a217e.json",
++          "sha256": "c66a7f06575b26a28536851f5180a0ae9c807ea2cad31cfd3a019e8c6df46bda"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/b538ecec0437637a882cc9e9c3aec029c70e11746ef85bff673db404952272e9.json",
++          "sha256": "85608b60cb294b1817aa4fba57b908707f62d06f406f22eb8a18d6a85bae3452"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/d3355218bfd67ea3cac3154ad6f9a1157b26572810005461420655e78d541ace.json",
++          "sha256": "b56090e7f2cab7f750e8fffb41eb73512590c351a876deef2f4084001c26b010"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/7fe7c73110d397125e7e586448843a2a7723dd38345bad58a53909c9f9775f4a.json",
++          "sha256": "78577ff14df303ea9fc88153e4cd5c0b09e1e8f1a8c5bd6e7ca5f93036936784"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "17c98de192b63bf00082abb724b6d664132738384261b5ed96c3cd9a8fbf612d": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "sha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "avro-1.13.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/avro-1.13.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/avro-1.13.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/avro-1.13.0-SNAPSHOT.jar",
++          "sha256": "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "jackson-core-2.21.3.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-core-2.21.3.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-core-2.21.3.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-core-2.21.3.jar",
++          "sha256": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++          "introducedBy": {
++            "root": 2
++          }
++        },
++        {
++          "name": "jackson-databind-2.21.3.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-databind-2.21.3.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-databind-2.21.3.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-databind-2.21.3.jar",
++          "sha256": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++          "introducedBy": {
++            "root": 3
++          }
++        },
++        {
++          "name": "jackson-annotations-2.21.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-annotations-2.21.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-annotations-2.21.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++          "introducedBy": {
++            "root": 4
++          }
++        },
++        {
++          "name": "commons-compress-1.28.0.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-compress-1.28.0.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-compress-1.28.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-compress-1.28.0.jar",
++          "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++          "introducedBy": {
++            "root": 5
++          }
++        },
++        {
++          "name": "commons-codec-1.19.0.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-codec-1.19.0.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-codec-1.19.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++          "introducedBy": {
++            "root": 6
++          }
++        },
++        {
++          "name": "commons-io-2.20.0.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-io-2.20.0.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-io-2.20.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-io-2.20.0.jar",
++          "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++          "introducedBy": {
++            "root": 7
++          }
++        },
++        {
++          "name": "commons-lang3-3.20.0.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-lang3-3.20.0.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-lang3-3.20.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-lang3-3.20.0.jar",
++          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++          "introducedBy": {
++            "root": 8
++          }
++        },
++        {
++          "name": "slf4j-api-2.0.17.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-api-2.0.17.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-api-2.0.17.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-api-2.0.17.jar",
++          "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++          "introducedBy": {
++            "root": 9
++          }
++        },
++        {
++          "name": "slf4j-simple-2.0.17.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-simple-2.0.17.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-simple-2.0.17.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-simple-2.0.17.jar",
++          "sha256": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964",
++          "introducedBy": {
++            "root": 10
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-5gw8wies/client.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/parent/avro-1.13.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-core-2.21.3.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-databind-2.21.3.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/parent/jackson-annotations-2.21.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-compress-1.28.0.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-codec-1.19.0.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-io-2.20.0.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/parent/commons-lang3-3.20.0.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-api-2.0.17.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/parent/slf4j-simple-2.0.17.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "17c98de192b63bf00082abb724b6d664132738384261b5ed96c3cd9a8fbf612d",
++      "commit": "e1894b397b1d86c398165a8d31e1a58114498e28",
++      "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "5149d84b0866765ccabde0d06234993f1dbb6d28b61a5a6cb55f960e7b7404a5": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "a38d365286891db1cf95f1ce9f84a0967700f987339a3adceaab1b56788573d5"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/client.jar",
++          "sha256": "4396ce6e614ead070da8de89ae77f4730075c5d52214a208428280aef9209b9d",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "avro-1.13.0-SNAPSHOT.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/avro-1.13.0-SNAPSHOT.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/avro-1.13.0-SNAPSHOT.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/avro-1.13.0-SNAPSHOT.jar",
++          "sha256": "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "jackson-core-2.21.3.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-core-2.21.3.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-core-2.21.3.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-core-2.21.3.jar",
++          "sha256": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++          "introducedBy": {
++            "root": 2
++          }
++        },
++        {
++          "name": "jackson-databind-2.21.3.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-databind-2.21.3.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-databind-2.21.3.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-databind-2.21.3.jar",
++          "sha256": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++          "introducedBy": {
++            "root": 3
++          }
++        },
++        {
++          "name": "jackson-annotations-2.21.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-annotations-2.21.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-annotations-2.21.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++          "introducedBy": {
++            "root": 4
++          }
++        },
++        {
++          "name": "commons-compress-1.28.0.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-compress-1.28.0.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-compress-1.28.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-compress-1.28.0.jar",
++          "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++          "introducedBy": {
++            "root": 5
++          }
++        },
++        {
++          "name": "commons-codec-1.19.0.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-codec-1.19.0.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-codec-1.19.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++          "introducedBy": {
++            "root": 6
++          }
++        },
++        {
++          "name": "commons-io-2.20.0.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-io-2.20.0.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-io-2.20.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-io-2.20.0.jar",
++          "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++          "introducedBy": {
++            "root": 7
++          }
++        },
++        {
++          "name": "commons-lang3-3.20.0.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-lang3-3.20.0.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-lang3-3.20.0.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-lang3-3.20.0.jar",
++          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++          "introducedBy": {
++            "root": 8
++          }
++        },
++        {
++          "name": "slf4j-api-2.0.17.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-api-2.0.17.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-api-2.0.17.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-api-2.0.17.jar",
++          "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++          "introducedBy": {
++            "root": 9
++          }
++        },
++        {
++          "name": "slf4j-simple-2.0.17.jar",
++          "file": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-simple-2.0.17.jar",
++          "originalFile": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-simple-2.0.17.jar",
++          "deploymentPath": "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-simple-2.0.17.jar",
++          "sha256": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964",
++          "introducedBy": {
++            "root": 10
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-5gw8wies/client.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/fix/avro-1.13.0-SNAPSHOT.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-core-2.21.3.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-databind-2.21.3.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/fix/jackson-annotations-2.21.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-compress-1.28.0.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-codec-1.19.0.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-io-2.20.0.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/fix/commons-lang3-3.20.0.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-api-2.0.17.jar",
++        "/tmp/fast-follow-job-5gw8wies/runtime/fix/slf4j-simple-2.0.17.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "5149d84b0866765ccabde0d06234993f1dbb6d28b61a5a6cb55f960e7b7404a5",
++      "commit": "4502c1ba1c453702fd26966a5e5c10441e0d1384",
++      "sourceSha256": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "c71844832f0c7c97d208dd215d392e936d94d05245a8e4032fc972b09cbbcd76"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q1",
++      "claimKey": "ef5309134c4087064cebbf89361c08062ee6610628317bda87051a1fcb4b83ba",
++      "executionKey": "f1eb8aef0c9e10d1f70b72b71cb0fd806b53b62a56a90205492aeaf912c058ad",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Parameters [A,B] sharing Leaf.",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++          }
++        }
++      ],
++      "scope": "A schema must be available by name while its fields are being resolved. Its completed definition belongs after the definitions it depends on.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Parameters [A,B] sharing Leaf."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "ff1c1500958dca4990348831297e6bbaad4ec7458f48a3c38dafec6f6f8c02e3",
++        "new": "78f8e21bfd1e9fbcbc414b87bb979f8db94c5c604db7ef27d664634391774a47"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++          },
++          "old": {
++            "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++          },
++          "new": {
++            "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
++          },
++          "intendedChange": {
++            "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
++          },
++          "status": "established",
++          "id": "c906a68846d581a42c9a3797256806c058f2fcb510d5c544f5fae8209085ec74"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "c906a68846d581a42c9a3797256806c058f2fcb510d5c544f5fae8209085ec74",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/0046b4e644b28594d11afb4bfc0957eb1a4e886249e8b09f350f2e85566a217e.json",
++        "sha256": "c66a7f06575b26a28536851f5180a0ae9c807ea2cad31cfd3a019e8c6df46bda"
++      },
++      "observerAndReplaySeconds": 4.735
++    },
++    {
++      "id": "q2",
++      "claimKey": "acdd0d894ee50aec1b3118547f57b1c45e0c2452082870c4b163edf8021cf334",
++      "executionKey": "9505896dad949806db4609fd118672df8c7a8b7c47f18523e617f2f199772e4c",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Reverse only the parameter order in the same one-method protocol.",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++          }
++        }
++      ],
++      "scope": "The resolver visits parameters in declaration order while emitting each shared type once.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Reverse only the parameter order in the same one-method protocol."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "ff1c1500958dca4990348831297e6bbaad4ec7458f48a3c38dafec6f6f8c02e3",
++        "new": "78f8e21bfd1e9fbcbc414b87bb979f8db94c5c604db7ef27d664634391774a47"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++          },
++          "old": {
++            "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++          },
++          "new": {
++            "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
++          },
++          "intendedChange": {
++            "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
++          },
++          "status": "established",
++          "id": "67400ded31bb603a52b66af1db3edd833cb8828cb8c7a0049e8801b286fd75a9"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "67400ded31bb603a52b66af1db3edd833cb8828cb8c7a0049e8801b286fd75a9",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/b538ecec0437637a882cc9e9c3aec029c70e11746ef85bff673db404952272e9.json",
++        "sha256": "85608b60cb294b1817aa4fba57b908707f62d06f406f22eb8a18d6a85bae3452"
++      },
++      "observerAndReplaySeconds": 4.962
++    },
++    {
++      "id": "q3",
++      "claimKey": "6a3f110e06d2d1a8179ff8a8a4223002fff62198ca8543bc110ceb1083302747",
++      "executionKey": "1ee01efb2fa4a15cd2e8e632a3c25d39b98a3156e6fb1b6dd3eec3d97c4db1ea",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Obtain getSchema(int.class) through the same extension instance with an empty recording list.",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "INT|[]"
++          }
++        }
++      ],
++      "scope": "A primitive declares no record fields.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Obtain getSchema(int.class) through the same extension instance with an empty recording list."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "ff1c1500958dca4990348831297e6bbaad4ec7458f48a3c38dafec6f6f8c02e3",
++        "new": "78f8e21bfd1e9fbcbc414b87bb979f8db94c5c604db7ef27d664634391774a47"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "INT|[]"
++          },
++          "old": {
++            "return": "INT|[]"
++          },
++          "new": {
++            "return": "INT|[]"
++          },
++          "status": "established",
++          "id": "655fcb3678ee4b35e04ce2583da8d2c5585b36dcf32c00fe1e26da9aea13c9e6"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "655fcb3678ee4b35e04ce2583da8d2c5585b36dcf32c00fe1e26da9aea13c9e6",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/d3355218bfd67ea3cac3154ad6f9a1157b26572810005461420655e78d541ace.json",
++        "sha256": "b56090e7f2cab7f750e8fffb41eb73512590c351a876deef2f4084001c26b010"
++      },
++      "observerAndReplaySeconds": 4.49
++    },
++    {
++      "id": "q4",
++      "claimKey": "4b6e23ff8ff1b9cf0ae0b4f815157864aa6af649d60d0fc34190386adc58e821",
++      "executionKey": "13eb1f8e141123b373056b6d7536ae1a1ec15004666aa8ab7b66d13993bd4455",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Through the ordinary uninstrumented ReflectData read the original protocol. Fetch the field schema for each containing type by public field lookup and inspect both child types.",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++          }
++        }
++      ],
++      "scope": "The extension only observed the registry. Independent consumers must still receive complete field definitions and a usable order.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Through the ordinary uninstrumented ReflectData read the original protocol. Fetch the field schema for each containing type by public field lookup and inspect both child types."
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "ff1c1500958dca4990348831297e6bbaad4ec7458f48a3c38dafec6f6f8c02e3",
++        "new": "78f8e21bfd1e9fbcbc414b87bb979f8db94c5c604db7ef27d664634391774a47"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++          },
++          "old": {
++            "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++          },
++          "new": {
++            "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++          },
++          "status": "established",
++          "id": "db6bee3e350593094b5bd8494a0e7a7151e2d12102edb4cd30c8c77b6490d651"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "db6bee3e350593094b5bd8494a0e7a7151e2d12102edb4cd30c8c77b6490d651",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/7fe7c73110d397125e7e586448843a2a7723dd38345bad58a53909c9f9775f4a.json",
++        "sha256": "78577ff14df303ea9fc88153e4cd5c0b09e1e8f1a8c5bd6e7ca5f93036936784"
++      },
++      "observerAndReplaySeconds": 4.906
++    }
++  ],
++  "preparationSeconds": 1.1949,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "established": 3
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 20.4017,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/apache/avro/pull/3765",
++    "pair": "pair-186c810f5edfe1465e5d2b39",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-b3519ed73055c6deeb254812",
++        "name": "q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "ef5309134c4087064cebbf89361c08062ee6610628317bda87051a1fcb4b83ba"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-186c810f5edfe1465e5d2b39",
++        "claimKey": "ef5309134c4087064cebbf89361c08062ee6610628317bda87051a1fcb4b83ba",
++        "executionKey": "f1eb8aef0c9e10d1f70b72b71cb0fd806b53b62a56a90205492aeaf912c058ad",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Parameters [A,B] sharing Leaf."
++        ],
++        "observation": "Parameters [A,B] sharing Leaf.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/0046b4e644b28594d11afb4bfc0957eb1a4e886249e8b09f350f2e85566a217e.json",
++          "sha256": "c66a7f06575b26a28536851f5180a0ae9c807ea2cad31cfd3a019e8c6df46bda"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++            },
++            "old": {
++              "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++            },
++            "new": {
++              "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
++            },
++            "intendedChange": {
++              "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
++            },
++            "status": "established",
++            "id": "c906a68846d581a42c9a3797256806c058f2fcb510d5c544f5fae8209085ec74"
++          }
++        ]
++      },
++      {
++        "id": "claim-e772e59a71aea10a9883bec5",
++        "name": "q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "acdd0d894ee50aec1b3118547f57b1c45e0c2452082870c4b163edf8021cf334"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-186c810f5edfe1465e5d2b39",
++        "claimKey": "acdd0d894ee50aec1b3118547f57b1c45e0c2452082870c4b163edf8021cf334",
++        "executionKey": "9505896dad949806db4609fd118672df8c7a8b7c47f18523e617f2f199772e4c",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Reverse only the parameter order in the same one-method protocol."
++        ],
++        "observation": "Reverse only the parameter order in the same one-method protocol.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/b538ecec0437637a882cc9e9c3aec029c70e11746ef85bff673db404952272e9.json",
++          "sha256": "85608b60cb294b1817aa4fba57b908707f62d06f406f22eb8a18d6a85bae3452"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++            },
++            "old": {
++              "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++            },
++            "new": {
++              "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
++            },
++            "intendedChange": {
++              "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
++            },
++            "status": "established",
++            "id": "67400ded31bb603a52b66af1db3edd833cb8828cb8c7a0049e8801b286fd75a9"
++          }
++        ]
++      },
++      {
++        "id": "claim-1460ad75984b59c037e93b75",
++        "name": "q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "6a3f110e06d2d1a8179ff8a8a4223002fff62198ca8543bc110ceb1083302747"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-186c810f5edfe1465e5d2b39",
++        "claimKey": "6a3f110e06d2d1a8179ff8a8a4223002fff62198ca8543bc110ceb1083302747",
++        "executionKey": "1ee01efb2fa4a15cd2e8e632a3c25d39b98a3156e6fb1b6dd3eec3d97c4db1ea",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "INT|[]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Obtain getSchema(int.class) through the same extension instance with an empty recording list."
++        ],
++        "observation": "Obtain getSchema(int.class) through the same extension instance with an empty recording list.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/d3355218bfd67ea3cac3154ad6f9a1157b26572810005461420655e78d541ace.json",
++          "sha256": "b56090e7f2cab7f750e8fffb41eb73512590c351a876deef2f4084001c26b010"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "INT|[]"
++            },
++            "old": {
++              "return": "INT|[]"
++            },
++            "new": {
++              "return": "INT|[]"
++            },
++            "status": "established",
++            "id": "655fcb3678ee4b35e04ce2583da8d2c5585b36dcf32c00fe1e26da9aea13c9e6"
++          }
++        ]
++      },
++      {
++        "id": "claim-88923770a511a83d164e82b8",
++        "name": "q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "4b6e23ff8ff1b9cf0ae0b4f815157864aa6af649d60d0fc34190386adc58e821"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-186c810f5edfe1465e5d2b39",
++        "claimKey": "4b6e23ff8ff1b9cf0ae0b4f815157864aa6af649d60d0fc34190386adc58e821",
++        "executionKey": "13eb1f8e141123b373056b6d7536ae1a1ec15004666aa8ab7b66d13993bd4455",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Through the ordinary uninstrumented ReflectData read the original protocol. Fetch the field schema for each containing type by public field lookup and inspect both child types."
++        ],
++        "observation": "Through the ordinary uninstrumented ReflectData read the original protocol. Fetch the field schema for each containing type by public field lookup and inspect both child types.",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/7fe7c73110d397125e7e586448843a2a7723dd38345bad58a53909c9f9775f4a.json",
++          "sha256": "78577ff14df303ea9fc88153e4cd5c0b09e1e8f1a8c5bd6e7ca5f93036936784"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++            },
++            "old": {
++              "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++            },
++            "new": {
++              "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++            },
++            "status": "established",
++            "id": "db6bee3e350593094b5bd8494a0e7a7151e2d12102edb4cd30c8c77b6490d651"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-b3519ed73055c6deeb254812",
++          "claim-e772e59a71aea10a9883bec5",
++          "claim-1460ad75984b59c037e93b75",
++          "claim-88923770a511a83d164e82b8"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-b0e1883112314291492cf7e3"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-186c810f5edfe1465e5d2b39",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/runs/20261201-142000-java-pr-project-dept-avro-3765-eff0735d/change-plan/result.preservation.md
+@@ -0,0 +1,69 @@
++## Preservation review
++
++- Registered checks [3 established](#claim-b3519ed73055c6deeb254812).
++- Control checks [1 established](#claim-1460ad75984b59c037e93b75).
++- Allowed differences [q1](#claim-b3519ed73055c6deeb254812), [q2](#claim-e772e59a71aea10a9883bec5).
++  [q1](#claim-b3519ed73055c6deeb254812) applies {"allowedChanges": [{"expectedNew": {"return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"}, "input": 0}]}. Source {"kind": "selected claim", "record": "ef5309134c4087064cebbf89361c08062ee6610628317bda87051a1fcb4b83ba"}.
++  [q2](#claim-e772e59a71aea10a9883bec5) applies {"allowedChanges": [{"expectedNew": {"return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"}, "input": 0}]}. Source {"kind": "selected claim", "record": "acdd0d894ee50aec1b3118547f57b1c45e0c2452082870c4b163edf8021cf334"}.
++- Established [q1](#claim-b3519ed73055c6deeb254812). Parameters [A,B] sharing Leaf.
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-b3519ed73055c6deeb254812"></a>
++**q1** · supplied deployments · established
++
++The observation is Parameters [A,B] sharing Leaf..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "ef5309134c4087064cebbf89361c08062ee6610628317bda87051a1fcb4b83ba"}.
++The domain is [{"args": ["1"], "expected": {"return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Parameters [A,B] sharing Leaf."].
++
++[Original evidence](<receipts/0046b4e644b28594d11afb4bfc0957eb1a4e886249e8b09f350f2e85566a217e.json>).
++
++<a id="claim-e772e59a71aea10a9883bec5"></a>
++**q2** · supplied deployments · established
++
++The observation is Reverse only the parameter order in the same one-method protocol..
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "acdd0d894ee50aec1b3118547f57b1c45e0c2452082870c4b163edf8021cf334"}.
++The domain is [{"args": ["2"], "expected": {"return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Reverse only the parameter order in the same one-method protocol."].
++
++[Original evidence](<receipts/b538ecec0437637a882cc9e9c3aec029c70e11746ef85bff673db404952272e9.json>).
++
++<a id="claim-1460ad75984b59c037e93b75"></a>
++**q3** · supplied deployments · established
++
++The observation is Obtain getSchema(int.class) through the same extension instance with an empty recording list..
++The recorded intent is preserve, supplied by {"kind": "control", "record": "6a3f110e06d2d1a8179ff8a8a4223002fff62198ca8543bc110ceb1083302747"}.
++The domain is [{"args": ["3"], "expected": {"return": "INT|[]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Obtain getSchema(int.class) through the same extension instance with an empty recording list."].
++
++[Original evidence](<receipts/d3355218bfd67ea3cac3154ad6f9a1157b26572810005461420655e78d541ace.json>).
++
++<a id="claim-88923770a511a83d164e82b8"></a>
++**q4** · supplied deployments · established
++
++The observation is Through the ordinary uninstrumented ReflectData read the original protocol. Fetch the field schema for each containing type by public field lookup and inspect both child types..
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "4b6e23ff8ff1b9cf0ae0b4f815157864aa6af649d60d0fc34190386adc58e821"}.
++The domain is [{"args": ["4"], "expected": {"return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Through the ordinary uninstrumented ReflectData read the original protocol. Fetch the field schema for each containing type by public field lookup and inspect both child types."].
++
++[Original evidence](<receipts/7fe7c73110d397125e7e586448843a2a7723dd38345bad58a53909c9f9775f4a.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-b0e1883112314291492cf7e3"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/runs/20261201-142000-java-pr-project-dept-avro-3765-eff0735d/execution.json
+@@ -0,0 +1,166 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/apache/avro/pull/3765",
++  "revisions": {
++    "parent": "e1894b397b1d86c398165a8d31e1a58114498e28",
++    "fix": "4502c1ba1c453702fd26966a5e5c10441e0d1384"
++  },
++  "job": "20261201-142000-java-pr-project-dept-avro-3765-eff0735d",
++  "planSha256": "05a6dc4ec33d70d3782e290098aec36c60c0f4d73aca84faa1a24d604a6617b4",
++  "handoffSha256": "cb83ac663353736ccf2ff473eded154948bf073412c6cbef9c07070ea32aef7d",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "INT|[]"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "INT|[]"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/avro-1.13.0-SNAPSHOT.jar",
++          "sha256": "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5"
++        },
++        {
++          "file": "parent/jackson-core-2.21.3.jar",
++          "sha256": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb"
++        },
++        {
++          "file": "parent/jackson-databind-2.21.3.jar",
++          "sha256": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25"
++        },
++        {
++          "file": "parent/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        },
++        {
++          "file": "parent/commons-compress-1.28.0.jar",
++          "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca"
++        },
++        {
++          "file": "parent/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "parent/commons-io-2.20.0.jar",
++          "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72"
++        },
++        {
++          "file": "parent/commons-lang3-3.20.0.jar",
++          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
++        },
++        {
++          "file": "parent/slf4j-api-2.0.17.jar",
++          "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832"
++        },
++        {
++          "file": "parent/slf4j-simple-2.0.17.jar",
++          "sha256": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/avro-1.13.0-SNAPSHOT.jar",
++          "sha256": "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2"
++        },
++        {
++          "file": "fix/jackson-core-2.21.3.jar",
++          "sha256": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb"
++        },
++        {
++          "file": "fix/jackson-databind-2.21.3.jar",
++          "sha256": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25"
++        },
++        {
++          "file": "fix/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        },
++        {
++          "file": "fix/commons-compress-1.28.0.jar",
++          "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca"
++        },
++        {
++          "file": "fix/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "fix/commons-io-2.20.0.jar",
++          "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72"
++        },
++        {
++          "file": "fix/commons-lang3-3.20.0.jar",
++          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
++        },
++        {
++          "file": "fix/slf4j-api-2.0.17.jar",
++          "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832"
++        },
++        {
++          "file": "fix/slf4j-simple-2.0.17.jar",
++          "sha256": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/runs/20261201-142000-java-pr-project-dept-avro-3765-eff0735d/observations.json
+@@ -0,0 +1,89 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "d2c6e2c5be07f04c7d33632051c304b0c7077638c2e83744928c9cf0ed8c858d",
++  "runtimeSha256": "7b23b4ef9f0f3041ebc6c8048bb70bdd8aff041e94d8d207bb70211310dd3e54",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "321f60b75fc1a28afe5689cd96cd2175b9fc1adbc2918f87e2d441e753d87f9e"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "A.class": "21744ceb2059bd3f773b050d28d67aca09d3857885f7fc7a092fb7d6864dac5c",
++        "B.class": "75f4f67be4bc3d3c877bb86ee170bcebc1082bc2529b850e946a14410406debc",
++        "Leaf.class": "5056c8c37cc25a7553d77d2ec182bd832e11c520ae755b984dd922cacc2ffff4",
++        "PublicCaller$1.class": "e3a8c6784d4e75b666777dfc31d5fb17def528ddafc1e62d0b93c635b5216358",
++        "PublicCaller$AB.class": "999a0fae2aabe9613de121483ac6c78b67622ba9e2f6d4588310f7ff0096e339",
++        "PublicCaller$BA.class": "be3e60e8c25b843faf23afd19732bf2ae33799566630d3b28e9a834f94c85dda",
++        "PublicCaller.class": "2d2e96c556627cd893cf628e93958709801b5ef43ca7864c9d8c2562a2d2ea1b",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "INT|[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "INT|[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/runs/20261201-142000-java-pr-project-dept-avro-3765-eff0735d/runtime.json
+@@ -0,0 +1,60 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/avro-1.13.0-SNAPSHOT.jar": "757d558123c2f4494a2e8d2d07ea36f854d5dd84238f4b2cfe367c96cb8c66a5",
++    "parent/jackson-core-2.21.3.jar": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++    "parent/jackson-databind-2.21.3.jar": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++    "parent/jackson-annotations-2.21.jar": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++    "parent/commons-compress-1.28.0.jar": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++    "parent/commons-codec-1.19.0.jar": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++    "parent/commons-io-2.20.0.jar": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++    "parent/commons-lang3-3.20.0.jar": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++    "parent/slf4j-api-2.0.17.jar": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++    "parent/slf4j-simple-2.0.17.jar": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964",
++    "fix/avro-1.13.0-SNAPSHOT.jar": "d55f9deac417f569447e0f51c67a6720c2cf8ec0663b9bae4907c480e9cbbfe2",
++    "fix/jackson-core-2.21.3.jar": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++    "fix/jackson-databind-2.21.3.jar": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++    "fix/jackson-annotations-2.21.jar": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++    "fix/commons-compress-1.28.0.jar": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++    "fix/commons-codec-1.19.0.jar": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++    "fix/commons-io-2.20.0.jar": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
++    "fix/commons-lang3-3.20.0.jar": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
++    "fix/slf4j-api-2.0.17.jar": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++    "fix/slf4j-simple-2.0.17.jar": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/avro-1.13.0-SNAPSHOT.jar",
++          "parent/jackson-core-2.21.3.jar",
++          "parent/jackson-databind-2.21.3.jar",
++          "parent/jackson-annotations-2.21.jar",
++          "parent/commons-compress-1.28.0.jar",
++          "parent/commons-codec-1.19.0.jar",
++          "parent/commons-io-2.20.0.jar",
++          "parent/commons-lang3-3.20.0.jar",
++          "parent/slf4j-api-2.0.17.jar",
++          "parent/slf4j-simple-2.0.17.jar"
++        ],
++        "fix": [
++          "fix/avro-1.13.0-SNAPSHOT.jar",
++          "fix/jackson-core-2.21.3.jar",
++          "fix/jackson-databind-2.21.3.jar",
++          "fix/jackson-annotations-2.21.jar",
++          "fix/commons-compress-1.28.0.jar",
++          "fix/commons-codec-1.19.0.jar",
++          "fix/commons-io-2.20.0.jar",
++          "fix/commons-lang3-3.20.0.jar",
++          "fix/slf4j-api-2.0.17.jar",
++          "fix/slf4j-simple-2.0.17.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.avro.reflect.ReflectData": 0
++      }
++    }
++  }
++}

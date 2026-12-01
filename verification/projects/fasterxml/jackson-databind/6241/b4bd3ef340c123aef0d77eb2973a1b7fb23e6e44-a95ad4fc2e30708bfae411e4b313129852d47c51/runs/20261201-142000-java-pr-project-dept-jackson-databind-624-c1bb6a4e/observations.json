@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "1dd0b527a32831f85a68e36d0208a73a12d5b2e86e5c3ae2c88fe2c51d573ae1",
+  "runtimeSha256": "1eb27b393fce46769dc2f622931fcf157ea6c0bafa35d0fea1a33a8500f16e89",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "2d8cade0a381f95e89f9134e10a711e4b9f23f230ad47ad9b32196a505dfd7a7"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Inner.class": "4ac7223b9eabb676fd6d1b1de827e0b414dc1bd2bfd6541ebbd402280badbed5",
+        "PublicCaller$Outer.class": "63dbaf7c53aa67a797df1485c0108d1718806a7f61e20bad4c6c6dd5652fcdb7",
+        "PublicCaller.class": "93e80ea17fa4f6351761e1e165618aefb2ba40ff20b5994a3fdaad342203d45e",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "InvalidDefinitionException|0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "InvalidDefinitionException|0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "{\"ka\":\"ok\"}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "InvalidDefinitionException|-1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[\"va\",\"vb\"]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[\"vb\",\"va\"]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "{\"ka\":\"ok\"}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[START_OBJECT, FIELD_NAME=ka, VALUE_STRING=vb, FIELD_NAME=kb, VALUE_STRING=va, END_OBJECT]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
