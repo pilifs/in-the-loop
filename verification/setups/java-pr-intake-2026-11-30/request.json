@@ -2,7 +2,7 @@
  "schema": "itl-setup-request/v1",
  "batch": "java-pr-intake-2026-11-30",
  "created": "2026-12-01T17:00:00+00:00",
- "title": "Setup for the Java PR intake brief of 30 November 2026: 10 merged pull requests (Kafka, Lucene, Guava), both pins of each",
+ "title": "Setup for the Java PR intake brief of 30 November 2026: 10 merged pull requests (Kafka, Lucene, Guava), both pins of each, built with their test classes run at the fix and at the parent (nine cases)",
  "askedBy": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
  "sources": [
   {
@@ -58,6 +58,37 @@
    "id": "maven-3.10.0",
    "kind": "tree",
    "path": "~/.sdkman/candidates/maven/3.10.0"
+  },
+  {
+   "id": "gradle-8.10.2",
+   "kind": "gradle-distribution",
+   "version": "8.10.2",
+   "wrapperOf": {
+    "source": "kafka",
+    "revision": "fdad93e630bf00062b36bbee5c6f94d87eac15e4"
+   },
+   "as": "downloads/gradle-8.10.2-all.zip"
+  },
+  {
+   "id": "gradle-9.9.1",
+   "kind": "gradle-distribution",
+   "version": "9.9.1",
+   "wrapperOf": {
+    "source": "lucene",
+    "revision": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+   },
+   "as": "downloads/gradle-9.9.1-bin.zip",
+   "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.1-bin.zip.sha256"
+  },
+  {
+   "id": "gradle-9.9.3",
+   "kind": "gradle-distribution",
+   "version": "9.9.3",
+   "wrapperOf": {
+    "source": "kafka",
+    "revision": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+   },
+   "as": "downloads/gradle-9.9.3-bin.zip"
   }
  ],
  "operation": {
@@ -83,7 +114,109 @@
     "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4",
     "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88"
    },
-   "tasks": []
+   "tasks": [
+    {
+     "name": "landed-tests",
+     "level": "tests-run",
+     "independent": true,
+     "timeout": 7200,
+     "title": "kafka-24444 (apache/kafka#24444): build the jars and run its test classes, at the fix and at the parent",
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+     },
+     "outputs": [
+      {
+       "path": "tests-fix.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      },
+      {
+       "path": "tests-parent.json"
+      },
+      {
+       "path": "artifacts-parent.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "10G",
+      "duration": "120m"
+     },
+     "describes": {
+      "build": "gradle on jdk-17, gradle-8.10.2",
+      "tests": "the landed LeaderElectionCommandTest (tools; in-process KRaft clusters), whole, at both pins",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "settings": "CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed",
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run"
+     },
+     "consumer": {
+      "stopOnFailure": false,
+      "steps": [
+       {
+        "name": "fix",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 fix verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "parent",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_JAR_MODULES=tools CASE_PARENT_FAILURES=allowed CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=fdad93e630bf00062b36bbee5c6f94d87eac15e4 CASE_PARENT=a6615d4a795f1e5c4525bce20c871e9e86a17c88 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24444 parent verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+         }
+        }
+       }
+      ],
+      "outputs": [
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/tests-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24444/landed-tests/artifacts-parent.json"
+      ]
+     }
+    }
+   ],
+   "jdk": "jdk-17",
+   "tools": [
+    "jdk-17",
+    "jdk-21",
+    "jdk-25",
+    "gradle-8.10.2"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "gradle"
+     ]
+    },
+    "rounds": 16
+   }
   },
   {
    "case": "lucene-16982",
@@ -93,7 +226,111 @@
     "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
     "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a"
    },
-   "tasks": []
+   "tasks": [
+    {
+     "name": "landed-tests",
+     "level": "tests-run",
+     "independent": true,
+     "timeout": 5400,
+     "title": "lucene-16982 (apache/lucene#16982): build the jars and run its test classes, at the fix and at the parent",
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_GRADLE_TMPDIR=project CASE_TESTS=lucene/core:org.apache.lucene.search.TestTimeLimitingBulkScorer,lucene/core:org.apache.lucene.search.TestConstantScoreScorer CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 CASE_PARENT=a20960887bdb3fd760e04e7d60da5ce18251ae9a bash verification/setups/java-pr-intake-2026-11-30/case_task.sh lucene-16982 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_GRADLE_TMPDIR=project CASE_TESTS=lucene/core:org.apache.lucene.search.TestTimeLimitingBulkScorer,lucene/core:org.apache.lucene.search.TestConstantScoreScorer CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 CASE_PARENT=a20960887bdb3fd760e04e7d60da5ce18251ae9a bash verification/setups/java-pr-intake-2026-11-30/case_task.sh lucene-16982 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+     },
+     "outputs": [
+      {
+       "path": "tests-fix.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      },
+      {
+       "path": "tests-parent.json"
+      },
+      {
+       "path": "artifacts-parent.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "60m"
+     },
+     "describes": {
+      "build": "gradle on jdk-25, gradle-9.9.1",
+      "tests": "no test changed (Javadoc only): the existing TestTimeLimitingBulkScorer (windowed bulk scoring, which the PR cites) and TestConstantScoreScorer (lucene/core), at both pins",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "settings": "CASE_GRADLE_TMPDIR=project CASE_TESTS=lucene/core:org.apache.lucene.search.TestTimeLimitingBulkScorer,lucene/core:org.apache.lucene.search.TestConstantScoreScorer",
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run",
+      "gradleProperties": "written from gradle/template.gradle.properties by Lucene's own generator, as its gradlew does",
+      "gradleTmp": "the tree's .gradle/tmp, made and given as java.io.tmpdir, as Lucene's gradlew does (LUCENE-9471)"
+     },
+     "consumer": {
+      "stopOnFailure": false,
+      "steps": [
+       {
+        "name": "fix",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_TESTS=lucene/core:org.apache.lucene.search.TestTimeLimitingBulkScorer,lucene/core:org.apache.lucene.search.TestConstantScoreScorer CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 CASE_PARENT=a20960887bdb3fd760e04e7d60da5ce18251ae9a bash verification/setups/java-pr-intake-2026-11-30/case_task.sh lucene-16982 fix verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "parent",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_GRADLE_TMPDIR=project CASE_TESTS=lucene/core:org.apache.lucene.search.TestTimeLimitingBulkScorer,lucene/core:org.apache.lucene.search.TestConstantScoreScorer CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/lucene.git\" CASE_FIX=99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 CASE_PARENT=a20960887bdb3fd760e04e7d60da5ce18251ae9a bash verification/setups/java-pr-intake-2026-11-30/case_task.sh lucene-16982 parent verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+         }
+        }
+       }
+      ],
+      "outputs": [
+       "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/tests-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/artifacts-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/tests-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/lucene-16982/landed-tests/artifacts-parent.json"
+      ]
+     }
+    }
+   ],
+   "jdk": "jdk-25",
+   "tools": [
+    "jdk-17",
+    "jdk-21",
+    "jdk-25",
+    "gradle-9.9.1"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "gradle"
+     ]
+    },
+    "rounds": 16
+   }
   },
   {
    "case": "guava-8922",
@@ -103,7 +340,108 @@
     "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8",
     "parent": "616f95b51edc6814c33d2d9e465049bd605f9327"
    },
-   "tasks": []
+   "tasks": [
+    {
+     "name": "landed-tests",
+     "level": "tests-run",
+     "independent": true,
+     "timeout": 5400,
+     "title": "guava-8922 (google/guava#8922): build the jars and run its test classes, at the fix and at the parent",
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=369c3f82fa110b7bd70470bfc495dab005d05ce8 CASE_PARENT=616f95b51edc6814c33d2d9e465049bd605f9327 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8922 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=369c3f82fa110b7bd70470bfc495dab005d05ce8 CASE_PARENT=616f95b51edc6814c33d2d9e465049bd605f9327 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8922 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+     },
+     "outputs": [
+      {
+       "path": "tests-fix.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      },
+      {
+       "path": "tests-parent.json"
+      },
+      {
+       "path": "artifacts-parent.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "60m"
+     },
+     "describes": {
+      "build": "maven on jdk-25; a toolchains.xml naming this machine's Temurin JDKs 25, 21, 17 and 11, with JDK 25 also offered as the version 27 Guava's POMs select (none is held here or at an allowed source)",
+      "tests": "no test changed: the existing FarmHashFingerprint64Test the brief cites (JRE flavor), at both pins",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "settings": "CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test"
+     },
+     "consumer": {
+      "stopOnFailure": false,
+      "steps": [
+       {
+        "name": "fix",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=369c3f82fa110b7bd70470bfc495dab005d05ce8 CASE_PARENT=616f95b51edc6814c33d2d9e465049bd605f9327 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8922 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "parent",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.hash.FarmHashFingerprint64Test CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=369c3f82fa110b7bd70470bfc495dab005d05ce8 CASE_PARENT=616f95b51edc6814c33d2d9e465049bd605f9327 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8922 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+         }
+        }
+       }
+      ],
+      "outputs": [
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/tests-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8922/landed-tests/artifacts-parent.json"
+      ]
+     }
+    }
+   ],
+   "jdk": "jdk-25",
+   "tools": [
+    "jdk-17",
+    "jdk-21",
+    "jdk-25",
+    "jdk-11",
+    "maven-3.10.0"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "maven"
+     ]
+    }
+   }
   },
   {
    "case": "kafka-24425",
@@ -113,7 +451,115 @@
     "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d",
     "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
    },
-   "tasks": []
+   "tasks": [
+    {
+     "name": "landed-tests",
+     "level": "tests-run",
+     "independent": true,
+     "timeout": 7200,
+     "title": "kafka-24425 (apache/kafka#24425): build the jars and run its test classes, at the fix and at the parent",
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+     },
+     "outputs": [
+      {
+       "path": "tests-fix.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      },
+      {
+       "path": "tests-parent.json"
+      },
+      {
+       "path": "artifacts-parent.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "10G",
+      "duration": "120m"
+     },
+     "describes": {
+      "build": "gradle on jdk-17, gradle-9.9.3",
+      "tests": "the landed ShareSessionCacheTest (server) and SharePartitionManagerTest (core); ShareConsumerTest left out",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "settings": "CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest",
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run"
+     },
+     "consumer": {
+      "stopOnFailure": false,
+      "steps": [
+       {
+        "name": "fix",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 fix verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "parent",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 parent verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "transplant",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_SKIP_TESTS=org.apache.kafka.clients.consumer.ShareConsumerTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=23d53d245fbabf46a820258f6c0245e5a047c08d CASE_PARENT=9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24425 transplant verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests",
+        "phase": "test"
+       }
+      ],
+      "outputs": [
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/tests-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/artifacts-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/tests-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/artifacts-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/tests-transplant.json"
+      ]
+     }
+    }
+   ],
+   "jdk": "jdk-17",
+   "tools": [
+    "jdk-17",
+    "jdk-21",
+    "jdk-25",
+    "gradle-9.9.3"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "gradle"
+     ]
+    },
+    "rounds": 16
+   }
   },
   {
    "case": "guava-8882",
@@ -123,7 +569,114 @@
     "fix": "616f95b51edc6814c33d2d9e465049bd605f9327",
     "parent": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
    },
-   "tasks": []
+   "tasks": [
+    {
+     "name": "landed-tests",
+     "level": "tests-run",
+     "independent": true,
+     "timeout": 5400,
+     "title": "guava-8882 (google/guava#8882): build the jars and run its test classes, at the fix and at the parent",
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_FLAVOR=android CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=616f95b51edc6814c33d2d9e465049bd605f9327 CASE_PARENT=9d7e29c251d8ad9ae0401a5b21f795409661c99c bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8882 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_FLAVOR=android CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=616f95b51edc6814c33d2d9e465049bd605f9327 CASE_PARENT=9d7e29c251d8ad9ae0401a5b21f795409661c99c bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8882 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+     },
+     "outputs": [
+      {
+       "path": "tests-fix.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      },
+      {
+       "path": "tests-parent.json"
+      },
+      {
+       "path": "artifacts-parent.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "60m"
+     },
+     "describes": {
+      "build": "maven on jdk-25; a toolchains.xml naming this machine's Temurin JDKs 25, 21, 17 and 11, with JDK 25 also offered as the version 27 Guava's POMs select (none is held here or at an allowed source)",
+      "tests": "the landed ImmutableMapTest (android/guava-tests), at both pins",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "settings": "CASE_FLAVOR=android"
+     },
+     "consumer": {
+      "stopOnFailure": false,
+      "steps": [
+       {
+        "name": "fix",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=616f95b51edc6814c33d2d9e465049bd605f9327 CASE_PARENT=9d7e29c251d8ad9ae0401a5b21f795409661c99c bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8882 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "parent",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=616f95b51edc6814c33d2d9e465049bd605f9327 CASE_PARENT=9d7e29c251d8ad9ae0401a5b21f795409661c99c bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8882 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "transplant",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=616f95b51edc6814c33d2d9e465049bd605f9327 CASE_PARENT=9d7e29c251d8ad9ae0401a5b21f795409661c99c bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8882 transplant verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests",
+        "phase": "test"
+       }
+      ],
+      "outputs": [
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/tests-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/artifacts-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/tests-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/artifacts-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8882/landed-tests/tests-transplant.json"
+      ]
+     }
+    }
+   ],
+   "jdk": "jdk-25",
+   "tools": [
+    "jdk-17",
+    "jdk-21",
+    "jdk-25",
+    "jdk-11",
+    "maven-3.10.0"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "maven"
+     ]
+    }
+   }
   },
   {
    "case": "guava-8921",
@@ -133,7 +686,108 @@
     "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
     "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
    },
-   "tasks": []
+   "tasks": [
+    {
+     "name": "landed-tests",
+     "level": "tests-run",
+     "independent": true,
+     "timeout": 5400,
+     "title": "guava-8921 (google/guava#8921): build the jars and run its test classes, at the fix and at the parent",
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_TESTS=guava-tests:com.google.common.base.ThrowablesTest CASE_MAVEN_FLAGS=-Dsurefire.toolchain.version=17 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=9d7e29c251d8ad9ae0401a5b21f795409661c99c CASE_PARENT=0934bda08fa75a2d3bfb30ba721904b436dd82d3 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8921 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_TESTS=guava-tests:com.google.common.base.ThrowablesTest CASE_MAVEN_FLAGS=-Dsurefire.toolchain.version=17 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=9d7e29c251d8ad9ae0401a5b21f795409661c99c CASE_PARENT=0934bda08fa75a2d3bfb30ba721904b436dd82d3 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8921 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+     },
+     "outputs": [
+      {
+       "path": "tests-fix.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      },
+      {
+       "path": "tests-parent.json"
+      },
+      {
+       "path": "artifacts-parent.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "60m"
+     },
+     "describes": {
+      "build": "maven on jdk-25; a toolchains.xml naming this machine's Temurin JDKs 25, 21, 17 and 11, with JDK 25 also offered as the version 27 Guava's POMs select (none is held here or at an allowed source)",
+      "tests": "no test changed: the existing ThrowablesTest the brief cites (JRE flavor), run on JDK 17 (Temurin 17.0.21+9), at both pins",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "settings": "CASE_TESTS=guava-tests:com.google.common.base.ThrowablesTest CASE_MAVEN_FLAGS=-Dsurefire.toolchain.version=17"
+     },
+     "consumer": {
+      "stopOnFailure": false,
+      "steps": [
+       {
+        "name": "fix",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.base.ThrowablesTest CASE_MAVEN_FLAGS=-Dsurefire.toolchain.version=17 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=9d7e29c251d8ad9ae0401a5b21f795409661c99c CASE_PARENT=0934bda08fa75a2d3bfb30ba721904b436dd82d3 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8921 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "parent",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-tests:com.google.common.base.ThrowablesTest CASE_MAVEN_FLAGS=-Dsurefire.toolchain.version=17 CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=9d7e29c251d8ad9ae0401a5b21f795409661c99c CASE_PARENT=0934bda08fa75a2d3bfb30ba721904b436dd82d3 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8921 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+         }
+        }
+       }
+      ],
+      "outputs": [
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/tests-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/artifacts-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/tests-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8921/landed-tests/artifacts-parent.json"
+      ]
+     }
+    }
+   ],
+   "jdk": "jdk-25",
+   "tools": [
+    "jdk-17",
+    "jdk-21",
+    "jdk-25",
+    "jdk-11",
+    "maven-3.10.0"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "maven"
+     ]
+    }
+   }
   },
   {
    "case": "guava-8919",
@@ -143,7 +797,108 @@
     "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
     "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
    },
-   "tasks": []
+   "tasks": [
+    {
+     "name": "landed-tests",
+     "level": "tests-run",
+     "independent": true,
+     "timeout": 5400,
+     "title": "guava-8919 (google/guava#8919): build the jars and run its test classes, at the fix and at the parent",
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+     },
+     "outputs": [
+      {
+       "path": "tests-fix.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      },
+      {
+       "path": "tests-parent.json"
+      },
+      {
+       "path": "artifacts-parent.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "60m"
+     },
+     "describes": {
+      "build": "maven on jdk-25; a toolchains.xml naming this machine's Temurin JDKs 25, 21, 17 and 11, with JDK 25 also offered as the version 27 Guava's POMs select (none is held here or at an allowed source)",
+      "tests": "the changed MapRemoveTester is suite code: OpenJdk6MapTest (guava-testlib), which runs the map suites over java.util's maps, LinkedHashMap's known order among them, at both pins",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "settings": "CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest"
+     },
+     "consumer": {
+      "stopOnFailure": false,
+      "steps": [
+       {
+        "name": "fix",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "parent",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_TESTS=guava-testlib:com.google.common.collect.testing.OpenJdk6MapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=0934bda08fa75a2d3bfb30ba721904b436dd82d3 CASE_PARENT=16a9447acdc549fd23866bb1af2d2077f03c7e7b bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8919 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+         }
+        }
+       }
+      ],
+      "outputs": [
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/tests-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/artifacts-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/tests-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8919/landed-tests/artifacts-parent.json"
+      ]
+     }
+    }
+   ],
+   "jdk": "jdk-25",
+   "tools": [
+    "jdk-17",
+    "jdk-21",
+    "jdk-25",
+    "jdk-11",
+    "maven-3.10.0"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "maven"
+     ]
+    }
+   }
   },
   {
    "case": "guava-8920",
@@ -153,7 +908,108 @@
     "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
     "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26"
    },
-   "tasks": []
+   "tasks": [
+    {
+     "name": "landed-tests",
+     "level": "tests-run",
+     "independent": true,
+     "timeout": 5400,
+     "title": "guava-8920 (google/guava#8920): build the jars and run its test classes, at the fix and at the parent",
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=16a9447acdc549fd23866bb1af2d2077f03c7e7b CASE_PARENT=cdb3863e02e9e728848727b3c132f94f8c22cd26 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8920 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=16a9447acdc549fd23866bb1af2d2077f03c7e7b CASE_PARENT=cdb3863e02e9e728848727b3c132f94f8c22cd26 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8920 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+     },
+     "outputs": [
+      {
+       "path": "tests-fix.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      },
+      {
+       "path": "tests-parent.json"
+      },
+      {
+       "path": "artifacts-parent.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "60m"
+     },
+     "describes": {
+      "build": "maven on jdk-25; a toolchains.xml naming this machine's Temurin JDKs 25, 21, 17 and 11, with JDK 25 also offered as the version 27 Guava's POMs select (none is held here or at an allowed source)",
+      "tests": "no test changed: the existing ImmutableListMultimapTest the brief cites (android/guava-tests), at both pins",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "settings": "CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest"
+     },
+     "consumer": {
+      "stopOnFailure": false,
+      "steps": [
+       {
+        "name": "fix",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=16a9447acdc549fd23866bb1af2d2077f03c7e7b CASE_PARENT=cdb3863e02e9e728848727b3c132f94f8c22cd26 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8920 fix verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "parent",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_FLAVOR=android CASE_TESTS=android/guava-tests:com.google.common.collect.ImmutableListMultimapTest CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" CASE_FIX=16a9447acdc549fd23866bb1af2d2077f03c7e7b CASE_PARENT=cdb3863e02e9e728848727b3c132f94f8c22cd26 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh guava-8920 parent verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+         }
+        }
+       }
+      ],
+      "outputs": [
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/tests-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/artifacts-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/tests-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/guava-8920/landed-tests/artifacts-parent.json"
+      ]
+     }
+    }
+   ],
+   "jdk": "jdk-25",
+   "tools": [
+    "jdk-17",
+    "jdk-21",
+    "jdk-25",
+    "jdk-11",
+    "maven-3.10.0"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "maven"
+     ]
+    }
+   }
   },
   {
    "case": "kafka-24438",
@@ -173,7 +1029,114 @@
     "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
     "parent": "8cdab7aace97151927a14ad99899979bf418cb02"
    },
-   "tasks": []
+   "tasks": [
+    {
+     "name": "landed-tests",
+     "level": "tests-run",
+     "independent": true,
+     "timeout": 5400,
+     "title": "kafka-24440 (apache/kafka#24440): build the jars and run its test classes, at the fix and at the parent",
+     "steps": [
+      {
+       "name": "fix",
+       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 fix \"$ITL_READINESS_OUT\""
+      },
+      {
+       "name": "parent",
+       "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 parent \"$ITL_READINESS_OUT\""
+      }
+     ],
+     "tests": {
+      "reports": [
+       "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+     },
+     "outputs": [
+      {
+       "path": "tests-fix.json"
+      },
+      {
+       "path": "artifacts-fix.json"
+      },
+      {
+       "path": "tests-parent.json"
+      },
+      {
+       "path": "artifacts-parent.json"
+      }
+     ],
+     "resources": {
+      "cpus": 4,
+      "memory": "8G",
+      "duration": "90m"
+     },
+     "describes": {
+      "build": "gradle on jdk-17, gradle-9.9.3",
+      "tests": "the landed ClassicGroupConverterTest and ConsumerGroupTest (group-coordinator); at the parent ConsumerGroupTest, which held the moved tests",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "gradleHome": "a Gradle user home of the step's own, emptied at the start of each run"
+     },
+     "consumer": {
+      "stopOnFailure": false,
+      "steps": [
+       {
+        "name": "fix",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 fix verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "parent",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 parent verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+        "phase": "test",
+        "promises": {
+         "tests": {
+          "min": 1,
+          "reports": [
+           "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/reports/parent/**/TEST-*.xml"
+          ]
+         }
+        }
+       },
+       {
+        "name": "transplant",
+        "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/kafka.git\" CASE_FIX=b96f096fb2a355c57f1cb978b357f2e1f917d48e CASE_PARENT=8cdab7aace97151927a14ad99899979bf418cb02 bash verification/setups/java-pr-intake-2026-11-30/case_task.sh kafka-24440 transplant verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests",
+        "phase": "test"
+       }
+      ],
+      "outputs": [
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-fix.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/artifacts-parent.json",
+       "verification/setups/java-pr-intake-2026-11-30/out/kafka-24440/landed-tests/tests-transplant.json"
+      ]
+     }
+    }
+   ],
+   "jdk": "jdk-17",
+   "tools": [
+    "jdk-17",
+    "jdk-21",
+    "jdk-25",
+    "gradle-9.9.3"
+   ],
+   "operation": {
+    "door": {
+     "tools": [
+      "gradle"
+     ]
+    },
+    "rounds": 16
+   }
   }
  ]
 }

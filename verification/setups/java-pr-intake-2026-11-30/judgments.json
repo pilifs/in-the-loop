@@ -1,0 +1,91 @@
+[
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Pin both sides each case compares, the parent and the landed commit, and not the submitted head or the reported target tip",
+    "why": "Every claim of the brief is a before-and-after (or both-pins) observation of the landed pair; the brief records the submitted head and target tip separately and compares no claim on them",
+    "rely": "may",
+    "at": "2026-12-01T16:47:23+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Fetch the 13 revisions not in this machine's mirrors from each project's own GitHub repository in the pin job, and set the batch up in two stages (pins, then tasks)",
+    "why": "The mirrors are the only local source and lacked all but Lucene's parent; github.com/apache and github.com/google are on the machine's allowed list, and the pin job holds every revision to its id. Each task's build (the Gradle wrapper versions, Kafka's two lines, Guava's toolchains, the test layouts) could only be read from the pinned trees",
+    "rely": "may",
+    "at": "2026-12-01T16:47:23+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "One task a buildable case, landed-tests at tests-run: the jars and the test classes at the fix and at the parent; in the job that consumes it, the fix's changed tests laid over the parent where the landing changed a test beside production code (kafka-24425, kafka-24440, guava-8882)",
+    "why": "The brief's claims compare public observations at both pins; a domain agent needs both sides built and a test runner shown to work on each. A transplant where the landing changed only tests (kafka-24444) would rebuild the fix itself, and where it changed none there is nothing to lay over",
+    "rely": "may",
+    "at": "2026-12-01T16:47:23+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "No task for kafka-24438: its two pinned trees are its inputs",
+    "why": "The landing removes one line of .github/workflows/build.yml and the brief's claims read that file and ci-complete.yml at the two pins; no build or test of Kafka reads them. A YAML reader, if the domain agent's harness needs one, is theirs to choose and to ask for with setup.py add",
+    "case": "kafka-24438",
+    "rely": "may",
+    "at": "2026-12-01T16:47:23+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "lucene-16982 at tests-run on two existing lucene/core classes, TestTimeLimitingBulkScorer and TestConstantScoreScorer, rather than at builds",
+    "why": "The landing adds five Javadoc lines and changes no test. The brief's scenario uses lucene/core's ScorerSupplier, ConstantScoreScorer and BulkScorer windows; the PR cites TimeLimitingBulkScorer's windowed use. Running those two classes shows the test framework and its dependencies resolve and run at both pins, which builds alone would not",
+    "case": "lucene-16982",
+    "rely": "may",
+    "at": "2026-12-01T16:47:23+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Where the landing changed no test, run the existing classes the brief names: guava-8922 FarmHashFingerprint64Test, guava-8921 ThrowablesTest, guava-8920 ImmutableListMultimapTest; guava-8919 OpenJdk6MapTest, the guava-testlib test that runs the map suites over java.util's maps",
+    "why": "The brief cites those classes as the existing regressions; guava-8919's changed MapRemoveTester is suite code (guava-testlib/src) that only runs through a suite, and OpenJdk6MapTest builds them over LinkedHashMap among others, so the three new order tests run at the fix and are absent at the parent",
+    "rely": "may",
+    "at": "2026-12-01T16:47:23+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Guava flavor: JRE (guava, guava-tests, guava-testlib) for guava-8922, guava-8921 and guava-8919; Android (android/pom.xml) for guava-8882 and guava-8920. The other flavor's copy of a changed file is pinned but not built",
+    "why": "guava-8882 and guava-8920 change Android files alone and the brief says to use the Android flavor; 8922, 8921 and 8919 change both copies identically in intent, and the brief's technical notes and scenarios cite the JRE module. Building both flavors would double the task for no claim; a domain agent who needs the other flavor asks for it with setup.py add",
+    "rely": "may",
+    "at": "2026-12-01T16:47:23+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "Guava's POMs select a JDK toolchain of version 27 (maven-toolchains-plugin, and org.mvnsearch's toolchains-maven-plugin, which downloads a Temurin JDK it does not find): the step's toolchains.xml offers this machine's Temurin JDK 25.0.5+8 as that version 27, beside 25, 21, 17 and 11 under their own versions",
+    "why": "No JDK 27 is on this machine, and no allowed source serves one (the plugin would ask foojay/Adoptium, not on the list). Guava's own POM says a Java 11+ JDK builds it, and the sources compile at -source 1.8 / release 9, which JDK 25's javac supports. So the jars are compiled by javac 25, not 27: a domain agent may not say they were built with the toolchain the project selects",
+    "rely": "may-not",
+    "at": "2026-12-01T16:47:23+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "guava-8921 runs ThrowablesTest on Temurin 17.0.21+9 (Surefire's toolchain 17), not the 'stock OpenJDK 17.0.10+7' the brief's scenario names",
+    "why": "17.0.10+7 is not on this machine and no allowed source with a digest pins it; 17.0.21+9 is the JDK 17 the machine holds and the lock pins by its tree. The brief's observations depend on JDK 17's Class.forName permission check and SecurityManager, which the 17 update line keeps; a domain agent must label results as on 17.0.21+9 and may not claim them for 17.0.10+7",
+    "case": "guava-8921",
+    "rely": "may-not",
+    "at": "2026-12-01T16:47:23+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "kafka-24425 runs the landed ShareSessionCacheTest (server) and SharePartitionManagerTest (core) and leaves out the landed ShareConsumerTest (clients/clients-integration-tests)",
+    "why": "ShareConsumerTest is a whole-cluster suite of the share consumer (well over a hundred broker-backed tests); the brief's claims rest on the session cache and the manager, and it says that test's sequential redelivery cannot show which connection won. Nothing about ShareConsumerTest is shown to run: a domain agent who needs it asks with setup.py add",
+    "case": "kafka-24425",
+    "rely": "may-not",
+    "at": "2026-12-01T16:47:23+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "kafka-24444's parent step records the failures of the parent's own LeaderElectionCommandTest instead of failing on them (CASE_PARENT_FAILURES=allowed); the fix step still fails on any failure",
+    "why": "The landing scopes an intermittently failing integration test (the PR attributes it to unsynchronized internal partitions after a restart); a failure of the parent's copy is the defect, not a broken setup. The parent step still requires the build, the tools jar and tests that ran",
+    "case": "kafka-24444",
+    "rely": "may",
+    "at": "2026-12-01T16:47:24+00:00"
+  },
+  {
+    "by": "the setup agent (Claude Opus 5.5)",
+    "what": "JDKs: Kafka's two lines (3.9 with Gradle 8.10.2, trunk with Gradle 9.9.3) on Temurin 17.0.21+9; Lucene on 25.0.5+8 with 17, 21 and 25 as Gradle's toolchains; Guava's Maven on 25.0.5+8 with Surefire on 25 (17 for guava-8921)",
+    "why": "Kafka 3.9's Gradle 8.10.2 runs on JDK 17 and its build applies spotless only on 11 or 17; trunk's non-client modules need 17 and its CI matrix is 17 and 25, so one JDK serves both lines. Lucene's build needs 25 (as the project-depth setup found). Guava builds with a recent JDK (see the toolchain call)",
+    "rely": "may",
+    "at": "2026-12-01T16:47:24+00:00"
+  }
+]
