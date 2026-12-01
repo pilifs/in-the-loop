@@ -1,0 +1,490 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a",
+  "title": "spring-framework-37081: caller-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 3m57s, peak 3.8 GiB (estimated 12m00s, 6.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a.json",
+    "sha256": "14f651629237ae40f775183882123f65cf3d4d40c733d5c264035b5e40ca1107",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a",
+      "title": "spring-framework-37081: caller-runtime on the prepared inputs",
+      "description": "A task of the setup java-pr-project-depth (request verification/setups/java-pr-project-depth/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1eeff053f4d1e321fcdfc88f5ef8efcebb5726f2f6b42ed190c791f50c3f6afb.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "java-pr-project-depth"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "spring-framework-37081",
+      "batch": {
+        "id": "java-pr-project-depth",
+        "row": "spring-framework-37081-caller-runtime",
+        "work": "5d62a06aba35f5fdaf4157f164a288d5e1734633b6e9e89cb52845fb546d3878"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "1eeff053f4d1e321fcdfc88f5ef8efcebb5726f2f6b42ed190c791f50c3f6afb"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-beans CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 fix \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-beans CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 parent \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/artifacts-parent.json",
+        "verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/artifacts-fix.json"
+      ]
+    }
+  },
+  "sourceCommit": "c2fa6126a443707316c2d5989429abde3b71f29b",
+  "startedAt": "2026-12-01T14:39:07+00:00",
+  "finishedAt": "2026-12-01T14:43:25+00:00",
+  "wallSeconds": 258.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1445387,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2880.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 720.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 4073525248,
+    "wallSeconds": 237.7,
+    "cpuSeconds": 525.0,
+    "memoryOfEstimate": 0.63,
+    "durationOfEstimate": 0.33
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-beans CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 115.976,
+      "cpuSeconds": 254.946,
+      "cpuThrottledSeconds": 41.16,
+      "peakMemoryBytes": 4073525248,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 66,
+        "bytes": 3048,
+        "sha256": "66228dff274e0297fe3ac65ccee5be6bbadaed069d417929facff52ad209cca0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :buildSrc:pluginUnderTestMetadata",
+        "> Task :buildSrc:test",
+        "> Task :buildSrc:validatePlugins",
+        "> Task :buildSrc:check",
+        "> Task :buildSrc:jar",
+        "> Task :spring-beans:checkKotlinGradlePluginConfigurationErrors SKIPPED",
+        "> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED",
+        "> Task :spring-beans:processResources",
+        "> Task :spring-core:javapoetRepackJar",
+        "> Task :spring-core:objenesisRepackJar",
+        "> Task :spring-core:processResources",
+        "> Task :spring-core:processJava21Resources NO-SOURCE",
+        "> Task :spring-core:processJava24Resources NO-SOURCE",
+        "> Task :spring-core:compileKotlin",
+        "> Task :spring-core:compileJava",
+        "> Task :spring-core:classes",
+        "> Task :spring-core:compileJava21Kotlin NO-SOURCE",
+        "> Task :spring-core:compileJava21Java",
+        "> Task :spring-core:compileJava24Kotlin NO-SOURCE",
+        "> Task :spring-core:compileJava24Java",
+        "> Task :spring-core:java21Classes",
+        "> Task :spring-core:java24Classes",
+        "> Task :spring-core:jar",
+        "> Task :spring-beans:compileKotlin",
+        "> Task :spring-beans:compileJava",
+        "> Task :spring-beans:classes",
+        "> Task :spring-beans:jar",
+        "> Task :spring-beans:itlDepthRuntime",
+        "> Task :itlExportDepthRuntime",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a/001-04a7cd/work/verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/.build-spring-framewor",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 51s",
+        "23 actionable tasks: 23 executed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime\" && CASE_CAPTURE_RUNTIME=spring-beans CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" CASE_FIX=badddeb0dcda388b661886134f5ceb56c89e7e6b CASE_PARENT=50f923ace4f49ad31dac77016fad83d3d60e6351 bash verification/setups/java-pr-project-depth/case_task.sh spring-framework-37081 parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 121.723,
+      "cpuSeconds": 270.021,
+      "cpuThrottledSeconds": 44.517,
+      "peakMemoryBytes": 3672719360,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 66,
+        "bytes": 3054,
+        "sha256": "4b59c372540c8dc2bd27ab43856c6cc15438efba7826fa04d83f30a3f5ef80a2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :buildSrc:pluginUnderTestMetadata",
+        "> Task :buildSrc:test",
+        "> Task :buildSrc:validatePlugins",
+        "> Task :buildSrc:check",
+        "> Task :buildSrc:jar",
+        "> Task :spring-beans:checkKotlinGradlePluginConfigurationErrors SKIPPED",
+        "> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED",
+        "> Task :spring-beans:processResources",
+        "> Task :spring-core:javapoetRepackJar",
+        "> Task :spring-core:objenesisRepackJar",
+        "> Task :spring-core:processResources",
+        "> Task :spring-core:processJava21Resources NO-SOURCE",
+        "> Task :spring-core:processJava24Resources NO-SOURCE",
+        "> Task :spring-core:compileKotlin",
+        "> Task :spring-core:compileJava",
+        "> Task :spring-core:classes",
+        "> Task :spring-core:compileJava21Kotlin NO-SOURCE",
+        "> Task :spring-core:compileJava21Java",
+        "> Task :spring-core:compileJava24Kotlin NO-SOURCE",
+        "> Task :spring-core:compileJava24Java",
+        "> Task :spring-core:java21Classes",
+        "> Task :spring-core:java24Classes",
+        "> Task :spring-core:jar",
+        "> Task :spring-beans:compileKotlin",
+        "> Task :spring-beans:compileJava",
+        "> Task :spring-beans:classes",
+        "> Task :spring-beans:jar",
+        "> Task :spring-beans:itlDepthRuntime",
+        "> Task :itlExportDepthRuntime",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a/001-04a7cd/work/verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/.build-spring-framewor",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 57s",
+        "23 actionable tasks: 23 executed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 2392,
+      "sha256": "3ab06f0c2d5e1224c62b67c500e4b8c9b14c87d7bc0b1e3880b16d9c213a8809",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 2389,
+      "sha256": "d94cd1035b81bdb5eb3f32ab8e240ff1ed69582ec01a2295d1e4771d103f3e22",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T14:44:27+00:00",
+    "applied": [
+      "verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/artifacts-parent.json",
+      "verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/artifacts-fix.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0b65e5b2c43cf60bd2dfb2239f081110c851a65ee4fec790b4cc7d849cb393f4"
+  },
+  "attempt": {
+    "id": "20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a.001.04a7cd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a/001-04a7cd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "1eeff053f4d1e321fcdfc88f5ef8efcebb5726f2f6b42ed190c791f50c3f6afb",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a/001-04a7cd/readiness/1eeff053f4d1e321",
+      "env": "JPPD_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a/001-04a7cd/readiness/1eeff053f4d1e321/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a/001-04a7cd/readiness/1eeff053f4d1e321/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a/001-04a7cd/readiness/1eeff053f4d1e321/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "45054788281ef7fd6055a7f74376aa146a256c20c3509c3e407bdb9a67a6d522",
+      "receiptAt": "2026-12-01T14:35:18+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-142400-resolve-1eeff053f4d1-spring-framework-37",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 20.3,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a.001.04a7cd"
+    },
+    {
+      "path": "verification/setups/java-pr-project-depth/out/spring-framework-37081/caller-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-100000-java-pr-project-dept-spring-framework-370-5d62a06a.001.04a7cd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 16747.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 258.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 237.7,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 525.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 237.7
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T144325Z-564541c0468e2005",
+      "outputs": "20261201T144325Z-610517e4df3dfe3a",
+      "diff": "20261201T144325Z-6541313f2153fb66"
+    }
+  }
+}
