@@ -12,19 +12,19 @@
     "codex-auto-review"
   ],
   "started": "2026-12-01T01:36:06.029Z",
-  "ended": "2026-12-01T01:53:59.616Z",
-  "duration_seconds": 1074,
+  "ended": "2026-12-01T01:57:58.365Z",
+  "duration_seconds": 1312,
   "stats": {
-    "turns": 1,
-    "api_calls": 3,
+    "turns": 2,
+    "api_calls": 4,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 62297,
+    "peak_context_tokens": 73072,
     "usage": {
-      "input_tokens": 62654,
-      "output_tokens": 258,
-      "cache_read_input_tokens": 89472,
+      "input_tokens": 73646,
+      "output_tokens": 369,
+      "cache_read_input_tokens": 151552,
       "cache_creation_input_tokens": 0
     }
   },
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-01T01:36:06.029Z",
-      "ended": "2026-12-01T01:53:59.616Z",
-      "turns": 1,
-      "api_calls": 3,
+      "ended": "2026-12-01T01:57:58.365Z",
+      "turns": 2,
+      "api_calls": 4,
       "usage": {
-        "input_tokens": 62654,
-        "output_tokens": 258,
-        "cache_read_input_tokens": 89472,
+        "input_tokens": 73646,
+        "output_tokens": 369,
+        "cache_read_input_tokens": 151552,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 62297
+      "peak_context_tokens": 73072
     }
   ],
   "log": {
-    "sha256": "71102eb9736b04a099ce66273461c088dc910cc604eae1f8ee33305efd4a6e62",
-    "bytes": 392001,
-    "lines": 42,
-    "gzip_bytes": 97256,
-    "path": "llm-dlc/traces/01a22f3e-ab7b-7733-a19a-73d36b086dc5/logs/71102eb9736b04a099ce66273461c088dc910cc604eae1f8ee33305efd4a6e62.jsonl.gz"
+    "sha256": "5a7e9a68f12c2853d6072cc95d4778aab61e562cd6c3504a6bc471dac12b4bc2",
+    "bytes": 493379,
+    "lines": 54,
+    "gzip_bytes": 121663,
+    "path": "llm-dlc/traces/01a22f3e-ab7b-7733-a19a-73d36b086dc5/logs/5a7e9a68f12c2853d6072cc95d4778aab61e562cd6c3504a6bc471dac12b4bc2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -64,23 +64,37 @@
       "log_sha256": "edc4c053e9c2c086496aa274f069fa3fa42c2254ae9bdb975eee690929896476"
     },
     {
-      "change_id": "pvmzoumrskyqrlqoxszopputxupyurrs",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "71102eb9736b04a099ce66273461c088dc910cc604eae1f8ee33305efd4a6e62"
-    },
-    {
       "change_id": "wxypuswtrprvqtltxnnzvzklmntwtwwm",
       "commit_id": null,
       "immutable": false,
       "summary": "Pin three independent comparisons for the mixed run (verification pending)",
       "body": "Public PR metadata identified the exact landed pairs for Eclipse Collections #1434, Commons Lang #1635 and Spring Boot #51173. The two numeric and collection cases have content-addressed original builds and an offline public caller compilation. Boot retains its original network-dependent smoke-test gate. All three requests validated and the caller builder parsed. Separate pin jobs 20261201-015531-assembly-eclipse-col-pin-81a04f38, 20261201-015531-assembly-commons-lan-pin-7caceaec and 20261201-015531-assembly-spring-boot-pin-8f20ad3c can run independently.",
       "log_sha256": "71102eb9736b04a099ce66273461c088dc910cc604eae1f8ee33305efd4a6e62"
+    },
+    {
+      "change_id": "rruqvlzyqkvykroyuqxywuslkvtnoyxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "5a7e9a68f12c2853d6072cc95d4778aab61e562cd6c3504a6bc471dac12b4bc2"
+    },
+    {
+      "change_id": "rlqpxrkrvuuqxxvrlozrmyynqptypyux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Announce the three mixed-workload pin jobs (verification pending)",
+      "body": "Commit the independently validated job specifications and their row maps for the three selected public comparisons. The earlier selection commit contains the requests and pin manifests. Jobs 20261201-015531-assembly-eclipse-col-pin-81a04f38, 20261201-015531-assembly-commons-lan-pin-7caceaec and 20261201-015531-assembly-spring-boot-pin-8f20ad3c identify the original sources and JDKs where required.",
+      "log_sha256": "5a7e9a68f12c2853d6072cc95d4778aab61e562cd6c3504a6bc471dac12b4bc2"
     }
   ],
   "logs": {
+    "5a7e9a68f12c2853d6072cc95d4778aab61e562cd6c3504a6bc471dac12b4bc2": {
+      "bytes": 493379,
+      "lines": 54,
+      "gzip_bytes": 121663,
+      "url": null
+    },
     "71102eb9736b04a099ce66273461c088dc910cc604eae1f8ee33305efd4a6e62": {
       "bytes": 392001,
       "lines": 42,

@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T01:56:40.370Z",
-  "duration_seconds": 589550,
+  "ended": "2026-12-01T01:57:59.543Z",
+  "duration_seconds": 589629,
   "stats": {
     "turns": 53,
-    "api_calls": 8626,
-    "tool_calls": 21026,
+    "api_calls": 8633,
+    "tool_calls": 21038,
     "tool_errors": 441,
     "compactions": 37,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 11607634,
-      "output_tokens": 5083186,
-      "cache_read_input_tokens": 2347841280,
+      "input_tokens": 11611255,
+      "output_tokens": 5085503,
+      "cache_read_input_tokens": 2349555840,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11430,
-    "exec": 8202,
+    "Bash": 11435,
+    "exec": 8209,
     "apply_patch": 1109,
     "wait": 128,
     "sleep": 110,
@@ -1343,24 +1343,24 @@
     {
       "index": 37,
       "started": "2026-11-30T01:26:13.455Z",
-      "ended": "2026-12-01T01:56:40.370Z",
+      "ended": "2026-12-01T01:57:59.543Z",
       "turns": 2,
-      "api_calls": 105,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 253392,
-        "output_tokens": 48170,
-        "cache_read_input_tokens": 18288256,
+        "input_tokens": 257013,
+        "output_tokens": 50487,
+        "cache_read_input_tokens": 20002816,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 242128
+      "peak_context_tokens": 247536
     }
   ],
   "log": {
-    "sha256": "65e25a2691ada45076f3fdd8f7c59c030c612730bf2467555ebbd485cb2418ff",
-    "bytes": 140182385,
-    "lines": 67910,
-    "gzip_bytes": 25525554,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/65e25a2691ada45076f3fdd8f7c59c030c612730bf2467555ebbd485cb2418ff.jsonl.gz"
+    "sha256": "cfdc57a3b3a6155cc2f9bc4356f47d8d90d0c8f4477c8b150e02cfc995099d81",
+    "bytes": 140255854,
+    "lines": 67957,
+    "gzip_bytes": 25536783,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/cfdc57a3b3a6155cc2f9bc4356f47d8d90d0c8f4477c8b150e02cfc995099d81.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5077,20 +5077,28 @@
       "log_sha256": "2859b635287e6a5ca0d5102b8d157cae338cce67f67a7f96505b8f0200e5ba98"
     },
     {
-      "change_id": "pvmzoumrskyqrlqoxszopputxupyurrs",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "65e25a2691ada45076f3fdd8f7c59c030c612730bf2467555ebbd485cb2418ff"
-    },
-    {
       "change_id": "wxypuswtrprvqtltxnnzvzklmntwtwwm",
       "commit_id": null,
       "immutable": false,
       "summary": "Pin three independent comparisons for the mixed run (verification pending)",
       "body": "Public PR metadata identified the exact landed pairs for Eclipse Collections #1434, Commons Lang #1635 and Spring Boot #51173. The two numeric and collection cases have content-addressed original builds and an offline public caller compilation. Boot retains its original network-dependent smoke-test gate. All three requests validated and the caller builder parsed. Separate pin jobs 20261201-015531-assembly-eclipse-col-pin-81a04f38, 20261201-015531-assembly-commons-lan-pin-7caceaec and 20261201-015531-assembly-spring-boot-pin-8f20ad3c can run independently.",
       "log_sha256": "65e25a2691ada45076f3fdd8f7c59c030c612730bf2467555ebbd485cb2418ff"
+    },
+    {
+      "change_id": "rruqvlzyqkvykroyuqxywuslkvtnoyxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "cfdc57a3b3a6155cc2f9bc4356f47d8d90d0c8f4477c8b150e02cfc995099d81"
+    },
+    {
+      "change_id": "rlqpxrkrvuuqxxvrlozrmyynqptypyux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Announce the three mixed-workload pin jobs (verification pending)",
+      "body": "Commit the independently validated job specifications and their row maps for the three selected public comparisons. The earlier selection commit contains the requests and pin manifests. Jobs 20261201-015531-assembly-eclipse-col-pin-81a04f38, 20261201-015531-assembly-commons-lan-pin-7caceaec and 20261201-015531-assembly-spring-boot-pin-8f20ad3c identify the original sources and JDKs where required.",
+      "log_sha256": "cfdc57a3b3a6155cc2f9bc4356f47d8d90d0c8f4477c8b150e02cfc995099d81"
     }
   ],
   "logs": {
@@ -6184,6 +6192,12 @@
       "bytes": 129731468,
       "lines": 63138,
       "gzip_bytes": 23575963,
+      "url": null
+    },
+    "cfdc57a3b3a6155cc2f9bc4356f47d8d90d0c8f4477c8b150e02cfc995099d81": {
+      "bytes": 140255854,
+      "lines": 67957,
+      "gzip_bytes": 25536783,
       "url": null
     },
     "d28fd392b0f61e434f991d889339c58d79769c7c9498cf7b5ce2281d8d1d1a09": {

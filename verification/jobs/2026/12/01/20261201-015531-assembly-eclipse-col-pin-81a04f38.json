@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-015531-assembly-eclipse-col-pin-81a04f38",
+  "title": "Pin the inputs of the setup assembly-eclipse-collections-1434",
+  "description": "The pin job of the setup request verification/setups/assembly-eclipse-collections-1434/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "assembly-eclipse-collections-1434"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "assembly-eclipse-collections-1434-pin",
+    "row": "pin",
+    "work": "81a04f38b9d2af42079f35dae81e0cf41e93f92b9b7436d93ed7b561deac236e"
+  },
+  "submitted": {
+    "by": "Proof assembly line mixed acceptance",
+    "at": "2026-12-01T01:55:31+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/assembly-eclipse-collections-1434/request.json --run --out verification/setups/assembly-eclipse-collections-1434/pins.json --inputs 9955c6cc9f5bf4cb728b56b09cdf52c234fdfb98e763167095b7b38807fb1aec"
+    }
+  ],
+  "outputs": [
+    "verification/setups/assembly-eclipse-collections-1434/pins.json"
+  ]
+}
