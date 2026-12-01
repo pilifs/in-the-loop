@@ -16,7 +16,15 @@
       "statement": "Parent is predicted to return [\"i\",\"j\",\"base\"]. Landed returns [].",
       "basis": "The scanner visits direct interfaces in declaration order before the superclass. A static method cannot override any of these declarations.",
       "falsifier": "The parent takes a different route or the landed scanner returns an inherited mark.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[i, j, base]"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent [\"j\",\"i\",\"base\"] → landed [].",
       "basis": "Declaration order changes the old candidates' visitation but cannot turn a hidden static method into an override.",
       "falsifier": "The landed result acquires an annotation, or parent order fails to reverse the interface pair.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[j, i, base]"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both pins return [\"base\"] for the overridden method.",
       "basis": "Java instance dispatch supplies a real override.",
       "falsifier": "Fix also filters out the genuine override.",
-      "control": "Independent expected readback: Java instance dispatch supplies a real override."
+      "control": "Independent expected readback: Java instance dispatch supplies a real override.",
+      "expected": {
+        "parent": {
+          "return": "[base]"
+        },
+        "fix": {
+          "return": "[base]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent child lookup gives [\"base\"] → landed []. Both direct base lookups give [\"base\"].",
       "basis": "Removing the parent relationship should leave the declaring method's own annotation available.",
       "falsifier": "The merge removes the declaration's own annotation or follows an interface in SUPERCLASS mode.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[base]|[base]"
+        },
+        "fix": {
+          "return": "[]|[base]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/spring-projects/spring-framework/37319/cc8f1d348de70df2acd0c5a3c769742d81f30ee4-46da05492d831a8b8353e0f311de85d8987ce34b/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.core.annotation.MergedAnnotations",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37319"
   }
 }

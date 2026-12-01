@@ -16,7 +16,15 @@
       "statement": "Parent returns 65 then −1. Landed returns 65 then throws MalformedInputException (a CharacterCodingException).",
       "basis": "A encodes as 0x41. The unfinished surrogate becomes malformed when the reader reaches EOF. IO-780 describes a discarded encoder result.",
       "falsifier": "A missing prefix byte, normal EOF on landed, or an error before 65.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "65|-1"
+        },
+        "fix": {
+          "return": "65|MalformedInputException"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both throw MalformedInputException on the first read.",
       "basis": "The non-low-surrogate following the high surrogate establishes the error before flush.",
       "falsifier": "Either returns a byte or EOF.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "MalformedInputException"
+        },
+        "fix": {
+          "return": "MalformedInputException"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return F0 90 80 80 in that order, then −1.",
       "basis": "The pair is U+10000 under UTF-16 and has that four-byte UTF-8 encoding.",
       "falsifier": "A replacement byte, exception, or different length.",
-      "control": "Independent expected readback: The pair is U+10000 under UTF-16 and has that four-byte UTF-8 encoding."
+      "control": "Independent expected readback: The pair is U+10000 under UTF-16 and has that four-byte UTF-8 encoding.",
+      "expected": {
+        "parent": {
+          "return": "240|144|128|128|-1"
+        },
+        "fix": {
+          "return": "240|144|128|128|-1"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Both first return 1 with [7,65,7]. The second read returns −1 on the parent and throws on landed. The sentinels remain 7.",
       "basis": "Reading a one-byte slice observes the same stream through the offset/count API and isolates the prefix from the next fill.",
       "falsifier": "The slice or its neighbors disagree, or the landed bulk read silently ends.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1|[7, 65, 7]|-1|[7, 65, 7]"
+        },
+        "fix": {
+          "return": "1|[7, 65, 7]|MalformedInputException|[7, 65, 7]"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "statement": "Parent stays at −1. With the ordinary OpenJDK heap ByteBuffer implementation, landed is predicted to return 65 a second time after the exception, although no input remains.",
       "basis": "The failed fill throws after compact() and before flip(). OpenJDK's heap compact with zero remaining does not overwrite index zero. ByteBuffer does not specify that unused storage, and the reader does not promise recovery after an encoding error.",
       "falsifier": "Landed throws again or returns EOF without repeating the byte.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "65|-1|-1"
+        },
+        "fix": {
+          "return": "65|MalformedInputException|65"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-io/874/1902a0836dd358e95aab9c043c58b42572e65153-a49c6036ee0eff901238c117712d860ede36df60/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.io.input.ReaderInputStream",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "commons-io-874"
   }
 }

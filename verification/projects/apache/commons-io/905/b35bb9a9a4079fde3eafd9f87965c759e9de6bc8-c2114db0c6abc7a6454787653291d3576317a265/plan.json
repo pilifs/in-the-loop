@@ -16,7 +16,15 @@
       "statement": "Both return [65,66,67,68,−1]. Parent callback trace [65,66,67] → landed [1,1,1,1,−1]. The first three events occur during get().",
       "basis": "BOM detection consumes three actual bytes. Replaying that prefix does not consume the delegate again.",
       "falsifier": "Correct payload with byte values, duplicates, a missing fourth count, or a missing EOF in the landed trace.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[65, 66, 67]|[65, 66, 67, 68, -1]|[65, 66, 67]"
+        },
+        "fix": {
+          "return": "[1, 1, 1]|[65, 66, 67, 68, -1]|[1, 1, 1, 1, -1]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both return [68,67,66,65,−1]. Parent callbacks [68,67,66] → landed [1,1,1,1,−1].",
       "basis": "Byte identity changes the payload order while the number and order of delegate operations stay fixed.",
       "falsifier": "A count follows the payload value or the replay returns the old byte order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[68, 67, 66]|[68, 67, 66, 65, -1]|[68, 67, 66]"
+        },
+        "fix": {
+          "return": "[1, 1, 1]|[68, 67, 66, 65, -1]|[1, 1, 1, 1, -1]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return 0 and issue no callback. The next read still returns A.",
       "basis": "A zero-length request need not consume any input.",
       "falsifier": "A callback, nonzero length, or an advanced cursor.",
-      "control": "Independent expected readback: A zero-length request need not consume any input."
+      "control": "Independent expected readback: A zero-length request need not consume any input.",
+      "expected": {
+        "parent": {
+          "return": "0|[]|65"
+        },
+        "fix": {
+          "return": "0|[]|65"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Both return 4 with ABCD and then −1. Including construction, parent callbacks [65,66,67,1,−1] → landed [1,1,1,1,−1].",
       "basis": "Only D came from the delegate during the first bulk call.",
       "falsifier": "A count of four at bulk delivery double-counts the buffered prefix, or payload differs between the public read APIs.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[65, 66, 67]|4|[65, 66, 67, 68]|-1|[65, 66, 67, 1, -1]"
+        },
+        "fix": {
+          "return": "[1, 1, 1]|4|[65, 66, 67, 68]|-1|[1, 1, 1, 1, -1]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-io/905/b35bb9a9a4079fde3eafd9f87965c759e9de6bc8-c2114db0c6abc7a6454787653291d3576317a265/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.io.input.BOMInputStream",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "commons-io-905"
   }
 }

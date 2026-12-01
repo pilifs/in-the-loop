@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/avro/pull/3813",
+  "revisions": {
+    "parent": "4bec628b057d2c55447e8e228ceb20158b1c91a4",
+    "fix": "912ab25169ab829d5c523fd231b5abb286c4dbe1"
+  },
+  "entry": "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Instant.EPOCH.minusNanos(1)",
+      "prediction": "Parent 998999999L → landed −1L.",
+      "basis": "The instant is exactly one nanosecond before zero. The PR gives the historical value.",
+      "refutation": "A different signed long on either pin.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "998999999"
+        },
+        "fix": {
+          "return": "-1"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the offset from −1 ns to +1 ns.",
+      "prediction": "Both return 1L.",
+      "basis": "Positive epoch seconds plus the nanosecond field need no negative adjustment.",
+      "refutation": "Either returns zero, a negative value, or a different scale.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use Instant.ofEpochSecond(-1) with no fractional part.",
+      "prediction": "Both return −1000000000L.",
+      "basis": "One whole second contains one billion nanoseconds.",
+      "refutation": "A microsecond count or a value of the wrong sign.",
+      "control": "Independent expected readback: One whole second contains one billion nanoseconds.",
+      "expected": {
+        "parent": {
+          "return": "-1000000000"
+        },
+        "fix": {
+          "return": "-1000000000"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Pass the intent result to fromLong.",
+      "prediction": "Parent returns EPOCH + 998999999 ns. Landed returns the original EPOCH − 1 ns exactly.",
+      "basis": "The decoder takes a quotient and remainder in nanoseconds and Instant normalizes the remainder.",
+      "refutation": "The written number looks correct but its decoded Instant differs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "998999999|0|998999999"
+        },
+        "fix": {
+          "return": "-1|-1|999999999"
+        }
+      }
+    }
+  ]
+}

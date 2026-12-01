@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/lucene/pull/17045",
+  "revisions": {
+    "parent": "1a59f96fc6de143c32ac0a8c610f3d470f62d407",
+    "fix": "b5a4546a59645cf1d4280f84d58d4845e668c458"
+  },
+  "entry": "org.apache.lucene.util.LSBRadixSorter",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Sort the descending prefix, leaving the sentinel outside the requested length.",
+      "prediction": "On both, the mutated array contains exactly 1,000,000 through 1,000,064 ascending in the first 65 slots, with 17 still last.",
+      "basis": "Each ID needs up to 20 bits, but the inclusive cluster spans 64. Subtracting and restoring its minimum must preserve every value.",
+      "refutation": "An inversion, a shifted or missing ID, or a changed sentinel.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+        },
+        "fix": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of the same 65 inputs.",
+      "prediction": "Both retain the complete ascending prefix and trailing 17.",
+      "basis": "The two arrays are permutations of the identical cluster.",
+      "refutation": "A different slot on either revision after the two sorts.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+        },
+        "fix": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Give the sorter 32 values alternating between 0 and −1 and pass 32 bits.",
+      "prediction": "Both produce sixteen zeros followed by sixteen −1 values.",
+      "basis": "In unsigned order the all-ones pattern follows zero. The prefix is long enough for the full-width radix path.",
+      "refutation": "A different ordered sequence or multiplicity.",
+      "control": "Independent expected readback: In unsigned order the all-ones pattern follows zero. The prefix is long enough for the full-width radix path.",
+      "expected": {
+        "parent": {
+          "return": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]"
+        },
+        "fix": {
+          "return": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "On fresh identical arrays, change only the allowed bit count from the known 20 to the documented unknown value 32.",
+      "prediction": "Both calls on both pins yield identical full arrays, including the sentinel.",
+      "basis": "Supplying a conservative bit count can change which pass is taken while preserving the integer permutation.",
+      "refutation": "Either result differs from the other or from the exact ascending prefix.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]|true"
+        },
+        "fix": {
+          "return": "[1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011, 1000012, 1000013, 1000014, 1000015, 1000016, 1000017, 1000018, 1000019, 1000020, 1000021, 1000022, 1000023, 1000024, 1000025, 1000026, 1000027, 1000028, 1000029, 1000030, 1000031, 1000032, 1000033, 1000034, 1000035, 1000036, 1000037, 1000038, 1000039, 1000040, 1000041, 1000042, 1000043, 1000044, 1000045, 1000046, 1000047, 1000048, 1000049, 1000050, 1000051, 1000052, 1000053, 1000054, 1000055, 1000056, 1000057, 1000058, 1000059, 1000060, 1000061, 1000062, 1000063, 1000064, 17]|true"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Give `sort(32, new int[]{0, -1}, 2)` a named array and inspect it afterwards.",
+      "prediction": "Both are predicted to produce [−1, 0], contrary to the advertised unsigned ordering [0, −1].",
+      "basis": "The short-prefix branch compares with signed `>`; −1 represents the largest unsigned int.",
+      "refutation": "Either pin yields [0, −1].",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[-1, 0]"
+        },
+        "fix": {
+          "return": "[-1, 0]"
+        }
+      }
+    }
+  ]
+}

@@ -16,7 +16,15 @@
       "statement": "Parent writes integer tokens [0,11]. Landed writes strings [\"JANUARY\",\"DECEMBER\"] and reads those months in order.",
       "basis": "The explicit shape requests text, and Month.name() is independent of locale and numeric indexing.",
       "falsifier": "Numeric output, localized labels, or a readback with different months.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        },
+        "fix": {
+          "return": "[\"JANUARY\",\"DECEMBER\"]|[JANUARY, DECEMBER]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent [11,0] → landed [\"DECEMBER\",\"JANUARY\"], with that same readback order.",
       "basis": "Array serialization preserves encounter order.",
       "falsifier": "Reversal is ignored or enum names become their ordinals.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[11,0]|[DECEMBER, JANUARY]"
+        },
+        "fix": {
+          "return": "[\"DECEMBER\",\"JANUARY\"]|[DECEMBER, JANUARY]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both emit [0,11] for the original two months.",
       "basis": "The default Month representation at these pins is a numeric index.",
       "falsifier": "A string leaks into default output or the origin changes to one.",
-      "control": "Independent expected readback: The default Month representation at these pins is a numeric index."
+      "control": "Independent expected readback: The default Month representation at these pins is a numeric index.",
+      "expected": {
+        "parent": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        },
+        "fix": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent advertises the date-time string format and supplies no enum list. Landed calls enumTypes with names in Month.values() order, JANUARY through DECEMBER, each exactly once.",
       "basis": "Every listed spelling can be compared with the serializer’s public output for the corresponding month.",
       "falsifier": "A misleading format marker or any missing, duplicated, or reordered advertised name.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[date-time]"
+        },
+        "fix": {
+          "return": "[JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-databind/6235/c59ce26302bb9cfdc8084ffee1e1318ad1db3d99-3bd91d4aa031b4e610156aee9d116fea0a3b3023/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.databind.json.JsonMapper",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "jackson-databind-6235"
   }
 }

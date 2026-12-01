@@ -16,7 +16,15 @@
       "statement": "Parent false → landed true.",
       "basis": "Maps are equal exactly when they have the same key/value mappings. The objects were allocated independently.",
       "falsifier": "Landed rejects the equal ordinary map or parent already accepts it.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false"
+        },
+        "fix": {
+          "return": "true"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "True on both.",
       "basis": "The regular map checks the composite's visible key/value lookups.",
       "falsifier": "Direction still changes the landed answer.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return false for c.equals(e).",
       "basis": "Equal keys and sizes do not compensate for differing values.",
       "falsifier": "Landed ignores the changed value.",
-      "control": "Independent expected readback: Equal keys and sizes do not compensate for differing values."
+      "control": "Independent expected readback: Equal keys and sizes do not compensate for differing values.",
+      "expected": {
+        "parent": {
+          "return": "false"
+        },
+        "fix": {
+          "return": "false"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent [true,true], size 2. Landed [true,false], size 1, with hash 192.",
       "basis": "A map's hash is the sum of key/value XOR hashes: (97 XOR 1)+(98 XOR 2)=192. Parent identity equality ensures distinct entries even in the event of a hash collision.",
       "falsifier": "Equal maps occupy two slots on landed, or its hash differs from 192.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true|2"
+        },
+        "fix": {
+          "return": "true|false|1|192"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/spring-projects/spring-framework/37401/9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5-e47c6c4ddc9f88c901a93497dd225b21d20e8d80/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.util.CollectionUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37401"
   }
 }

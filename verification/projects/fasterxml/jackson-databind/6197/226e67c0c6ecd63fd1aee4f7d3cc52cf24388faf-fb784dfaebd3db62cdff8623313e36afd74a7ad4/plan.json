@@ -16,7 +16,15 @@
       "statement": "Parent throws ClassCastException for each, emits no root values and closes neither. Landed writes objects with ids [A,B] and logs closes [A,B].",
       "basis": "A caller opting into close-on-write expects one close for each completed serialization. The parent casts before writing.",
       "falsifier": "An omitted or repeated close, changed order, or a successful write without the corresponding JSON.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ClassCastException, ClassCastException]|[]|[]|true"
+        },
+        "fix": {
+          "return": "[ok, ok]|[A, B]|[A, B]|true"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent repeats the two cast failures with no output or closes. Landed root ids and close log are both [B,A].",
       "basis": "Distinct public values distinguish processing order.",
       "falsifier": "A trace or root sequence retains the first order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ClassCastException, ClassCastException]|[]|[]|true"
+        },
+        "fix": {
+          "return": "[ok, ok]|[B, A]|[B, A]|true"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both emit one object with id A, close A once, and leave g open.",
       "basis": "The PR reports that the ObjectWriter entry already accepted AutoCloseable.",
       "falsifier": "Cast failure, missing JSON, missed close, or generator closure.",
-      "control": "Independent expected readback: The PR reports that the ObjectWriter entry already accepted AutoCloseable."
+      "control": "Independent expected readback: The PR reports that the ObjectWriter entry already accepted AutoCloseable.",
+      "expected": {
+        "parent": {
+          "return": "[ok]|[A]|[A]|true"
+        },
+        "fix": {
+          "return": "[ok]|[A]|[A]|true"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent fails the early cast and emits only S. Landed raises DatabindException after emitting A, retains the close failure as its cause, and emits S after the object.",
       "basis": "Ownership of the generator remains with its caller. Parsing the sink distinguishes completion from premature failure.",
       "falsifier": "An unusable generator, loss of the first landed root, wrong exception/cause, or reversed root order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[ClassCastException]|[S]|[]|true"
+        },
+        "fix": {
+          "return": "[DatabindException:true]|[A, S]|[A]|true"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-databind/6197/226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf-fb784dfaebd3db62cdff8623313e36afd74a7ad4/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.databind.ObjectMapper",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "jackson-databind-6197"
   }
 }

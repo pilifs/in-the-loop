@@ -16,7 +16,15 @@
       "statement": "Both initially show A and return true from removal. Parent then shows B, with only the second map retaining k. Landed has no k in any map.",
       "basis": "Map.keySet is backed by the map. Removal of the key removes its mapping.",
       "falsifier": "A false removal flag, wrong initial value, or a surviving landed mapping.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|true|B|null|B"
+        },
+        "fix": {
+          "return": "A|true|null|null|null"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both initially show B. Parent returns true and reveals A. Landed returns true and removes k from both.",
       "basis": "The first map supplies the visible mapping at a collision.",
       "falsifier": "Reversal picks A initially or removal exposes A on the landed code.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "B|true|A|A|null"
+        },
+        "fix": {
+          "return": "B|true|null|null|null"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return false and keep k mapped to A, with B still hidden.",
       "basis": "Neither backing set contains z.",
       "falsifier": "A mutation to either backing map or a true return.",
-      "control": "Independent expected readback: Neither backing set contains z."
+      "control": "Independent expected readback: Neither backing set contains z.",
+      "expected": {
+        "parent": {
+          "return": "A|false|A|A|B"
+        },
+        "fix": {
+          "return": "A|false|A|A|B"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent returns [true,true] and finally lacks k. Landed returns [true,false] and finally lacks k.",
       "basis": "A live view must reflect the first removal when called again.",
       "falsifier": "An incorrect second boolean or k still present after both removals.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|true|true|null|null|null"
+        },
+        "fix": {
+          "return": "A|true|false|null|null|null"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "statement": "Both are predicted to return true and expose B. A removal through the entry view that removes the corresponding mapping should leave k absent.",
       "basis": "The two Map.Entry objects differ in value. Removing the visible entry by equality does not match the hidden one.",
       "falsifier": "Landed also removes the differently valued hidden mapping.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|true|B|null|B"
+        },
+        "fix": {
+          "return": "A|true|B|null|B"
+        }
+      }
     },
     {
       "id": "q6",
@@ -66,7 +106,15 @@
       "statement": "Both are predicted to return false and leave A visible, yet erase the hidden B from the second map. Removing an absent view element should leave its backing state intact.",
       "basis": "FilteredCollection.remove removes from its delegate before testing visibility.",
       "falsifier": "The hidden B survives the failed removal on the landed revision.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A|false|A|A|null"
+        },
+        "fix": {
+          "return": "A|false|A|A|null"
+        }
+      }
     },
     {
       "id": "general",
@@ -85,6 +133,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/spring-projects/spring-framework/37394/055766eb50bb8aef0f92f8a274840134047ffb58-891f9f94dbd6dd4edcc8c6a86fd5907f0262b206/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.util.CollectionUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "spring-framework-37394"
   }
 }

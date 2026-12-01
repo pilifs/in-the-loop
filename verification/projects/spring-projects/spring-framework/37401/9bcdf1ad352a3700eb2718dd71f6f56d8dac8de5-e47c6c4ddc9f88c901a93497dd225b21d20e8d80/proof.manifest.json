@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-spring-framewor-37401-2405b624a911-proof",
+  "created": "2026-12-01T14:14:05+00:00",
+  "title": "Review https://github.com/spring-projects/spring-framework/pull/37401 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-framework/pull/37401 on the pinned landed change",
+        "description": "Make equality symmetric for a composite map's visible entries",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-spring-framewor-37401-2405b624a911",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-100000-java-pr-project-dept-spring-framework-374-d2eb7564"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37401/9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5-e47c6c4ddc9f88c901a93497dd225b21d20e8d80 68cbab179d40084d93382b26b9cd7fec154387c5aebee885005024bc54bdeaee"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-framework/37401/9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5-e47c6c4ddc9f88c901a93497dd225b21d20e8d80/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

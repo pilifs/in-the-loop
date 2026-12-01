@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-io/pull/905",
+  "revisions": {
+    "parent": "b35bb9a9a4079fde3eafd9f87965c759e9de6bc8",
+    "fix": "c2114db0c6abc7a6454787653291d3576317a265"
+  },
+  "entry": "org.apache.commons.io.input.BOMInputStream",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use the four bytes A,B,C,D.",
+      "prediction": "Both return [65,66,67,68,−1]. Parent callback trace [65,66,67] → landed [1,1,1,1,−1]. The first three events occur during get().",
+      "basis": "BOM detection consumes three actual bytes. Replaying that prefix does not consume the delegate again.",
+      "refutation": "Correct payload with byte values, duplicates, a missing fourth count, or a missing EOF in the landed trace.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[65, 66, 67]|[65, 66, 67, 68, -1]|[65, 66, 67]"
+        },
+        "fix": {
+          "return": "[1, 1, 1]|[65, 66, 67, 68, -1]|[1, 1, 1, 1, -1]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the four input bytes to D,C,B,A.",
+      "prediction": "Both return [68,67,66,65,−1]. Parent callbacks [68,67,66] → landed [1,1,1,1,−1].",
+      "basis": "Byte identity changes the payload order while the number and order of delegate operations stay fixed.",
+      "refutation": "A count follows the payload value or the replay returns the old byte order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[68, 67, 66]|[68, 67, 66, 65, -1]|[68, 67, 66]"
+        },
+        "fix": {
+          "return": "[1, 1, 1]|[68, 67, 66, 65, -1]|[1, 1, 1, 1, -1]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "After construction clear calls, then read(dst,0,0).",
+      "prediction": "Both return 0 and issue no callback. The next read still returns A.",
+      "basis": "A zero-length request need not consume any input.",
+      "refutation": "A callback, nonzero length, or an advanced cursor.",
+      "control": "Independent expected readback: A zero-length request need not consume any input.",
+      "expected": {
+        "parent": {
+          "return": "0|[]|65"
+        },
+        "fix": {
+          "return": "0|[]|65"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "On the same four-byte input use a four-byte bulk destination, then a second bulk read at EOF.",
+      "prediction": "Both return 4 with ABCD and then −1. Including construction, parent callbacks [65,66,67,1,−1] → landed [1,1,1,1,−1].",
+      "basis": "Only D came from the delegate during the first bulk call.",
+      "refutation": "A count of four at bulk delivery double-counts the buffered prefix, or payload differs between the public read APIs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[65, 66, 67]|4|[65, 66, 67, 68]|-1|[65, 66, 67, 1, -1]"
+        },
+        "fix": {
+          "return": "[1, 1, 1]|4|[65, 66, 67, 68]|-1|[1, 1, 1, 1, -1]"
+        }
+      }
+    }
+  ]
+}

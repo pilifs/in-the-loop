@@ -16,7 +16,15 @@
       "statement": "Parent throws NullPointerException → landed returns null.",
       "basis": "With no logical type there is no name to select. The parent reaches getName() only when it finds the class registration.",
       "falsifier": "Landed throws or returns a conversion.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "null"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both return the same instance d.",
       "basis": "The registration is keyed by both the class identity and the logical type's name.",
       "falsifier": "Null, an exception or a different object.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "same"
+        },
+        "fix": {
+          "return": "same"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return null.",
       "basis": "There is no conversion map for the marker, so the old path never consults the logical type.",
       "falsifier": "Either revision throws for an absent registration.",
-      "control": "Independent expected readback: There is no conversion map for the marker, so the old path never consults the logical type."
+      "control": "Independent expected readback: There is no conversion map for the marker, so the old path never consults the logical type.",
+      "expected": {
+        "parent": {
+          "return": "null"
+        },
+        "fix": {
+          "return": "null"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Both return d then null.",
       "basis": "The independently indexed name-based lookup is public and the failed or empty query should leave registration intact.",
       "falsifier": "The valid registration disappears or the second result is non-null.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|true"
+        },
+        "fix": {
+          "return": "true|true"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/avro/3908/a7e0078d22191f48f752950f3647cb3e5b292ce1-cb1ebc20506c30eb652b565847bf77dd97b75893/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.avro.generic.GenericData",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "avro-3908"
   }
 }

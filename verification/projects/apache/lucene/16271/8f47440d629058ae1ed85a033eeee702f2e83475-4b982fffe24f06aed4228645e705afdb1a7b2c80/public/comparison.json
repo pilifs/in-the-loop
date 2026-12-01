@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/lucene/pull/16271",
+  "revisions": {
+    "parent": "8f47440d629058ae1ed85a033eeee702f2e83475",
+    "fix": "4b982fffe24f06aed4228645e705afdb1a7b2c80"
+  },
+  "entry": "org.apache.lucene.search.IndexSearcher",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Explain doc 3 then 5. Record each isMatch, value and description",
+      "prediction": "Both return two nonmatches of score zero. Parent descriptions both read “not in top 3 docs”. Landed reports “Not in top 3 doc(s): excluded by filter”, then “Not in top 3 doc(s): no vector value in field \"f\"”.",
+      "basis": "Doc 3 has a vector but fails the filter; doc 5 passes the filter but has no vector.",
+      "refutation": "A generic description on landed, a swapped explanation, or a nonzero value.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[false:0:not in top 3 docs, false:0:not in top 3 docs]"
+        },
+        "fix": {
+          "return": "[false:0:Not in top 3 doc(s): excluded by filter, false:0:Not in top 3 doc(s): no vector value in field \"f\"]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of the two explain calls",
+      "prediction": "Parent repeats the generic reason twice. Landed returns the missing-vector reason for doc 5 first, then the filter reason for doc 3. Both scores remain zero.",
+      "basis": "Explanations belong to document IDs independently of prior lookups.",
+      "refutation": "Reversing the calls changes a reason for the same document.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[false:0:not in top 3 docs, false:0:not in top 3 docs]"
+        },
+        "fix": {
+          "return": "[false:0:Not in top 3 doc(s): no vector value in field \"f\", false:0:Not in top 3 doc(s): excluded by filter]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Explain matching doc 2 on the same query",
+      "prediction": "Both report a match with a positive score. Parent says “within top 3 docs”, landed “Within top 3 doc(s)”.",
+      "basis": "Its squared distance is 1 and it passes the filter.",
+      "refutation": "Matching status, label or score sign is wrong.",
+      "control": "Independent expected readback: Its squared distance is 1 and it passes the filter.",
+      "expected": {
+        "parent": {
+          "return": "[true:1:within top 3 docs]"
+        },
+        "fix": {
+          "return": "[true:1:Within top 3 doc(s)]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Search the same reader, then explain every returned doc from the ordered ScoreDocs",
+      "prediction": "Both return [2,1,0] with descending scores and matching explanations for those IDs. Docs 3 and 5 remain absent.",
+      "basis": "The eligible squared distances in ranked order are 1,5,13. That ranking is independent of explanation formatting.",
+      "refutation": "An explanation improvement changes membership, ordering or the identity of the best match.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2, 1, 0]|true|true"
+        },
+        "fix": {
+          "return": "[2, 1, 0]|true|true"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Put only doc 5 into a second segment with no f field (prevent merging), with other documents, fields, filter and query unchanged. Explain doc 5",
+      "prediction": "Parent generic reason as before. Landed is predicted to fall back to “Not in top 3 doc(s)” and lose the missing-vector reason that the single-segment case supplies.",
+      "basis": "explainNotCollected returns null when FieldInfo is absent from this leaf. The global result and the document's missing vector are unchanged.",
+      "refutation": "The explicit no-vector reason survives the segment split.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[false:0:not in top 3 docs]"
+        },
+        "fix": {
+          "return": "[false:0:Not in top 3 doc(s)]"
+        }
+      }
+    }
+  ]
+}

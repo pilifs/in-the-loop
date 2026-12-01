@@ -16,7 +16,15 @@
       "statement": "Both emit three VALUE_NUMBER_FLOAT tokens with doubles [NaN,1.5,+∞]. Parent flags [false,false,false] → landed [true,false,true].",
       "basis": "Jackson’s classification includes advertised non-standard infinities as well as NaN. Ordinary decimal values must start clean.",
       "falsifier": "A correct double coupled with the wrong flag, or any dropped/reordered token.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[VALUE_NUMBER_FLOAT:false:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:Infinity]"
+        },
+        "fix": {
+          "return": "[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both return [+∞,1.5,NaN] in that order. Parent flags [false,false,false] → landed [true,false,true].",
       "basis": "Value reads distinguish endpoint identities even though the endpoints share the same non-finite classification.",
       "falsifier": "A stale double, wrong flags or inherited text after the decimal.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[VALUE_NUMBER_FLOAT:false:Infinity, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:NaN]"
+        },
+        "fix": {
+          "return": "[VALUE_NUMBER_FLOAT:true:Infinity, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:NaN]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both emit VALUE_NUMBER_INT followed by VALUE_NUMBER_FLOAT, with flags [false,false] and numeric values [0,1.5].",
       "basis": "Neither number uses the non-standard conversion path.",
       "falsifier": "A spurious flag or wrong token kind.",
-      "control": "Independent expected readback: Neither number uses the non-standard conversion path."
+      "control": "Independent expected readback: Neither number uses the non-standard conversion path.",
+      "expected": {
+        "parent": {
+          "return": "[VALUE_NUMBER_INT:false:0.0, VALUE_NUMBER_FLOAT:false:1.5]"
+        },
+        "fix": {
+          "return": "[VALUE_NUMBER_INT:false:0.0, VALUE_NUMBER_FLOAT:false:1.5]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent byte-buffer flags [false,false,false] while blocking gives [true,false,true]. Landed agrees on [true,false,true], token kinds and ordered doubles for both.",
       "basis": "Chunk boundaries and feeder types change delivery without changing the JSON values.",
       "falsifier": "Correct full-feed results but stale flags across a one-byte boundary, or parity only when getDoubleValue runs first.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[VALUE_NUMBER_FLOAT:false:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:false:Infinity]|[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+        },
+        "fix": {
+          "return": "[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]|[VALUE_NUMBER_FLOAT:true:NaN, VALUE_NUMBER_FLOAT:false:1.5, VALUE_NUMBER_FLOAT:true:Infinity]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-core/1821/9b1561f7d1eae3c85cce0f39d1b2903e0d510323-895a149e0da49568e367ac221ed3f078ddc0acbf/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.core.json.JsonFactory",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "jackson-core-1821"
   }
 }

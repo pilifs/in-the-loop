@@ -16,7 +16,15 @@
       "statement": "Parent hook trace [A:false,B:false] → landed [A:true,B:true]. Both return named types [Leaf,A,B] with request types [A,B].",
       "basis": "A schema must be available by name while its fields are being resolved. Its completed definition belongs after the definitions it depends on.",
       "falsifier": "No registration is visible on the merge, or the type list moves Leaf after either container.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[A:false, B:false]|[Leaf, A, B]|[A, B]"
+        },
+        "fix": {
+          "return": "[A:true, B:true]|[Leaf, A, B]|[A, B]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent [B:false,A:false] → landed [B:true,A:true]. Both return types [Leaf,B,A] and request [B,A].",
       "basis": "The resolver visits parameters in declaration order while emitting each shared type once.",
       "falsifier": "Registration occurs for only the first argument, the type list is sorted by class name, or Leaf appears twice.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[B:false, A:false]|[Leaf, B, A]|[B, A]"
+        },
+        "fix": {
+          "return": "[B:true, A:true]|[Leaf, B, A]|[B, A]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return INT and the hook trace stays empty.",
       "basis": "A primitive declares no record fields.",
       "falsifier": "An unexpected callback or record type.",
-      "control": "Independent expected readback: A primitive declares no record fields."
+      "control": "Independent expected readback: A primitive declares no record fields.",
+      "expected": {
+        "parent": {
+          "return": "INT|[]"
+        },
+        "fix": {
+          "return": "INT|[]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Both give the same named Leaf definition with value of type INT and the protocol still enumerates [Leaf,A,B].",
       "basis": "The extension only observed the registry. Independent consumers must still receive complete field definitions and a usable order.",
       "falsifier": "A child points at an empty, incomplete or differently named schema.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
+        },
+        "fix": {
+          "return": "[Leaf, A, B]|[Leaf:INT, Leaf:INT]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/avro/3765/e1894b397b1d86c398165a8d31e1a58114498e28-4502c1ba1c453702fd26966a5e5c10441e0d1384/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.avro.reflect.ReflectData",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "avro-3765"
   }
 }

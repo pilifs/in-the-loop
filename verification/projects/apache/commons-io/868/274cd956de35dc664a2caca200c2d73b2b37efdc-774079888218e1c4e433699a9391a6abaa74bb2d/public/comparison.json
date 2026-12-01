@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-io/pull/868",
+  "revisions": {
+    "parent": "274cd956de35dc664a2caca200c2d73b2b37efdc",
+    "fix": "774079888218e1c4e433699a9391a6abaa74bb2d"
+  },
+  "entry": "org.apache.commons.io.output.UnsynchronizedByteArrayOutputStream",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "In order append two bytes 0x141, then one byte 0x142 via writeRepeat.",
+      "prediction": "Parent lookup has NoSuchMethodException, while individual writes yield [65,65,66]. Landed returns the receiver from both calls, size 3 and bytes [65,65,66].",
+      "basis": "OutputStream.write(int) keeps the low eight bits. Concatenation preserves order.",
+      "refutation": "A wrong size, byte order or receiver.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent|3|[65, 65, 66]|[65, 65, 66]|[]"
+        },
+        "fix": {
+          "return": "true|3|[65, 65, 66]|[65, 65, 66]|[]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of the two append requests.",
+      "prediction": "Parent still lacks the method and the reference gives [66,65,65]. Landed gives that array with size 3 and both calls return self.",
+      "basis": "Counts and byte values stay fixed.",
+      "refutation": "Reversal silently yields the original sequence.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent|3|[66, 65, 65]|[66, 65, 65]|[]"
+        },
+        "fix": {
+          "return": "true|3|[66, 65, 65]|[66, 65, 65]|[]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "After writing one 65 with write(int), add zero further copies of 66.",
+      "prediction": "A zero-iteration reference leaves [65] on both. The landed method returns self and keeps size 1. Parent method lookup remains absent.",
+      "basis": "Zero copies are the identity for append.",
+      "refutation": "A byte is added or the earlier byte disappears.",
+      "control": "Independent expected readback: Zero copies are the identity for append.",
+      "expected": {
+        "parent": {
+          "return": "absent|1|[65]|[65]|[]"
+        },
+        "fix": {
+          "return": "true|1|[65]|[65]|[]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Read the original accumulated sequence through the stream's public toInputStream and consume to EOF.",
+      "prediction": "Individual writes on the parent and writeRepeat on the merge yield ordered reads 65,65,66,-1.",
+      "basis": "The independent input stream traverses every buffer segment.",
+      "refutation": "toByteArray looks correct but the reader truncates or changes a byte.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent|3|[65, 65, 66]|[65, 65, 66]|[65, 65, 66, -1]"
+        },
+        "fix": {
+          "return": "true|3|[65, 65, 66]|[65, 65, 66]|[65, 65, 66, -1]"
+        }
+      }
+    }
+  ]
+}

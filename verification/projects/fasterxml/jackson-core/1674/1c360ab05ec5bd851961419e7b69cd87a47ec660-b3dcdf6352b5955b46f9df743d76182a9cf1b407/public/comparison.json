@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1674",
+  "revisions": {
+    "parent": "1c360ab05ec5bd851961419e7b69cd87a47ec660",
+    "fix": "b3dcdf6352b5955b46f9df743d76182a9cf1b407"
+  },
+  "entry": "tools.jackson.core.Base64Variant",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "01 02 03, maximum four characters per line",
+      "prediction": "Both return the characters `\"AQID~\"` including the two quotation marks and the trailing tilde.",
+      "basis": "One complete 24-bit group consumes four sextets and completes exactly one line before the closing quote.",
+      "refutation": "Missing final separator, different sextets, or wrong quote position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"AQID~\""
+        },
+        "fix": {
+          "return": "\"AQID~\""
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the input bytes to 03 02 01",
+      "prediction": "Both produce `\"AwIB~\"`.",
+      "basis": "The same 24 bits in reverse byte order have sextets 0,48,8,1.",
+      "refutation": "Reversed bytes are treated as the original sequence or change padding.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"AwIB~\""
+        },
+        "fix": {
+          "return": "\"AwIB~\""
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use just 01 02 with the same settings",
+      "prediction": "Both produce `\"AQI=\"`.",
+      "basis": "A two-byte tail needs one padding character and the partial-chunk path emits no separator.",
+      "refutation": "Spurious separator or incorrect padding.",
+      "control": "Independent expected readback: A two-byte tail needs one padding character and the partial-chunk path emits no separator.",
+      "expected": {
+        "parent": {
+          "return": "\"AQI=\""
+        },
+        "fix": {
+          "return": "\"AQI=\""
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use the intent bytes with the default two-argument encode(input,false) on the same variant and decode the resulting sextets after removing the final two-character backslash-n separator",
+      "prediction": "Both yield AQID followed by literal backslash and n. Decoding AQID yields 01 02 03.",
+      "basis": "The two-argument API's wire separator and the decoder provide a second public boundary.",
+      "refutation": "Wrong separator representation or different decoded bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "AQID\\n|[1, 2, 3]"
+        },
+        "fix": {
+          "return": "AQID\\n|[1, 2, 3]"
+        }
+      }
+    }
+  ]
+}

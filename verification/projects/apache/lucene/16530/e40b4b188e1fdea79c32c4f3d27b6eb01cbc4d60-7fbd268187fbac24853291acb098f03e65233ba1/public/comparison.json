@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/lucene/pull/16530",
+  "revisions": {
+    "parent": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60",
+    "fix": "7fbd268187fbac24853291acb098f03e65233ba1"
+  },
+  "entry": "org.apache.lucene.store.FilterDirectory",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Copy a→x then b→y",
+      "prediction": "Parent hook trace [], landed [x,y]. Both copies contain x=[11], y=[22].",
+      "basis": "The wrapper owns per-file bookkeeping. The original forwarding path bypasses its createOutput override.",
+      "refutation": "Bytes arrive but the landed hook misses a name, repeats one or sees the wrong order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|11|22"
+        },
+        "fix": {
+          "return": "[x, y]|11|22"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the order of the two copy calls",
+      "prediction": "Parent [], landed [y,x]. Destination payloads on both remain x=[11], y=[22].",
+      "basis": "Each call has a distinct destination and must consult the wrapper synchronously.",
+      "refutation": "The trace stays [x,y] or names are attached to the wrong bytes.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|11|22"
+        },
+        "fix": {
+          "return": "[y, x]|11|22"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Create x directly with wrapper.createOutput and write byte 11",
+      "prediction": "Both log [x] and read back [11].",
+      "basis": "Direct output dispatch establishes the hook and independent reader work without copyFrom.",
+      "refutation": "Missing hook or incorrect source-independent byte.",
+      "control": "Independent expected readback: Direct output dispatch establishes the hook and independent reader work without copyFrom.",
+      "expected": {
+        "parent": {
+          "return": "[x]|11"
+        },
+        "fix": {
+          "return": "[x]|11"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Make the wrapper's createOutput throw a designated IOException E for the fresh x before allocation; call just copyFrom(a,x)",
+      "prediction": "Parent bypasses the hook and x reads [11]. Landed propagates E, records [x] and leaves the underlying directory empty. Source a still reads [11] on both.",
+      "basis": "A wrapper veto must stop the file creation. listAll and source readback test cleanup separately from exception type.",
+      "refutation": "The caller sees E but x exists, the original file changes, or the parent consults the hook.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false|[]|[x]|11|11"
+        },
+        "fix": {
+          "return": "true|[x]|[]|11"
+        }
+      }
+    }
+  ]
+}

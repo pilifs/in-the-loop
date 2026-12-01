@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-lucene-16582-cb69b04f",
+  "title": "Review https://github.com/apache/lucene/pull/16582 on the pinned landed change",
+  "description": "Collapse equivalent index and doc-values alternatives while preserving matches",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-lucene-16582-e39ac1855e99",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "lucene-16582",
+    "work": "cb69b04ffa046dbd0ad25e5df95ca5dfecf8132a55c0725e7f241a5894b99c20"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-lucene-16582-landed-7abf4bcd"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/lucene/16582/bc9adc96cc58d1e20761d961a2ab865eaede3962-a4d32c044e06430dd9ad452cc41ff4f6550073ef a41312d18c07b9de8cbbbcce035413a1597607fb198f10dee7f18546be8deb91"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/lucene/16582/bc9adc96cc58d1e20761d961a2ab865eaede3962-a4d32c044e06430dd9ad452cc41ff4f6550073ef/runs"
+  ]
+}

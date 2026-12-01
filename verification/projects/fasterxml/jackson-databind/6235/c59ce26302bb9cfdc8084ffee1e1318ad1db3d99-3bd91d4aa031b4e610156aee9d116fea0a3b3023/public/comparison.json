@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-databind/pull/6235",
+  "revisions": {
+    "parent": "c59ce26302bb9cfdc8084ffee1e1318ad1db3d99",
+    "fix": "3bd91d4aa031b4e610156aee9d116fea0a3b3023"
+  },
+  "entry": "tools.jackson.databind.json.JsonMapper",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Write [JANUARY,DECEMBER].",
+      "prediction": "Parent writes integer tokens [0,11]. Landed writes strings [\"JANUARY\",\"DECEMBER\"] and reads those months in order.",
+      "basis": "The explicit shape requests text, and Month.name() is independent of locale and numeric indexing.",
+      "refutation": "Numeric output, localized labels, or a readback with different months.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        },
+        "fix": {
+          "return": "[\"JANUARY\",\"DECEMBER\"]|[JANUARY, DECEMBER]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the input array.",
+      "prediction": "Parent [11,0] → landed [\"DECEMBER\",\"JANUARY\"], with that same readback order.",
+      "basis": "Array serialization preserves encounter order.",
+      "refutation": "Reversal is ignored or enum names become their ordinals.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[11,0]|[DECEMBER, JANUARY]"
+        },
+        "fix": {
+          "return": "[\"DECEMBER\",\"JANUARY\"]|[DECEMBER, JANUARY]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Remove the string override, keep ONE_BASED_MONTHS disabled.",
+      "prediction": "Both emit [0,11] for the original two months.",
+      "basis": "The default Month representation at these pins is a numeric index.",
+      "refutation": "A string leaks into default output or the origin changes to one.",
+      "control": "Independent expected readback: The default Month representation at these pins is a numeric index.",
+      "expected": {
+        "parent": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        },
+        "fix": {
+          "return": "[0,11]|[JANUARY, DECEMBER]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep the STRING override and use acceptJsonFormatVisitor on Month.class with a recording JsonStringFormatVisitor.",
+      "prediction": "Parent advertises the date-time string format and supplies no enum list. Landed calls enumTypes with names in Month.values() order, JANUARY through DECEMBER, each exactly once.",
+      "basis": "Every listed spelling can be compared with the serializer’s public output for the corresponding month.",
+      "refutation": "A misleading format marker or any missing, duplicated, or reordered advertised name.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[date-time]"
+        },
+        "fix": {
+          "return": "[JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER]"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-lucene-16530-ae9e5dd19ac3-proof",
+  "created": "2026-12-01T14:14:19+00:00",
+  "title": "Review https://github.com/apache/lucene/pull/16530 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/lucene/pull/16530 on the pinned landed change",
+        "description": "Route directory copies through the destination wrapper's public output hook",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-lucene-16530-ae9e5dd19ac3",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-100000-java-pr-project-dept-lucene-16530-landed-b1219401"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/lucene/16530/e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60-7fbd268187fbac24853291acb098f03e65233ba1 b28d6171e6ff31c0109fe6391baae5da1691f23ec01a56f48631c51e76a9c5dc"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/lucene/16530/e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60-7fbd268187fbac24853291acb098f03e65233ba1/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

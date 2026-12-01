@@ -16,7 +16,15 @@
       "statement": "Parent reports ISO_8859_1 → landed UTF_16LE.",
       "basis": "The encoder carries its own charset. The last explicit setting should describe the writer the builder will produce.",
       "falsifier": "The getter advertises the earlier charset after E.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ISO-8859-1"
+        },
+        "fix": {
+          "return": "UTF-16LE"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both report ISO_8859_1.",
       "basis": "C directly updates the builder’s charset.",
       "falsifier": "The landed getter still reflects the superseded UTF-16LE encoder.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ISO-8859-1"
+        },
+        "fix": {
+          "return": "ISO-8859-1"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both report Charset.defaultCharset().",
       "basis": "The explicit default is a fixed point of both setter implementations.",
       "falsifier": "A different Charset or a failed setter.",
-      "control": "Independent expected readback: The explicit default is a fixed point of both setter implementations."
+      "control": "Independent expected readback: The explicit default is a fixed point of both setter implementations.",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent throws IllegalStateException for the mismatched charset/encoder before writing the character. Landed writes exactly [0xE9,0x00].",
       "basis": "UTF-16 little endian encodes U+00E9 in two bytes without a BOM.",
       "falsifier": "A getter claiming UTF-16LE while the bytes use a different encoding, or a landed build failure.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|0"
+        },
+        "fix": {
+          "return": "[-23, 0]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-io/877/ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89-065ae5a56fc30d92caeae2d938f7cd34cc598a99/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.io.output.FileWriterWithEncoding",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "commons-io-877"
   }
 }

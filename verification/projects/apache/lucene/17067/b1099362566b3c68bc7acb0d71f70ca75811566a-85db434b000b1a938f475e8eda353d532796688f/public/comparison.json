@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/lucene/pull/17067",
+  "revisions": {
+    "parent": "b1099362566b3c68bc7acb0d71f70ca75811566a",
+    "fix": "85db434b000b1a938f475e8eda353d532796688f"
+  },
+  "entry": "org.apache.lucene.codecs.hnsw.PrefetchableFlatVectorScorer",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Nodes [0,1], numNodes=2, scores initially [-1,-1,77].",
+      "prediction": "Both give [1,2,77] and return 2. Parent delegate trace [score(0),score(1)]; landed [bulk(0,1)].",
+      "basis": "A wrapper can preserve values while discarding a specialized bulk implementation. The counters identify the method actually called.",
+      "refutation": "A reordered score, changed sentinel or return, or a scalar callback on the landed route.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1.0, 2.0, 77.0]|2.0|[score0, score1]"
+        },
+        "fix": {
+          "return": "[1.0, 2.0, 77.0]|2.0|[bulk[0, 1]]"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the nodes to [1,0].",
+      "prediction": "Both give [2,1,77], return 2. Parent [score(1),score(0)] → landed [bulk(1,0)].",
+      "basis": "Array position follows requested ordinal order.",
+      "refutation": "Sorting nodes or scores, changing the maximum or delegating in the wrong order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2.0, 1.0, 77.0]|2.0|[score1, score0]"
+        },
+        "fix": {
+          "return": "[2.0, 1.0, 77.0]|2.0|[bulk[1, 0]]"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Call score(1) directly.",
+      "prediction": "Both return 2 and delegate exactly one scalar call.",
+      "basis": "Single-node scoring remains a separate public entry.",
+      "refutation": "A bulk call, wrong value or duplicated callback.",
+      "control": "Independent expected readback: Single-node scoring remains a separate public entry.",
+      "expected": {
+        "parent": {
+          "return": "2.0|[score1]"
+        },
+        "fix": {
+          "return": "2.0|[score1]"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep [0,1] but pass numNodes=1. Read back the full destination and the maximum.",
+      "prediction": "Both give [1,-1,77] and return 1. Parent trace [score(0)] → landed [bulk(0)].",
+      "basis": "The count bounds both consumed nodes and written slots, independently of array lengths.",
+      "refutation": "A suffix is prefetched as a score, written, included in the maximum, or sent as a second requested node.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1.0, -1.0, 77.0]|1.0|[score0]"
+        },
+        "fix": {
+          "return": "[1.0, -1.0, 77.0]|1.0|[bulk[0]]"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Through the public fixed-target float-array overload of the same wrapper supply a FlatVectorsScorer whose return implements RandomVectorScorer directly, outside the nested AbstractRandomVectorScorer base class.",
+      "prediction": "Both pins are predicted to throw ClassCastException before the caller can score.",
+      "basis": "The public delegate interface permits RandomVectorScorer, while this neighboring wrapper route casts to the narrower implementation class.",
+      "refutation": "The wrapper accepts the interface implementation and produces its correct scalar score.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "ClassCastException"
+        }
+      }
+    }
+  ]
+}

@@ -16,7 +16,15 @@
       "statement": "Both give [1,2,77] and return 2. Parent delegate trace [score(0),score(1)]; landed [bulk(0,1)].",
       "basis": "A wrapper can preserve values while discarding a specialized bulk implementation. The counters identify the method actually called.",
       "falsifier": "A reordered score, changed sentinel or return, or a scalar callback on the landed route.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1.0, 2.0, 77.0]|2.0|[score0, score1]"
+        },
+        "fix": {
+          "return": "[1.0, 2.0, 77.0]|2.0|[bulk[0, 1]]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both give [2,1,77], return 2. Parent [score(1),score(0)] → landed [bulk(1,0)].",
       "basis": "Array position follows requested ordinal order.",
       "falsifier": "Sorting nodes or scores, changing the maximum or delegating in the wrong order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[2.0, 1.0, 77.0]|2.0|[score1, score0]"
+        },
+        "fix": {
+          "return": "[2.0, 1.0, 77.0]|2.0|[bulk[1, 0]]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return 2 and delegate exactly one scalar call.",
       "basis": "Single-node scoring remains a separate public entry.",
       "falsifier": "A bulk call, wrong value or duplicated callback.",
-      "control": "Independent expected readback: Single-node scoring remains a separate public entry."
+      "control": "Independent expected readback: Single-node scoring remains a separate public entry.",
+      "expected": {
+        "parent": {
+          "return": "2.0|[score1]"
+        },
+        "fix": {
+          "return": "2.0|[score1]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Both give [1,-1,77] and return 1. Parent trace [score(0)] → landed [bulk(0)].",
       "basis": "The count bounds both consumed nodes and written slots, independently of array lengths.",
       "falsifier": "A suffix is prefetched as a score, written, included in the maximum, or sent as a second requested node.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[1.0, -1.0, 77.0]|1.0|[score0]"
+        },
+        "fix": {
+          "return": "[1.0, -1.0, 77.0]|1.0|[bulk[0]]"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "statement": "Both pins are predicted to throw ClassCastException before the caller can score.",
       "basis": "The public delegate interface permits RandomVectorScorer, while this neighboring wrapper route casts to the narrower implementation class.",
       "falsifier": "The wrapper accepts the interface implementation and produces its correct scalar score.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "ClassCastException"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/lucene/17067/b1099362566b3c68bc7acb0d71f70ca75811566a-85db434b000b1a938f475e8eda353d532796688f/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.lucene.codecs.hnsw.PrefetchableFlatVectorScorer",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "lucene-17067"
   }
 }

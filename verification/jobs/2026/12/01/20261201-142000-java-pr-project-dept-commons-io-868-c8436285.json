@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-commons-io-868-c8436285",
+  "title": "Review https://github.com/apache/commons-io/pull/868 on the pinned landed change",
+  "description": "Append repeated low-order bytes and preserve the stream position",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-commons-io-868-08620124960e",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "commons-io-868",
+    "work": "c84362856dc64b02ce6523212193b1eadd92ea24379beed6dc150320253c7d97"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-commons-io-868-lande-e2541a59"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-io/868/274cd956de35dc664a2caca200c2d73b2b37efdc-774079888218e1c4e433699a9391a6abaa74bb2d a47ad49580b82c1337c1e2df1b1ae78745378792aca9daec7cd047cb1c05b2cb"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-io/868/274cd956de35dc664a2caca200c2d73b2b37efdc-774079888218e1c4e433699a9391a6abaa74bb2d/runs"
+  ]
+}

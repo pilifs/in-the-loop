@@ -16,7 +16,15 @@
       "statement": "Parent fails with InvalidDefinitionException on the first outer value. Landed emits the JSON array of strings [\"va\",\"vb\"] in order.",
       "basis": "@JsonValue selects the nested value accessor and List order is contractual. The PR identifies the getter being registered only for keys.",
       "falsifier": "Empty objects, key strings, a reversed list or rejection on landed.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "InvalidDefinitionException|0"
+        },
+        "fix": {
+          "return": "[\"va\",\"vb\"]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent fails on B. Landed yields [\"vb\",\"va\"].",
       "basis": "The selected scalar belongs to the current instance, including after a serializer has been cached.",
       "falsifier": "Landed repeats the first scalar or retains the original order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "InvalidDefinitionException|0"
+        },
+        "fix": {
+          "return": "[\"vb\",\"va\"]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both yield the one property ka with string value ok.",
       "basis": "@JsonKey already governed the key path before the change.",
       "falsifier": "A field called va or an empty key.",
-      "control": "Independent expected readback: @JsonKey already governed the key path before the change."
+      "control": "Independent expected readback: @JsonKey already governed the key path before the change.",
+      "expected": {
+        "parent": {
+          "return": "{\"ka\":\"ok\"}"
+        },
+        "fix": {
+          "return": "{\"ka\":\"ok\"}"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent fails on the first map value. Landed gives (ka,vb) then (kb,va) and the object ends.",
       "basis": "One graph uses both key and value accessors on both objects. Field order follows LinkedHashMap with key sorting disabled by default.",
       "falsifier": "Correct root-list result but wrong field/value pairing or an extra property.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "InvalidDefinitionException|-1"
+        },
+        "fix": {
+          "return": "[START_OBJECT, FIELD_NAME=ka, VALUE_STRING=vb, FIELD_NAME=kb, VALUE_STRING=va, END_OBJECT]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-databind/6241/b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44-a95ad4fc2e30708bfae411e4b313129852d47c51/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "com.fasterxml.jackson.databind.ObjectMapper",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "jackson-databind-6241"
   }
 }

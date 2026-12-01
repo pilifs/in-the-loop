@@ -16,7 +16,15 @@
       "statement": "Parent [0,127,65408,65535,−1] → landed [0,127,128,255,−1].",
       "basis": "InputStream.read reserves −1 for EOF and returns 0…255 for data. Sign-extending −128 and −1 to short explains the parent values.",
       "falsifier": "An oversized int, premature EOF, or wrong order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 127, 65408, 65535, -1]"
+        },
+        "fix": {
+          "return": "[0, 127, 128, 255, -1]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent [65535,65408,127,0,−1] → landed [255,128,127,0,−1].",
       "basis": "The first window now contains the high-bit bytes. The public result still follows file order.",
       "falsifier": "The old order or a sign error tied to the mapped-window boundary.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[65535, 65408, 127, 0, -1]"
+        },
+        "fix": {
+          "return": "[255, 128, 127, 0, -1]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return [0,127,−1].",
       "basis": "These nonnegative byte values are unchanged by widening.",
       "falsifier": "Either pin changes an ASCII-range value or the final EOF.",
-      "control": "Independent expected readback: These nonnegative byte values are unchanged by widening."
+      "control": "Independent expected readback: These nonnegative byte values are unchanged by widening.",
+      "expected": {
+        "parent": {
+          "return": "[0, 127, -1]"
+        },
+        "fix": {
+          "return": "[0, 127, -1]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Both bulk outputs are [0,127,128,255]. Parent singles disagree at positions 2 and 3; landed singles agree everywhere.",
       "basis": "Bulk byte transfer and the known on-disk fixture are independent of widening in the single-byte method.",
       "falsifier": "A landed disagreement or corruption in the bulk path.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[0, 127, 128, 255]|[0, 127, 65408, 65535, -1]"
+        },
+        "fix": {
+          "return": "[0, 127, 128, 255]|[0, 127, 128, 255, -1]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-io/875/f9d4c7567f91ac43d50b86116f74ded39efe1165-b86c46b9df7f86032f8e01344e4a4e4038c2f366/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.io.input.MemoryMappedFileInputStream",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "commons-io-875"
   }
 }

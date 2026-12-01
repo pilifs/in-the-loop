@@ -16,7 +16,15 @@
       "statement": "Parent returns its wrapper. Landed returns A by identity.",
       "basis": "Either leaf matches precisely f:x. Once the rewrites compare equal the first alternative suffices.",
       "falsifier": "The landed result remains wrapped or chooses a different object.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "wrapper|true"
+        },
+        "fix": {
+          "return": "A|true"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent returns the reversed wrapper. Landed returns B by identity.",
       "basis": "The implementation picks the first of the equal alternatives.",
       "falsifier": "The second leaf is returned, or either pin changes the represented term.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "wrapper|true"
+        },
+        "fix": {
+          "return": "B|true"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return a MatchAllDocsQuery.",
       "basis": "Match-all simplification predates this PR.",
       "falsifier": "A wrapper remains on either pin.",
-      "control": "Independent expected readback: Match-all simplification predates this PR."
+      "control": "Independent expected readback: Match-all simplification predates this PR.",
+      "expected": {
+        "parent": {
+          "return": "MatchAllDocsQuery"
+        },
+        "fix": {
+          "return": "MatchAllDocsQuery"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent preserves its range query. Landed rewrites to FieldExistsQuery(\"f\"). Both give ordered document IDs [0,2].",
       "basis": "All stored values fit the range, but doc 1 lacks the field.",
       "falsifier": "Match-all leaks the absent document, another hit order appears, or the landed range stays wrapped.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "SortedNumericDocValuesRangeQuery|[0, 2]"
+        },
+        "fix": {
+          "return": "exists:f|[0, 2]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/lucene/16582/bc9adc96cc58d1e20761d961a2ab865eaede3962-a4d32c044e06430dd9ad452cc41ff4f6550073ef/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.lucene.search.IndexSearcher",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "lucene-16582"
   }
 }

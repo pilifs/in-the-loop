@@ -16,7 +16,15 @@
       "statement": "Parent hook trace [], landed [x,y]. Both copies contain x=[11], y=[22].",
       "basis": "The wrapper owns per-file bookkeeping. The original forwarding path bypasses its createOutput override.",
       "falsifier": "Bytes arrive but the landed hook misses a name, repeats one or sees the wrong order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|11|22"
+        },
+        "fix": {
+          "return": "[x, y]|11|22"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent [], landed [y,x]. Destination payloads on both remain x=[11], y=[22].",
       "basis": "Each call has a distinct destination and must consult the wrapper synchronously.",
       "falsifier": "The trace stays [x,y] or names are attached to the wrong bytes.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[]|11|22"
+        },
+        "fix": {
+          "return": "[y, x]|11|22"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both log [x] and read back [11].",
       "basis": "Direct output dispatch establishes the hook and independent reader work without copyFrom.",
       "falsifier": "Missing hook or incorrect source-independent byte.",
-      "control": "Independent expected readback: Direct output dispatch establishes the hook and independent reader work without copyFrom."
+      "control": "Independent expected readback: Direct output dispatch establishes the hook and independent reader work without copyFrom.",
+      "expected": {
+        "parent": {
+          "return": "[x]|11"
+        },
+        "fix": {
+          "return": "[x]|11"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent bypasses the hook and x reads [11]. Landed propagates E, records [x] and leaves the underlying directory empty. Source a still reads [11] on both.",
       "basis": "A wrapper veto must stop the file creation. listAll and source readback test cleanup separately from exception type.",
       "falsifier": "The caller sees E but x exists, the original file changes, or the parent consults the hook.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false|[]|[x]|11|11"
+        },
+        "fix": {
+          "return": "true|[x]|[]|11"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/lucene/16530/e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60-7fbd268187fbac24853291acb098f03e65233ba1/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.lucene.store.FilterDirectory",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "lucene-16530"
   }
 }

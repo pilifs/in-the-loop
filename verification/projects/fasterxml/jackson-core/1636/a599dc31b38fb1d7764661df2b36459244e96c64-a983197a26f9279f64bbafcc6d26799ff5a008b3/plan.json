@@ -16,7 +16,15 @@
       "statement": "Parent lacks the member (NoSuchMethodException at lookup). The common traversal returns true. Landed member returns true.",
       "basis": "The decoded segments are [\"a/b\",\"0\"] and [\"a/b\"].",
       "falsifier": "The new member rejects this prefix or exposes a different segment sequence.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[a/b, 0]|[a/b]|true|absent"
+        },
+        "fix": {
+          "return": "[a/b, 0]|[a/b]|true|true"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Lookup is still absent on the parent and traversal returns false. Landed returns false.",
       "basis": "A one-segment pointer cannot start with a two-segment pointer.",
       "falsifier": "True for the reversal on the landed API.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[a/b]|[a/b, 0]|false|absent"
+        },
+        "fix": {
+          "return": "[a/b]|[a/b, 0]|false|false"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Getters return abc and ab. The common prefix oracle rejects the pair. The landed member also returns false.",
       "basis": "Prefixes match entire segments.",
       "falsifier": "Either decoded value is damaged or the new API accepts a partial segment.",
-      "control": "Independent expected readback: Prefixes match entire segments."
+      "control": "Independent expected readback: Prefixes match entire segments.",
+      "expected": {
+        "parent": {
+          "return": "[abc]|[ab]|false|absent"
+        },
+        "fix": {
+          "return": "[abc]|[ab]|false|false"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Both strings decode to ~x and equals is false on both. The landed member returns true in both directions.",
       "basis": "The documented permissive treatment of an unrecognized escape lets different spellings denote the same property.",
       "falsifier": "Representation equality and logical-prefix comparison become indistinguishable.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[~x]|[~x]|true|absent|false"
+        },
+        "fix": {
+          "return": "[~x]|[~x]|true|true,true|false"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-core/1636/a599dc31b38fb1d7764661df2b36459244e96c64-a983197a26f9279f64bbafcc6d26799ff5a008b3/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.core.JsonPointer",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "jackson-core-1636"
   }
 }

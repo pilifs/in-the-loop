@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-databind/pull/6462",
+  "revisions": {
+    "parent": "03bfcb7481207dc53e6d09be6389bad77576f0e4",
+    "fix": "1019408ac599fe3a283791a64fad6f2f5cb58b3c"
+  },
+  "entry": "com.fasterxml.jackson.databind.ObjectMapper",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "supportsUpdate returns null.",
+      "prediction": "Parent fails with NullPointerException at the update decision (inspect the cause if wrapped) and ref still contains \"a\". Landed returns the original ref containing \"b\".",
+      "basis": "Null means capability unknown. The pinned test asserts reference identity and content.",
+      "refutation": "A different value or reference is returned, or the failed call modifies its input.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|a"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the update opinion to Boolean.TRUE.",
+      "prediction": "Both return the original ref containing \"b\".",
+      "basis": "An affirmative response selects the merge route on both pins.",
+      "refutation": "Either pin throws or fails to update the supplied holder.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true|b|b"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use Boolean.FALSE with the same input.",
+      "prediction": "Both return the original holder with a newly deserialized \"b\".",
+      "basis": "The value may be replaced while its enclosing reference is updated.",
+      "refutation": "The supplied reference retains \"a\" or identity changes.",
+      "control": "Independent expected readback: The value may be replaced while its enclosing reference is updated.",
+      "expected": {
+        "parent": {
+          "return": "true|b|b"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep the null opinion and add a second Java alias pointing to the original holder. Read that alias immediately after the call.",
+      "prediction": "Parent alias remains \"a\" after failure. Landed alias reads \"b\".",
+      "basis": "Observation through an independent alias distinguishes mutation from a replacement holder.",
+      "refutation": "The return looks right but the alias has stale contents.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|a"
+        },
+        "fix": {
+          "return": "true|b|b"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Keep the null opinion and change the holder's initial value to null.",
+      "prediction": "Parent still fails and the original remains empty. Landed is predicted to return a different AtomicReference holding \"b\" while the original stays empty.",
+      "basis": "The empty-content branch calls referenceValue, bypassing updateReference. This loses the updating reader's holder identity.",
+      "refutation": "Landed fills the original and returns that same reference.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException|null"
+        },
+        "fix": {
+          "return": "false|b|null"
+        }
+      }
+    }
+  ]
+}

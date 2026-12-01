@@ -16,7 +16,15 @@
       "statement": "Both return the characters `\"AQID~\"` including the two quotation marks and the trailing tilde.",
       "basis": "One complete 24-bit group consumes four sextets and completes exactly one line before the closing quote.",
       "falsifier": "Missing final separator, different sextets, or wrong quote position.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"AQID~\""
+        },
+        "fix": {
+          "return": "\"AQID~\""
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both produce `\"AwIB~\"`.",
       "basis": "The same 24 bits in reverse byte order have sextets 0,48,8,1.",
       "falsifier": "Reversed bytes are treated as the original sequence or change padding.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "\"AwIB~\""
+        },
+        "fix": {
+          "return": "\"AwIB~\""
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both produce `\"AQI=\"`.",
       "basis": "A two-byte tail needs one padding character and the partial-chunk path emits no separator.",
       "falsifier": "Spurious separator or incorrect padding.",
-      "control": "Independent expected readback: A two-byte tail needs one padding character and the partial-chunk path emits no separator."
+      "control": "Independent expected readback: A two-byte tail needs one padding character and the partial-chunk path emits no separator.",
+      "expected": {
+        "parent": {
+          "return": "\"AQI=\""
+        },
+        "fix": {
+          "return": "\"AQI=\""
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Both yield AQID followed by literal backslash and n. Decoding AQID yields 01 02 03.",
       "basis": "The two-argument API's wire separator and the decoder provide a second public boundary.",
       "falsifier": "Wrong separator representation or different decoded bytes.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "AQID\\n|[1, 2, 3]"
+        },
+        "fix": {
+          "return": "AQID\\n|[1, 2, 3]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-core/1674/1c360ab05ec5bd851961419e7b69cd87a47ec660-b3dcdf6352b5955b46f9df743d76182a9cf1b407/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.core.Base64Variant",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "jackson-core-1674"
   }
 }

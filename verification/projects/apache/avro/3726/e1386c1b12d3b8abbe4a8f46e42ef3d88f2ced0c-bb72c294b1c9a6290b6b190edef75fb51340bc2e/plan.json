@@ -16,7 +16,15 @@
       "statement": "Parent propagates a SchemaParseException from enum validation. Landed throws IOException with message \"Invalid schema in metadata: avro.schema\" and that SchemaParseException as cause.",
       "basis": "Enum symbols must be unique. The change moves a normal schema validation error into the reader's checked I/O contract and preserves the cause.",
       "falsifier": "Landed swallows the schema error, leaks its unchecked class, or loses the cause.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "SchemaParseException"
+        },
+        "fix": {
+          "return": "IOException|Invalid schema in metadata: avro.schema|SchemaParseException"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both readers construct, expose Schema.Type.INT, decode [4,9] in append order and reach EOF.",
       "basis": "The same valid header and payload describe those two integers.",
       "falsifier": "A reader now rejects valid schema metadata or consumes data out of order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "INT|[4, 9]|false"
+        },
+        "fix": {
+          "return": "INT|[4, 9]|false"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both expose the same INT schema and return [4,9] then hasNext=false.",
       "basis": "This removes only the metadata-view seam.",
       "falsifier": "The ordinary reader cannot decode the writer's output.",
-      "control": "Independent expected readback: This removes only the metadata-view seam."
+      "control": "Independent expected readback: This removes only the metadata-view seam.",
+      "expected": {
+        "parent": {
+          "return": "INT|[4, 9]|false"
+        },
+        "fix": {
+          "return": "INT|[4, 9]|false"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Upstream reports a parent NullPointerException. Landed should throw IOException with message \"Missing required metadata: avro.schema\" and no parse cause.",
       "basis": "Absence precedes parsing and differs from an existing but invalid schema in both message and cause.",
       "falsifier": "The landed error has the invalid-schema message, a parse cause, or a different class.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException"
+        },
+        "fix": {
+          "return": "IOException|Missing required metadata: avro.schema|null"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/avro/3726/e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c-bb72c294b1c9a6290b6b190edef75fb51340bc2e/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.avro.file.DataFileStream",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "avro-3726"
   }
 }

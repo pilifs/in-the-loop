@@ -16,7 +16,15 @@
       "statement": "Parent 998999999L → landed −1L.",
       "basis": "The instant is exactly one nanosecond before zero. The PR gives the historical value.",
       "falsifier": "A different signed long on either pin.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "998999999"
+        },
+        "fix": {
+          "return": "-1"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Both return 1L.",
       "basis": "Positive epoch seconds plus the nanosecond field need no negative adjustment.",
       "falsifier": "Either returns zero, a negative value, or a different scale.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1"
+        },
+        "fix": {
+          "return": "1"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both return −1000000000L.",
       "basis": "One whole second contains one billion nanoseconds.",
       "falsifier": "A microsecond count or a value of the wrong sign.",
-      "control": "Independent expected readback: One whole second contains one billion nanoseconds."
+      "control": "Independent expected readback: One whole second contains one billion nanoseconds.",
+      "expected": {
+        "parent": {
+          "return": "-1000000000"
+        },
+        "fix": {
+          "return": "-1000000000"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent returns EPOCH + 998999999 ns. Landed returns the original EPOCH − 1 ns exactly.",
       "basis": "The decoder takes a quotient and remainder in nanoseconds and Instant normalizes the remainder.",
       "falsifier": "The written number looks correct but its decoded Instant differs.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "998999999|0|998999999"
+        },
+        "fix": {
+          "return": "-1|-1|999999999"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/avro/3813/4bec628b057d2c55447e8e228ceb20158b1c91a4-912ab25169ab829d5c523fd231b5abb286c4dbe1/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.avro.data.TimeConversions$TimestampNanosConversion",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "avro-3813"
   }
 }

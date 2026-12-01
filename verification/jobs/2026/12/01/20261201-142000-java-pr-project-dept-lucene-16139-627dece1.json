@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-142000-java-pr-project-dept-lucene-16139-627dece1",
+  "title": "Review https://github.com/apache/lucene/pull/16139 on the pinned landed change",
+  "description": "Distinguish signed zero from a nonnegative SPL score",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-lucene-16139-dfee452cae9f",
+  "batch": {
+    "id": "java-pr-project-depth-proofs",
+    "row": "lucene-16139",
+    "work": "627dece1f73e8ccc95e9f5f2b56f9b7760f56197bb55b73c90ceba71987830c3"
+  },
+  "submitted": {
+    "at": "2026-12-01T14:20:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-100000-java-pr-project-dept-lucene-16139-landed-9cf0bc7d"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/lucene/16139/372b1db88a5614ba3f0a927ab05e858e5087782e-81b810d73f33367e466c8d2810ee19d6fb736d53 26520f457b276ab531ee1e08b442bf28bcbd68a0deb6345a534cd3fb419e3c2f"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/lucene/16139/372b1db88a5614ba3f0a927ab05e858e5087782e-81b810d73f33367e466c8d2810ee19d6fb736d53/runs"
+  ]
+}

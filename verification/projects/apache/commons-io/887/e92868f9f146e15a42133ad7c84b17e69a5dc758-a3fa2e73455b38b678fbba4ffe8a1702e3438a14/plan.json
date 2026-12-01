@@ -16,7 +16,15 @@
       "statement": "Parent fails to construct with ClassCastException. Landed writes one byte and reads [30,20].",
       "basis": "Java enum constants from unrelated enum classes cannot be sorted by their natural comparison. Only WRITE affects writability here.",
       "falsifier": "Failure on either landed write or readback, or changed length.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "1|1|2|2|[30, 20]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "statement": "Parent still fails construction with ClassCastException. Landed again reads [30,20].",
       "basis": "Option membership is invariant under reversal.",
       "falsifier": "The writable result depends on enumeration order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "1|1|2|2|[30, 20]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "statement": "Both throw NonWritableChannelException, leave position zero, and read [10,20].",
       "basis": "A read-only channel must reject writes without modifying bytes.",
       "falsifier": "Successful write or changed position/content.",
-      "control": "Independent expected readback: A read-only channel must reject writes without modifying bytes."
+      "control": "Independent expected readback: A read-only channel must reject writes without modifying bytes.",
+      "expected": {
+        "parent": {
+          "return": "NonWritableChannelException|0|2|2|[10, 20]"
+        },
+        "fix": {
+          "return": "NonWritableChannelException|0|2|2|[10, 20]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "statement": "Parent throws ClassCastException before yielding a channel. Landed constructs, rejects the write and reads [10,20].",
       "basis": "An unrelated option must not grant write access.",
       "falsifier": "A writable mixed read-only channel or loss of the original bytes.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "ClassCastException"
+        },
+        "fix": {
+          "return": "NonWritableChannelException|0|2|2|[10, 20]"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "statement": "Both are predicted to read back [30,20] at length 2. Reading APPEND in its standard end-of-content sense would produce [10,20,30].",
       "basis": "The constructor only sets a writable flag and positional writes start at zero. This tests the meaning of APPEND beyond accepting that option.",
       "falsifier": "The landed channel appends without an explicit seek and has length 3.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "1|1|2|2|[30, 20]"
+        },
+        "fix": {
+          "return": "1|1|2|2|[30, 20]"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-io/887/e92868f9f146e15a42133ad7c84b17e69a5dc758-a3fa2e73455b38b678fbba4ffe8a1702e3438a14/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.io.channels.ByteArraySeekableByteChannel",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-project-depth-proofs",
+    "row": "commons-io-887"
   }
 }
