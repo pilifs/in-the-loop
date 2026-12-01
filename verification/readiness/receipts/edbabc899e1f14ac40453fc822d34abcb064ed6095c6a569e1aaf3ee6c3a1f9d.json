@@ -1,0 +1,230 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Each recorded original archive is a separate verified read."
+    },
+    "view": {
+      "env": "ASSEMBLY_INPUTS"
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "Compile one public caller against each captured original classpath",
+    "consumer": "pr-eclipse-collect-1434-d3be70b705ed",
+    "describes": {
+      "batch": "assembly-eclipse-collections-1434",
+      "case": "pr-eclipse-collect-1434-d3be70b705ed",
+      "project": "https://github.com/eclipse-collections/eclipse-collections.git",
+      "pullRequest": "https://github.com/eclipse-collections/eclipse-collections/pull/1434",
+      "revisions": {
+        "parent": "8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+        "fix": "88982ba82c3195039ace015ef8ba88ddc979cfe4"
+      },
+      "task": "original-callers",
+      "jdk": "jdk-21"
+    },
+    "level": "builds",
+    "repositories": [],
+    "reads": [
+      {
+        "path": "/home/filip/.cache/in-the-loop/targets/sha256/c6/c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+        "sha256": "c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b"
+      },
+      {
+        "path": "/home/filip/.cache/in-the-loop/targets/sha256/5a/5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+        "sha256": "5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae"
+      },
+      {
+        "path": "/home/filip/.cache/in-the-loop/targets/sha256/10/10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+        "sha256": "10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75"
+      },
+      {
+        "path": "/home/filip/.cache/in-the-loop/targets/sha256/fe/fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+        "sha256": "fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f"
+      },
+      "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+      {
+        "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/assembly-eclipse-collections-1434/input-lock.json",
+      "entries": [
+        "revision:eclipse-collections@88982ba82c3195039ace015ef8ba88ddc979cfe4",
+        "revision:eclipse-collections@8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+        "tool:jdk-21"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "both",
+          "run": "python3 verification/experiments/proof-assembly-line/deployment.py examples/359-eclipse-boolean-list-insertion /home/filip/.cache/in-the-loop/targets/sha256 /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
+        }
+      ]
+    },
+    "outputs": [
+      {
+        "path": "deployment.json",
+        "contains": "classpath"
+      }
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "2m"
+    }
+  },
+  "level": "builds",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/edbabc899e1f14ac-72ecd408",
+          "/home/filip/.cache/in-the-loop/targets/sha256/c6/c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+          "/home/filip/.cache/in-the-loop/targets/sha256/5a/5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+          "/home/filip/.cache/in-the-loop/targets/sha256/10/10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+          "/home/filip/.cache/in-the-loop/targets/sha256/fe/fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+          "/home/filip/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "both",
+        "run": "python3 verification/experiments/proof-assembly-line/deployment.py examples/359-eclipse-boolean-list-insertion /home/filip/.cache/in-the-loop/targets/sha256 /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "exitCode": 0,
+        "seconds": 1.7
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/edbabc899e1f14ac-1e5f7f8a/consumer-1.log",
+    "outputs": [
+      {
+        "path": "deployment.json",
+        "sha256": "2993082388a39d0cb24b70d8325d5dd66e0c19ae3a517c7f3521320717c35820"
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 1.8
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": []
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "Each recorded original archive is a separate verified read."
+  },
+  "reads": [
+    {
+      "path": "/home/filip/.cache/in-the-loop/targets/sha256/c6/c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+      "verified": true,
+      "sha256": "c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+      "files": 1,
+      "bytes": 10109368
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/targets/sha256/5a/5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+      "verified": true,
+      "sha256": "5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+      "files": 1,
+      "bytes": 1634433
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/targets/sha256/10/10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+      "verified": true,
+      "sha256": "10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+      "files": 1,
+      "bytes": 10109374
+    },
+    {
+      "path": "/home/filip/.cache/in-the-loop/targets/sha256/fe/fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+      "verified": true,
+      "sha256": "fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+      "files": 1,
+      "bytes": 1634434
+    },
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+      "verified": false
+    },
+    {
+      "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261201-023653-resolve-edbabc899e1f-compile-one-public",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-01T02:38:57+00:00",
+  "at": "2026-12-01T02:38:59+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/assembly-eclipse-collections-1434/input-lock.json",
+    "entries": [
+      "revision:eclipse-collections@88982ba82c3195039ace015ef8ba88ddc979cfe4",
+      "revision:eclipse-collections@8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
+      "tool:jdk-21"
+    ]
+  },
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  }
+}

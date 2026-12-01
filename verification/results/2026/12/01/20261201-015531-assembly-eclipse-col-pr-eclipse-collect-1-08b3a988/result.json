@@ -1,0 +1,323 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988",
+  "title": "pr-eclipse-collect-1434-d3be70b705ed: original-callers on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.6s, peak 92.5 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (both) was held back 1.3s by its 1-CPU quota in 1.6s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988.json",
+    "sha256": "751dd2205f3ffd7b785d2ce96578a97a48467a9c3bafeed4457f37f53b455827",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988",
+      "title": "pr-eclipse-collect-1434-d3be70b705ed: original-callers on the prepared inputs",
+      "description": "A task of the setup assembly-eclipse-collections-1434 (request verification/setups/assembly-eclipse-collections-1434/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "proof-line": [
+          "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4"
+        ],
+        "proof-generation": [
+          "a1b7688218056669ff91cca3af7f45c24c8e724917710c602c9df5444bd0c911"
+        ],
+        "proof-producer": [
+          "pr-eclipse-collect-1434-d3be70b705ed-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/assembly-eclipse-collections-1434"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-eclipse-collect-1434-d3be70b705ed",
+      "batch": {
+        "id": "assembly-eclipse-collections-1434",
+        "row": "pr-eclipse-collect-1434-d3be70b705ed-original-callers",
+        "work": "08b3a9880ca2a1b77a220582f512eca58447493c0f4072b56dc19e7b9add95bf"
+      },
+      "submitted": {
+        "by": "Proof assembly line mixed acceptance",
+        "at": "2026-12-01T01:55:31+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "2m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "both",
+          "run": "mkdir -p verification/setups/assembly-eclipse-collections-1434/out/pr-eclipse-collect-1434-d3be70b705ed/original-callers && export ITL_READINESS_OUT=\"$PWD/verification/setups/assembly-eclipse-collections-1434/out/pr-eclipse-collect-1434-d3be70b705ed/original-callers\" && python3 verification/experiments/proof-assembly-line/deployment.py examples/359-eclipse-boolean-list-insertion /home/filip/.cache/in-the-loop/targets/sha256 /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/assembly-eclipse-collections-1434/out/pr-eclipse-collect-1434-d3be70b705ed/original-callers/deployment.json"
+      ]
+    }
+  },
+  "sourceCommit": "05533a5fa9a4c9ff5985d097b2763fc32d6cd1a3",
+  "startedAt": "2026-12-01T02:39:05+00:00",
+  "finishedAt": "2026-12-01T02:39:16+00:00",
+  "wallSeconds": 11.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 314316,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 97009664,
+    "wallSeconds": 1.6,
+    "cpuSeconds": 1.6,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "both",
+      "run": "mkdir -p verification/setups/assembly-eclipse-collections-1434/out/pr-eclipse-collect-1434-d3be70b705ed/original-callers && export ITL_READINESS_OUT=\"$PWD/verification/setups/assembly-eclipse-collections-1434/out/pr-eclipse-collect-1434-d3be70b705ed/original-callers\" && python3 verification/experiments/proof-assembly-line/deployment.py examples/359-eclipse-boolean-list-insertion /home/filip/.cache/in-the-loop/targets/sha256 /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 1.604,
+      "cpuSeconds": 1.594,
+      "cpuThrottledSeconds": 1.311,
+      "peakMemoryBytes": 97009664,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-both.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/assembly-eclipse-collections-1434/out/pr-eclipse-collect-1434-d3be70b705ed/original-callers/deployment.json",
+      "change": "added",
+      "bytes": 791,
+      "sha256": "2993082388a39d0cb24b70d8325d5dd66e0c19ae3a517c7f3521320717c35820",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T02:39:25+00:00",
+    "applied": [
+      "verification/setups/assembly-eclipse-collections-1434/out/pr-eclipse-collect-1434-d3be70b705ed/original-callers/deployment.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "372e28d78115f541ac28428e17f220a435bfc9afeadde3187689efcedd9e46a7"
+  },
+  "attempt": {
+    "id": "20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988.001.360e0b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988/001-360e0b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988/001-360e0b/readiness/edbabc899e1f14ac",
+      "env": "ASSEMBLY_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988/001-360e0b/readiness/edbabc899e1f14ac/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988/001-360e0b/readiness/edbabc899e1f14ac/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988/001-360e0b/readiness/edbabc899e1f14ac/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-01T02:38:59+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/c6/c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+          "verified": true,
+          "sha256": "c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+          "files": 1,
+          "bytes": 10109368
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/5a/5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+          "verified": true,
+          "sha256": "5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+          "files": 1,
+          "bytes": 1634433
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/10/10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+          "verified": true,
+          "sha256": "10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+          "files": 1,
+          "bytes": 10109374
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/fe/fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+          "verified": true,
+          "sha256": "fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+          "files": 1,
+          "bytes": 1634434
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+          "verified": false
+        },
+        {
+          "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-023653-resolve-edbabc899e1f-compile-one-public",
+        "host": "claude-vm"
+      }
+    }
+  ],
+  "preparationSeconds": 9.1,
+  "declared": [
+    {
+      "path": "verification/setups/assembly-eclipse-collections-1434/out/pr-eclipse-collect-1434-d3be70b705ed/original-callers/deployment.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988.001.360e0b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2614.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 11.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 1.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T023916Z-642039fa56a5abd2",
+      "outputs": "20261201T023916Z-66585639bff41639",
+      "diff": "20261201T023916Z-6859218653c83130"
+    }
+  }
+}
