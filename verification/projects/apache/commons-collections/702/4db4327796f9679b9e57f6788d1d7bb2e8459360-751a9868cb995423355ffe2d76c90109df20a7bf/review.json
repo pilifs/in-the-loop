@@ -1,0 +1,478 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-collections/pull/702",
+  "kind": "landed",
+  "summary": "An ordered properties object should keep its key enumeration consistent with its mappings when a computation removes a key.",
+  "revisions": {
+    "parent": "4db4327796f9679b9e57f6788d1d7bb2e8459360",
+    "fix": "751a9868cb995423355ffe2d76c90109df20a7bf"
+  },
+  "compare": "https://github.com/apache/commons-collections/compare/4db4327796f9679b9e57f6788d1d7bb2e8459360...751a9868cb995423355ffe2d76c90109df20a7bf",
+  "submittedHead": "a92af41b8e1ada5a81e3fc6c9988a769be903eda",
+  "targetTip": "4db4327796f9679b9e57f6788d1d7bb2e8459360",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-collections#702.1",
+      "role": "Intent",
+      "statement": "Both remove the mapping and return null. Before, predict enumeration [a,b] immediately after removal and [a,b] after reinsertion. After, expect [b], then [b,a].",
+      "domain": "Start with [a,b]. Remove a by null computation, then put(\"a\",\"new\").",
+      "basis": "A removed and reinserted key is a new insertion after all surviving entries.",
+      "falsifier": "The landed enumeration ever contains a missing mapping or places the new a first.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "null,null,1,[a, b],[a, b]"
+        },
+        "fix": {
+          "return": "null,null,1,[b],[b, a]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,null,1,[a, b],[a, b]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,null,1,[b],[b, a]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/receipts/a2c78937451af7ef73bf38bb759501cfa5ae6ccc0f42087df507618cd427df7d.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-collections#702.2",
+      "role": "Variation",
+      "statement": "Before, predict stale [b,a] after removal and [b,a] after reinsertion. After, [b] then [b,a].",
+      "domain": "Reverse only the original insertion order to [b,a].",
+      "basis": "Even when final ordering coincides, intermediate enumeration must match live mappings.",
+      "falsifier": "The landed intermediate enumeration contains a or a survivor disappears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "null,null,1,[b, a],[b, a]"
+        },
+        "fix": {
+          "return": "null,null,1,[b],[b, a]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,null,1,[b, a],[b, a]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,null,1,[b],[b, a]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/receipts/4cdb84793e4a11035fc0cbc06a7c3ac33aeea50fdd84b3e5eb676b5857da1019.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-collections#702.3",
+      "role": "Control",
+      "statement": "Both return the replacement and retain [a,b], with a mapped to the returned value.",
+      "domain": "Start with [a,b] and compute a non-null replacement on a.",
+      "basis": "Replacing a present value does not create a new key position.",
+      "falsifier": "A key moves, disappears or retains its old value.",
+      "control": "Independent expected readback: Replacing a present value does not create a new key position.",
+      "expected": {
+        "parent": {
+          "return": "new,new,[a, b]"
+        },
+        "fix": {
+          "return": "new,new,[a, b]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "new,new,[a, b]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "new,new,[a, b]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/receipts/5aa987c1000c58df840816ef2cd5fa03343563fafdbbc6a1188fbc8dadfdbea0.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-collections#702.4",
+      "role": "Challenge",
+      "statement": "Both remove the backing mapping. Before, the PR reports NullPointerException in toString() and predicts [a,b] from keys(). After, expect a printable single mapping b and [b].",
+      "domain": "Start with [a,b], remove a using merge(\"a\",\"x\",(old,x) -> null) and call toString() and list(keys()).",
+      "basis": "A map with a single live non-null property must be printable without consulting a removed key.",
+      "falsifier": "The merged string mentions a or throws, or enumeration differs from [b].",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "null,null,1,[a, b],NullPointerException"
+        },
+        "fix": {
+          "return": "null,null,1,[b],{b=B}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,null,1,[a, b],NullPointerException"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,null,1,[b],{b=B}"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/receipts/f7345442d997817db5cef652999fa53c072dfd3510769a50dbc93790a57701ea.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/commons-collections#702.5",
+      "role": "Remaining defect",
+      "statement": "Predict both revisions return null and size one yet enumerate [a,b], leaving the same stale key through a different Map operation.",
+      "domain": "From [a,b], instead remove a with computeIfPresent(\"a\",(k,v) -> null). Read get, size and enumeration immediately.",
+      "basis": "The inherited computeIfPresent removes a mapping; the ordered enumeration should contain [b].",
+      "falsifier": "Enumeration is [b] on the merge and agrees with the live mapping throughout.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "null,null,1,[a, b]"
+        },
+        "fix": {
+          "return": "null,null,1,[a, b]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,null,1,[a, b]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,null,1,[a, b]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/receipts/76e2c29b89dbf61b3cac2b32950319242bdbd9b5e0374cb61d9e6fbd3664e47b.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "apache/commons-collections#702.6",
+      "role": "Remaining defect",
+      "statement": "Predict both revisions report removal from the key set and enumerate [b], but get(\"a\") still returns its original value and size stays two.",
+      "domain": "Start from [a,b] and call keySet().remove(\"a\"). Read get(\"a\"), size() and enumeration.",
+      "basis": "A backed Map key view must remove the corresponding mapping. This class returns its orderedKeys set directly.",
+      "falsifier": "The landed map actually loses a and every view agrees with size one.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,A,2,[b]"
+        },
+        "fix": {
+          "return": "true,A,2,[b]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,A,2,[b]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,A,2,[b]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/receipts/cbdb659a2eaaaa0b1928ef5abc1412e0f5b9d8e79edd9f8524fd67898ded8251.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "apache/commons-collections#702.7",
+      "role": "Remaining defect",
+      "statement": "Predict both return a fresh view that still contains a followed by b, with get(\"a\") still present.",
+      "domain": "From [a,b], take entrySet(), remove its entry for a via the iterator, then obtain a fresh entrySet().",
+      "basis": "Map.entrySet() is backed by the map; this implementation materializes a separate LinkedHashSet of entries.",
+      "falsifier": "The landed iterator removal deletes the live mapping and the fresh view shows [b].",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A,[a=A, b=B]"
+        },
+        "fix": {
+          "return": "A,[a=A, b=B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A,[a=A, b=B]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A,[a=A, b=B]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/receipts/282e7ca0b2a79787875a5d8b431f01eef0746ea9babca4850eb42222b676f98e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q8",
+      "briefId": "apache/commons-collections#702.8",
+      "role": "Remaining defect",
+      "statement": "On both, predict NullPointerException, no mapping for c, yet enumeration [a,b,c].",
+      "domain": "From [a,b], call putAll with a LinkedHashMap whose only entry is c mapped to null. Catch the null-value rejection and read keys() and get(\"c\").",
+      "basis": "No Properties mapping can hold null. A failed single-entry insertion must not expose a key whose mapping never existed.",
+      "falsifier": "On the merge c is absent from both enumeration and backing map after the exception.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NullPointerException,null,[a, b, c]"
+        },
+        "fix": {
+          "return": "NullPointerException,null,[a, b, c]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException,null,[a, b, c]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        },
+        "fix": {
+          "claim": "q8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException,null,[a, b, c]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/receipts/c7f54772c1bb0e47b795d1a37b5753b8864ba2fa7c577030c3d9d1575ba66471.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "An ordered properties object should keep its key enumeration consistent with its mappings when a computation removes a key.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports the compute/merge inconsistency and names toString as a consumer. OrderedPropertiesTest exercises their null results. An assertion on size() alone cannot detect a stale ordered key. The neighboring computeIfPresent prediction requires separate observation.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-commons-collections-592ba80c",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "bfe1e311a1a05fa6cd27c2a8e7bbc62b71ddf7bc",
+      "finishedAt": "2026-12-01T08:07:19+00:00",
+      "receiptSha256": "486baed6092fd2e8e45ca4a7a06007b8f333bf0e50ed595658db129169a078a0",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-commons-collections-592ba80c/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/a663ece1ff52dbe0bca84b0f34e7279cc981e64ab39fa155450d9289bd959cc3.json",
+        "job": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 16,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1290.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

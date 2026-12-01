@@ -1,0 +1,270 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/assertj/assertj/pull/4280",
+  "kind": "landed",
+  "summary": "Recursive assertions should visit elements of ordinary Iterable implementations with the same policy controls as other containers.",
+  "revisions": {
+    "parent": "74383c3c521fca354d3f2913d9e47b6b717f7a94",
+    "fix": "c7c7e93047ce934f3daf575f53a4ecb47d02946d"
+  },
+  "compare": "https://github.com/assertj/assertj/compare/74383c3c521fca354d3f2913d9e47b6b717f7a94...c7c7e93047ce934f3daf575f53a4ecb47d02946d",
+  "submittedHead": "82ce4a43e84626a191c9adab4eef9097fd72ba54",
+  "targetTip": "74383c3c521fca354d3f2913d9e47b6b717f7a94",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "assertj/assertj#4280.1",
+      "role": "Intent",
+      "statement": "Parent passes without visiting either string. Merge visits `[good,bad]` and raises `AssertionError` identifying `items.[1]` (the second element).",
+      "domain": "Traverse `good`, then `bad`.",
+      "basis": "The iterator exposes two elements, and the second alone violates the predicate. An indexed diagnostic must refer to that element.",
+      "falsifier": "The merge passes, visits a different sequence, or locates the failure at the first index.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "passed,[]"
+        },
+        "fix": {
+          "return": "items.[1],[good, bad]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "assertj/assertj#4280.2",
+      "role": "Variation",
+      "statement": "Parent still passes without those visits. Merge visits `[bad,good]` and reports the first index (`[0]`).",
+      "domain": "Reverse only the iterator encounter order to `bad`, then `good`.",
+      "basis": "The predicate is unchanged. Reversal changes the location but preserves which value fails.",
+      "falsifier": "The original index is retained or the second callback never occurs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "passed,[]"
+        },
+        "fix": {
+          "return": "items.[0],[bad, good]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "assertj/assertj#4280.3",
+      "role": "Control",
+      "statement": "Both visit the strings in that order and fail at index 1.",
+      "domain": "Use an otherwise identical holder with a List<String> field containing List.of(\"good\",\"bad\").",
+      "basis": "A `List` is a `Collection` on both revisions and defines iteration by position.",
+      "falsifier": "The values, reported index or failure differ between revisions.",
+      "control": "Independent expected readback: A `List` is a `Collection` on both revisions and defines iteration by position.",
+      "expected": {
+        "parent": {
+          "return": "items.[1],[good, bad]"
+        },
+        "fix": {
+          "return": "items.[1],[good, bad]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "assertj/assertj#4280.4",
+      "role": "Challenge",
+      "statement": "Parent fails at `items`. Merge passes with the default elements-only policy.",
+      "domain": "Keep the non-Collection iterator and reject the container by identity instead of rejecting either element.",
+      "basis": "The policy’s documented distinction between testing a container and testing its elements is observable even when every element passes.",
+      "falsifier": "The merge tests the container or the parent silently skips it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "items,[]"
+        },
+        "fix": {
+          "return": "passed,[good, bad]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "assertj/assertj#4280.5",
+      "role": "Remaining defect",
+      "statement": "Parent resolves the type and both public methods. Merge loses the old names, starting with `ClassNotFoundException` for the old enum. Existing code naming them requires migration.",
+      "domain": "Use public reflection to load `RecursiveAssertionConfiguration$CollectionAssertionPolicy` in the recursive assertion package and look up `withCollectionAssertionPolicy` on `RecursiveAssertionAssert` and `RecursiveAssertionConfiguration.Builder` with that enum parameter.",
+      "basis": "Both the nested type and the methods are public on the parent. The merge renames them without forwarding aliases.",
+      "falsifier": "The old enum and signatures can all still be resolved from the merged core artifact.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "both methods"
+        },
+        "fix": {
+          "return": "ClassNotFoundException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. "
+        }
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Recursive assertions should visit elements of ordinary Iterable implementations with the same policy controls as other containers.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR describes an unchanged public signature, but the landed diff renames the policy enum and its configuration methods. `RecursiveAssertionDriver_IterablePolicyTest` records failure locations internally. Checking the public assertion, encounter order and original API names tests distinct consequences.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 1,
+          "name": "Compare the frozen public histories on the original runtimes",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "bfe1e311a1a05fa6cd27c2a8e7bbc62b71ddf7bc",
+      "finishedAt": "2026-12-01T08:06:43+00:00",
+      "receiptSha256": "3a0673af21875b5de2e8f58b2d8768caeefe0daf28746ac68b41c11fc4851390",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94.json",
+      "blocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. ",
+      "firstStopReceipt": "runs/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/first-stop.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/8ae5da1ad657727f6abd752fc72e7095d202efaa0609bcf0e68c04c75a62811e.json",
+        "job": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 12
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

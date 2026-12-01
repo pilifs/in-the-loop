@@ -103,6 +103,51 @@ def finite(directory, row, plan, raw, observations):
             "observation": row["outcome"], "receipt": f"runs/{raw['job']}/observations.json"}
 
 
+def paired_claims(root, path, directory, plan, raw, observations):
+    """Check a collected application change plan against this caller's independent original-JVM evidence."""
+    from targets import change_plan
+    measured = load(path)
+    if (measured.get("schema") != change_plan.SCHEMA or measured.get("change") != plan["url"]
+            or measured.get("executionState") != "complete"):
+        raise Problem("the change plan does not cover the registered project comparison")
+    change_plan.saved_bindings(measured, path.parent)
+    questions = {row["id"]: row for row in load(within(root, plan["route"]["asset"]) / "comparison.json")["questions"]}
+    actual = {(r["id"], r["side"]): r["outcome"] for r in observations["deployments"]["pins"]["observations"]}
+    for side, key in (("parent", "old"), ("fix", "new")):
+        launch = measured["launches"][key]["production"]
+        roots = {r["deploymentPath"]: r["sha256"] for r in launch["classpath"]}
+        bound = [roots[name] for name in launch["orderedRoots"]]
+        if (launch["commit"] != plan["revisions"][side] or launch["clientIndex"] != 0
+                or bound[1:] != [a["sha256"] for a in raw["classpath"]["pins"][side]]):
+            raise Problem("change plan used a different original classpath or revision")
+    if set(questions) != {r["id"] for r in measured["claims"]} or len(questions) != len(measured["claims"]):
+        raise Problem("the change plan's claims differ from the frozen public questions")
+    results = {}
+    for node in measured["claims"]:
+        ident = node["id"]
+        question = questions[ident]
+        old, new = (question["expected"][s] for s in ("parent", "fix"))
+        expected_intent = "preserve" if old == new else {"allowedChanges": [{"input": 0, "expectedNew": new}]}
+        if (node["domain"] != [{"args": question["args"], "expected": old}] or node["intent"] != expected_intent
+                or node["statement"] != question["history"] or node["scope"] != question["basis"]):
+            raise Problem("change-plan domain or prediction differs from the registered question")
+        status = node["status"]
+        if status in ("established", "refuted"):
+            children = node.get("children", [])
+            if (len(children) != 1 or not node.get("receipt")
+                    or any(children[0].get(key) != actual[ident, side]
+                           for side, key in (("parent", "old"), ("fix", "new")))):
+                raise Problem("qualified change-plan readbacks disagree with the independent public caller")
+        receipt = node.get("receipt")
+        evidence = within(path.parent, receipt["path"]) if receipt else path
+        results[ident] = {"status": status, "job": raw["job"], "receipt": relative(evidence, directory),
+                          "changePlan": relative(path, directory)}
+        if status == "open":
+            results[ident]["firstOperation"] = str(node.get("reason") or node.get("firstOpenDependency")
+                                                  or "qualify both original JVM readbacks")
+    return results
+
+
 def collect(root, pair, view):
     directory = root / folder(pair)
     plan = registered_plan(directory, pair)
@@ -116,6 +161,7 @@ def collect(root, pair, view):
     first_useful = None
     inventory = None
     fresh_builds = []
+    paired = {}
     for item in history:
         job = item["job"]
         state = current.get(job, {})
@@ -152,6 +198,12 @@ def collect(root, pair, view):
         raw = load(path)
         if raw.get("blocker"):
             attempt["blocker"] = raw["blocker"]
+        first_stop = out / "first-stop.json"
+        if first_stop.is_file():
+            attempt["firstStopReceipt"] = relative(first_stop, directory)
+        change_path = out / "change-plan/result.json"
+        if change_path.is_file():
+            attempt["changePlan"] = relative(change_path, directory)
         if raw.get("job") != job or raw["url"] != pair["url"] or raw["revisions"] != plan["revisions"]:
             raise Problem("the collected job output belongs to a different project comparison")
         if (raw["planSha256"] != digest((directory / "plan.json").read_bytes()) or not handoff
@@ -198,6 +250,16 @@ def collect(root, pair, view):
                             raise Problem("the observed public provider is not the setup-bound original")
             if changes:
                 fresh_builds.append(relative(out / "fresh-builds.json", directory))
+            if change_path.is_file():
+                next_pairs = paired_claims(root, change_path, directory, plan, raw, observations)
+                attempt["openPairedClaims"] = {k: v for k, v in next_pairs.items() if v["status"] == "open"}
+                for ident, answer in next_pairs.items():
+                    previous = paired.get(ident)
+                    if previous and previous["status"] != "open":
+                        if answer["status"] not in (previous["status"], "open"):
+                            raise Problem("two completed attempts disagree on the registered paired claim")
+                    else:
+                        paired[ident] = answer
         if raw.get("inventory"):
             inventory = {**load(out / "inventory.json"), "receipt": relative(out / "inventory.json", directory)}
         for row in raw["rows"]:
@@ -237,7 +299,7 @@ def collect(root, pair, view):
             sides[side] = conclusions.get((claim["id"], side)) or {"kind": "open", "conclusion": "open",
                 "blocker": claim.get("blocker") or plan.get("blocker") or (attempts[-1].get("blocker") if attempts else None)
                            or "prepare and run the registered claim on its original deployment"}
-        claims.append({**claim, "sides": sides})
+        claims.append({**claim, "sides": sides, **({"paired": paired[claim["id"]]} if claim["id"] in paired else {})})
     totals = Counter(s["kind"] for c in claims for s in c["sides"].values())
     elapsed = (datetime.fromisoformat(first_useful) - datetime.fromisoformat(pair["submittedAt"])).total_seconds() if first_useful else None
     state = "waiting for jobs" if pending else "reported"
@@ -292,6 +354,14 @@ def render(review):
              "[Registered plan](plan.json)" + setup_link, "", "## Caller claims", ""]
     for claim in review["claims"]:
         lines += [f"### {claim['role']} · {claim['id']}", "", claim["statement"], "", claim["domain"], "", claim["basis"], ""]
+        if claim.get("falsifier"):
+            lines += [f"Falsifier — {claim['falsifier']}", ""]
+        if claim.get("control"):
+            lines += [f"Independent control — {claim['control']}", ""]
+        if paired := claim.get("paired"):
+            stop = f" First unresolved operation — {paired['firstOperation']}." if paired.get("firstOperation") else ""
+            lines += [f"The change plan reports **{paired['status']}** for this enumerated pair of caller histories.{stop} "
+                      f"[Qualification receipt]({paired['receipt']}) · [Change plan]({paired['changePlan']})", ""]
         for side, row in claim["sides"].items():
             detail = row.get("blocker")
             if "observation" in row:
@@ -336,6 +406,14 @@ def render(review):
     for attempt in review["attempts"]:
         if why := attempt.get("blocker"):
             lines += ["", f"Earlier stop in `{attempt['job']}`. {why}"]
+        if attempt.get("firstStopReceipt"):
+            lines += ["", f"[First failed operation]({attempt['firstStopReceipt']})"]
+        if attempt.get("openPairedClaims"):
+            first = next(iter(attempt["openPairedClaims"].values()))
+            lines += ["", f"The change-plan attempt `{attempt['job']}` first stopped at {first['firstOperation']}. "
+                      f"[Original receipt]({first['receipt']})"]
+        elif attempt.get("changePlan"):
+            lines += ["", f"[Change-plan attempt {attempt['job']}]({attempt['changePlan']})"]
         if attempt.get("specification"):
             lines += ["", f"[`{attempt['job']}` job specification]({attempt['specification']})"]
     for path in review.get("freshBuilds", []):

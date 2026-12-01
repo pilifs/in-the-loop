@@ -1,0 +1,102 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1839",
+  "revisions": {
+    "parent": "3665a997cb889329f6c263013b24344ce4f8f902",
+    "fix": "2c6141a9916040d9013e0490d0d7859b63c11f76"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-jackson-core-1839-ccee6251",
+  "planSha256": "aa64b4c2846e023f3901eee397a05c39e8272e8573fc1a658fc18d9296f8a97a",
+  "handoffSha256": "3701f10fed7bfbfbaad8a0e0f2adadba50743f66435fcc5fac7f9d6d18d9ba43",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[A=inherited, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[B=inherited, A=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[A=all, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, START_OBJECT, END_OBJECT, END_ARRAY]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[]|[START_OBJECT, END_OBJECT]"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[A=none, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[B=none, A=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[A=all, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, START_OBJECT, END_OBJECT, END_ARRAY]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[]|[START_OBJECT, a, START_OBJECT, END_OBJECT, END_OBJECT]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-core-3.1.10-SNAPSHOT.jar",
+          "sha256": "9126314cb09ef9173e186cc908d43f6f53941544f5d9ba18528074e4b424d3f9"
+        },
+        {
+          "file": "parent/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-core-3.1.10-SNAPSHOT.jar",
+          "sha256": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de"
+        },
+        {
+          "file": "fix/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

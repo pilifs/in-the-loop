@@ -1,0 +1,432 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1818",
+  "kind": "landed",
+  "summary": "Reading a decimal token as a float should leave the original precision available to a later double getter.",
+  "revisions": {
+    "parent": "fe1625a9d56849b459501488c484343e767ac2ab",
+    "fix": "dfd3a5f6f09810759836313530d3fcf2d36e0789"
+  },
+  "compare": "https://github.com/FasterXML/jackson-core/compare/fe1625a9d56849b459501488c484343e767ac2ab...dfd3a5f6f09810759836313530d3fcf2d36e0789",
+  "submittedHead": "d1d4a8ec302f082fe34a7c2c99586dc3d73ea99c",
+  "targetTip": "fe1625a9d56849b459501488c484343e767ac2ab",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "FasterXML/jackson-core#1818.1",
+      "role": "Intent",
+      "statement": "Both give 0.1f first. Parent then returns 0.10000000149011612, the widened float. Landed returns the correctly rounded double, 0.1.",
+      "domain": "Call getFloatValue(), then getDoubleValue().",
+      "basis": "The decimal lies between binary floats. Rounding to binary32 and then widening differs from rounding the original text to binary64.",
+      "falsifier": "The merged double has the widened-float bits, or the first getter disagrees with the JDK float parser.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,3fb99999a0000000"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,3fb99999a0000000"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,3fb999999999999a"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/receipts/096b7c3d01feee90bbfcc690f117888157848071026c3e9483e01aae9e7eb690.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "FasterXML/jackson-core#1818.2",
+      "role": "Variation",
+      "statement": "Both return binary64 0.1 first, then binary32 0.1f.",
+      "domain": "Reverse only the two getter calls.",
+      "basis": "A fresh parser has the original characters available for the first conversion. For this decimal the expected float is the same in either access order.",
+      "falsifier": "A different double or float bit pattern on either revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,3fb999999999999a"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,3fb999999999999a"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,3fb999999999999a"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/receipts/52d76bca67733e35ad92e6f0d261386af0af3d1f5d180049701e66c4a4729624.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "FasterXML/jackson-core#1818.3",
+      "role": "Control",
+      "statement": "Expect BIG_INTEGER, the JDK BigInteger.doubleValue() approximation, then the exact original BigInteger on both pins.",
+      "domain": "Use the integer literal 123456789012345678901234567890. Call getNumberType(), getDoubleValue(), then getBigIntegerValue().",
+      "basis": "The pinned parent already protects the character buffer for a deferred BigInteger. Issue #1814 describes an earlier failure on this history.",
+      "falsifier": "A missing-state exception or changed integer digits on either pin.",
+      "control": "Independent expected readback: The pinned parent already protects the character buffer for a deferred BigInteger. Issue #1814 describes an earlier failure on this history.",
+      "expected": {
+        "parent": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        },
+        "fix": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "BIG_INTEGER,true,123456789012345678901234567890"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "BIG_INTEGER,true,123456789012345678901234567890"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/receipts/3277808193306f0a6cba424e1d6ae5d4ddac7ecfa0e78123e8f208e68aa90206.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "FasterXML/jackson-core#1818.4",
+      "role": "Challenge",
+      "statement": "First-token results follow the intent row. Both pins must return negative zero at both precisions on the second token, then END_ARRAY.",
+      "domain": "Parse [0.1,-0.0]. Use the intent getter order on the first token. Advance, repeat on the second token and read END_ARRAY.",
+      "basis": "The second token supplies its own sign and numeric text. The sign bits distinguish it from the first token and positive zero.",
+      "falsifier": "A stale approximation, positive-zero sign bit, or incorrect token transition.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,3fb99999a0000000,80000000,8000000000000000,END_ARRAY"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a,80000000,8000000000000000,END_ARRAY"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,3fb99999a0000000,80000000,8000000000000000,END_ARRAY"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,3fb999999999999a,80000000,8000000000000000,END_ARRAY"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/receipts/526cccc8ca9f2da9774e8c9bbac989291bb0bc4700d31ebfd7c8f0024d0cb15e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "FasterXML/jackson-core#1818.5",
+      "role": "Remaining defect",
+      "statement": "Predict NumberFormatException on direct conversion, versus int 0 followed by BigInteger.ZERO on both revisions.",
+      "domain": "Enable JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS for NaN. Compare fresh parsers calling getBigIntegerValue() directly or after getIntValue().",
+      "basis": "The PR explicitly leaves this order dependence open. NaN has no integral value; an earlier getter cannot change the token.",
+      "falsifier": "The two histories give the same conversion result or exception on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NumberFormatException,0,0"
+        },
+        "fix": {
+          "return": "NumberFormatException,0,0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NumberFormatException,0,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NumberFormatException,0,0"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/receipts/b6bd69fd09b40f9f08f12c5f4d2f4d8118abfe10c9cb6c8119b07a9114be1aa3.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "FasterXML/jackson-core#1818.6",
+      "role": "Remaining defect",
+      "statement": "Both decimal getters preserve the literal. Parent then yields 9007199254740993L. Predict the merge yields 9007199254740992L.",
+      "domain": "Parse 9007199254740993.0. Force the exact decimal with getDecimalValue() before getLongValue().",
+      "basis": "The parent compares and converts the cached decimal. The merge’s floating-token path parses the text as a double first, which cannot represent 2⁵³+1.",
+      "falsifier": "The landed long equals the exact cached decimal’s longValueExact(), or the parent also rounds it.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740993"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,9007199254740993"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,9007199254740992"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/receipts/7a529793182d87a8e94dea6b167f873789d80efbdafe8ed8699505f5d07032b9.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "FasterXML/jackson-core#1818.7",
+      "role": "Remaining defect",
+      "statement": "Parent should signal numeric overflow. Predict the merge returns Long.MAX_VALUE after binary64 comparison and narrowing.",
+      "domain": "Repeat that decimal-first history with 9223372036854775808.0, exactly 2⁶³.",
+      "basis": "The exact decimal exceeds Long.MAX_VALUE by one. The double upper bound rounds to 2⁶³, so the greater-than test can miss equality there.",
+      "falsifier": "The merge rejects the out-of-range token when the decimal has been read first.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,overflow"
+        },
+        "fix": {
+          "return": "true,9223372036854775807"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,overflow"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,9223372036854775807"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/receipts/f45f7d1b73268623ff062aa35e164a3f229e2e6a2ec631d5c9f5eb856bf0b09e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Reading a decimal token as a float should leave the original precision available to a later double getter.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #1814 predates this parent’s BigInteger safeguard. Its original history is a preservation control. The submitted PR documents the 0.1 widening and the unresolved NaN case. NumberDeferredAccess1814Test exercises accessor permutations on blocking and async parsers. The two exact-decimal boundary outcomes are independent predictions from both pinned conversion paths.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "bfe1e311a1a05fa6cd27c2a8e7bbc62b71ddf7bc",
+      "finishedAt": "2026-12-01T08:07:16+00:00",
+      "receiptSha256": "2a4f3ae6991018ccc1e989d7865668d02df4cc042b70cd5f459c3801602bb012",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/dd447998c3559577b06f3398507f5745c6acc4d6a50de7576b7ed357bccf3d29.json",
+        "job": "20261201-043000-java-pr-fast-follow-jackson-core-1818-la-d9580b0a",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1287.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

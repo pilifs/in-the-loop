@@ -1,0 +1,294 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/jhy/jsoup/pull/2630",
+  "kind": "landed",
+  "summary": "HTML parsing should apply the foreign-name casing rules inside SVG and MathML while preserving the surrounding HTML behavior.",
+  "revisions": {
+    "parent": "093e2f58492c531667e551e8793513a41b22443e",
+    "fix": "37aea49902972cec9a53dc2c65023729f1c3715b"
+  },
+  "compare": "https://github.com/jhy/jsoup/compare/093e2f58492c531667e551e8793513a41b22443e...37aea49902972cec9a53dc2c65023729f1c3715b",
+  "submittedHead": "886223f735e01c599f9a2e960447b58332f8e5b0",
+  "targetTip": "093e2f58492c531667e551e8793513a41b22443e",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "jhy/jsoup#2630.1",
+      "role": "Intent",
+      "statement": "Before, expect [lineargradient,radialgradient] and key viewbox. After, expect [linearGradient,radialGradient] and key viewBox on the first child.",
+      "domain": "Parse the two SVG child elements in the stated order.",
+      "basis": "The HTML parser’s SVG tag-name and attribute adjustment tables specify these spellings. DOM child order follows source order.",
+      "falsifier": "Names are merely found by a case-insensitive selector, remain lowercase or occupy the wrong positions.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "lineargradient,radialgradient,viewbox"
+        },
+        "fix": {
+          "return": "linearGradient,radialGradient,viewBox"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "lineargradient,radialgradient,viewbox"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "linearGradient,radialGradient,viewBox"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/change-plan/receipts/c83d068a3dbf4f1c1f3bc7885351f359c990fd0406aef48d7ca34c85935aa3cf.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "jhy/jsoup#2630.2",
+      "role": "Variation",
+      "statement": "Before, [radialgradient,lineargradient], key viewbox on the second child. After, [radialGradient,linearGradient], key viewBox on the second.",
+      "domain": "Reverse only the two complete sibling elements, leaving the attribute on lineargradient.",
+      "basis": "Sibling reordering must not change which element owns the attribute or which foreign table applies.",
+      "falsifier": "The slot changes but the key remains on the first node, or casing changes with position.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "radialgradient,lineargradient,viewbox"
+        },
+        "fix": {
+          "return": "radialGradient,linearGradient,viewBox"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "radialgradient,lineargradient,viewbox"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "radialGradient,linearGradient,viewBox"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/change-plan/receipts/a9a80f8d75978bc097ad3d8d0049b3e5da835f4265312015ab9d8417c7e8a29a.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "jhy/jsoup#2630.3",
+      "role": "Control",
+      "statement": "Both preserve lower-case HTML names and key viewbox.",
+      "domain": "Use an HTML div instead of the SVG containing element, keeping the child source spelling and attributes.",
+      "basis": "The adjustment rules are namespace-specific.",
+      "falsifier": "Foreign-name casing leaks into HTML.",
+      "control": "Independent expected readback: The adjustment rules are namespace-specific.",
+      "expected": {
+        "parent": {
+          "return": "lineargradient,radialgradient,viewbox"
+        },
+        "fix": {
+          "return": "lineargradient,radialgradient,viewbox"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "lineargradient,radialgradient,viewbox"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "lineargradient,radialgradient,viewbox"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/change-plan/receipts/68e1a3088ce2c621164a0f728fa9bde4fe2e0eb0ab0c84b2d1d7fb242872e5c4.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "jhy/jsoup#2630.4",
+      "role": "Challenge",
+      "statement": "Before, expect definitionurl on both reads. After, expect definitionURL on both, with identical value.",
+      "domain": "Parse a MathML math element with an mi child bearing the lower-case definitionurl attribute. Read the stored key, serialize, then reparse with the HTML parser.",
+      "basis": "The MathML attribute adjustment table has this explicit spelling and serialized output must preserve the DOM meaning across a second parse.",
+      "falsifier": "The key is lowercase on the merge or the serialized form reparses differently.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "definitionurl=u,definitionurl=u"
+        },
+        "fix": {
+          "return": "definitionURL=u,definitionURL=u"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "definitionurl=u,definitionurl=u"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "definitionURL=u,definitionURL=u"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/change-plan/receipts/d9580d6a28884f3d12181dd29a954fa1118a080b0a1456f13fa7b45152fc58db.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "HTML parsing should apply the foreign-name casing rules inside SVG and MathML while preserving the surrounding HTML behavior.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "HtmlParserTest and PositionTest cover foreign content. A non-null attribute read alone may succeed under case-insensitive lookup. Inspect exact stored names and child positions. The WHATWG tables cited by the PR are the independent spelling oracle.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+      "finishedAt": "2026-12-01T08:12:20+00:00",
+      "receiptSha256": "e98095aabe5287e5e23f336a247fa2ee1bb0a223578e19997538a7e1ddfb4d7c",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-jsoup-2630-0638e64c/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/7ffa999a2c6a7995caf6d171d954ca7b8a053b00b6d0545a6ca7ccb3346ec409.json",
+        "job": "20261201-043000-java-pr-fast-follow-jsoup-2630-landed-te-3eadb0c0",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1591.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

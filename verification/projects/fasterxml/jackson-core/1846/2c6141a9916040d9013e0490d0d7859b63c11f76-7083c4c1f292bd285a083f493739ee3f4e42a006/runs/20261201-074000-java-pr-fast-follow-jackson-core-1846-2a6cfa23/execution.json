@@ -1,0 +1,102 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1846",
+  "revisions": {
+    "parent": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+    "fix": "7083c4c1f292bd285a083f493739ee3f4e42a006"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23",
+  "planSha256": "87b444ff9e633c1514fd377f9b5f2cb531d2bfc2781f58a9af2c492febb86374",
+  "handoffSha256": "ca70c6a958193c58d0246ea49e01982112eba170a17f3ad589e830b2819cf67d",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[START_OBJECT, 2, END_OBJECT, EOF]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "writer rejected"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-core-3.1.10-SNAPSHOT.jar",
+          "sha256": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de"
+        },
+        {
+          "file": "parent/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-core-3.1.10-SNAPSHOT.jar",
+          "sha256": "a7dfb88e0b7a36ce0137a78700e28b7dbb2139b75d974823288cf5ae06f42497"
+        },
+        {
+          "file": "fix/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

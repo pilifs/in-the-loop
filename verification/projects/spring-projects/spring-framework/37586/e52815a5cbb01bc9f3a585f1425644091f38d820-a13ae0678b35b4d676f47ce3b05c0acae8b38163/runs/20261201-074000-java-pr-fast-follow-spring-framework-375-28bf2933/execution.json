@@ -1,0 +1,102 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37586",
+  "revisions": {
+    "parent": "e52815a5cbb01bc9f3a585f1425644091f38d820",
+    "fix": "a13ae0678b35b4d676f47ce3b05c0acae8b38163"
+  },
+  "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-28bf2933",
+  "planSha256": "f7929ef0110c0d4441fc1f5e5cb7048b5cf4bdeabd16645e293bcb665834a21f",
+  "handoffSha256": "fb03424c3253f567dd4a9d4c331c2500c8972386c8e758de37a876d2849c8166",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "Long/9223372036854775807"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "Long/-9223372036854775808"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "Long/-1"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "9223372036854775807"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "IllegalArgumentException"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "Long/-9223372036854775808"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "Long/-1"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "100000000000000000000"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/spring-core-7.1.0-SNAPSHOT.jar",
+          "sha256": "4aef06e0ef777afcaa59a13ec844657aa920cf963b41cfbb9101949e94f59764"
+        },
+        {
+          "file": "parent/commons-logging-1.3.5.jar",
+          "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/spring-core-7.1.0-SNAPSHOT.jar",
+          "sha256": "b74f0dccd71233a3845266489d5b55d6451e8fed5b146e3b84248fc19f465fc4"
+        },
+        {
+          "file": "fix/commons-logging-1.3.5.jar",
+          "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

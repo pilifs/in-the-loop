@@ -1,0 +1,123 @@
+# Proof Workflow review
+
+Recursive assertions should visit elements of ordinary Iterable implementations with the same policy controls as other containers.
+
+**Parent.** Open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+
+**Submitted revision.** Open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+
+[Landed comparison](https://github.com/assertj/assertj/compare/74383c3c521fca354d3f2913d9e47b6b717f7a94...c7c7e93047ce934f3daf575f53a4ecb47d02946d) · [Submitted PR](https://github.com/assertj/assertj/pull/4280) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
+
+## Caller claims
+
+### Intent · q1
+
+Parent passes without visiting either string. Merge visits `[good,bad]` and raises `AssertionError` identifying `items.[1]` (the second element).
+
+Traverse `good`, then `bad`.
+
+The iterator exposes two elements, and the second alone violates the predicate. An indexed diagnostic must refer to that element.
+
+Falsifier — The merge passes, visits a different sequence, or locates the failure at the first index.
+
+Independent control — q3
+
+- **parent** · open · open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+- **fix** · open · open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+
+### Variation · q2
+
+Parent still passes without those visits. Merge visits `[bad,good]` and reports the first index (`[0]`).
+
+Reverse only the iterator encounter order to `bad`, then `good`.
+
+The predicate is unchanged. Reversal changes the location but preserves which value fails.
+
+Falsifier — The original index is retained or the second callback never occurs.
+
+Independent control — q3
+
+- **parent** · open · open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+- **fix** · open · open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+
+### Control · q3
+
+Both visit the strings in that order and fail at index 1.
+
+Use an otherwise identical holder with a List<String> field containing List.of("good","bad").
+
+A `List` is a `Collection` on both revisions and defines iteration by position.
+
+Falsifier — The values, reported index or failure differ between revisions.
+
+Independent control — Independent expected readback: A `List` is a `Collection` on both revisions and defines iteration by position.
+
+- **parent** · open · open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+- **fix** · open · open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+
+### Challenge · q4
+
+Parent fails at `items`. Merge passes with the default elements-only policy.
+
+Keep the non-Collection iterator and reject the container by identity instead of rejecting either element.
+
+The policy’s documented distinction between testing a container and testing its elements is observable even when every element passes.
+
+Falsifier — The merge tests the container or the parent silently skips it.
+
+Independent control — q3
+
+- **parent** · open · open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+- **fix** · open · open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+
+### Remaining defect · q5
+
+Parent resolves the type and both public methods. Merge loses the old names, starting with `ClassNotFoundException` for the old enum. Existing code naming them requires migration.
+
+Use public reflection to load `RecursiveAssertionConfiguration$CollectionAssertionPolicy` in the recursive assertion package and look up `withCollectionAssertionPolicy` on `RecursiveAssertionAssert` and `RecursiveAssertionConfiguration.Builder` with that enum parameter.
+
+Both the nested type and the methods are public on the parent. The merge renames them without forwarding aliases.
+
+Falsifier — The old enum and signatures can all still be resolved from the merged core artifact.
+
+Independent control — q3
+
+- **parent** · open · open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+- **fix** · open · open. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+
+### Formal obligation · general
+
+Recursive assertions should visit elements of ordinary Iterable implementations with the same policy controls as other containers.
+
+All supported inputs and caller histories at this public entry on the two pinned revisions.
+
+The PR describes an unchanged public signature, but the landed diff renames the policy enum and its configuration methods. `RecursiveAssertionDriver_IterablePolicyTest` records failure locations internally. Checking the public assertion, encounter order and original API names tests distinct consequences.
+
+Falsifier — One in-domain caller history that contradicts the public contract.
+
+Independent control — q3
+
+- **parent** · open · open. The registered finite histories do not exhaust the public input and startup domain.
+- **fix** · open · open. The registered finite histories do not exhaust the public input and startup domain.
+
+## Preservation and coverage
+
+Registered controls include q3.
+
+The finite observations recorded 0 unexpected differences.
+
+The changed-method denominator is unknown.
+
+## Execution
+
+1 job attempt(s). 0 maintainer question(s).
+
+[Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
+
+Earlier stop in `20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94`. compile the public caller and read its registered observations on both original JVMs: registered parent q5: org.assertj.core.api.Assertions did not load from assertj-core-4.0.0-SNAPSHOT.jar. 
+
+[First failed operation](runs/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94/first-stop.json)
+
+[`20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94.json)
+
+[Job states, qualified conclusions and reproduction details](review.json)

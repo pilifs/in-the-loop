@@ -1,0 +1,340 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-lang/pull/1758",
+  "kind": "landed",
+  "summary": "Middle abbreviation should avoid splitting UTF-16 surrogate pairs at either retained boundary.",
+  "revisions": {
+    "parent": "e0394dccff43d878051c7cbcbf3255b47858a439",
+    "fix": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63"
+  },
+  "compare": "https://github.com/apache/commons-lang/compare/e0394dccff43d878051c7cbcbf3255b47858a439...4c83821cf01bfd13314ffb6a026b9c2e96fd2b63",
+  "submittedHead": "263c81179023bd6ecef72c4dc95146c7acba5b9f",
+  "targetTip": "fe573042d12e4457d81b7fbbdcd68d0e82381c6b",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-lang#1758.1",
+      "role": "Intent",
+      "statement": "Parent: `a`, D83D, `.`, `c`. Merge: `a.c`.",
+      "domain": "Use `a😀bc`.",
+      "basis": "A budget of four leaves two prefix units and one suffix unit. The cut after the first surrogate would divide one code point.",
+      "falsifier": "A retained half-pair on the merge, or different surviving characters.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[97, 55357, 46, 99]"
+        },
+        "fix": {
+          "return": "[97, 46, 99]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[97, 55357, 46, 99]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[97, 46, 99]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/receipts/5be1f775e23a4632155b04ff1a8c8b6bf13c76acc2673f288f4aeeaed52aef0d.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-lang#1758.2",
+      "role": "Variation",
+      "statement": "Both return `cb.a`.",
+      "domain": "Reverse only the input’s code-point order to `cb😀a`.",
+      "basis": "The same cuts now fall after `b` and before `a`, both complete code points.",
+      "falsifier": "Either revision loses or rearranges a visible character.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[99, 98, 46, 97]"
+        },
+        "fix": {
+          "return": "[99, 98, 46, 97]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[99, 98, 46, 97]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[99, 98, 46, 97]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/receipts/d6cf927d214deb590fba48f4e3bbeaa100fd8a0624a075973d13c74998572b8f.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-lang#1758.3",
+      "role": "Control",
+      "statement": "Both return `ab.e`.",
+      "domain": "Pass `abcde` with the same marker and budget.",
+      "basis": "With only one-unit code points the prefix and suffix each fit exactly.",
+      "falsifier": "Either result differs.",
+      "control": "Independent expected readback: With only one-unit code points the prefix and suffix each fit exactly.",
+      "expected": {
+        "parent": {
+          "return": "[97, 98, 46, 101]"
+        },
+        "fix": {
+          "return": "[97, 98, 46, 101]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[97, 98, 46, 101]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[97, 98, 46, 101]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/receipts/963a08ab4ee28a29d0ac659c2b9acc9b72c9ce9ea2ab77dd45c930bb0a1385c0.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-lang#1758.4",
+      "role": "Challenge",
+      "statement": "Parent emits U+1F600, two dots, then U+DE00. Merge emits U+1F600 followed by two dots.",
+      "domain": "Keep a whole supplementary prefix but split the suffix: abbreviate `😀abc😀` with marker `..` and length 5. Read the result by `String.codePoints()`.",
+      "basis": "The three retained units allot two to the head and one to the tail. Dropping the partial tail leaves a four-unit result.",
+      "falsifier": "The merged tail contains a surrogate code point, the retained face is lost, or its length exceeds five.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[128512, 46, 46, 56832]"
+        },
+        "fix": {
+          "return": "[128512, 46, 46]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[128512, 46, 46, 56832]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[128512, 46, 46]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/receipts/6d1ed3baf05beadc0626623fea3fc81ae371bf171573f47c02f3e3c090b7e194.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/commons-lang#1758.5",
+      "role": "Remaining defect",
+      "statement": "Parent produces `ab.` followed by a lone low surrogate. Merge should produce `ab.`, dropping the last character entirely even though `a.😀` fits in four units.",
+      "domain": "Abbreviate `abc😀` with marker `.` and length 4. Inspect both endpoint code points.",
+      "basis": "The method’s Javadoc describes room for the marker and the first and last characters. This fixture has room for both intact endpoints. The merged cut correction never reallocates a prefix unit to the suffix.",
+      "falsifier": "The merge retains a, the dot and the full final face within four units.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[97, 98, 46, 56832]"
+        },
+        "fix": {
+          "return": "[97, 98, 46]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[97, 98, 46, 56832]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[97, 98, 46]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/receipts/f6b7fbbdcd35f70d3c2d43acb01aa9a092e0ee152f265ba5152f32cd3017cc15.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Middle abbreviation should avoid splitting UTF-16 surrogate pairs at either retained boundary.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR reports cuts at both ends. The exact smaller fixtures above follow from the head and tail budgets. A maximum-length assertion alone accepts malformed text.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "678a2a17491441fd9ee6631ff0df795d9fd99b61",
+      "finishedAt": "2026-12-01T08:07:07+00:00",
+      "receiptSha256": "98ea276b5e460c92084803970f0364a820717130311df4afeb17add115e51fec",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/528322a734553683b4dff9df49b88f7215a84befa9892fe4d3c55e1d74908fdd.json",
+        "job": "20261201-043000-java-pr-fast-follow-commons-lang-1758-la-2965c34a",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1278.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

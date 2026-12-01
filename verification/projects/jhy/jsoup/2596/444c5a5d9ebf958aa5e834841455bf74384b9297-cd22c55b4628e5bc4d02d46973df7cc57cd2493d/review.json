@@ -1,0 +1,294 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/jhy/jsoup/pull/2596",
+  "kind": "landed",
+  "summary": "In an HTML attribute, a hyphen or underscore after a legacy named reference should remain literal punctuation following the decoded character.",
+  "revisions": {
+    "parent": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+    "fix": "cd22c55b4628e5bc4d02d46973df7cc57cd2493d"
+  },
+  "compare": "https://github.com/jhy/jsoup/compare/444c5a5d9ebf958aa5e834841455bf74384b9297...cd22c55b4628e5bc4d02d46973df7cc57cd2493d",
+  "submittedHead": "f59fa715f93ec8e84dec98255dfbcf2b7882afea",
+  "targetTip": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "jhy/jsoup#2596.1",
+      "role": "Intent",
+      "statement": "Parent returns the literal `&copy-`. Landed returns `©-`.",
+      "domain": "Pass `\"&copy-\"`.",
+      "basis": "HTML’s historical attribute exception for a missing semicolon applies before an ASCII alphanumeric or equals sign. A hyphen satisfies neither condition.",
+      "falsifier": "The reference remains spelled out on the merge or the hyphen disappears.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "&copy-"
+        },
+        "fix": {
+          "return": "©-"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "&copy-"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "©-"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2596-54568199",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/receipts/a8824def80d95c1f5319123c11ccf0d01e19c55dbf7c93955170626fc657bdcd.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "jhy/jsoup#2596.2",
+      "role": "Variation",
+      "statement": "Parent returns `&copy_`. Landed returns `©_`.",
+      "domain": "Replace only the following hyphen with underscore.",
+      "basis": "Underscore is likewise outside the attribute exception.",
+      "falsifier": "The two punctuation cases disagree about decoding.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "&copy_"
+        },
+        "fix": {
+          "return": "©_"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "&copy_"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "©_"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2596-54568199",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/receipts/aba5324a2f497f24c3a4f7b1da2c55eb32dcd2cdf36c14510e17bdebaa6bd1eb.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "jhy/jsoup#2596.3",
+      "role": "Control",
+      "statement": "Both preserve the literal `&copy=`.",
+      "domain": "Use `\"&copy=\"` as the full attribute value.",
+      "basis": "Equals triggers the semicolonless attribute exception.",
+      "falsifier": "Either call yields a copyright sign.",
+      "control": "Independent expected readback: Equals triggers the semicolonless attribute exception.",
+      "expected": {
+        "parent": {
+          "return": "&copy="
+        },
+        "fix": {
+          "return": "&copy="
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "&copy="
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "&copy="
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2596-54568199",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/receipts/9ec5dcc93c026895e114464b24731ccc95434831c95ea894ade49b7176cef51d.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "jhy/jsoup#2596.4",
+      "role": "Challenge",
+      "statement": "Parent gives [`&copy-`, `©-`]. Landed gives [`©-`, `©-`].",
+      "domain": "Parse `<a title=\"&copy-\">&copy-</a>` with Jsoup.parse, then read attr(\"title\") and text() in that order.",
+      "basis": "Text context has no attribute exception. Reading the parsed DOM checks tokenizer state and both consumers.",
+      "falsifier": "Decoding only works through the standalone unescaper or damages the text node.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "&copy-|©-"
+        },
+        "fix": {
+          "return": "©-|©-"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "&copy-|©-"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "©-|©-"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-jsoup-2596-54568199",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/receipts/a67b6727a39ccab92b46216092c0be5c6d604f43b4e32016453c2a6ffccc0b13.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "In an HTML attribute, a hyphen or underscore after a legacy named reference should remain literal punctuation following the decoded character.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "Issue #2588 and the pinned ParserTest and HtmlParserTest cover punctuation and equals in the two contexts. A semicolon-terminated entity is accepted by both revisions and would miss this change.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-jsoup-2596-54568199",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "678a2a17491441fd9ee6631ff0df795d9fd99b61",
+      "finishedAt": "2026-12-01T08:12:16+00:00",
+      "receiptSha256": "2c6aff82505b305a2bdaaf5e3edcb10063783bf9eaee2554a07241f10cb943f6",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-jsoup-2596-54568199/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/51ff1c6ad8c682869e24455aac69b09d43f71f4676e7c86bef87eb8f63837403.json",
+        "job": "20261201-043000-java-pr-fast-follow-jsoup-2596-landed-te-e65a4846",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1602.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

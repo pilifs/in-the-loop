@@ -1,0 +1,340 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/google/gson/pull/3035",
+  "kind": "landed",
+  "summary": "Tree serialization should accept finite BigDecimal and BigInteger values even when converting them to double would overflow.",
+  "revisions": {
+    "parent": "c22b2dcf2a287da45d1d341dc3144cbdfa26fafc",
+    "fix": "fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab"
+  },
+  "compare": "https://github.com/google/gson/compare/c22b2dcf2a287da45d1d341dc3144cbdfa26fafc...fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab",
+  "submittedHead": "a704dc44291a1a7ad1a872b32096cb43a889cab8",
+  "targetTip": "a5514c85ca15c3fe86d60b301f6f21287c74c39f",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "google/gson#3035.1",
+      "role": "Intent",
+      "statement": "Parent throws IllegalArgumentException during the write. Landed returns a numeric primitive exactly equal in value to 10⁴⁰⁰, with text `1E+400`.",
+      "domain": "Pass `new BigDecimal(\"1E400\")` to the adapter.",
+      "basis": "The decimal is finite by construction. Only its double conversion is infinite.",
+      "falsifier": "Rejection on the merge, a quoted string, or any loss of magnitude.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "rejected"
+        },
+        "fix": {
+          "return": "true,true,1E+400"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rejected"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,true,1E+400"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/receipts/4d795f185ca25a17e07a3fe5ed75feeac9d773d9ccc0c5187df2528999bc006e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "google/gson#3035.2",
+      "role": "Variation",
+      "statement": "Both return a number with text `1E+308` and the exact decimal magnitude.",
+      "domain": "Change only the exponent from 400 to 308.",
+      "basis": "10³⁰⁸ fits within the finite double range.",
+      "falsifier": "Either pin rejects or returns a rounded decimal.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,true,1E+308"
+        },
+        "fix": {
+          "return": "true,true,1E+308"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,true,1E+308"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,true,1E+308"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/receipts/5a44ae2f0af5af9c490005ad83ef84553cf3cab38bcee32cb830c99bdd4cf163.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "google/gson#3035.3",
+      "role": "Control",
+      "statement": "Both throw IllegalArgumentException.",
+      "domain": "Supply Double.POSITIVE_INFINITY in STRICT mode.",
+      "basis": "Infinity has no JSON number literal.",
+      "falsifier": "Either call returns a tree number.",
+      "control": "Independent expected readback: Infinity has no JSON number literal.",
+      "expected": {
+        "parent": {
+          "return": "rejected"
+        },
+        "fix": {
+          "return": "rejected"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rejected"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rejected"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/receipts/87e5369fff8e93b9565e54f96a362d7216bca60237e96d0c7d762868a6e0c447.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "google/gson#3035.4",
+      "role": "Challenge",
+      "statement": "The text path preserves the integer on both. The parent tree rejects it. On the merge both readbacks equal the original integer.",
+      "domain": "Use BigInteger.TEN.pow(400). Write it through both the tree and text APIs and parse the resulting numbers as BigInteger.",
+      "basis": "Integer exponentiation supplies the exact reader-independent oracle.",
+      "falsifier": "The merged tree returns a string or differs from the integer parsed from the text.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "rejected,true"
+        },
+        "fix": {
+          "return": "true,true,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rejected,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "true,true,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/receipts/01f6a9a185f9d6e2d679640d66ed93b462a86faf4c27952c6fdfb7700ce3fdc4.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "google/gson#3035.5",
+      "role": "Remaining defect",
+      "statement": "Predict both revisions accept the finite numeric literal on the text path and reject it on the tree path.",
+      "domain": "Use a custom Number with mathematical value 10⁴⁰⁰, `toString()` returning `\"1e400\"`, and doubleValue returning positive infinity. Compare strict text and tree writes.",
+      "basis": "The streaming writer validates other Number subclasses by their textual grammar. The tree exemption names just two classes.",
+      "falsifier": "The tree accepts the custom number or the strict text writer rejects this valid literal.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "rejected,true"
+        },
+        "fix": {
+          "return": "rejected,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rejected,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rejected,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/receipts/656aa2e31083d307ff1ed590f02f8d569f02a550c6e1637897938620302ee8ec.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Tree serialization should accept finite BigDecimal and BigInteger values even when converting them to double would overflow.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The submitted tests instantiate the internal JsonTreeWriter and cover BigDecimal and BigInteger. The public adapter dispatch and custom Number comparison extend their scope. A rendered string alone cannot distinguish a numeric tree node from a string containing digits.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5a952827d0e84abd7b9210e11cd5ff56fd2e08d9",
+      "finishedAt": "2026-12-01T08:07:04+00:00",
+      "receiptSha256": "ae95ffa2c6ad48fcbac9128a2863f69bc92446d71f9f4e950d5d0def857c86fe",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-gson-3035-1e4bae91/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/21758f18de9cd6282f2d0ac827066c14847a766ef0c9f4f5f28ff411d96824e5.json",
+        "job": "20261201-043000-java-pr-fast-follow-gson-3035-landed-tes-d776c14f",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1290.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

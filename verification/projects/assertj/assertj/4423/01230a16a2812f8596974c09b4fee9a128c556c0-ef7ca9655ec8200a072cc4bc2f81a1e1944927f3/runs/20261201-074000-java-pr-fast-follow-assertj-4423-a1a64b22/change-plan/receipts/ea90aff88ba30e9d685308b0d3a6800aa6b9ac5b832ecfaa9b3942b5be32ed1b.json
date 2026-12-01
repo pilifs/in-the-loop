@@ -1,0 +1,230 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Read AbstractUriAssert.class.getDeclaredField(\"uris\") and inspect its modifiers and declared type when it exists.",
+  "domainBasis": "The move removes the field and its internal support class. The parent marked the field VisibleForTesting. This is a subclass compatibility risk outside the supported fluent-method claim.",
+  "cases": [
+    {
+      "args": [
+        "5"
+      ],
+      "expected": {
+        "return": "true,org.assertj.core.internal.Uris"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "01230a16a2812f8596974c09b4fee9a128c556c0",
+      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
+      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
+      "classpath": [
+        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
+        "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
+        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
+      ],
+      "dependency": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
+      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "37fc1535e6549cb22bf5dadffbf33d001383209de6b180cb194b784525408d7f",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "true,org.assertj.core.internal.Uris"
+            },
+            {
+              "return": "true,org.assertj.core.internal.Uris"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.assertj.core.api.AbstractAssert",
+        "org.assertj.core.api.AbstractCharSequenceAssert",
+        "org.assertj.core.api.AbstractCollectionAssert",
+        "org.assertj.core.api.AbstractComparableAssert",
+        "org.assertj.core.api.AbstractIterableAssert",
+        "org.assertj.core.api.AbstractListAssert",
+        "org.assertj.core.api.AbstractObjectAssert",
+        "org.assertj.core.api.AbstractStringAssert",
+        "org.assertj.core.api.AbstractUriAssert",
+        "org.assertj.core.api.Assert",
+        "org.assertj.core.api.AssertionInfo",
+        "org.assertj.core.api.ComparableAssert",
+        "org.assertj.core.api.Descriptable",
+        "org.assertj.core.api.EnumerableAssert",
+        "org.assertj.core.api.ExtensionPoints",
+        "org.assertj.core.api.FactoryBasedNavigableListAssert",
+        "org.assertj.core.api.IndexedObjectEnumerableAssert",
+        "org.assertj.core.api.ListAssert",
+        "org.assertj.core.api.ObjectAssert",
+        "org.assertj.core.api.ObjectEnumerableAssert",
+        "org.assertj.core.description.Description",
+        "org.assertj.core.description.LazyTextDescription",
+        "org.assertj.core.description.TextDescription",
+        "org.assertj.core.internal.ComparisonStrategy",
+        "org.assertj.core.internal.Uris"
+      ]
+    },
+    "new": {
+      "commit": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
+      "sourceSha256": "1e221f5d9122b42e9c52c00ae3cbc4ab2faaec857326fd717f01dc4d4bcb58ef",
+      "callerClassSha256": "8de0bae3c9e44142739545c722ce0933932cfb06fe1aac0e5b0a9319042f4051",
+      "classpath": [
+        "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
+        "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
+        "d78396e3c5bce3f2865c9186647481e5589d34cacc632484715b686108d17c66"
+      ],
+      "dependency": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
+      "clientArtifactSha256": "54b8a3e2616aa854ced1f4df341ed62da168a3af6c899cb1659081d4ea561bd9",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "80f8dbf2d310d515cc828847c42e3168d6e093fb31b66cbcd09396a472974ca0",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "absent"
+            },
+            {
+              "return": "absent"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.assertj.core.api.AbstractAssert",
+        "org.assertj.core.api.AbstractCharSequenceAssert",
+        "org.assertj.core.api.AbstractCollectionAssert",
+        "org.assertj.core.api.AbstractComparableAssert",
+        "org.assertj.core.api.AbstractIterableAssert",
+        "org.assertj.core.api.AbstractListAssert",
+        "org.assertj.core.api.AbstractObjectAssert",
+        "org.assertj.core.api.AbstractStringAssert",
+        "org.assertj.core.api.AbstractUriAssert",
+        "org.assertj.core.api.Assert",
+        "org.assertj.core.api.AssertionInfo",
+        "org.assertj.core.api.ComparableAssert",
+        "org.assertj.core.api.Descriptable",
+        "org.assertj.core.api.EnumerableAssert",
+        "org.assertj.core.api.ExtensionPoints",
+        "org.assertj.core.api.FactoryBasedNavigableListAssert",
+        "org.assertj.core.api.IndexedObjectEnumerableAssert",
+        "org.assertj.core.api.ListAssert",
+        "org.assertj.core.api.ObjectAssert",
+        "org.assertj.core.api.ObjectEnumerableAssert",
+        "org.assertj.core.description.Description",
+        "org.assertj.core.description.LazyTextDescription",
+        "org.assertj.core.description.TextDescription",
+        "org.assertj.core.internal.ComparisonStrategy"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.884
+}

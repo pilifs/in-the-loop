@@ -1,0 +1,340 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-collections/pull/696",
+  "kind": "landed",
+  "summary": "Building a predicate switch should preserve the caller’s map, including its null-key fallback and the priority of its ordinary entries.",
+  "revisions": {
+    "parent": "970c4da2ad02562d82a6047088e1828e13413ca0",
+    "fix": "95283b08ea1ec83b09b4bb8ae0c8004da5476b8d"
+  },
+  "compare": "https://github.com/apache/commons-collections/compare/970c4da2ad02562d82a6047088e1828e13413ca0...95283b08ea1ec83b09b4bb8ae0c8004da5476b8d",
+  "submittedHead": "1b44759bdce8c7a7ae68241f490b2d824e2a7762",
+  "targetTip": "cb4886d6fd6a23175558ba93ef01b420b4556a5f",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/commons-collections#696.1",
+      "role": "Intent",
+      "statement": "Both produce [\"A\",\"D\"]. The parent leaves keys [A,B]. The merge leaves [A,B,null] with the identical default transformer.",
+      "domain": "Insert entries in order A, B, null.",
+      "basis": "LinkedHashMap preserves insertion order. A switch dispatches to the first match and treats null as the fallback.",
+      "falsifier": "A different selection, missing merged entry or replaced fallback.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A,D,AB,false"
+        },
+        "fix": {
+          "return": "A,D,ABD,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A,D,AB,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A,D,ABD,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-41af706f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/receipts/97c5ce8c3d49fea64b424c789197f9498741da5b24f75e31844084445c3d5a5e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/commons-collections#696.2",
+      "role": "Variation",
+      "statement": "Results become [\"B\",\"D\"] on both. Keys after construction are [B,A] on the parent and [B,A,null] on the merge.",
+      "domain": "Reverse only the order of the two ordinary entries.",
+      "basis": "Only first-match priority changed.",
+      "falsifier": "B fails to win or the merged map changes order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "B,D,BA,false"
+        },
+        "fix": {
+          "return": "B,D,BAD,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "B,D,BA,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "B,D,BAD,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-41af706f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/receipts/a20ce939cc53c0eaba71c00149f5732a03137d1c8f08238d6772e3a02b7fe57c.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/commons-collections#696.3",
+      "role": "Control",
+      "statement": "Both construct a transformer returning null on \"x\", leaving the map empty.",
+      "domain": "Use an empty mutable LinkedHashMap.",
+      "basis": "There is neither a selected case nor a default.",
+      "falsifier": "An exception, an added entry, or a non-null result.",
+      "control": "Independent expected readback: There is neither a selected case nor a default.",
+      "expected": {
+        "parent": {
+          "return": "null,null,,false"
+        },
+        "fix": {
+          "return": "null,null,,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,null,,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null,null,,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-41af706f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/receipts/b4766f7183c60df9669ad4f8188d53f79516b34afe927af565e57751b25a0b37.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/commons-collections#696.4",
+      "role": "Challenge",
+      "statement": "Parent throws UnsupportedOperationException during construction. Merged construction and both transformations succeed and the underlying keys remain [A,B,null].",
+      "domain": "Pass Collections.unmodifiableMap over the original ordered map.",
+      "basis": "Changing writability changes neither mapping nor iteration order.",
+      "falsifier": "The merge requires remove support, or accepts the map but loses its default.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "UnsupportedOperationException"
+        },
+        "fix": {
+          "return": "A,D,ABD,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "UnsupportedOperationException"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A,D,ABD,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-41af706f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/receipts/a3702a2ca4ecf0444c4c6ddccdc2edbacd441fc18acace5b98301157781b485b.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/commons-collections#696.5",
+      "role": "Remaining defect",
+      "statement": "Parent iterates both ordered keys and returns \"first\". Predict the merge returns \"second\" because copying into LinkedHashMap coalesces these keys.",
+      "domain": "Use a TreeMap with a null-safe comparator sorting two distinct predicates by ID 1 then 2. Both match \"x\" and compare equal by Object.equals/hashCode. Entries map to \"first\" and \"second\".",
+      "basis": "TreeMap identifies keys by its comparator and defines that iteration order even when inconsistent with equals. Hash-based copies use equals.",
+      "falsifier": "Both original mappings survive switch construction and the merged call returns \"first\".",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "first"
+        },
+        "fix": {
+          "return": "second"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "second"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-commons-collections-41af706f",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/receipts/1eb8a6cb20b79bb4c49263b7fd353d0c69c6ab989f18d85568aa0f0aed6c7c9a.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Building a predicate switch should preserve the caller’s map, including its null-key fallback and the priority of its ordinary entries.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The pinned regression checks map size. The landed implementation copies the entries into a LinkedHashMap, then removes the default from the copy. The dispatch, read-only view and comparator-key predictions test effects beyond size.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-commons-collections-41af706f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "bfe1e311a1a05fa6cd27c2a8e7bbc62b71ddf7bc",
+      "finishedAt": "2026-12-01T08:07:06+00:00",
+      "receiptSha256": "59478ad4186de0b8e3565437036861033e0797a8d10d6e0f7212b48dcc78ae0b",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-commons-collections-41af706f.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-commons-collections-41af706f/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/8184957b945550c3af0b7493b90b57aa9e7d6cec09aa44fe80dcec9a7a051dcf.json",
+        "job": "20261201-043000-java-pr-fast-follow-commons-collections-c3034f91",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1292.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

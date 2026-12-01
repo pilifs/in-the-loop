@@ -1,0 +1,340 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37585",
+  "kind": "landed",
+  "summary": "Resolving an alias to a different target should validate the new binding through the registry’s existing alias check.",
+  "revisions": {
+    "parent": "393e5c4b14baa4f56692299178d1fc9b6a7088fc",
+    "fix": "62c0f6f59e6be8cd4f20046cceceb5b31f56f63c"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/393e5c4b14baa4f56692299178d1fc9b6a7088fc...62c0f6f59e6be8cd4f20046cceceb5b31f56f63c",
+  "submittedHead": "a8f20f01273e99518b7dd399ae6aa000c208aebe",
+  "targetTip": "2f2b6b9deeef2d2d52fbce1f12f0204a9971a1d4",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37585.1",
+      "role": "Intent",
+      "statement": "Parent installs the target without invoking the hook. Merge records exactly [(bean,a)] before installation. Both canonical names become bean.",
+      "domain": "Register the two bindings in that order and rewrite the target.",
+      "basis": "A target rewrite changes the registered edge into bean→a in registerAlias argument order. A subclass can observe whether it receives the new pair for validation.",
+      "falsifier": "Wrong or repeated arguments, no merged call, or either canonical read losing the bean binding.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],bean,bean,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[],bean,bean,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[bean/a],bean,bean,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/ca91702ac13d5f5dce9d482858930e160282b766b6f2f7b39600594210388b66.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37585.2",
+      "role": "Variation",
+      "statement": "Parent trace is still empty; merged trace remains [(bean,a)]. Both yield bean for a and b.",
+      "domain": "Reverse only the registration calls, clear the log at the same point and repeat.",
+      "basis": "The two registrations lead to the same starting mapping; a is the only alias whose target needs replacement.",
+      "falsifier": "Registration order changes validation, its arguments or the terminal name.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],bean,bean,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[],bean,bean,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[bean/a],bean,bean,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/fdebd54facd4453354699cb755ce3122c27635cd3fa892afb6ea0ea36ab3392e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37585.3",
+      "role": "Control",
+      "statement": "Both record exactly [(bean,a)] and return bean.",
+      "domain": "On a fresh instance register (bean,a) directly and read canonicalName(a).",
+      "basis": "The existing public registration path validates a new target/name binding before storing it.",
+      "falsifier": "Either pin skips or duplicates validation, or reports a different canonical name.",
+      "control": "Independent expected readback: The existing public registration path validates a new target/name binding before storing it.",
+      "expected": {
+        "parent": {
+          "return": "[bean/a],bean"
+        },
+        "fix": {
+          "return": "[bean/a],bean"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[bean/a],bean"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[bean/a],bean"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/80286df9eec57303503f4837b81029bacb93a80d8d1ee06130a3093b42c7f998.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37585.4",
+      "role": "Challenge",
+      "statement": "The parent installs bean without the hook and both reads yield bean. The merge propagates the identical veto before mutation and both reads still yield slot.",
+      "domain": "Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b).",
+      "basis": "A validation veto can show precisely when the proposed binding becomes externally visible.",
+      "falsifier": "The merge swallows the veto, replaces the binding despite it or reports a different terminal name.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],slot,slot,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[],bean,bean,false"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[bean/a],slot,slot,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/756c7ddec3e7617b177dfb22e346614dfeb73609f973aa2e8ecd0dd06d2e1470.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "spring-projects/spring-framework#37585.5",
+      "role": "Remaining defect",
+      "statement": "Predict X returns final but Y returns middle on both pins, despite exactly the same pre-call binding. X visits alias a twice after the prior successful target-only rewrite.",
+      "domain": "Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean→middle, middle→final and all other strings to themselves; then call canonicalName(a).",
+      "basis": "The target-change path appends the already registered alias to the traversal list. The second visit resolves the intermediate result again within one public call.",
+      "falsifier": "Both registries finish at middle on the merge, or X never visits the intermediate target.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "final,middle"
+        },
+        "fix": {
+          "return": "final,middle"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "final,middle"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "final,middle"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/receipts/bf4d77272fb1e92c1c6b3e91ee05fe72e366cfa1a2ab5937a25810ffef37e1a2.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Resolving an alias to a different target should validate the new binding through the registry’s existing alias check.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The merged SimpleAliasRegistryTests cover validation of a target-only rewrite. The public callback trace and controlled veto extend that evidence to the argument order and post-call binding. Checking only the final bean name on successful resolution would miss the change.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "bfe1e311a1a05fa6cd27c2a8e7bbc62b71ddf7bc",
+      "finishedAt": "2026-12-01T08:18:18+00:00",
+      "receiptSha256": "a1eefbcd0af54990fedaf94d2a96fb6dde65c488dcd4dce0c924a6fe02d5dacb",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-spring-framework-375-1b1091b8/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/893c46fc3c9e57b3f298b7d8d5b039b6dd29e50a5a5c72dfbdf1730570cde732.json",
+        "job": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1949.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

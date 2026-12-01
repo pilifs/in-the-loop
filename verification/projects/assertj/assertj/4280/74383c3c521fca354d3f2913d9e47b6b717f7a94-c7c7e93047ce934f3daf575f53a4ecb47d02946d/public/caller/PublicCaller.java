@@ -11,8 +11,9 @@ public class PublicCaller {
         int q = Integer.parseInt(args[0]);
         if(q==5) {
             try {
+                Class<?> api=RecursiveAssertionAssert.class;
                 Class<?> policy=Class.forName("org.assertj.core.api.recursive.assertion.RecursiveAssertionConfiguration$CollectionAssertionPolicy");
-                RecursiveAssertionAssert.class.getMethod("withCollectionAssertionPolicy",policy);
+                api.getMethod("withCollectionAssertionPolicy",policy);
                 Class.forName("org.assertj.core.api.recursive.assertion.RecursiveAssertionConfiguration$Builder").getMethod("withCollectionAssertionPolicy",policy);
                 return "both methods";
             } catch(ReflectiveOperationException e) {return e.getClass().getSimpleName();}

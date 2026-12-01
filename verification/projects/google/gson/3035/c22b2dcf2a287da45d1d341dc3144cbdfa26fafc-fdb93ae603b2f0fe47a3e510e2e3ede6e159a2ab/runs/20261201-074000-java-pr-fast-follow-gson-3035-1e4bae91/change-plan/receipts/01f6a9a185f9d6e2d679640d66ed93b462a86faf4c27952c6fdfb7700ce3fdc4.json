@@ -1,0 +1,214 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Use BigInteger.TEN.pow(400). Write it through both the tree and text APIs and parse the resulting numbers as BigInteger.",
+  "domainBasis": "Integer exponentiation supplies the exact reader-independent oracle.",
+  "cases": [
+    {
+      "args": [
+        "4"
+      ],
+      "expected": {
+        "return": "rejected,true"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "c22b2dcf2a287da45d1d341dc3144cbdfa26fafc",
+      "sourceSha256": "ab8981be2ad72c1ab59fab3f4a026a31d0cbec5848df07fd47ce1d62d4dc921b",
+      "callerClassSha256": "aafacc7f76fa282ffe1ab301be6462262ee8c1eae9907e5ba9b044b0636a3071",
+      "classpath": [
+        "5a9843f82538779b54d039ce474ddb4ef3f43602b1ad0b896a12b61922fec966",
+        "0b3c57a0d444723c288307b464279c90907383bf54d3b8c1642fdf4e5e00b48e"
+      ],
+      "dependency": "0b3c57a0d444723c288307b464279c90907383bf54d3b8c1642fdf4e5e00b48e",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "5a9843f82538779b54d039ce474ddb4ef3f43602b1ad0b896a12b61922fec966",
+      "clientArtifactSha256": "5a9843f82538779b54d039ce474ddb4ef3f43602b1ad0b896a12b61922fec966",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "2d8b240bd33407c02ccaf7e130ebf0e4313d2e57dabf5dcee4c84107fdbe67f7",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "rejected,true"
+            },
+            {
+              "return": "rejected,true"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.google.gson.FormattingStyle",
+        "com.google.gson.JsonArray",
+        "com.google.gson.JsonElement",
+        "com.google.gson.JsonIOException",
+        "com.google.gson.JsonNull",
+        "com.google.gson.JsonObject",
+        "com.google.gson.JsonParseException",
+        "com.google.gson.JsonPrimitive",
+        "com.google.gson.Strictness",
+        "com.google.gson.TypeAdapter",
+        "com.google.gson.TypeAdapter$NullSafeTypeAdapter",
+        "com.google.gson.internal.LazilyParsedNumber",
+        "com.google.gson.internal.bind.JsonTreeReader",
+        "com.google.gson.internal.bind.JsonTreeWriter",
+        "com.google.gson.internal.bind.JsonTreeWriter$1",
+        "com.google.gson.stream.JsonReader",
+        "com.google.gson.stream.JsonWriter"
+      ]
+    },
+    "new": {
+      "commit": "fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab",
+      "sourceSha256": "ab8981be2ad72c1ab59fab3f4a026a31d0cbec5848df07fd47ce1d62d4dc921b",
+      "callerClassSha256": "aafacc7f76fa282ffe1ab301be6462262ee8c1eae9907e5ba9b044b0636a3071",
+      "classpath": [
+        "5a9843f82538779b54d039ce474ddb4ef3f43602b1ad0b896a12b61922fec966",
+        "70bf00f319360ac9da14fbe7514fc26036b1de3d9c8cff175550c386a824ec34"
+      ],
+      "dependency": "70bf00f319360ac9da14fbe7514fc26036b1de3d9c8cff175550c386a824ec34",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "5a9843f82538779b54d039ce474ddb4ef3f43602b1ad0b896a12b61922fec966",
+      "clientArtifactSha256": "5a9843f82538779b54d039ce474ddb4ef3f43602b1ad0b896a12b61922fec966",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "beeaf97b0b835e6218acab28741afa50e13737c6580b691eb78968144c68d91b",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "true,true,true"
+            },
+            {
+              "return": "true,true,true"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.google.gson.FormattingStyle",
+        "com.google.gson.JsonArray",
+        "com.google.gson.JsonElement",
+        "com.google.gson.JsonIOException",
+        "com.google.gson.JsonNull",
+        "com.google.gson.JsonObject",
+        "com.google.gson.JsonParseException",
+        "com.google.gson.JsonPrimitive",
+        "com.google.gson.Strictness",
+        "com.google.gson.TypeAdapter",
+        "com.google.gson.TypeAdapter$NullSafeTypeAdapter",
+        "com.google.gson.internal.LazilyParsedNumber",
+        "com.google.gson.internal.NumberLimits",
+        "com.google.gson.internal.bind.JsonTreeReader",
+        "com.google.gson.internal.bind.JsonTreeWriter",
+        "com.google.gson.internal.bind.JsonTreeWriter$1",
+        "com.google.gson.stream.JsonReader",
+        "com.google.gson.stream.JsonWriter"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.992
+}

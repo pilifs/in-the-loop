@@ -1,0 +1,86 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "d54d1f77fa259fb447ad921503961160d527605d6405871ae8313e74cb030a2c",
+  "runtimeSha256": "479a098ea4bde256973012f7516120fa2a9547516a694b14a00dd83356d66aad",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "e947b84e6fcf16d503ee537cc11db3b401d9c822b459704bcbb6a523cfb94c6a"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Factory.class": "3ae67ab4fe3212a31f9669892ae5186fe5e155354e09b9e5bbd79f7468624115",
+        "PublicCaller$Items.class": "187cda946142119b90caa4369440683709661c5780755c43ffcb735bd97a8757",
+        "PublicCaller$Props.class": "a36dd05fcaba77af08dbeeddc2d06b4b4b63330609ef86053def2c7780617ea0",
+        "PublicCaller.class": "3b56ab008c9afeb3236cb88589851b26dc3e138df6bc22f89ba7943217a2b17f",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "1,String=a,Integer=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "1,Integer=1,String=a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "7,[a, b]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "mapping failure"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "2,String=a,Integer=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "2,Integer=1,String=a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "7,[a, b]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "length=0"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,432 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/qos-ch/logback/pull/1072",
+  "kind": "landed",
+  "summary": "Stopping an output-stream appender should finish the encoded stream and stop the encoder.",
+  "revisions": {
+    "parent": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
+    "fix": "564e55695d01fe9aea9c14f28997f53e79f2c610"
+  },
+  "compare": "https://github.com/qos-ch/logback/compare/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3...564e55695d01fe9aea9c14f28997f53e79f2c610",
+  "submittedHead": "ae4a7216d95b87b7f6167b8bd595ca4a14779e97",
+  "targetTip": "1c6f0bd528882cfb75e760116f3c5f5f0e277ae3",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "qos-ch/logback#1072.1",
+      "role": "Intent",
+      "statement": "The appender stop emits `F` then closes on both. Before, its return leaves appender stopped and encoder started. The explicit stop releases it. After, appender stop itself releases the encoder following close, leaving both stopped at return. Final bytes are `HXF`.",
+      "domain": "Stop the appender first, then explicitly stop the encoder.",
+      "basis": "A footer must still be writable before closing. An independent lifecycle read between the calls identifies the owner of cleanup.",
+      "falsifier": "Merged appender stop returns with an active encoder, stops it before close, or changes byte order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,true,[footer, close]|HXF,false,false,[footer, close, stop:true]"
+        },
+        "fix": {
+          "return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "HXF,false,true,[footer, close]|HXF,false,false,[footer, close, stop:true]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/receipts/c858615bcaea518c8bb93c1e1c1eec08941a4bec7c7600e9379bb68ab9bb4615.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "qos-ch/logback#1072.2",
+      "role": "Variation",
+      "statement": "Both record effective encoder stop, footer, then stream close. The merged appender adds zero encoder-stop calls to an already stopped encoder. Both flags end false and bytes are `HXF`.",
+      "domain": "Reverse only the two stop calls: explicitly stop encoder first, then appender.",
+      "basis": "The encoder supplies its fixed footer even when inactive. Its prior public state makes the guard observable.",
+      "falsifier": "Either merged order differs or the appender calls the inactive encoder’s stop again.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,false,[stop:true, footer, close]"
+        },
+        "fix": {
+          "return": "HXF,false,false,[stop:true, footer, close]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "HXF,false,false,[stop:true, footer, close]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "HXF,false,false,[stop:true, footer, close]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/receipts/c70132acce3480f0f8c735efe1114bfae9afa8c2324d0442172d268db1abab98.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "qos-ch/logback#1072.3",
+      "role": "Control",
+      "statement": "Both expose emitted bytes `HX`, both flags true, and zero closes and encoder-stop calls.",
+      "domain": "After start and one append, inspect state before either stop.",
+      "basis": "Stopping semantics should not change ordinary event encoding or ownership while open.",
+      "falsifier": "A missing header/event or a premature stop or close.",
+      "control": "Independent expected readback: Stopping semantics should not change ordinary event encoding or ownership while open.",
+      "expected": {
+        "parent": {
+          "return": "HX,true,true,[]"
+        },
+        "fix": {
+          "return": "HX,true,true,[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "HX,true,true,[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "HX,true,true,[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/receipts/6f61f934953a29d4843103967087a4f239de65a415e26987761c193514f34c08.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "qos-ch/logback#1072.4",
+      "role": "Challenge",
+      "statement": "Before, no encoder stop and one close in total. After, one encoder stop and one close in total. Both retain `HXF`.",
+      "domain": "After appender stop call appender stop again, without explicitly stopping the encoder.",
+      "basis": "Repeated stop on the stopped appender should not append a second footer or repeat cleanup.",
+      "falsifier": "The second stop changes the output or callback counts.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,true,[footer, close]"
+        },
+        "fix": {
+          "return": "HXF,false,false,[footer, close, stop:true]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "HXF,false,true,[footer, close]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "HXF,false,false,[footer, close, stop:true]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/receipts/e63c0f83763b8178688dbba563dc4ac2cfa95b9bce13a8bd669b1648f45d4643.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "qos-ch/logback#1072.5",
+      "role": "Remaining defect",
+      "statement": "Both are predicted to mark the appender stopped on the write error and return from stop with the stream still unclosed and encoder still started.",
+      "domain": "Make the stream throw `IOException` only when writing event byte `X`. Leave header/footer/close operational. Append once, then call `appender.stop()`.",
+      "basis": "`subAppend` clears the started flag on I/O failure. The subsequent public stop checks that flag before performing either cleanup.",
+      "falsifier": "The merge releases both resources after this write failure.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "H,false,true,[]"
+        },
+        "fix": {
+          "return": "H,false,true,[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "H,false,true,[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "H,false,true,[]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/receipts/09e62f0d95e4cd007c7214d060edad15919b3ff965d1c8bee4dd40cf78dd9824.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "qos-ch/logback#1072.6",
+      "role": "Remaining defect",
+      "statement": "On both pins the exception is predicted to escape, with the stream open and encoder and appender still started.",
+      "domain": "Instead have `footerBytes()` throw an unchecked `IllegalStateException` while the encoder and appender are running. Invoke appender stop once.",
+      "basis": "Footer generation precedes close and lifecycle transitions. The exception handling there covers `IOException` only.",
+      "falsifier": "The exception is handled or resource readbacks show successful cleanup.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|HX,true,true,[footer]"
+        },
+        "fix": {
+          "return": "IllegalStateException|HX,true,true,[footer]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalStateException|HX,true,true,[footer]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalStateException|HX,true,true,[footer]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/receipts/68d64457539dc9da20dd013e8f990b0dd2235e19d64f1e34fcdcf0aa78f6efb8.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "qos-ch/logback#1072.7",
+      "role": "Remaining defect",
+      "statement": "Predict one close attempt and a reported failure on both, with the stream still retained and open. The parent leaves the encoder running. The merge stops the encoder despite the unclosed stream.",
+      "domain": "Have the first close() throw IOException without closing the recording stream. A second close would succeed. Call appender.stop() twice, then inspect getOutputStream(), status events and close count.",
+      "basis": "The stream field is cleared only after successful close. Once the appender is stopped its guard suppresses another cleanup attempt.",
+      "falsifier": "A successful retry through stop(), a released stream, or a different final lifecycle state.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "HXF,false,true,[footer, close]|true,true"
+        },
+        "fix": {
+          "return": "HXF,false,false,[footer, close, stop:true]|true,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "HXF,false,true,[footer, close]|true,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "HXF,false,false,[footer, close, stop:true]|true,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/receipts/f085561fe6d06521e916ee797bd6af54c5f162569867e5361ed1dd39a129352e.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Stopping an output-stream appender should finish the encoded stream and stop the encoder.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "`OutputStreamAppenderEncoderLifeCycleTest` checks the two encoder states. The PR associates the old behavior with accumulated encoder resources on reconfiguration. The observation measures lifecycle ownership without a heap-growth benchmark. The two exceptional paths remain predictions.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "83a47f2f7dfca6bc9121eff4daf7783e17ad8a91",
+      "finishedAt": "2026-12-01T08:17:18+00:00",
+      "receiptSha256": "825ee45619b1ab1b3abd827b9eea67a5095c91f17c65fa92068f4e2e372cc146",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-logback-1072-e670dfa7/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/123ca57e092ca8fa3b29dc64c3eaf6fed9b29d87d56d819526f18bf2f346ad43.json",
+        "job": "20261201-043000-java-pr-fast-follow-logback-1072-landed-a55272b5",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 1889.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "originalDeployment": "original-deployment.json"
+}

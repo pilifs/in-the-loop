@@ -1,0 +1,133 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "d0d16346b2d0bd3e29ccee94dcabd0bb061716aefdca1f66897ce00b9fb11740",
+  "runtimeSha256": "1f1189af00d133a04311e345cafab5b63480be93eeb28f2c6f3f9fef7b1e76a3",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "95b649a64de3ff9a368d7a07c601960a7c20b784f3796dc6887bb3129bff92f0"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Enc.class": "21ead4ac3f40be41bb888cba819d653ddb2cba3a5916189c090528cd7e1183e0",
+        "PublicCaller$Sink.class": "e197f0d1494e240a50f7008f643fea9da4e68cd1e195f22bd2d383ed494e037c",
+        "PublicCaller.class": "7e45b62c082be017c030936b44195f1eac7fbf5b73cfa629f9c979ce3d182925",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "HXF,false,true,[footer, close]|HXF,false,false,[footer, close, stop:true]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "HXF,false,false,[stop:true, footer, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "HX,true,true,[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "HXF,false,true,[footer, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "H,false,true,[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "IllegalStateException|HX,true,true,[footer]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q7",
+          "outcome": {
+            "return": "HXF,false,true,[footer, close]|true,true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "HXF,false,false,[stop:true, footer, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "HX,true,true,[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "HXF,false,false,[footer, close, stop:true]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "H,false,true,[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "IllegalStateException|HX,true,true,[footer]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q7",
+          "outcome": {
+            "return": "HXF,false,false,[footer, close, stop:true]|true,true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

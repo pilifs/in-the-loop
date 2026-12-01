@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "b47b1c51b1a217d42092ff2645560ee386d61babc6891d709d4d4cc4d1606825",
+  "runtimeSha256": "75eb8800e4eb314e30b3a634447f5f90d8f8374ba8333efc2a1a8cb2475f7b20",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "2dc62cf8aa99115b126fb3082f9ba4ac2e98954e36f4b693b69b921e55a3d595"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "aa4ba48e46071e49d191b964ce12da9f615882a8c3eeae158e245dedcf2a7310",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "'green'|true|none,quoted"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "\"green\"|true|none,quoted"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "'green'|true|none,none"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "{'green':'green'}|true|both,quoted"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "'green'|true|none,raw"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "\"green\"|true|none,quoted"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "'green'|true|none,none"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "{'green':'green'}|true|raw,raw"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
