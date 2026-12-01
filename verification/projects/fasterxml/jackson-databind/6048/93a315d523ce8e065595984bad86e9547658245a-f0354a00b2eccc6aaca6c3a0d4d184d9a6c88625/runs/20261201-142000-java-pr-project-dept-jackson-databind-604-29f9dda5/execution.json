@@ -1,0 +1,110 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-databind/pull/6048",
+  "revisions": {
+    "parent": "93a315d523ce8e065595984bad86e9547658245a",
+    "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+  },
+  "job": "20261201-142000-java-pr-project-dept-jackson-databind-604-29f9dda5",
+  "planSha256": "8f9700764da745053fcbcad4107d5fc984d7fa0460f7282ee84d986aa108d899",
+  "handoffSha256": "09d78c90a7003e748d0d535128fed15de96c18790695438cac39286f4f6b89f1",
+  "rows": [
+    {
+      "claim": "q101",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[AB!, CD!]"
+      }
+    },
+    {
+      "claim": "q102",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[CD!, AB!]"
+      }
+    },
+    {
+      "claim": "q103",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[ab, cd]"
+      }
+    },
+    {
+      "claim": "q104",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[AB!, CD!]|[D(ab), D(cd)]"
+      }
+    },
+    {
+      "claim": "q101",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[ab!, cd!]"
+      }
+    },
+    {
+      "claim": "q102",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[cd!, ab!]"
+      }
+    },
+    {
+      "claim": "q103",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[ab, cd]"
+      }
+    },
+    {
+      "claim": "q104",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[ab!, cd!]|[D(ab), C(AB!), D(cd), C(CD!)]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-databind-6048-exact.jar",
+          "sha256": "941d3ba14e9e1729621dc354448a0e6b480c1b8e022f1dc0e86d28b9a79c26f7"
+        },
+        {
+          "file": "parent/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "parent/jackson-core-3.1.5.jar",
+          "sha256": "9431b7fa2673bbb618c11d865fe15e13222fd182a214ff998cb7e56afd8f35d2"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-databind-6048-exact.jar",
+          "sha256": "bf0c61fdbd2773457ae9da781d0d2c64cb583af8998579b43e3037c8e0066313"
+        },
+        {
+          "file": "fix/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "fix/jackson-core-3.1.5.jar",
+          "sha256": "9431b7fa2673bbb618c11d865fe15e13222fd182a214ff998cb7e56afd8f35d2"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

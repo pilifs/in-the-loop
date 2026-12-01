@@ -63,7 +63,7 @@
           "observation": {
             "return": "[NUMERIC,BINARY]"
           },
-          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json"
         },
         "fix": {
           "claim": "q2",
@@ -73,14 +73,14 @@
           "observation": {
             "return": "[NUMERIC,BINARY]"
           },
-          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json"
         }
       },
       "paired": {
         "status": "established",
-        "job": "20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e",
-        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/a4e34c358dd2ed6cf5d1b39f8fb5949b7e21d498fa511e79db48a3de67ca291f.json",
-        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json"
+        "job": "20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/receipts/df185d889193901dae7fa274409da07301f98496ef527219b4ed4adb292f4d04.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/result.json"
       }
     },
     {
@@ -109,7 +109,7 @@
           "observation": {
             "return": "[NUMERIC,absent]"
           },
-          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json"
         },
         "fix": {
           "claim": "q3",
@@ -119,14 +119,14 @@
           "observation": {
             "return": "[NUMERIC,absent]"
           },
-          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json"
         }
       },
       "paired": {
         "status": "established",
-        "job": "20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e",
-        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/3e5d2a24e3d010c59749cc3268a149816e27012184a087e9fc3eaf6a2a37d06c.json",
-        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json"
+        "job": "20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/receipts/685e821f13442aae8599e2f093297895d3945795af0cabc74ebade237cf62d08.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/result.json"
       }
     },
     {
@@ -155,7 +155,7 @@
           "observation": {
             "return": "absent,1|c,absent|a,7|c,absent"
           },
-          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json"
         },
         "fix": {
           "claim": "q4",
@@ -165,14 +165,59 @@
           "observation": {
             "return": "absent,1|c,absent|a,7|c,absent"
           },
-          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json"
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json"
         }
       },
       "paired": {
         "status": "established",
-        "job": "20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e",
-        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/9fe08d87d96db8558d425f961baa03d444fb9a57e7b0b0f9a478825c3f9bdbc5.json",
-        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json"
+        "job": "20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/receipts/723a310590e25e53b03b5febb894b74b5eaf514afe29fae8044ae902b5284f95.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Narrower obligation",
+      "domain": "Inspect the public FieldInfosFormat.write signature and the target segment’s numeric-only metadata publication on the registered serial history.",
+      "statement": "Both revisions supply directory, segment, suffix, FieldInfos and IOContext. The observed publication includes the numeric field and omits the unapplied binary field.",
+      "basis": "The public codec signature defines the observer inputs. An independent completed update and its snapshot readback establish the two exposed boundaries.",
+      "falsifier": "An extra cutoff parameter or a binary tag in the numeric-only publication.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"
+        },
+        "fix": {
+          "return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"
+          },
+          "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f",
+        "receipt": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/receipts/7573ed8eda05438806eaf3a7f8fab337d329f48dfb10c23f98aa5fe32cd22c13.json",
+        "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/result.json"
       }
     },
     {
@@ -224,7 +269,36 @@
       "receiptSha256": "19d21bc025209246aea92d86afc1eaae79e1eacdb8c64c07a8542ad4e067281d",
       "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e.json",
       "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json",
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
       "evidence": "runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/execution.json",
+      "openPairedClaims": {}
+    },
+    {
+      "job": "20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "eceae15f965a60f76cb0a157f5f9d0a19a738820",
+      "finishedAt": "2026-12-01T15:36:00+00:00",
+      "receiptSha256": "ec39726a3b9b89a80b949d33e8cfb58e991a940d9fb59cc21f9498649a5e00e2",
+      "specification": "../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f.json",
+      "changePlan": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/result.json",
+      "evidence": "runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/execution.json",
       "openPairedClaims": {}
     }
   ],
@@ -260,13 +334,13 @@
   "metrics": {
     "sideConclusions": {
       "open": 4,
-      "finite original JVM": 6
+      "finite original JVM": 8
     },
     "timeToFirstUsefulSeconds": 2642.0,
     "maintainerQuestions": 0,
     "openFormalSides": 2
   },
   "questions": [],
-  "priorWork": null,
+  "priorWork": "**First unbound operation for q1.** Associate the pending packet’s eligibility cutoff with a particular FieldInfosFormat.write callback. The public codec supplied the segment, suffix and field metadata. The serial observations establish the numeric-only and completed-update boundaries. The receipt carries no corresponding pending-packet cutoff. [First independent caller output](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json) · [Numeric-only publication receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/3e5d2a24e3d010c59749cc3268a149816e27012184a087e9fc3eaf6a2a37d06c.json)",
   "originalDeployment": "original-deployment.json"
 }

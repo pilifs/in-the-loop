@@ -1,0 +1,134 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1695",
+  "revisions": {
+    "parent": "bed91e176ec56a132c08bf55e8377954fdd79670",
+    "fix": "05ad83b681e60f5724c1a72094065d28a2069f74"
+  },
+  "job": "20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91",
+  "planSha256": "859d8f4f768f9f213243444abd3a7bda6990a431e7edc61116f1d8936e96e6dc",
+  "handoffSha256": "d3f8e27f2aadca7cf809c78201a4fb7b439cde2f37b76bed9af3d1f7fce87f88",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[write6162, write6162]|[W[], W[]]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[write6261, write6261]|[W[], W[]]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[write6162, release, close]|[ok, ok]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[write6162]|[W[]]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[write6162]|[W[]]"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[write6162]|[W[]]"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[write6162, close, release]|[W[], ok]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[write6261, close, release]|[W[], ok]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[write6162, close, release]|[ok, ok]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[write6162, close, release]|[W[K]]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[write6162, close, release]|[R[]]"
+      }
+    },
+    {
+      "claim": "q6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[write6162, close, release]|[IllegalArgumentException[]]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-core-1695-exact.jar",
+          "sha256": "b303cc146802853754eef6da390e3c8a7a2ee6b7f9c68df0317941b9168d9cbf"
+        },
+        {
+          "file": "parent/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-core-1695-exact.jar",
+          "sha256": "e9a7c0a354215cf9b256e542ae85f8d0212d40188ce425b4ca92b3dd2001990b"
+        },
+        {
+          "file": "fix/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

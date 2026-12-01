@@ -37,10 +37,10 @@ Falsifier — Landed permanently suppresses the field, or a pin records the wron
 
 Independent control — q3
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/a4e34c358dd2ed6cf5d1b39f8fb5949b7e21d498fa511e79db48a3de67ca291f.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/receipts/df185d889193901dae7fa274409da07301f98496ef527219b4ed4adb292f4d04.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "[NUMERIC,BINARY]"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json)
-- **fix** · finite original JVM · matched. {"return": "[NUMERIC,BINARY]"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json)
+- **parent** · finite original JVM · matched. {"return": "[NUMERIC,BINARY]"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json)
+- **fix** · finite original JVM · matched. {"return": "[NUMERIC,BINARY]"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json)
 
 ### Control · q3
 
@@ -54,10 +54,10 @@ Falsifier — Target metadata registers tag merely because it exists elsewhere i
 
 Independent control — Independent expected readback: A field in a different segment cannot establish a local column.
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/3e5d2a24e3d010c59749cc3268a149816e27012184a087e9fc3eaf6a2a37d06c.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/receipts/685e821f13442aae8599e2f093297895d3945795af0cabc74ebade237cf62d08.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "[NUMERIC,absent]"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json)
-- **fix** · finite original JVM · matched. {"return": "[NUMERIC,absent]"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json)
+- **parent** · finite original JVM · matched. {"return": "[NUMERIC,absent]"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json)
+- **fix** · finite original JVM · matched. {"return": "[NUMERIC,absent]"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json)
 
 ### Challenge · q4
 
@@ -71,10 +71,27 @@ Falsifier — The old reader changes, or the new reader advertises tag but canno
 
 Independent control — q3
 
-The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/9fe08d87d96db8558d425f961baa03d444fb9a57e7b0b0f9a478825c3f9bdbc5.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json)
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/receipts/723a310590e25e53b03b5febb894b74b5eaf514afe29fae8044ae902b5284f95.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/result.json)
 
-- **parent** · finite original JVM · matched. {"return": "absent,1|c,absent|a,7|c,absent"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json)
-- **fix** · finite original JVM · matched. {"return": "absent,1|c,absent|a,7|c,absent"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json)
+- **parent** · finite original JVM · matched. {"return": "absent,1|c,absent|a,7|c,absent"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json)
+- **fix** · finite original JVM · matched. {"return": "absent,1|c,absent|a,7|c,absent"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json)
+
+### Narrower obligation · q5
+
+Both revisions supply directory, segment, suffix, FieldInfos and IOContext. The observed publication includes the numeric field and omits the unapplied binary field.
+
+Inspect the public FieldInfosFormat.write signature and the target segment’s numeric-only metadata publication on the registered serial history.
+
+The public codec signature defines the observer inputs. An independent completed update and its snapshot readback establish the two exposed boundaries.
+
+Falsifier — An extra cutoff parameter or a binary tag in the numeric-only publication.
+
+Independent control — q3
+
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/receipts/7573ed8eda05438806eaf3a7f8fab337d329f48dfb10c23f98aa5fe32cd22c13.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json)
+- **fix** · finite original JVM · matched. {"return": "[Directory, SegmentInfo, String, FieldInfos, IOContext]|[NUMERIC,absent]"} [Evidence](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/observations.json)
 
 ### Formal obligation · general
 
@@ -101,15 +118,23 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 0 maintainer question(s).
+2 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 44.0 minutes after submission.
+
+Attempt `20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e` used an earlier registration. [Original execution](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/execution.json)
 
 [Change-plan attempt 20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/result.json)
 
 [`20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e` job specification](../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e.json)
 
-[Execution record and original classpath](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/execution.json)
+[Change-plan attempt 20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/change-plan/result.json)
+
+[`20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f` job specification](../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f.json)
+
+[Execution record and original classpath](runs/20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f/execution.json)
+
+**First unbound operation for q1.** Associate the pending packet’s eligibility cutoff with a particular FieldInfosFormat.write callback. The public codec supplied the segment, suffix and field metadata. The serial observations establish the numeric-only and completed-update boundaries. The receipt carries no corresponding pending-packet cutoff. [First independent caller output](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/observations.json) · [Numeric-only publication receipt](runs/20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e/change-plan/receipts/3e5d2a24e3d010c59749cc3268a149816e27012184a087e9fc3eaf6a2a37d06c.json)
 
 [Job states, qualified conclusions and reproduction details](review.json)

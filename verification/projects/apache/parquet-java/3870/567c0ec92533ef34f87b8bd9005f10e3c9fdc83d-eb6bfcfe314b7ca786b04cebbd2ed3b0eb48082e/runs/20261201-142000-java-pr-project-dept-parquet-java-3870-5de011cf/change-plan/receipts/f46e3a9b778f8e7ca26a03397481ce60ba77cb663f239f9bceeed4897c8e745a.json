@@ -1,0 +1,187 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Keep the payload [1,2], split into two one-byte sources",
+  "domainBasis": "The public multi-buffer path already appends. The contract does not vary with physical segmentation.",
+  "cases": [
+    {
+      "args": [
+        "3"
+      ],
+      "expected": {
+        "return": "2|2|3,8|[9, 1, 2]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "567c0ec92533ef34f87b8bd9005f10e3c9fdc83d",
+      "sourceSha256": "31c5819d884425c000367bf8ea7c04a21fa8c8424061da3d07e570a24a7b17f4",
+      "callerClassSha256": "c86abf7df2af0196e94d2920a7dfe266996afefa4e3f4bc58d79e0509139f0de",
+      "classpath": [
+        "909ceae5433e072b41f9f13bd82312b1179a926aaf029a95259a4951a8b9c87f",
+        "43f67f1055808a214e78de66d742e6c2888c34368a996b4eceb0a382b7c9fe36"
+      ],
+      "dependency": "43f67f1055808a214e78de66d742e6c2888c34368a996b4eceb0a382b7c9fe36",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "909ceae5433e072b41f9f13bd82312b1179a926aaf029a95259a4951a8b9c87f",
+      "clientArtifactSha256": "909ceae5433e072b41f9f13bd82312b1179a926aaf029a95259a4951a8b9c87f",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "15feefea17113eb2ed131dd0f8b0b90a883162f4ac592584dc6e05f1e76eced6",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "2|2|3,8|[9, 1, 2]"
+            },
+            {
+              "return": "2|2|3,8|[9, 1, 2]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.parquet.ParquetRuntimeException",
+        "org.apache.parquet.ShouldNeverHappenException",
+        "org.apache.parquet.bytes.ByteBufferInputStream",
+        "org.apache.parquet.bytes.MultiBufferInputStream",
+        "org.apache.parquet.bytes.SingleBufferInputStream"
+      ]
+    },
+    "new": {
+      "commit": "eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e",
+      "sourceSha256": "31c5819d884425c000367bf8ea7c04a21fa8c8424061da3d07e570a24a7b17f4",
+      "callerClassSha256": "c86abf7df2af0196e94d2920a7dfe266996afefa4e3f4bc58d79e0509139f0de",
+      "classpath": [
+        "909ceae5433e072b41f9f13bd82312b1179a926aaf029a95259a4951a8b9c87f",
+        "65c8e038e2e82643743c5d7cd5c4ac9ebdba8a91d249a2d9d5cb230cfad2ffc9"
+      ],
+      "dependency": "65c8e038e2e82643743c5d7cd5c4ac9ebdba8a91d249a2d9d5cb230cfad2ffc9",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "909ceae5433e072b41f9f13bd82312b1179a926aaf029a95259a4951a8b9c87f",
+      "clientArtifactSha256": "909ceae5433e072b41f9f13bd82312b1179a926aaf029a95259a4951a8b9c87f",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "5ad9fa20da15fab7ea40926acb98d5ebccbad08547c7b39ed14caae69bebee25",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "2|2|3,8|[9, 1, 2]"
+            },
+            {
+              "return": "2|2|3,8|[9, 1, 2]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.apache.parquet.ParquetRuntimeException",
+        "org.apache.parquet.ShouldNeverHappenException",
+        "org.apache.parquet.bytes.ByteBufferInputStream",
+        "org.apache.parquet.bytes.MultiBufferInputStream",
+        "org.apache.parquet.bytes.SingleBufferInputStream"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 3.755
+}

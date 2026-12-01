@@ -12,28 +12,28 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T15:37:09.463Z",
-  "duration_seconds": 638779,
+  "ended": "2026-12-01T15:44:30.785Z",
+  "duration_seconds": 639220,
   "stats": {
     "turns": 57,
-    "api_calls": 9381,
-    "tool_calls": 22847,
+    "api_calls": 9398,
+    "tool_calls": 22886,
     "tool_errors": 479,
     "compactions": 39,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 12713603,
-      "output_tokens": 5563389,
-      "cache_read_input_tokens": 2595254144,
+      "input_tokens": 12718167,
+      "output_tokens": 5575048,
+      "cache_read_input_tokens": 2602700544,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12399,
-    "exec": 8950,
+    "Bash": 12420,
+    "exec": 8967,
     "apply_patch": 1213,
     "wait": 128,
-    "sleep": 110,
+    "sleep": 111,
     "send_message": 35,
     "send_message_to_user_async": 8,
     "request_user_input_async": 2,
@@ -1386,24 +1386,24 @@
     {
       "index": 39,
       "started": "2026-12-01T09:12:05.759Z",
-      "ended": "2026-12-01T15:37:09.463Z",
+      "ended": "2026-12-01T15:44:30.785Z",
       "turns": 2,
-      "api_calls": 220,
+      "api_calls": 237,
       "usage": {
-        "input_tokens": 319136,
-        "output_tokens": 159210,
-        "cache_read_input_tokens": 60552064,
+        "input_tokens": 323700,
+        "output_tokens": 170869,
+        "cache_read_input_tokens": 67998464,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 404414
+      "peak_context_tokens": 420009
     }
   ],
   "log": {
-    "sha256": "f9f950768a3cb5efb65d43e8e22909aa7b0d3a3d71148a3ba124f74d43176ee3",
-    "bytes": 152443388,
-    "lines": 73887,
-    "gzip_bytes": 27735584,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/f9f950768a3cb5efb65d43e8e22909aa7b0d3a3d71148a3ba124f74d43176ee3.jsonl.gz"
+    "sha256": "4d9f6db4d2aff2ffed2e10efce59118626287a426351abe70b8d05d0dcbd19b7",
+    "bytes": 152581830,
+    "lines": 74029,
+    "gzip_bytes": 27753503,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/4d9f6db4d2aff2ffed2e10efce59118626287a426351abe70b8d05d0dcbd19b7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5929,6 +5929,14 @@
       "summary": "Compile the Parquet schema's byte dependency (verification pending)",
       "body": "The exact schema stringifier calls BytesUtils.reverse, which the archived support JAR does not supply. Build the original common-module dependency closure on the same revision for #3886 and #3950. Source jobs 2e649538 and b83b9cbc retain the previous failed compilations. Both operation fingerprints were checked against their case configuration and compiler recipe, and the test selection ran before commit.",
       "log_sha256": "f9f950768a3cb5efb65d43e8e22909aa7b0d3a3d71148a3ba124f74d43176ee3"
+    },
+    {
+      "change_id": "nsuqtqqsxpnlwznonrtzmqolmnvzyqpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue both Parquet schema comparisons (verification pending)",
+      "body": "The two revised source operations passed offline and their setup consumers passed. Both public callers compiled and their plans validated. Jobs 1da0c56c and eca8eca7 check schema union and field renaming using the pinned production sources and registered support JARs. Each case links the first original build stop and every failed compiler receipt. The main proof batch now contains all 50 comparisons. All 13 project workflow regression tests passed.",
+      "log_sha256": "4d9f6db4d2aff2ffed2e10efce59118626287a426351abe70b8d05d0dcbd19b7"
     }
   ],
   "logs": {
@@ -6375,6 +6383,12 @@
       "lines": 44854,
       "gzip_bytes": 16647652,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/4c2afd915d1618382aeb5d3d44566aa1dfc3dec6b26742c6e6b03a901abb09fd.jsonl.gz"
+    },
+    "4d9f6db4d2aff2ffed2e10efce59118626287a426351abe70b8d05d0dcbd19b7": {
+      "bytes": 152581830,
+      "lines": 74029,
+      "gzip_bytes": 27753503,
+      "url": null
     },
     "4e9b1b7a5acba70b5d8f6a104b47f1337a9c6678608a9ab4865bf1429a9c60a0": {
       "bytes": 32055423,

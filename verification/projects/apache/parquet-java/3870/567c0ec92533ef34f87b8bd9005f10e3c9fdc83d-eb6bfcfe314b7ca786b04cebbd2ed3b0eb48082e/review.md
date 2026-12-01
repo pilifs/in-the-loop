@@ -2,11 +2,11 @@
 
 Append into a partially filled ByteBuffer without losing its cursor
 
-**Parent `567c0ec92533`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.
+**Parent `567c0ec92533`.** The original JVM observation was `{"return": "2|2|0,3|[9, 1, 2]"}`.
 
-**Landed revision `eb6bfcfe314b`.** Open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.
+**Landed revision `eb6bfcfe314b`.** The original JVM observation was `{"return": "2|2|3,8|[9, 1, 2]"}`.
 
-[Landed comparison](https://github.com/apache/parquet-java/compare/567c0ec92533ef34f87b8bd9005f10e3c9fdc83d...eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e) · [Submitted PR](https://github.com/apache/parquet-java/pull/3870) · [Registered plan](plan.json) · [Recorded setup](../../../../../setups/java-pr-project-depth/setup-record.json)
+[Landed comparison](https://github.com/apache/parquet-java/compare/567c0ec92533ef34f87b8bd9005f10e3c9fdc83d...eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e) · [Submitted PR](https://github.com/apache/parquet-java/pull/3870) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 
 ## Caller claims
 
@@ -22,8 +22,10 @@ Falsifier — The count or bytes differ, or the landed limit shrinks.
 
 Independent control — q3
 
-- **parent** · open · open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.
-- **fix** · open · open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/change-plan/receipts/4ec298c0e876c3829c604bede8e37161b3711fe07e276790cfbea1ba678f2117.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "2|2|0,3|[9, 1, 2]"} [Evidence](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/observations.json)
+- **fix** · finite original JVM · matched. {"return": "2|2|3,8|[9, 1, 2]"} [Evidence](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/observations.json)
 
 ### Variation · q2
 
@@ -37,8 +39,10 @@ Falsifier — Data are reordered or reversing them changes the cursor.
 
 Independent control — q3
 
-- **parent** · open · open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.
-- **fix** · open · open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/change-plan/receipts/5b7cf79090e7e7e24c7b4002e73c025336bd772c4cec00917f4872afa12d9692.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "2|2|0,3|[9, 2, 1]"} [Evidence](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/observations.json)
+- **fix** · finite original JVM · matched. {"return": "2|2|3,8|[9, 2, 1]"} [Evidence](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/observations.json)
 
 ### Control · q3
 
@@ -52,8 +56,10 @@ Falsifier — Either path returns a different count, cursor or prefix.
 
 Independent control — Independent expected readback: The public multi-buffer path already appends. The contract does not vary with physical segmentation.
 
-- **parent** · open · open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.
-- **fix** · open · open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/change-plan/receipts/f46e3a9b778f8e7ca26a03397481ce60ba77cb663f239f9bceeed4897c8e745a.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "2|2|3,8|[9, 1, 2]"} [Evidence](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/observations.json)
+- **fix** · finite original JVM · matched. {"return": "2|2|3,8|[9, 1, 2]"} [Evidence](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/observations.json)
 
 ### Challenge · q4
 
@@ -67,8 +73,10 @@ Falsifier — The independent consumer sees extra, lost or overwritten bytes on 
 
 Independent control — q3
 
-- **parent** · open · open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.
-- **fix** · open · open. Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0 compiler. The release matcher could not bind every landed production file.
+The change plan reports **established** for this enumerated pair of caller histories. [Qualification receipt](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/change-plan/receipts/e5c2695243b287f2ac487c0c729a85b32741e2fb4b8b6e2ad3642bf9154d6c90.json) · [Change plan](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/change-plan/result.json)
+
+- **parent** · finite original JVM · matched. {"return": "[7]"} [Evidence](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/observations.json)
+- **fix** · finite original JVM · matched. {"return": "[9, 1, 2, 7]"} [Evidence](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/observations.json)
 
 ### Formal obligation · general
 
@@ -95,7 +103,14 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-0 job attempt(s). 0 maintainer question(s).
+1 job attempt(s). 0 maintainer question(s).
+
+[Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
+The first useful job result arrived 81.7 minutes after submission.
+
+[Change-plan attempt 20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/change-plan/result.json)
+
+[`20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf` job specification](../../../../../jobs/2026/12/01/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf.json)
 
 ## Setup limitation
 
@@ -103,6 +118,10 @@ Build the pinned Parquet modules: their build requires the missing Thrift 0.25.0
 
 - [First setup stop and release matches](setup-stop.json)
 - [match all changed production source files and their binary release](../../../../../results/2026/12/01/20261201-100000-java-pr-project-dept-released-parquet-jav-fc06d523/result.json)
+
+The supplemental build uses the same revision pair as the [original input lock](../../../../../setups/java-pr-project-depth/input-lock.json). [Original setup record](../../../../../setups/java-pr-project-depth/setup-record.json)
+
+[Execution record and original classpath](runs/20261201-142000-java-pr-project-dept-parquet-java-3870-5de011cf/execution.json)
 
 JDK-only transitive source closure compiled directly from each locked Git revision. The original setup stop and its receipts are retained below. Every executed product class in this deployment is compiled from the pinned project sources.
 

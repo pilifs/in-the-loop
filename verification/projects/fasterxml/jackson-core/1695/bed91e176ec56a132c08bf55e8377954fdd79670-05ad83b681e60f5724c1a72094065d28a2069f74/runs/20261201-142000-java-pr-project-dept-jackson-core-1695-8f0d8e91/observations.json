@@ -1,0 +1,117 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "7f77eb3f28eaefaf134d4af2e7de0067fed11cafe67a094a57e33ef90be34d82",
+  "runtimeSha256": "1b6937dcdb2717c4e4eaf9610818f4a23db4622287c71bc9b89fdc0ff972d8b3",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "398cf1a7d589dfa50166846254351583440ca8eeb0b47c1ae72066217de57736"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "16068cab5ba9f563cc79631a9b5db8b30729738ec7f0b127890ffc6e3ee59643",
+        "PublicCaller$2.class": "e8dd69513b5c7f2f36ff346056d589d9441186b1576c58fd3e9ea766a5a168ab",
+        "PublicCaller.class": "dbf60dc90464ef829d801c459ea6c8b605455c1c684e6f9ff332b4ba405d009a",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[write6162, write6162]|[W[], W[]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[write6261, write6261]|[W[], W[]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[write6162, release, close]|[ok, ok]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[write6162]|[W[]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "[write6162]|[W[]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "[write6162]|[W[]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[write6162, close, release]|[W[], ok]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[write6261, close, release]|[W[], ok]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[write6162, close, release]|[ok, ok]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[write6162, close, release]|[W[K]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "[write6162, close, release]|[R[]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "[write6162, close, release]|[IllegalArgumentException[]]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1619",
+  "revisions": {
+    "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca",
+    "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032"
+  },
+  "job": "20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2",
+  "planSha256": "53401e7dd01fb311392150cad6c8cf29c7285975057962682b54f40609787cdf",
+  "handoffSha256": "28359d610cff31bcfa5148a9c00424ccecb7b3d86b6b2eebb30d4fc060cc3725",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[1, 2]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[3]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[1, 2, 3]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[1, 2]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "[1, 2]|3"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1, 2, 3]"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[3, 1, 2]"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1, 2, 3]"
+      }
+    },
+    {
+      "claim": "q4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1, 2, 3]"
+      }
+    },
+    {
+      "claim": "q5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "[1, 2]|3"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/jackson-core-1619-exact.jar",
+          "sha256": "aca7d0bf1031151ef246eef456b5d36682bda8744a06efa7313ab6c43563654a"
+        },
+        {
+          "file": "parent/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/jackson-core-1619-exact.jar",
+          "sha256": "77aaa0c6c2439550b5cc8c695c8de8aaad0008ca3e30b1b7f486a92ecf24f9cc"
+        },
+        {
+          "file": "fix/fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json"
+}

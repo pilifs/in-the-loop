@@ -12,18 +12,18 @@
     "codex-auto-review"
   ],
   "started": "2026-12-01T14:08:54.364Z",
-  "ended": "2026-12-01T15:35:30.346Z",
-  "duration_seconds": 5196,
+  "ended": "2026-12-01T15:44:29.620Z",
+  "duration_seconds": 5735,
   "stats": {
-    "turns": 10,
-    "api_calls": 14,
+    "turns": 11,
+    "api_calls": 17,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 126703,
+    "peak_context_tokens": 136518,
     "usage": {
-      "input_tokens": 356781,
-      "output_tokens": 1492,
+      "input_tokens": 756568,
+      "output_tokens": 1753,
       "cache_read_input_tokens": 802944,
       "cache_creation_input_tokens": 0
     }
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-01T14:08:54.364Z",
-      "ended": "2026-12-01T15:35:30.346Z",
-      "turns": 10,
-      "api_calls": 14,
+      "ended": "2026-12-01T15:44:29.620Z",
+      "turns": 11,
+      "api_calls": 17,
       "usage": {
-        "input_tokens": 356781,
-        "output_tokens": 1492,
+        "input_tokens": 756568,
+        "output_tokens": 1753,
         "cache_read_input_tokens": 802944,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 126703
+      "peak_context_tokens": 136518
     }
   ],
   "log": {
-    "sha256": "2b487c4d02c9d74aff7d01b83a85d5bf14f709c16d3c5f521624333ed598388a",
-    "bytes": 960199,
-    "lines": 174,
-    "gzip_bytes": 182274,
-    "path": "llm-dlc/traces/01a231ef-e249-72f3-aa97-79280bf515da/logs/2b487c4d02c9d74aff7d01b83a85d5bf14f709c16d3c5f521624333ed598388a.jsonl.gz"
+    "sha256": "e72091593bae3df5cd280def7b4ded8f6bf9b03ee5412931e949a3e5f8abab25",
+    "bytes": 1057151,
+    "lines": 208,
+    "gzip_bytes": 194309,
+    "path": "llm-dlc/traces/01a231ef-e249-72f3-aa97-79280bf515da/logs/e72091593bae3df5cd280def7b4ded8f6bf9b03ee5412931e949a3e5f8abab25.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -118,6 +118,14 @@
       "summary": "Compile the Parquet schema's byte dependency (verification pending)",
       "body": "The exact schema stringifier calls BytesUtils.reverse, which the archived support JAR does not supply. Build the original common-module dependency closure on the same revision for #3886 and #3950. Source jobs 2e649538 and b83b9cbc retain the previous failed compilations. Both operation fingerprints were checked against their case configuration and compiler recipe, and the test selection ran before commit.",
       "log_sha256": "2b487c4d02c9d74aff7d01b83a85d5bf14f709c16d3c5f521624333ed598388a"
+    },
+    {
+      "change_id": "nsuqtqqsxpnlwznonrtzmqolmnvzyqpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue both Parquet schema comparisons (verification pending)",
+      "body": "The two revised source operations passed offline and their setup consumers passed. Both public callers compiled and their plans validated. Jobs 1da0c56c and eca8eca7 check schema union and field renaming using the pinned production sources and registered support JARs. Each case links the first original build stop and every failed compiler receipt. The main proof batch now contains all 50 comparisons. All 13 project workflow regression tests passed.",
+      "log_sha256": "e72091593bae3df5cd280def7b4ded8f6bf9b03ee5412931e949a3e5f8abab25"
     }
   ],
   "logs": {
@@ -161,6 +169,12 @@
       "bytes": 708375,
       "lines": 126,
       "gzip_bytes": 137430,
+      "url": null
+    },
+    "e72091593bae3df5cd280def7b4ded8f6bf9b03ee5412931e949a3e5f8abab25": {
+      "bytes": 1057151,
+      "lines": 208,
+      "gzip_bytes": 194309,
       "url": null
     },
     "ed796340486eb934234add1826a4335f9c4f953668bbba3d907148a442604cb7": {

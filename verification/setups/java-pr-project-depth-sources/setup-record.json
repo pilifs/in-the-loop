@@ -50,7 +50,7 @@
       },
       "task": "source-runtime",
       "level": "builds",
-      "missing": "The first exact GroupType compilation required its own FileLogicalTypeAnnotation. Include the original schema package from each revision and retain the first failed compiler receipt.",
+      "missing": "The original schema stringifier calls BytesUtils.reverse(byte[]), absent from the support release. Compile BytesUtils and its source dependencies from the original parquet-common tree, together with the original schema package.",
       "askedBy": "Project depth Proof Workflow"
     },
     {
@@ -89,7 +89,7 @@
       },
       "task": "source-runtime",
       "level": "builds",
-      "missing": "The first exact GroupType compilation required its own FileLogicalTypeAnnotation. Include the original schema package from each revision and retain the first failed compiler receipt.",
+      "missing": "The original schema stringifier calls BytesUtils.reverse(byte[]), absent from the support release. Compile BytesUtils and its source dependencies from the original parquet-common tree, together with the original schema package.",
       "askedBy": "Project depth Proof Workflow"
     },
     {
@@ -141,7 +141,7 @@
       "operation": "verification/readiness/ecb6d2d4cf004ec4093ae170d3fe791c8a796930920ed080e951a9096199bd23.json",
       "job": {
         "id": "20261201-144000-java-pr-project-dept-parquet-java-3870-so-80262080",
-        "state": "unschedulable",
+        "state": "recorded-elsewhere",
         "status": null
       },
       "receipt": "verification/readiness/receipts/ecb6d2d4cf004ec4093ae170d3fe791c8a796930920ed080e951a9096199bd23.json",
@@ -218,6 +218,48 @@
       "bundle": "adc15d7d8aa07edfff4a9b8095cc2a51fed40e317ab89e847f9d76eaf92d7828"
     },
     {
+      "case": "parquet-java-3886",
+      "task": "source-runtime",
+      "level": "builds",
+      "key": "72fc8bc4766e796c3af9b4c1e3eb428b4cbb937ec9c73aadfd94008680f27ea8",
+      "operation": "verification/readiness/72fc8bc4766e796c3af9b4c1e3eb428b4cbb937ec9c73aadfd94008680f27ea8.json",
+      "job": {
+        "id": "20261201-144000-java-pr-project-dept-parquet-java-3886-so-2e649538",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/72fc8bc4766e796c3af9b4c1e3eb428b4cbb937ec9c73aadfd94008680f27ea8.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 227,
+        "bytes": 25177434,
+        "seconds": 0.318,
+        "reused": 227,
+        "reusedBytes": 25177434,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 365,
+          "outside": 138
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:parquet-java@0902b0105b62fdc43d80abe3d3a059b0e8369010",
+        "revision:parquet-java@89e01ee32ade7add1a7202e84772b3a831a9904b",
+        "tool:jdk-21",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "243e9443ad28e745d3ef256413cf296a8aea6547de9e93ffc91953bc86ced828"
+    },
+    {
       "case": "parquet-java-3915",
       "task": "source-runtime",
       "level": "builds",
@@ -225,7 +267,7 @@
       "operation": "verification/readiness/f1b15bde86f7c6b72251b936447978aebf2523e4d641f76a1a9124962ac29045.json",
       "job": {
         "id": "20261201-144000-java-pr-project-dept-parquet-java-3915-so-a2060c30",
-        "state": "unschedulable",
+        "state": "recorded-elsewhere",
         "status": null
       },
       "receipt": "verification/readiness/receipts/f1b15bde86f7c6b72251b936447978aebf2523e4d641f76a1a9124962ac29045.json",
@@ -300,6 +342,48 @@
         "tool:maven-3.10.0"
       ],
       "bundle": "bee12c488eaefe3242c03654d5c042eb46ae72dfa52f3f615d0f37d5f9fb4089"
+    },
+    {
+      "case": "parquet-java-3950",
+      "task": "source-runtime",
+      "level": "builds",
+      "key": "e2423441d91db163d372313ce44becf75e5a6fa2e72b3790366fc9caa91975e8",
+      "operation": "verification/readiness/e2423441d91db163d372313ce44becf75e5a6fa2e72b3790366fc9caa91975e8.json",
+      "job": {
+        "id": "20261201-144000-java-pr-project-dept-parquet-java-3950-so-b83b9cbc",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/e2423441d91db163d372313ce44becf75e5a6fa2e72b3790366fc9caa91975e8.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 252,
+        "bytes": 89167359,
+        "seconds": 0.232,
+        "reused": 252,
+        "reusedBytes": 89167359,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 412,
+          "outside": 160
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:parquet-java@0902b0105b62fdc43d80abe3d3a059b0e8369010",
+        "revision:parquet-java@14475eb186aff42b9f2154d86e74587c82d2f0f3",
+        "tool:jdk-21",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "bbd912948403c03afb64dcff9f58e10a610b86f2fe37b8b9c7f6de7430e918d9"
     },
     {
       "case": "jackson-core-1619",
@@ -428,38 +512,7 @@
       "bundle": "d8b329283eb440f3dfffd1aee2837fa01c0df91df5efed9b0b507eeec207cfc3"
     }
   ],
-  "withheld": [
-    {
-      "case": "parquet-java-3886",
-      "task": "source-runtime",
-      "level": "builds",
-      "key": "807e612b6f00b95f07f7468afe461ec6a592eafae3440585fdadceb4a18f03ef",
-      "operation": "verification/readiness/807e612b6f00b95f07f7468afe461ec6a592eafae3440585fdadceb4a18f03ef.json",
-      "job": {
-        "id": "20261201-144000-java-pr-project-dept-parquet-java-3886-so-5e79cfe1",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
-    },
-    {
-      "case": "parquet-java-3950",
-      "task": "source-runtime",
-      "level": "builds",
-      "key": "3ef5cd91a2cea5fe820500506b27c8aa43ed339ac16d8774a9e1a45b3b4e6c7d",
-      "operation": "verification/readiness/3ef5cd91a2cea5fe820500506b27c8aa43ed339ac16d8774a9e1a45b3b4e6c7d.json",
-      "job": {
-        "id": "20261201-144000-java-pr-project-dept-parquet-java-3950-so-4f9b7637",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
-    }
-  ],
+  "withheld": [],
   "judgments": [
     {
       "by": "Project depth Proof Workflow",
@@ -482,8 +535,10 @@
     "may": [
       "parquet-java-3870 source-runtime: ready at `builds` by receipt `ecb6d2d4cf00`: the task ran through with no network on the base and the bundle the receipt names.",
       "jackson-databind-6048 source-runtime: ready at `builds` by receipt `b25d63d41586`: the task ran through with no network on the base and the bundle the receipt names.",
+      "parquet-java-3886 source-runtime: ready at `builds` by receipt `72fc8bc4766e`: the task ran through with no network on the base and the bundle the receipt names.",
       "parquet-java-3915 source-runtime: ready at `builds` by receipt `f1b15bde86f7`: the task ran through with no network on the base and the bundle the receipt names.",
       "jackson-core-1695 source-runtime: ready at `builds` by receipt `c7ab4c39f8fa`: the task ran through with no network on the base and the bundle the receipt names.",
+      "parquet-java-3950 source-runtime: ready at `builds` by receipt `e2423441d91d`: the task ran through with no network on the base and the bundle the receipt names.",
       "jackson-core-1619 source-runtime: ready at `builds` by receipt `48dfc55d4f03`: the task ran through with no network on the base and the bundle the receipt names.",
       "parquet-java-3867 source-runtime: ready at `builds` by receipt `2f3c64e1571d`: the task ran through with no network on the base and the bundle the receipt names.",
       "parquet-java-3805 source-runtime: ready at `builds` by receipt `b649734754b2`: the task ran through with no network on the base and the bundle the receipt names.",
@@ -505,8 +560,6 @@
       "Parquet #3870 uses the JDK-only dependency closure of its two pinned source trees. Jackson Core #1619 and #1695 compile every non-modular Java unit and resource, generate PackageVersion from the original template and POM, and use the FastDoubleParser version named by both pins. (Project depth Proof Workflow: These public entries can run their actual project code without an unmatched released copy of their own library. Preserve the original Maven or Thrift setup stop separately.)"
     ],
     "mayNot": [
-      "parquet-java-3886 source-runtime: no readiness yet (not resolved yet).",
-      "parquet-java-3950 source-runtime: no readiness yet (not resolved yet).",
       "revision `bed91e176ec56a132c08bf55e8377954fdd79670` of jackson-core is pinned by its id alone: its signature is missing.",
       "revision `0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca` of jackson-core is pinned by its id alone: its signature is missing.",
       "The remaining six comparisons keep the original distribution question open. Databind #6048 builds all original Java on the archived release versions of its siblings. The five Parquet projections compile original changed sources on explicit released-support classpaths. (Project depth Proof Workflow: The original sibling snapshot or generated Thrift build was unavailable. Each separately registered projection includes the admitted rendering of those dependencies and the first stopped operation.)"
