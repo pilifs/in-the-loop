@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-01T16:28:31.381Z",
-  "ended": "2026-12-01T16:30:57.416Z",
-  "duration_seconds": 146,
+  "ended": "2026-12-01T16:39:44.606Z",
+  "duration_seconds": 673,
   "stats": {
-    "turns": 1,
-    "api_calls": 18,
-    "tool_calls": 19,
+    "turns": 6,
+    "api_calls": 34,
+    "tool_calls": 35,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 114151,
+    "compactions": 1,
+    "peak_context_tokens": 117017,
     "usage": {
-      "input_tokens": 36,
-      "output_tokens": 12220,
-      "cache_read_input_tokens": 1536552,
-      "cache_creation_input_tokens": 102428
+      "input_tokens": 70,
+      "output_tokens": 20547,
+      "cache_read_input_tokens": 2752544,
+      "cache_creation_input_tokens": 184361
     }
   },
   "tools": {
-    "Bash": 15,
-    "Read": 2,
+    "Bash": 30,
+    "Read": 3,
     "Write": 2
   },
   "files_touched": [
@@ -41,24 +41,38 @@
     {
       "index": 0,
       "started": "2026-12-01T16:28:31.381Z",
-      "ended": "2026-12-01T16:30:57.416Z",
+      "ended": "2026-12-01T16:33:38.757Z",
       "turns": 1,
-      "api_calls": 18,
+      "api_calls": 22,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 12220,
-        "cache_read_input_tokens": 1536552,
-        "cache_creation_input_tokens": 102428
+        "input_tokens": 44,
+        "output_tokens": 14162,
+        "cache_read_input_tokens": 1997828,
+        "cache_creation_input_tokens": 105294
       },
-      "peak_context_tokens": 114151
+      "peak_context_tokens": 117017
+    },
+    {
+      "index": 1,
+      "started": "2026-12-01T16:34:37.477Z",
+      "ended": "2026-12-01T16:39:44.606Z",
+      "turns": 5,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 6385,
+        "cache_read_input_tokens": 754716,
+        "cache_creation_input_tokens": 79067
+      },
+      "peak_context_tokens": 92831
     }
   ],
   "log": {
-    "sha256": "f67504fa4115c5a78aee92f25e4bb2fb818f81ee58ae8fad8501f5c3565b1e6c",
-    "bytes": 909119,
-    "lines": 181,
-    "gzip_bytes": 222506,
-    "path": "llm-dlc/traces/9e60edc0-134b-4f50-96e0-3d25448489bf/logs/f67504fa4115c5a78aee92f25e4bb2fb818f81ee58ae8fad8501f5c3565b1e6c.jsonl.gz"
+    "sha256": "5539bc955c434c773bf10bb789c3d56e5035ef47e00c441041616d76d5060fa6",
+    "bytes": 1751388,
+    "lines": 391,
+    "gzip_bytes": 442202,
+    "path": "llm-dlc/traces/9e60edc0-134b-4f50-96e0-3d25448489bf/logs/5539bc955c434c773bf10bb789c3d56e5035ef47e00c441041616d76d5060fa6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -69,9 +83,23 @@
       "summary": "Pin the ten pairs of the Java PR intake brief of 30 November (verification pending)",
       "body": "Stage 1 of the setup of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md through /run-setup: one request (verification/setups/java-pr-intake-2026-11-30/request.json, written by make_request.py from the brief's own revisions) for the ten cases (Kafka 24444, 24425, 24438, 24440; Lucene 16982; Guava 8922, 8882, 8921, 8919, 8920), both sides of each landed pair, the JDKs 11/17/21/25 and Maven 3.10.0 held here. Thirteen of the fourteen revisions are not in the machine's mirrors, so the pin job fetches them from github.com/apache and github.com/google, both allowed. Tasks are added once the trees are readable. Pin job 20261201-170000-java-pr-intake-2026-pin-41f28d3d (batch java-pr-intake-2026-11-30-pin). setup.py check reported the request well formed.",
       "log_sha256": "f67504fa4115c5a78aee92f25e4bb2fb818f81ee58ae8fad8501f5c3565b1e6c"
+    },
+    {
+      "change_id": "nvumzxynnzypyqnwmmuwomtxwlmvpupy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the input lock of the Java PR intake setup of 30 November",
+      "body": "The pin job 20261201-170000-java-pr-intake-2026-pin-41f28d3d passed and fetched the 13 missing revisions into this machine's mirrors of apache/kafka, apache/lucene and google/guava. setup.py lock composed the lock from its result: 22 entries, state pinned, no problems. Seven of the eight Kafka and Lucene revisions carry a GitHub signature verified with the batch's keys; Kafka a6615d4a is signed by a key not among them (pinned by its id alone); the six Guava revisions are unsigned (pinned by id). The tasks follow once the trees have been read.",
+      "log_sha256": "5539bc955c434c773bf10bb789c3d56e5035ef47e00c441041616d76d5060fa6"
     }
   ],
   "logs": {
+    "5539bc955c434c773bf10bb789c3d56e5035ef47e00c441041616d76d5060fa6": {
+      "bytes": 1751388,
+      "lines": 391,
+      "gzip_bytes": 442202,
+      "url": null
+    },
     "f67504fa4115c5a78aee92f25e4bb2fb818f81ee58ae8fad8501f5c3565b1e6c": {
       "bytes": 909119,
       "lines": 181,
