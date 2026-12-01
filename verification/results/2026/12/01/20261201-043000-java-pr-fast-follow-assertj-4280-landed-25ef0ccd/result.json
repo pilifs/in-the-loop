@@ -1,0 +1,716 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd",
+  "title": "assertj-4280: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m14s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd.json",
+    "sha256": "84f15cbcd07882560f1f4294d8b5172d78cc46af484e3e5a31946e8996ca9ede",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd",
+      "title": "assertj-4280: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8ae5da1ad657727f6abd752fc72e7095d202efaa0609bcf0e68c04c75a62811e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "assertj-4280",
+      "batch": {
+        "id": "java-pr-fast-follow",
+        "row": "assertj-4280-landed-tests",
+        "work": "25ef0ccdaa44453946b977cef89fee5cda85008f14a909035bf06a15f31bf80b"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "8ae5da1ad657727f6abd752fc72e7095d202efaa0609bcf0e68c04c75a62811e"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=c7c7e93047ce934f3daf575f53a4ecb47d02946d CASE_PARENT=74383c3c521fca354d3f2913d9e47b6b717f7a94 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4280 fix verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=c7c7e93047ce934f3daf575f53a4ecb47d02946d CASE_PARENT=74383c3c521fca354d3f2913d9e47b6b717f7a94 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4280 parent verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=c7c7e93047ce934f3daf575f53a4ecb47d02946d CASE_PARENT=74383c3c521fca354d3f2913d9e47b6b717f7a94 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4280 transplant verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-7051ff3c"
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T06:08:36+00:00",
+  "finishedAt": "2026-12-01T06:12:12+00:00",
+  "wallSeconds": 216.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1788952576,
+    "wallSeconds": 194.3,
+    "cpuSeconds": 274.1,
+    "memoryOfEstimate": 0.42,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=c7c7e93047ce934f3daf575f53a4ecb47d02946d CASE_PARENT=74383c3c521fca354d3f2913d9e47b6b717f7a94 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4280 fix verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 69.034,
+      "cpuSeconds": 95.888,
+      "cpuThrottledSeconds": 7.128,
+      "peakMemoryBytes": 1475538944,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 314,
+        "bytes": 72421,
+        "sha256": "d3489bbd1581f209aaec3b6e765e1a23494fcb82699904de7c0da3433729f996",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionDriver_IterablePolicyTest",
+        "OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
+        "[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.674 s -- in org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionDriver_IterablePolicyTest",
+        "[INFO] Running org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_withIterablePolicy_Test",
+        "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_withIterablePolicy_Test",
+        "[INFO] Running org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionConfiguration_toString_Test",
+        "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionConfiguration_toString_Test",
+        "[INFO] Running org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_hasNoNullFields_Test",
+        "[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.153 s -- in org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_hasNoNullFields_Test",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ assertj-core-tests ---",
+        "[INFO] Skipping packaging of the jar",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ assertj-core-tests ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd/001-1c4a6b/work/verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/.build-assertj-4280-fix-sao0eM/tree/assertj-tests/assertj-inte",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for AssertJ Build 4.0.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] AssertJ Build ...................................... SUCCESS [  6.077 s]",
+        "[INFO] AssertJ Parent ..................................... SUCCESS [  0.092 s]",
+        "[INFO] AssertJ Core ....................................... SUCCESS [ 36.889 s]",
+        "[INFO] AssertJ Tests ...................................... SUCCESS [  0.360 s]",
+        "[INFO] AssertJ Integration Tests .......................... SUCCESS [  0.010 s]",
+        "[INFO] AssertJ Core Integration Tests ..................... SUCCESS [  8.798 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:05 min",
+        "[INFO] Finished at: 2026-12-01T06:10:04Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"assertj-4280\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_hasNoNullFields_Test\", \"org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_withIterablePolicy_Test\", \"or",
+        "1 jar(s) kept; changed classes found: 13"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 4,
+          "suites": [
+            "org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_hasNoNullFields_Test",
+            "org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_withIterablePolicy_Test",
+            "org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionConfiguration_toString_Test",
+            "org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionDriver_IterablePolicyTest"
+          ],
+          "executed": 24,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=c7c7e93047ce934f3daf575f53a4ecb47d02946d CASE_PARENT=74383c3c521fca354d3f2913d9e47b6b717f7a94 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4280 parent verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 66.422,
+      "cpuSeconds": 94.833,
+      "cpuThrottledSeconds": 8.78,
+      "peakMemoryBytes": 1788952576,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 314,
+        "bytes": 72854,
+        "sha256": "5914e66fec4bb699b9d50718d39ca6c46efaa1f6e0961edcaae0e5f35eb6fa56",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_withCollectionPolicy_Test",
+        "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.112 s -- in org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_withCollectionPolicy_Test",
+        "[INFO] Running org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionDriver_CollectionPolicyTest",
+        "OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
+        "[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.551 s -- in org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionDriver_CollectionPolicyTest",
+        "[INFO] Running org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionConfiguration_toString_Test",
+        "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionConfiguration_toString_Test",
+        "[INFO] Running org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_hasNoNullFields_Test",
+        "[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.163 s -- in org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_hasNoNullFields_Test",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ assertj-core-tests ---",
+        "[INFO] Skipping packaging of the jar",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ assertj-core-tests ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd/001-1c4a6b/work/verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/.build-assertj-4280-parent-HEteUa/tree/assertj-tests/assertj-i",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for AssertJ Build 4.0.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] AssertJ Build ...................................... SUCCESS [  5.840 s]",
+        "[INFO] AssertJ Parent ..................................... SUCCESS [  0.072 s]",
+        "[INFO] AssertJ Core ....................................... SUCCESS [ 35.021 s]",
+        "[INFO] AssertJ Tests ...................................... SUCCESS [  0.374 s]",
+        "[INFO] AssertJ Integration Tests .......................... SUCCESS [  0.009 s]",
+        "[INFO] AssertJ Core Integration Tests ..................... SUCCESS [  9.129 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:03 min",
+        "[INFO] Finished at: 2026-12-01T06:11:11Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"assertj-4280\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_hasNoNullFields_Test\", \"org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_withCollectionPolicy_Test\", \"",
+        "1 jar(s) kept; changed classes found: 13"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 4,
+          "suites": [
+            "org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_hasNoNullFields_Test",
+            "org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_withCollectionPolicy_Test",
+            "org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionConfiguration_toString_Test",
+            "org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionDriver_CollectionPolicyTest"
+          ],
+          "executed": 21,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/assertj.git\" CASE_FIX=c7c7e93047ce934f3daf575f53a4ecb47d02946d CASE_PARENT=74383c3c521fca354d3f2913d9e47b6b717f7a94 bash verification/setups/java-pr-fast-follow/case_task.sh assertj-4280 transplant verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 58.831,
+      "cpuSeconds": 83.374,
+      "cpuThrottledSeconds": 4.612,
+      "peakMemoryBytes": 1536802816,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 491,
+        "bytes": 109269,
+        "sha256": "d337699c224477910a8bc0e22112c4ad5c509d77e4a812a637facdaba4466c5d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1319)",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:708)",
+        "    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:208)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:104)",
+        "    at java.lang.reflect.Method.invoke (Method.java:565)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[ERROR] ",
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "[ERROR] ",
+        "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+        "[ERROR] ",
+        "[ERROR] After correcting the problems, you can resume the build with the command",
+        "[ERROR]   mvn <args> -rf :assertj-core-tests",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"assertj-4280\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_hasNoNullFields_Test\", \"org.assertj.tests.core.api.recursive.assertion.RecursiveAssertionAssert_withIterablePolicy_Test\", \"or"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 600,
+      "sha256": "ead84196255b617ebde08acefc9aee367a1a028e5e14587c8e6c439aa9d157d3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 2648,
+      "sha256": "a05371db50be3113fed915179d91fa46e1568103675a75dd6a49495048b9c543",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 607,
+      "sha256": "2bf76fd70e62ed2e19a2579bb993872cc852fcb98ab8fc6bb65aa64e32578d35",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 2653,
+      "sha256": "d8b9f6c7cde8b4a1f562c26848d0bb83293d7a650b2a9c7cfdf4c1d79f877e2a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 635,
+      "sha256": "202de580ed539a3585df74d18a16933a377ecd1f5c840566b52807b8bb8d66ef",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:19:45+00:00",
+    "applied": [
+      "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "1375dd179c964bbc8a6d94edd15d2efa09bd81f065c927951ef31b406d8c3c6a"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd.001.1c4a6b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd/001-1c4a6b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "8ae5da1ad657727f6abd752fc72e7095d202efaa0609bcf0e68c04c75a62811e",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd/001-1c4a6b/readiness/8ae5da1ad657727f",
+      "env": "JPFF_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd/001-1c4a6b/readiness/8ae5da1ad657727f/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd/001-1c4a6b/readiness/8ae5da1ad657727f/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd/001-1c4a6b/readiness/8ae5da1ad657727f/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "2a5b0babb6783d6a33b9ff800b4942e6250205d5e486a070ac3df10ad1436952",
+      "receiptAt": "2026-12-01T06:01:07+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/assertj.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-052753-resolve-8ae5da1ad657-assertj-4280-assert",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 19.4,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd.001.1c4a6b"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd.001.1c4a6b"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd.001.1c4a6b"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd.001.1c4a6b"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/assertj-4280/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd.001.1c4a6b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 5916.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 216.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 194.3,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 274.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 194.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T061212Z-07284971dfce425a",
+      "outputs": "20261201T061212Z-13498508f1ead419",
+      "diff": "20261201T061212Z-1813608fbd27efbd"
+    }
+  }
+}

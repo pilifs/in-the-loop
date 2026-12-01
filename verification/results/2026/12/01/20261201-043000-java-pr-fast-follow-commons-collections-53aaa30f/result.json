@@ -1,0 +1,710 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f",
+  "title": "commons-collections-702: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m40s, peak 943.6 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f.json",
+    "sha256": "f35edfcc12570dbdb30dc85a335e47e5adb64bbe21b9938da53c9e489559c3a3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f",
+      "title": "commons-collections-702: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a663ece1ff52dbe0bca84b0f34e7279cc981e64ab39fa155450d9289bd959cc3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "commons-collections-702",
+      "batch": {
+        "id": "java-pr-fast-follow",
+        "row": "commons-collections-702-landed-tests",
+        "work": "53aaa30f145cf5f811e087cff3fb5d65d71f1ce44c3d0458653761cb1aefea85"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "a663ece1ff52dbe0bca84b0f34e7279cc981e64ab39fa155450d9289bd959cc3"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=751a9868cb995423355ffe2d76c90109df20a7bf CASE_PARENT=4db4327796f9679b9e57f6788d1d7bb2e8459360 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-702 fix verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=751a9868cb995423355ffe2d76c90109df20a7bf CASE_PARENT=4db4327796f9679b9e57f6788d1d7bb2e8459360 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-702 parent verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=751a9868cb995423355ffe2d76c90109df20a7bf CASE_PARENT=4db4327796f9679b9e57f6788d1d7bb2e8459360 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-702 transplant verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261201-043000-java-pr-fast-follow-commons-collections-1ddfd03d"
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T06:09:27+00:00",
+  "finishedAt": "2026-12-01T06:12:27+00:00",
+  "wallSeconds": 180.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 989429760,
+    "wallSeconds": 160.2,
+    "cpuSeconds": 187.9,
+    "memoryOfEstimate": 0.23,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=751a9868cb995423355ffe2d76c90109df20a7bf CASE_PARENT=4db4327796f9679b9e57f6788d1d7bb2e8459360 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-702 fix verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 53.298,
+      "cpuSeconds": 63.68,
+      "cpuThrottledSeconds": 6.28,
+      "peakMemoryBytes": 902397952,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 123,
+        "bytes": 12793,
+        "sha256": "30e85ad04f723ada0867654be64b134d2d6cf727e00b1bf9e887eee96573160d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-fix-nrGtxb/tree/target/commo",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-fix-nrGtxb/tree/target/commo",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-fix-n",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-fix-nrGtxb/tree/target/moditect/org.ap",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-fix-nrGtxb/tr",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-fix-nrGtxb/tree/targ",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  50.951 s",
+        "[INFO] Finished at: 2026-12-01T06:10:36Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-collections-702\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.commons.collections4.properties.OrderedPropertiesTest\"], \"reports\": 1, \"revision\": \"751a9868cb995423355ffe2d76c90109df20a7bf\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 17}",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.collections4.properties.OrderedPropertiesTest"
+          ],
+          "executed": 17,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=751a9868cb995423355ffe2d76c90109df20a7bf CASE_PARENT=4db4327796f9679b9e57f6788d1d7bb2e8459360 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-702 parent verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 52.592,
+      "cpuSeconds": 60.743,
+      "cpuThrottledSeconds": 5.372,
+      "peakMemoryBytes": 948088832,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 123,
+        "bytes": 12856,
+        "sha256": "569e83d9d59d7cc2f7fbe17167c5e3ab629cb4e68a2d46acc22f3840b83d05c0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-parent-l4fBPc/tree/target/co",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-parent-l4fBPc/tree/target/co",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-paren",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-parent-l4fBPc/tree/target/moditect/org",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-parent-l4fBPc",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-collections4 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-parent-l4fBPc/tree/t",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  50.183 s",
+        "[INFO] Finished at: 2026-12-01T06:11:29Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-collections-702\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.commons.collections4.properties.OrderedPropertiesTest\"], \"reports\": 1, \"revision\": \"4db4327796f9679b9e57f6788d1d7bb2e8459360\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 15}",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.collections4.properties.OrderedPropertiesTest"
+          ],
+          "executed": 15,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=751a9868cb995423355ffe2d76c90109df20a7bf CASE_PARENT=4db4327796f9679b9e57f6788d1d7bb2e8459360 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-702 transplant verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 54.3,
+      "cpuSeconds": 63.48,
+      "cpuThrottledSeconds": 5.094,
+      "peakMemoryBytes": 989429760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 154,
+        "bytes": 15464,
+        "sha256": "5efa4d4d9dfc7d95734ac181fb8636b3debe234e6130ea5abaae6bb414d006f9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[ERROR] Tests run: 17, Failures: 2, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-transplant-SGAiK2/tree/target/surefire-report",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-transplant-SGAiK2/tree/targe",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-collections4 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-collections4 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-transplant-SGAiK2/tree/targe",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-collections4 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-collections4 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-collections4 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-collections4 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-trans",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-transplant-SGAiK2/tree/target/moditect",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/work/verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/.build-commons-collections-702-transplant-SG",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  51.996 s",
+        "[INFO] Finished at: 2026-12-01T06:12:24Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-collections-702\", \"errors\": 0, \"failing\": [\"org.apache.commons.collections4.properties.OrderedPropertiesTest.testComputeToNullRemovesKey\", \"org.apache.commons.collections4.properties.OrderedPropertiesTest.testMergeToNullRemovesKey\"], \"failures\": 2, \"landedClasses\": "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 294,
+      "sha256": "0c9ad41b259792e4b415821a533c8686b9bffcf3cf639cf91c63912f8891af73",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 549,
+      "sha256": "0eab7d140c681d565276dc69d2968f616d085a923ce31ac86944d9df854a4c3f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 297,
+      "sha256": "4cfe4152d5c42c595fa2ff1cc8b82d9d82869a34f662909f148546ae7281efa3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 552,
+      "sha256": "c455ce8cad4869ac5ca90e9cf0ee607558273f993f57082f8cfc58788335aa59",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 509,
+      "sha256": "54066f0f733def9abfe669c8eef4a394d746ae3ba300d3a109750840f9acf290",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:19:45+00:00",
+    "applied": [
+      "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "73a474bc0c0e4f11cd9bacf4d1efaa18261418b1b8cd31d3681d8058f2f745ff"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f.001.d96112",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "a663ece1ff52dbe0bca84b0f34e7279cc981e64ab39fa155450d9289bd959cc3",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/readiness/a663ece1ff52dbe0",
+      "env": "JPFF_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/readiness/a663ece1ff52dbe0/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/readiness/a663ece1ff52dbe0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f/001-d96112/readiness/a663ece1ff52dbe0/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "c4ee9095c4035a0d28bee9f98fe564a7ffa20dd2aa00c295e8dc59a1cc99c5ca",
+      "receiptAt": "2026-12-01T05:59:38+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-052753-resolve-a663ece1ff52-commons-collections",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 15.4,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f.001.d96112"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f.001.d96112"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f.001.d96112"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f.001.d96112"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/commons-collections-702/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f.001.d96112"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 5967.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 180.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 160.2,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 187.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 160.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T061227Z-10219967463d36e9",
+      "outputs": "20261201T061227Z-1699323d0d4cfe3f",
+      "diff": "20261201T061227Z-214398af4b5c1f42"
+    }
+  }
+}

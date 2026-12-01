@@ -1,0 +1,58 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "commons-collections-692", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.commons.collections4.bag.UnmodifiableBagTest", "org.apache.commons.collections4.bag.TransformedBagTest", "org.apache.commons.collections4.bag.SynchronizedBagTest", "org.apache.commons.collections4.bag.HashBagTest", "org.apache.commons.collections4.bag.PredicatedBagTest", "org.apache.commons.collections4.bag.TransformedSortedBagTest", "org.apache.commons.collections4.bag.UnmodifiableSortedBagTest", "org.apache.commons.collections4.bag.TreeBagTest", "org.apache.commons.collections4.bag.PredicatedSortedBagTest"], "reports": 9, "revision": "eca074f6e218df3a1da6da24e302f6d50914870b", "skipped": 0, "step": "fix", "tests": 467}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/artifacts-fix.json
+@@ -0,0 +1,20 @@
++{
++ "case": "commons-collections-692",
++ "changedSources": [
++  "org/apache/commons/collections4/bag/AbstractMapBag"
++ ],
++ "jars": [
++  {
++   "bytes": 904511,
++   "changedClasses": {
++    "org/apache/commons/collections4/bag/AbstractMapBag$BagIterator.class": "db04c60dac212949056b6c4725e3e13c4a76453adc61137019e40b6d88c1827b",
++    "org/apache/commons/collections4/bag/AbstractMapBag$MutableInteger.class": "6414eb080f3c17e0637917ff920c174adb333d5786718f3ae5cc05e0932b3309",
++    "org/apache/commons/collections4/bag/AbstractMapBag.class": "4f2a593dacd489848247d4ed90d842306d00816bf6df888a82d9b18eaa5df8cf"
++   },
++   "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
++   "sha256": "fd6018636303761aff7fd874eda9a90b4763cf120a0ab49604cf57b72173f380"
++  }
++ ],
++ "revision": "eca074f6e218df3a1da6da24e302f6d50914870b",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "commons-collections-692", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.commons.collections4.bag.UnmodifiableBagTest", "org.apache.commons.collections4.bag.TransformedBagTest", "org.apache.commons.collections4.bag.SynchronizedBagTest", "org.apache.commons.collections4.bag.HashBagTest", "org.apache.commons.collections4.bag.PredicatedBagTest", "org.apache.commons.collections4.bag.TransformedSortedBagTest", "org.apache.commons.collections4.bag.UnmodifiableSortedBagTest", "org.apache.commons.collections4.bag.TreeBagTest", "org.apache.commons.collections4.bag.PredicatedSortedBagTest"], "reports": 9, "revision": "e776a1cc9ac10a968c34fac26417fe95435c3ed0", "skipped": 0, "step": "parent", "tests": 458}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/artifacts-parent.json
+@@ -0,0 +1,20 @@
++{
++ "case": "commons-collections-692",
++ "changedSources": [
++  "org/apache/commons/collections4/bag/AbstractMapBag"
++ ],
++ "jars": [
++  {
++   "bytes": 904499,
++   "changedClasses": {
++    "org/apache/commons/collections4/bag/AbstractMapBag$BagIterator.class": "db04c60dac212949056b6c4725e3e13c4a76453adc61137019e40b6d88c1827b",
++    "org/apache/commons/collections4/bag/AbstractMapBag$MutableInteger.class": "6414eb080f3c17e0637917ff920c174adb333d5786718f3ae5cc05e0932b3309",
++    "org/apache/commons/collections4/bag/AbstractMapBag.class": "b819062ddc36f84fc22addf9828b7860470ff858bfce3e91dba375ffa030dada"
++   },
++   "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
++   "sha256": "9390c99a05b418f54e6a0f310396f36a95f40cb4cc3683446145d582f7e3ed51"
++  }
++ ],
++ "revision": "e776a1cc9ac10a968c34fac26417fe95435c3ed0",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/commons-collections-692/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "commons-collections-692", "errors": 0, "failing": ["org.apache.commons.collections4.bag.HashBagTest.testBagRetainAllOtherHasMoreCopies", "org.apache.commons.collections4.bag.PredicatedBagTest.testBagRetainAllOtherHasMoreCopies", "org.apache.commons.collections4.bag.PredicatedSortedBagTest.testBagRetainAllOtherHasMoreCopies", "org.apache.commons.collections4.bag.SynchronizedBagTest.testBagRetainAllOtherHasMoreCopies", "org.apache.commons.collections4.bag.TransformedBagTest.testBagRetainAllOtherHasMoreCopies", "org.apache.commons.collections4.bag.TransformedSortedBagTest.testBagRetainAllOtherHasMoreCopies", "org.apache.commons.collections4.bag.TreeBagTest.testBagRetainAllOtherHasMoreCopies"], "failures": 7, "landedClasses": ["org.apache.commons.collections4.bag.UnmodifiableBagTest", "org.apache.commons.collections4.bag.TransformedBagTest", "org.apache.commons.collections4.bag.SynchronizedBagTest", "org.apache.commons.collections4.bag.HashBagTest", "org.apache.commons.collections4.bag.PredicatedBagTest", "org.apache.commons.collections4.bag.TransformedSortedBagTest", "org.apache.commons.collections4.bag.UnmodifiableSortedBagTest", "org.apache.commons.collections4.bag.TreeBagTest", "org.apache.commons.collections4.bag.PredicatedSortedBagTest"], "reports": 9, "revision": "e776a1cc9ac10a968c34fac26417fe95435c3ed0", "skipped": 0, "step": "transplant", "tests": 467, "verdict": "fails"}

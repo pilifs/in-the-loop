@@ -1,0 +1,302 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-052753-resolve-c8178dc54e4d-logback-1077-qos-ch",
+  "title": "Resolve readiness c8178dc54e4d: logback-1077 (qos-ch/logback#1077): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1m23s, peak 876.3 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-052753-resolve-c8178dc54e4d-logback-1077-qos-ch.json",
+    "sha256": "85d29bdce44378b902dd5c4e5206195500b40746f088a5e07ea2623d0db45cc9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-052753-resolve-c8178dc54e4d-logback-1077-qos-ch",
+      "title": "Resolve readiness c8178dc54e4d: logback-1077 (qos-ch/logback#1077): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-logback-1077-landed-7df3153d.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-043000-java-pr-fast-follow-logback-1077-landed-7df3153d"
+        ],
+        "paths": [
+          "verification/readiness/c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "logback-1077",
+      "submitted": {
+        "at": "2026-12-01T05:27:53+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef.json --receipt verification/readiness/receipts/c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T06:02:16+00:00",
+  "finishedAt": "2026-12-01T06:03:53+00:00",
+  "wallSeconds": 97.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 918827008,
+    "wallSeconds": 84.0,
+    "cpuSeconds": 91.3,
+    "memoryOfEstimate": 0.21,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef.json --receipt verification/readiness/receipts/c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 83.96,
+      "cpuSeconds": 91.27,
+      "cpuThrottledSeconds": 32.433,
+      "peakMemoryBytes": 918827008,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 587,
+        "sha256": "a1eb778ef0c75e8168e5223bd6b62483bf2c3d2950496387941c65567edc4b0b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness c8178dc54e4d: failed after a fetch run and 1 round(s), 685 file(s) fetched; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: g.RollingFileAppenderTest.testNoStart\"], \"failures\": 0, \"landedClasses\": [\"ch.qos.logback.core.rolling.RollingFile"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef.json",
+      "change": "added",
+      "bytes": 400178,
+      "sha256": "c75d08461477ec101fc8e5d3bd101c57d629341111fb7a7cb3dbc8b352f4ecf1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:19:46+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "a14addc702cdd4a69ce38f60620182f560988ec4e025f89cffe74236c8a61618"
+  },
+  "attempt": {
+    "id": "20261201-052753-resolve-c8178dc54e4d-logback-1077-qos-ch.001.85ea27",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-052753-resolve-c8178dc54e4d-logback-1077-qos-ch/001-85ea27",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.3,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-052753-resolve-c8178dc54e4d-logback-1077-qos-ch.001.85ea27"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2063.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 97.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 84.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 91.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 84.0
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "c8178dc54e4db61723f20245aefe66cf6635ee89de13e693388126a2382f7aef",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: g.RollingFileAppenderTest.testNoStart\"], \"failures\": 0, \"landedClasses\": [\"ch.qos.logback.core.rolling.RollingFileAppenderTest\", \"ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP_Test\", \"ch.qos.logback.core.rolling.helper.FileNamePatternTest\"], \"reports\": 3, \"revision\": \"c74b5f592959c2df6740b3a3cf1c951f561d02b3\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 36} 0 jar(s) kept; changed classes found: 0",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 685,
+          "bytes": 59189873,
+          "seconds": 0.768,
+          "reused": 685,
+          "reusedBytes": 59189873,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 1231,
+            "outside": 546
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T060353Z-6317375778265345",
+      "outputs": "20261201T060353Z-65043975cb523d20",
+      "diff": "20261201T060353Z-669729f777e6da0b",
+      "workdir": "20261201T060448Z-3653310858ad055c"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-052753-resolve-c8178dc54e4d-logback-1077-qos-ch/001-85ea27/work"
+}

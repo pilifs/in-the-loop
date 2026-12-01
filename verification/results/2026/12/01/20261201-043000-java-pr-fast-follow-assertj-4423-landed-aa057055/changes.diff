@@ -1,0 +1,61 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "assertj-4423", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.assertj.tests.core.api.uri.UriAssert_hasAuthority_Test", "org.assertj.tests.core.api.uri.UriAssert_hasFragment_Test", "org.assertj.tests.core.api.uri.UriAssert_hasHost_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoFragment_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoHost_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoParameter_String_String_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoParameter_String_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoParameters_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoPath_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoPort_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoQuery_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoUserInfo_Test", "org.assertj.tests.core.api.uri.UriAssert_hasParameter_String_String_Test", "org.assertj.tests.core.api.uri.UriAssert_hasParameter_String_Test", "org.assertj.tests.core.api.uri.UriAssert_hasPath_Test", "org.assertj.tests.core.api.uri.UriAssert_hasPort_Test", "org.assertj.tests.core.api.uri.UriAssert_hasQuery_Test", "org.assertj.tests.core.api.uri.UriAssert_hasScheme_Test", "org.assertj.tests.core.api.uri.UriAssert_hasUserInfo_Test"], "reports": 19, "revision": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3", "skipped": 0, "step": "fix", "tests": 97}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/artifacts-fix.json
+@@ -0,0 +1,21 @@
++{
++ "case": "assertj-4423",
++ "changedSources": [
++  "org/assertj/core/api/AbstractUriAssert",
++  "org/assertj/core/internal/Uris",
++  "org/assertj/core/internal/Urls"
++ ],
++ "jars": [
++  {
++   "bytes": 1423916,
++   "changedClasses": {
++    "org/assertj/core/api/AbstractUriAssert.class": "6cd6377841557c31fb4aea4a421ee86e28154c0c06c3ac1ea4af90b93a1ba453",
++    "org/assertj/core/internal/Urls.class": "3bb54726c8e4a406f3ff76c5d366d44cd86cc31b041b03aba481a5e330390d23"
++   },
++   "name": "assertj-core-3.27.8-SNAPSHOT.jar",
++   "sha256": "16e3296490711ccd1ce1a92775cd83a3f51734a6b41a4cfcc03c4a20c4a1dfeb"
++  }
++ ],
++ "revision": "ef7ca9655ec8200a072cc4bc2f81a1e1944927f3",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "assertj-4423", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.assertj.core.api.uri.UriAssert_hasUserInfo_Test", "org.assertj.core.api.uri.UriAssert_hasNoPort_Test", "org.assertj.core.api.uri.UriAssert_hasNoHost_Test", "org.assertj.core.api.uri.UriAssert_hasParameter_String_String_Test", "org.assertj.core.api.uri.UriAssert_hasNoQuery_Test", "org.assertj.core.api.uri.UriAssert_hasPath_Test", "org.assertj.core.api.uri.UriAssert_hasPort_Test", "org.assertj.core.api.uri.UriAssert_hasHost_Test", "org.assertj.core.api.uri.UriAssert_hasQuery_Test", "org.assertj.core.api.uri.UriAssert_hasNoPath_Test", "org.assertj.core.api.uri.UriAssert_hasParameter_String_Test", "org.assertj.core.api.uri.UriAssert_hasAuthority_Test", "org.assertj.core.api.uri.UriAssert_hasNoParameter_String_Test", "org.assertj.core.api.uri.UriAssert_hasScheme_Test", "org.assertj.core.api.uri.UriAssert_hasNoParameter_String_String_Test", "org.assertj.core.api.uri.UriAssert_hasFragment_Test", "org.assertj.core.api.uri.UriAssert_hasNoFragment_Test", "org.assertj.core.api.uri.UriAssert_hasNoUserInfo_Test", "org.assertj.core.api.uri.UriAssert_hasNoParameters_Test", "org.assertj.core.internal.urls.Uris_assertHasParameter_Test", "org.assertj.core.internal.urls.Uris_assertHasQuery_Test", "org.assertj.core.internal.urls.Uris_assertHasHost_Test", "org.assertj.core.internal.urls.Uris_assertHasUserInfo_Test", "org.assertj.core.internal.urls.Uris_getParameters_Test", "org.assertj.core.internal.urls.Uris_assertHasScheme_Test", "org.assertj.core.internal.urls.Uris_assertHasNoParameter_Test", "org.assertj.core.internal.urls.Uris_assertHasAuthority_Test", "org.assertj.core.internal.urls.Uris_assertHasFragment_Test", "org.assertj.core.internal.urls.Uris_assertHasPath_Test", "org.assertj.core.internal.urls.Uris_assertHasPort_Test", "org.assertj.core.internal.urls.Uris_assertHasNoHost_Test"], "reports": 31, "revision": "01230a16a2812f8596974c09b4fee9a128c556c0", "skipped": 0, "step": "parent", "tests": 129}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/artifacts-parent.json
+@@ -0,0 +1,22 @@
++{
++ "case": "assertj-4423",
++ "changedSources": [
++  "org/assertj/core/api/AbstractUriAssert",
++  "org/assertj/core/internal/Uris",
++  "org/assertj/core/internal/Urls"
++ ],
++ "jars": [
++  {
++   "bytes": 1424413,
++   "changedClasses": {
++    "org/assertj/core/api/AbstractUriAssert.class": "7872f097eb6a139f4ddb5e38489ba04e2b5d58902170ecff7f545f94f5782f5b",
++    "org/assertj/core/internal/Uris.class": "4eda8fee2b357c31191f7705bfc7d64757d77df22beb07b832cc9dce50a0c0d9",
++    "org/assertj/core/internal/Urls.class": "3a4713bd593deb4959a3654ba1686300bee03c3df28af763086c82f832e41829"
++   },
++   "name": "assertj-core-3.27.8-SNAPSHOT.jar",
++   "sha256": "51e99ee7f17bbcc6a2a5e4c704e99753c118acb445e1a9d71a1d6b32ce9a8283"
++  }
++ ],
++ "revision": "01230a16a2812f8596974c09b4fee9a128c556c0",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/assertj-4423/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "assertj-4423", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.assertj.tests.core.api.uri.UriAssert_hasAuthority_Test", "org.assertj.tests.core.api.uri.UriAssert_hasFragment_Test", "org.assertj.tests.core.api.uri.UriAssert_hasHost_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoFragment_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoHost_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoParameter_String_String_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoParameter_String_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoParameters_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoPath_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoPort_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoQuery_Test", "org.assertj.tests.core.api.uri.UriAssert_hasNoUserInfo_Test", "org.assertj.tests.core.api.uri.UriAssert_hasParameter_String_String_Test", "org.assertj.tests.core.api.uri.UriAssert_hasParameter_String_Test", "org.assertj.tests.core.api.uri.UriAssert_hasPath_Test", "org.assertj.tests.core.api.uri.UriAssert_hasPort_Test", "org.assertj.tests.core.api.uri.UriAssert_hasQuery_Test", "org.assertj.tests.core.api.uri.UriAssert_hasScheme_Test", "org.assertj.tests.core.api.uri.UriAssert_hasUserInfo_Test"], "reports": 19, "revision": "01230a16a2812f8596974c09b4fee9a128c556c0", "skipped": 0, "step": "transplant", "tests": 97, "verdict": "passes"}
