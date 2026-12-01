@@ -495,13 +495,22 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2174 | 2597 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 425 | 2279 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2177 | 2600 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 427 | 2282 | open |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
+| 2026-12-01 03:44 UTC | [01a22fb4-ad23-77f3-8d60-96b7251f5e26](traces/01a22fb4-ad23-77f3-8d60-96b7251f5e26/summary.md) | 0 | 0 | ended |
+| 2026-12-01 03:44 UTC | [01a22fb4-acf0-7c52-9ddb-347cb285e385](traces/01a22fb4-acf0-7c52-9ddb-347cb285e385/summary.md) | 0 | 11 | open |
+| 2026-12-01 03:44 UTC | [01a22fb4-89d6-77e3-aeb5-ea32fbbd7abd](traces/01a22fb4-89d6-77e3-aeb5-ea32fbbd7abd/summary.md) | 0 | 0 | ended |
+| 2026-12-01 03:44 UTC | [01a22fb4-89a1-79f2-94bd-33d2b45a8b73](traces/01a22fb4-89a1-79f2-94bd-33d2b45a8b73/summary.md) | 0 | 11 | open |
+| 2026-12-01 03:43 UTC | [01a22fb2-ea74-7c33-b42e-0a26432006f4](traces/01a22fb2-ea74-7c33-b42e-0a26432006f4/summary.md) | 0 | 0 | ended |
+| 2026-12-01 03:43 UTC | [01a22fb2-ea4d-76b1-b286-e57fb2b4660c](traces/01a22fb2-ea4d-76b1-b286-e57fb2b4660c/summary.md) | 0 | 11 | open |
+| 2026-12-01 03:42 UTC | [01a22fb2-b551-73e2-9887-9306a93d7752](traces/01a22fb2-b551-73e2-9887-9306a93d7752/summary.md) | 1 | 11 | open |
+| 2026-12-01 03:34 UTC | [01a22faa-f153-7fa1-a6ee-7487b19239dc](traces/01a22faa-f153-7fa1-a6ee-7487b19239dc/summary.md) | 0 | 0 | ended |
+| 2026-12-01 03:32 UTC | [01a22fa9-543a-7023-9918-4c00bf5e47c4](traces/01a22fa9-543a-7023-9918-4c00bf5e47c4/summary.md) | 0 | 0 | ended |
 | 2026-12-01 01:36 UTC | [01a22f3e-ab7b-7733-a19a-73d36b086dc5](traces/01a22f3e-ab7b-7733-a19a-73d36b086dc5/summary.md) | 8 | 10 | ended |
 | 2026-12-01 01:19 UTC | [e7e03e5e-c167-462a-bf6d-30e2ff26cfdb](traces/e7e03e5e-c167-462a-bf6d-30e2ff26cfdb/summary.md) | 10 | 10 | ended |
 | 2026-11-30 01:26 UTC | [01a22a0f-48cf-7721-b973-9aede5afc68e](traces/01a22a0f-48cf-7721-b973-9aede5afc68e/summary.md) | 1 | 0 | ended |
@@ -694,7 +703,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-11-25 06:23 UTC | [01a2115f-301b-7453-975f-980b9588d7a2](traces/01a2115f-301b-7453-975f-980b9588d7a2/summary.md) | 0 | 5 | ended |
 | 2026-11-25 06:22 UTC | [01a2115e-e460-7e43-b8bf-48d97bd03a1f](traces/01a2115e-e460-7e43-b8bf-48d97bd03a1f/summary.md) | 0 | 5 | ended |
 | 2026-11-25 06:20 UTC | [01a2115d-51dd-73c1-87e9-f063efc08b91](traces/01a2115d-51dd-73c1-87e9-f063efc08b91/summary.md) | 0 | 5 | ended |
-| 2026-11-25 06:20 UTC | [01a2115c-9513-7e00-92f4-2bec1d881ba5](traces/01a2115c-9513-7e00-92f4-2bec1d881ba5/summary.md) | 20 | 55 | ended |
+| 2026-11-25 06:20 UTC | [01a2115c-9513-7e00-92f4-2bec1d881ba5](traces/01a2115c-9513-7e00-92f4-2bec1d881ba5/summary.md) | 21 | 66 | open |
 | 2026-11-25 03:22 UTC | [01a210ba-4140-7690-ac9b-870b6f53b4db](traces/01a210ba-4140-7690-ac9b-870b6f53b4db/summary.md) | 9 | 8 | ended |
 | 2026-11-25 01:15 UTC | [01a21045-658e-7fe3-957c-916cc43fab9f](traces/01a21045-658e-7fe3-957c-916cc43fab9f/summary.md) | 0 | 0 | ended |
 | 2026-11-25 01:14 UTC | [01a21044-5fee-7983-9572-b13ba4db4d40](traces/01a21044-5fee-7983-9572-b13ba4db4d40/summary.md) | 0 | 0 | ended |
