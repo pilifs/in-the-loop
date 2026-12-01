@@ -2,9 +2,9 @@
 
 Retaining against a bag containing more copies should preserve every copy already in the receiver and report that it did not change.
 
-**Parent.** The original JVM returned `{"return": "true,0,0,5"}`.
+**Parent `e776a1cc9ac1`.** The original JVM returned `{"return": "true,0,0,5"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "false,2,2,5"}`.
+**Landed revision `eca074f6e218`.** The original JVM returned `{"return": "false,2,2,5"}`.
 
 [Landed comparison](https://github.com/apache/commons-collections/compare/e776a1cc9ac10a968c34fac26417fe95435c3ed0...eca074f6e218df3a1da6da24e302f6d50914870b) · [Submitted PR](https://github.com/apache/commons-collections/pull/692) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

@@ -2,9 +2,9 @@
 
 Building a predicate switch should preserve the caller’s map, including its null-key fallback and the priority of its ordinary entries.
 
-**Parent.** The original JVM returned `{"return": "A,D,AB,false"}`.
+**Parent `970c4da2ad02`.** The original JVM returned `{"return": "A,D,AB,false"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "A,D,ABD,true"}`.
+**Landed revision `95283b08ea1e`.** The original JVM returned `{"return": "A,D,ABD,true"}`.
 
 [Landed comparison](https://github.com/apache/commons-collections/compare/970c4da2ad02562d82a6047088e1828e13413ca0...95283b08ea1ec83b09b4bb8ae0c8004da5476b8d) · [Submitted PR](https://github.com/apache/commons-collections/pull/696) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

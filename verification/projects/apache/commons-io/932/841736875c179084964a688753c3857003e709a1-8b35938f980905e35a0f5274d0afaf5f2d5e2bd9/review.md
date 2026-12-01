@@ -2,9 +2,9 @@
 
 A reader positioned partway through a sequence should skip at most the characters still available, even when the request is the largest positive long.
 
-**Parent.** The original JVM returned `{"return": "-1,98,99"}`.
+**Parent `841736875c17`.** The original JVM returned `{"return": "-1,98,99"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "1,-1,99"}`.
+**Landed revision `8b35938f9809`.** The original JVM returned `{"return": "1,-1,99"}`.
 
 [Landed comparison](https://github.com/apache/commons-io/compare/841736875c179084964a688753c3857003e709a1...8b35938f980905e35a0f5274d0afaf5f2d5e2bd9) · [Submitted PR](https://github.com/apache/commons-io/pull/932) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

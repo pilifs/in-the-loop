@@ -2,9 +2,9 @@
 
 An AM/PM date pattern should advance the next rollover to its half-day boundary.
 
-**Parent.** The original JVM returned `{"return": "TOP_OF_DAY,2026-01-03T00:00:00Z"}`.
+**Parent `42d75d76bebc`.** The original JVM returned `{"return": "TOP_OF_DAY,2026-01-03T00:00:00Z"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "HALF_DAY,2026-01-02T12:00:00Z"}`.
+**Landed revision `ddc7459d0022`.** The original JVM returned `{"return": "HALF_DAY,2026-01-02T12:00:00Z"}`.
 
 [Landed comparison](https://github.com/qos-ch/logback/compare/42d75d76bebc4789edcd06869e8ad6f5b74c8da4...ddc7459d0022d4c07b2800490f6e607258d1f567) · [Submitted PR](https://github.com/qos-ch/logback/pull/1051) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

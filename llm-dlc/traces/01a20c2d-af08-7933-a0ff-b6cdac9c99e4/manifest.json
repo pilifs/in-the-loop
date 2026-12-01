@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T08:47:18.431Z",
-  "duration_seconds": 614188,
+  "ended": "2026-12-01T09:07:42.857Z",
+  "duration_seconds": 615412,
   "stats": {
     "turns": 55,
-    "api_calls": 9125,
-    "tool_calls": 22145,
+    "api_calls": 9157,
+    "tool_calls": 22219,
     "tool_errors": 467,
     "compactions": 38,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 12382223,
-      "output_tokens": 5376265,
-      "cache_read_input_tokens": 2519698944,
+      "input_tokens": 12393913,
+      "output_tokens": 5396841,
+      "cache_read_input_tokens": 2532979968,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 11978,
-    "exec": 8698,
-    "apply_patch": 1184,
+    "Bash": 12013,
+    "exec": 8730,
+    "apply_patch": 1191,
     "wait": 128,
     "sleep": 110,
     "send_message": 35,
@@ -463,6 +463,7 @@
     "verification/blind-caller/timezones.py",
     "verification/blind-caller/trace-policy.json",
     "verification/blind-caller/trace_control.py",
+    "verification/experiments/java-pr-fast-follow/audit.py",
     "verification/experiments/proof-assembly-line/replay.py",
     "verification/findings.md",
     "verification/generated-observers/campaign.py",
@@ -1368,24 +1369,24 @@
     {
       "index": 38,
       "started": "2026-12-01T03:34:20.601Z",
-      "ended": "2026-12-01T08:47:18.431Z",
+      "ended": "2026-12-01T09:07:42.857Z",
       "turns": 2,
-      "api_calls": 172,
+      "api_calls": 204,
       "usage": {
-        "input_tokens": 656175,
-        "output_tokens": 110828,
-        "cache_read_input_tokens": 49265280,
+        "input_tokens": 667865,
+        "output_tokens": 131404,
+        "cache_read_input_tokens": 62546304,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 398916
+      "peak_context_tokens": 428313
     }
   ],
   "log": {
-    "sha256": "6c3fba5bff350a0a6947b5b002c25612d7a7336166ffd299457b87f2a0179017",
-    "bytes": 147724698,
-    "lines": 71737,
-    "gzip_bytes": 26897744,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/6c3fba5bff350a0a6947b5b002c25612d7a7336166ffd299457b87f2a0179017.jsonl.gz"
+    "sha256": "f3c514f7d6cae83f2e797da0586aec0233a192312b71e4bb05fdb51a58f50a8a",
+    "bytes": 148052728,
+    "lines": 72001,
+    "gzip_bytes": 26947249,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/f3c514f7d6cae83f2e797da0586aec0233a192312b71e4bb05fdb51a58f50a8a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5831,6 +5832,14 @@
       "summary": "Distinguish Jupiter cleanup contracts (verification pending)",
       "body": "Jupiter #6281 contradicted the prediction that an annotated AfterEach method always runs after cancellation in a BeforeEachCallback. Its shipped execution method treats extension cleanup separately. Frozen job 7976ad14 observes both cleanup APIs in one test. Job 94646c9f checks independent JUnit output roots for distinct draws, with the repeated-draw isolation question still open. The verified Spring AOP runtime releases job 0b62508e for the original pointcut callbacks.\n\nA corrected Vavr caller previously made publication reject its earlier legitimate readback. The publisher now checks any changed caller against the original job revision, preserves the first execution and uses the current caller for scoring. All ten project regressions passed, including a wrong-source rejection. The complete setup record contains all six new verified runtimes.",
       "log_sha256": "6c3fba5bff350a0a6947b5b002c25612d7a7336166ffd299457b87f2a0179017"
+    },
+    {
+      "change_id": "mrzytxqnzptnqmpvpvkukrkysyymoxqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish all 50 Java fast-follow proof reviews",
+      "body": "Across the 233 frozen brief claims the change-plan route established 215 paired histories, refuted two and left 16 open. The original JVMs produced 436 side observations for these claims. Three separately registered follow-up histories also qualified. Jupiter #6281 skipped the annotated AfterEach method on cancellation in either registration order, while an extension AfterEachCallback still ran. Jackson retained an unexpected extra parent field-name callback alongside its narrower successful projection. The three Caffeine cases, the repeated-draw JUnit isolation claim and every wider public-input obligation retain their actual scope.\n\nAll 47 current proof jobs passed. The 65 attempts include the original failed AssertJ attribution, and every first receipt remains available. The independent audit matched 621 output files (8,460,092 bytes) to their collector digests and sizes. All 50 reviews reopened through the public command, 1,280 local review links and 54 campaign index links resolved, and all 84 affected Python suites passed. The final publisher also validated the additional Gradle runtime receipts and the immutable revision labels.",
+      "log_sha256": "f3c514f7d6cae83f2e797da0586aec0233a192312b71e4bb05fdb51a58f50a8a"
     }
   ],
   "logs": {
@@ -7212,6 +7221,12 @@
       "bytes": 134989923,
       "lines": 65328,
       "gzip_bytes": 24573850,
+      "url": null
+    },
+    "f3c514f7d6cae83f2e797da0586aec0233a192312b71e4bb05fdb51a58f50a8a": {
+      "bytes": 148052728,
+      "lines": 72001,
+      "gzip_bytes": 26947249,
       "url": null
     },
     "f411f36a5ad6cae23b19871cf2ac5a57343b7b9f88f0b9781d9ac1d771cf3ad4": {

@@ -2,9 +2,9 @@
 
 Middle abbreviation should avoid splitting UTF-16 surrogate pairs at either retained boundary.
 
-**Parent.** The original JVM returned `{"return": "[97, 55357, 46, 99]"}`.
+**Parent `e0394dccff43`.** The original JVM returned `{"return": "[97, 55357, 46, 99]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[97, 46, 99]"}`.
+**Landed revision `4c83821cf01b`.** The original JVM returned `{"return": "[97, 46, 99]"}`.
 
 [Landed comparison](https://github.com/apache/commons-lang/compare/e0394dccff43d878051c7cbcbf3255b47858a439...4c83821cf01bfd13314ffb6a026b9c2e96fd2b63) · [Submitted PR](https://github.com/apache/commons-lang/pull/1758) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

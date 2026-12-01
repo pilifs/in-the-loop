@@ -2,9 +2,9 @@
 
 Printing a simulator report to the console should flush the completed report and leave the process output stream usable.
 
-**Parent.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.
+**Parent `37b9bd971a12`.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.
 
-**Submitted revision.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.
+**Landed revision `b1a39030476a`.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.
 
 [Landed comparison](https://github.com/ben-manes/caffeine/compare/37b9bd971a122eb36f0dcd13c80deb263df1f935...b1a39030476a7667bc1b78de687d901686d93618) · [Submitted PR](https://github.com/ben-manes/caffeine/pull/1990) · [Registered plan](plan.json) · [Recorded setup](../../../../../setups/java-pr-fast-follow/setup-record.json)
 

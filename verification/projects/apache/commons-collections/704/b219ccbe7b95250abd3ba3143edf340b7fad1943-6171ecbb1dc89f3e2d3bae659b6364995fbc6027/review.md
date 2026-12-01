@@ -2,9 +2,9 @@
 
 Reading an integer with a default function should preserve the full 32-bit value, including when a map entry is present.
 
-**Parent.** The original JVM returned `{"return": "-24,[]"}`.
+**Parent `b219ccbe7b95`.** The original JVM returned `{"return": "-24,[]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "1000,[]"}`.
+**Landed revision `6171ecbb1dc8`.** The original JVM returned `{"return": "1000,[]"}`.
 
 [Landed comparison](https://github.com/apache/commons-collections/compare/b219ccbe7b95250abd3ba3143edf340b7fad1943...6171ecbb1dc89f3e2d3bae659b6364995fbc6027) · [Submitted PR](https://github.com/apache/commons-collections/pull/704) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

@@ -2,9 +2,9 @@
 
 Copying a file onto itself should return zero without truncating the source, including when the two paths name the same file.
 
-**Parent.** The original JVM returned `{"return": "0,[],[]"}`.
+**Parent `ef3426f03306`.** The original JVM returned `{"return": "0,[],[]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "0,[65, 0, 66],[65, 0, 66]"}`.
+**Landed revision `797dd5bcd6d3`.** The original JVM returned `{"return": "0,[65, 0, 66],[65, 0, 66]"}`.
 
 [Landed comparison](https://github.com/spring-projects/spring-framework/compare/ef3426f033060917e38d519c43dc47f30c036774...797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1) · [Submitted PR](https://github.com/spring-projects/spring-framework/pull/37718) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

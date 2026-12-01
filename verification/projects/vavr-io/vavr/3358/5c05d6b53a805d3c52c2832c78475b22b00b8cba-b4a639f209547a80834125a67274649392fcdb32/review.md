@@ -2,9 +2,9 @@
 
 Deduplicating a priority queue by a supplied equivalence comparator should preserve the receiver’s ordering among the retained representatives.
 
-**Parent.** The original JVM returned `{"return": "[2, 1]"}`.
+**Parent `5c05d6b53a80`.** The original JVM returned `{"return": "[2, 1]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[1, 2]"}`.
+**Landed revision `b4a639f20954`.** The original JVM returned `{"return": "[1, 2]"}`.
 
 [Landed comparison](https://github.com/vavr-io/vavr/compare/5c05d6b53a805d3c52c2832c78475b22b00b8cba...b4a639f209547a80834125a67274649392fcdb32) · [Submitted PR](https://github.com/vavr-io/vavr/pull/3358) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

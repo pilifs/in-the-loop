@@ -2,9 +2,9 @@
 
 Searching for the last occurrence of a slice should acquire the slice only once, including for a one-shot Iterable.
 
-**Parent.** The original JVM returned `{"return": "IllegalStateException,2"}`.
+**Parent `607177756008`.** The original JVM returned `{"return": "IllegalStateException,2"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "3,1"}`.
+**Landed revision `6d4ac13c4485`.** The original JVM returned `{"return": "3,1"}`.
 
 [Landed comparison](https://github.com/vavr-io/vavr/compare/607177756008736c272fc42bd371c0761eb3ab07...6d4ac13c448599ebfe36512a4cae7c00c6f861fe) · [Submitted PR](https://github.com/vavr-io/vavr/pull/3353) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

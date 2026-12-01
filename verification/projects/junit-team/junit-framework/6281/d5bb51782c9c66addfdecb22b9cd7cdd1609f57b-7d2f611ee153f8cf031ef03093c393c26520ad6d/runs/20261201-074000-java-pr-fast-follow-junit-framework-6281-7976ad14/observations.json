@@ -1,0 +1,106 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "99cea5f33b2e8a53564177f665d51183cab43c890fe486fdbfaed1e14c115903",
+  "runtimeSha256": "a43fde92f9691fcf3a9b676742e4d92e358c992ff611f82e0c6318e92fd94a89",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "75a5f59c279660a48e8ea59d48b1213aa67a8cc2050a14c1ad06ad04ef31a2ef"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$A.class": "7e98a407d822db8e7abdfb7c4b981b88ed86eb810f51fe44afad35fc31278f48",
+        "PublicCaller$AB.class": "26368cbbcb88316e3da0c9edff116f072eac43b3e5adb2e684656a3ab4febe92",
+        "PublicCaller$AWithAfter.class": "64d68d97f938cb911a1f0f674bf8e286672fa06f3642a6a7cd4bbb94a6fff478",
+        "PublicCaller$B.class": "a411583833df217c2c32c29d77397f65b30814571a05b97f8cdc6a4fe7fddb4c",
+        "PublicCaller$BA.class": "39966893093c6307b95b5ceb781eb03db10788bc0838f5a96a0b64300180787a",
+        "PublicCaller$Base.class": "d2eabf8da61a3719ee338f7ae40825e350c02ec53f23086bc8c22decddd2d3d4",
+        "PublicCaller$WithCallback.class": "6703da059127cd443ac70db07362ab1e1403201181468da8f750cab638aca3c2",
+        "PublicCaller.class": "b8da2ed0fbc245e6dd79c7d1077d0ad8d908223e72b2edf6be0344c9d09d0990",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[A-in, A-out, B, test, after]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[B, A-in, A-out, test, after]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[A-in, A-out, B, test, after]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[A-in, A-out, B, T-in, T-out, after]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "[A-in, A-out, B, test, after, after-callback]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[A-in, A-out]"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[B, A-in, A-out]"
+          },
+          "prediction": "refuted"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[A-in, A-out, B, test, after]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[A-in, A-out, B, T-in, T-out, after]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "[A-in, A-out, after-callback]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -2,9 +2,9 @@
 
 Recursive assertions should visit elements of ordinary Iterable implementations with the same policy controls as other containers.
 
-**Parent.** The original JVM returned `{"return": "passed,[]"}`.
+**Parent `74383c3c521f`.** The original JVM returned `{"return": "passed,[]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "items.[1],[good, bad]"}`.
+**Landed revision `c7c7e93047ce`.** The original JVM returned `{"return": "items.[1],[good, bad]"}`.
 
 [Landed comparison](https://github.com/assertj/assertj/compare/74383c3c521fca354d3f2913d9e47b6b717f7a94...c7c7e93047ce934f3daf575f53a4ecb47d02946d) · [Submitted PR](https://github.com/assertj/assertj/pull/4280) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

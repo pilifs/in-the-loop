@@ -2,9 +2,9 @@
 
 Starting a layout-wrapping encoder without a layout should report that configuration error before an event needs formatting.
 
-**Parent.** The original JVM returned `{"return": "0,NullPointerException"}`.
+**Parent `f4491a53f05d`.** The original JVM returned `{"return": "0,NullPointerException"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "1,null"}`.
+**Landed revision `92a42fede137`.** The original JVM returned `{"return": "1,null"}`.
 
 [Landed comparison](https://github.com/qos-ch/logback/compare/f4491a53f05db4298d4e53751597837933305daa...92a42fede1379244af6a6cf4a5c5a2924dba0537) · [Submitted PR](https://github.com/qos-ch/logback/pull/1052) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

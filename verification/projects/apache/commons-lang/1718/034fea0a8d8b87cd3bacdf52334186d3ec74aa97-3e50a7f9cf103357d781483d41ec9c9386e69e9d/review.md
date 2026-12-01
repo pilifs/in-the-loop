@@ -2,9 +2,9 @@
 
 A reverse search in a floating-point array should locate the last eligible NaN within the requested start bound.
 
-**Parent.** The original JVM returned `{"return": "-1,false"}`.
+**Parent `034fea0a8d8b`.** The original JVM returned `{"return": "-1,false"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "2,true"}`.
+**Landed revision `3e50a7f9cf10`.** The original JVM returned `{"return": "2,true"}`.
 
 [Landed comparison](https://github.com/apache/commons-lang/compare/034fea0a8d8b87cd3bacdf52334186d3ec74aa97...3e50a7f9cf103357d781483d41ec9c9386e69e9d) · [Submitted PR](https://github.com/apache/commons-lang/pull/1718) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

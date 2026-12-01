@@ -2,9 +2,9 @@
 
 In an HTML attribute, a hyphen or underscore after a legacy named reference should remain literal punctuation following the decoded character.
 
-**Parent.** The original JVM returned `{"return": "&copy-"}`.
+**Parent `444c5a5d9ebf`.** The original JVM returned `{"return": "&copy-"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "©-"}`.
+**Landed revision `cd22c55b4628`.** The original JVM returned `{"return": "©-"}`.
 
 [Landed comparison](https://github.com/jhy/jsoup/compare/444c5a5d9ebf958aa5e834841455bf74384b9297...cd22c55b4628e5bc4d02d46973df7cc57cd2493d) · [Submitted PR](https://github.com/jhy/jsoup/pull/2596) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

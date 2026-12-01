@@ -2,9 +2,11 @@
 
 The pool-size validation diagnostic should identify the actual rejected dynamic maximum factor.
 
-**Parent.** The original JVM returned `{"return": "2,key,bound"}`.
+**Parent `6c686ef812a7`.** The original JVM returned `{"return": "2,key,bound"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "0.5,key,bound"}`.
+**Landed revision `eb84c3c12895`.** The original JVM returned `{"return": "0.5,key,bound"}`.
+
+The additional runtime on both original revisions passed its offline setup operation `cef6c155fe9c`. [Runtime setup and artifact digests](runtime-setup.json)
 
 [Landed comparison](https://github.com/junit-team/junit-framework/compare/6c686ef812a7830217bbd8b75e9213aa78880352...eb84c3c12895b8346f6a9f2faa0f703720e199d7) · [Submitted PR](https://github.com/junit-team/junit-framework/pull/6111) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

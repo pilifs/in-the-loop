@@ -2,9 +2,9 @@
 
 Comparing a name that loses every character during cleaning should produce a phonetic comparison result without indexing an empty string.
 
-**Parent.** The original JVM returned `{"return": "StringIndexOutOfBoundsException"}`.
+**Parent `98eead1dcb3c`.** The original JVM returned `{"return": "StringIndexOutOfBoundsException"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "false"}`.
+**Landed revision `38087c0fc523`.** The original JVM returned `{"return": "false"}`.
 
 [Landed comparison](https://github.com/apache/commons-codec/compare/98eead1dcb3c469210f04832cfd309be46f680be...38087c0fc5233120a60c23de5318a4fb12ba648a) · [Submitted PR](https://github.com/apache/commons-codec/pull/448) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

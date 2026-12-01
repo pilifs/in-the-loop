@@ -2,9 +2,9 @@
 
 Inserting one node at multiple selected DOM positions should give each target the intended content and preserve observable sibling order.
 
-**Parent.** The original JVM returned `{"return": "absent"}`.
+**Parent `3c6e73f0fded`.** The original JVM returned `{"return": "absent"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "xaxb,x,true"}`.
+**Landed revision `25abf40684f5`.** The original JVM returned `{"return": "xaxb,x,true"}`.
 
 [Landed comparison](https://github.com/jhy/jsoup/compare/3c6e73f0fdede3679a05e41b4cb55a35b3c3ae94...25abf40684f598f93b1fdbb7ca80a99bf8107c94) · [Submitted PR](https://github.com/jhy/jsoup/pull/2567) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

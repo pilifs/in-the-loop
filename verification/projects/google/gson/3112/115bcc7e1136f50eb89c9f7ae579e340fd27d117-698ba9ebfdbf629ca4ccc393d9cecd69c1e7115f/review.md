@@ -2,9 +2,9 @@
 
 Collection serialization should consider the runtime adapter when the declared element type is a wildcard.
 
-**Parent.** The original JVM returned `{"return": "[{},{}]"}`.
+**Parent `115bcc7e1136`.** The original JVM returned `{"return": "[{},{}]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[\"s\",\"t\"]"}`.
+**Landed revision `698ba9ebfdbf`.** The original JVM returned `{"return": "[\"s\",\"t\"]"}`.
 
 [Landed comparison](https://github.com/google/gson/compare/115bcc7e1136f50eb89c9f7ae579e340fd27d117...698ba9ebfdbf629ca4ccc393d9cecd69c1e7115f) · [Submitted PR](https://github.com/google/gson/pull/3112) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

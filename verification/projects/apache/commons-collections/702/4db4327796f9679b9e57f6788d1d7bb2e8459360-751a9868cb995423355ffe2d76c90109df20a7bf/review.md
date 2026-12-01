@@ -2,9 +2,9 @@
 
 An ordered properties object should keep its key enumeration consistent with its mappings when a computation removes a key.
 
-**Parent.** The original JVM returned `{"return": "null,null,1,[a, b],[a, b]"}`.
+**Parent `4db4327796f9`.** The original JVM returned `{"return": "null,null,1,[a, b],[a, b]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "null,null,1,[b],[b, a]"}`.
+**Landed revision `751a9868cb99`.** The original JVM returned `{"return": "null,null,1,[b],[b, a]"}`.
 
 [Landed comparison](https://github.com/apache/commons-collections/compare/4db4327796f9679b9e57f6788d1d7bb2e8459360...751a9868cb995423355ffe2d76c90109df20a7bf) · [Submitted PR](https://github.com/apache/commons-collections/pull/702) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

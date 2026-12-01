@@ -2,9 +2,9 @@
 
 A filtering parser retaining non-null path elements should expose each included scalar under its correct property name.
 
-**Parent.** The original JVM returned `{"return": "[START_OBJECT, 2, END_OBJECT, EOF]"}`.
+**Parent `2c6141a99160`.** The original JVM returned `{"return": "[START_OBJECT, 2, END_OBJECT, EOF]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"}`.
+**Landed revision `7083c4c1f292`.** The original JVM returned `{"return": "[START_OBJECT, b, 2, END_OBJECT, EOF]"}`.
 
 [Landed comparison](https://github.com/FasterXML/jackson-core/compare/2c6141a9916040d9013e0490d0d7859b63c11f76...7083c4c1f292bd285a083f493739ee3f4e42a006) · [Submitted PR](https://github.com/fasterxml/jackson-core/pull/1846) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

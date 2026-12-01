@@ -2,9 +2,9 @@
 
 Filtering the only member of a singleton container should leave an empty array when singleton unwrapping is enabled.
 
-**Parent.** The original JVM returned `{"return": "read error"}`.
+**Parent `e47547ce754c`.** The original JVM returned `{"return": "read error"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"}`.
+**Landed revision `b63b8749041d`.** The original JVM returned `{"return": "[START_OBJECT, a, 1, v, START_ARRAY, END_ARRAY, END_OBJECT]"}`.
 
 [Landed comparison](https://github.com/FasterXML/jackson-databind/compare/e47547ce754ca3f2bb2d588e72f93ead778038e6...b63b8749041d31159c24d46018559bdcc23dc3a9) · [Submitted PR](https://github.com/fasterxml/jackson-databind/pull/6454) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

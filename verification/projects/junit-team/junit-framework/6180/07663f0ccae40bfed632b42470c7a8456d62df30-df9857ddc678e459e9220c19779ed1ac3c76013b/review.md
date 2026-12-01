@@ -2,9 +2,11 @@
 
 A Jupiter locale override should restore the original general, DISPLAY and FORMAT defaults after test execution.
 
-**Parent.** The original JVM returned `{"return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"}`.
+**Parent `07663f0ccae4`.** The original JVM returned `{"return": "de-DE,de-DE,de-DE|en-US,en-US,en-US|0"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|0"}`.
+**Landed revision `df9857ddc678`.** The original JVM returned `{"return": "de-DE,de-DE,de-DE|en-US,fr-FR,ja-JP|0"}`.
+
+The additional runtime on both original revisions passed its offline setup operation `39c0aab23aa6`. [Runtime setup and artifact digests](runtime-setup.json)
 
 [Landed comparison](https://github.com/junit-team/junit-framework/compare/07663f0ccae40bfed632b42470c7a8456d62df30...df9857ddc678e459e9220c19779ed1ac3c76013b) · [Submitted PR](https://github.com/junit-team/junit-framework/pull/6180) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

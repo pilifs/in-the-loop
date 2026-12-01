@@ -2,9 +2,9 @@
 
 A relative :has() selector should find a descendant of a following sibling and preserve document order in the selection.
 
-**Parent.** The original JVM returned `{"return": "[]"}`.
+**Parent `922ee0113abc`.** The original JVM returned `{"return": "[]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[a]"}`.
+**Landed revision `da752cdcf8df`.** The original JVM returned `{"return": "[a]"}`.
 
 [Landed comparison](https://github.com/jhy/jsoup/compare/922ee0113abc7c450819b07c3330b865d7961b84...da752cdcf8df5e960c8d51335263424147efdddd) · [Submitted PR](https://github.com/jhy/jsoup/pull/2610) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

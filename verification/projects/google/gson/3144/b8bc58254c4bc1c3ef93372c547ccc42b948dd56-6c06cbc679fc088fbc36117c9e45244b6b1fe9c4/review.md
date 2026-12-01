@@ -2,9 +2,9 @@
 
 The URI and URL adapters should distinguish the JSON null token from the four-letter string that spells null.
 
-**Parent.** The original JVM returned `{"return": "absent"}`.
+**Parent `b8bc58254c4b`.** The original JVM returned `{"return": "absent"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "false:null"}`.
+**Landed revision `6c06cbc679fc`.** The original JVM returned `{"return": "false:null"}`.
 
 [Landed comparison](https://github.com/google/gson/compare/b8bc58254c4bc1c3ef93372c547ccc42b948dd56...6c06cbc679fc088fbc36117c9e45244b6b1fe9c4) · [Submitted PR](https://github.com/google/gson/pull/3144) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

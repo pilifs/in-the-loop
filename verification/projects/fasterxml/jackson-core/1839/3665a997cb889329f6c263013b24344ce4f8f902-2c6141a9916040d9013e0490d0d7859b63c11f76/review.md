@@ -2,9 +2,9 @@
 
 A filtering generator should expose the correct child filter for each array element when the caller starts an object.
 
-**Parent.** The original JVM returned `{"return": "[A=inherited, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"}`.
+**Parent `3665a997cb88`.** The original JVM returned `{"return": "[A=inherited, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[A=none, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"}`.
+**Landed revision `2c6141a99160`.** The original JVM returned `{"return": "[A=none, B=all]|[START_ARRAY, START_OBJECT, END_OBJECT, END_ARRAY]"}`.
 
 [Landed comparison](https://github.com/FasterXML/jackson-core/compare/3665a997cb889329f6c263013b24344ce4f8f902...2c6141a9916040d9013e0490d0d7859b63c11f76) · [Submitted PR](https://github.com/fasterxml/jackson-core/pull/1839) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

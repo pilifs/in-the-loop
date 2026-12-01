@@ -2,9 +2,9 @@
 
 A stream failure while reading a registered tree deserializer’s input should reach the adapter caller as the original checked IOException.
 
-**Parent.** The original JVM returned `{"return": "JsonIOException/sentinel,0"}`.
+**Parent `6c06cbc679fc`.** The original JVM returned `{"return": "JsonIOException/sentinel,0"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "sentinel,0"}`.
+**Landed revision `c616243d1d78`.** The original JVM returned `{"return": "sentinel,0"}`.
 
 [Landed comparison](https://github.com/google/gson/compare/6c06cbc679fc088fbc36117c9e45244b6b1fe9c4...c616243d1d78c0466b53be39f893094ebb7c6918) · [Submitted PR](https://github.com/google/gson/pull/3130) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

@@ -2,9 +2,9 @@
 
 Stopping an output-stream appender should finish the encoded stream and stop the encoder.
 
-**Parent.** The original JVM returned `{"return": "HXF,false,true,[footer, close]|HXF,false,false,[footer, close, stop:true]"}`.
+**Parent `1c6f0bd52888`.** The original JVM returned `{"return": "HXF,false,true,[footer, close]|HXF,false,false,[footer, close, stop:true]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"}`.
+**Landed revision `564e55695d01`.** The original JVM returned `{"return": "HXF,false,false,[footer, close, stop:true]|HXF,false,false,[footer, close, stop:true, stop:false]"}`.
 
 [Landed comparison](https://github.com/qos-ch/logback/compare/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3...564e55695d01fe9aea9c14f28997f53e79f2c610) · [Submitted PR](https://github.com/qos-ch/logback/pull/1072) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

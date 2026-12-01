@@ -2,9 +2,9 @@
 
 Parsing and serializing HTML should respect the element-specific initial newline and null-character rules at the DOM boundary.
 
-**Parent.** The original JVM returned `{"return": "[10, 65]"}`.
+**Parent `1eb02ea3948e`.** The original JVM returned `{"return": "[10, 65]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[65]"}`.
+**Landed revision `fcdb20f8f059`.** The original JVM returned `{"return": "[65]"}`.
 
 [Landed comparison](https://github.com/jhy/jsoup/compare/1eb02ea3948ea7bc2aaac4019f615736f266828f...fcdb20f8f059b86a3ce1fc39bd93c8eed5e8893e) · [Submitted PR](https://github.com/jhy/jsoup/pull/2616) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

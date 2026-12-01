@@ -2,9 +2,9 @@
 
 Converting a floating-point number to an integral target should reject a value that falls outside the target’s range.
 
-**Parent.** The original JVM returned `{"return": "Long/9223372036854775807"}`.
+**Parent `e52815a5cbb0`.** The original JVM returned `{"return": "Long/9223372036854775807"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "IllegalArgumentException"}`.
+**Landed revision `a13ae0678b35`.** The original JVM returned `{"return": "IllegalArgumentException"}`.
 
 [Landed comparison](https://github.com/spring-projects/spring-framework/compare/e52815a5cbb01bc9f3a585f1425644091f38d820...a13ae0678b35b4d676f47ce3b05c0acae8b38163) · [Submitted PR](https://github.com/spring-projects/spring-framework/pull/37586) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

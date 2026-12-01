@@ -2,9 +2,9 @@
 
 Reading a bit field that includes the sign bit should return its unsigned field value where the return type can represent it.
 
-**Parent.** The original JVM returned `{"return": "-1"}`.
+**Parent `1a7ffb62400e`.** The original JVM returned `{"return": "-1"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "255"}`.
+**Landed revision `98dc24990bf9`.** The original JVM returned `{"return": "255"}`.
 
 [Landed comparison](https://github.com/apache/commons-lang/compare/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c...98dc24990bf93234cf63ed5c5dd43a4f07847baa) · [Submitted PR](https://github.com/apache/commons-lang/pull/1749) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

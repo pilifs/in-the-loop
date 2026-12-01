@@ -2,9 +2,9 @@
 
 Moving URI assertions to the shared base class should preserve fragment matching, assertion failures and the returned chaining receiver.
 
-**Parent.** The original JVM returned `{"return": "absence,true"}`.
+**Parent `01230a16a281`.** The original JVM returned `{"return": "absence,true"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "absence,true"}`.
+**Landed revision `ef7ca9655ec8`.** The original JVM returned `{"return": "absence,true"}`.
 
 [Landed comparison](https://github.com/assertj/assertj/compare/01230a16a2812f8596974c09b4fee9a128c556c0...ef7ca9655ec8200a072cc4bc2f81a1e1944927f3) · [Submitted PR](https://github.com/assertj/assertj/pull/4423) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

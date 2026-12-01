@@ -2,9 +2,9 @@
 
 Resolving an alias to a different target should validate the new binding through the registry’s existing alias check.
 
-**Parent.** The original JVM returned `{"return": "[],bean,bean,false"}`.
+**Parent `393e5c4b14ba`.** The original JVM returned `{"return": "[],bean,bean,false"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[bean/a],bean,bean,false"}`.
+**Landed revision `62c0f6f59e6b`.** The original JVM returned `{"return": "[bean/a],bean,bean,false"}`.
 
 [Landed comparison](https://github.com/spring-projects/spring-framework/compare/393e5c4b14baa4f56692299178d1fc9b6a7088fc...62c0f6f59e6be8cd4f20046cceceb5b31f56f63c) · [Submitted PR](https://github.com/spring-projects/spring-framework/pull/37585) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

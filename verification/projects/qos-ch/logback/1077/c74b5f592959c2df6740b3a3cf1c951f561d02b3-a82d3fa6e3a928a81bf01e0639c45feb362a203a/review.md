@@ -2,9 +2,9 @@
 
 Punctuation in literal filename components should match itself in the regular expression that recognizes an archive and extracts its index.
 
-**Parent.** The original JVM returned `{"return": "miss"}`.
+**Parent `c74b5f592959`.** The original JVM returned `{"return": "miss"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "1,7"}`.
+**Landed revision `a82d3fa6e3a9`.** The original JVM returned `{"return": "1,7"}`.
 
 [Landed comparison](https://github.com/qos-ch/logback/compare/c74b5f592959c2df6740b3a3cf1c951f561d02b3...a82d3fa6e3a928a81bf01e0639c45feb362a203a) · [Submitted PR](https://github.com/qos-ch/logback/pull/1077) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

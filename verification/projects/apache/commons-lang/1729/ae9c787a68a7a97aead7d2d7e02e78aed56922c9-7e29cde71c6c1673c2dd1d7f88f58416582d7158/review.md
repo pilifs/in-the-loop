@@ -2,9 +2,9 @@
 
 Filtering for decimal digits should retain supplementary Unicode digits as whole code points in encounter order.
 
-**Parent.** The original JVM returned `{"return": "[57],1"}`.
+**Parent `ae9c787a68a7`.** The original JVM returned `{"return": "[57],1"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[120783, 57],3"}`.
+**Landed revision `7e29cde71c6c`.** The original JVM returned `{"return": "[120783, 57],3"}`.
 
 [Landed comparison](https://github.com/apache/commons-lang/compare/ae9c787a68a7a97aead7d2d7e02e78aed56922c9...7e29cde71c6c1673c2dd1d7f88f58416582d7158) · [Submitted PR](https://github.com/apache/commons-lang/pull/1729) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

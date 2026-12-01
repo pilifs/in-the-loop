@@ -2,9 +2,9 @@
 
 A POJO node wrapping a JDK integral Number should expose its exact decimal value on conversion.
 
-**Parent.** The original JVM returned `{"return": "9007199254740992"}`.
+**Parent `b2ab08ea9d80`.** The original JVM returned `{"return": "9007199254740992"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "9007199254740993"}`.
+**Landed revision `66ade1767434`.** The original JVM returned `{"return": "9007199254740993"}`.
 
 [Landed comparison](https://github.com/FasterXML/jackson-databind/compare/b2ab08ea9d8021c2bee036951bbaae2b44402f59...66ade176743438d3b8247348465aa31eb95e24f7) · [Submitted PR](https://github.com/fasterxml/jackson-databind/pull/6479) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

@@ -2,9 +2,9 @@
 
 A generator using a custom quote delimiter should request the underlying text from a pre-serialized name or value so it can apply that delimiter.
 
-**Parent.** The original JVM returned `{"return": "'green'|true|none,quoted"}`.
+**Parent `d5111cba1d28`.** The original JVM returned `{"return": "'green'|true|none,quoted"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "'green'|true|none,raw"}`.
+**Landed revision `2d37cb842e1d`.** The original JVM returned `{"return": "'green'|true|none,raw"}`.
 
 [Landed comparison](https://github.com/FasterXML/jackson-core/compare/d5111cba1d2869cd1add583da3ddee1c83617d0c...2d37cb842e1dd2d02c76b8ed2f2266874891d1fb) · [Submitted PR](https://github.com/fasterxml/jackson-core/pull/1838) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 
@@ -73,7 +73,7 @@ Falsifier — Only one slot honors the raw-text route after the fix, the field/v
 
 Independent control — q3
 
-The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — qualify both original JVM readbacks. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/221d4a332f4f848ecc8bd9478e4123b456edc32fec73705be03610f2272f5ea6.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json)
+The change plan reports **open** for this enumerated pair of caller histories. First unresolved operation — Compare the parent readback for ['4'] with the registered prediction. Expected {'return': "{'green':'green'}|true|quoted,quoted"}, observed {'return': "{'green':'green'}|true|both,quoted"}. [Qualification receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/221d4a332f4f848ecc8bd9478e4123b456edc32fec73705be03610f2272f5ea6.json) · [Change plan](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/result.json)
 
 - **parent** · finite original JVM · unexpected difference. {"return": "{'green':'green'}|true|both,quoted"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
 - **fix** · finite original JVM · matched. {"return": "{'green':'green'}|true|raw,raw"} [Evidence](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/observations.json)
@@ -125,11 +125,13 @@ The changed-method denominator is unknown.
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 25.9 minutes after submission.
 
+Attempt `20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8` used an earlier registration. [Original execution](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/execution.json)
+
 [Change-plan attempt 20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8/change-plan/result.json)
 
 [`20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8.json)
 
-The change-plan attempt `20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692` first stopped at qualify both original JVM readbacks. [Original receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/221d4a332f4f848ecc8bd9478e4123b456edc32fec73705be03610f2272f5ea6.json)
+The change-plan attempt `20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692` first stopped at Compare the parent readback for ['4'] with the registered prediction. Expected {'return': "{'green':'green'}|true|quoted,quoted"}, observed {'return': "{'green':'green'}|true|both,quoted"}. [Original receipt](runs/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692/change-plan/receipts/221d4a332f4f848ecc8bd9478e4123b456edc32fec73705be03610f2272f5ea6.json)
 
 [`20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692` job specification](../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692.json)
 

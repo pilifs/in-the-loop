@@ -2,9 +2,9 @@
 
 The floating-point varargs extrema should select the same signed zero as the JDK extrema in either argument order.
 
-**Parent.** The original JVM returned `{"return": "8000000000000000,8000000000000000"}`.
+**Parent `c3e09d34864d`.** The original JVM returned `{"return": "8000000000000000,8000000000000000"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "0,8000000000000000"}`.
+**Landed revision `aafee70bfdfc`.** The original JVM returned `{"return": "0,8000000000000000"}`.
 
 [Landed comparison](https://github.com/apache/commons-lang/compare/c3e09d34864d434ad671944d693d67ee07206cfc...aafee70bfdfc7617ed509b54e3971441a3a5f57d) · [Submitted PR](https://github.com/apache/commons-lang/pull/1733) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

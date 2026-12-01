@@ -2,9 +2,9 @@
 
 Weighted eviction accounting should keep the full sum when individually valid item weights together exceed the signed-int limit.
 
-**Parent.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.
+**Parent `ca8d5a554f31`.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.
 
-**Submitted revision.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.
+**Landed revision `a9454a0486cb`.** Open. Configure the pinned Caffeine build with its required JDK 26. Setup recorded no matching local toolchain.
 
 [Landed comparison](https://github.com/ben-manes/caffeine/compare/ca8d5a554f31312008fb69e6f2448dc5787ec575...a9454a0486cbd6e4949ff42eb2801e3b759b56fc) · [Submitted PR](https://github.com/ben-manes/caffeine/pull/1982) · [Registered plan](plan.json) · [Recorded setup](../../../../../setups/java-pr-fast-follow/setup-record.json)
 

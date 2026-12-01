@@ -2,9 +2,9 @@
 
 A delegating varargs creator should receive the deserialized array as its fixed argument with element boundaries intact.
 
-**Parent.** The original JVM returned `{"return": "1,String=a,Integer=1"}`.
+**Parent `7a28c809d8ba`.** The original JVM returned `{"return": "1,String=a,Integer=1"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "2,String=a,Integer=1"}`.
+**Landed revision `d26cb644d4d9`.** The original JVM returned `{"return": "2,String=a,Integer=1"}`.
 
 [Landed comparison](https://github.com/FasterXML/jackson-databind/compare/7a28c809d8ba6472b08a18e65c7a2fb5c2ca13bb...d26cb644d4d9f914106462f77952e7d3e0af041c) · [Submitted PR](https://github.com/fasterxml/jackson-databind/pull/6427) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

@@ -2,9 +2,9 @@
 
 Difference and intersection results should remain usable as persistent ordered sets through subsequent removals and unions.
 
-**Parent.** The original JVM returned `{"return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|IllegalStateException"}`.
+**Parent `d8c77137bf2a`.** The original JVM returned `{"return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|IllegalStateException"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"}`.
+**Landed revision `37a9398bec81`.** The original JVM returned `{"return": "[6, 10, 11, 20, 23, 28, 31, 42, 56]|true|[6, 10, 11, 20, 23, 28, 31, 42, 56]"}`.
 
 [Landed comparison](https://github.com/vavr-io/vavr/compare/d8c77137bf2aea80fe918ef2861584725e84bf5d...37a9398bec81f288ae789b65d974a851d25c3704) · [Submitted PR](https://github.com/vavr-io/vavr/pull/3355) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

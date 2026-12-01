@@ -2,9 +2,9 @@
 
 Tree serialization should accept finite BigDecimal and BigInteger values even when converting them to double would overflow.
 
-**Parent.** The original JVM returned `{"return": "rejected"}`.
+**Parent `c22b2dcf2a28`.** The original JVM returned `{"return": "rejected"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "true,true,1E+400"}`.
+**Landed revision `fdb93ae603b2`.** The original JVM returned `{"return": "true,true,1E+400"}`.
 
 [Landed comparison](https://github.com/google/gson/compare/c22b2dcf2a287da45d1d341dc3144cbdfa26fafc...fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab) · [Submitted PR](https://github.com/google/gson/pull/3035) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

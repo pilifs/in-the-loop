@@ -2,9 +2,9 @@
 
 Reading a decimal token as a float should leave the original precision available to a later double getter.
 
-**Parent.** The original JVM returned `{"return": "true,3fb99999a0000000"}`.
+**Parent `fe1625a9d568`.** The original JVM returned `{"return": "true,3fb99999a0000000"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "true,3fb999999999999a"}`.
+**Landed revision `dfd3a5f6f098`.** The original JVM returned `{"return": "true,3fb999999999999a"}`.
 
 [Landed comparison](https://github.com/FasterXML/jackson-core/compare/fe1625a9d56849b459501488c484343e767ac2ab...dfd3a5f6f09810759836313530d3fcf2d36e0789) · [Submitted PR](https://github.com/fasterxml/jackson-core/pull/1818) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

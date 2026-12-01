@@ -2,9 +2,9 @@
 
 Probing an inner iterator should preserve the elements of the outer concatenation that follow it.
 
-**Parent.** The original JVM returned `{"return": "[1, 2],false"}`.
+**Parent `8a8e055575e6`.** The original JVM returned `{"return": "[1, 2],false"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "[1, 2, 3, 4],false"}`.
+**Landed revision `e57be79979c9`.** The original JVM returned `{"return": "[1, 2, 3, 4],false"}`.
 
 [Landed comparison](https://github.com/vavr-io/vavr/compare/8a8e055575e649bb53b7978a0ac565e3fccee20b...e57be79979c946de8bb66eace3b0d6e416ee36b8) · [Submitted PR](https://github.com/vavr-io/vavr/pull/3387) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

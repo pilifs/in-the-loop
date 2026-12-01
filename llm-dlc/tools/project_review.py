@@ -157,8 +157,12 @@ def paired_claims(root, path, directory, plan, raw, observations):
         results[ident] = {"status": status, "job": raw["job"], "receipt": relative(evidence, directory),
                           "changePlan": relative(path, directory)}
         if status == "open":
-            results[ident]["firstOperation"] = str(node.get("reason") or node.get("firstOpenDependency")
-                                                  or "qualify both original JVM readbacks")
+            detail = node.get("reason")
+            for child in node.get("children", []):
+                if not detail and child.get("old") is not None and child["old"] != old:
+                    detail = (f"Compare the parent readback for {child['arguments']} with the registered prediction. "
+                              f"Expected {old}, observed {child['old']}")
+            results[ident]["firstOperation"] = str(detail or "qualify both original JVM readbacks")
     return results
 
 
@@ -352,8 +356,9 @@ def render(review):
             lines.append("- " + (question["question"] if isinstance(question, dict) else question))
         lines.append("")
     if primary:
+        labels = {"parent": "Parent", "fix": "Landed revision" if review["kind"] == "landed" else "Submitted revision"}
         for side, row in primary["sides"].items():
-            label = "Parent" if side == "parent" else "Submitted revision"
+            label = f"{labels[side]} `{review['revisions'][side][:12]}`"
             if row["kind"] == "qualified counterexample":
                 witness = next(iter(row.get("witness") or []), {})
                 lines.append(f"**{label}.** The checker found a counterexample at `{witness.get('input', 'the recorded input')}`. "
@@ -366,6 +371,9 @@ def render(review):
             else:
                 lines.append(f"**{label}.** Open. {row.get('blocker', '')}")
             lines.append("")
+    if extra := review.get("runtimeSetup"):
+        lines += [f"The additional runtime on both original revisions passed its offline setup operation "
+                  f"`{extra['key'][:12]}`. [Runtime setup and artifact digests]({extra['record']})", ""]
     setup_link = (" · [Setup and original bytes](handoff.json)" if review.get("setup") else
                   f" · [Recorded setup]({review['setupRecord']})" if review.get("setupRecord") else "")
     lines += [
@@ -457,6 +465,22 @@ def publish(root, pair, view):
     directory = root / folder(pair)
     review = collect(root, pair, view)
     plan = load(directory / "plan.json")
+    if extra := plan.get("route", {}).get("runtimeReceipt"):
+        job = next((j for j in view["jobs"] if j["id"] == extra["job"]), {})
+        resolution = JobOutput(root, extra["job"], job.get("result"))
+        public = resolution.output(extra["receipt"])
+        if digest(public) != extra["sha256"]:
+            raise Problem("additional runtime receipt differs from the frozen registration")
+        receipt = json.loads(public)
+        subject = receipt["operation"]["describes"]
+        if (job_setup.shows_ready(receipt, extra["key"], "builds") or subject["revisions"] != plan["revisions"]
+                or subject["case"] != pair["setup"]["case"] or receipt["resolvedBy"]["job"] != extra["job"]):
+            raise Problem("additional runtime receipt does not qualify this comparison")
+        projection = {**extra, "jobReceiptSha256": digest(resolution.raw), "case": subject["case"],
+                      "revisions": subject["revisions"], "level": receipt["level"], "state": receipt["state"],
+                      "lock": receipt["lock"], "outputs": receipt["offline"]["outputs"]}
+        write(directory / "runtime-setup.json", projection)
+        review["runtimeSetup"] = {"key": extra["key"], "record": "runtime-setup.json"}
     if limitation := plan.get("setupLimitation"):
         refs = []
         for item in limitation.get("receipts", []):

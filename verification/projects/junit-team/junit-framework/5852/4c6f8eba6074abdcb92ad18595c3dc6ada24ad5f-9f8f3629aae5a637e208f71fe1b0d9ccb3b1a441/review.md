@@ -2,9 +2,11 @@
 
 Each CsvSource value-array element should supply an independent CSV input, even when a quote would continue across the join between elements.
 
-**Parent.** The original JVM returned `{"return": "1/0|[[a, b\nc, d]]"}`.
+**Parent `4c6f8eba6074`.** The original JVM returned `{"return": "1/0|[[a, b\nc, d]]"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "2/0|[[a, b], [c', d]]"}`.
+**Landed revision `9f8f3629aae5`.** The original JVM returned `{"return": "2/0|[[a, b], [c', d]]"}`.
+
+The additional runtime on both original revisions passed its offline setup operation `bca94f21da3a`. [Runtime setup and artifact digests](runtime-setup.json)
 
 [Landed comparison](https://github.com/junit-team/junit-framework/compare/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f...9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441) · [Submitted PR](https://github.com/junit-team/junit-framework/pull/5852) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

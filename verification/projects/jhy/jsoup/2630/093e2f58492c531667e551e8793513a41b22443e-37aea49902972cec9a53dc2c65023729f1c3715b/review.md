@@ -2,9 +2,9 @@
 
 HTML parsing should apply the foreign-name casing rules inside SVG and MathML while preserving the surrounding HTML behavior.
 
-**Parent.** The original JVM returned `{"return": "lineargradient,radialgradient,viewbox"}`.
+**Parent `093e2f58492c`.** The original JVM returned `{"return": "lineargradient,radialgradient,viewbox"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "linearGradient,radialGradient,viewBox"}`.
+**Landed revision `37aea4990297`.** The original JVM returned `{"return": "linearGradient,radialGradient,viewBox"}`.
 
 [Landed comparison](https://github.com/jhy/jsoup/compare/093e2f58492c531667e551e8793513a41b22443e...37aea49902972cec9a53dc2c65023729f1c3715b) · [Submitted PR](https://github.com/jhy/jsoup/pull/2630) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

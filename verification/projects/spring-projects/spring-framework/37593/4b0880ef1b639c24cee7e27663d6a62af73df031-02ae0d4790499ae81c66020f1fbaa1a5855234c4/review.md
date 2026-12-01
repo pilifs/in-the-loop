@@ -2,9 +2,9 @@
 
 Profile expressions missing an operand or an operator should fail during construction, before they can select a component.
 
-**Parent.** The original JVM returned `{"return": "true,false"}`.
+**Parent `4b0880ef1b63`.** The original JVM returned `{"return": "true,false"}`.
 
-**Submitted revision.** The original JVM returned `{"return": "rejected,0"}`.
+**Landed revision `02ae0d479049`.** The original JVM returned `{"return": "rejected,0"}`.
 
 [Landed comparison](https://github.com/spring-projects/spring-framework/compare/4b0880ef1b639c24cee7e27663d6a62af73df031...02ae0d4790499ae81c66020f1fbaa1a5855234c4) · [Submitted PR](https://github.com/spring-projects/spring-framework/pull/37593) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 

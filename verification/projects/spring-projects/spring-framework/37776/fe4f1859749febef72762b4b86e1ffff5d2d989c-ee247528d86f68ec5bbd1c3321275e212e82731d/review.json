@@ -1,0 +1,298 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37776",
+  "kind": "landed",
+  "summary": "Determining whether a pointcut applies should reuse class-filter results within a method scan and preserve the result of the union.",
+  "revisions": {
+    "parent": "fe4f1859749febef72762b4b86e1ffff5d2d989c",
+    "fix": "ee247528d86f68ec5bbd1c3321275e212e82731d"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/fe4f1859749febef72762b4b86e1ffff5d2d989c...ee247528d86f68ec5bbd1c3321275e212e82731d",
+  "submittedHead": "ea17638fd2157b6e609c5238341643b3f6e752c4",
+  "targetTip": "d580bd7ea27766a3ee4190a270fc899adc05f3d4",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "spring-projects/spring-framework#37776.1",
+      "role": "Intent",
+      "statement": "Both return false. The parent’s class-filter trace is [A] followed by m repetitions of [A,B], with m at least four. The merged trace is exactly [A,A,B].",
+      "domain": "Compose A then B.",
+      "basis": "The disjunction of two false method matches is false. Class eligibility is constant for the target; the outer union may also check class eligibility.",
+      "falsifier": "Any true result, or either merged filter called once per declared method.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false,per-method"
+        },
+        "fix": {
+          "return": "false,[A, A, B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,per-method"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/observations.json"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,[A, A, B]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/change-plan/receipts/f36b3e307074d40ff82e68127ed0523ec40011069a7f0a4a89dc7ae446e7705c.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "spring-projects/spring-framework#37776.2",
+      "role": "Variation",
+      "statement": "Both return false. The parent’s trace is [B] followed by m repetitions of [B,A]; the merged trace is [B,B,A].",
+      "domain": "Reverse only the operands to `Pointcuts.union(B,A)`.",
+      "basis": "Exchanging pure branches preserves disjunction. The outer class-filter short circuit now starts with B.",
+      "falsifier": "Order changes applicability, or per-method class checks return in the reversed union.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false,per-method"
+        },
+        "fix": {
+          "return": "false,[B, B, A]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,per-method"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/observations.json"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,[B, B, A]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/change-plan/receipts/336699f69e88c2bd408f049bfffd56b8be3abbd8ae569f2105fc5d032a9fb1cb.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "spring-projects/spring-framework#37776.3",
+      "role": "Control",
+      "statement": "Both return false and query A’s class filter once.",
+      "domain": "Use A alone with its original class and method predicates.",
+      "basis": "A single pointcut first admits the class and then tests its methods.",
+      "falsifier": "A false method predicate yields true, or A’s class filter runs more than once.",
+      "control": "Independent expected readback: A single pointcut first admits the class and then tests its methods.",
+      "expected": {
+        "parent": {
+          "return": "false,[A]"
+        },
+        "fix": {
+          "return": "false,[A]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,[A]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/observations.json"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,[A]"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/change-plan/receipts/fb50a00a7406419e3f6398ad3be94869771e5d38284b77dd3bf3daf7f057d7c1.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "spring-projects/spring-framework#37776.4",
+      "role": "Challenge",
+      "statement": "For both revisions the two results, in order, are false then true.",
+      "domain": "Keep both method predicates rejecting except A matches method `hit`; compare a call with A’s class filter false to a second call with it true, on the same target declaring `hit`. B stays eligible and never matches.",
+      "basis": "A method contributes only when its own branch’s class filter accepts. B’s class admission cannot lend eligibility to A.",
+      "falsifier": "A false positive with A ineligible or failure to find `hit` with A eligible.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "false,true"
+        },
+        "fix": {
+          "return": "false,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/observations.json"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "false,true"
+          },
+          "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/observations.json"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e",
+        "receipt": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/change-plan/receipts/bd50d7d7a95897a05bb18fd7d3db7cd2d8d1a0823b741ecd35449853c602977f.json",
+        "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/change-plan/result.json"
+      }
+    },
+    {
+      "id": "general",
+      "role": "Formal obligation",
+      "statement": "Determining whether a pointcut applies should reuse class-filter results within a method scan and preserve the result of the union.",
+      "domain": "All supported inputs and caller histories at this public entry on the two pinned revisions.",
+      "basis": "The PR attributes repeated class-filter evaluations to MethodMatchers within the method scan. Its application startup measurements do not determine results for this fixture. Returning the same boolean without counting filter calls would miss the optimization.",
+      "control": "q3",
+      "falsifier": "One in-domain caller history that contradicts the public contract.",
+      "blocker": "The registered finite histories do not exhaust the public input and startup domain.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered finite histories do not exhaust the public input and startup domain."
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "144307e5dc4ca4e3eb8b2a863a8971e8d497396a",
+      "finishedAt": "2026-12-01T08:52:55+00:00",
+      "receiptSha256": "5dcc9150babee8b787564c2893f58558f3d7ab4e23e8165dac66b2093fabfbdc",
+      "specification": "../../../../../jobs/2026/12/01/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e.json",
+      "changePlan": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/change-plan/result.json",
+      "evidence": "runs/20261201-074000-java-pr-fast-follow-spring-framework-377-0b62508e/execution.json",
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/84eb1ebabdcfc7f46b46257b8b08d2ab60ae5c2fa4429158acdd5060095b80c5.json",
+        "job": "20261201-043000-java-pr-fast-follow-spring-framework-377-fb42a638",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 4026.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "runtimeSetup": {
+    "key": "9232ebef5fc431c5696cfbf1414ebf276d183038ba4bf0354228e0de1f552588",
+    "record": "runtime-setup.json"
+  },
+  "originalDeployment": "original-deployment.json"
+}
