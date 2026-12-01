@@ -1,0 +1,171 @@
+transplanted spring-web/src/test/java/org/springframework/web/method/HandlerTypePredicateTests.java
+case=spring-framework-37599 step=transplant revision=b34ac80089f828a65a86a8453eb95d2e206fee5e tool=gradle door=http://127.0.0.1:18480/ phase=offline
+main modules: spring-web
+landed test classes at this pin: org.springframework.web.method.HandlerTypePredicateTests 
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-aop:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-context:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-beans:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-expression:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-web:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-web:processResources
+> Task :spring-web:processTestFixturesResources
+> Task :spring-aop:processResources
+> Task :spring-beans:processResources
+> Task :spring-beans:processTestFixturesResources
+> Task :spring-context:processResources
+> Task :spring-context:processTestFixturesResources NO-SOURCE
+> Task :spring-core-test:processResources NO-SOURCE
+> Task :spring-expression:processResources NO-SOURCE
+> Task :spring-messaging:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-messaging:processResources
+> Task :spring-messaging:processTestFixturesResources NO-SOURCE
+> Task :spring-tx:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-tx:processResources
+> Task :spring-tx:processTestFixturesResources NO-SOURCE
+> Task :spring-web:processTestResources
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+
+> Task :spring-oxm:xjc
+org/springframework/oxm/jaxb/test/FlightType.java
+org/springframework/oxm/jaxb/test/Flights.java
+org/springframework/oxm/jaxb/test/ObjectFactory.java
+org/springframework/oxm/jaxb/test/package-info.java
+
+> Task :spring-oxm:processResources
+> Task :spring-instrument:compileJava
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-expression:compileKotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-expression:compileJava
+> Task :spring-expression:classes
+> Task :spring-expression:jar
+> Task :spring-beans:compileKotlin
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-core-test:compileJava
+> Task :spring-core-test:classes
+> Task :spring-core-test:jar
+> Task :spring-beans:compileJava
+> Task :spring-beans:classes
+> Task :spring-aop:compileKotlin NO-SOURCE
+> Task :spring-beans:jar
+> Task :spring-beans:compileTestFixturesKotlin
+> Task :spring-oxm:compileJava
+> Task :spring-oxm:classes
+> Task :spring-oxm:jar
+> Task :spring-beans:compileTestFixturesJava
+> Task :spring-beans:testFixturesClasses
+> Task :spring-beans:testFixturesJar
+> Task :spring-aop:compileJava
+> Task :spring-aop:classes
+> Task :spring-aop:jar
+> Task :spring-context:compileKotlin
+> Task :spring-context:compileJava
+> Task :spring-context:classes
+> Task :spring-context:jar
+> Task :spring-context:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-context:compileTestFixturesJava
+> Task :spring-context:testFixturesClasses
+> Task :spring-context:testFixturesJar
+> Task :spring-tx:compileKotlin
+> Task :spring-tx:compileJava
+> Task :spring-tx:classes
+> Task :spring-tx:jar
+> Task :spring-tx:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-tx:compileTestFixturesJava
+> Task :spring-tx:testFixturesClasses
+> Task :spring-tx:testFixturesJar
+> Task :spring-messaging:compileKotlin
+> Task :spring-web:compileKotlin
+> Task :spring-messaging:compileJava
+> Task :spring-messaging:classes
+> Task :spring-messaging:jar
+> Task :spring-messaging:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-messaging:compileTestFixturesJava NO-SOURCE
+> Task :spring-messaging:testFixturesClasses UP-TO-DATE
+> Task :spring-messaging:testFixturesJar
+> Task :spring-web:compileJava
+> Task :spring-web:classes
+> Task :spring-web:jar
+> Task :spring-web:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-web:compileTestFixturesJava
+> Task :spring-web:testFixturesClasses
+> Task :spring-web:testFixturesJar
+> Task :spring-web:compileTestKotlin
+
+> Task :spring-web:compileTestJava
+Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-375-d76fe645/001-589950/work/verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/.build-spring-framework-37599-transplant-ksF7CY/tree/spring-web/src/test/java/org/springframework/web/method/HandlerTypePredicateTests.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :spring-web:testClasses
+
+> Task :spring-web:test FAILED
+
+HandlerTypePredicateTests > selectorsAreNotChangedByBuilderAfterBuild() FAILED
+    org.opentest4j.AssertionFailedError at HandlerTypePredicateTests.java:54
+
+3 tests completed, 1 failed
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-375-d76fe645/001-589950/work/verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/.build-spring-framework-37599-transplant-ksF7CY/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':spring-web:test'.
+> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-100000-java-pr-project-dept-spring-framework-375-d76fe645/001-589950/work/verification/setups/java-pr-project-depth/out/spring-framework-37599/landed-tests/.build-spring-framework-37599-transplant-ksF7CY/tree/spring-web/build/reports/tests/test/index.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 10s
+68 actionable tasks: 68 executed
+build-exit=1
+{"buildExit": 1, "case": "spring-framework-37599", "errors": 0, "failing": ["org.springframework.web.method.HandlerTypePredicateTests.selectorsAreNotChangedByBuilderAfterBuild()"], "failures": 1, "landedClasses": ["org.springframework.web.method.HandlerTypePredicateTests"], "reports": 2, "revision": "b34ac80089f828a65a86a8453eb95d2e206fee5e", "skipped": 0, "step": "transplant", "tests": 7, "verdict": "fails"}
