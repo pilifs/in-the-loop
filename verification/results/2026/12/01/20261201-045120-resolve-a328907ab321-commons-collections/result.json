@@ -1,0 +1,302 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-045120-resolve-a328907ab321-commons-collections",
+  "title": "Resolve readiness a328907ab321: commons-collections-696 (apache/commons-collections#696): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1.5s, peak 48.7 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-045120-resolve-a328907ab321-commons-collections.json",
+    "sha256": "4df685175b5e5f6886dd63683373cf287575b101e6d882a4afae146e17885bab",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-045120-resolve-a328907ab321-commons-collections",
+      "title": "Resolve readiness a328907ab321: commons-collections-696 (apache/commons-collections#696): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-commons-collections-0c1d0497.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-043000-java-pr-fast-follow-commons-collections-0c1d0497"
+        ],
+        "paths": [
+          "verification/readiness/a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "commons-collections-696",
+      "submitted": {
+        "at": "2026-12-01T04:51:20+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "fc0451ec09545e1713ae18c89aa61c78ab9aef0c"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0.json --receipt verification/readiness/receipts/a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "fc0451ec09545e1713ae18c89aa61c78ab9aef0c",
+  "startedAt": "2026-12-01T05:03:09+00:00",
+  "finishedAt": "2026-12-01T05:03:39+00:00",
+  "wallSeconds": 30.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1556004,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 51068928,
+    "wallSeconds": 1.5,
+    "cpuSeconds": 1.0,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0.json --receipt verification/readiness/receipts/a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 1.518,
+      "cpuSeconds": 1.002,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 51068928,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 567,
+        "sha256": "db1e78d8271e0c71f080792e5745303b3c165abbf185f4c129d2fe4c02cb9e1e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness a328907ab321: failed after a fetch run and 1 round(s), 0 file(s) fetched; withheld at the consumer stage (undiagnosed): step fix exited 2 offline and named nothing it lacks: warning: You appear to have cloned an empty repository. fatal: unable to read tree (95283b08ea1ec83b09b4bb8ae0c8004d"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0.json",
+      "change": "added",
+      "bytes": 11505,
+      "sha256": "9b6c9012ac8b9038932278da16843c0edd0c5cb2649cbe59f81048e016464871",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T05:08:34+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "a7781484b6e9539ddc23c084bdb584de8551f73829c6360167c8514b95e56baf"
+  },
+  "attempt": {
+    "id": "20261201-045120-resolve-a328907ab321-commons-collections.001.ca02a5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-045120-resolve-a328907ab321-commons-collections/001-ca02a5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 28.6,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-045120-resolve-a328907ab321-commons-collections.001.ca02a5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 709.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 30.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 28.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 1.5
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "a328907ab32191f21b422e915b67efb0a774f5685ec45663743de188c6cefdd0",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 2 offline and named nothing it lacks: warning: You appear to have cloned an empty repository. fatal: unable to read tree (95283b08ea1ec83b09b4bb8ae0c8004da5476b8d) checkout of 95283b08ea1ec83b09b4bb8ae0c8004da5476b8d failed --- parent warning: You appear to have cloned an empty repository. fatal: unable to read tree (970c4da2ad02562d82a6047088e1828e13413ca0) checkout of 970c4da2ad02562d82a6047088e1828e13413ca0 failed",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 0,
+          "bytes": 0,
+          "seconds": 0,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 0,
+            "outside": 0
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T050339Z-7107411838d90abe",
+      "outputs": "20261201T050339Z-791368f5d1ceb88b",
+      "diff": "20261201T050339Z-865400b120e8e24f",
+      "workdir": "20261201T050607Z-2631347273454e3a"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-045120-resolve-a328907ab321-commons-collections/001-ca02a5/work"
+}
