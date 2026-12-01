@@ -1,0 +1,372 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Place the original character sequence in a single `value[]` element `\"a, 'b\\nc', d\"`.",
+  "domainBasis": "Here the newline is inside one quoted field in one document. No annotation-element boundary interrupts it.",
+  "cases": [
+    {
+      "args": [
+        "4"
+      ],
+      "expected": {
+        "return": "1/0|[[a, b\nc, d]]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f",
+      "sourceSha256": "38ed3a84581215f0c9e7e212f891f4a0967d0e0e88c4d4b30d67e5cebf593329",
+      "callerClassSha256": "fa449d71b18c3bd06410da766d01a898bf627c2e845360a0384e19ed6a6028e3",
+      "classpath": [
+        "71dc70912384aec12ac327e663a56dcecb5c8841e016906294330029c27aa6b0",
+        "78a1bf7a32f6c67669c231f747a4324fee8138090504ff0dae4bd938ed00c4b2",
+        "03e943619712cbfa54e0636df78772d1f97766308359ff56eececae3b5593d1f",
+        "6b385d6bc4f88bcf94885e294c1f832cf86e0a49e48d1b45f332df2fb29aaf2c",
+        "f8c79e81132d42918ca949e0c9365d021662011367d69c19a7358cd8cae1fd0a",
+        "cbf1b4a3954a7187e6b89fcbb6d89455e57c3da0b2d35a36328b5816d965a4f4",
+        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+        "da76d3be65caadf49c7f9d7ac1f206e763e1d4887e9ebade4c8226627679eaf8"
+      ],
+      "dependency": "6b385d6bc4f88bcf94885e294c1f832cf86e0a49e48d1b45f332df2fb29aaf2c",
+      "clientIndex": 0,
+      "dependencyIndex": 3,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "71dc70912384aec12ac327e663a56dcecb5c8841e016906294330029c27aa6b0",
+      "clientArtifactSha256": "71dc70912384aec12ac327e663a56dcecb5c8841e016906294330029c27aa6b0",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "4381a094c147c7f0ac8a3053f1d3fdb2223a1027baf188de5aecafe37c2413fb",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "1/0|[[a, b\nc, d]]"
+            },
+            {
+              "return": "1/0|[[a, b\nc, d]]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.junit.jupiter.params.ArgumentCountValidationMode",
+        "org.junit.jupiter.params.ArgumentCountValidator",
+        "org.junit.jupiter.params.ArgumentCountValidator$1",
+        "org.junit.jupiter.params.DefaultParameterInfo",
+        "org.junit.jupiter.params.EvaluatedArgumentSet",
+        "org.junit.jupiter.params.ParameterInfo",
+        "org.junit.jupiter.params.ParameterizedDeclarationContext",
+        "org.junit.jupiter.params.ParameterizedInvocationContext",
+        "org.junit.jupiter.params.ParameterizedInvocationContext$CloseableArgument",
+        "org.junit.jupiter.params.ParameterizedInvocationContextProvider",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$ArgumentSetNameFormatter",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$ArgumentsContext",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$CachingByArgumentsLengthPartialFormatter",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$MessageFormatPartialFormatter",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$PartialFormatter",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$PartialFormatters",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$PlaceholderPosition",
+        "org.junit.jupiter.params.ParameterizedInvocationParameterResolver",
+        "org.junit.jupiter.params.ParameterizedTest",
+        "org.junit.jupiter.params.ParameterizedTestContext",
+        "org.junit.jupiter.params.ParameterizedTestExtension",
+        "org.junit.jupiter.params.ParameterizedTestInvocationContext",
+        "org.junit.jupiter.params.ParameterizedTestMethodParameterResolver",
+        "org.junit.jupiter.params.ParameterizedTestSpiInstantiator",
+        "org.junit.jupiter.params.QuoteUtils",
+        "org.junit.jupiter.params.ResolutionCache",
+        "org.junit.jupiter.params.ResolverFacade",
+        "org.junit.jupiter.params.ResolverFacade$Aggregator",
+        "org.junit.jupiter.params.ResolverFacade$Aggregator$1",
+        "org.junit.jupiter.params.ResolverFacade$Converter",
+        "org.junit.jupiter.params.ResolverFacade$DefaultParameterDeclarations",
+        "org.junit.jupiter.params.ResolverFacade$ExecutableParameterDeclaration",
+        "org.junit.jupiter.params.ResolverFacade$FieldParameterDeclaration",
+        "org.junit.jupiter.params.ResolverFacade$ResolvableParameterDeclaration",
+        "org.junit.jupiter.params.ResolverFacade$Resolver",
+        "org.junit.jupiter.params.aggregator.AggregateWith",
+        "org.junit.jupiter.params.aggregator.ArgumentAccessException",
+        "org.junit.jupiter.params.aggregator.ArgumentsAccessor",
+        "org.junit.jupiter.params.aggregator.ArgumentsAggregator",
+        "org.junit.jupiter.params.aggregator.DefaultArgumentsAccessor",
+        "org.junit.jupiter.params.aggregator.SimpleArgumentsAggregator",
+        "org.junit.jupiter.params.converter.ArgumentConversionException",
+        "org.junit.jupiter.params.converter.ArgumentConverter",
+        "org.junit.jupiter.params.converter.DefaultArgumentConverter",
+        "org.junit.jupiter.params.provider.AnnotationBasedArgumentsProvider",
+        "org.junit.jupiter.params.provider.Arguments",
+        "org.junit.jupiter.params.provider.Arguments$ArgumentSet",
+        "org.junit.jupiter.params.provider.ArgumentsProvider",
+        "org.junit.jupiter.params.provider.ArgumentsSource",
+        "org.junit.jupiter.params.provider.ArgumentsSources",
+        "org.junit.jupiter.params.provider.CsvArgumentsProvider",
+        "org.junit.jupiter.params.provider.CsvParsingException",
+        "org.junit.jupiter.params.provider.CsvReaderFactory",
+        "org.junit.jupiter.params.provider.CsvReaderFactory$DefaultFieldModifier",
+        "org.junit.jupiter.params.provider.CsvSource",
+        "org.junit.jupiter.params.provider.CsvSources",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.AbstractInternalCsvCallbackHandler",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.AbstractInternalCsvCallbackHandler$AbstractInternalCsvCallbackHandlerBuilder",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.BomInputStreamReader",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CloseableIterator",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CommentStrategy",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvCallbackHandler",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvParseException",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvParser",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvReader",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvReader$1",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvReader$CsvReaderBuilder",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvReader$CsvRecordIterator",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvRecord",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvRecordHandler",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvRecordHandler$CsvRecordHandlerBuilder",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.FieldMismatchStrategy",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.FieldModifier",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.FieldModifiers",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.FieldModifiers$1",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.FieldModifiers$2",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.NamedCsvRecordHandler",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.RecordType",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.RelaxedCsvParser",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.RelaxedCsvParser$LookaheadReader",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.util.Preconditions",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.util.Util",
+        "org.junit.jupiter.params.support.AnnotationConsumer",
+        "org.junit.jupiter.params.support.AnnotationConsumerInitializer",
+        "org.junit.jupiter.params.support.AnnotationConsumerInitializer$MethodSignature",
+        "org.junit.jupiter.params.support.FieldContext",
+        "org.junit.jupiter.params.support.ParameterDeclaration",
+        "org.junit.jupiter.params.support.ParameterDeclarations",
+        "org.junit.jupiter.params.support.ParameterInfo",
+        "org.junit.jupiter.params.support.ParameterNameAndArgument"
+      ]
+    },
+    "new": {
+      "commit": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+      "sourceSha256": "38ed3a84581215f0c9e7e212f891f4a0967d0e0e88c4d4b30d67e5cebf593329",
+      "callerClassSha256": "fa449d71b18c3bd06410da766d01a898bf627c2e845360a0384e19ed6a6028e3",
+      "classpath": [
+        "71dc70912384aec12ac327e663a56dcecb5c8841e016906294330029c27aa6b0",
+        "040bbe8d79d0d9841521791a7623d152dd25816004e12bd6d440dc83686dd2a5",
+        "668be03b4e0ca16ccd7f003a8c6d93db86f7f66149496c90c4b68678ee67adca",
+        "9962dac4d60f896e6d2bff22086e73be029fae89d7f6c9ac586233f56c67db80",
+        "f4320bf7305528804c575d932b9598c98c1ce2b9c51efab00b3025630ad3b31a",
+        "c1cbca4732c6a7edf4500a8f2fdc521fe13e6317e3c8682127ab945b1314f28d",
+        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+        "2ef27e2a7b5c5ab9b58025a0888d1d61f64894b238daea8f1ceef1d1d0be685e"
+      ],
+      "dependency": "9962dac4d60f896e6d2bff22086e73be029fae89d7f6c9ac586233f56c67db80",
+      "clientIndex": 0,
+      "dependencyIndex": 3,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "71dc70912384aec12ac327e663a56dcecb5c8841e016906294330029c27aa6b0",
+      "clientArtifactSha256": "71dc70912384aec12ac327e663a56dcecb5c8841e016906294330029c27aa6b0",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "d630f0e7868c7aae74d6df6b5c3f0168c8305d849bd6d40eaa044825c8a50287",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "1/0|[[a, b\nc, d]]"
+            },
+            {
+              "return": "1/0|[[a, b\nc, d]]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.junit.jupiter.params.ArgumentCountValidationMode",
+        "org.junit.jupiter.params.ArgumentCountValidator",
+        "org.junit.jupiter.params.ArgumentCountValidator$1",
+        "org.junit.jupiter.params.DefaultParameterInfo",
+        "org.junit.jupiter.params.EvaluatedArgumentSet",
+        "org.junit.jupiter.params.ParameterInfo",
+        "org.junit.jupiter.params.ParameterizedDeclarationContext",
+        "org.junit.jupiter.params.ParameterizedInvocationContext",
+        "org.junit.jupiter.params.ParameterizedInvocationContext$CloseableArgument",
+        "org.junit.jupiter.params.ParameterizedInvocationContextProvider",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$ArgumentSetNameFormatter",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$ArgumentsContext",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$CachingByArgumentsLengthPartialFormatter",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$MessageFormatPartialFormatter",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$PartialFormatter",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$PartialFormatters",
+        "org.junit.jupiter.params.ParameterizedInvocationNameFormatter$PlaceholderPosition",
+        "org.junit.jupiter.params.ParameterizedInvocationParameterResolver",
+        "org.junit.jupiter.params.ParameterizedTest",
+        "org.junit.jupiter.params.ParameterizedTestContext",
+        "org.junit.jupiter.params.ParameterizedTestExtension",
+        "org.junit.jupiter.params.ParameterizedTestInvocationContext",
+        "org.junit.jupiter.params.ParameterizedTestMethodParameterResolver",
+        "org.junit.jupiter.params.ParameterizedTestSpiInstantiator",
+        "org.junit.jupiter.params.QuoteUtils",
+        "org.junit.jupiter.params.ResolutionCache",
+        "org.junit.jupiter.params.ResolverFacade",
+        "org.junit.jupiter.params.ResolverFacade$Aggregator",
+        "org.junit.jupiter.params.ResolverFacade$Aggregator$1",
+        "org.junit.jupiter.params.ResolverFacade$Converter",
+        "org.junit.jupiter.params.ResolverFacade$DefaultParameterDeclarations",
+        "org.junit.jupiter.params.ResolverFacade$ExecutableParameterDeclaration",
+        "org.junit.jupiter.params.ResolverFacade$FieldParameterDeclaration",
+        "org.junit.jupiter.params.ResolverFacade$ResolvableParameterDeclaration",
+        "org.junit.jupiter.params.ResolverFacade$Resolver",
+        "org.junit.jupiter.params.aggregator.AggregateWith",
+        "org.junit.jupiter.params.aggregator.ArgumentAccessException",
+        "org.junit.jupiter.params.aggregator.ArgumentsAccessor",
+        "org.junit.jupiter.params.aggregator.ArgumentsAggregator",
+        "org.junit.jupiter.params.aggregator.DefaultArgumentsAccessor",
+        "org.junit.jupiter.params.aggregator.SimpleArgumentsAggregator",
+        "org.junit.jupiter.params.converter.ArgumentConversionException",
+        "org.junit.jupiter.params.converter.ArgumentConverter",
+        "org.junit.jupiter.params.converter.DefaultArgumentConverter",
+        "org.junit.jupiter.params.provider.AnnotationBasedArgumentsProvider",
+        "org.junit.jupiter.params.provider.Arguments",
+        "org.junit.jupiter.params.provider.Arguments$ArgumentSet",
+        "org.junit.jupiter.params.provider.ArgumentsProvider",
+        "org.junit.jupiter.params.provider.ArgumentsSource",
+        "org.junit.jupiter.params.provider.ArgumentsSources",
+        "org.junit.jupiter.params.provider.CsvArgumentsProvider",
+        "org.junit.jupiter.params.provider.CsvParsingException",
+        "org.junit.jupiter.params.provider.CsvReaderConfiguration",
+        "org.junit.jupiter.params.provider.CsvReaderFactory",
+        "org.junit.jupiter.params.provider.CsvReaderFactory$DefaultFieldModifier",
+        "org.junit.jupiter.params.provider.CsvSource",
+        "org.junit.jupiter.params.provider.CsvSources",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.AbstractInternalCsvCallbackHandler",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.AbstractInternalCsvCallbackHandler$AbstractInternalCsvCallbackHandlerBuilder",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.BomInputStreamReader",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CloseableIterator",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CommentStrategy",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvCallbackHandler",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvParseException",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvParser",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvReader",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvReader$1",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvReader$CsvReaderBuilder",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvReader$CsvRecordIterator",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvRecord",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvRecordHandler",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.CsvRecordHandler$CsvRecordHandlerBuilder",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.FieldMismatchStrategy",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.FieldModifier",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.FieldModifiers",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.FieldModifiers$1",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.FieldModifiers$2",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.NamedCsvRecordHandler",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.RecordType",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.RelaxedCsvParser",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader.RelaxedCsvParser$LookaheadReader",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.util.Preconditions",
+        "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.util.Util",
+        "org.junit.jupiter.params.support.AnnotationConsumer",
+        "org.junit.jupiter.params.support.AnnotationConsumerInitializer",
+        "org.junit.jupiter.params.support.AnnotationConsumerInitializer$MethodSignature",
+        "org.junit.jupiter.params.support.FieldContext",
+        "org.junit.jupiter.params.support.ParameterDeclaration",
+        "org.junit.jupiter.params.support.ParameterDeclarations",
+        "org.junit.jupiter.params.support.ParameterInfo",
+        "org.junit.jupiter.params.support.ParameterNameAndArgument"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 7.394
+}

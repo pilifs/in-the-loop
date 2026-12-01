@@ -1,0 +1,500 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c",
+  "title": "junit-framework-5852: caller-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 7m07s, peak 4.2 GiB (estimated 12m00s, 6.0 GiB); 2 output file(s) changed",
+  "attention": [
+    "step 2 (parent) was held back 1m46s by its 3-CPU quota in 3m29s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c.json",
+    "sha256": "2b32deebced5939a1a021b537ac99872442dcd87cbdbb3b971b67612df7d06f1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c",
+      "title": "junit-framework-5852: caller-runtime on the prepared inputs",
+      "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bca94f21da3a0bf4cc56f61dc96d47f8b743e06baf281775aa2c56256ab59350.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "junit-framework-5852",
+      "batch": {
+        "id": "java-pr-fast-follow",
+        "row": "junit-framework-5852-caller-runtime",
+        "work": "5cf1161cca5f91087923fa00d75ec82631c357ae4ffc6af528264318cb063699"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "bca94f21da3a0bf4cc56f61dc96d47f8b743e06baf281775aa2c56256ab59350"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-5852 fix 9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441 junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-5852 parent 4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-fix.json",
+        "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-parent.json"
+      ],
+      "supersedes": "20261201-043000-java-pr-fast-follow-junit-framework-5852-d3021407"
+    }
+  },
+  "sourceCommit": "3956d5855771137b771991c01cb7f59fb5f0b060",
+  "startedAt": "2026-12-01T08:34:45+00:00",
+  "finishedAt": "2026-12-01T08:42:13+00:00",
+  "wallSeconds": 448.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2819340,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2880.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 720.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 4487843840,
+    "wallSeconds": 427.6,
+    "cpuSeconds": 1078.1,
+    "memoryOfEstimate": 0.7,
+    "durationOfEstimate": 0.59
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-5852 fix 9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441 junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 217.869,
+      "cpuSeconds": 549.101,
+      "cpuThrottledSeconds": 103.607,
+      "peakMemoryBytes": 4487843840,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 146,
+        "bytes": 7545,
+        "sha256": "836c3999368746eb25fcf652d9d6e9c273855986ea95230319ecf361a9324253",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :junit-jupiter-params:checkKotlinGradlePluginConfigurationErrors SKIPPED",
+        "> Task :junit-jupiter-params:processResources NO-SOURCE",
+        "> Task :junit-jupiter-params:extractFastCSVLicense",
+        "> Task :junit-platform-launcher:processResources",
+        "> Task :junit-jupiter-api:generateJreRelatedSourceCode",
+        "> Task :junit-jupiter-api:processResources NO-SOURCE",
+        "> Task :junit-platform-commons:compileJava",
+        "> Task :junit-platform-commons:processResources NO-SOURCE",
+        "> Task :junit-platform-commons:classes",
+        "> Task :junit-platform-commons:jar",
+        "> Task :junit-platform-engine:compileJava",
+        "> Task :junit-platform-engine:classes",
+        "> Task :junit-platform-engine:jar",
+        "> Task :junit-jupiter-api:compileKotlin",
+        "> Task :junit-platform-launcher:compileJava",
+        "> Task :junit-platform-launcher:classes",
+        "> Task :junit-platform-launcher:jar",
+        "> Task :junit-jupiter-api:compileJava",
+        "> Task :junit-jupiter-api:classes",
+        "> Task :junit-jupiter-api:jar",
+        "> Task :junit-jupiter-params:compileKotlin",
+        "> Task :junit-jupiter-params:compileJava",
+        "> Task :junit-jupiter-params:classes",
+        "> Task :junit-jupiter-params:shadowJar",
+        "> Task :junit-jupiter-params:jar SKIPPED",
+        "> Task :junit-jupiter-engine:compileJava",
+        "> Task :junit-jupiter-engine:classes",
+        "> Task :junit-jupiter-engine:jar",
+        "> Task :itlCallerRuntime",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c/001-b400c1/work/verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/caller-launch-XWJdfE/tree/b",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.7.0-rc-1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 3m 35s",
+        "83 actionable tasks: 83 executed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime\" && bash verification/experiments/java-pr-fast-follow/gradle-runtime.sh junit-framework-5852 parent 4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f junit-jupiter-engine,junit-platform-launcher,junit-jupiter-params",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 209.693,
+      "cpuSeconds": 529.04,
+      "cpuThrottledSeconds": 106.591,
+      "peakMemoryBytes": 4090421248,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 146,
+        "bytes": 7545,
+        "sha256": "cc04846d91d94f667087ef8e9c62f6213afcc406ffee2a647a0405de2b7d98ac",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :junit-jupiter-params:checkKotlinGradlePluginConfigurationErrors SKIPPED",
+        "> Task :junit-jupiter-params:processResources NO-SOURCE",
+        "> Task :junit-jupiter-params:extractFastCSVLicense",
+        "> Task :junit-platform-launcher:processResources",
+        "> Task :junit-jupiter-api:generateJreRelatedSourceCode",
+        "> Task :junit-jupiter-api:processResources NO-SOURCE",
+        "> Task :junit-platform-commons:compileJava",
+        "> Task :junit-platform-commons:processResources NO-SOURCE",
+        "> Task :junit-platform-commons:classes",
+        "> Task :junit-platform-commons:jar",
+        "> Task :junit-platform-engine:compileJava",
+        "> Task :junit-platform-engine:classes",
+        "> Task :junit-platform-engine:jar",
+        "> Task :junit-jupiter-api:compileKotlin",
+        "> Task :junit-platform-launcher:compileJava",
+        "> Task :junit-platform-launcher:classes",
+        "> Task :junit-platform-launcher:jar",
+        "> Task :junit-jupiter-api:compileJava",
+        "> Task :junit-jupiter-api:classes",
+        "> Task :junit-jupiter-api:jar",
+        "> Task :junit-jupiter-params:compileKotlin",
+        "> Task :junit-jupiter-params:compileJava",
+        "> Task :junit-jupiter-params:classes",
+        "> Task :junit-jupiter-params:shadowJar",
+        "> Task :junit-jupiter-params:jar SKIPPED",
+        "> Task :junit-jupiter-engine:compileJava",
+        "> Task :junit-jupiter-engine:classes",
+        "> Task :junit-jupiter-engine:jar",
+        "> Task :itlCallerRuntime",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c/001-b400c1/work/verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/caller-launch-P0e45F/tree/b",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.7.0-rc-1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 3m 26s",
+        "83 actionable tasks: 83 executed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 1343,
+      "sha256": "a70e1608634c069d77c2dfb1b7df05fcf2d6a77f3564b9bdd69e44098e7ad4b3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 1346,
+      "sha256": "f69d0c585909b5f1791446af0362c20d1c3e6bd7ccc1d2f973d7bff2b251431f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T08:42:35+00:00",
+    "applied": [
+      "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-fix.json",
+      "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "318a904de00b2f0bb21ee6acc95d94a8e1e9c5d2feb7110a1d9044f42447a9c8"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c.001.b400c1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c/001-b400c1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "bca94f21da3a0bf4cc56f61dc96d47f8b743e06baf281775aa2c56256ab59350",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c/001-b400c1/readiness/bca94f21da3a0bf4",
+      "env": "JPFF_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c/001-b400c1/readiness/bca94f21da3a0bf4/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c/001-b400c1/readiness/bca94f21da3a0bf4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c/001-b400c1/readiness/bca94f21da3a0bf4/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "c06f99747797e7587a0c3897222b46398f74c2f2a20576a00237f087a78a52e7",
+      "receiptAt": "2026-12-01T08:31:41+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
+          "verified": true,
+          "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6",
+          "files": 369,
+          "bytes": 310934554
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-081310-resolve-bca94f21da3a-junit-framework-585",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 19.1,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c.001.b400c1"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/junit-framework-5852/caller-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-junit-framework-5852-5cf1161c.001.b400c1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 14685.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 448.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 427.6,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 1078.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 427.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T084213Z-1212837bb82e2bae",
+      "outputs": "20261201T084213Z-16921566d07416fa",
+      "diff": "20261201T084213Z-211022d4a4d6b472"
+    }
+  }
+}

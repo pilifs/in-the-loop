@@ -1,0 +1,197 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Supply 0.5 for the maximum factor.",
+  "domainBasis": "0.5 is the supplied value below 1. The independent dynamic.factor is positive and valid.",
+  "cases": [
+    {
+      "args": [
+        "1"
+      ],
+      "expected": {
+        "return": "2,key,bound"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "6c686ef812a7830217bbd8b75e9213aa78880352",
+      "sourceSha256": "f1b19907f39075629da6a200073ee78875fe8386e5fcbdd99e0a6741a79511d5",
+      "callerClassSha256": "3412bcde3f482c3b2b80807d80285ed1696542f5afe661acdd8aa9ca21293790",
+      "classpath": [
+        "e9c29f908876b1bd3eb645565a7e7de97daaaa0b68652a6808c54c300bac6294",
+        "033d7a4400092ba2c16573e613ed2fa844824e2a649ed5e888d6b452abefba99",
+        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+        "7524971d28a1591e4376a6c6ed40cbfe68b84f33808a8eb03d0eb2bd220f9f89"
+      ],
+      "dependency": "033d7a4400092ba2c16573e613ed2fa844824e2a649ed5e888d6b452abefba99",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "e9c29f908876b1bd3eb645565a7e7de97daaaa0b68652a6808c54c300bac6294",
+      "clientArtifactSha256": "e9c29f908876b1bd3eb645565a7e7de97daaaa0b68652a6808c54c300bac6294",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "6e1d4f7dc3929efccf3dac0d83538735e03a77d689f17028237aa6302c896e1e",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "2,key,bound"
+            },
+            {
+              "return": "2,key,bound"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.junit.platform.engine.ConfigurationParameters",
+        "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy",
+        "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy$1",
+        "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy$2",
+        "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy$3",
+        "org.junit.platform.engine.support.hierarchical.ParallelExecutionConfiguration",
+        "org.junit.platform.engine.support.hierarchical.ParallelExecutionConfigurationStrategy"
+      ]
+    },
+    "new": {
+      "commit": "eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+      "sourceSha256": "f1b19907f39075629da6a200073ee78875fe8386e5fcbdd99e0a6741a79511d5",
+      "callerClassSha256": "3412bcde3f482c3b2b80807d80285ed1696542f5afe661acdd8aa9ca21293790",
+      "classpath": [
+        "e9c29f908876b1bd3eb645565a7e7de97daaaa0b68652a6808c54c300bac6294",
+        "e186f4a35e13b53f3555b5e9728320afe9432a9db6daff4cc88c33a08e738013",
+        "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+        "7cfdf87b432ac5baa352033f9b93cc4a99278d026136f5bcb63036e23915ee24"
+      ],
+      "dependency": "e186f4a35e13b53f3555b5e9728320afe9432a9db6daff4cc88c33a08e738013",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "e9c29f908876b1bd3eb645565a7e7de97daaaa0b68652a6808c54c300bac6294",
+      "clientArtifactSha256": "e9c29f908876b1bd3eb645565a7e7de97daaaa0b68652a6808c54c300bac6294",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "a2b2215ca21dbc39f9b04203e6d03f5c0dfce11b4f5f1c23eb8c9124cc5b56f5",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "0.5,key,bound"
+            },
+            {
+              "return": "0.5,key,bound"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "org.junit.platform.engine.ConfigurationParameters",
+        "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy",
+        "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy$1",
+        "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy$2",
+        "org.junit.platform.engine.support.hierarchical.DefaultParallelExecutionConfigurationStrategy$3",
+        "org.junit.platform.engine.support.hierarchical.ParallelExecutionConfiguration",
+        "org.junit.platform.engine.support.hierarchical.ParallelExecutionConfigurationStrategy"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 4.336
+}
