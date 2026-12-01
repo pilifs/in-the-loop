@@ -1,0 +1,578 @@
+{
+ "schema": "itl-setup-request/v1",
+ "batch": "java-pr-project-depth",
+ "created": "2026-12-01T10:00:00+00:00",
+ "title": "Setup for the Java project-depth brief: 50 merged pull requests across 8 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+ "askedBy": "the setup agent of llm-dlc/loops/java-pr-project-depth-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+ "sources": [
+  {
+   "name": "commons-io",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+   "url": "https://github.com/apache/commons-io.git"
+  },
+  {
+   "name": "lucene",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/lucene.git",
+   "url": "https://github.com/apache/lucene.git"
+  },
+  {
+   "name": "avro",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/avro.git",
+   "url": "https://github.com/apache/avro.git"
+  },
+  {
+   "name": "parquet-java",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/parquet-java.git",
+   "url": "https://github.com/apache/parquet-java.git"
+  },
+  {
+   "name": "jackson-databind",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+   "url": "https://github.com/FasterXML/jackson-databind.git"
+  },
+  {
+   "name": "spring-framework",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+   "url": "https://github.com/spring-projects/spring-framework.git"
+  },
+  {
+   "name": "jackson-core",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+   "url": "https://github.com/FasterXML/jackson-core.git"
+  },
+  {
+   "name": "logging-log4j2",
+   "mirror": "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git",
+   "url": "https://github.com/apache/logging-log4j2.git"
+  }
+ ],
+ "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+ "resolveFrom": [
+  "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+  "https://repo.maven.apache.org/maven2/",
+  "https://plugins.gradle.org/m2/"
+ ],
+ "pinNetwork": "fetch",
+ "pinResources": {
+  "cpus": 2,
+  "memory": "4G",
+  "duration": "90m"
+ },
+ "tools": [],
+ "operation": {
+  "base": {
+   "path": "/usr/share/base-files",
+   "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id and every dependency through the door (this machine's S-batch mirror first)."
+  },
+  "view": {
+   "env": "JPPD_VIEW"
+  },
+  "rounds": 6,
+  "describes": {
+   "platform": "linux-x86_64",
+   "start": "empty dependency caches, the S batch's mirror first"
+  }
+ },
+ "cases": [
+  {
+   "case": "commons-io-874",
+   "source": "commons-io",
+   "pullRequest": "https://github.com/apache/commons-io/pull/874",
+   "revisions": {
+    "fix": "a49c6036ee0eff901238c117712d860ede36df60",
+    "parent": "1902a0836dd358e95aab9c043c58b42572e65153"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-16382",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/16382",
+   "revisions": {
+    "fix": "0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+    "parent": "263c3a4765f031c41eab7395473b7cf677eb4d67"
+   },
+   "tasks": []
+  },
+  {
+   "case": "avro-3813",
+   "source": "avro",
+   "pullRequest": "https://github.com/apache/avro/pull/3813",
+   "revisions": {
+    "fix": "912ab25169ab829d5c523fd231b5abb286c4dbe1",
+    "parent": "4bec628b057d2c55447e8e228ceb20158b1c91a4"
+   },
+   "tasks": []
+  },
+  {
+   "case": "parquet-java-3870",
+   "source": "parquet-java",
+   "pullRequest": "https://github.com/apache/parquet-java/pull/3870",
+   "revisions": {
+    "fix": "eb6bfcfe314b7ca786b04cebbd2ed3b0eb48082e",
+    "parent": "567c0ec92533ef34f87b8bd9005f10e3c9fdc83d"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-databind-6048",
+   "source": "jackson-databind",
+   "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6048",
+   "revisions": {
+    "fix": "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625",
+    "parent": "93a315d523ce8e065595984bad86e9547658245a"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37394",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37394",
+   "revisions": {
+    "fix": "891f9f94dbd6dd4edcc8c6a86fd5907f0262b206",
+    "parent": "055766eb50bb8aef0f92f8a274840134047ffb58"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-core-1674",
+   "source": "jackson-core",
+   "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1674",
+   "revisions": {
+    "fix": "b3dcdf6352b5955b46f9df743d76182a9cf1b407",
+    "parent": "1c360ab05ec5bd851961419e7b69cd87a47ec660"
+   },
+   "tasks": []
+  },
+  {
+   "case": "logging-log4j2-4474",
+   "source": "logging-log4j2",
+   "pullRequest": "https://github.com/apache/logging-log4j2/pull/4474",
+   "revisions": {
+    "fix": "140ff0af9c1b56268bf42af2e48503fe1a6ae99a",
+    "parent": "a2ff4fa45e29be1df3fd25b8bb4bd866825fec4c"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-io-905",
+   "source": "commons-io",
+   "pullRequest": "https://github.com/apache/commons-io/pull/905",
+   "revisions": {
+    "fix": "c2114db0c6abc7a6454787653291d3576317a265",
+    "parent": "b35bb9a9a4079fde3eafd9f87965c759e9de6bc8"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-17045",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/17045",
+   "revisions": {
+    "fix": "b5a4546a59645cf1d4280f84d58d4845e668c458",
+    "parent": "1a59f96fc6de143c32ac0a8c610f3d470f62d407"
+   },
+   "tasks": []
+  },
+  {
+   "case": "parquet-java-3886",
+   "source": "parquet-java",
+   "pullRequest": "https://github.com/apache/parquet-java/pull/3886",
+   "revisions": {
+    "fix": "0902b0105b62fdc43d80abe3d3a059b0e8369010",
+    "parent": "89e01ee32ade7add1a7202e84772b3a831a9904b"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-databind-6197",
+   "source": "jackson-databind",
+   "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6197",
+   "revisions": {
+    "fix": "fb784dfaebd3db62cdff8623313e36afd74a7ad4",
+    "parent": "226e67c0c6ecd63fd1aee4f7d3cc52cf24388faf"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37401",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37401",
+   "revisions": {
+    "fix": "e47c6c4ddc9f88c901a93497dd225b21d20e8d80",
+    "parent": "9bcdf1ad352a3700eb2718dd71f6f56d8dac8de5"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-core-1636",
+   "source": "jackson-core",
+   "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1636",
+   "revisions": {
+    "fix": "a983197a26f9279f64bbafcc6d26799ff5a008b3",
+    "parent": "a599dc31b38fb1d7764661df2b36459244e96c64"
+   },
+   "tasks": []
+  },
+  {
+   "case": "logging-log4j2-4245",
+   "source": "logging-log4j2",
+   "pullRequest": "https://github.com/apache/logging-log4j2/pull/4245",
+   "revisions": {
+    "fix": "abcb38f9ccbe52542b660f939cef4066b6012c66",
+    "parent": "668c0ccaa358b1afa4b5fcaa8004370a0fa95c7c"
+   },
+   "tasks": []
+  },
+  {
+   "case": "avro-3908",
+   "source": "avro",
+   "pullRequest": "https://github.com/apache/avro/pull/3908",
+   "revisions": {
+    "fix": "cb1ebc20506c30eb652b565847bf77dd97b75893",
+    "parent": "a7e0078d22191f48f752950f3647cb3e5b292ce1"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-16582",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/16582",
+   "revisions": {
+    "fix": "a4d32c044e06430dd9ad452cc41ff4f6550073ef",
+    "parent": "bc9adc96cc58d1e20761d961a2ab865eaede3962"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-io-887",
+   "source": "commons-io",
+   "pullRequest": "https://github.com/apache/commons-io/pull/887",
+   "revisions": {
+    "fix": "a3fa2e73455b38b678fbba4ffe8a1702e3438a14",
+    "parent": "e92868f9f146e15a42133ad7c84b17e69a5dc758"
+   },
+   "tasks": []
+  },
+  {
+   "case": "parquet-java-3915",
+   "source": "parquet-java",
+   "pullRequest": "https://github.com/apache/parquet-java/pull/3915",
+   "revisions": {
+    "fix": "7b7840097ea5d26332d4290a07479d2c23c1ce54",
+    "parent": "e6079db9ab9cded591550b9d5953043b41872061"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-databind-6462",
+   "source": "jackson-databind",
+   "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6462",
+   "revisions": {
+    "fix": "1019408ac599fe3a283791a64fad6f2f5cb58b3c",
+    "parent": "03bfcb7481207dc53e6d09be6389bad77576f0e4"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37599",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37599",
+   "revisions": {
+    "fix": "a5e9021c0c1b0814f6e56f36a79d7169895cc29c",
+    "parent": "b34ac80089f828a65a86a8453eb95d2e206fee5e"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-16593",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/16593",
+   "revisions": {
+    "fix": "25c489a9babe1e08b76dd2a10b6d3609b0d34f39",
+    "parent": "8e3801b7655a01b4b47653e0e9c264a0f67cfeca"
+   },
+   "tasks": []
+  },
+  {
+   "case": "logging-log4j2-4420",
+   "source": "logging-log4j2",
+   "pullRequest": "https://github.com/apache/logging-log4j2/pull/4420",
+   "revisions": {
+    "fix": "0abfa7ded449895129656ad80b946b3bb2869606",
+    "parent": "5077b39cefdd83aaddff50d01a4d737ccb318e07"
+   },
+   "tasks": []
+  },
+  {
+   "case": "avro-3822",
+   "source": "avro",
+   "pullRequest": "https://github.com/apache/avro/pull/3822",
+   "revisions": {
+    "fix": "326950f40c1172f7564c757b0e51c39883721083",
+    "parent": "87212a6d47247a30dff247d16386d722c56d4390"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-core-1695",
+   "source": "jackson-core",
+   "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1695",
+   "revisions": {
+    "fix": "05ad83b681e60f5724c1a72094065d28a2069f74",
+    "parent": "bed91e176ec56a132c08bf55e8377954fdd79670"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-io-868",
+   "source": "commons-io",
+   "pullRequest": "https://github.com/apache/commons-io/pull/868",
+   "revisions": {
+    "fix": "774079888218e1c4e433699a9391a6abaa74bb2d",
+    "parent": "274cd956de35dc664a2caca200c2d73b2b37efdc"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-databind-6235",
+   "source": "jackson-databind",
+   "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6235",
+   "revisions": {
+    "fix": "3bd91d4aa031b4e610156aee9d116fea0a3b3023",
+    "parent": "c59ce26302bb9cfdc8084ffee1e1318ad1db3d99"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-17001",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/17001",
+   "revisions": {
+    "fix": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+    "parent": "cebd99d6c9455d186023f1b6824028b69a355a51"
+   },
+   "tasks": []
+  },
+  {
+   "case": "parquet-java-3950",
+   "source": "parquet-java",
+   "pullRequest": "https://github.com/apache/parquet-java/pull/3950",
+   "revisions": {
+    "fix": "14475eb186aff42b9f2154d86e74587c82d2f0f3",
+    "parent": "0902b0105b62fdc43d80abe3d3a059b0e8369010"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37081",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37081",
+   "revisions": {
+    "fix": "badddeb0dcda388b661886134f5ceb56c89e7e6b",
+    "parent": "50f923ace4f49ad31dac77016fad83d3d60e6351"
+   },
+   "tasks": []
+  },
+  {
+   "case": "logging-log4j2-4469",
+   "source": "logging-log4j2",
+   "pullRequest": "https://github.com/apache/logging-log4j2/pull/4469",
+   "revisions": {
+    "fix": "ea28f5a78b22c342fa11087adec1d34f356f7f8d",
+    "parent": "df88b41665bdd92287dbf203eb40fb5139992fb2"
+   },
+   "tasks": []
+  },
+  {
+   "case": "avro-3726",
+   "source": "avro",
+   "pullRequest": "https://github.com/apache/avro/pull/3726",
+   "revisions": {
+    "fix": "bb72c294b1c9a6290b6b190edef75fb51340bc2e",
+    "parent": "e1386c1b12d3b8abbe4a8f46e42ef3d88f2ced0c"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-databind-6453",
+   "source": "jackson-databind",
+   "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6453",
+   "revisions": {
+    "fix": "e47547ce754ca3f2bb2d588e72f93ead778038e6",
+    "parent": "688115ba39635c3d57e59500b3c76b2d01c6b653"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-16530",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/16530",
+   "revisions": {
+    "fix": "7fbd268187fbac24853291acb098f03e65233ba1",
+    "parent": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-core-1619",
+   "source": "jackson-core",
+   "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1619",
+   "revisions": {
+    "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+    "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-io-877",
+   "source": "commons-io",
+   "pullRequest": "https://github.com/apache/commons-io/pull/877",
+   "revisions": {
+    "fix": "065ae5a56fc30d92caeae2d938f7cd34cc598a99",
+    "parent": "ef5024aea7b37c8ee5044d6e74b0cf3b623c5d89"
+   },
+   "tasks": []
+  },
+  {
+   "case": "parquet-java-3867",
+   "source": "parquet-java",
+   "pullRequest": "https://github.com/apache/parquet-java/pull/3867",
+   "revisions": {
+    "fix": "1193f42ac4391705f142e4879f80c04c08f786c8",
+    "parent": "a415da956ff6c2ff072338dd1c683c95dc20d040"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37319",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37319",
+   "revisions": {
+    "fix": "46da05492d831a8b8353e0f311de85d8987ce34b",
+    "parent": "cc8f1d348de70df2acd0c5a3c769742d81f30ee4"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-16139",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/16139",
+   "revisions": {
+    "fix": "81b810d73f33367e466c8d2810ee19d6fb736d53",
+    "parent": "372b1db88a5614ba3f0a927ab05e858e5087782e"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-databind-6241",
+   "source": "jackson-databind",
+   "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6241",
+   "revisions": {
+    "fix": "a95ad4fc2e30708bfae411e4b313129852d47c51",
+    "parent": "b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44"
+   },
+   "tasks": []
+  },
+  {
+   "case": "avro-3765",
+   "source": "avro",
+   "pullRequest": "https://github.com/apache/avro/pull/3765",
+   "revisions": {
+    "fix": "4502c1ba1c453702fd26966a5e5c10441e0d1384",
+    "parent": "e1894b397b1d86c398165a8d31e1a58114498e28"
+   },
+   "tasks": []
+  },
+  {
+   "case": "commons-io-875",
+   "source": "commons-io",
+   "pullRequest": "https://github.com/apache/commons-io/pull/875",
+   "revisions": {
+    "fix": "b86c46b9df7f86032f8e01344e4a4e4038c2f366",
+    "parent": "f9d4c7567f91ac43d50b86116f74ded39efe1165"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-16271",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/16271",
+   "revisions": {
+    "fix": "4b982fffe24f06aed4228645e705afdb1a7b2c80",
+    "parent": "8f47440d629058ae1ed85a033eeee702f2e83475"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37445",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37445",
+   "revisions": {
+    "fix": "ab937eebd11aca7d9561b643e81900d233bd49ca",
+    "parent": "b29f36d1da6b6d52874396547593b35aa34526f0"
+   },
+   "tasks": []
+  },
+  {
+   "case": "jackson-core-1821",
+   "source": "jackson-core",
+   "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1821",
+   "revisions": {
+    "fix": "895a149e0da49568e367ac221ed3f078ddc0acbf",
+    "parent": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323"
+   },
+   "tasks": []
+  },
+  {
+   "case": "logging-log4j2-4419",
+   "source": "logging-log4j2",
+   "pullRequest": "https://github.com/apache/logging-log4j2/pull/4419",
+   "revisions": {
+    "fix": "37374d9facd9460a7c3eb0954fa9dbee3942572b",
+    "parent": "3b80d405578ac732cbc28aca3cc21491acc07fe7"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-17067",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/17067",
+   "revisions": {
+    "fix": "85db434b000b1a938f475e8eda353d532796688f",
+    "parent": "b1099362566b3c68bc7acb0d71f70ca75811566a"
+   },
+   "tasks": []
+  },
+  {
+   "case": "spring-framework-37192",
+   "source": "spring-framework",
+   "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37192",
+   "revisions": {
+    "fix": "2028eb3694babca20cbcb95a966b50b3e6fe71ca",
+    "parent": "ee19b96ee9a6ba9264194268e28ebaf9705ff59d"
+   },
+   "tasks": []
+  },
+  {
+   "case": "parquet-java-3805",
+   "source": "parquet-java",
+   "pullRequest": "https://github.com/apache/parquet-java/pull/3805",
+   "revisions": {
+    "fix": "b8cd05b7a83200b9412ca87bf94463a47e57b6bb",
+    "parent": "f045e39bcf7c5f36ee63b20c367b4b101f8734d4"
+   },
+   "tasks": []
+  },
+  {
+   "case": "lucene-16989",
+   "source": "lucene",
+   "pullRequest": "https://github.com/apache/lucene/pull/16989",
+   "revisions": {
+    "fix": "fa859ba65f605856c39991bbb37016cf37110448",
+    "parent": "fb76d84770a876284d8b722764e18620a1f01d6d"
+   },
+   "tasks": []
+  }
+ ]
+}

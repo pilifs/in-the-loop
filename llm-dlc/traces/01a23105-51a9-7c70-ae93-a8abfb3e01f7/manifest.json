@@ -1,0 +1,97 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a23105-51a9-7c70-ae93-a8abfb3e01f7",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-01T09:52:41.905Z",
+  "ended": "2026-12-01T09:53:21.212Z",
+  "duration_seconds": 39,
+  "stats": {
+    "turns": 0,
+    "api_calls": 6,
+    "tool_calls": 11,
+    "tool_errors": 0,
+    "compactions": 1,
+    "peak_context_tokens": 46036,
+    "usage": {
+      "input_tokens": 4278,
+      "output_tokens": 1058,
+      "cache_read_input_tokens": 217472,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 5,
+    "exec": 3,
+    "spawn_agent": 2,
+    "send_message": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-01T09:52:41.905Z",
+      "ended": "2026-12-01T09:52:41.905Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    },
+    {
+      "index": 1,
+      "started": "2026-12-01T09:52:41.905Z",
+      "ended": "2026-12-01T09:53:21.212Z",
+      "turns": 0,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 4278,
+        "output_tokens": 1058,
+        "cache_read_input_tokens": 217472,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 46036
+    }
+  ],
+  "log": {
+    "sha256": "9afe5fdc6d1e76193cdd2d3ce26a1ae9e585bdaae17dbcf295e1b8a52a1fd668",
+    "bytes": 432435,
+    "lines": 56,
+    "gzip_bytes": 94186,
+    "path": "llm-dlc/traces/01a23105-51a9-7c70-ae93-a8abfb3e01f7/logs/9afe5fdc6d1e76193cdd2d3ce26a1ae9e585bdaae17dbcf295e1b8a52a1fd668.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "pnymmpsunvxwmrskxlqomlxrtxtsokso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the 100 revisions of the Java project-depth brief's setup (verification pending)",
+      "body": "Stage 1 of the setup of llm-dlc/loops/java-pr-project-depth-brief.md, through /run-setup: one request (verification/setups/java-pr-project-depth/request.json, written by make_request.py from the brief's 50 case paragraphs) pinning both sides of every pair over 8 repositories. 82 of the 100 revisions are not in this machine's shallow mirrors, so the pin job fetches them from each project's GitHub repository. Pin job 20261201-100000-java-pr-project-dept-pin-af55a312 (batch java-pr-project-depth-pin). The tasks come in stage 2, once the build files can be read from the mirrors. Checked with jobs/setup.py check.",
+      "log_sha256": "9afe5fdc6d1e76193cdd2d3ce26a1ae9e585bdaae17dbcf295e1b8a52a1fd668"
+    }
+  ],
+  "logs": {
+    "9afe5fdc6d1e76193cdd2d3ce26a1ae9e585bdaae17dbcf295e1b8a52a1fd668": {
+      "bytes": 432435,
+      "lines": 56,
+      "gzip_bytes": 94186,
+      "url": null
+    }
+  },
+  "redaction_policy": 8,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
