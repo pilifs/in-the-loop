@@ -16,7 +16,15 @@
       "domain": "Use x = 0x1.0p63, exactly +2^63.",
       "basis": "The largest signed long is 2^63 − 1. Narrowing via Double.longValue() saturates at that limit.",
       "falsifier": "The positive boundary returns a Long on the merge or raises no overflow signal.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "Long/9223372036854775807"
+        },
+        "fix": {
+          "return": "IllegalArgumentException"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the sign, x = -0x1.0p63.",
       "basis": "The signed range includes its negative endpoint. Rejection at both endpoints would lose one legal value.",
       "falsifier": "The merge rejects or rounds the negative endpoint.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "Long/-9223372036854775808"
+        },
+        "fix": {
+          "return": "Long/-9223372036854775808"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use -1.75 with the same target.",
       "basis": "In-range conversion truncates towards zero.",
       "falsifier": "Either returns -2, a different type or an exception.",
-      "control": "Independent expected readback: In-range conversion truncates towards zero."
+      "control": "Independent expected readback: In-range conversion truncates towards zero.",
+      "expected": {
+        "parent": {
+          "return": "Long/-1"
+        },
+        "fix": {
+          "return": "Long/-1"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "At public DefaultConversionService.convert, hold the source 1.0e20 fixed and target BigInteger.class.",
       "basis": "10^20 lies beyond signed long yet is exactly representable as this double and has an integral BigInteger representation.",
       "falsifier": "The service clips the result on the merge, throws for this finite input or drops decimal places.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "9223372036854775807"
+        },
+        "fix": {
+          "return": "100000000000000000000"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/spring-projects/spring-framework/37586/e52815a5cbb01bc9f3a585f1425644091f38d820-a13ae0678b35b4d676f47ce3b05c0acae8b38163/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.util.NumberUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "spring-framework-37586"
   }
 }

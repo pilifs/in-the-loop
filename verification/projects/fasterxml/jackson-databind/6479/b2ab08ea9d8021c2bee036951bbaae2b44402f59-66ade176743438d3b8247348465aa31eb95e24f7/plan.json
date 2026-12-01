@@ -16,7 +16,15 @@
       "domain": "Set the counter to `9007199254740993` (2⁵³+1).",
       "basis": "Binary64 cannot represent the odd integer between the two neighboring even numbers. Decimal and `long` both can.",
       "falsifier": "The parent preserves the odd value or the merge rounds it.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740993"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the counter value to `9007199254740992` (2⁵³).",
       "basis": "A power of two is exactly representable in binary64.",
       "falsifier": "Either result differs numerically.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740992"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Wrap a custom `Number` whose `doubleValue()` is `2.5` and `longValue()` is `2`.",
       "basis": "The fractional half is observable and exactly representable.",
       "falsifier": "Either truncates the result to `2`.",
-      "control": "Independent expected readback: The fractional half is observable and exactly representable."
+      "control": "Independent expected readback: The fractional half is observable and exactly representable.",
+      "expected": {
+        "parent": {
+          "return": "2.5"
+        },
+        "fix": {
+          "return": "2.5"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "At 2⁵³+1 read the same node via `asDecimal(BigDecimal.ZERO)` and `asDecimalOpt()`.",
       "basis": "A supported non-null number should produce the same value through all three accessors.",
       "falsifier": "The default is returned, the optional is empty, or the decimal depends on the accessor.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "9007199254740992,true,9007199254740992"
+        },
+        "fix": {
+          "return": "9007199254740993,true,9007199254740993"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-databind/6479/b2ab08ea9d8021c2bee036951bbaae2b44402f59-66ade176743438d3b8247348465aa31eb95e24f7/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "tools.jackson.databind.node.POJONode",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-databind-6479"
   }
 }

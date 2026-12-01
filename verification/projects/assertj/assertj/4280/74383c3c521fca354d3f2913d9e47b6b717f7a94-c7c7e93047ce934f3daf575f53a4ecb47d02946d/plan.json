@@ -16,7 +16,15 @@
       "domain": "Traverse `good`, then `bad`.",
       "basis": "The iterator exposes two elements, and the second alone violates the predicate. An indexed diagnostic must refer to that element.",
       "falsifier": "The merge passes, visits a different sequence, or locates the failure at the first index.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "passed,[]"
+        },
+        "fix": {
+          "return": "items.[1],[good, bad]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the iterator encounter order to `bad`, then `good`.",
       "basis": "The predicate is unchanged. Reversal changes the location but preserves which value fails.",
       "falsifier": "The original index is retained or the second callback never occurs.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "passed,[]"
+        },
+        "fix": {
+          "return": "items.[0],[bad, good]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use an otherwise identical holder with a List<String> field containing List.of(\"good\",\"bad\").",
       "basis": "A `List` is a `Collection` on both revisions and defines iteration by position.",
       "falsifier": "The values, reported index or failure differ between revisions.",
-      "control": "Independent expected readback: A `List` is a `Collection` on both revisions and defines iteration by position."
+      "control": "Independent expected readback: A `List` is a `Collection` on both revisions and defines iteration by position.",
+      "expected": {
+        "parent": {
+          "return": "items.[1],[good, bad]"
+        },
+        "fix": {
+          "return": "items.[1],[good, bad]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Keep the non-Collection iterator and reject the container by identity instead of rejecting either element.",
       "basis": "The policy’s documented distinction between testing a container and testing its elements is observable even when every element passes.",
       "falsifier": "The merge tests the container or the parent silently skips it.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "items,[]"
+        },
+        "fix": {
+          "return": "passed,[good, bad]"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Use public reflection to load `RecursiveAssertionConfiguration$CollectionAssertionPolicy` in the recursive assertion package and look up `withCollectionAssertionPolicy` on `RecursiveAssertionAssert` and `RecursiveAssertionConfiguration.Builder` with that enum parameter.",
       "basis": "Both the nested type and the methods are public on the parent. The merge renames them without forwarding aliases.",
       "falsifier": "The old enum and signatures can all still be resolved from the merged core artifact.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "both methods"
+        },
+        "fix": {
+          "return": "ClassNotFoundException"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.assertj.core.api.Assertions",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "assertj-4280"
   }
 }

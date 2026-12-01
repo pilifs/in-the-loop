@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-databin-6479-695c4d911570-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/fasterxml/jackson-databind/pull/6479 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-databind/pull/6479 on the pinned landed change",
+        "description": "A POJO node wrapping a JDK integral Number should expose its exact decimal value on conversion.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-databin-6479-695c4d911570",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-jackson-databind-647-88746c56"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6479/b2ab08ea9d8021c2bee036951bbaae2b44402f59-66ade176743438d3b8247348465aa31eb95e24f7 a8ade78ce9384d843fe6f3ac74ffd01264cf86f53ec262104b615811f84e5f06"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-databind/6479/b2ab08ea9d8021c2bee036951bbaae2b44402f59-66ade176743438d3b8247348465aa31eb95e24f7/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

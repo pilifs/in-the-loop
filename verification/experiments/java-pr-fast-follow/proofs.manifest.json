@@ -98,6 +98,98 @@
       }
     },
     {
+      "row": "commons-collections-696",
+      "override": {
+        "title": "Review https://github.com/apache/commons-collections/pull/696 on the pinned landed change",
+        "description": "Building a predicate switch should preserve the caller\u2019s map, including its null-key fallback and the priority of its ordinary entries.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-collect-696-4fdd367d0f7e",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-commons-collections-c3034f91"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-collections/696/970c4da2ad02562d82a6047088e1828e13413ca0-95283b08ea1ec83b09b4bb8ae0c8004da5476b8d cfb5560aa5409ee0cf89c39efe1ae3f44557f2ff322bb676f6127fab8d9c8d1e"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-collections/696/970c4da2ad02562d82a6047088e1828e13413ca0-95283b08ea1ec83b09b4bb8ae0c8004da5476b8d/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "commons-collections-702",
+      "override": {
+        "title": "Review https://github.com/apache/commons-collections/pull/702 on the pinned landed change",
+        "description": "An ordered properties object should keep its key enumeration consistent with its mappings when a computation removes a key.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-collect-702-9834961f2b2a",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-commons-collections-53aaa30f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf 9030a0050c2c3e8683e2e85b9a3b64c78b7525a2c5c275072f6b739c6f8817f3"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-collections/702/4db4327796f9679b9e57f6788d1d7bb2e8459360-751a9868cb995423355ffe2d76c90109df20a7bf/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
       "row": "commons-collections-704",
       "override": {
         "title": "Review https://github.com/apache/commons-collections/pull/704 on the pinned landed change",
@@ -415,6 +507,190 @@
         ],
         "outputs": [
           "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "assertj-4280",
+      "override": {
+        "title": "Review https://github.com/assertj/assertj/pull/4280 on the pinned landed change",
+        "description": "Recursive assertions should visit elements of ordinary Iterable implementations with the same policy controls as other containers.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-assertj-4280-a5864e4e8394",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d 0ff7ccfe2a6b5f44509f36760d8af224983e19345dc3fa876917ac5c1a6c3bc8"
+          }
+        ],
+        "outputs": [
+          "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "assertj-4423",
+      "override": {
+        "title": "Review https://github.com/assertj/assertj/pull/4423 on the pinned landed change",
+        "description": "Moving URI assertions to the shared base class should preserve fragment matching, assertion failures and the returned chaining receiver.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-assertj-4423-3284eb6e919c",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-assertj-4423-landed-aa057055"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3 5919f8d8df5ac286da357d6b6b07e127fd4bea2226a83ee61b5caf97a0b0ff81"
+          }
+        ],
+        "outputs": [
+          "verification/projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "jackson-core-1818",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-core/pull/1818 on the pinned landed change",
+        "description": "Reading a decimal token as a float should leave the original precision available to a later double getter.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-core-1818-0fa0f04bd6d1",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-jackson-core-1818-la-d9580b0a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789 55f8815217c66037d8d61e62b5b419a94bd9a1e0fb32e8f45a74a9af2725f180"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "jackson-databind-6479",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-databind/pull/6479 on the pinned landed change",
+        "description": "A POJO node wrapping a JDK integral Number should expose its exact decimal value on conversion.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-databin-6479-695c4d911570",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-jackson-databind-647-88746c56"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/fasterxml/jackson-databind/6479/b2ab08ea9d8021c2bee036951bbaae2b44402f59-66ade176743438d3b8247348465aa31eb95e24f7 a8ade78ce9384d843fe6f3ac74ffd01264cf86f53ec262104b615811f84e5f06"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-databind/6479/b2ab08ea9d8021c2bee036951bbaae2b44402f59-66ade176743438d3b8247348465aa31eb95e24f7/runs"
         ],
         "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
       }
@@ -834,6 +1110,98 @@
       }
     },
     {
+      "row": "spring-framework-37585",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-framework/pull/37585 on the pinned landed change",
+        "description": "Resolving an alias to a different target should validate the new binding through the registry\u2019s existing alias check.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-spring-framewor-37585-f6a9e1a8cdee",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-spring-framework-375-cb4d7ff5"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c 999b7795ace656b328232c5eafedfdc417db2734affcb93a16413345aaf1237c"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "spring-framework-37586",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-framework/pull/37586 on the pinned landed change",
+        "description": "Converting a floating-point number to an integral target should reject a value that falls outside the target\u2019s range.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-spring-framewor-37586-22449d3d159b",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-spring-framework-375-de286c89"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37586/e52815a5cbb01bc9f3a585f1425644091f38d820-a13ae0678b35b4d676f47ce3b05c0acae8b38163 38bd257ac4e1d297764e6a06889aa9b153181c257c748984dfe9b9671d1d63a7"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-framework/37586/e52815a5cbb01bc9f3a585f1425644091f38d820-a13ae0678b35b4d676f47ce3b05c0acae8b38163/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
       "row": "spring-framework-37593",
       "override": {
         "title": "Review https://github.com/spring-projects/spring-framework/pull/37593 on the pinned landed change",
@@ -875,6 +1243,52 @@
         ],
         "outputs": [
           "verification/projects/spring-projects/spring-framework/37593/4b0880ef1b639c24cee7e27663d6a62af73df031-02ae0d4790499ae81c66020f1fbaa1a5855234c4/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    },
+    {
+      "row": "spring-framework-37718",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-framework/pull/37718 on the pinned landed change",
+        "description": "Copying a file onto itself should return zero without truncating the source, including when the two paths name the same file.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-spring-framewor-37718-de6b8f20d83d",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-spring-framework-377-efc8d0ce"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/spring-projects/spring-framework/37718/ef3426f033060917e38d519c43dc47f30c036774-797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1 e460361517e2cf34518b6afb26901a0875898657766fda9828f92e9e06449c34"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-framework/37718/ef3426f033060917e38d519c43dc47f30c036774-797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1/runs"
         ],
         "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
       }

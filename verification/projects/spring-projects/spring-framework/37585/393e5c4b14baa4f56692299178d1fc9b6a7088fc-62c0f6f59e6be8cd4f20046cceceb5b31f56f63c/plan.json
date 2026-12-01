@@ -16,7 +16,15 @@
       "domain": "Register the two bindings in that order and rewrite the target.",
       "basis": "A target rewrite changes the registered edge into bean→a in registerAlias argument order. A subclass can observe whether it receives the new pair for validation.",
       "falsifier": "Wrong or repeated arguments, no merged call, or either canonical read losing the bean binding.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],bean,bean,false"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the registration calls, clear the log at the same point and repeat.",
       "basis": "The two registrations lead to the same starting mapping; a is the only alias whose target needs replacement.",
       "falsifier": "Registration order changes validation, its arguments or the terminal name.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],bean,bean,false"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "On a fresh instance register (bean,a) directly and read canonicalName(a).",
       "basis": "The existing public registration path validates a new target/name binding before storing it.",
       "falsifier": "Either pin skips or duplicates validation, or reports a different canonical name.",
-      "control": "Independent expected readback: The existing public registration path validates a new target/name binding before storing it."
+      "control": "Independent expected readback: The existing public registration path validates a new target/name binding before storing it.",
+      "expected": {
+        "parent": {
+          "return": "[bean/a],bean"
+        },
+        "fix": {
+          "return": "[bean/a],bean"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Use the same acyclic original bindings with a subclass that throws a fixture-specific veto only on (bean,a). Catch that exception from resolveAliases, then read canonicalName(a) and canonicalName(b).",
       "basis": "A validation veto can show precisely when the proposed binding becomes externally visible.",
       "falsifier": "The merge swallows the veto, replaces the binding despite it or reports a different terminal name.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[],bean,bean,false"
+        },
+        "fix": {
+          "return": "[bean/a],slot,slot,true"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Compare two one-alias registries. In X resolve (slot,a) to (bean,a). In Y register (bean,a) directly. On each make one resolveAliases call with the same deterministic resolver mapping bean→middle, middle→final and all other strings to themselves; then call canonicalName(a).",
       "basis": "The target-change path appends the already registered alias to the traversal list. The second visit resolves the intermediate result again within one public call.",
       "falsifier": "Both registries finish at middle on the merge, or X never visits the intermediate target.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "final,middle"
+        },
+        "fix": {
+          "return": "final,middle"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/spring-projects/spring-framework/37585/393e5c4b14baa4f56692299178d1fc9b6a7088fc-62c0f6f59e6be8cd4f20046cceceb5b31f56f63c/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.core.SimpleAliasRegistry",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "spring-framework-37585"
   }
 }

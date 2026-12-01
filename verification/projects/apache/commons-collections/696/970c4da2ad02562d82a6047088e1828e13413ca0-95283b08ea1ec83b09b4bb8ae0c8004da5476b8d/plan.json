@@ -16,7 +16,15 @@
       "domain": "Insert entries in order A, B, null.",
       "basis": "LinkedHashMap preserves insertion order. A switch dispatches to the first match and treats null as the fallback.",
       "falsifier": "A different selection, missing merged entry or replaced fallback.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "A,D,AB,false"
+        },
+        "fix": {
+          "return": "A,D,ABD,true"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the order of the two ordinary entries.",
       "basis": "Only first-match priority changed.",
       "falsifier": "B fails to win or the merged map changes order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "B,D,BA,false"
+        },
+        "fix": {
+          "return": "B,D,BAD,true"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use an empty mutable LinkedHashMap.",
       "basis": "There is neither a selected case nor a default.",
       "falsifier": "An exception, an added entry, or a non-null result.",
-      "control": "Independent expected readback: There is neither a selected case nor a default."
+      "control": "Independent expected readback: There is neither a selected case nor a default.",
+      "expected": {
+        "parent": {
+          "return": "null,null,,false"
+        },
+        "fix": {
+          "return": "null,null,,false"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Pass Collections.unmodifiableMap over the original ordered map.",
       "basis": "Changing writability changes neither mapping nor iteration order.",
       "falsifier": "The merge requires remove support, or accepts the map but loses its default.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "UnsupportedOperationException"
+        },
+        "fix": {
+          "return": "A,D,ABD,true"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Use a TreeMap with a null-safe comparator sorting two distinct predicates by ID 1 then 2. Both match \"x\" and compare equal by Object.equals/hashCode. Entries map to \"first\" and \"second\".",
       "basis": "TreeMap identifies keys by its comparator and defines that iteration order even when inconsistent with equals. Hash-based copies use equals.",
       "falsifier": "Both original mappings survive switch construction and the merged call returns \"first\".",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "first"
+        },
+        "fix": {
+          "return": "second"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-collections/696/970c4da2ad02562d82a6047088e1828e13413ca0-95283b08ea1ec83b09b4bb8ae0c8004da5476b8d/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.collections4.functors.SwitchTransformer",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-collections-696"
   }
 }

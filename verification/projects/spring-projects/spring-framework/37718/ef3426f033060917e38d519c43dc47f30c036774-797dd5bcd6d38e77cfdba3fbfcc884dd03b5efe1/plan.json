@@ -16,7 +16,15 @@
       "domain": "Set destination to `src` itself.",
       "basis": "An output stream opened on the input truncates the underlying file. The landed Javadoc defines self-copy as doing no work.",
       "falsifier": "Either return differs from 0, or the parent retains or the merge loses any original byte.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,[],[]"
+        },
+        "fix": {
+          "return": "0,[65, 0, 66],[65, 0, 66]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the destination spelling to `sub/../src`, with `sub` already present.",
       "basis": "Traversing an existing directory then its parent resolves to the original file.",
       "falsifier": "The result or final bytes depend on the alias on the merge.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,[],[]"
+        },
+        "fix": {
+          "return": "0,[65, 0, 66],[65, 0, 66]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Set destination to a distinct, initially absent `dst`.",
       "basis": "A normal copy transfers exactly the independently known three-byte payload.",
       "falsifier": "Either destination is absent or different, the source changes, or the count is wrong.",
-      "control": "Independent expected readback: A normal copy transfers exactly the independently known three-byte payload."
+      "control": "Independent expected readback: A normal copy transfers exactly the independently known three-byte payload.",
+      "expected": {
+        "parent": {
+          "return": "3,[65, 0, 66],[65, 0, 66]"
+        },
+        "fix": {
+          "return": "3,[65, 0, 66],[65, 0, 66]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Set destination to a separate hard link to `src` in the same temporary filesystem. Verify identity with `Files.isSameFile` before calling.",
       "basis": "The two names identify one underlying file even though normalizing their paths leaves two different strings.",
       "falsifier": "On a filesystem supporting hard links, the merge changes either name’s contents.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,[],[]"
+        },
+        "fix": {
+          "return": "0,[65, 0, 66],[65, 0, 66]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/spring-projects/spring-framework/37718/ef3426f033060917e38d519c43dc47f30c036774-797dd5bcd6d38e77cfdba3fbfcc884dd03b5efe1/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.util.FileCopyUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "spring-framework-37718"
   }
 }

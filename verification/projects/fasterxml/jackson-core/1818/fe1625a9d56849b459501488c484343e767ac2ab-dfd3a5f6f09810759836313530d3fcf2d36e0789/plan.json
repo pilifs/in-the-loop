@@ -16,7 +16,15 @@
       "domain": "Call getFloatValue(), then getDoubleValue().",
       "basis": "The decimal lies between binary floats. Rounding to binary32 and then widening differs from rounding the original text to binary64.",
       "falsifier": "The merged double has the widened-float bits, or the first getter disagrees with the JDK float parser.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,3fb99999a0000000"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the two getter calls.",
       "basis": "A fresh parser has the original characters available for the first conversion. For this decimal the expected float is the same in either access order.",
       "falsifier": "A different double or float bit pattern on either revision.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,3fb999999999999a"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use the integer literal 123456789012345678901234567890. Call getNumberType(), getDoubleValue(), then getBigIntegerValue().",
       "basis": "The pinned parent already protects the character buffer for a deferred BigInteger. Issue #1814 describes an earlier failure on this history.",
       "falsifier": "A missing-state exception or changed integer digits on either pin.",
-      "control": "Independent expected readback: The pinned parent already protects the character buffer for a deferred BigInteger. Issue #1814 describes an earlier failure on this history."
+      "control": "Independent expected readback: The pinned parent already protects the character buffer for a deferred BigInteger. Issue #1814 describes an earlier failure on this history.",
+      "expected": {
+        "parent": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        },
+        "fix": {
+          "return": "BIG_INTEGER,true,123456789012345678901234567890"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Parse [0.1,-0.0]. Use the intent getter order on the first token. Advance, repeat on the second token and read END_ARRAY.",
       "basis": "The second token supplies its own sign and numeric text. The sign bits distinguish it from the first token and positive zero.",
       "falsifier": "A stale approximation, positive-zero sign bit, or incorrect token transition.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,3fb99999a0000000,80000000,8000000000000000,END_ARRAY"
+        },
+        "fix": {
+          "return": "true,3fb999999999999a,80000000,8000000000000000,END_ARRAY"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Enable JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS for NaN. Compare fresh parsers calling getBigIntegerValue() directly or after getIntValue().",
       "basis": "The PR explicitly leaves this order dependence open. NaN has no integral value; an earlier getter cannot change the token.",
       "falsifier": "The two histories give the same conversion result or exception on the merge.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "NumberFormatException,0,0"
+        },
+        "fix": {
+          "return": "NumberFormatException,0,0"
+        }
+      }
     },
     {
       "id": "q6",
@@ -66,7 +106,15 @@
       "domain": "Parse 9007199254740993.0. Force the exact decimal with getDecimalValue() before getLongValue().",
       "basis": "The parent compares and converts the cached decimal. The merge’s floating-token path parses the text as a double first, which cannot represent 2⁵³+1.",
       "falsifier": "The landed long equals the exact cached decimal’s longValueExact(), or the parent also rounds it.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,9007199254740993"
+        },
+        "fix": {
+          "return": "true,9007199254740992"
+        }
+      }
     },
     {
       "id": "q7",
@@ -76,7 +124,15 @@
       "domain": "Repeat that decimal-first history with 9223372036854775808.0, exactly 2⁶³.",
       "basis": "The exact decimal exceeds Long.MAX_VALUE by one. The double upper bound rounds to 2⁶³, so the greater-than test can miss equality there.",
       "falsifier": "The merge rejects the out-of-range token when the decimal has been read first.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,overflow"
+        },
+        "fix": {
+          "return": "true,9223372036854775807"
+        }
+      }
     },
     {
       "id": "general",
@@ -95,6 +151,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "com.fasterxml.jackson.core.JsonFactory",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jackson-core-1818"
   }
 }

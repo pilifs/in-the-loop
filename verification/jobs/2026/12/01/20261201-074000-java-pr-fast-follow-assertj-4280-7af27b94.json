@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-assertj-4280-7af27b94",
+  "title": "Review https://github.com/assertj/assertj/pull/4280 on the pinned landed change",
+  "description": "Recursive assertions should visit elements of ordinary Iterable implementations with the same policy controls as other containers.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-assertj-4280-a5864e4e8394",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "assertj-4280",
+    "work": "7af27b94da539b24114c5069a58ff7aef7cb599a3429dc601ac28571dfff3662"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-assertj-4280-landed-25ef0ccd"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d 0ff7ccfe2a6b5f44509f36760d8af224983e19345dc3fa876917ac5c1a6c3bc8"
+    }
+  ],
+  "outputs": [
+    "verification/projects/assertj/assertj/4280/74383c3c521fca354d3f2913d9e47b6b717f7a94-c7c7e93047ce934f3daf575f53a4ecb47d02946d/runs"
+  ]
+}
