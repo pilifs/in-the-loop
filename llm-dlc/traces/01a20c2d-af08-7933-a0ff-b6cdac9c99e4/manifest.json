@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-01T19:41:26.984Z",
-  "duration_seconds": 653436,
+  "ended": "2026-12-01T19:45:49.409Z",
+  "duration_seconds": 653699,
   "stats": {
     "turns": 60,
-    "api_calls": 9745,
-    "tool_calls": 23649,
-    "tool_errors": 487,
+    "api_calls": 9768,
+    "tool_calls": 23699,
+    "tool_errors": 491,
     "compactions": 41,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 13185687,
-      "output_tokens": 5805795,
-      "cache_read_input_tokens": 2712194432,
+      "input_tokens": 13203218,
+      "output_tokens": 5814787,
+      "cache_read_input_tokens": 2714618752,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 12803,
-    "exec": 9300,
-    "apply_patch": 1251,
+    "Bash": 12826,
+    "exec": 9323,
+    "apply_patch": 1255,
     "wait": 129,
     "sleep": 119,
     "send_message": 35,
@@ -209,6 +209,7 @@
     "examples/tools/targets/recorded_comparison.py",
     "examples/tools/targets/replay_candidate.py",
     "examples/tools/targets/resource_workflows.py",
+    "examples/tools/targets/runtime.py",
     "examples/tools/targets/runtime_jdk.py",
     "examples/tools/targets/startup_facts.py",
     "examples/tools/targets/test_change_plan.py",
@@ -216,6 +217,7 @@
     "examples/tools/targets/test_observer_review.py",
     "examples/tools/targets/test_preservation_review.py",
     "examples/tools/targets/test_recipes.py",
+    "examples/tools/targets/test_runtime.py",
     "examples/tools/targets/test_upgrade_review.py",
     "examples/tools/targets/upgrade_replay.py",
     "examples/tools/targets/workflow.py",
@@ -1447,24 +1449,24 @@
     {
       "index": 41,
       "started": "2026-12-01T19:37:26.760Z",
-      "ended": "2026-12-01T19:41:26.984Z",
+      "ended": "2026-12-01T19:45:49.409Z",
       "turns": 0,
-      "api_calls": 24,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 73916,
-        "output_tokens": 7601,
-        "cache_read_input_tokens": 1712512,
+        "input_tokens": 91447,
+        "output_tokens": 16593,
+        "cache_read_input_tokens": 4136832,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 93140
+      "peak_context_tokens": 117885
     }
   ],
   "log": {
-    "sha256": "f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9",
-    "bytes": 159062288,
-    "lines": 76773,
-    "gzip_bytes": 28994442,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9.jsonl.gz"
+    "sha256": "90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07",
+    "bytes": 159374894,
+    "lines": 76928,
+    "gzip_bytes": 29043863,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6064,20 +6066,28 @@
       "log_sha256": "9574468c2fc399a9ee639d2a90454abdd96060c219acdc8950eb0f52b49323df"
     },
     {
-      "change_id": "qluktkqlyxnsuvnrslpzkmkrxztkqxns",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9"
-    },
-    {
       "change_id": "zkxqopuzouquwurykltmpsqoplqlszqx",
       "commit_id": null,
       "immutable": false,
       "summary": "Load the registered Guava preparation by source path (verification pending)",
       "body": "The first target job 0aba2d51 stopped during its import of the project preparation helper, before either checker ran. Its original collector receipt remains in the batch history. The replacement identifies the worker by SHA-256, loads the exact comparison preparation module, and retains the target journal if the route stops during preparation.\n\nBoth frozen task plans resolve with the registered bounds. A clean import selected the intended prepare function, and the new manifest command matches both the registration and worker digest. Queued job 20261201-180000-java-pr-intake-2026-guava-8921-b4136479.",
       "log_sha256": "f037fe2a1c0d5d882058722d5d17132cf6a1cd0a67791c2da165d363ce685ee9"
+    },
+    {
+      "change_id": "lrpksqooylmkxqytryqoyppuxrkzxpwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07"
+    },
+    {
+      "change_id": "mlltnokwlqvnwtxkomozzoousqmlsror",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compile fixture controls for their oldest registered JVM (verification pending)",
+      "body": "The original Java 17 Guava target retained the preparation journal showing that javac-driver requested release 21. When a fixture specifies its original compiler, prepare its support classes for the oldest declared observation JVM up to the usual fixture release. The original caller continues to use its own exact compiler and flags.\n\nFive lock tests passed, including Java 17 and 25 control selections. A synthetic fixture compiled its original, adapter and driver to classfile 61 on the case’s pinned JDK. The preceding affected test run passed all 68 suites. Job 20261201-180000-java-pr-intake-2026-guava-8921-4dbca553 retries both original deployments and seals the preparation implementation in its registration.",
+      "log_sha256": "90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07"
     }
   ],
   "logs": {
@@ -6962,6 +6972,12 @@
       "lines": 52420,
       "gzip_bytes": 19462583,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/904be2b72c64cfdeeccbe56611a3ab35f93bba3b57305b792ed6f4d0e522210e.jsonl.gz"
+    },
+    "90c18074d2f764736e3185d351baee2bb0f78f1e932ba37e8edae899935deb07": {
+      "bytes": 159374894,
+      "lines": 76928,
+      "gzip_bytes": 29043863,
+      "url": null
     },
     "91d547dc0336f869eb2930421a92444d7d10934ee4545fc0885c0fd68876bf3b": {
       "bytes": 132022229,

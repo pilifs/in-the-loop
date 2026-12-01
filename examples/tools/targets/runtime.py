@@ -268,6 +268,10 @@ def _lock_fixture(plan, revision, entry, folder):
         source["orderedClasses"] = entry["orderedClasses"]
     if entry.get("fixtureCompiler"):
         source["fixtureCompiler"] = entry["fixtureCompiler"]
+        # The original has an explicit compiler. The driver, adapter and fixture dependencies
+        # must also be loadable on every JVM declared for this task's controls.
+        support_releases = [int(source["recipe"]["release"]), *map(int, source["jdks"])]
+        source["recipe"]["release"] = str(min(support_releases))
     if "libraries" in entry:
         for key in ("libraries", "compileLibraries", "runtimeLibraries"):
             source[key] = entry[key]

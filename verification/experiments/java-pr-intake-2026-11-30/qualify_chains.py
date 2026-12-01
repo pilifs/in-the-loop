@@ -21,6 +21,7 @@ def main(directory, request_sha):
     request = load(registration)
     if (directory != ROOT / folder(pair) or digest(registration.read_bytes()) != request_sha
             or request["workerSha256"] != digest(Path(__file__).read_bytes())
+            or request["targetRuntimeSha256"] != digest((ROOT / "examples/tools/targets/runtime.py").read_bytes())
             or request["url"] != pair["url"] or request["revisions"] != handoff["revisions"]
             or request["planSha256"] != digest((directory / "plan.json").read_bytes())
             or request["handoffSha256"] != digest((directory / "handoff.json").read_bytes())):
@@ -70,7 +71,7 @@ def main(directory, request_sha):
                     events = asset / "receipts" / name / "executions"
                     if events.is_dir():
                         shutil.copytree(events, out / "receipts" / name / "executions")
-                    raise ValueError(receipt.describe())
+                    raise ValueError(receipt.diagnostic or receipt.describe())
                 execution = receipt.attempt
                 save = out / "receipts" / name
                 shutil.copytree(asset / "receipts" / name / "executions" / execution, save / "executions" / execution)

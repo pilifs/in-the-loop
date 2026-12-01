@@ -84,6 +84,11 @@ class LockTest(FixtureCopy):
         self.assertEqual(locked.source["driver"]["control"], "gate-driver")
         self.assertEqual(locked.source["driver"]["main"], "fixture.driver.GateDriver")
         self.assertEqual(locked.source["oracle"]["path"], "gate/oracle.py")
+        compiler = {"jdk": "17", "flags": ["-parameters"]}
+        for jdks, release in ((["17", "21"], "17"), (["25"], "21")):
+            source = runtime.lock(fixture_plan(self.folder, fixtureCompiler=compiler, jdks=jdks), "after").source
+            self.assertEqual(source["fixtureCompiler"], compiler)
+            self.assertEqual(source["recipe"]["release"], release)
 
     def test_a_path_out_of_the_folder_is_refused(self):
         for entry in ({"fixture": "../outside"}, {"adapters": ["../../etc/passwd"]}, {"fixture": "/tmp"}):
