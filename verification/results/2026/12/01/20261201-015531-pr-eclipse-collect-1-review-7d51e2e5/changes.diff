@@ -1,0 +1,236 @@
+--- /dev/null
++++ b/verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/execution.json
+@@ -0,0 +1,45 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/eclipse-collections/eclipse-collections/pull/1434",
++  "revisions": {
++    "parent": "8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6",
++    "fix": "88982ba82c3195039ace015ef8ba88ddc979cfe4"
++  },
++  "job": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5",
++  "planSha256": "6dbcb2f6ccf0431e021dbcc7667b8234d2e5b444bbb60cbe76746d46385d6db1",
++  "handoffSha256": "90dd6b7c81fe0ca33783be49220090d5d3a0b2195e0bc3bc6b6f4157a4e1d0bd",
++  "rows": [
++    {
++      "claim": "returns",
++      "side": "parent",
++      "task": "returns-parent",
++      "execution": "20261201T024253Z-337d0aba",
++      "kind": "open",
++      "blocker": "unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready"
++    },
++    {
++      "claim": "returns",
++      "side": "fix",
++      "task": "returns-fix",
++      "execution": "20261201T024253Z-3548e0e3",
++      "kind": "open",
++      "blocker": "unsupported: prepare (example-targets-runtime): revision fix is failed, not artifacts-ready"
++    },
++    {
++      "claim": "ordinary-contents",
++      "side": "parent",
++      "task": "ordinary-contents-parent",
++      "execution": "20261201T024253Z-366fc1a9",
++      "kind": "open",
++      "blocker": "unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready"
++    },
++    {
++      "claim": "ordinary-contents",
++      "side": "fix",
++      "task": "ordinary-contents-fix",
++      "execution": "20261201T024253Z-378dc310",
++      "kind": "open",
++      "blocker": "unsupported: prepare (example-targets-runtime): revision fix is failed, not artifacts-ready"
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/ordinary-contents-fix/executions/20261201T024253Z-378dc310/attempt.json
+@@ -0,0 +1,44 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261201T024253Z-378dc310",
++  "task": "ordinary-contents-fix",
++  "claimKey": "90632a187bad08e7",
++  "revisions": [
++    "fix"
++  ],
++  "startedAt": "2026-12-01T02:42:53.227548+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 120
++  },
++  "strategy": {
++    "engine": "native",
++    "gaps": "strict"
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5",
++  "sourceCommit": "ed24c43be52b0a0c07c7865d31333d1c2d8d2825",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    }
++  ],
++  "status": "refused",
++  "lastCompletedStage": "planned",
++  "refusal": {
++    "interface": "prepare",
++    "owner": "example-targets-runtime",
++    "reason": "revision fix is failed, not artifacts-ready",
++    "stage": "toolchain",
++    "diagnostic": "no JDK to build with: JAVA_HOME is unset and no javac is on PATH"
++  },
++  "injected": false,
++  "endedAt": "2026-12-01T02:42:53.230397+00:00"
++}
+--- /dev/null
++++ b/verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/ordinary-contents-parent/executions/20261201T024253Z-366fc1a9/attempt.json
+@@ -0,0 +1,44 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261201T024253Z-366fc1a9",
++  "task": "ordinary-contents-parent",
++  "claimKey": "90632a187bad08e7",
++  "revisions": [
++    "parent"
++  ],
++  "startedAt": "2026-12-01T02:42:53.222972+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 120
++  },
++  "strategy": {
++    "engine": "native",
++    "gaps": "strict"
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5",
++  "sourceCommit": "ed24c43be52b0a0c07c7865d31333d1c2d8d2825",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    }
++  ],
++  "status": "refused",
++  "lastCompletedStage": "planned",
++  "refusal": {
++    "interface": "prepare",
++    "owner": "example-targets-runtime",
++    "reason": "revision parent is failed, not artifacts-ready",
++    "stage": "toolchain",
++    "diagnostic": "no JDK to build with: JAVA_HOME is unset and no javac is on PATH"
++  },
++  "injected": false,
++  "endedAt": "2026-12-01T02:42:53.225841+00:00"
++}
+--- /dev/null
++++ b/verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/returns-fix/executions/20261201T024253Z-3548e0e3/attempt.json
+@@ -0,0 +1,44 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261201T024253Z-3548e0e3",
++  "task": "returns-fix",
++  "claimKey": "466c06144aecd2b8",
++  "revisions": [
++    "fix"
++  ],
++  "startedAt": "2026-12-01T02:42:53.218254+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 120
++  },
++  "strategy": {
++    "engine": "native",
++    "gaps": "strict"
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5",
++  "sourceCommit": "ed24c43be52b0a0c07c7865d31333d1c2d8d2825",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    }
++  ],
++  "status": "refused",
++  "lastCompletedStage": "planned",
++  "refusal": {
++    "interface": "prepare",
++    "owner": "example-targets-runtime",
++    "reason": "revision fix is failed, not artifacts-ready",
++    "stage": "toolchain",
++    "diagnostic": "no JDK to build with: JAVA_HOME is unset and no javac is on PATH"
++  },
++  "injected": false,
++  "endedAt": "2026-12-01T02:42:53.221250+00:00"
++}
+--- /dev/null
++++ b/verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/returns-parent/executions/20261201T024253Z-337d0aba/attempt.json
+@@ -0,0 +1,44 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261201T024253Z-337d0aba",
++  "task": "returns-parent",
++  "claimKey": "466c06144aecd2b8",
++  "revisions": [
++    "parent"
++  ],
++  "startedAt": "2026-12-01T02:42:53.210896+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 120
++  },
++  "strategy": {
++    "engine": "native",
++    "gaps": "strict"
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5",
++  "sourceCommit": "ed24c43be52b0a0c07c7865d31333d1c2d8d2825",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    }
++  ],
++  "status": "refused",
++  "lastCompletedStage": "planned",
++  "refusal": {
++    "interface": "prepare",
++    "owner": "example-targets-runtime",
++    "reason": "revision parent is failed, not artifacts-ready",
++    "stage": "toolchain",
++    "diagnostic": "no JDK to build with: JAVA_HOME is unset and no javac is on PATH"
++  },
++  "injected": false,
++  "endedAt": "2026-12-01T02:42:53.216223+00:00"
++}

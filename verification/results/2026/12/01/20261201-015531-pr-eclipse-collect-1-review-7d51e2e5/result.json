@@ -1,0 +1,388 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5",
+  "title": "Review https://github.com/eclipse-collections/eclipse-collections/pull/1434 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.4s, peak 31.0 MiB (estimated 10m00s, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5.json",
+    "sha256": "1ad4fdb9f037c8bc3a29d00b23dbe8a1ab43eab70ac9c11dbdab82537b061806",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5",
+      "title": "Review https://github.com/eclipse-collections/eclipse-collections/pull/1434 on the pinned landed change",
+      "description": "Fixed a bug in addAllAtIndex method. Closes #1433.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "target:replay"
+        ],
+        "proof-line": [
+          "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4"
+        ],
+        "proof-generation": [
+          "a1b7688218056669ff91cca3af7f45c24c8e724917710c602c9df5444bd0c911"
+        ],
+        "proof-producer": [
+          "pr-eclipse-collect-1434-d3be70b705ed-brief"
+        ],
+        "proof-setup": [
+          "verification/setups/assembly-eclipse-collections-1434"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-eclipse-collect-1434-d3be70b705ed",
+      "batch": {
+        "id": "pr-eclipse-collect-1434-d3be70b705ed-proof",
+        "row": "review",
+        "work": "7d51e2e56cb589a62d00c0a1754d9da0bfa760ee0c830fdd32d1c6d0dc23afbf"
+      },
+      "submitted": {
+        "at": "2026-12-01T01:55:31+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4 b0f68b7e6598e36f7df6cef58dd3acc74b863a3615e98ec30f7e3b9ac2bf2764",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs"
+      ]
+    }
+  },
+  "sourceCommit": "ed24c43be52b0a0c07c7865d31333d1c2d8d2825",
+  "startedAt": "2026-12-01T02:42:19+00:00",
+  "finishedAt": "2026-12-01T02:42:53+00:00",
+  "wallSeconds": 34.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 314316,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 32468992,
+    "wallSeconds": 0.4,
+    "cpuSeconds": 0.3,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4 b0f68b7e6598e36f7df6cef58dd3acc74b863a3615e98ec30f7e3b9ac2bf2764",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 0.413,
+      "cpuSeconds": 0.265,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 32468992,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/execution.json",
+      "change": "added",
+      "bytes": 1644,
+      "sha256": "106b060a58c622bf6d1a6f97aa83f0aa37739cc10f91374b5dc2fb4571fbd941",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/ordinary-contents-fix/executions/20261201T024253Z-378dc310/attempt.json",
+      "change": "added",
+      "bytes": 1125,
+      "sha256": "ffb8c8b38dc40ef449145ca67967b6324d6aa591d215293b1bfc401dce83592b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/ordinary-contents-parent/executions/20261201T024253Z-366fc1a9/attempt.json",
+      "change": "added",
+      "bytes": 1134,
+      "sha256": "b7f78a39f3b47945db48cda30d0bf840f409f4932ae4d6d73b0c9ab08445216d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/returns-fix/executions/20261201T024253Z-3548e0e3/attempt.json",
+      "change": "added",
+      "bytes": 1115,
+      "sha256": "b2903b7123fae50a96df1b30df9428988a1f0aa33607480a91e30a6980a89ae3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/returns-parent/executions/20261201T024253Z-337d0aba/attempt.json",
+      "change": "added",
+      "bytes": 1124,
+      "sha256": "783d0c45d9cab5d638bd214409105c0523767096ddb86d44050f6288de1844c2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T02:43:37+00:00",
+    "applied": [
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/execution.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/ordinary-contents-fix/executions/20261201T024253Z-378dc310/attempt.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/ordinary-contents-parent/executions/20261201T024253Z-366fc1a9/attempt.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/returns-fix/executions/20261201T024253Z-3548e0e3/attempt.json",
+      "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/receipts/returns-parent/executions/20261201T024253Z-337d0aba/attempt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "134713ab7a4cac4c7e26d236db025ce5318c58d0ea3cbb7d6475ccc8cddf7082"
+  },
+  "attempt": {
+    "id": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5.001.6a1094",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/001-6a1094",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "edbabc899e1f14ac40453fc822d34abcb064ed6095c6a569e1aaf3ee6c3a1f9d",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/001-6a1094/readiness/edbabc899e1f14ac",
+      "env": "ASSEMBLY_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/001-6a1094/readiness/edbabc899e1f14ac/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/001-6a1094/readiness/edbabc899e1f14ac/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-015531-pr-eclipse-collect-1-review-7d51e2e5/001-6a1094/readiness/edbabc899e1f14ac/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-01T02:38:59+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/c6/c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+          "verified": true,
+          "sha256": "c628b4efe382d596b0fd41960019640d2b2be6c63690e5ee7cd82de580b88a8b",
+          "files": 1,
+          "bytes": 10109368
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/5a/5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+          "verified": true,
+          "sha256": "5a95f8c6b49996fa0dfe81d930ea59ee13dc23b5bedf899988ee0446eafdf3ae",
+          "files": 1,
+          "bytes": 1634433
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/10/10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+          "verified": true,
+          "sha256": "10cf64ee6b1c58769a160f870b019fb819b89cba1fa3db01e20f001331b30f75",
+          "files": 1,
+          "bytes": 10109374
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/targets/sha256/fe/fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+          "verified": true,
+          "sha256": "fe48f4b5999ef92a6d10e30f6d4e7775317377db77279d5152c4e93b2af5259f",
+          "files": 1,
+          "bytes": 1634434
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git",
+          "verified": false
+        },
+        {
+          "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-023653-resolve-edbabc899e1f-compile-one-public",
+        "host": "claude-vm"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "39301a96f0e79a68e84ea72af8c559a7a6d71432",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/39301a96f0e79a68e84ea72af8c559a7a6d71432/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 33.8,
+  "declared": [
+    {
+      "path": "verification/projects/eclipse-collections/eclipse-collections/1434/8a34cc65bd5449e4f45c9c39e75d7d92ec2717e6-88982ba82c3195039ace015ef8ba88ddc979cfe4/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 5
+      },
+      "producer": "20261201-015531-pr-eclipse-collect-1-review-7d51e2e5.001.6a1094"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2808.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 34.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 33.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 0.4
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T024253Z-423984fa5a3e5791",
+      "outputs": "20261201T024253Z-472870676c98a062",
+      "diff": "20261201T024253Z-532468fa0c9fbd46"
+    }
+  }
+}
