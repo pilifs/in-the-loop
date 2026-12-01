@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T14:11:19.449Z",
-  "duration_seconds": 1370633,
+  "ended": "2026-12-01T14:25:52.798Z",
+  "duration_seconds": 1371506,
   "stats": {
-    "turns": 2306,
-    "api_calls": 9680,
-    "tool_calls": 8448,
+    "turns": 2308,
+    "api_calls": 9686,
+    "tool_calls": 8452,
     "tool_errors": 95,
     "compactions": 21,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 24192,
-      "output_tokens": 3851769,
-      "cache_read_input_tokens": 3192912874,
-      "cache_creation_input_tokens": 13426581
+      "input_tokens": 24208,
+      "output_tokens": 3853408,
+      "cache_read_input_tokens": 3195835799,
+      "cache_creation_input_tokens": 13429309
     }
   },
   "tools": {
-    "Bash": 8072,
+    "Bash": 8076,
     "SendMessage": 173,
     "Edit": 59,
     "ToolSearch": 31,
@@ -385,24 +385,24 @@
     {
       "index": 21,
       "started": "2026-12-01T04:00:00.690Z",
-      "ended": "2026-12-01T14:11:19.449Z",
-      "turns": 132,
-      "api_calls": 470,
+      "ended": "2026-12-01T14:25:52.798Z",
+      "turns": 134,
+      "api_calls": 476,
       "usage": {
-        "input_tokens": 1222,
-        "output_tokens": 159125,
-        "cache_read_input_tokens": 153757235,
-        "cache_creation_input_tokens": 457098
+        "input_tokens": 1238,
+        "output_tokens": 160764,
+        "cache_read_input_tokens": 156680160,
+        "cache_creation_input_tokens": 459826
       },
-      "peak_context_tokens": 485862
+      "peak_context_tokens": 488725
     }
   ],
   "log": {
-    "sha256": "40c178ec426140540ae398eee3cc0761986494cac5cde4eca4d781a52e83774c",
-    "bytes": 145814852,
-    "lines": 86412,
-    "gzip_bytes": 22356099,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/40c178ec426140540ae398eee3cc0761986494cac5cde4eca4d781a52e83774c.jsonl.gz"
+    "sha256": "5fa195560d2c19ced9978c8cd5b75bebb58938ad8578c72e2ee54e5bfd8354ed",
+    "bytes": 145867118,
+    "lines": 86457,
+    "gzip_bytes": 22361275,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5fa195560d2c19ced9978c8cd5b75bebb58938ad8578c72e2ee54e5bfd8354ed.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -22981,6 +22981,14 @@
       "summary": "Queue the resolution of 11 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "40c178ec426140540ae398eee3cc0761986494cac5cde4eca4d781a52e83774c"
+    },
+    {
+      "change_id": "mwtzvxmxoplrlmxxlrmtsswrxwwmlzzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-142400-resolve-091f2727f27e-avro-3822-ordered-c: passed: 1 passed step(s) in 2m01s, peak 1.5 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-project-depth-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "5fa195560d2c19ced9978c8cd5b75bebb58938ad8578c72e2ee54e5bfd8354ed"
     }
   ],
   "logs": {
@@ -26347,6 +26355,12 @@
       "lines": 42075,
       "gzip_bytes": 12156782,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5f5192edac3a78d0b8b207f50752fc1811bc75fa7bd4e54613293459359803ac.jsonl.gz"
+    },
+    "5fa195560d2c19ced9978c8cd5b75bebb58938ad8578c72e2ee54e5bfd8354ed": {
+      "bytes": 145867118,
+      "lines": 86457,
+      "gzip_bytes": 22361275,
+      "url": null
     },
     "5fadebc4b9bc98d985bb1eb90f124801e253ff5a33175f8b21831fb24a7d4997": {
       "bytes": 133384908,
