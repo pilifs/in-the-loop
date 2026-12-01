@@ -19,11 +19,11 @@ The submission contains 50 distinct URLs in the order below. No comparison recor
 | assertj/assertj#4280 | written | Compared the final iterable driver and indexed regression to the renamed public enum, builder, and assertion facade. Public order, failure locations and legacy API lookup remain predictions. |
 | apache/commons-codec#448 | written | Checked raw equality, cleaning, the first-character read in removeVowels and both argument positions in MatchRatingApproachEncoderTest. The unchanged identical-punctuation result is a scoped concern, open at runtime. |
 | jhy/jsoup#2610 | written | Checked selector tests and old sibling/descendant walk against HasEvaluator and QueryParser. Adjacent-sibling reversal, disjunction and exact document order remain unexecuted. |
-| FasterXML/jackson-core#1846 | not yet | Await the case review and two-revision observations. |
-| ben-manes/caffeine#1982 | not yet | Await the case review and two-revision observations. |
-| vavr-io/vavr#3358 | not yet | Await the case review and two-revision observations. |
-| qos-ch/logback#1072 | not yet | Await the case review and two-revision observations. |
-| apache/commons-lang#1749 | not yet | Await the case review and two-revision observations. |
+| FasterXML/jackson-core#1846 | written | Checked the changed secondary-loop guard and the parser and writer assertions in BasicParserFilteringTest. Both sibling histories and full token readback remain open. |
+| ben-manes/caffeine#1982 | written | Checked WeightedSizeOverflowTest and both weight accumulators, shutdown sums and CAMP’s single-eviction hit branch. Exact traces and the size-three counterexample remain open. |
+| vavr-io/vavr#3358 | written | Checked PriorityQueue.distinctBy construction and both merged comparator tests. Descending representatives and post-enqueue persistence remain runtime predictions. |
+| qos-ch/logback#1072 | written | Checked OutputStreamAppender lifecycle tests, call order, early return on stopped state and exception handling. Callback timelines, write-error cleanup and unchecked-footer cleanup remain open. |
+| apache/commons-lang#1749 | written | Read both shifts and constructor masks in BitField.java and both overload expectations in BitFieldTest. The sign boundary and nibble round trip remain unexecuted. |
 | junit-team/junit-framework#6046 | not yet | Await the case review and two-revision observations. |
 | qos-ch/logback#1077 | not yet | Await the case review and two-revision observations. |
 | junit-team/junit-framework#5852 | not yet | Await the case review and two-revision observations. |

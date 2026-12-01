@@ -326,3 +326,111 @@ The submission lists bare PR URLs. It supplies no Proof Workflow comparison reco
 **Technical notes.** Use the root jsoup Maven artifact. `QueryParser.java` and `HasEvaluator.java` select which branch and subtree to search. A parsed in-memory DOM supplies the complete fixture.
 
 **Sources.** [HasEvaluator.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/main/java/org/jsoup/select/HasEvaluator.java) · [QueryParser.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/main/java/org/jsoup/select/QueryParser.java) · [StructuralEvaluator.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/main/java/org/jsoup/select/StructuralEvaluator.java) · [SelectorTest.java](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/src/test/java/org/jsoup/select/SelectorTest.java) · [pom.xml](https://github.com/jhy/jsoup/blob/da752cdcf8df5e960c8d51335263424147efdddd/pom.xml)
+
+## FasterXML/jackson-core#1846 · jackson-core #1846 — Emit the allowed property name before its scalar value
+
+**Change and revisions.** `FilteringParserDelegate` drops property name with `INCLUDE_NON_NULL`. Merged. Compare parent `2c6141a9916040d9013e0490d0d7859b63c11f76` with landed `7083c4c1f292bd285a083f493739ee3f4e42a006`. Submitted head `f6abe5a75cc525b460535d68411d1203336040c0`. Target tip `2c6141a9916040d9013e0490d0d7859b63c11f76`. [PR](https://github.com/FasterXML/jackson-core/pull/1846) · [Immutable comparison](https://github.com/FasterXML/jackson-core/compare/2c6141a9916040d9013e0490d0d7859b63c11f76...7083c4c1f292bd285a083f493739ee3f4e42a006)
+
+**Public scenario.** Use `JsonFactory` to read a JSON string and wrap the parser in `FilteringParserDelegate` with `Inclusion.INCLUDE_NON_NULL` and multiple matches allowed. Supply a `TokenFilter` whose `includeProperty(name)` returns `INCLUDE_ALL` for `b` and `null` otherwise. Read successive `nextToken()` results with their `currentName()` or `getIntValue()` payloads through end of input.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| FasterXML/jackson-core#1846.1 · Intent | Read `{"a":1,"b":2}`. | Parent yields `[START_OBJECT, VALUE_NUMBER_INT(2), END_OBJECT]` then EOF. Merge yields `[START_OBJECT, PROPERTY_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT]` then EOF. | JSON requires a name for each object value. Filtering out `a` leaves exactly the `b` member. | The parent already emits `b`, or the merge loses or reorders any surviving token. |
+| FasterXML/jackson-core#1846.2 · Variation | Reverse only input member order to `{"b":2,"a":1}`. | Both emit `[START_OBJECT, PROPERTY_NAME(b), VALUE_NUMBER_INT(2), END_OBJECT]` then EOF. | A first matching property uses the main token path on both pins. The projected object is the same. | Either stream contains `a`, omits `b`, or changes its position relative to `2`. |
+| FasterXML/jackson-core#1846.3 · Control | For the original object use `INCLUDE_ALL_AND_PATH`. | Both produce the same four-token, named `b` projection and EOF. | This inclusion policy already preserves the path to a fully included value. | The parent or merge yields a bare integer. |
+| FasterXML/jackson-core#1846.4 · Challenge | Copy the original-order filtered events in order to a real in-memory JSON generator and parse the output again. | Parent fails when asked to write `2` into the open object before a name. Merge closes successfully and reparses as one `b` property with integer `2`. | An independent JSON writer enforces object structure, and the reader checks the retained property’s value. | A valid parent result or an unwritable or differently populated merged object. |
+
+**Evidence and limits.** The PR attributes the missing property name to the secondary token loop after an excluded sibling. `BasicParserFilteringTest` checks the exact merge tokens and a parser-to-writer copy. Comparing returned scalar values alone would accept the malformed parent stream.
+
+**Technical notes.** Use the `tools.jackson.core` artifact and a string-backed parser. The EOF prediction is specific to that backend. `FilteringParserDelegate.java` changes the inclusion guard. The test’s `StrictNameMatchFilter` illustrates the public callback.
+
+**Sources.** [FilteringParserDelegate.java](https://github.com/FasterXML/jackson-core/blob/7083c4c1f292bd285a083f493739ee3f4e42a006/src/main/java/tools/jackson/core/filter/FilteringParserDelegate.java) · [BasicParserFilteringTest.java](https://github.com/FasterXML/jackson-core/blob/7083c4c1f292bd285a083f493739ee3f4e42a006/src/test/java/tools/jackson/core/unittest/filter/BasicParserFilteringTest.java) · [pom.xml](https://github.com/FasterXML/jackson-core/blob/7083c4c1f292bd285a083f493739ee3f4e42a006/pom.xml)
+
+## ben-manes/caffeine#1982 · caffeine #1982 — Enforce a weighted simulator budget above the signed-int limit
+
+**Change and revisions.** track the camp and gd-wheel weighted size as a long. Merged. Compare parent `ca8d5a554f31312008fb69e6f2448dc5787ec575` with landed `a9454a0486cbd6e4949ff42eb2801e3b759b56fc`. Submitted head `72ef16742c1a8dd8a4f69d6d38dad10be486b1a5`. Target tip `3035438d7d702929938faf4941dd55f0946c24b0`. [PR](https://github.com/ben-manes/caffeine/pull/1982) · [Immutable comparison](https://github.com/ben-manes/caffeine/compare/ca8d5a554f31312008fb69e6f2448dc5787ec575...a9454a0486cbd6e4949ff42eb2801e3b759b56fc)
+
+**Public scenario.** Create separate `CampPolicy` and `GDWheelPolicy` instances with `maximum-size=3000000000L`, using `ConfigFactory.parseMap(...).withFallback(ConfigFactory.load().getConfig("caffeine.simulator"))`. Record `AccessEvent.forKeyAndWeight(key,1000000000)` once per key. After each call read `stats().evictionCount()`.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| ben-manes/caffeine#1982.1 · Intent | Record keys `[0,1,2,3]`. | For both policies the parent cumulative counts are `[0,0,0,0]`. On the merge they are `[0,0,0,1]`. | Three entries exactly fill the budget. Admitting the fourth needs precisely one equal-weight eviction. A signed `int` wraps before the comparison. | Either series differs, including an eviction on the third access. |
+| ben-manes/caffeine#1982.2 · Variation | Reverse only the key sequence to `[3,2,1,0]`, starting from empty policies. | Both policies give `[0,0,0,0]` before and `[0,0,0,1]` after in this encounter order too. | Four distinct keys with the same weights require the same eviction schedule in either direction. | The merge’s first eviction changes position or count when only key order changes. |
+| ben-manes/caffeine#1982.3 · Control | Set the uniform weight to `100` with the same four keys and capacity. | Both policies and both revisions yield `[0,0,0,0]`. | Their total weight is 400, far below the budget. | An eviction occurs on this non-overflow trace. |
+| ben-manes/caffeine#1982.4 · Challenge | From fresh policies, run the original four events then call public `finished()`. | Before, CAMP throws `IllegalStateException` when checking the resident sum and GD-Wheel returns normally despite zero evictions. On the merge both return normally after one eviction. | CAMP already summed resident weights in a long. The parent GD-Wheel sum and size both wrap together, so a passing self-check need not mean the budget held. | The reported shutdown behavior or the associated eviction counts differ. |
+| ben-manes/caffeine#1982.5 · Remaining defect | On CAMP alone use capacity 3, insert keys `[0,1,2]` of weight 1, then hit key `2` with weight 3. Call `finished()`. | Both pins are predicted to evict only one older unit entry, leaving resident weight 4, and throw `IllegalStateException` on completion. | The hit moves key 2 to the back of its equal-cost queue. Increasing it by two requires eviction of both older unit entries. The hit path calls `evict()` only once. | CAMP finishes within the bound or the readback contradicts the predicted single eviction. |
+
+**Evidence and limits.** `WeightedSizeOverflowTest` checks that both policies evict at least once. The PR reports CAMP’s shutdown failure and GD-Wheel’s silent over-retention. The exact counter sequence and small growing-hit trace are independent predictions.
+
+**Technical notes.** These classes ship in the Caffeine `simulator` Gradle module. `CampPolicy.java` and `GDWheelPolicy.java` operate on integer event weights. No gigabyte allocation, trace file, or `Caffeine.newBuilder()` cache is involved.
+
+**Sources.** [CampPolicy.java](https://github.com/ben-manes/caffeine/blob/a9454a0486cbd6e4949ff42eb2801e3b759b56fc/simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/policy/greedy_dual/CampPolicy.java) · [GDWheelPolicy.java](https://github.com/ben-manes/caffeine/blob/a9454a0486cbd6e4949ff42eb2801e3b759b56fc/simulator/src/main/java/com/github/benmanes/caffeine/cache/simulator/policy/greedy_dual/GDWheelPolicy.java) · [WeightedSizeOverflowTest.java](https://github.com/ben-manes/caffeine/blob/a9454a0486cbd6e4949ff42eb2801e3b759b56fc/simulator/src/test/java/com/github/benmanes/caffeine/cache/simulator/policy/greedy_dual/WeightedSizeOverflowTest.java) · [build.gradle.kts](https://github.com/ben-manes/caffeine/blob/a9454a0486cbd6e4949ff42eb2801e3b759b56fc/build.gradle.kts)
+
+## vavr-io/vavr#3358 · vavr #3358 — Keep queue priority after comparator-based deduplication
+
+**Change and revisions.** Preserve priority order in PriorityQueue.distinctBy. Merged. Compare parent `5c05d6b53a805d3c52c2832c78475b22b00b8cba` with landed `b4a639f209547a80834125a67274649392fcdb32`. Submitted head `902e3162a81e8c75eb2ffea774dbe96d64a1254e`. Target tip `5c05d6b53a805d3c52c2832c78475b22b00b8cba`. [PR](https://github.com/vavr-io/vavr/pull/3358) · [Immutable comparison](https://github.com/vavr-io/vavr/compare/5c05d6b53a805d3c52c2832c78475b22b00b8cba...b4a639f209547a80834125a67274649392fcdb32)
+
+**Public scenario.** Build a Vavr `PriorityQueue<Integer>` containing `1,2,3,4` in natural priority order. Call `distinctBy(Comparator.comparingInt(i -> i % 2))`, then inspect `toList()` in dequeue order. The parity comparator defines ties for this operation. The queue already defines its priority.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| vavr-io/vavr#3358.1 · Intent | Deduplicate the natural-order queue by parity. | Parent yields `[2,1]`. Merge yields `[1,2]`. | Natural iteration first encounters odd `1` and even `2`. Sorting representatives by parity puts even first, while the original queue gives priority to the smaller integer. | Either the representatives or their dequeue order disagree. |
+| vavr-io/vavr#3358.2 · Variation | Reverse only the original queue’s priority comparator. Insert the same four values in the same order and use the same parity comparator. | Both yield `[4,3]`. | Descending iteration chooses `4` and `3` as the first representatives. Both even-before-odd and descending priority order these representatives as 4,3. | Either returns a smaller duplicate or a different order. |
+| vavr-io/vavr#3358.3 · Control | Use natural order for both queue priority and the deduplication comparator. | Both `toList()` results are `[1,2,3,4]`. | All four values belong to different equivalence classes in natural order. | Either loses an element or changes the priority sequence. |
+| vavr-io/vavr#3358.4 · Challenge | Use a natural queue holding just `1`, apply `distinctBy(Comparator.reverseOrder())`, then `enqueue(2)` on the resulting queue. | Before, the new queue drains `[2,1]`. After, it drains `[1,2]`. The original singleton still drains `[1]`. | The singleton has no ordering ambiguity until a later insertion. The queue is persistent and its original priority governs future elements. | Either later order disagrees or enqueue mutates the original. |
+
+**Evidence and limits.** `PriorityQueueTest` checks the natural-order parity example and a singleton followed by insertion. The PR reports both regressions failing before the change. Looking only at cardinality or set membership cannot reveal comparator replacement.
+
+**Technical notes.** Use `io.vavr.collection.PriorityQueue` in the Maven `vavr` module. `PriorityQueue.java` feeds deduplicated iterator results into the new queue. The choice of comparator there affects both current and future dequeue order.
+
+**Sources.** [PriorityQueue.java](https://github.com/vavr-io/vavr/blob/b4a639f209547a80834125a67274649392fcdb32/vavr/src/main/java/io/vavr/collection/PriorityQueue.java) · [PriorityQueueTest.java](https://github.com/vavr-io/vavr/blob/b4a639f209547a80834125a67274649392fcdb32/vavr/src/test/java/io/vavr/collection/PriorityQueueTest.java) · [pom.xml](https://github.com/vavr-io/vavr/blob/b4a639f209547a80834125a67274649392fcdb32/vavr/pom.xml) · [Issue #3357](https://github.com/vavr-io/vavr/issues/3357)
+
+## qos-ch/logback#1072 · logback #1072 — Finish the stream before stopping the appender’s encoder
+
+**Change and revisions.** fix: stop the encoder when an OutputStreamAppender is stopped. Merged. Compare parent `1c6f0bd528882cfb75e760116f3c5f5f0e277ae3` with landed `564e55695d01fe9aea9c14f28997f53e79f2c610`. Submitted head `ae4a7216d95b87b7f6167b8bd595ca4a14779e97`. Target tip `1c6f0bd528882cfb75e760116f3c5f5f0e277ae3`. [PR](https://github.com/qos-ch/logback/pull/1072) · [Immutable comparison](https://github.com/qos-ch/logback/compare/1c6f0bd528882cfb75e760116f3c5f5f0e277ae3...564e55695d01fe9aea9c14f28997f53e79f2c610)
+
+**Public scenario.** Use `OutputStreamAppender<String>`, `ContextBase`, a recording byte-array stream and a started `EncoderBase<String>`. Its `headerBytes()`, `encode("x")` and `footerBytes()` return ASCII `H`, `X`, `F`. The footer is constant even after stop. Record footer generation, stream close and effective encoder-stop transitions. Start the appender, append `x`, then perform the two stops below, sampling both `isStarted()` flags after each.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| qos-ch/logback#1072.1 · Intent | Stop the appender first, then explicitly stop the encoder. | The appender stop emits `F` then closes on both. Before, its return leaves appender stopped and encoder started. The explicit stop releases it. After, appender stop itself releases the encoder following close, leaving both stopped at return. Final bytes are `HXF`. | A footer must still be writable before closing. An independent lifecycle read between the calls identifies the owner of cleanup. | Merged appender stop returns with an active encoder, stops it before close, or changes byte order. |
+| qos-ch/logback#1072.2 · Variation | Reverse only the two stop calls: explicitly stop encoder first, then appender. | Both record effective encoder stop, footer, then stream close. The merged appender adds zero encoder-stop calls to an already stopped encoder. Both flags end false and bytes are `HXF`. | The encoder supplies its fixed footer even when inactive. Its prior public state makes the guard observable. | Either merged order differs or the appender calls the inactive encoder’s stop again. |
+| qos-ch/logback#1072.3 · Control | After start and one append, inspect state before either stop. | Both expose emitted bytes `HX`, both flags true, and zero closes and encoder-stop calls. | Stopping semantics should not change ordinary event encoding or ownership while open. | A missing header/event or a premature stop or close. |
+| qos-ch/logback#1072.4 · Challenge | After appender stop call appender stop again, without explicitly stopping the encoder. | Before, no encoder stop and one close in total. After, one encoder stop and one close in total. Both retain `HXF`. | Repeated stop on the stopped appender should not append a second footer or repeat cleanup. | The second stop changes the output or callback counts. |
+| qos-ch/logback#1072.5 · Remaining defect | Make the stream throw `IOException` only when writing event byte `X`. Leave header/footer/close operational. Append once, then call `appender.stop()`. | Both are predicted to mark the appender stopped on the write error and return from stop with the stream still unclosed and encoder still started. | `subAppend` clears the started flag on I/O failure. The subsequent public stop checks that flag before performing either cleanup. | The merge releases both resources after this write failure. |
+| qos-ch/logback#1072.6 · Remaining defect | Instead have `footerBytes()` throw an unchecked `IllegalStateException` while the encoder and appender are running. Invoke appender stop once. | On both pins the exception is predicted to escape, with the stream open and encoder and appender still started. | Footer generation precedes close and lifecycle transitions. The exception handling there covers `IOException` only. | The exception is handled or resource readbacks show successful cleanup. |
+
+**Evidence and limits.** `OutputStreamAppenderEncoderLifeCycleTest` checks the two encoder states. The PR associates the old behavior with accumulated encoder resources on reconfiguration. The observation measures lifecycle ownership without a heap-growth benchmark. The two exceptional paths remain predictions.
+
+**Technical notes.** Use the Maven `logback-core` module. Set a context on both objects, start the encoder, then set encoder and stream before starting the appender, as in the upstream fixture. `OutputStreamAppender.java` shows the lock, footer write, close and state transitions.
+
+**Sources.** [OutputStreamAppender.java](https://github.com/qos-ch/logback/blob/564e55695d01fe9aea9c14f28997f53e79f2c610/logback-core/src/main/java/ch/qos/logback/core/OutputStreamAppender.java) · [OutputStreamAppenderEncoderLifeCycleTest.java](https://github.com/qos-ch/logback/blob/564e55695d01fe9aea9c14f28997f53e79f2c610/logback-core/src/test/java/ch/qos/logback/core/OutputStreamAppenderEncoderLifeCycleTest.java) · [pom.xml](https://github.com/qos-ch/logback/blob/564e55695d01fe9aea9c14f28997f53e79f2c610/logback-core/pom.xml) · [Issue #1073](https://github.com/qos-ch/logback/issues/1073)
+
+## apache/commons-lang#1749 · commons-lang #1749 — Decode a sign-bit field as its unsigned magnitude
+
+**Change and revisions.** Fix sign extension in BitField.getValue for top-bit fields. Merged. Compare parent `1a7ffb62400e6d7a666943de7f0c81d218ea7d0c` with landed `98dc24990bf93234cf63ed5c5dd43a4f07847baa`. Submitted head `6c75e5c10050a013fcecc3909b3f76ecd18b809a`. Target tip `89f5c4df4064536b4090a65b1127e317a3382e30`. [PR](https://github.com/apache/commons-lang/pull/1749) · [Immutable comparison](https://github.com/apache/commons-lang/compare/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c...98dc24990bf93234cf63ed5c5dd43a4f07847baa)
+
+**Public scenario.** Construct `new BitField(0xFF000000)` using the `int` mask constructor. Call `getValue(int)` and compare with the magnitude of the top octet, independently computed by division of the unsigned holder by 2²⁴.
+
+### Claims
+
+| ID and role | Input or history | Expected before → after, or relation on both | Independent basis | What would refute it |
+|---|---|---|---|---|
+| apache/commons-lang#1749.1 · Intent | Use holder `0xFF123456`. | Before, `-1`. After, `255`. | The selected bit string is eight ones. Its magnitude is 255 independent of the other 24 bits. | Either answer differs from its predicted value. |
+| apache/commons-lang#1749.2 · Variation | Change only the holder’s top bit from 1 to 0 (`0x7F123456`). | Both return `127`. | The seven surviving ones give 127, and the sign bit is clear. | Either returns a negative result or any value other than 127. |
+| apache/commons-lang#1749.3 · Control | Use the corresponding positive `long` holder `0xFF123456L` with the original int-mask receiver. | Both return `255L`. | The int-mask constructor zero-extends the mask to `long`. The selected field is below bit 63. | The long overload disagrees with the unsigned octet value. |
+| apache/commons-lang#1749.4 · Challenge | With `new BitField(0xF000000000000000L)`, write `15L` using `setValue(0x1234L,15L)`, then read `getValue(long)`. | Both produce holder `0xF000000000001234L`. The parent reads `-1L`. The merge reads `15L`. | Packing four ones cannot change the low bits. Extracting the selected nibble should undo the write. | A changed low suffix, a different packed holder, or an incorrect signed/unsigned readback. |
+
+**Evidence and limits.** `BitFieldTest.testGetValueTopBit` supplies both holder widths and a setter round trip. Comparing only `getRawValue` never executes the shift responsible for sign extension. All predicted outputs are bit arithmetic, not measurements.
+
+**Technical notes.** The root Commons Lang Maven artifact exposes `org.apache.commons.lang3.BitField`. Use `int` and `long` literals as shown to select the intended overload. The full-width signed representation is outside these narrow fields.
+
+**Sources.** [BitField.java](https://github.com/apache/commons-lang/blob/98dc24990bf93234cf63ed5c5dd43a4f07847baa/src/main/java/org/apache/commons/lang3/BitField.java) · [BitFieldTest.java](https://github.com/apache/commons-lang/blob/98dc24990bf93234cf63ed5c5dd43a4f07847baa/src/test/java/org/apache/commons/lang3/BitFieldTest.java) · [pom.xml](https://github.com/apache/commons-lang/blob/98dc24990bf93234cf63ed5c5dd43a4f07847baa/pom.xml)
