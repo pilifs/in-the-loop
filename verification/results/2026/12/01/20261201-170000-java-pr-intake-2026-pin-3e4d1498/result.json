@@ -1,0 +1,240 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-170000-java-pr-intake-2026-pin-3e4d1498",
+  "title": "Pin the inputs of the setup java-pr-intake-2026-11-30",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.2s, peak 47.8 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-170000-java-pr-intake-2026-pin-3e4d1498.json",
+    "sha256": "18af180a349481dcf1548bb7bcff39c476506dc611ed6263b505d9e8a016a040",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-170000-java-pr-intake-2026-pin-3e4d1498",
+      "title": "Pin the inputs of the setup java-pr-intake-2026-11-30",
+      "description": "The pin job of the setup request verification/setups/java-pr-intake-2026-11-30/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "java-pr-intake-2026-11-30"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "java-pr-intake-2026-11-30-pin",
+        "row": "pin",
+        "work": "3e4d1498a5871ceaeb9770d73019592ff24ce9626dcaff52684a4ead35374213"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T17:00:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/java-pr-intake-2026-11-30/request.json --run --out verification/setups/java-pr-intake-2026-11-30/pins.json --inputs c7d67563430f2f41c0e5e50105588aedd43ad2fe5a77cb6f2f4169e5920281b2"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-intake-2026-11-30/pins.json"
+      ],
+      "supersedes": "20261201-170000-java-pr-intake-2026-pin-41f28d3d"
+    }
+  },
+  "sourceCommit": "009bd49b46cdf814583b00152b8b2939685322b9",
+  "startedAt": "2026-12-01T16:48:37+00:00",
+  "finishedAt": "2026-12-01T16:48:47+00:00",
+  "wallSeconds": 10.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3452278,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 50163712,
+    "wallSeconds": 1.2,
+    "cpuSeconds": 1.1,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/java-pr-intake-2026-11-30/request.json --run --out verification/setups/java-pr-intake-2026-11-30/pins.json --inputs c7d67563430f2f41c0e5e50105588aedd43ad2fe5a77cb6f2f4169e5920281b2",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 1.203,
+      "cpuSeconds": 1.054,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 50163712,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "d372ba7cfb9504b4f8b36a935a62d1d1bed6412af7b4cb9143651b6146328ef2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 25 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/pins.json",
+      "change": "added",
+      "bytes": 14954,
+      "sha256": "86ad947940bc9439a3b259f59088189a1fabd96fa120a86535efd2e3a9f179ec",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T16:49:41+00:00",
+    "applied": [],
+    "conflicts": [
+      "verification/setups/java-pr-intake-2026-11-30/pins.json"
+    ],
+    "kept": [],
+    "why": null,
+    "staged": "c18b73763d6202bda64e41822d849c257044ccc8ca8755ae65e9066b9b3078f9"
+  },
+  "attempt": {
+    "id": "20261201-170000-java-pr-intake-2026-pin-3e4d1498.001.525251",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-170000-java-pr-intake-2026-pin-3e4d1498/001-525251",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 9.5,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-intake-2026-11-30/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-170000-java-pr-intake-2026-pin-3e4d1498.001.525251"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 10.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 1.2
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T164847Z-88575834a3e0ddd7",
+      "outputs": "20261201T164847Z-908514fc27e9e9d0",
+      "diff": "20261201T164847Z-9293857e37e88ebd"
+    }
+  }
+}
