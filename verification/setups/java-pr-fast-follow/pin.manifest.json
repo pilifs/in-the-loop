@@ -35,13 +35,67 @@
           {
             "name": "pin",
             "phase": "fetch",
-            "run": "python3 jobs/setup.py pin verification/setups/java-pr-fast-follow/request.json --run --out verification/setups/java-pr-fast-follow/pins.json --inputs e6a0a9ecf10a6c39631bf3e24fa52a5000efa348f3f48f8bf285b6d1719f2476"
+            "run": "python3 jobs/setup.py pin verification/setups/java-pr-fast-follow/request.json --run --out verification/setups/java-pr-fast-follow/pins.json --inputs 578fec3be8ee8e08b4a459411eba8027d8b2667592794b3a28e3fd11780d598a"
           }
         ],
         "outputs": [
           "verification/setups/java-pr-fast-follow/pins.json"
         ],
         "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+      }
+    },
+    {
+      "row": "released-caffeine-2028",
+      "override": {
+        "title": "Match released inputs for caffeine-2028 of the setup java-pr-fast-follow",
+        "case": "caffeine-2028",
+        "description": "A released-input job of the setup request verification/setups/java-pr-fast-follow/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-fast-follow/request.json --case caffeine-2028 --run --out verification/setups/java-pr-fast-follow/released-caffeine-2028.json --inputs 578fec3be8ee8e08b4a459411eba8027d8b2667592794b3a28e3fd11780d598a"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/released-caffeine-2028.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
+      }
+    },
+    {
+      "row": "released-caffeine-2028-parent-release",
+      "override": {
+        "title": "Match released inputs for caffeine-2028-parent-release of the setup java-pr-fast-follow",
+        "case": "caffeine-2028-parent-release",
+        "description": "A released-input job of the setup request verification/setups/java-pr-fast-follow/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+        "needs": [
+          {
+            "row": "pin"
+          }
+        ],
+        "environment": {
+          "network": "fetch"
+        },
+        "steps": [
+          {
+            "name": "match",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py released verification/setups/java-pr-fast-follow/request.json --case caffeine-2028-parent-release --run --out verification/setups/java-pr-fast-follow/released-caffeine-2028-parent-release.json --inputs 578fec3be8ee8e08b4a459411eba8027d8b2667592794b3a28e3fd11780d598a"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-fast-follow/released-caffeine-2028-parent-release.json"
+        ],
+        "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"
       }
     }
   ]
