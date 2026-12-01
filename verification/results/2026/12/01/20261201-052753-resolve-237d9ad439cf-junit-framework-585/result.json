@@ -1,0 +1,363 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-052753-resolve-237d9ad439cf-junit-framework-585",
+  "title": "Resolve readiness 237d9ad439cf: junit-framework-5852 (junit-team/junit-framework#5852): build the jars and run the landed test classes, at the fix and at the parent",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 50m27s, peak 8.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0",
+    "step 1 (resolve) was held back 45m38s by its 4-CPU quota in 50m27s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-052753-resolve-237d9ad439cf-junit-framework-585.json",
+    "sha256": "0bf0d75e61daf99cd7e0d9343aeda61ab4de4a335aa76f3ea4f84959cd557dbb",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-052753-resolve-237d9ad439cf-junit-framework-585",
+      "title": "Resolve readiness 237d9ad439cf: junit-framework-5852 (junit-team/junit-framework#5852): build the jars and run the landed test classes, at the fix and at the parent",
+      "description": "Makes the operation in verification/readiness/237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-043000-java-pr-fast-follow-junit-framework-5852-144eb62c.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261201-043000-java-pr-fast-follow-junit-framework-5852-144eb62c"
+        ],
+        "paths": [
+          "verification/readiness/237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "junit-framework-5852",
+      "submitted": {
+        "at": "2026-12-01T05:27:53+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the java-pr-fast-follow-brief-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18.json --receipt verification/readiness/receipts/237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T05:29:46+00:00",
+  "finishedAt": "2026-12-01T06:20:53+00:00",
+  "wallSeconds": 3067.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 9034055680,
+    "wallSeconds": 3027.4,
+    "cpuSeconds": 7623.9,
+    "memoryOfEstimate": 1.4,
+    "durationOfEstimate": 0.84
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18.json --receipt verification/readiness/receipts/237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 3027.418,
+      "cpuSeconds": 7623.889,
+      "cpuThrottledSeconds": 2738.122,
+      "peakMemoryBytes": 9034055680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1710,
+        "bytes": 88453,
+        "sha256": "45d2642f02ca225617afa90fd0e6822b0327844f87dbb00ba75c3a1df7e7c19e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261201-052753-resolve-237d9ad439cf-junit-framework-585/001-6b5db0/work/jobs/door.py\", line 233, in reply",
+        "    self.end_headers()",
+        "    ~~~~~~~~~~~~~~~~^^",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 602, in flush_headers",
+        "    self.wfile.write(b\"\".join(self._headers_buffer))",
+        "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 598, in end_headers",
+        "    self.flush_headers()",
+        "    ~~~~~~~~~~~~~~~~~~^^",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 845, in write",
+        "    self._sock.sendall(b)",
+        "    ~~~~~~~~~~~~~~~~~~^^^",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 598, in end_headers",
+        "    self.flush_headers()",
+        "    ~~~~~~~~~~~~~~~~~~^^",
+        "----------------------------------------",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 845, in write",
+        "    self._sock.sendall(b)",
+        "    ~~~~~~~~~~~~~~~~~~^^^",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 602, in flush_headers",
+        "    self.wfile.write(b\"\".join(self._headers_buffer))",
+        "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/http/server.py\", line 602, in flush_headers",
+        "    self.wfile.write(b\"\".join(self._headers_buffer))",
+        "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "----------------------------------------",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 845, in write",
+        "    self._sock.sendall(b)",
+        "    ~~~~~~~~~~~~~~~~~~^^^",
+        "BrokenPipeError: [Errno 32] Broken pipe",
+        "----------------------------------------",
+        "  File \"/usr/lib/python3.14/socketserver.py\", line 845, in write",
+        "    self._sock.sendall(b)",
+        "    ~~~~~~~~~~~~~~~~~~^^^",
+        "----------------------------------------",
+        "ConnectionResetError: [Errno 104] Connection reset by peer",
+        "----------------------------------------",
+        "readiness 237d9ad439cf: failed after a fetch run and 6 round(s), 695 file(s) fetched; withheld at the consumer stage (no-progress): it asks again for what it was given: com.github.javaparser:javaparser-core:3.28.2, com.thoughtworks.qdox:qdox:2.2.0, org.apache.ant:ant-antlr:1.10.17, org.apache.ant:an"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18.json",
+      "change": "added",
+      "bytes": 399419,
+      "sha256": "50ace5af2b18fb4130ca79f46677e75ddca83cbb72783165f83818d87c1e99f6",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:23:26+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "a03fcf5d94f9ccbed359086928fcedf930f94e8a8b39ef992b080e9f3af3662a"
+  },
+  "attempt": {
+    "id": "20261201-052753-resolve-237d9ad439cf-junit-framework-585.001.6b5db0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-052753-resolve-237d9ad439cf-junit-framework-585/001-6b5db0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 38.8,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-052753-resolve-237d9ad439cf-junit-framework-585.001.6b5db0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 113.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 3067.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 38.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3027.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7623.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 3027.4
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "237d9ad439cf64943c58962abe67c0a25d6fcf5faed0cce8f3580e471072cd18",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "no-progress",
+        "why": "it asks again for what it was given: com.github.javaparser:javaparser-core:3.28.2, com.thoughtworks.qdox:qdox:2.2.0, org.apache.ant:ant-antlr:1.10.17, org.apache.ant:ant-junit:1.10.17, org.apache.groovy:groovy-ant:5.0.7, org.apache.groovy:groovy-astbuilder:5.0.7, org.apache.groovy:groovy-datetime:5.0.7, org.apache.groovy:groovy-dateutil:5.0.7, org.apache.groovy:groovy-docgenerator:5.0.7, org.apache.groovy:groovy-groovydoc:5.0.7, org.apache.groovy:groovy-json:5.0.7, org.apache.groovy:groovy-nio:5.0.7, org.apache.groovy:groovy-templates:5.0.7, org.apache.groovy:groovy-xml:5.0.7. The files are under m2/ in Maven's layout, and what asks now does not read them there: http://127.0.0.1:18480/com/thoughtworks/qdox/qdox/2.2.0/qdox-2.2.0.jar",
+        "level": "tests-run",
+        "rounds": 6,
+        "fetch": {
+          "files": 695,
+          "bytes": 494921060,
+          "seconds": 632.897,
+          "reused": 587,
+          "reusedBytes": 478277120,
+          "outside": {
+            "files": 99,
+            "bytes": 13521674
+          },
+          "doorAsked": {
+            "questions": 1079,
+            "outside": 410
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.3/gradle-kotlin-dsl-plugins-6.7.3.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.7.3/ff120b8fd48f5c5fd38c3b74ac392f36b7364d43bc5c3d317faaa4f09e5d7b49/gradle-kotlin-dsl-plugins-6.7.3.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.3/gradle-kotlin-dsl-plugins-6.7.3.module",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.7.3/d83b7e15ebcd97461e7bb6c42e34382c79051bc705a1daa95eccd3d91671e587/gradle-kotlin-dsl-plugins-6.7.3.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/gradle/kotlin/gradle-kotlin-dsl-plugins/6.7.3/gradle-kotlin-dsl-plugins-6.7.3.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.7.3/1cf4851c403e5def3896e56d5315ec81a3b1b63bc2225fcafaa6492ead69a67c/gradle-kotlin-dsl-plugins-6.7.3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/settings/com.gradleup.nmcp.settings.gradle.plugin/1.6.1/com.gradleup.nmcp.settings.gradle.plugin-1.6.1.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/settings/com.gradleup.nmcp.settings.gradle.plugin/1.6.1/com.gradleup.nmcp.settings.gradle.plugin-1.6.1.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T062053Z-8790808c619c0a05",
+      "outputs": "20261201T062053Z-98513783c3308439",
+      "diff": "20261201T062054Z-0597306c9175ad88",
+      "workdir": "20261201T062258Z-9833402206eb9280"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-052753-resolve-237d9ad439cf-junit-framework-585/001-6b5db0/work"
+}

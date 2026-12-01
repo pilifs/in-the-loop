@@ -1,0 +1,712 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41",
+  "title": "gson-3144: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m20s, peak 956.5 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41.json",
+    "sha256": "a44dabf9c202deacf1d7759b790a644dabd3f7ac4300ac593d95d5d9d3dace4d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41",
+      "title": "gson-3144: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-fast-follow (request verification/setups/java-pr-fast-follow/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/72a0b4874d07e26d717de36be30a08fe6ebe67e6b2293f7f591b351335c14f81.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-fast-follow"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "gson-3144",
+      "batch": {
+        "id": "java-pr-fast-follow",
+        "row": "gson-3144-landed-tests",
+        "work": "3cdc7b4111e78e9f1809a9538b7ea11ff3dc6067f8d27ceab65852ca072f83e6"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/java-pr-fast-follow-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-01T04:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "72a0b4874d07e26d717de36be30a08fe6ebe67e6b2293f7f591b351335c14f81"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 fix verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 parent verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/reports/parent/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 transplant verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-0e5ec898"
+    }
+  },
+  "sourceCommit": "c7f19c25505aa254d91b9ad6e4025c9bdabaf60c",
+  "startedAt": "2026-12-01T06:18:33+00:00",
+  "finishedAt": "2026-12-01T06:21:24+00:00",
+  "wallSeconds": 171.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1756108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1002999808,
+    "wallSeconds": 140.8,
+    "cpuSeconds": 197.7,
+    "memoryOfEstimate": 0.23,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 fix verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 50.373,
+      "cpuSeconds": 71.264,
+      "cpuThrottledSeconds": 9.652,
+      "peakMemoryBytes": 953274368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 122,
+        "bytes": 10921,
+        "sha256": "b7d7cf6103271644766f1229829ad88dc3fcc11a01f19c9f540b0fd56cd521d7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- surefire:3.6.1:test (java-time-test) @ gson ---",
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/work/verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/.build-gson-3144-fix-OBlSqP/tree/gson/target/surefire-repor",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running com.google.gson.functional.JavaTimeTest",
+        "java.time fields are accessible: true",
+        "[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.158 s -- in com.google.gson.functional.JavaTimeTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ gson ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/work/verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/.build-gson-3144-fix-OBlSqP/tree/gson/target/gson-2.15.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-info) @ gson ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ gson ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/work/verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/.build-gson-3144-fix-OBlSqP/tree/gson/target/itl-runtime-classpa",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Gson Parent 2.15.1-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Gson Parent ........................................ SUCCESS [  4.551 s]",
+        "[INFO] Gson ............................................... SUCCESS [ 39.722 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  48.665 s",
+        "[INFO] Finished at: 2026-12-01T06:19:45Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"gson-3144\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"com.google.gson.functional.DefaultTypeAdaptersTest\"], \"reports\": 2, \"revision\": \"6c06cbc679fc088fbc36117c9e45244b6b1fe9c4\", \"skipped\": 0, \"step\": \"fix\", \"tests\": 88}",
+        "1 jar(s) kept; changed classes found: 39"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "com.google.gson.functional.DefaultTypeAdaptersTest",
+            "com.google.gson.functional.JavaTimeTest"
+          ],
+          "executed": 88,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 parent verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 47.991,
+      "cpuSeconds": 66.078,
+      "cpuThrottledSeconds": 8.877,
+      "peakMemoryBytes": 1002999808,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 122,
+        "bytes": 10969,
+        "sha256": "2245d1c508fc3cce7050f7efefc1d3a1c8ef6364d5b976f23ec31e04c50df13e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- surefire:3.6.1:test (java-time-test) @ gson ---",
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/work/verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/.build-gson-3144-parent-gB0wfR/tree/gson/target/surefire-re",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running com.google.gson.functional.JavaTimeTest",
+        "java.time fields are accessible: true",
+        "[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.259 s -- in com.google.gson.functional.JavaTimeTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ gson ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/work/verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/.build-gson-3144-parent-gB0wfR/tree/gson/target/gson-2.15.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-info) @ gson ---",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ gson ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/work/verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/.build-gson-3144-parent-gB0wfR/tree/gson/target/itl-runtime-clas",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Gson Parent 2.15.1-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Gson Parent ........................................ SUCCESS [  4.582 s]",
+        "[INFO] Gson ............................................... SUCCESS [ 37.397 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  46.286 s",
+        "[INFO] Finished at: 2026-12-01T06:20:37Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"gson-3144\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"com.google.gson.functional.DefaultTypeAdaptersTest\"], \"reports\": 2, \"revision\": \"b8bc58254c4bc1c3ef93372c547ccc42b948dd56\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 86}",
+        "1 jar(s) kept; changed classes found: 39"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "com.google.gson.functional.DefaultTypeAdaptersTest",
+            "com.google.gson.functional.JavaTimeTest"
+          ],
+          "executed": 86,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/gson.git\" CASE_FIX=6c06cbc679fc088fbc36117c9e45244b6b1fe9c4 CASE_PARENT=b8bc58254c4bc1c3ef93372c547ccc42b948dd56 bash verification/setups/java-pr-fast-follow/case_task.sh gson-3144 transplant verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 42.428,
+      "cpuSeconds": 60.404,
+      "cpuThrottledSeconds": 8.854,
+      "peakMemoryBytes": 980709376,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 142,
+        "bytes": 12311,
+        "sha256": "a905857c74ffcb801f74374bf906268b5fd7f16aec92caeca6c6e20e0fc0b17a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/work/verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/.build-gson-3144-transplant-pt17nw/tree/gson/target/surefire-reports for the individual t",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- surefire:3.6.1:test (java-time-test) @ gson ---",
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/work/verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/.build-gson-3144-transplant-pt17nw/tree/gson/target/surefir",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[INFO] Running com.google.gson.functional.JavaTimeTest",
+        "java.time fields are accessible: true",
+        "[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.111 s -- in com.google.gson.functional.JavaTimeTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ gson ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/work/verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/.build-gson-3144-transplant-pt17nw/tree/gson/target/gson-2.15.1-SNAPSHOT",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-info) @ gson ---",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Gson Parent 2.15.1-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Gson Parent ........................................ SUCCESS [  1.618 s]",
+        "[INFO] Gson ............................................... SUCCESS [ 37.035 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  40.650 s",
+        "[INFO] Finished at: 2026-12-01T06:21:21Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"gson-3144\", \"errors\": 0, \"failing\": [\"com.google.gson.functional.DefaultTypeAdaptersTest.testUriRoundTripWithStringValueNull\", \"com.google.gson.functional.DefaultTypeAdaptersTest.testUrlDeserializationOfNullString\"], \"failures\": 2, \"landedClasses\": [\"com.google.gson.functio"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 266,
+      "sha256": "e9cbbb00f15c4df99242e0d3675a3650333fa9921d48725fe87dc1bc3e401373",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 5346,
+      "sha256": "a71cc2a3a43f40539e92588147b244dba2b2476642f1c00ed49d5cf1344c931c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 269,
+      "sha256": "dff2d019902f3204fb3cdc4a76352f9caabf7cbc34da34984bc2856ba40cbb7c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 5349,
+      "sha256": "c4c11d21e4a49b19915f0ff759f5791961e65a7e19c65e6aac4337237140dd1b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 470,
+      "sha256": "573549acb13d00124ae718936958866fc4d8e6548514624bb071f6c92e02b7dd",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T06:23:26+00:00",
+    "applied": [
+      "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e265dda475bc17fc25bfe54673f2bb050c5fa6ff9df6c8a531ce4667d42d3929"
+  },
+  "attempt": {
+    "id": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41.001.feea24",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "72a0b4874d07e26d717de36be30a08fe6ebe67e6b2293f7f591b351335c14f81",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/readiness/72a0b4874d07e26d",
+      "env": "JPFF_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/readiness/72a0b4874d07e26d/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/readiness/72a0b4874d07e26d/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41/001-feea24/readiness/72a0b4874d07e26d/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "85777419cf15c8d4bc5fa3fe6fe15b73f1be84857e0c996471bd874282300c49",
+      "receiptAt": "2026-12-01T05:52:39+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/gson.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-052753-resolve-72a0b4874d07-gson-3144-google-gs",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 21.2,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41.001.feea24"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41.001.feea24"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41.001.feea24"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41.001.feea24"
+    },
+    {
+      "path": "verification/setups/java-pr-fast-follow/out/gson-3144/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261201-043000-java-pr-fast-follow-gson-3144-landed-tes-3cdc7b41.001.feea24"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6513.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 171.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 140.8,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 197.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 140.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T062124Z-57555925fcaeb22d",
+      "outputs": "20261201T062124Z-624229d8c0608e54",
+      "diff": "20261201T062124Z-6541262eb43e208c"
+    }
+  }
+}
