@@ -1,0 +1,2833 @@
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/24aeebefa74203e6c21a9be91546211c98a1696174125d2cd176581c21755995.json
+@@ -0,0 +1,181 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Inspect the Gradle setup in the separate `validate` job",
++  "domainBasis": "The validation job has its own setup for the compile-and-check step and explicitly selects its scan mode.",
++  "cases": [
++    {
++      "args": [
++        "3"
++      ],
++      "expected": {
++        "return": "DEVELOCITY_ACCESS_KEY|25"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "17.0.21",
++    "JAVA_RUNTIME_VERSION": "17.0.21+9",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "classpath": [
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++        "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++      ],
++      "dependency": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            },
++            {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "intake.workflow.WorkflowDocuments"
++      ]
++    },
++    "new": {
++      "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "classpath": [
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++        "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++      ],
++      "dependency": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            },
++            {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "intake.workflow.WorkflowDocuments"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
++    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
++    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
++    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
++    "UpgradeTrace$NumericInputs": "091eb5c0cf4ccdeb56587c7728d7b4abda443dd62608ffdcfde9f9ce882de1e2",
++    "UpgradeTrace$PublicActions": "072758b429632aa93f773e38c4ad12eded63c79862814efa9d3e2b0e95499405",
++    "UpgradeTrace": "a465a414e9f24bde7f6673e33bf8f62c8b0e7697abf9243b575ff587f5e85dcd"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.399
++}
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/3425b317d090d93aa33ddf35663dc14d9ac3e8fa538bc74600860790dd053740.json
+@@ -0,0 +1,181 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Supply a synthetic paginated artifact listing. Put the Java 25 scan on page one and the Java 17 scan only on the linked next page. Inspect the configured request and resulting matrix input",
++  "domainBasis": "The configured `gh api` command makes one list request without `--paginate` or a page loop. Its client documents follow-up requests as an option.",
++  "cases": [
++    {
++      "args": [
++        "5"
++      ],
++      "expected": {
++        "return": "pages=1|[build-scan-25-noflaky-nonew]"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "17.0.21",
++    "JAVA_RUNTIME_VERSION": "17.0.21+9",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "classpath": [
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++        "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++      ],
++      "dependency": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "pages=1|[build-scan-25-noflaky-nonew]"
++            },
++            {
++              "return": "pages=1|[build-scan-25-noflaky-nonew]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "intake.workflow.WorkflowDocuments"
++      ]
++    },
++    "new": {
++      "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "classpath": [
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++        "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++      ],
++      "dependency": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "pages=1|[build-scan-25-noflaky-nonew]"
++            },
++            {
++              "return": "pages=1|[build-scan-25-noflaky-nonew]"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "intake.workflow.WorkflowDocuments"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
++    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
++    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
++    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
++    "UpgradeTrace$NumericInputs": "091eb5c0cf4ccdeb56587c7728d7b4abda443dd62608ffdcfde9f9ce882de1e2",
++    "UpgradeTrace$PublicActions": "072758b429632aa93f773e38c4ad12eded63c79862814efa9d3e2b0e95499405",
++    "UpgradeTrace": "a465a414e9f24bde7f6673e33bf8f62c8b0e7697abf9243b575ff587f5e85dcd"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.101
++}
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/479afd745bcac59722f8e6d9513d111d33517b40b6c1e1d2363cb11592577f9b.json
+@@ -0,0 +1,183 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Change only the matrix's Java version from 25 to 17",
++  "domainBasis": "Both supported JDKs share this setup step. The matrix changes the JDK argument alone in this observation.",
++  "cases": [
++    {
++      "args": [
++        "2"
++      ],
++      "expected": {
++        "return": "DEVELOCITY_ACCESS_KEY|17"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "17.0.21",
++    "JAVA_RUNTIME_VERSION": "17.0.21+9",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "classpath": [
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++        "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++      ],
++      "dependency": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "DEVELOCITY_ACCESS_KEY|17"
++            },
++            {
++              "return": "DEVELOCITY_ACCESS_KEY|17"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "intake.workflow.WorkflowDocuments"
++      ]
++    },
++    "new": {
++      "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "classpath": [
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++        "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++      ],
++      "dependency": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "absent|17"
++            },
++            {
++              "return": "absent|17"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "intake.workflow.WorkflowDocuments"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
++    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
++    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
++    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
++    "UpgradeTrace$NumericInputs": "091eb5c0cf4ccdeb56587c7728d7b4abda443dd62608ffdcfde9f9ce882de1e2",
++    "UpgradeTrace$PublicActions": "072758b429632aa93f773e38c4ad12eded63c79862814efa9d3e2b0e95499405",
++    "UpgradeTrace": "a465a414e9f24bde7f6673e33bf8f62c8b0e7697abf9243b575ff587f5e85dcd"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.315
++}
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/9bcde7703f6dfb76e997c7e9ae00367441f7fe9a0fa1cdc5f31a28df957d8998.json
+@@ -0,0 +1,181 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Follow the Java 25, nonflaky, ordinary JUnit artifact into the completion workflow. Give its selector a fixture page containing, in sequence, a JUnit XML artifact, this scan and a distinct Java 17 scan",
++  "domainBasis": "The artifact-name prefix and the downloaded name connect two different workflow files. The artifact selector preserves the order of the supplied response page.",
++  "cases": [
++    {
++      "args": [
++        "4"
++      ],
++      "expected": {
++        "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "17.0.21",
++    "JAVA_RUNTIME_VERSION": "17.0.21+9",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "classpath": [
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++        "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++      ],
++      "dependency": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++            },
++            {
++              "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "intake.workflow.WorkflowDocuments"
++      ]
++    },
++    "new": {
++      "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "classpath": [
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++        "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++      ],
++      "dependency": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++            },
++            {
++              "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "intake.workflow.WorkflowDocuments"
++      ]
++    }
++  },
++  "status": "preserved",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
++    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
++    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
++    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
++    "UpgradeTrace$NumericInputs": "091eb5c0cf4ccdeb56587c7728d7b4abda443dd62608ffdcfde9f9ce882de1e2",
++    "UpgradeTrace$PublicActions": "072758b429632aa93f773e38c4ad12eded63c79862814efa9d3e2b0e95499405",
++    "UpgradeTrace": "a465a414e9f24bde7f6673e33bf8f62c8b0e7697abf9243b575ff587f5e85dcd"
++  },
++  "differences": [],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.121
++}
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/f18c797d4205896cc436c5caac38676d8bfe37c702e1c078f1371f6cc42cb677.json
+@@ -0,0 +1,183 @@
++{
++  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "observer": "Inspect the Java 25 JUnit setup invocation",
++  "domainBasis": "JUnit buffers the scan for later publication. A caller-supplied binding is visible in the action's input mapping without expanding a secret.",
++  "cases": [
++    {
++      "args": [
++        "1"
++      ],
++      "expected": {
++        "return": "DEVELOCITY_ACCESS_KEY|25"
++      }
++    }
++  ],
++  "operandScope": "runtime",
++  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
++  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
++  "jdk": {
++    "JAVA_VERSION": "17.0.21",
++    "JAVA_RUNTIME_VERSION": "17.0.21+9",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
++    "OS_ARCH": "x86_64"
++  },
++  "sides": {
++    "old": {
++      "commit": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "classpath": [
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++        "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++      ],
++      "dependency": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            },
++            {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "intake.workflow.WorkflowDocuments"
++      ]
++    },
++    "new": {
++      "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "classpath": [
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++        "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++      ],
++      "dependency": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++      "clientIndex": 0,
++      "dependencyIndex": 1,
++      "entryProviderIndex": 0,
++      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
++      "compiledClasses": null,
++      "resources": null,
++      "entryBinding": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2",
++      "trials": [
++        {
++          "input": 0,
++          "qualifiedMethodEntries": 2,
++          "observations": [
++            {
++              "return": "absent|25"
++            },
++            {
++              "return": "absent|25"
++            }
++          ],
++          "entryInvocations": [
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            },
++            {
++              "observerCodeIndex": 1,
++              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++              "receiver": "static"
++            }
++          ],
++          "changedBodyChains": [
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ],
++            [
++              [
++                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++              ]
++            ]
++          ],
++          "loadedUpgradeOnEachReplay": true
++        }
++      ],
++      "loadedDependencyClasses": [
++        "intake.workflow.WorkflowDocuments"
++      ]
++    }
++  },
++  "status": "changed",
++  "originalFixtures": [],
++  "runtimeCompanions": [],
++  "observerInvocation": {
++    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++    "codeIndices": [
++      1
++    ]
++  },
++  "workingDirectory": ".",
++  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++  "invocationVia": null,
++  "probeClasses": {
++    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
++    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
++    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
++    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
++    "UpgradeTrace$NumericInputs": "091eb5c0cf4ccdeb56587c7728d7b4abda443dd62608ffdcfde9f9ce882de1e2",
++    "UpgradeTrace$PublicActions": "072758b429632aa93f773e38c4ad12eded63c79862814efa9d3e2b0e95499405",
++    "UpgradeTrace": "a465a414e9f24bde7f6673e33bf8f62c8b0e7697abf9243b575ff587f5e85dcd"
++  },
++  "differences": [
++    0
++  ],
++  "oldOracleDisagreements": [],
++  "elapsedSeconds": 4.545
++}
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/result.json
+@@ -0,0 +1,1568 @@
++{
++  "schema": "java-change-plan/v1",
++  "change": "https://github.com/apache/kafka/pull/24438",
++  "launches": {
++    "old": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "17.0.21",
++            "JAVA_RUNTIME_VERSION": "17.0.21+9",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++            "originalFile": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++            "sha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "kafka-workflow-documents.jar",
++            "file": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/kafka-workflow-documents.jar",
++            "originalFile": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/kafka-workflow-documents.jar",
++            "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/kafka-workflow-documents.jar",
++            "sha256": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "snakeyaml-2.5.jar",
++            "file": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/snakeyaml-2.5.jar",
++            "originalFile": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/snakeyaml-2.5.jar",
++            "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/snakeyaml-2.5.jar",
++            "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
++            "introducedBy": {
++              "root": 2
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "/tmp/fast-follow-job-pgfdsk75/runtime/parent/kafka-workflow-documents.jar",
++          "/tmp/fast-follow-job-pgfdsk75/runtime/parent/snakeyaml-2.5.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "d1619163f66a825a8b958c26ca9b1498cafcacb0eefdebf3d8eb81c32cf31de2",
++        "commit": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++        "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 17,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++              "sha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "selected_by": "rule",
++          "sha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++          "shadowed": []
++        }
++      ]
++    },
++    "new": {
++      "production": {
++        "kind": "production",
++        "jdk": {
++          "release": {
++            "JAVA_VERSION": "17.0.21",
++            "JAVA_RUNTIME_VERSION": "17.0.21+9",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
++            "OS_ARCH": "x86_64"
++          },
++          "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
++        },
++        "classpath": [
++          {
++            "name": "client.jar",
++            "file": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++            "originalFile": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++            "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++            "sha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++            "introducedBy": {
++              "root": 0
++            }
++          },
++          {
++            "name": "kafka-workflow-documents.jar",
++            "file": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/kafka-workflow-documents.jar",
++            "originalFile": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/kafka-workflow-documents.jar",
++            "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/kafka-workflow-documents.jar",
++            "sha256": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++            "introducedBy": {
++              "root": 1
++            }
++          },
++          {
++            "name": "snakeyaml-2.5.jar",
++            "file": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/snakeyaml-2.5.jar",
++            "originalFile": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/snakeyaml-2.5.jar",
++            "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/snakeyaml-2.5.jar",
++            "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
++            "introducedBy": {
++              "root": 2
++            }
++          }
++        ],
++        "environment": {
++          "locale": "C.UTF-8",
++          "timezone": "UTC",
++          "home": "fresh trial",
++          "inputs": []
++        },
++        "orderedRoots": [
++          "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "/tmp/fast-follow-job-pgfdsk75/runtime/fix/kafka-workflow-documents.jar",
++          "/tmp/fast-follow-job-pgfdsk75/runtime/fix/snakeyaml-2.5.jar"
++        ],
++        "loader": {
++          "scope": "application",
++          "delegation": "parent-first"
++        },
++        "clientIndex": 0,
++        "manifestClassPath": {
++          "declarations": [],
++          "bound": [],
++          "absent": [],
++          "unresolved": [],
++          "edges": []
++        },
++        "key": "0255fffa3808d3802c716c901700a96ec4f10b3d39fcca65b5c168e8fa1656c2",
++        "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
++        "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++        "preparation": "Same compiled project caller and the registered original runtime for this revision."
++      },
++      "classes": [
++        {
++          "bound_release": 17,
++          "candidates": [
++            {
++              "entry": "PublicCaller.class",
++              "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++              "sha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7"
++            }
++          ],
++          "class": "PublicCaller",
++          "entry": "PublicCaller.class",
++          "index": 0,
++          "manifest": "disabled",
++          "method": {
++            "access": 9,
++            "declared": true,
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "name": "observe",
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "static": true
++          },
++          "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "selected_by": "rule",
++          "sha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++          "shadowed": []
++        }
++      ]
++    }
++  },
++  "inventory": {
++    "inputMode": "supplied only",
++    "candidateCount": 1,
++    "candidates": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "independentlyDiscovered": false
++      }
++    ],
++    "coverage": {
++      "archiveScans": 4,
++      "artifacts": {
++        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e": {
++          "classes": 1,
++          "physicalDefinitions": 1,
++          "skipped": []
++        },
++        "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95": {
++          "classes": 1,
++          "physicalDefinitions": 1,
++          "skipped": []
++        },
++        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd": {
++          "classes": 234,
++          "physicalDefinitions": 236,
++          "skipped": [
++            [
++              "META-INF/versions/9/module-info.class",
++              "module descriptor or non-loadable class name"
++            ]
++          ]
++        },
++        "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b": {
++          "classes": 1,
++          "physicalDefinitions": 1,
++          "skipped": []
++        }
++      }
++    }
++  },
++  "entryBindings": {
++    "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21": {
++      "schema": "java-entry-binding/v1",
++      "revision": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++      "side": "old",
++      "profile": "production",
++      "graph": "d1619163f66a825a8b958c26ca9b1498cafcacb0eefdebf3d8eb81c32cf31de2",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-pgfdsk75/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 17,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++            "sha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++        "selected_by": "rule",
++        "sha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for org/yaml/snakeyaml/internal/Logger$Level.class in provider 2 (/tmp/fast-follow-job-pgfdsk75/runtime/parent/snakeyaml-2.5.jar, JDK 17): the deployed class may be META-INF/versions/9/org/yaml/snakeyaml/internal/Logger$Level.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++      "artifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "artifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++          "entry": "PublicCaller.class",
++          "classSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    },
++    "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2": {
++      "schema": "java-entry-binding/v1",
++      "revision": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
++      "side": "new",
++      "profile": "production",
++      "graph": "0255fffa3808d3802c716c901700a96ec4f10b3d39fcca65b5c168e8fa1656c2",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "status": "bound",
++      "jvm": {
++        "owner": "PublicCaller",
++        "method": "observe",
++        "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++        "status": "bound",
++        "codeSource": "file:/tmp/fast-follow-job-pgfdsk75/client.jar",
++        "physicalEntry": "PublicCaller.class",
++        "sha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++        "definingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader",
++        "declaringClass": "PublicCaller",
++        "invocation": "invokestatic",
++        "initiatingLoader": "jdk.internal.loader.ClassLoaders$AppClassLoader"
++      },
++      "checker": {
++        "bound_release": 17,
++        "candidates": [
++          {
++            "entry": "PublicCaller.class",
++            "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++            "sha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7"
++          }
++        ],
++        "class": "PublicCaller",
++        "entry": "PublicCaller.class",
++        "index": 0,
++        "manifest": "disabled",
++        "method": {
++          "access": 9,
++          "declared": true,
++          "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++          "name": "observe",
++          "overloads": [
++            "([Ljava/lang/String;)Ljava/lang/String;"
++          ],
++          "static": true
++        },
++        "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++        "selected_by": "rule",
++        "sha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++        "shadowed": []
++      },
++      "stockClassPath": {
++        "reason": "stock JBMC has no qualified multi-release class binding for org/yaml/snakeyaml/internal/Logger$Level.class in provider 2 (/tmp/fast-follow-job-pgfdsk75/runtime/fix/snakeyaml-2.5.jar, JDK 17): the deployed class may be META-INF/versions/9/org/yaml/snakeyaml/internal/Logger$Level.class while the stock command can inspect the base member",
++        "status": "unqualified"
++      },
++      "declarationFlags": {
++        "access": 9,
++        "public": true,
++        "static": true,
++        "synthetic": false,
++        "bridge": false
++      },
++      "providerIndex": 0,
++      "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++      "artifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++      "physicalEntry": "PublicCaller.class",
++      "classSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++      "candidateOrigins": [
++        {
++          "index": 0,
++          "provider": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "artifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++          "entry": "PublicCaller.class",
++          "classSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
++          "release": null,
++          "selected": true,
++          "reason": "effective class in the first provider",
++          "member": {
++            "name": "observe",
++            "descriptor": "([Ljava/lang/String;)Ljava/lang/String;",
++            "declared": true,
++            "overloads": [
++              "([Ljava/lang/String;)Ljava/lang/String;"
++            ],
++            "access": 9,
++            "public": true,
++            "static": true,
++            "synthetic": false,
++            "bridge": false
++          }
++        }
++      ]
++    }
++  },
++  "bindingWitnesses": {
++    "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/f18c797d4205896cc436c5caac38676d8bfe37c702e1c078f1371f6cc42cb677.json",
++          "sha256": "5adf9232f5006bb5b0eaa09d70d6a91c8a8521a59ff91cce48be912eed7730ed"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/479afd745bcac59722f8e6d9513d111d33517b40b6c1e1d2363cb11592577f9b.json",
++          "sha256": "2ddd6c05223d754b351ea172f1f29ea5d7d38b65b8e70df539556e5401c5c611"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/24aeebefa74203e6c21a9be91546211c98a1696174125d2cd176581c21755995.json",
++          "sha256": "d5877d836331c9adee7685b381e3648d988e82b93c57202d668543dc4ebc237a"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/9bcde7703f6dfb76e997c7e9ae00367441f7fe9a0fa1cdc5f31a28df957d8998.json",
++          "sha256": "2efb1b9a3cdfc2ddad76e2d0974ef26d0a65bbcad670990b0a7dae70271b568f"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q5",
++        "receipt": {
++          "path": "receipts/3425b317d090d93aa33ddf35663dc14d9ac3e8fa538bc74600860790dd053740.json",
++          "sha256": "65a1f75c9ec0323c1bebc21e0633251d8dfe28d6eb6df544821d5a6a5e384a9b"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ],
++    "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2": [
++      {
++        "claim": "q1",
++        "receipt": {
++          "path": "receipts/f18c797d4205896cc436c5caac38676d8bfe37c702e1c078f1371f6cc42cb677.json",
++          "sha256": "5adf9232f5006bb5b0eaa09d70d6a91c8a8521a59ff91cce48be912eed7730ed"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q2",
++        "receipt": {
++          "path": "receipts/479afd745bcac59722f8e6d9513d111d33517b40b6c1e1d2363cb11592577f9b.json",
++          "sha256": "2ddd6c05223d754b351ea172f1f29ea5d7d38b65b8e70df539556e5401c5c611"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q3",
++        "receipt": {
++          "path": "receipts/24aeebefa74203e6c21a9be91546211c98a1696174125d2cd176581c21755995.json",
++          "sha256": "d5877d836331c9adee7685b381e3648d988e82b93c57202d668543dc4ebc237a"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q4",
++        "receipt": {
++          "path": "receipts/9bcde7703f6dfb76e997c7e9ae00367441f7fe9a0fa1cdc5f31a28df957d8998.json",
++          "sha256": "2efb1b9a3cdfc2ddad76e2d0974ef26d0a65bbcad670990b0a7dae70271b568f"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      },
++      {
++        "claim": "q5",
++        "receipt": {
++          "path": "receipts/3425b317d090d93aa33ddf35663dc14d9ac3e8fa538bc74600860790dd053740.json",
++          "sha256": "65a1f75c9ec0323c1bebc21e0633251d8dfe28d6eb6df544821d5a6a5e384a9b"
++        },
++        "qualifiedMethodEntries": 2,
++        "changedBodyChains": [
++          [
++            "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++          ]
++        ],
++        "dispatchedTo": [
++          "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++        ]
++      }
++    ]
++  },
++  "graphs": {
++    "d1619163f66a825a8b958c26ca9b1498cafcacb0eefdebf3d8eb81c32cf31de2": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "17.0.21",
++          "JAVA_RUNTIME_VERSION": "17.0.21+9",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "originalFile": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "sha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "kafka-workflow-documents.jar",
++          "file": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/kafka-workflow-documents.jar",
++          "originalFile": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/kafka-workflow-documents.jar",
++          "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/kafka-workflow-documents.jar",
++          "sha256": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "snakeyaml-2.5.jar",
++          "file": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/snakeyaml-2.5.jar",
++          "originalFile": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/snakeyaml-2.5.jar",
++          "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/runtime/parent/snakeyaml-2.5.jar",
++          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
++          "introducedBy": {
++            "root": 2
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-pgfdsk75/client.jar",
++        "/tmp/fast-follow-job-pgfdsk75/runtime/parent/kafka-workflow-documents.jar",
++        "/tmp/fast-follow-job-pgfdsk75/runtime/parent/snakeyaml-2.5.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "d1619163f66a825a8b958c26ca9b1498cafcacb0eefdebf3d8eb81c32cf31de2",
++      "commit": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    },
++    "0255fffa3808d3802c716c901700a96ec4f10b3d39fcca65b5c168e8fa1656c2": {
++      "kind": "production",
++      "jdk": {
++        "release": {
++          "JAVA_VERSION": "17.0.21",
++          "JAVA_RUNTIME_VERSION": "17.0.21+9",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
++          "OS_ARCH": "x86_64"
++        },
++        "image": "09396845490fd5c26d190d7127c0910144d649b38e0066bd65c484bc88ae446a"
++      },
++      "classpath": [
++        {
++          "name": "client.jar",
++          "file": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "originalFile": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/client.jar",
++          "sha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
++          "introducedBy": {
++            "root": 0
++          }
++        },
++        {
++          "name": "kafka-workflow-documents.jar",
++          "file": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/kafka-workflow-documents.jar",
++          "originalFile": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/kafka-workflow-documents.jar",
++          "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/kafka-workflow-documents.jar",
++          "sha256": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++          "introducedBy": {
++            "root": 1
++          }
++        },
++        {
++          "name": "snakeyaml-2.5.jar",
++          "file": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/snakeyaml-2.5.jar",
++          "originalFile": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/snakeyaml-2.5.jar",
++          "deploymentPath": "/tmp/fast-follow-job-pgfdsk75/runtime/fix/snakeyaml-2.5.jar",
++          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
++          "introducedBy": {
++            "root": 2
++          }
++        }
++      ],
++      "environment": {
++        "locale": "C.UTF-8",
++        "timezone": "UTC",
++        "home": "fresh trial",
++        "inputs": []
++      },
++      "orderedRoots": [
++        "/tmp/fast-follow-job-pgfdsk75/client.jar",
++        "/tmp/fast-follow-job-pgfdsk75/runtime/fix/kafka-workflow-documents.jar",
++        "/tmp/fast-follow-job-pgfdsk75/runtime/fix/snakeyaml-2.5.jar"
++      ],
++      "loader": {
++        "scope": "application",
++        "delegation": "parent-first"
++      },
++      "clientIndex": 0,
++      "manifestClassPath": {
++        "declarations": [],
++        "bound": [],
++        "absent": [],
++        "unresolved": [],
++        "edges": []
++      },
++      "key": "0255fffa3808d3802c716c901700a96ec4f10b3d39fcca65b5c168e8fa1656c2",
++      "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
++      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
++      "preparation": "Same compiled project caller and the registered original runtime for this revision."
++    }
++  },
++  "tools": {
++    "comparator": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "jvmRunner": "c71844832f0c7c97d208dd215d392e936d94d05245a8e4032fc972b09cbbcd76"
++  },
++  "deploymentQuestions": {
++    "originalBinary": "same client JAR on both deployments",
++    "unchangedSourceBuild": "both supplied preparations record matching source digests",
++    "adaptedApplication": "compare the supplied client and runtime on each side"
++  },
++  "claims": [
++    {
++      "id": "q1",
++      "claimKey": "2ffda67505f48677507958f85aeecb9ff1d8d7764a0f3f10af306c9645946981",
++      "executionKey": "5941ab46a7e359cf63a6ef8cd25975baba0b26799c59d11630c071b31f100f4e",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Inspect the Java 25 JUnit setup invocation",
++      "domain": [
++        {
++          "args": [
++            "1"
++          ],
++          "expected": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          }
++        }
++      ],
++      "scope": "JUnit buffers the scan for later publication. A caller-supplied binding is visible in the action's input mapping without expanding a secret.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "absent|25"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Inspect the Java 25 JUnit setup invocation"
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
++        "new": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "1"
++          ],
++          "expected": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "old": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "new": {
++            "return": "absent|25"
++          },
++          "intendedChange": {
++            "return": "absent|25"
++          },
++          "status": "established",
++          "id": "c0e3b8cccd1334a335305cb0f70f8873f237c48c16a1fd0743894339060ee8b6"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "c0e3b8cccd1334a335305cb0f70f8873f237c48c16a1fd0743894339060ee8b6",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/f18c797d4205896cc436c5caac38676d8bfe37c702e1c078f1371f6cc42cb677.json",
++        "sha256": "5adf9232f5006bb5b0eaa09d70d6a91c8a8521a59ff91cce48be912eed7730ed"
++      },
++      "observerAndReplaySeconds": 4.545
++    },
++    {
++      "id": "q2",
++      "claimKey": "e219f701be34f8b8bc794637efc029f81bd058b59dc06d5a2082eb6f65868f81",
++      "executionKey": "eb961bec1f32c40845def3ab4d4d89b48eebcce51f639aa38238a558ee6dc9a4",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Change only the matrix's Java version from 25 to 17",
++      "domain": [
++        {
++          "args": [
++            "2"
++          ],
++          "expected": {
++            "return": "DEVELOCITY_ACCESS_KEY|17"
++          }
++        }
++      ],
++      "scope": "Both supported JDKs share this setup step. The matrix changes the JDK argument alone in this observation.",
++      "cohort": "registered",
++      "intent": {
++        "allowedChanges": [
++          {
++            "input": 0,
++            "expectedNew": {
++              "return": "absent|17"
++            }
++          }
++        ]
++      },
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Change only the matrix's Java version from 25 to 17"
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
++        "new": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "2"
++          ],
++          "expected": {
++            "return": "DEVELOCITY_ACCESS_KEY|17"
++          },
++          "old": {
++            "return": "DEVELOCITY_ACCESS_KEY|17"
++          },
++          "new": {
++            "return": "absent|17"
++          },
++          "intendedChange": {
++            "return": "absent|17"
++          },
++          "status": "established",
++          "id": "d74323be696c549ad5537bd258c014dab7f1fa4b223ef6e912da14d6e6b619d5"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "d74323be696c549ad5537bd258c014dab7f1fa4b223ef6e912da14d6e6b619d5",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/479afd745bcac59722f8e6d9513d111d33517b40b6c1e1d2363cb11592577f9b.json",
++        "sha256": "2ddd6c05223d754b351ea172f1f29ea5d7d38b65b8e70df539556e5401c5c611"
++      },
++      "observerAndReplaySeconds": 4.315
++    },
++    {
++      "id": "q3",
++      "claimKey": "3654c8981446dda2910e0189b878fc9f4913fcf6b5b0c9d816c50c1a0678ecd6",
++      "executionKey": "1e832fc33cd9dd3030b9cb55e231e0b0f692c560246aab8222553eeda56e6694",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Inspect the Gradle setup in the separate `validate` job",
++      "domain": [
++        {
++          "args": [
++            "3"
++          ],
++          "expected": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          }
++        }
++      ],
++      "scope": "The validation job has its own setup for the compile-and-check step and explicitly selects its scan mode.",
++      "cohort": "control",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Inspect the Gradle setup in the separate `validate` job"
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
++        "new": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "3"
++          ],
++          "expected": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "old": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "new": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "status": "established",
++          "id": "2ba582674cef1bff1a18b00399dca359401ec8a8e6fdc2da1b6849e0c1ab3917"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "2ba582674cef1bff1a18b00399dca359401ec8a8e6fdc2da1b6849e0c1ab3917",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/24aeebefa74203e6c21a9be91546211c98a1696174125d2cd176581c21755995.json",
++        "sha256": "d5877d836331c9adee7685b381e3648d988e82b93c57202d668543dc4ebc237a"
++      },
++      "observerAndReplaySeconds": 4.399
++    },
++    {
++      "id": "q4",
++      "claimKey": "efb61e4531b93dca7b934692b8ea4821108dd3409dea67a224c3e7493780df9e",
++      "executionKey": "bac8f486dadd7f8ff1de77a6a4ff8f6cb621cc9e9d7729db45e44b08601425cc",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Follow the Java 25, nonflaky, ordinary JUnit artifact into the completion workflow. Give its selector a fixture page containing, in sequence, a JUnit XML artifact, this scan and a distinct Java 17 scan",
++      "domain": [
++        {
++          "args": [
++            "4"
++          ],
++          "expected": {
++            "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++          }
++        }
++      ],
++      "scope": "The artifact-name prefix and the downloaded name connect two different workflow files. The artifact selector preserves the order of the supplied response page.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Follow the Java 25, nonflaky, ordinary JUnit artifact into the completion workflow. Give its selector a fixture page containing, in sequence, a JUnit XML artifact, this scan and a distinct Java 17 scan"
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
++        "new": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "4"
++          ],
++          "expected": {
++            "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++          },
++          "old": {
++            "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++          },
++          "new": {
++            "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++          },
++          "status": "established",
++          "id": "019d3b09ee8770d127d8e71ea140d828444e8afbda475a941afab688bd019cd5"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "019d3b09ee8770d127d8e71ea140d828444e8afbda475a941afab688bd019cd5",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/9bcde7703f6dfb76e997c7e9ae00367441f7fe9a0fa1cdc5f31a28df957d8998.json",
++        "sha256": "2efb1b9a3cdfc2ddad76e2d0974ef26d0a65bbcad670990b0a7dae70271b568f"
++      },
++      "observerAndReplaySeconds": 4.121
++    },
++    {
++      "id": "q5",
++      "claimKey": "312e3b75e2e5f5467c7447fb90c20730ac8a10167bc6d1160198f6238bc26b77",
++      "executionKey": "966d14f0e85260bd39f44784afa566f16b252e590e27c2a8f8588ff140f54eb6",
++      "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++      "statement": "Supply a synthetic paginated artifact listing. Put the Java 25 scan on page one and the Java 17 scan only on the linked next page. Inspect the configured request and resulting matrix input",
++      "domain": [
++        {
++          "args": [
++            "5"
++          ],
++          "expected": {
++            "return": "pages=1|[build-scan-25-noflaky-nonew]"
++          }
++        }
++      ],
++      "scope": "The configured `gh api` command makes one list request without `--paginate` or a page loop. Its client documents follow-up requests as an option.",
++      "cohort": "registered",
++      "intent": "preserve",
++      "assumptions": [
++        "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++        "Supply a synthetic paginated artifact listing. Put the Java 25 scan on page one and the Java 17 scan only on the linked next page. Inspect the configured request and resulting matrix input"
++      ],
++      "status": "established",
++      "firstOpenDependency": null,
++      "traceChangedEntries": [
++        "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++      ],
++      "observerProvenance": {
++        "kind": "authored"
++      },
++      "traceInput": [],
++      "entryBindings": {
++        "old": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
++        "new": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2"
++      },
++      "rule": "check both intended observations on the union of all enumerated singleton inputs",
++      "inputs": 1,
++      "covered": 1,
++      "children": [
++        {
++          "input": 0,
++          "arguments": [
++            "5"
++          ],
++          "expected": {
++            "return": "pages=1|[build-scan-25-noflaky-nonew]"
++          },
++          "old": {
++            "return": "pages=1|[build-scan-25-noflaky-nonew]"
++          },
++          "new": {
++            "return": "pages=1|[build-scan-25-noflaky-nonew]"
++          },
++          "status": "established",
++          "id": "5d8f0421ac21995a32c30881eece4908748170fdf5487402ad5e20eaaee6bebf"
++        }
++      ],
++      "witness": null,
++      "dependsOn": [
++        {
++          "id": "5d8f0421ac21995a32c30881eece4908748170fdf5487402ad5e20eaaee6bebf",
++          "reason": "original entry on both sides of this admitted input"
++        }
++      ],
++      "execution": {
++        "old": {
++          "action": "executed"
++        },
++        "new": {
++          "action": "executed"
++        }
++      },
++      "receipt": {
++        "path": "receipts/3425b317d090d93aa33ddf35663dc14d9ac3e8fa538bc74600860790dd053740.json",
++        "sha256": "65a1f75c9ec0323c1bebc21e0633251d8dfe28d6eb6df544821d5a6a5e384a9b"
++      },
++      "observerAndReplaySeconds": 4.101
++    }
++  ],
++  "preparationSeconds": 1.0937,
++  "discovery": {
++    "mode": "supplied entry",
++    "probed": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "totalCandidates": 1,
++    "manualProviderIndices": 0,
++    "jvmProbes": 2,
++    "checkerBatches": 1,
++    "boundOnBothRevisions": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ],
++    "selectedEntries": [
++      "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
++    ]
++  },
++  "executionState": "complete",
++  "counts": {
++    "registered": {
++      "established": 4
++    },
++    "additional": {},
++    "control": {
++      "established": 1
++    }
++  },
++  "wallSeconds": 22.6212,
++  "preservation": {
++    "schema": "preservation-review/v1",
++    "change": "https://github.com/apache/kafka/pull/24438",
++    "pair": "pair-0cf5e5d856da58529414a829",
++    "phase": "complete",
++    "claims": [
++      {
++        "id": "claim-c8c557da386d9e44ec7e69ad",
++        "name": "q1",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "2ffda67505f48677507958f85aeecb9ff1d8d7764a0f3f10af306c9645946981"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-0cf5e5d856da58529414a829",
++        "claimKey": "2ffda67505f48677507958f85aeecb9ff1d8d7764a0f3f10af306c9645946981",
++        "executionKey": "5941ab46a7e359cf63a6ef8cd25975baba0b26799c59d11630c071b31f100f4e",
++        "domain": [
++          {
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Inspect the Java 25 JUnit setup invocation"
++        ],
++        "observation": "Inspect the Java 25 JUnit setup invocation",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "absent|25"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/f18c797d4205896cc436c5caac38676d8bfe37c702e1c078f1371f6cc42cb677.json",
++          "sha256": "5adf9232f5006bb5b0eaa09d70d6a91c8a8521a59ff91cce48be912eed7730ed"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "1"
++            ],
++            "expected": {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            },
++            "old": {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            },
++            "new": {
++              "return": "absent|25"
++            },
++            "intendedChange": {
++              "return": "absent|25"
++            },
++            "status": "established",
++            "id": "c0e3b8cccd1334a335305cb0f70f8873f237c48c16a1fd0743894339060ee8b6"
++          }
++        ]
++      },
++      {
++        "id": "claim-a5ca1df8e897b300c7e5a777",
++        "name": "q2",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "e219f701be34f8b8bc794637efc029f81bd058b59dc06d5a2082eb6f65868f81"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-0cf5e5d856da58529414a829",
++        "claimKey": "e219f701be34f8b8bc794637efc029f81bd058b59dc06d5a2082eb6f65868f81",
++        "executionKey": "eb961bec1f32c40845def3ab4d4d89b48eebcce51f639aa38238a558ee6dc9a4",
++        "domain": [
++          {
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "DEVELOCITY_ACCESS_KEY|17"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Change only the matrix's Java version from 25 to 17"
++        ],
++        "observation": "Change only the matrix's Java version from 25 to 17",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": {
++          "allowedChanges": [
++            {
++              "input": 0,
++              "expectedNew": {
++                "return": "absent|17"
++              }
++            }
++          ]
++        },
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/479afd745bcac59722f8e6d9513d111d33517b40b6c1e1d2363cb11592577f9b.json",
++          "sha256": "2ddd6c05223d754b351ea172f1f29ea5d7d38b65b8e70df539556e5401c5c611"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "2"
++            ],
++            "expected": {
++              "return": "DEVELOCITY_ACCESS_KEY|17"
++            },
++            "old": {
++              "return": "DEVELOCITY_ACCESS_KEY|17"
++            },
++            "new": {
++              "return": "absent|17"
++            },
++            "intendedChange": {
++              "return": "absent|17"
++            },
++            "status": "established",
++            "id": "d74323be696c549ad5537bd258c014dab7f1fa4b223ef6e912da14d6e6b619d5"
++          }
++        ]
++      },
++      {
++        "id": "claim-e1523066bb629a954cb2c940",
++        "name": "q3",
++        "cohort": "control",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "control",
++          "record": "3654c8981446dda2910e0189b878fc9f4913fcf6b5b0c9d816c50c1a0678ecd6"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-0cf5e5d856da58529414a829",
++        "claimKey": "3654c8981446dda2910e0189b878fc9f4913fcf6b5b0c9d816c50c1a0678ecd6",
++        "executionKey": "1e832fc33cd9dd3030b9cb55e231e0b0f692c560246aab8222553eeda56e6694",
++        "domain": [
++          {
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Inspect the Gradle setup in the separate `validate` job"
++        ],
++        "observation": "Inspect the Gradle setup in the separate `validate` job",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/24aeebefa74203e6c21a9be91546211c98a1696174125d2cd176581c21755995.json",
++          "sha256": "d5877d836331c9adee7685b381e3648d988e82b93c57202d668543dc4ebc237a"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "3"
++            ],
++            "expected": {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            },
++            "old": {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            },
++            "new": {
++              "return": "DEVELOCITY_ACCESS_KEY|25"
++            },
++            "status": "established",
++            "id": "2ba582674cef1bff1a18b00399dca359401ec8a8e6fdc2da1b6849e0c1ab3917"
++          }
++        ]
++      },
++      {
++        "id": "claim-d5b6e4434a3f53902edba137",
++        "name": "q4",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "efb61e4531b93dca7b934692b8ea4821108dd3409dea67a224c3e7493780df9e"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-0cf5e5d856da58529414a829",
++        "claimKey": "efb61e4531b93dca7b934692b8ea4821108dd3409dea67a224c3e7493780df9e",
++        "executionKey": "bac8f486dadd7f8ff1de77a6a4ff8f6cb621cc9e9d7729db45e44b08601425cc",
++        "domain": [
++          {
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Follow the Java 25, nonflaky, ordinary JUnit artifact into the completion workflow. Give its selector a fixture page containing, in sequence, a JUnit XML artifact, this scan and a distinct Java 17 scan"
++        ],
++        "observation": "Follow the Java 25, nonflaky, ordinary JUnit artifact into the completion workflow. Give its selector a fixture page containing, in sequence, a JUnit XML artifact, this scan and a distinct Java 17 scan",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/9bcde7703f6dfb76e997c7e9ae00367441f7fe9a0fa1cdc5f31a28df957d8998.json",
++          "sha256": "2efb1b9a3cdfc2ddad76e2d0974ef26d0a65bbcad670990b0a7dae70271b568f"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "4"
++            ],
++            "expected": {
++              "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++            },
++            "old": {
++              "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++            },
++            "new": {
++              "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++            },
++            "status": "established",
++            "id": "019d3b09ee8770d127d8e71ea140d828444e8afbda475a941afab688bd019cd5"
++          }
++        ]
++      },
++      {
++        "id": "claim-200399280fe2071da35bfc63",
++        "name": "q5",
++        "cohort": "registered",
++        "profile": "supplied deployments",
++        "source": {
++          "kind": "selected claim",
++          "record": "312e3b75e2e5f5467c7447fb90c20730ac8a10167bc6d1160198f6238bc26b77"
++        },
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "pair": "pair-0cf5e5d856da58529414a829",
++        "claimKey": "312e3b75e2e5f5467c7447fb90c20730ac8a10167bc6d1160198f6238bc26b77",
++        "executionKey": "966d14f0e85260bd39f44784afa566f16b252e590e27c2a8f8588ff140f54eb6",
++        "domain": [
++          {
++            "args": [
++              "5"
++            ],
++            "expected": {
++              "return": "pages=1|[build-scan-25-noflaky-nonew]"
++            }
++          }
++        ],
++        "assumptions": [
++          "Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.",
++          "Supply a synthetic paginated artifact listing. Put the Java 25 scan on page one and the Java 17 scan only on the linked next page. Inspect the configured request and resulting matrix input"
++        ],
++        "observation": "Supply a synthetic paginated artifact listing. Put the Java 25 scan on page one and the Java 17 scan only on the linked next page. Inspect the configured request and resulting matrix input",
++        "comparison": "check both intended observations on the union of all enumerated singleton inputs",
++        "allowedDifference": "preserve",
++        "status": "established",
++        "recordedStatus": "established",
++        "evidence": {
++          "path": "receipts/3425b317d090d93aa33ddf35663dc14d9ac3e8fa538bc74600860790dd053740.json",
++          "sha256": "65a1f75c9ec0323c1bebc21e0633251d8dfe28d6eb6df544821d5a6a5e384a9b"
++        },
++        "witness": null,
++        "firstBlocker": null,
++        "observations": [
++          {
++            "input": 0,
++            "arguments": [
++              "5"
++            ],
++            "expected": {
++              "return": "pages=1|[build-scan-25-noflaky-nonew]"
++            },
++            "old": {
++              "return": "pages=1|[build-scan-25-noflaky-nonew]"
++            },
++            "new": {
++              "return": "pages=1|[build-scan-25-noflaky-nonew]"
++            },
++            "status": "established",
++            "id": "5d8f0421ac21995a32c30881eece4908748170fdf5487402ad5e20eaaee6bebf"
++          }
++        ]
++      }
++    ],
++    "frameworkObligations": [],
++    "entries": [
++      {
++        "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
++        "workflows": [
++          "claim-c8c557da386d9e44ec7e69ad",
++          "claim-a5ca1df8e897b300c7e5a777",
++          "claim-e1523066bb629a954cb2c940",
++          "claim-d5b6e4434a3f53902edba137",
++          "claim-200399280fe2071da35bfc63"
++        ],
++        "selected": true,
++        "reason": "public workflow",
++        "openFrameworkObligations": [],
++        "status": "in scope",
++        "id": "entry-77574bf3872e969fa3bc1bfd"
++      }
++    ],
++    "rankedEntries": 1,
++    "candidates": null,
++    "disputes": [],
++    "bytecode": {
++      "status": "unavailable",
++      "scope": "pair-0cf5e5d856da58529414a829",
++      "methods": [],
++      "byRole": null,
++      "localized": null,
++      "unexamined": null,
++      "onlyStaticOrExecuted": null,
++      "noEvidence": null,
++      "changedClasses": null,
++      "uncertainClasses": null,
++      "changedResources": null,
++      "providerMoves": null,
++      "otherPhysicalChanges": null,
++      "unknown": {},
++      "limitations": []
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/result.preservation.md
+@@ -0,0 +1,78 @@
++## Preservation review
++
++- Registered checks [4 established](#claim-c8c557da386d9e44ec7e69ad).
++- Control checks [1 established](#claim-e1523066bb629a954cb2c940).
++- Allowed differences [q1](#claim-c8c557da386d9e44ec7e69ad), [q2](#claim-a5ca1df8e897b300c7e5a777).
++  [q1](#claim-c8c557da386d9e44ec7e69ad) applies {"allowedChanges": [{"expectedNew": {"return": "absent|25"}, "input": 0}]}. Source {"kind": "selected claim", "record": "2ffda67505f48677507958f85aeecb9ff1d8d7764a0f3f10af306c9645946981"}.
++  [q2](#claim-a5ca1df8e897b300c7e5a777) applies {"allowedChanges": [{"expectedNew": {"return": "absent|17"}, "input": 0}]}. Source {"kind": "selected claim", "record": "e219f701be34f8b8bc794637efc029f81bd058b59dc06d5a2082eb6f65868f81"}.
++- Established [q1](#claim-c8c557da386d9e44ec7e69ad). Inspect the Java 25 JUnit setup invocation
++- Public entries [1 of 1 in scope](#entries), [0 outside](#entries).
++- Changed-method denominator **unavailable from this run**.
++
++<a id="claims"></a>
++### Claims and observations
++
++<a id="claim-c8c557da386d9e44ec7e69ad"></a>
++**q1** · supplied deployments · established
++
++The observation is Inspect the Java 25 JUnit setup invocation.
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "absent|25"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "2ffda67505f48677507958f85aeecb9ff1d8d7764a0f3f10af306c9645946981"}.
++The domain is [{"args": ["1"], "expected": {"return": "DEVELOCITY_ACCESS_KEY|25"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Inspect the Java 25 JUnit setup invocation"].
++
++[Original evidence](<receipts/f18c797d4205896cc436c5caac38676d8bfe37c702e1c078f1371f6cc42cb677.json>).
++
++<a id="claim-a5ca1df8e897b300c7e5a777"></a>
++**q2** · supplied deployments · established
++
++The observation is Change only the matrix's Java version from 25 to 17.
++The recorded intent is {"allowedChanges": [{"expectedNew": {"return": "absent|17"}, "input": 0}]}, supplied by {"kind": "selected claim", "record": "e219f701be34f8b8bc794637efc029f81bd058b59dc06d5a2082eb6f65868f81"}.
++The domain is [{"args": ["2"], "expected": {"return": "DEVELOCITY_ACCESS_KEY|17"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Change only the matrix's Java version from 25 to 17"].
++
++[Original evidence](<receipts/479afd745bcac59722f8e6d9513d111d33517b40b6c1e1d2363cb11592577f9b.json>).
++
++<a id="claim-e1523066bb629a954cb2c940"></a>
++**q3** · supplied deployments · established
++
++The observation is Inspect the Gradle setup in the separate `validate` job.
++The recorded intent is preserve, supplied by {"kind": "control", "record": "3654c8981446dda2910e0189b878fc9f4913fcf6b5b0c9d816c50c1a0678ecd6"}.
++The domain is [{"args": ["3"], "expected": {"return": "DEVELOCITY_ACCESS_KEY|25"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Inspect the Gradle setup in the separate `validate` job"].
++
++[Original evidence](<receipts/24aeebefa74203e6c21a9be91546211c98a1696174125d2cd176581c21755995.json>).
++
++<a id="claim-d5b6e4434a3f53902edba137"></a>
++**q4** · supplied deployments · established
++
++The observation is Follow the Java 25, nonflaky, ordinary JUnit artifact into the completion workflow. Give its selector a fixture page containing, in sequence, a JUnit XML artifact, this scan and a distinct Java 17 scan.
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "efb61e4531b93dca7b934692b8ea4821108dd3409dea67a224c3e7493780df9e"}.
++The domain is [{"args": ["4"], "expected": {"return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Follow the Java 25, nonflaky, ordinary JUnit artifact into the completion workflow. Give its selector a fixture page containing, in sequence, a JUnit XML artifact, this scan and a distinct Java 17 scan"].
++
++[Original evidence](<receipts/9bcde7703f6dfb76e997c7e9ae00367441f7fe9a0fa1cdc5f31a28df957d8998.json>).
++
++<a id="claim-200399280fe2071da35bfc63"></a>
++**q5** · supplied deployments · established
++
++The observation is Supply a synthetic paginated artifact listing. Put the Java 25 scan on page one and the Java 17 scan only on the linked next page. Inspect the configured request and resulting matrix input.
++The recorded intent is preserve, supplied by {"kind": "selected claim", "record": "312e3b75e2e5f5467c7447fb90c20730ac8a10167bc6d1160198f6238bc26b77"}.
++The domain is [{"args": ["5"], "expected": {"return": "pages=1|[build-scan-25-noflaky-nonew]"}}]. Recorded assumptions are ["Each input starts a fresh JVM with the receipt-bound JDK, original ordered JARs, and the case fixture.", "Supply a synthetic paginated artifact listing. Put the Java 25 scan on page one and the Java 17 scan only on the linked next page. Inspect the configured request and resulting matrix input"].
++
++[Original evidence](<receipts/3425b317d090d93aa33ddf35663dc14d9ac3e8fa538bc74600860790dd053740.json>).
++
++
++<a id="entries"></a>
++### Public entries
++
++<a id="entry-77574bf3872e969fa3bc1bfd"></a>
++- `PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;` · in scope. public workflow.
++
++
++<a id="framework"></a>
++### Framework obligations
++
++
++<a id="bytecode"></a>
++### Changed bytecode
++
++
++<a id="candidates"></a>
++### Additional candidates
++
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/execution.json
+@@ -0,0 +1,118 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/apache/kafka/pull/24438",
++  "revisions": {
++    "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++    "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
++  },
++  "job": "20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af",
++  "planSha256": "f8630604a33a4a011ae44a0b983f57831b1c355f72234f1a8f54068cc6417c3c",
++  "handoffSha256": "d4a2cf0a99ea042dbac0bc85fe711b70de47750d30adac2bfcbc8f82a82f3fe7",
++  "rows": [
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "DEVELOCITY_ACCESS_KEY|25"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "DEVELOCITY_ACCESS_KEY|17"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "DEVELOCITY_ACCESS_KEY|25"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "pages=1|[build-scan-25-noflaky-nonew]"
++      }
++    },
++    {
++      "claim": "q1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "absent|25"
++      }
++    },
++    {
++      "claim": "q2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "absent|17"
++      }
++    },
++    {
++      "claim": "q3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "DEVELOCITY_ACCESS_KEY|25"
++      }
++    },
++    {
++      "claim": "q4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++      }
++    },
++    {
++      "claim": "q5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "pages=1|[build-scan-25-noflaky-nonew]"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/kafka-workflow-documents.jar",
++          "sha256": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95"
++        },
++        {
++          "file": "parent/snakeyaml-2.5.jar",
++          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/kafka-workflow-documents.jar",
++          "sha256": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b"
++        },
++        {
++          "file": "fix/snakeyaml-2.5.jar",
++          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json"
++}
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json
+@@ -0,0 +1,99 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "8baba823f49d742f4d0db50dd18ad24922afeadfd068338d8cf0a557951fb8f5",
++  "runtimeSha256": "5c948aaeedc6eace45a047ba99a2626683ea5149d990f92bc107811786903232",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "3c80a7efd6fd50cfd8e6446a6ee4d4efcf5896b165ef2316928ca64fdfd03d76",
++        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "DEVELOCITY_ACCESS_KEY|17"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q5",
++          "outcome": {
++            "return": "pages=1|[build-scan-25-noflaky-nonew]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "absent|25"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "absent|17"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q5",
++          "outcome": {
++            "return": "pages=1|[build-scan-25-noflaky-nonew]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/runtime.json
+@@ -0,0 +1,31 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "17.0.21.0+9-tem",
++  "jdkReleaseSha256": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc",
++  "sha256": {
++    "parent/kafka-workflow-documents.jar": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++    "parent/snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
++    "fix/kafka-workflow-documents.jar": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++    "fix/snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/kafka-workflow-documents.jar",
++          "parent/snakeyaml-2.5.jar"
++        ],
++        "fix": [
++          "fix/kafka-workflow-documents.jar",
++          "fix/snakeyaml-2.5.jar"
++        ]
++      },
++      "providers": {
++        "intake.workflow.WorkflowDocuments": 0
++      }
++    }
++  },
++  "fixtureTools": [
++    "jq"
++  ]
++}

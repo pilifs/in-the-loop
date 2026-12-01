@@ -1,0 +1,375 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-180000-java-pr-intake-2026-guava-8882-6c823b05",
+  "title": "Review https://github.com/google/guava/pull/8882 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 28.6s, peak 193.5 MiB (estimated 4m00s, 4.0 GiB); 11 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05.json",
+    "sha256": "5714808ad26186c4fa055b83304b018d3b0f6eb6841b63d732a5e3b92a3fda25",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-180000-java-pr-intake-2026-guava-8882-6c823b05",
+      "title": "Review https://github.com/google/guava/pull/8882 on the pinned landed change",
+      "description": "Report the first duplicate in a fresh Android map builder",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Retain independent observations, the application change-plan receipts and the first unqualified operation on any open history.",
+      "case": "pr-guava-8882-d9e6ec3b1ff8",
+      "batch": {
+        "id": "java-pr-intake-2026-11-30-proofs",
+        "row": "guava-8882",
+        "work": "6c823b0533d0df532c9dd4fd0220cf979dd5048ffb8b7bd3efa7c66f64972691"
+      },
+      "submitted": {
+        "at": "2026-12-01T18:00:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-170000-java-pr-intake-2026-guava-8882-landed-te-ebcb8608"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "16m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Measure original caller histories and qualify the application change plan",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327 ab9264f6c4366701d40bc3b1fe1970dc3afa1aa4b8e056487217ec59e7acd79b"
+        }
+      ],
+      "outputs": [
+        "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs"
+      ]
+    }
+  },
+  "sourceCommit": "d922a095f80f2aa6432b55376e8de2e8beaa5a28",
+  "startedAt": "2026-12-01T18:16:36+00:00",
+  "finishedAt": "2026-12-01T18:17:36+00:00",
+  "wallSeconds": 60.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 41984,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 202903552,
+    "wallSeconds": 28.6,
+    "cpuSeconds": 38.3,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Measure original caller histories and qualify the application change plan",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327 ab9264f6c4366701d40bc3b1fe1970dc3afa1aa4b8e056487217ec59e7acd79b",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 28.591,
+      "cpuSeconds": 38.309,
+      "cpuThrottledSeconds": 5.541,
+      "peakMemoryBytes": 202903552,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure-original-caller-histor.log",
+        "lines": 13,
+        "bytes": 796,
+        "sha256": "5c65d24d804881aac1e659bfa4fc97b04350154d56873bb5acb83d2f1eee2630",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': 'IllegalArgumentException|[b=4, b=3]'}",
+        "pins parent q2 {'return': 'IllegalArgumentException|[a=1, a=2]'}",
+        "pins parent q3 {'return': '[b=3, a=1]|1'}",
+        "pins parent q4 {'return': '[a=2, b=4]|4,2'}",
+        "pins parent q5 {'return': '[a=1, b=2]|iterated=true'}",
+        "pins parent q6 {'return': 'IllegalArgumentException|[b=4, b=3]'}",
+        "pins fix q1 {'return': 'IllegalArgumentException|[a=2, a=1]'}",
+        "pins fix q2 {'return': 'IllegalArgumentException|[b=3, b=4]'}",
+        "pins fix q3 {'return': '[b=3, a=1]|1'}",
+        "pins fix q4 {'return': '[a=2, b=4]|4,2'}",
+        "pins fix q5 {'return': '[]|iterated=false'}",
+        "pins fix q6 {'return': 'IllegalArgumentException|[b=4, b=3]'}",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established'), ('q6', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/235b5a9ee4dea14a1dc82a350ffdc6d2a509385d0d74e36b94ecc338daec3502.json",
+      "change": "added",
+      "bytes": 9855,
+      "sha256": "3d3722f2f3117570f3eabd1ff4b74216bd166fd00c797aa5e7db8e761b729883",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/35de6d48dc2c397d79dd7b620e7403f83698ddcf4241b31bd35f4713355eb3be.json",
+      "change": "added",
+      "bytes": 10156,
+      "sha256": "fb43a00afda4123115150ef39e992b16bf45debddbbd442c5a481e7c12000c11",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/3f50fe7befdcb36c22eaa3e3bddc0a53a5882ead2235e4152ca2b11fd5c1852a.json",
+      "change": "added",
+      "bytes": 9432,
+      "sha256": "8c89206d629a6f1550105d2fe0bf5bf248062d19d6ad5f0e3dd2ec8995f330fb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/c199c20fd94eb71f70b03b3181dc93b13f4cb75cf4675dc8000f5db184e370fc.json",
+      "change": "added",
+      "bytes": 9285,
+      "sha256": "945e8c3dd6841a48ee452f414e131a69c56543c9efb1562fe0a40363d7d39e79",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/d74b7ab7d59d0724129d3e26ce3207d932de0cc340a876061822dc1bc9e94d83.json",
+      "change": "added",
+      "bytes": 10109,
+      "sha256": "1443a092b0e434c7cba615969e1e5c3ad0fd1e4c22c9dcf0ebc364867b155e14",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/fe04a63e71b2f02a75130d5121f4f5a989eae6ffb766c576a58a4254aa9259e0.json",
+      "change": "added",
+      "bytes": 9252,
+      "sha256": "a2aefdbd7aa9d33988cdfb7cdcc31b4732d3b24e6961a243d724bc7ebfaeaae9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/result.json",
+      "change": "added",
+      "bytes": 60393,
+      "sha256": "9c789fec78a134138ecaba79b32f7204e1b2c90dd14f8f2f4685ec951be65ae9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 6434,
+      "sha256": "0b2919a994025711b2487f424a149edd28583360cb7ca32d70426020ba300bdf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/execution.json",
+      "change": "added",
+      "bytes": 2805,
+      "sha256": "ab8695d8c873d341e96e593182527a70e86f6982c2510445b950136dd70283f9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json",
+      "change": "added",
+      "bytes": 3111,
+      "sha256": "957c965257f47c119823d22341f686760ec828d39bab5c7785db75db619a6169",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/runtime.json",
+      "change": "added",
+      "bytes": 736,
+      "sha256": "89a9d0fc02fcef0703c3820309a9643fd0ab2ffe8ede771e2f42a609dcbda028",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T18:21:22+00:00",
+    "applied": [
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/235b5a9ee4dea14a1dc82a350ffdc6d2a509385d0d74e36b94ecc338daec3502.json",
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/35de6d48dc2c397d79dd7b620e7403f83698ddcf4241b31bd35f4713355eb3be.json",
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/3f50fe7befdcb36c22eaa3e3bddc0a53a5882ead2235e4152ca2b11fd5c1852a.json",
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/c199c20fd94eb71f70b03b3181dc93b13f4cb75cf4675dc8000f5db184e370fc.json",
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/d74b7ab7d59d0724129d3e26ce3207d932de0cc340a876061822dc1bc9e94d83.json",
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/fe04a63e71b2f02a75130d5121f4f5a989eae6ffb766c576a58a4254aa9259e0.json",
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/result.json",
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/result.preservation.md",
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/execution.json",
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json",
+      "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "3ddbdae50777806342cfbe118d5d3ba7edde81856d9d89ed1496502a8fa63aa9"
+  },
+  "attempt": {
+    "id": "20261201-180000-java-pr-intake-2026-guava-8882-6c823b05.001.5ae7a7",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/001-5ae7a7",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "6f02f0a6bb7eb36922a47c9a85620449078b451c",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 30.7,
+  "declared": [
+    {
+      "path": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 11
+      },
+      "producer": "20261201-180000-java-pr-intake-2026-guava-8882-6c823b05.001.5ae7a7"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 996.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 60.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 30.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 28.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 38.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 28.6
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T181736Z-05375480208280b5",
+      "outputs": "20261201T181736Z-1348137204e26523",
+      "diff": "20261201T181736Z-174243b201d86f5e"
+    }
+  }
+}

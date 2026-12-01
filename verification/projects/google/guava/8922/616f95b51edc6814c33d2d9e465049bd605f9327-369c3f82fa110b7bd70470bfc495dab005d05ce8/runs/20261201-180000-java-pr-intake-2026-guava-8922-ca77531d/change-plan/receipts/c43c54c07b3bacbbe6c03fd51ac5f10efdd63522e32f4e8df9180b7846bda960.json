@@ -1,0 +1,211 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Reverse only the eight payload bytes to 08 07 06 05 04 03 02 01",
+  "domainBasis": "The byte order reverses the scalar word. The start, length and sentinel stay fixed.",
+  "cases": [
+    {
+      "args": [
+        "2"
+      ],
+      "expected": {
+        "return": "2493b47cc124f01c|2493b47cc124f01c"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "25.0.5",
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "616f95b51edc6814c33d2d9e465049bd605f9327",
+      "sourceSha256": "2eb267a92f3b5119253bd7348eea343468cf23c3216f756965eac77a36c5b410",
+      "callerClassSha256": "9e493fa04dc0f8d6b7ffa18e2a72144e65851cf25d63ef555a3aa82f306e4517",
+      "classpath": [
+        "994d083f935bb4c8ad426f4f4baae5f418a8f8cc51ab3c4ff074ba4e89ee169c",
+        "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+      ],
+      "dependency": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "994d083f935bb4c8ad426f4f4baae5f418a8f8cc51ab3c4ff074ba4e89ee169c",
+      "clientArtifactSha256": "994d083f935bb4c8ad426f4f4baae5f418a8f8cc51ab3c4ff074ba4e89ee169c",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "4672ea5a90ee52f07d8c893b0cfa21ef3b8632b5ef12ab740439266a42d8e818",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "2493b47cc124f01c|2493b47cc124f01c"
+            },
+            {
+              "return": "2493b47cc124f01c|2493b47cc124f01c"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.google.common.base.Preconditions",
+        "com.google.common.hash.AbstractHashFunction",
+        "com.google.common.hash.FarmHashFingerprint64",
+        "com.google.common.hash.HashCode",
+        "com.google.common.hash.HashCode$BytesHashCode",
+        "com.google.common.hash.HashCode$IntHashCode",
+        "com.google.common.hash.HashCode$LongHashCode",
+        "com.google.common.hash.HashFunction",
+        "com.google.common.hash.Hasher",
+        "com.google.common.hash.Hashing",
+        "com.google.common.hash.LittleEndianByteArray",
+        "com.google.common.hash.LittleEndianByteArray$LittleEndianBytes",
+        "com.google.common.hash.LittleEndianByteArray$VarHandleLittleEndianBytes",
+        "com.google.common.hash.LittleEndianByteArray$VarHandleLittleEndianBytes$1",
+        "com.google.common.hash.LittleEndianByteArray$VarHandleLittleEndianBytesMaker",
+        "com.google.common.hash.LittleEndianByteArray$VarHandleLittleEndianBytesMaker$1",
+        "com.google.common.hash.PrimitiveSink"
+      ]
+    },
+    "new": {
+      "commit": "369c3f82fa110b7bd70470bfc495dab005d05ce8",
+      "sourceSha256": "2eb267a92f3b5119253bd7348eea343468cf23c3216f756965eac77a36c5b410",
+      "callerClassSha256": "9e493fa04dc0f8d6b7ffa18e2a72144e65851cf25d63ef555a3aa82f306e4517",
+      "classpath": [
+        "994d083f935bb4c8ad426f4f4baae5f418a8f8cc51ab3c4ff074ba4e89ee169c",
+        "f92f13fd936beef1eb2ae480723b517ae84ebbcd74063f8625a4ba7a6d57947a"
+      ],
+      "dependency": "f92f13fd936beef1eb2ae480723b517ae84ebbcd74063f8625a4ba7a6d57947a",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "994d083f935bb4c8ad426f4f4baae5f418a8f8cc51ab3c4ff074ba4e89ee169c",
+      "clientArtifactSha256": "994d083f935bb4c8ad426f4f4baae5f418a8f8cc51ab3c4ff074ba4e89ee169c",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "eee34992d012e2fa8f57a21c1cd67c2e0c405bf04825069994466949ffabba97",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "2493b47cc124f01c|2493b47cc124f01c"
+            },
+            {
+              "return": "2493b47cc124f01c|2493b47cc124f01c"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "com.google.common.base.Preconditions",
+        "com.google.common.hash.AbstractHashFunction",
+        "com.google.common.hash.FarmHashFingerprint64",
+        "com.google.common.hash.HashCode",
+        "com.google.common.hash.HashCode$BytesHashCode",
+        "com.google.common.hash.HashCode$IntHashCode",
+        "com.google.common.hash.HashCode$LongHashCode",
+        "com.google.common.hash.HashFunction",
+        "com.google.common.hash.Hasher",
+        "com.google.common.hash.Hashing",
+        "com.google.common.hash.LittleEndianByteArray",
+        "com.google.common.hash.LittleEndianByteArray$LittleEndianBytes",
+        "com.google.common.hash.LittleEndianByteArray$VarHandleLittleEndianBytes",
+        "com.google.common.hash.LittleEndianByteArray$VarHandleLittleEndianBytes$1",
+        "com.google.common.hash.LittleEndianByteArray$VarHandleLittleEndianBytesMaker",
+        "com.google.common.hash.LittleEndianByteArray$VarHandleLittleEndianBytesMaker$1",
+        "com.google.common.hash.PrimitiveSink"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "dfbdb3627849d2286d6e8a30bd358e13585b9bd8160e6bffa9ddd44004062bda",
+    "UpgradeObservation": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+    "UpgradeProbe": "86a8b8efa938619c5a800de67dbfe2798664f0979aed66d6e3bfd09ecdbc0c39",
+    "UpgradeTrace$CheckedReplay": "3e7148a51d62b2c9788dc9139dc719da45d74ccf02225c3154b6b550c1b1c4d2",
+    "UpgradeTrace$NumericInputs": "fe12d7f7522574fb5b19b437b1d9bb2481aeb9f843daebfcfe3a3beed329e1a8",
+    "UpgradeTrace$PublicActions": "f1a5f396d83380eeee2a50d1361ee71d86eadceb68c90907add98a0693a5dea0",
+    "UpgradeTrace": "3b2c41894d0f80e48fe3cc3a3452028690f9e07a7af9909dbb8b95b035fd5aff"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 4.019
+}

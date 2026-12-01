@@ -1,0 +1,355 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406",
+  "title": "Review https://github.com/apache/lucene/pull/16982 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 20.9s, peak 203.5 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/01/20261201-180000-java-pr-intake-2026-lucene-16982-71842406.json",
+    "sha256": "d59dc38756b17925573b07188061d38d3b2c7281298477adcd7a47f4935b7cdf",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406",
+      "title": "Review https://github.com/apache/lucene/pull/16982 on the pinned landed change",
+      "description": "Resume bulk scoring at the next document window",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "target:change-plan",
+          "public:jvm"
+        ]
+      },
+      "expected": "Retain independent observations, the application change-plan receipts and the first unqualified operation on any open history.",
+      "case": "pr-lucene-16982-df61c412e968",
+      "batch": {
+        "id": "java-pr-intake-2026-11-30-proofs",
+        "row": "lucene-16982",
+        "work": "718424069bc491516dd8765cf56370761b9af9c577a61a385b290835c752d027"
+      },
+      "submitted": {
+        "at": "2026-12-01T18:00:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261201-170000-java-pr-intake-2026-lucene-16982-landed-5010ee61"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m",
+        "timeout": "16m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Measure original caller histories and qualify the application change plan",
+          "phase": "proof",
+          "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 4762be7414815a9d73b2bb098e5527cb953e0c04d61adaec391d4a374196cbdc"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs"
+      ]
+    }
+  },
+  "sourceCommit": "d922a095f80f2aa6432b55376e8de2e8beaa5a28",
+  "startedAt": "2026-12-01T18:16:36+00:00",
+  "finishedAt": "2026-12-01T18:17:28+00:00",
+  "wallSeconds": 52.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 41984,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 213413888,
+    "wallSeconds": 20.9,
+    "cpuSeconds": 28.1,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Measure original caller histories and qualify the application change plan",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6 4762be7414815a9d73b2bb098e5527cb953e0c04d61adaec391d4a374196cbdc",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 20.937,
+      "cpuSeconds": 28.131,
+      "cpuThrottledSeconds": 3.991,
+      "peakMemoryBytes": 213413888,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure-original-caller-histor.log",
+        "lines": 9,
+        "bytes": 487,
+        "sha256": "18d8b6fb09a5199fe431664d0afbeac890a3f2d3b086259ed6ab94307410b2b5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': '[0]->1|[1, 2, 3]->END'}",
+        "pins parent q2 {'return': '[0, 1, 2]->3|[3]->END'}",
+        "pins parent q3 {'return': '[0, 1, 2, 3]->END'}",
+        "pins parent q4 {'return': '[0]->1|[2, 3]->END'}",
+        "pins fix q1 {'return': '[0]->1|[1, 2, 3]->END'}",
+        "pins fix q2 {'return': '[0, 1, 2]->3|[3]->END'}",
+        "pins fix q3 {'return': '[0, 1, 2, 3]->END'}",
+        "pins fix q4 {'return': '[0]->1|[2, 3]->END'}",
+        "change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/2917a42cdc622fc7f30805e9e0e239276fb93c9ffcc4653c5aaa89229a4617bf.json",
+      "change": "added",
+      "bytes": 8931,
+      "sha256": "3c86610581b2bb682d8f06fbfb38cbeef4ca92842c9ca784b213a09b08ec0493",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/299db79150d178d379ac6e03453a771fc68d700a41cf5ad3c309ba8cf3cd8fff.json",
+      "change": "added",
+      "bytes": 8862,
+      "sha256": "742da9ddb9fdf7378604f73e47bf1b7233847862fd18d58bf16f4654c62996d0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/bdcaeefa187561367dd9d896c64a3933fe9abb97f6944518bbd9e8b1d6ca2205.json",
+      "change": "added",
+      "bytes": 8955,
+      "sha256": "f42ed94d2c2cfd7f6f262e08fa8e437bf77ef16e4257b2397fc856042d0f9d87",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/ee21739e7d6179d26ac9b7806280f76e9bd58cc240c5428bd8f913f27d8b7252.json",
+      "change": "added",
+      "bytes": 8918,
+      "sha256": "735a3069e7752539c273fdf657a4e278abc6106031bbede87961e6e78b54720a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/result.json",
+      "change": "added",
+      "bytes": 46126,
+      "sha256": "6a81f66524cdcef1cadbe6e52f74c3ca3275cc39226218eda2c322ab319299a9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/result.preservation.md",
+      "change": "added",
+      "bytes": 3737,
+      "sha256": "17b6a512d4771892ee5e607851d9c4adb5da489d6114562f2ef61d25b9730edd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/execution.json",
+      "change": "added",
+      "bytes": 2130,
+      "sha256": "c45f20888f43b753120510b2970659ddbe23f414b911f278d06deddc30a58b9b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json",
+      "change": "added",
+      "bytes": 2404,
+      "sha256": "f892d8bd403ef6dc71cac553f54eedc7b5169517f5d24e3e731055f79f7971eb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/runtime.json",
+      "change": "added",
+      "bytes": 705,
+      "sha256": "1807c00fe1a07bb7fec917715e28e966b7c9f722b5814d822f20630669b0a7f9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-01T18:21:22+00:00",
+    "applied": [
+      "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/2917a42cdc622fc7f30805e9e0e239276fb93c9ffcc4653c5aaa89229a4617bf.json",
+      "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/299db79150d178d379ac6e03453a771fc68d700a41cf5ad3c309ba8cf3cd8fff.json",
+      "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/bdcaeefa187561367dd9d896c64a3933fe9abb97f6944518bbd9e8b1d6ca2205.json",
+      "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/ee21739e7d6179d26ac9b7806280f76e9bd58cc240c5428bd8f913f27d8b7252.json",
+      "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/result.json",
+      "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/result.preservation.md",
+      "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/execution.json",
+      "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json",
+      "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a3e95965dbfd2e3172e560ed0ec1c469234c3b89013754dd306b307063590769"
+  },
+  "attempt": {
+    "id": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406.001.76dfc1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/001-76dfc1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "6f02f0a6bb7eb36922a47c9a85620449078b451c",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 30.4,
+  "declared": [
+    {
+      "path": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 9
+      },
+      "producer": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406.001.76dfc1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 996.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 52.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 30.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 20.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 28.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 20.9
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261201T181728Z-289751a444e4ced7",
+      "outputs": "20261201T181728Z-37083082eb8d7f1d",
+      "diff": "20261201T181728Z-402939ae282a02dc"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+pins parent q1 {'return': 'IllegalArgumentException|[b=4, b=3]'}
+pins parent q2 {'return': 'IllegalArgumentException|[a=1, a=2]'}
+pins parent q3 {'return': '[b=3, a=1]|1'}
+pins parent q4 {'return': '[a=2, b=4]|4,2'}
+pins parent q5 {'return': '[a=1, b=2]|iterated=true'}
+pins parent q6 {'return': 'IllegalArgumentException|[b=4, b=3]'}
+pins fix q1 {'return': 'IllegalArgumentException|[a=2, a=1]'}
+pins fix q2 {'return': 'IllegalArgumentException|[b=3, b=4]'}
+pins fix q3 {'return': '[b=3, a=1]|1'}
+pins fix q4 {'return': '[a=2, b=4]|4,2'}
+pins fix q5 {'return': '[]|iterated=false'}
+pins fix q6 {'return': 'IllegalArgumentException|[b=4, b=3]'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established'), ('q5', 'established'), ('q6', 'established')]

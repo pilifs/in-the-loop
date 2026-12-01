@@ -1,0 +1,9 @@
+pins parent q1 {'return': '[0]->1|[1, 2, 3]->END'}
+pins parent q2 {'return': '[0, 1, 2]->3|[3]->END'}
+pins parent q3 {'return': '[0, 1, 2, 3]->END'}
+pins parent q4 {'return': '[0]->1|[2, 3]->END'}
+pins fix q1 {'return': '[0]->1|[1, 2, 3]->END'}
+pins fix q2 {'return': '[0, 1, 2]->3|[3]->END'}
+pins fix q3 {'return': '[0, 1, 2, 3]->END'}
+pins fix q4 {'return': '[0]->1|[2, 3]->END'}
+change-plan [('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q4', 'established')]

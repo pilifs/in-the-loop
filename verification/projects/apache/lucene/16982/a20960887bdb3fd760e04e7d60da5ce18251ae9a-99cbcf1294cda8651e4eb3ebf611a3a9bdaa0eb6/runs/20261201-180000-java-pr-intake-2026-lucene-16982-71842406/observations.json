@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "3b18457c459a311d82c029ac2fe268f93e5d487a625dae60d6f28787496e3484",
+  "runtimeSha256": "1807c00fe1a07bb7fec917715e28e966b7c9f722b5814d822f20630669b0a7f9",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "35b702094652d2db11a866adae5b952e0a6bb3f155c54eb75ede79689d557b77"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "aad61317d91a9f05f537487c7d303c0d4489428ad1c3640262c6fe9f26122555",
+        "PublicCaller$2.class": "6268a1d09909e7861a2730a9d6d4bdef9a2ec28f9007b6f6ea53b9423d0621d7",
+        "PublicCaller.class": "3db385e1b3044d34b03cb73e66ca63407cab8cee0c5b6fef5ca14c442c7b5e05",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[0]->1|[1, 2, 3]->END"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[0, 1, 2]->3|[3]->END"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[0, 1, 2, 3]->END"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[0]->1|[2, 3]->END"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[0]->1|[1, 2, 3]->END"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[0, 1, 2]->3|[3]->END"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[0, 1, 2, 3]->END"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[0]->1|[2, 3]->END"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

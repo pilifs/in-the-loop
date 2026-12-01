@@ -1,0 +1,116 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "e89ed0377fcd3dc5444245e1b7492ba60aed807d45f1fc71e07a3cb168e8cb54",
+  "runtimeSha256": "89a9d0fc02fcef0703c3820309a9643fd0ab2ffe8ede771e2f42a609dcbda028",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "da8f6f9327a22b82e8c181db057e641a1470782fa561bf2e203b491a51b733be"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "96238feafa74f1cb9a3303fd21e446a6cac14159e14bc7d189ccff846869e20b",
+        "PublicCaller.class": "6c76e0ad64e06ddbafb32a24e4bb0e1a58f0126283906bd5c85868c6602d6d27",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "IllegalArgumentException|[b=4, b=3]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "IllegalArgumentException|[a=1, a=2]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[b=3, a=1]|1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[a=2, b=4]|4,2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "[a=1, b=2]|iterated=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "IllegalArgumentException|[b=4, b=3]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "IllegalArgumentException|[a=2, a=1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "IllegalArgumentException|[b=3, b=4]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[b=3, a=1]|1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[a=2, b=4]|4,2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "[]|iterated=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "IllegalArgumentException|[b=4, b=3]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Supply a synthetic paginated artifact listing. Put the Java 25 scan on page one and the Java 17 scan only on the linked next page. Inspect the configured request and resulting matrix input",
+  "domainBasis": "The configured `gh api` command makes one list request without `--paginate` or a page loop. Its client documents follow-up requests as an option.",
+  "cases": [
+    {
+      "args": [
+        "5"
+      ],
+      "expected": {
+        "return": "pages=1|[build-scan-25-noflaky-nonew]"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "17.0.21",
+    "JAVA_RUNTIME_VERSION": "17.0.21+9",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-17.0.21+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
+      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
+      "classpath": [
+        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
+        "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
+        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+      ],
+      "dependency": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
+      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "71eeb6bd31e0e430c352b4d0e460f111474a08be13dbfb9ed9e93c0325086d21",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "pages=1|[build-scan-25-noflaky-nonew]"
+            },
+            {
+              "return": "pages=1|[build-scan-25-noflaky-nonew]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "intake.workflow.WorkflowDocuments"
+      ]
+    },
+    "new": {
+      "commit": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+      "sourceSha256": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6",
+      "callerClassSha256": "373b0e9f728342c024f5c8c011a74c410b9a208aa554f6b1f7e2c4301babb7c7",
+      "classpath": [
+        "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
+        "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
+        "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+      ],
+      "dependency": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
+      "clientArtifactSha256": "deb6552b0856c1ddfbc2ca51e484bdb17a07d0bcbc6d78d70c0b0959a808923e",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "d759caea8e4d5ec37bf0b25260d44392bec97dccb50744e24828da235c746ca2",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "pages=1|[build-scan-25-noflaky-nonew]"
+            },
+            {
+              "return": "pages=1|[build-scan-25-noflaky-nonew]"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "intake.workflow.WorkflowDocuments"
+      ]
+    }
+  },
+  "status": "preserved",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "51adcb5269f4bfc20d6959840bb038bfea2c811ae62077e1d13364d274275e18",
+    "UpgradeObservation": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
+    "UpgradeProbe": "10801407c55ae07ea34b6e7f35dfa2ccfde0a9847f84e61ef7c550d83194c795",
+    "UpgradeTrace$CheckedReplay": "e2958ed3a86c71eca3ef55226826cd84f9952a3f34309348d29ad3cec973b636",
+    "UpgradeTrace$NumericInputs": "091eb5c0cf4ccdeb56587c7728d7b4abda443dd62608ffdcfde9f9ce882de1e2",
+    "UpgradeTrace$PublicActions": "072758b429632aa93f773e38c4ad12eded63c79862814efa9d3e2b0e95499405",
+    "UpgradeTrace": "a465a414e9f24bde7f6673e33bf8f62c8b0e7697abf9243b575ff587f5e85dcd"
+  },
+  "differences": [],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 4.101
+}
