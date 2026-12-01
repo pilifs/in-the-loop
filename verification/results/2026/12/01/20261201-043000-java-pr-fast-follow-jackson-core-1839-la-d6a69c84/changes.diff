@@ -1,0 +1,54 @@
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1839", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.core.unittest.filter.JsonPointerGeneratorFilteringTest"], "reports": 1, "revision": "2c6141a9916040d9013e0490d0d7859b63c11f76", "skipped": 0, "step": "fix", "tests": 15}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/artifacts-fix.json
+@@ -0,0 +1,18 @@
++{
++ "case": "jackson-core-1839",
++ "changedSources": [
++  "tools/jackson/core/filter/FilteringGeneratorDelegate"
++ ],
++ "jars": [
++  {
++   "bytes": 610315,
++   "changedClasses": {
++    "tools/jackson/core/filter/FilteringGeneratorDelegate.class": "ee295a2285ae8ddd5a4c8afed575046020187edc474a4b689dbfa486294019e0"
++   },
++   "name": "jackson-core-3.1.10-SNAPSHOT.jar",
++   "sha256": "77ecea7c0b60355a833f860134899214e751ba637840f6d7ce371f1154d851de"
++  }
++ ],
++ "revision": "2c6141a9916040d9013e0490d0d7859b63c11f76",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1839", "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.core.unittest.filter.JsonPointerGeneratorFilteringTest"], "reports": 1, "revision": "3665a997cb889329f6c263013b24344ce4f8f902", "skipped": 0, "step": "parent", "tests": 10}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/artifacts-parent.json
+@@ -0,0 +1,18 @@
++{
++ "case": "jackson-core-1839",
++ "changedSources": [
++  "tools/jackson/core/filter/FilteringGeneratorDelegate"
++ ],
++ "jars": [
++  {
++   "bytes": 610253,
++   "changedClasses": {
++    "tools/jackson/core/filter/FilteringGeneratorDelegate.class": "aa8aa92923470d6a520a1530ce5e7c80a85552b32d43f14a5380a86e6a819139"
++   },
++   "name": "jackson-core-3.1.10-SNAPSHOT.jar",
++   "sha256": "9126314cb09ef9173e186cc908d43f6f53941544f5d9ba18528074e4b424d3f9"
++  }
++ ],
++ "revision": "3665a997cb889329f6c263013b24344ce4f8f902",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/java-pr-fast-follow/out/jackson-core-1839/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "jackson-core-1839", "errors": 3, "failing": ["tools.jackson.core.unittest.filter.JsonPointerGeneratorFilteringTest.includeNonNullObject1839", "tools.jackson.core.unittest.filter.JsonPointerGeneratorFilteringTest.objectInExcludedArrayElement1839", "tools.jackson.core.unittest.filter.JsonPointerGeneratorFilteringTest.objectInExcludedArrayElement1839WithObject", "tools.jackson.core.unittest.filter.JsonPointerGeneratorFilteringTest.objectInExcludedArrayElement1839WithSize", "tools.jackson.core.unittest.filter.JsonPointerGeneratorFilteringTest.objectInExcludedArrayElement1839WithoutObject"], "failures": 2, "landedClasses": ["tools.jackson.core.unittest.filter.JsonPointerGeneratorFilteringTest"], "reports": 1, "revision": "3665a997cb889329f6c263013b24344ce4f8f902", "skipped": 0, "step": "transplant", "tests": 15, "verdict": "fails"}
