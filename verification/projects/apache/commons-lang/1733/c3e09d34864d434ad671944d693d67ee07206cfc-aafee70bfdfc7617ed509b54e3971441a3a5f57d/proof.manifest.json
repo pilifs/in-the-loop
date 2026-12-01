@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-lang-1733-e2018656176e-proof",
+  "created": "2026-12-01T07:45:49+00:00",
+  "title": "Review https://github.com/apache/commons-lang/pull/1733 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-lang/pull/1733 on the pinned landed change",
+        "description": "The floating-point varargs extrema should select the same signed zero as the JDK extrema in either argument order.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-lang-1733-e2018656176e",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "job": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "14m"
+        },
+        "steps": [
+          {
+            "name": "Compare the frozen public histories on the original runtimes",
+            "phase": "proof",
+            "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d 658e0aa1af9e691c2ef69a12fbe12932ee60887b206bae37b0e7ac448002cccb"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/runs"
+        ],
+        "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt."
+      }
+    }
+  ]
+}

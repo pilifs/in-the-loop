@@ -16,7 +16,15 @@
       "domain": "Use [NaN,4,NaN,9].",
       "basis": "Eligible indices are 0 through 3. The largest NaN index is 2. Primitive == never matches NaN.",
       "falsifier": "A missing or earlier match on the merge.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "2,true"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only array order to [9,NaN,4,NaN].",
       "basis": "The same two values are NaNs at indices 1 and 3 after reversal; backward search encounters 3 first.",
       "falsifier": "The returned merged index is 1, −1 or outside the array.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "3,true"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Search for finite 4 on the original array from index 3.",
       "basis": "There is one exact ordinary match in range.",
       "falsifier": "Either revision changes the finite match.",
-      "control": "Independent expected readback: There is one exact ordinary match in range."
+      "control": "Independent expected readback: There is one exact ordinary match in range.",
+      "expected": {
+        "parent": {
+          "return": "1,false"
+        },
+        "fix": {
+          "return": "1,false"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Search the original array for NaN from index 1 through the double overload with tolerance 0.0, then replay its values as floats with the same integral start index.",
       "basis": "On both representations only index 0 is a NaN in [0,1]. Zero tolerance leaves exact finite matches unchanged and the NaN path identifies NaNs explicitly.",
       "falsifier": "The merge searches past the start index or disagrees across the float and tolerant double APIs.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,-1"
+        },
+        "fix": {
+          "return": "0,0"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.lang3.ArrayUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-lang-1718"
   }
 }

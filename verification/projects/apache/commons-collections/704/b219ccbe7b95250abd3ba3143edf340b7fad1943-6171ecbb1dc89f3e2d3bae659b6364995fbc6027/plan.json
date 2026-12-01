@@ -16,7 +16,15 @@
       "domain": "Use one mapping k → 1000.",
       "basis": "1000 modulo 256 is 232, which sign-extends from byte to −24. The entry already supplies the int.",
       "falsifier": "A truncated merged return, or any call to the default function.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-24,[]"
+        },
+        "fix": {
+          "return": "1000,[]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the map value to −1000.",
       "basis": "The low eight bits of −1000 denote signed byte 24.",
       "falsifier": "A merged positive result or a callback invocation.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "24,[]"
+        },
+        "fix": {
+          "return": "-1000,[]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use 127 as the map value.",
       "basis": "127 fits both byte and int unchanged.",
       "falsifier": "Either loses the value or requests a default.",
-      "control": "Independent expected readback: 127 fits both byte and int unchanged."
+      "control": "Independent expected readback: 127 fits both byte and int unchanged.",
+      "expected": {
+        "parent": {
+          "return": "127,[]"
+        },
+        "fix": {
+          "return": "127,[]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Remove the entry. Retain the recording function returning Integer.MAX_VALUE.",
       "basis": "The callback value has low byte FF and is an already-valid full int. Its key is independently visible.",
       "falsifier": "A repeated or wrong key, or truncation of the default on the merge.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,[k]"
+        },
+        "fix": {
+          "return": "2147483647,[k]"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.collections4.MapUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-collections-704"
   }
 }

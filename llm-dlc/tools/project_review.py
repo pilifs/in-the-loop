@@ -108,8 +108,9 @@ def collect(root, pair, view):
     plan = registered_plan(directory, pair)
     handoff = load(directory / "handoff.json") if (directory / "handoff.json").is_file() else None
     current = {j["id"]: j for j in view["jobs"]}
-    batch = root / "verification/batches" / (pair["entry"] + "-proof.json")
-    history = load(batch)["rows"]["review"]["history"] if batch.exists() else []
+    selection = plan.get("verificationBatch", {"name": pair["entry"] + "-proof", "row": "review"})
+    batch = within(root / "verification/batches", selection["name"] + ".json")
+    history = load(batch)["rows"].get(selection["row"], {}).get("history", []) if batch.exists() else []
     attempts, conclusions = [], {}
     pending = False
     first_useful = None
@@ -128,6 +129,8 @@ def collect(root, pair, view):
             continue
         evidence = JobOutput(root, job, state["result"])
         receipt = evidence.receipt
+        if "verificationBatch" in plan and receipt["job"]["spec"].get("case") != pair["entry"]:
+            raise Problem("the selected batch row belongs to another project comparison")
         attempt.update(status=receipt["status"], execution=receipt.get("execution"), fulfillment=receipt.get("fulfillment"),
                        sourceCommit=receipt["sourceCommit"], finishedAt=receipt["finishedAt"], receiptSha256=digest(evidence.raw),
                        specification=relative(root / receipt["job"]["path"], directory))

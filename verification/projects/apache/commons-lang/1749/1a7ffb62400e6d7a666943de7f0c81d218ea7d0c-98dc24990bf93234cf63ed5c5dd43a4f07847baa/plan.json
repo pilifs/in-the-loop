@@ -16,7 +16,15 @@
       "domain": "Use holder `0xFF123456`.",
       "basis": "The selected bit string is eight ones. Its magnitude is 255 independent of the other 24 bits.",
       "falsifier": "Either answer differs from its predicted value.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1"
+        },
+        "fix": {
+          "return": "255"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the holder’s top bit from 1 to 0 (`0x7F123456`).",
       "basis": "The seven surviving ones give 127, and the sign bit is clear.",
       "falsifier": "Either returns a negative result or any value other than 127.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "127"
+        },
+        "fix": {
+          "return": "127"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use the corresponding positive `long` holder `0xFF123456L` with the original int-mask receiver.",
       "basis": "The int-mask constructor zero-extends the mask to `long`. The selected field is below bit 63.",
       "falsifier": "The long overload disagrees with the unsigned octet value.",
-      "control": "Independent expected readback: The int-mask constructor zero-extends the mask to `long`. The selected field is below bit 63."
+      "control": "Independent expected readback: The int-mask constructor zero-extends the mask to `long`. The selected field is below bit 63.",
+      "expected": {
+        "parent": {
+          "return": "255"
+        },
+        "fix": {
+          "return": "255"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "With `new BitField(0xF000000000000000L)`, write `15L` using `setValue(0x1234L,15L)`, then read `getValue(long)`.",
       "basis": "Packing four ones cannot change the low bits. Extracting the selected nibble should undo the write.",
       "falsifier": "A changed low suffix, a different packed holder, or an incorrect signed/unsigned readback.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "f000000000001234,-1"
+        },
+        "fix": {
+          "return": "f000000000001234,15"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.lang3.BitField",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-lang-1749"
   }
 }

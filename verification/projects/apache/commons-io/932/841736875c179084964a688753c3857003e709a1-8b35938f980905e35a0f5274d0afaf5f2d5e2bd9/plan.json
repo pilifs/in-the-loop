@@ -16,7 +16,15 @@
       "domain": "Use `n = Long.MAX_VALUE` at index 2.",
       "basis": "Only one character remains. On the parent, adding the request to index 2 wraps and narrowing the result yields index 1.",
       "falsifier": "A different count, next character, or restored position.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,98,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Change only the request to `Long.MAX_VALUE - 1`.",
       "basis": "The overflowing parent sum now narrows to zero. The remaining extent stays one.",
       "falsifier": "The parent returns −1 again, or the landed reader rewinds.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-2,97,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "From the same mark request exactly 1.",
       "basis": "The exact remaining distance fits in both arithmetic types.",
       "falsifier": "A wrong count or position on either pin.",
-      "control": "Independent expected readback: The exact remaining distance fits in both arithmetic types."
+      "control": "Independent expected readback: The exact remaining distance fits in both arithmetic types.",
+      "expected": {
+        "parent": {
+          "return": "1,-1,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Back the reader with `StringBuilder(\"abc\")`. After marking at index 2 shrink it to length 1, request the maximum skip, then restore `bc` and read.",
       "basis": "Changing the backing length does not move the saved cursor. Regrowth makes its position observable.",
       "falsifier": "A zero count followed by `b` or EOF after regrowth.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,99"
+        },
+        "fix": {
+          "return": "0,99"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.io.input.CharSequenceReader",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-io-932"
   }
 }

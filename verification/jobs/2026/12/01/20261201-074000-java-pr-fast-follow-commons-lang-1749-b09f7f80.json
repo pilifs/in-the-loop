@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261201-074000-java-pr-fast-follow-commons-lang-1749-b09f7f80",
+  "title": "Review https://github.com/apache/commons-lang/pull/1749 on the pinned landed change",
+  "description": "Reading a bit field that includes the sign bit should return its unsigned field value where the return type can represent it.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "target:change-plan",
+      "public:jvm"
+    ]
+  },
+  "expected": "Read each registered original-JVM outcome and the qualified application change-plan claims. Retain a missing operation with its attempt.",
+  "case": "pr-commons-lang-1749-4caa4f713644",
+  "batch": {
+    "id": "java-pr-fast-follow-proofs",
+    "row": "commons-lang-1749",
+    "work": "b09f7f80955de17d7a518946c21356f60e778bbde04d4c380b2c42fe9a519a48"
+  },
+  "submitted": {
+    "at": "2026-12-01T07:40:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261201-043000-java-pr-fast-follow-commons-lang-1749-la-1fbd3d43"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "14m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare the frozen public histories on the original runtimes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/java-pr-fast-follow/measure.py verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa 7f96e4cab64164b6074eed7e6f9cd573ac50079587fe59573db3393b6c276839"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/runs"
+  ]
+}

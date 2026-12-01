@@ -16,7 +16,15 @@
       "domain": "Use `a😀bc`.",
       "basis": "A budget of four leaves two prefix units and one suffix unit. The cut after the first surrogate would divide one code point.",
       "falsifier": "A retained half-pair on the merge, or different surviving characters.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[97, 55357, 46, 99]"
+        },
+        "fix": {
+          "return": "[97, 46, 99]"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the input’s code-point order to `cb😀a`.",
       "basis": "The same cuts now fall after `b` and before `a`, both complete code points.",
       "falsifier": "Either revision loses or rearranges a visible character.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[99, 98, 46, 97]"
+        },
+        "fix": {
+          "return": "[99, 98, 46, 97]"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Pass `abcde` with the same marker and budget.",
       "basis": "With only one-unit code points the prefix and suffix each fit exactly.",
       "falsifier": "Either result differs.",
-      "control": "Independent expected readback: With only one-unit code points the prefix and suffix each fit exactly."
+      "control": "Independent expected readback: With only one-unit code points the prefix and suffix each fit exactly.",
+      "expected": {
+        "parent": {
+          "return": "[97, 98, 46, 101]"
+        },
+        "fix": {
+          "return": "[97, 98, 46, 101]"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Keep a whole supplementary prefix but split the suffix: abbreviate `😀abc😀` with marker `..` and length 5. Read the result by `String.codePoints()`.",
       "basis": "The three retained units allot two to the head and one to the tail. Dropping the partial tail leaves a four-unit result.",
       "falsifier": "The merged tail contains a surrogate code point, the retained face is lost, or its length exceeds five.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[128512, 46, 46, 56832]"
+        },
+        "fix": {
+          "return": "[128512, 46, 46]"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Abbreviate `abc😀` with marker `.` and length 4. Inspect both endpoint code points.",
       "basis": "The method’s Javadoc describes room for the marker and the first and last characters. This fixture has room for both intact endpoints. The merged cut correction never reallocates a prefix unit to the suffix.",
       "falsifier": "The merge retains a, the dot and the full final face within four units.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[97, 98, 46, 56832]"
+        },
+        "fix": {
+          "return": "[97, 98, 46]"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.lang3.StringUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-lang-1758"
   }
 }

@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-lang/pull/1718",
+  "revisions": {
+    "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+    "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+  },
+  "entry": "org.apache.commons.lang3.ArrayUtils",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use [NaN,4,NaN,9].",
+      "prediction": "Parent returns −1; merge returns 2 and the element there is NaN.",
+      "basis": "Eligible indices are 0 through 3. The largest NaN index is 2. Primitive == never matches NaN.",
+      "refutation": "A missing or earlier match on the merge.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "2,true"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only array order to [9,NaN,4,NaN].",
+      "prediction": "Parent returns −1; merge returns 3.",
+      "basis": "The same two values are NaNs at indices 1 and 3 after reversal; backward search encounters 3 first.",
+      "refutation": "The returned merged index is 1, −1 or outside the array.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "3,true"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Search for finite 4 on the original array from index 3.",
+      "prediction": "Both return 1.",
+      "basis": "There is one exact ordinary match in range.",
+      "refutation": "Either revision changes the finite match.",
+      "control": "Independent expected readback: There is one exact ordinary match in range.",
+      "expected": {
+        "parent": {
+          "return": "1,false"
+        },
+        "fix": {
+          "return": "1,false"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Search the original array for NaN from index 1 through the double overload with tolerance 0.0, then replay its values as floats with the same integral start index.",
+      "prediction": "Parent returns (−1,−1); merge returns (0,0).",
+      "basis": "On both representations only index 0 is a NaN in [0,1]. Zero tolerance leaves exact finite matches unchanged and the NaN path identifies NaNs explicitly.",
+      "refutation": "The merge searches past the start index or disagrees across the float and tolerant double APIs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-1,-1"
+        },
+        "fix": {
+          "return": "0,0"
+        }
+      }
+    }
+  ]
+}

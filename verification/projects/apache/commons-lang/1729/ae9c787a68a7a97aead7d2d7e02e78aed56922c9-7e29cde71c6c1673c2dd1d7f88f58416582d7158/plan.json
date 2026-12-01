@@ -16,7 +16,15 @@
       "domain": "Use the input \"a\" + D + \"9\".",
       "basis": "D is one decimal digit encoded in two UTF-16 code units. Filtering preserves the full digit and encounter order.",
       "falsifier": "The landed output loses a surrogate, substitutes ASCII 1 or emits the wrong order.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[57],1"
+        },
+        "fix": {
+          "return": "[120783, 57],3"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the order of the two digit tokens, using \"a9\" + D.",
       "basis": "The retention predicate stays identical and only the matching positions change.",
       "falsifier": "The merge sorts the digits or drops D in this position.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[57],1"
+        },
+        "fix": {
+          "return": "[57, 120783],3"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Pass \"a\" followed by Devanagari digit U+0967 and ASCII 9.",
       "basis": "Both code points are decimal digits in the BMP, each represented by a single char.",
       "falsifier": "Either disappears or is normalized to a different digit.",
-      "control": "Independent expected readback: Both code points are decimal digits in the BMP, each represented by a single char."
+      "control": "Independent expected readback: Both code points are decimal digits in the BMP, each represented by a single char.",
+      "expected": {
+        "parent": {
+          "return": "[2407, 57],2"
+        },
+        "fix": {
+          "return": "[2407, 57],2"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Insert a stray high surrogate separated from D by x immediately before D in the main input.",
       "basis": "A standalone surrogate is not a decimal digit and cannot consume the following valid pair.",
       "falsifier": "A stray surrogate survives or the adjacent valid digit is skipped.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "[57],1"
+        },
+        "fix": {
+          "return": "[120783, 57],3"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/apache/commons-lang/1729/ae9c787a68a7a97aead7d2d7e02e78aed56922c9-7e29cde71c6c1673c2dd1d7f88f58416582d7158/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.lang3.StringUtils",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "commons-lang-1729"
   }
 }

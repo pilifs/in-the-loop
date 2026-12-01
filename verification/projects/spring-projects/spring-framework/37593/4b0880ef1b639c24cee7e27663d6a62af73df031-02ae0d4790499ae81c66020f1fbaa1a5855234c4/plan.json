@@ -16,7 +16,15 @@
       "domain": "Use `\"dev &\"`.",
       "basis": "A binary conjunction requires a right operand. The parent merges a single parsed predicate unchanged.",
       "falsifier": "A landed predicate, or a parent predicate with a different truth table.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,false"
+        },
+        "fix": {
+          "return": "rejected,0"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Reverse only the token order to `\"& dev\"`.",
       "basis": "Moving the same operator exchanges the missing operand’s side.",
       "falsifier": "Either revision treats the reversed case differently from this prediction.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true,false"
+        },
+        "fix": {
+          "return": "rejected,0"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use `\"dev & !prod\"`.",
       "basis": "The truth table follows conjunction and negation.",
       "falsifier": "Rejection or any different truth value.",
-      "control": "Independent expected readback: The truth table follows conjunction and negation."
+      "control": "Independent expected readback: The truth table follows conjunction and negation.",
+      "expected": {
+        "parent": {
+          "return": "true,false,false"
+        },
+        "fix": {
+          "return": "true,false,false"
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Use `\"dev !prod\"`, then, if constructed, pass a predicate that never reports an active profile.",
       "basis": "With both names false, dev OR NOT prod is true. An explicit operator is required between operands.",
       "falsifier": "The merged expression participates in selection or the parent yields false.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "rejected,0"
+        }
+      }
     },
     {
       "id": "q5",
@@ -56,7 +88,15 @@
       "domain": "Use `\"dev &&& prod\"`, with both names active.",
       "basis": "Three ampersands exceed both the documented single operator and the doubled spelling covered by the test.",
       "falsifier": "A construction-time rejection on the merge refutes this residual grammar prediction.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "true"
+        },
+        "fix": {
+          "return": "true"
+        }
+      }
     },
     {
       "id": "general",
@@ -75,6 +115,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/spring-projects/spring-framework/37593/4b0880ef1b639c24cee7e27663d6a62af73df031-02ae0d4790499ae81c66020f1fbaa1a5855234c4/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.core.env.Profiles",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "spring-framework-37593"
   }
 }

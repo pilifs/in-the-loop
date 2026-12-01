@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/google/gson/pull/3144",
+  "revisions": {
+    "parent": "b8bc58254c4bc1c3ef93372c547ccc42b948dd56",
+    "fix": "6c06cbc679fc088fbc36117c9e45244b6b1fe9c4"
+  },
+  "entry": "com.google.gson.Gson",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Deserialize the JSON string \"null\" (including the JSON quotation marks).",
+      "prediction": "Before, expect Java null. After, expect a non-null relative URI whose toString() is null spelled with four letters.",
+      "basis": "new URI(\"null\") is a legal relative reference and serializes as text.",
+      "refutation": "The merge returns null, raises an exception or changes the URI text.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "false:null"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only JSON token kind from that string to bare null.",
+      "prediction": "Both return Java null.",
+      "basis": "JSON null denotes absence. It has a different token kind from a four-letter JSON string.",
+      "refutation": "The bare token becomes a URI on either revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "absent"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Deserialize the JSON string \"other\" as URI.",
+      "prediction": "Both return a non-null relative URI whose text is other.",
+      "basis": "The JDK accepts that relative path and it has no special sentinel spelling.",
+      "refutation": "A null value or a change to the spelling.",
+      "control": "Independent expected readback: The JDK accepts that relative path and it has no special sentinel spelling.",
+      "expected": {
+        "parent": {
+          "return": "false:other"
+        },
+        "fix": {
+          "return": "false:other"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep the JSON string \"null\" but select URL.class, which requires an absolute URL with a protocol.",
+      "prediction": "Before, expect Java null. After, expect JsonSyntaxException for the invalid URL and no return value.",
+      "basis": "The JDK URL syntax requires a protocol here, independently of Gson’s valid relative-URI behavior.",
+      "refutation": "The merge silently returns null or accepts it as a URL.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "JsonSyntaxException"
+        }
+      }
+    }
+  ]
+}

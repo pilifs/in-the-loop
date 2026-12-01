@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-lang/pull/1733",
+  "revisions": {
+    "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+    "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+  },
+  "entry": "org.apache.commons.lang3.math.NumberUtils",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use the ordered pair [−0,+0] for both calls.",
+      "prediction": "Parent (max,min) = (−0,−0). Landed = (+0,−0).",
+      "basis": "The parent’s strict comparisons keep the first equal value. JDK Math.max selects positive zero and Math.min selects negative zero.",
+      "refutation": "The merged maximum has the sign bit set or its minimum loses that bit.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "8000000000000000,8000000000000000"
+        },
+        "fix": {
+          "return": "0,8000000000000000"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the array order to [+0,−0].",
+      "prediction": "Parent gives (+0,+0). Landed gives (+0,−0).",
+      "basis": "Reversing a tie changes which value the parent retains. The mathematical extrema are invariant under permutation.",
+      "refutation": "A different merged sign after reversing the pair.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "0,0"
+        },
+        "fix": {
+          "return": "0,8000000000000000"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Supply the two finite values [−1,+1].",
+      "prediction": "Both yield (+1,−1), in (max,min) order.",
+      "basis": "Ordinary strict comparisons distinguish these inputs.",
+      "refutation": "Any different returned pair.",
+      "control": "Independent expected readback: Ordinary strict comparisons distinguish these inputs.",
+      "expected": {
+        "parent": {
+          "return": "3ff0000000000000,bff0000000000000"
+        },
+        "fix": {
+          "return": "3ff0000000000000,bff0000000000000"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Use float[] [−0f,+0f]. Chain each result into 1.0f/result and observe its signed infinity.",
+      "prediction": "Parent yields (negative infinity,negative infinity). Landed yields (positive infinity,negative infinity).",
+      "basis": "IEEE floating division exposes the selected sign through downstream arithmetic independently of a raw-bits assertion.",
+      "refutation": "The max or min reciprocal has the wrong sign.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "-Infinity,-Infinity"
+        },
+        "fix": {
+          "return": "Infinity,-Infinity"
+        }
+      }
+    }
+  ]
+}

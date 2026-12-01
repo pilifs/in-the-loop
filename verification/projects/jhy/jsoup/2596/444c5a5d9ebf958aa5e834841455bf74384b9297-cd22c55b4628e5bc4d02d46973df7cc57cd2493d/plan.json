@@ -16,7 +16,15 @@
       "domain": "Pass `\"&copy-\"`.",
       "basis": "HTML’s historical attribute exception for a missing semicolon applies before an ASCII alphanumeric or equals sign. A hyphen satisfies neither condition.",
       "falsifier": "The reference remains spelled out on the merge or the hyphen disappears.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "&copy-"
+        },
+        "fix": {
+          "return": "©-"
+        }
+      }
     },
     {
       "id": "q2",
@@ -26,7 +34,15 @@
       "domain": "Replace only the following hyphen with underscore.",
       "basis": "Underscore is likewise outside the attribute exception.",
       "falsifier": "The two punctuation cases disagree about decoding.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "&copy_"
+        },
+        "fix": {
+          "return": "©_"
+        }
+      }
     },
     {
       "id": "q3",
@@ -36,7 +52,15 @@
       "domain": "Use `\"&copy=\"` as the full attribute value.",
       "basis": "Equals triggers the semicolonless attribute exception.",
       "falsifier": "Either call yields a copyright sign.",
-      "control": "Independent expected readback: Equals triggers the semicolonless attribute exception."
+      "control": "Independent expected readback: Equals triggers the semicolonless attribute exception.",
+      "expected": {
+        "parent": {
+          "return": "&copy="
+        },
+        "fix": {
+          "return": "&copy="
+        }
+      }
     },
     {
       "id": "q4",
@@ -46,7 +70,15 @@
       "domain": "Parse `<a title=\"&copy-\">&copy-</a>` with Jsoup.parse, then read attr(\"title\") and text() in that order.",
       "basis": "Text context has no attribute exception. Reading the parsed DOM checks tokenizer state and both consumers.",
       "falsifier": "Decoding only works through the standalone unescaper or damages the text node.",
-      "control": "q3"
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "&copy-|©-"
+        },
+        "fix": {
+          "return": "©-|©-"
+        }
+      }
     },
     {
       "id": "general",
@@ -65,6 +97,13 @@
   "route": {
     "kind": "public-comparison",
     "asset": "verification/projects/jhy/jsoup/2596/444c5a5d9ebf958aa5e834841455bf74384b9297-cd22c55b4628e5bc4d02d46973df7cc57cd2493d/public",
-    "setupTask": "landed-tests"
+    "setupTask": "landed-tests",
+    "provider": "org.jsoup.parser.Parser",
+    "sourceOnly": true,
+    "qualification": "application change plan over the enumerated public histories"
+  },
+  "verificationBatch": {
+    "name": "java-pr-fast-follow-proofs",
+    "row": "jsoup-2596"
   }
 }
