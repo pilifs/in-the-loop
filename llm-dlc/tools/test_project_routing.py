@@ -113,7 +113,8 @@ class Routes(unittest.TestCase):
         self.assertNotIn("setup", original)
         self.assertEqual(brief_queue.read(root)["entries"][0]["done"], ["classify", "source-handoff", "publish"])
         new, = brief_queue.submit_project(root, URL, assessment="second", revision=PAIR["after"])
-        again, = brief_queue.submit_project(root, URL, assessment="second", revision=PAIR["after"])
+        with patch.object(routing, "source_handoff", side_effect=AssertionError("reopened the source mirror")):
+            again, = brief_queue.submit_project(root, URL, assessment="second", revision=PAIR["after"])
         self.assertEqual(new, again)
         self.assertNotEqual(new["entry"], original["entry"])
         self.assertEqual(project_pr.lookup(root, URL, PAIR["after"], "second")["entry"], new["entry"])
@@ -133,6 +134,58 @@ class Routes(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem,"predates a published receipt"):
             project_review.publish(root,original,{"jobs":[]})
         self.assertEqual(json.loads((base/"review.json").read_bytes())["attempts"],previous["attempts"])
+
+    def test_a_missing_comparison_and_a_stale_reuse_delivery_leave_ready_peers_published(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / brief_queue.LOOPS).mkdir(parents=True)
+        self.enterContext(patch.object(brief_queue, "commit"))
+        self.enterContext(patch.object(project_pr, "comparison", return_value=PAIR))
+        self.enterContext(patch.object(routing, "tree_packet", return_value=packet(DOC)))
+        brief_queue.submit_project(root, URL)
+        missing = URL.replace("/1", "/2")
+        inputs = root / "input.md"
+        inputs.write_text(f"{missing}\n{missing}\n{URL}\n")
+        stopped, ready = brief_queue.submit_project(root, str(inputs), assessment="next")
+        self.assertEqual((stopped["state"], ready["state"]), ("blocked", "reported"))
+        self.assertIn("no recorded comparison", stopped["firstBlocker"])
+        open_pair = project_pr.lookup(root, missing, assessment="next")
+        missing_dir = root / project_pr.folder(open_pair)
+        self.assertFalse((missing_dir / "plan.json").exists())
+        first = (missing_dir / "first-publication-stop.json").read_bytes()
+        edition, = (root / "verification/project-submissions" / stopped["submissionBatch"]).glob("*.json")
+        import project_assessment
+        totals = project_assessment.rollup(root, json.loads(edition.read_bytes())["members"])
+        self.assertEqual((totals["received"], totals["classified"], totals["unresolvedOrBlocked"]), (3, 1, 2))
+        entry = next(e for e in brief_queue.read(root)["entries"] if e["name"] == ready["entry"])
+        self.assertEqual(entry["submission"]["position"], 3)
+        again, _ = brief_queue.submit_project(root, str(inputs), assessment="next")
+        self.assertEqual(again, stopped)
+        self.assertEqual((missing_dir / "first-publication-stop.json").read_bytes(), first)
+        directory = root / project_pr.folder(ready)
+        sealed = {p: (directory / p).read_bytes() for p in ("review.json", "review.md", "admission.json")}
+        self.assertFalse(project_review.record_publication_stop(root, ready, "older collector has no receipt"))
+        self.assertEqual(sealed, {p: (directory / p).read_bytes() for p in sealed})
+        self.assertFalse((directory / "first-publication-stop.json").exists())
+        with patch.object(routing, "source_handoff", side_effect=project_pr.Problem("source mirror unavailable")):
+            no_handoff, = brief_queue.submit_project(root, URL, assessment="recover")
+        stopped_dir = root / project_pr.folder(no_handoff)
+        self.assertEqual(no_handoff["state"], "blocked")
+        self.assertFalse((stopped_dir / "admission.json").exists())
+        first = (stopped_dir / "first-publication-stop.json").read_bytes()
+        recovered, = brief_queue.submit_project(root, URL, assessment="recover")
+        self.assertEqual(recovered["state"], "reported")
+        self.assertEqual((stopped_dir / "first-publication-stop.json").read_bytes(), first)
+        self.assertEqual(json.loads((stopped_dir / "review.json").read_bytes())["firstPublicationStop"]["reason"],
+                         "source mirror unavailable")
+        with patch.object(project_pr, "comparison", return_value={**PAIR, "url": missing}), \
+                patch.object(routing, "tree_packet", return_value={**packet(DOC), "url": missing}):
+            brief_queue.submit_project(root, missing)
+            found, = brief_queue.submit_project(root, missing, assessment="next")
+        self.assertEqual(found["state"], "reported")
+        found_dir = root / project_pr.folder(found)
+        published = json.loads((found_dir / "review.json").read_bytes())
+        self.assertEqual((found_dir / published["firstPublicationStop"]["receipt"]).resolve(),
+                         missing_dir / "first-publication-stop.json")
 
     def test_role_specific_jdk_flavor_and_paired_qualification(self):
         import project_assessment
@@ -161,8 +214,31 @@ class Routes(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem,"artifact or flavor"):
             project_environment.qualify(root,PAIR,{"environments":{"observation":wrong}},deployment)
         registered = {"formalRelation":"same-property","role":"preservation"}
-        proof = {"receipt":"original-receipt","bounds":{"unwind":32},"assert":"result","assume":"valid","checkedEntry":"Caller#observe(I)Z","status":"established"}
+        proof = {"receipt":"original-receipt","bounds":{"unwind":32},"assert":"result","assume":"valid",
+                 "checkedEntry":"Caller#observe(I)Z","jdk":"17.0.10+7","status":"established"}
         self.assertFalse(project_assessment.paired_formal(registered,{"fix":proof}))
         self.assertFalse(project_assessment.paired_formal(registered,{"fix":proof,"parent":{**proof,"bounds":{"unwind":4}}}))
         self.assertFalse(project_assessment.paired_formal({"formalRelation":"difference"},{"fix":proof,"parent":proof}))
+        self.assertFalse(project_assessment.paired_formal(registered, {"fix": proof, "parent": {**proof, "jdk": "17.0.21+9"}}))
         self.assertTrue(project_assessment.paired_formal(registered,{"fix":proof,"parent":proof}))
+        side = {"kind": "finite original JVM", "conclusion": "matched", "receipt": "observations.json"}
+        finite = {"id": "q", "role": "Intent", "domain": "one named caller input", "statement": "returns one",
+                  "basis": "the public contract", "falsifier": "returns a different value", "subjectId": "runtime",
+                  "expected": {"parent": {"return": "1"}, "fix": {"return": "1"}}, "control": "c",
+                  "sides": {"parent": side, "fix": side}}
+        control = {**finite, "id": "c", "role": "Control"}
+        decisions = {"rows": [{"id": "runtime", "subject": "shipped-runtime"}]}
+        for missing in ({}, {"fix": side}, {"fix": {**side, "receipt": None}, "parent": side}):
+            with self.subTest(missing=missing):
+                self.assertEqual(project_assessment.live_summary(
+                    {"claims": [finite, {**control, "sides": missing}]}, decisions)["primaryOutcome"], "open")
+        full = project_assessment.live_summary({"claims": [finite, control]}, decisions)
+        self.assertEqual((full["primaryOutcome"], full["pairedProductProofs"]), ("covered", 0))
+        from project_observations import assess_measurement
+        answers = {(qid, side): True for qid in ("q", "c") for side in ("parent", "fix")}
+        for changed, status in (({("c", "parent"): None}, "missing control"), ({("q", "fix"): False}, "prediction mismatch"),
+                                ({("c", "fix"): False}, "control mismatch"), ({("q", "parent"): None}, "missing side")):
+            row = {"id": "q", "role": "Intent", "verdict": "established", "evidenceClass": "finite original JVM"}
+            assess_measurement(row, finite, {**answers, **changed}, "originals.json", "retry")
+            self.assertEqual((row["priorVerdict"], row["verdict"], row["freshObservation"]["status"]),
+                             ("established", "open", status))

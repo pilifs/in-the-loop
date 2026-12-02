@@ -618,17 +618,27 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
     collector = None
     completed_files = []
     batch_id = proof_line.digest([urls, assessment] if assessment else urls)
-    for position, url in enumerate(dict.fromkeys(urls), 1):
+    seen = set()
+    for position, url in enumerate(urls, 1):
+        if url in seen:
+            continue
+        seen.add(url)
         try:
             if assessment:
                 original = project_pr.lookup(root, url, revision or (frozen[url]["revisions"]["fix"] if url in frozen else None))
                 if original.get("blocker"):
-                    raise Problem("resolve the original comparison before reassessing it")
+                    raise project_pr.Problem(original["blocker"])
                 record = {k: original[k] for k in ("schema", "url", "before", "after", "kind", "title", "submittedHead",
                                                    "targetTip", "method", "compare", "variant") if k in original}
                 record["assessment"] = assessment
                 if reuse_from:
                     record["reuseFrom"] = reuse_from
+                missing = {"url": url, "assessment": assessment}
+                for wanted in ({"parent": original["before"], "fix": original["after"]}, None):
+                    stop = project_pr.folder({**missing, "requestedRevisions": wanted}) / "first-publication-stop.json"
+                    if (root / stop).is_file():
+                        record["discoveryStop"] = str(stop)
+                        break
                 record["previousReport"] = str(project_pr.folder(original) / "review.md")
                 former = [json.loads(p.read_bytes()) for p in (root / project_pr.folder(original) / "assessments").glob("*/comparison.json")
                           if p.parent.name != assessment and (p.parent / "review.json").is_file()]
@@ -638,13 +648,19 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
             else:
                 record = project_pr.comparison(url, get or project_pr.github)
         except project_pr.Problem as exc:
-            if assessment:
+            if assessment and revision:
                 raise Problem(str(exc)) from None
             record = {"schema": "project-pr-comparison/v1", "url": url, "blocker": str(exc)}
         except (KeyError, TypeError, AttributeError) as exc:
             record = {"schema": "project-pr-comparison/v1", "url": url,
                       "blocker": f"incomplete GitHub comparison metadata; recover the missing revision field ({exc})"}
-        if url in frozen and {"parent": record.get("before"), "fix": record.get("after")} != frozen[url]["revisions"]:
+        if assessment and record.get("blocker"):
+            record["assessment"] = assessment
+            if reuse_from:
+                record["reuseFrom"] = reuse_from
+            if url in frozen and all(frozen[url]["revisions"].values()):
+                record["requestedRevisions"] = frozen[url]["revisions"]
+        elif url in frozen and {"parent": record.get("before"), "fix": record.get("after")} != frozen[url]["revisions"]:
             raise Problem("the resolved comparison differs from the selected generation")
         directory = project_pr.folder(record)
         name = project_pr.run_name(record)
@@ -695,6 +711,8 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 files = [str(directory / "comparison.json")]
                 if record.get("routingSha256"):
                     routing = project_routing.checked(path.parent, record)
+                    if url in frozen and (routing.get("supersedes") or record["routingSha256"]) != frozen[url]["routingSha256"]:
+                        raise Problem("this assessment key is frozen to another source decision")
                     if routing.get("correctionSha256") != (project_routing.digest(amendment) if amendment else None):
                         raise Problem("this assessment key already has a different source correction")
                     if record.get("reuseFrom") != reuse_from:
@@ -704,37 +722,46 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     files.append(str(directory / "routing.json"))
                 if record.get("setup", {}).get("created"):
                     files.append(record["setup"]["request"])
-            if record.get("routingSha256") and (routing["decision"] == "scope" or reuse_from):
+                if (not reuse_from and record.get("routingSha256") and routing["decision"] == "scope"
+                        and any(e.get("project") == str(directory) and "publish" in e.get("done", [])
+                                for e in data["entries"])):
+                    import project_review
+                    if project_review.published_scope(path.parent, record):
+                        result.append(project_status(root, url, selected=record))
+                        continue
+            if assessment and record.get("blocker"):
+                import project_review
+                if record.get("reuseFrom") != reuse_from:
+                    raise Problem("this reassessment key is frozen to another evidence registration")
+                project_review.record_publication_stop(root, record, record["blocker"])
+                completed_files.append(str(directory))
+            elif record.get("routingSha256") and (routing["decision"] == "scope" or reuse_from):
                 import project_evidence
                 import project_review
                 import immutable
-                if reuse_from:
-                    import project_assessment
-                    plan = project_assessment.register(root, record, routing, reuse_from)
-                else:
-                    plan = project_routing.source_plan(record, routing)
-                immutable.publish(path.parent / "plan.json", immutable.encoded(plan))
-                if routing["decision"] == "scope":
-                    handover = project_evidence.handoff(root, record, {})
-                else:
-                    handover = {"schema": "project-reuse-handoff/v1", "url": url, "assessment": assessment,
-                                "revisions": routing["revisions"], "routingSha256": record["routingSha256"],
-                                "reuse": plan["reuse"], "tasks": []}
-                immutable.publish(path.parent / "handoff.json", immutable.encoded(handover))
-                if reuse_from and collector is None:
-                    collector = project_evidence.job_setup.queue_view()
                 try:
+                    if reuse_from:
+                        import project_assessment
+                        plan = project_assessment.register(root, record, routing, reuse_from)
+                    else:
+                        plan = project_routing.source_plan(record, routing)
+                    immutable.publish(path.parent / "plan.json", immutable.encoded(plan))
+                    if routing["decision"] == "scope":
+                        handover = project_evidence.handoff(root, record, {})
+                    else:
+                        handover = {"schema": "project-reuse-handoff/v1", "url": url, "assessment": assessment,
+                                    "revisions": routing["revisions"], "routingSha256": record["routingSha256"],
+                                    "reuse": plan["reuse"], "tasks": []}
+                    immutable.publish(path.parent / "handoff.json", immutable.encoded(handover))
+                    if reuse_from and collector is None:
+                        collector = project_evidence.job_setup.queue_view()
                     project_review.publish(root, record, collector or {"jobs": []})
-                    handoff_stage = "reuse-handoff" if reuse_from else "source-handoff"
-                except (project_pr.Problem, OSError, KeyError, ValueError) as exc:
-                    if not reuse_from:
-                        raise
-                    why = project_pr.public_reason(str(exc))
-                    project_evidence.write(path.parent / "review.json", {"schema": "project-pr-review/v1",
-                        "state": "blocked", "url": url, "assessment": assessment, "firstBlocker": why,
-                        "routingSha256": record["routingSha256"], "reuse": plan["reuse"]})
-                    project_pr.atomic_text(path.parent / "review.md", f"# Proof Workflow review\n\nEvidence handoff blocked. {why}\n")
-                    handoff_stage = "blocked-reuse"
+                except (project_evidence.job_setup.Problem, OSError, KeyError, ValueError) as exc:
+                    project_review.record_publication_stop(root, record, str(exc))
+                    completed_files.append(str(directory))
+                    result.append(project_status(root, url, selected=record))
+                    continue
+                handoff_stage = "reuse-handoff" if reuse_from else "source-handoff"
                 generation = proof_line.digest([str(directory),record["routingSha256"],project_routing.digest(plan)])
                 immutable.publish(path.parent / "admission.json", immutable.encoded({
                     "schema":"project-routing-admission/v1","case":str(directory),"generation":generation,
@@ -798,7 +825,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     if prior is not made and prior.get("project") in older:
                         prior["supersededBy"] = str(directory)
                 queued(root, made)
-            elif record.get("blocker"):
+            elif record.get("blocker") and not assessment:
                 commit(root, files, f"Record the open project comparison for {url}", record["blocker"])
         result.append(project_status(root, url, selected=record))
     # The same URL list can later resolve to new heads. Retain each resolved batch and its original ordering.

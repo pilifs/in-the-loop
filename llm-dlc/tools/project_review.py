@@ -75,6 +75,8 @@ def verify_target(directory, row, plan, handoff, job):
               "receipt": relative(receipt, directory), "bytecode": originals, "checkedEntry": verifier["checkedEntry"],
               "bounds": verifier["bounds"], "assume": claim.get("assume"), "assert": claim.get("assert"),
               "jdk": verifier.get("jdk"), "engine": verifier["engine"]}
+    if plan.get("routingSha256"):
+        result["jdk"] = jdk["release"].get("JAVA_RUNTIME_VERSION")
     if adapter := claim.get("adapter"):
         correspondence = load(execution / "correspondence.json")
         if not any(c["revision"] == alias and c["entry"] == adapter["entry"] and c["cases"] == adapter["cases"]
@@ -228,8 +230,9 @@ def collect(root, pair, view):
         if not routing or not pair.get("assessment"):
             raise Problem("prior evidence requires a separately registered reassessment")
         reviewed = project_assessment.collect(root, pair, plan, routing, view)
-        from project_observations import attach
+        from project_observations import attach, attach_inspection
         attach(root, pair, reviewed, view)
+        attach_inspection(root, pair, reviewed, view)
         return reviewed
     if routing and routing["decision"] == "scope":
         if handoff != project_routing.source_handoff(directory, pair):
@@ -458,7 +461,10 @@ def render(review):
         import project_assessment
         return project_assessment.render(review)
     if review.get("sourceEvidence"):
-        return project_routing.render_source(review)
+        rendered = project_routing.render_source(review)
+        if stop := review.get("firstPublicationStop"):
+            rendered += f"\nAn earlier delivery stopped here. {stop['reason']} [First stop]({stop['receipt']})\n"
+        return rendered
     primary = next((c for c in review["claims"] if c["role"].lower() == "intent"), None)
     lines = ["# Proof Workflow review", "", review["summary"], ""]
     if review.get("previousAssessment"):
@@ -602,12 +608,63 @@ def render(review):
     return "\n".join(lines) + "\n"
 
 
+def publication_lock(root, pair):
+    from assembly_records import collector_lock
+    return collector_lock(root / "verification/.state/project-reviews" / digest(str(folder(pair)).encode()))
+
+
+def published_scope(directory, pair):
+    """A finished source review can be delivered again using its local registration and handoff."""
+    if not all((directory / name).is_file() for name in ("review.json", "review.md", "admission.json", "handoff.json", "plan.json")):
+        return False
+    review = load(directory / "review.json")
+    admission = load(directory / "admission.json")
+    handoff = load(directory / "handoff.json")
+    plan = registered_plan(directory, pair)
+    return (review.get("state") == "reported" and review.get("assessment") == pair.get("assessment")
+            and review.get("revisions") == plan["revisions"] and review.get("url") == pair["url"]
+            and review.get("sourceEvidence") == handoff and plan["route"]["kind"] == "pinned-source"
+            and admission["routingSha256"] == handoff["routingSha256"] == pair["routingSha256"]
+            and admission["planSha256"] == project_routing.digest(plan)
+            and review.get("planSha256") == digest((directory / "plan.json").read_bytes())
+            and admission["handoffSha256"] == project_routing.digest(handoff))
+
+
+def record_publication_stop(root, pair, reason):
+    """Publish a first blocker, or keep an already published review if another delivery failed."""
+    directory = root / folder(pair)
+    with publication_lock(root, pair):
+        path = directory / "review.json"
+        prior = load(path) if path.is_file() else {}
+        if prior.get("state") == "reported":
+            if (prior.get("url") != pair["url"] or prior.get("assessment") != pair.get("assessment")
+                    or prior.get("revisions") != {"parent": pair.get("before"), "fix": pair.get("after")}
+                    or prior.get("planSha256") != digest((directory / "plan.json").read_bytes())):
+                raise Problem("the published review belongs to another assessment")
+            return False
+        why = public_reason(reason)
+        prior_stop = prior.get("firstBlocker") or why
+        record = {"schema": "project-pr-review/v1", "state": "blocked", "url": pair["url"],
+                  "assessment": pair.get("assessment"), "firstBlocker": prior_stop, "currentBlocker": why,
+                  "routingSha256": pair.get("routingSha256"), "reuseFrom": pair.get("reuseFrom")}
+        if "before" in pair:
+            record["revisions"] = {"parent": pair["before"], "fix": pair["after"]}
+        elif pair.get("requestedRevisions"):
+            record["requestedRevisions"] = pair["requestedRevisions"]
+        write(path, record)
+        first = directory / "first-publication-stop.json"
+        if not first.is_file():
+            import immutable
+            immutable.publish(first, immutable.encoded(record))
+        details = f"\n\nThe first delivery stopped here. {prior_stop}" if why != prior_stop else ""
+        atomic_text(directory / "review.md", f"# Proof Workflow review\n\n{pair['url']}\n\n{why}{details}\n")
+        return True
+
+
 def publish(root, pair, view):
     if not pair.get("routingSha256"):
         return publish_current(root, pair, view)
-    from assembly_records import collector_lock
-    lock = root / "verification/.state/project-reviews" / digest(str(folder(pair)).encode())
-    with collector_lock(lock):
+    with publication_lock(root, pair):
         return publish_current(root, pair, view)
 
 
@@ -618,12 +675,23 @@ def publish_current(root, pair, view):
     if pair.get("routingSha256"):
         review["planSha256"] = digest((directory / "plan.json").read_bytes())
         review["assessment"] = pair.get("assessment")
+        first = directory / "first-publication-stop.json"
+        if not first.is_file() and pair.get("discoveryStop"):
+            first = within(root, pair["discoveryStop"])
+        if first.is_file():
+            stop = load(first)
+            if stop.get("url") != pair["url"] or stop.get("assessment") != pair.get("assessment"):
+                raise Problem("the first publication stop belongs to another assessment")
+            review["firstPublicationStop"] = {"receipt": relative(first, directory), "sha256": digest(first.read_bytes()),
+                                              "reason": stop["firstBlocker"]}
         if pair.get("previousReport") and not review.get("reuse") and not review.get("sourceEvidence"):
             review["previousAssessment"] = relative(within(root,pair["previousReport"]),directory)
         prior = load(directory / "review.json") if (directory / "review.json").is_file() else {}
         if prior.get("planSha256") == review["planSha256"] and prior.get("assessment") == review["assessment"]:
-            current = {a["job"]:a.get("receiptSha256") for a in review["attempts"]}
-            if any(a.get("receiptSha256") and current.get(a["job"]) != a["receiptSha256"] for a in prior.get("attempts", [])):
+            def attempts(report):
+                return report.get("attempts", []) + report.get("bytecodeInspection", {}).get("attempts", [])
+            current = {a["job"]: a.get("receiptSha256") for a in attempts(review)}
+            if any(a.get("receiptSha256") and current.get(a["job"]) != a["receiptSha256"] for a in attempts(prior)):
                 raise Problem("the collector view predates a published receipt for this assessment")
 
     if (directory / "handoff.json").is_file():

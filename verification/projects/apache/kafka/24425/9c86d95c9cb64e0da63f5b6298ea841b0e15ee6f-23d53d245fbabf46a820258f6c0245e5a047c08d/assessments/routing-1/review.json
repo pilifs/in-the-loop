@@ -495,7 +495,7 @@
   ],
   "setup": null,
   "questions": [],
-  "limitation": "Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.",
+  "limitation": "The callback history, partition accounting, exceptional completion and generation-bound ownership remain open.",
   "metrics": {
     "priorAttempts": 1,
     "priorFailed": 0,
@@ -505,9 +505,60 @@
     "pairedProductProofs": 0,
     "maintainerQuestions": 0
   },
+  "bytecodeInspection": {
+    "id": "disconnect-monitor-admission",
+    "method": "monitor eligibility",
+    "statement": "Determine whether the existing two-thread monitor explorer accepts the implemented disconnect callback on each original server artifact.",
+    "domain": "Admission of the compiled callback to the existing counter and synchronized-map models. Proposed bounds are two platform threads, one call each, and sequential consistency. Eligibility is checked before any schedule is generated.",
+    "basis": "The original compiled method and receiver must satisfy the same entry gate used by the monitor explorer.",
+    "falsifier": "The registered callback passes an existing entry gate, or the positive control on the same classpath fails. A missing provider or class file leaves eligibility unresolved.",
+    "sides": [
+      "parent",
+      "fix"
+    ],
+    "control": {
+      "statement": "The original cache size method accepts zero arguments, returns int and passes the counter receiver and entry gate on each revision.",
+      "class": "org/apache/kafka/server/share/session/ShareSessionCache",
+      "entry": "size",
+      "descriptor": "()I"
+    },
+    "parentQuestions": [
+      "q1",
+      "q4",
+      "q5",
+      "q6"
+    ],
+    "limitation": "The callback history, partition accounting, exceptional completion and generation-bound ownership remain open.",
+    "status": "unsupported",
+    "registration": "bytecode-question.json",
+    "attempts": [
+      {
+        "job": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2",
+        "state": "recorded-elsewhere",
+        "status": "passed",
+        "receiptSha256": "4b12904ca22f54a042a680bac2d9e4ca3c4b19dfe270d5e2648c0650801e7f97",
+        "sourceCommit": "0fb33ad0bcf54bd44886b39ad68a4c6340c07d3d",
+        "wallSeconds": 0.4,
+        "receipt": "inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json"
+      }
+    ],
+    "receipt": "inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json",
+    "job": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2",
+    "sha256": "86db7acd78077c068bb8b49730d2256b9dea861e94e84359db0030d6ea9f10c0",
+    "firstOperation": {
+      "parent": {
+        "counter": "counter requires entry descriptor ()I, found (Ljava/lang/String;)V",
+        "synchronized-map": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V"
+      },
+      "fix": {
+        "counter": "counter requires entry descriptor ()I, found (Ljava/lang/String;)V",
+        "synchronized-map": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V"
+      }
+    }
+  },
   "planSha256": "cf89bc0b3401b0a14680346102ff3fd9fa448510844fa9cdf4030e8e0d8a1426",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "189452c3b447964aad629466b6c06cf3fa870dc97068ff9c376c37d7dbc3faac"
+    "sha256": "af584e0fd9f575c12eb8a06d9ffe7843e85e60e048238dae07466429bd3d4739"
   }
 }

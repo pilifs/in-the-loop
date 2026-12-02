@@ -132,9 +132,11 @@ def main():
         if cfg.is_file():
             request = load(cfg); prior = load(ROOT/request["original"]/"handoff.json")
             setup_receipts.update(t["receiptKey"] for t in prior["tasks"] if t["task"]==request["task"])
-    costs = {"reusedSetupTaskReceipts":sorted(setup_receipts), "skippedUpstreamBuildsAtSourceDispositions":2,
+    source_only = [r for r in summary if r["route"] == "scope"]
+    costs = {"reusedSetupTaskReceipts":sorted(setup_receipts),
+             "skippedUpstreamBuildsAtSourceDispositions":sum(r["firstHandoff"]["newSetupTasks"] == 0 for r in source_only),
              "freshCallerAttempts":len(attempts),"retryCount":len(attempts)-sum(bool(r["attempts"]) for r in summary),
-             "originalGenerations":len(members),"sourceCompletions":sum(r["route"]=="scope" for r in summary),
+             "originalGenerations":len(members),"sourceCompletions":len(source_only),
              "upstreamBuildsAdmittedForOriginals":0,"priorEvidenceHandoffs":len(members),
              "freshCallerAdmissions":sum(bool(r["attempts"]) for r in summary),"freshCallerStates":dict(Counter(a.get("status","pending") for a in attempts.values())),
              "freshCallerWallSeconds":sum(a.get("wallSeconds") or 0 for a in attempts.values()),
@@ -188,7 +190,7 @@ def main():
     result["newAttributionObservations"] = []
     for position, ident, limitation in (
             (8,"android-sized-factory","The general Android-runtime and memory obligations remain open."),
-            (3,"farmhash-selected-reader","The changed guard belongs to a different backend and remains open.")):
+            (3,"farmhash-selected-reader","Dispatch from this public caller to the endian-specific fallback remains open.")):
         case = summary[position-1]
         directory = ROOT/case["case"]
         reached = case["implementationReach"]
@@ -204,17 +206,37 @@ def main():
                                    for v in samples] for side,samples in reached["sides"].items()},
                 "qualification":"matching plain and traced return values with original class and JAR identity",
                 "remaining":limitation})
+    inspections = totals["additionalInspections"]
+    for check in inspections:
+        if not check.get("receipt"):
+            continue
+        receipt = load(ROOT / check["case"] / check["receipt"])
+        if check["method"] == "bounded class-file inspection":
+            request = load(ROOT / check["case"] / check["registration"])
+            lengths = range(request["lengthMin"], request["lengthMax"] + 1)
+            complete = sum(max(0, length - 7) for length in lengths)
+            expected_counts = {"word-read":complete, "range-error":sum(length + 1 for length in lengths) - complete}
+            if (not receipt["methods"] or any(m["cases"] != expected_counts for m in receipt["methods"])
+                    or any(m["rangeErrorBlock"] >= m["wordReadBlock"] or m["wordReadBlock"] >= m["nativeCallSite"]
+                           for m in receipt["methods"])):
+                raise ValueError("the registered guard domain or native boundary differs from the measured class file")
+            check["casesPerMethod"] = expected_counts
+            check["inspectedMethods"] = len(receipt["methods"])
+    if args.require_settled:
+        active = [r for r in summary if r["attempts"]]
+        right_jdk = ((controls["latest"] or {}).get("result") or {}).get("wrongObservationJdk",{})
+        if (len(active)!=7 or sum(r["freshMatched"] for r in active) != 36
+                or any(r["attempts"][-1].get("status")!="passed" or r["freshMatched"] != r["freshMeasurements"] for r in active)
+                or right_jdk.get("presented") != "17.0.21+9" or not positive["latest"] or tr.get("primaryOutcome")!="covered"
+                or {r["id"]:r["status"] for r in inspections} != {"landed-word-read-guard":"established",
+                                                                  "disconnect-monitor-admission":"unsupported"}):
+            raise SystemExit("The current measurement jobs or registered controls still require attention.")
     write(HERE/"results.json",result)
     render(result)
     print(json.dumps({"originals":len(members),"historical":totals["populations"],"fresh":costs["freshCallerStates"],
                       "matched":sum(r["freshMatched"] for r in summary),"tika":tr.get("primaryOutcome"),
+                      "inspections":{i["id"]:i["status"] for i in inspections},
                       "controls":bool(controls["latest"]),"positiveCalibration":bool(positive["latest"])}))
-    if args.require_settled:
-        active = [r for r in summary if r["attempts"]]
-        right_jdk = ((controls["latest"] or {}).get("result") or {}).get("wrongObservationJdk",{})
-        if (len(active)!=7 or any(r["attempts"][-1].get("status")!="passed" or not r["freshMatched"] for r in active)
-                or right_jdk.get("presented") != "17.0.21+9" or not positive["latest"] or tr.get("primaryOutcome")!="covered"):
-            raise SystemExit("The current measurement jobs or registered controls still require attention.")
 
 
 def render(data):
@@ -232,7 +254,23 @@ def render(data):
         lines.append(f"| [{repo_name} #{number}]({href(r['review'])}) | {', '.join(r['subjects'])} | {r['primary']} | {r['freshMatched']} |")
     lines += ["", "Seventeen of the 43 established original predictions concern the repository test, documented contract, published test library or CI configuration. The remaining 26 concern finite product behavior.", "", "Of 47 original questions, 43 were established on their registered finite histories and four remain open. Of six additional questions, five were established and one remains open. Each of the ten general obligations stays open. The strict product-proof count is one landed side, zero parent sides and zero paired proofs.","",
               f"The seven caller jobs matched {sum(r['freshMatched'] for r in data['originals'])} registered histories, including their unchanged controls. Across {costs['freshCallerAttempts']} attempts, {costs['freshCallerStates'].get('failed',0)} failed. Their summed measured execution time was {costs['freshCallerWallSeconds']:.1f} seconds. The original 18 attempts include five historical failures.","",
-              "Kafka #24425 retains the four original ownership, accounting and notification questions. The approved evidence covers completed operations. A new overlap or exceptional-callback witness was not produced. The concurrency capability objective remains incomplete.",""]
+              "Kafka #24425 retains four open questions about ownership, accounting and notification. The original JVM evidence covers completed operations. The concurrency capability objective remains incomplete.",""]
+    for check in data["accounting"]["additionalInspections"]:
+        if not check.get("receipt"):
+            continue
+        receipt = os.path.relpath(ROOT / check["case"] / check["receipt"], repo)
+        if check["method"] == "monitor eligibility":
+            lines += ["The monitor explorer checked the original disconnect callback on both Kafka revisions. Its "
+                      "one-argument, void entry falls outside both supported models. The same-revision cache size method "
+                      "passed the counter entry gate. Schedule exploration stopped before the first transition. "
+                      f"[Admission and control on both revisions]({receipt})", ""]
+        if check["method"] == "bounded class-file inspection":
+            counts = check["casesPerMethod"]
+            lines += [f"Guava #8922 now has a landed class-file result for both endian-specific fallback readers. "
+                      f"On each, {counts['range-error']} short tails took the range-error branch and "
+                      f"{counts['word-read']} complete words took the branch containing the native read. "
+                      "The check enumerated array lengths 0–16 and positions from zero through the array length. "
+                      f"Public dispatch to the fallback remains open. [Original class files and branch counts]({receipt})", ""]
     guava = {r["url"].rsplit("/",1)[-1]:r for r in data["originals"]}
     for number, title in (("8920","Android multimap factory"),("8922","FarmHash word reader")):
         rec = guava[number]
@@ -245,7 +283,7 @@ def render(data):
         else:
             lines.append("The method-entry observation remains open.")
         lines.append("")
-    lines += ["The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. The guard in the different backend remains open. "
+    lines += ["The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. "
               "The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.","",
               "Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. "
               "The retained strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The parent still stops at the three-argument Class.forName in Throwables.getJla.",""]

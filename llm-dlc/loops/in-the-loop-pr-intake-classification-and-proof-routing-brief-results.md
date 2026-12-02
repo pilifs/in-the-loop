@@ -27,7 +27,11 @@ Of 47 original questions, 43 were established on their registered finite histori
 
 The seven caller jobs matched 36 registered histories, including their unchanged controls. Across 8 attempts, 1 failed. Their summed measured execution time was 33.0 seconds. The original 18 attempts include five historical failures.
 
-Kafka #24425 retains the four original ownership, accounting and notification questions. The approved evidence covers completed operations. A new overlap or exceptional-callback witness was not produced. The concurrency capability objective remains incomplete.
+Kafka #24425 retains four open questions about ownership, accounting and notification. The original JVM evidence covers completed operations. The concurrency capability objective remains incomplete.
+
+Guava #8922 now has a landed class-file result for both endian-specific fallback readers. On each, 108 short tails took the range-error branch and 45 complete words took the branch containing the native read. The check enumerated array lengths 0–16 and positions from zero through the array length. Public dispatch to the fallback remains open. [Original class files and branch counts](../../verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/assessments/routing-1/inspections/20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11/result.json)
+
+The monitor explorer checked the original disconnect callback on both Kafka revisions. Its one-argument, void entry falls outside both supported models. The same-revision cache size method passed the counter entry gate. Schedule exploration stopped before the first transition. [Admission and control on both revisions](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json)
 
 **Guava #8920 — Android multimap factory.**
 
@@ -39,7 +43,7 @@ Kafka #24425 retains the four original ownership, accounting and notification qu
 - parent · `LittleEndianByteArray#load64`, `LittleEndianByteArray$VarHandleLittleEndianBytes$1#getLongLittleEndian`.
 - fix · `LittleEndianByteArray#load64`, `LittleEndianByteArray$VarHandleLittleEndianBytes$1#getLongLittleEndian`.
 
-The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. The guard in the different backend remains open. The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.
+The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.
 
 Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. The retained strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The parent still stops at the three-argument Class.forName in Throwables.getJla.
 

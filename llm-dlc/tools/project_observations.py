@@ -1,9 +1,34 @@
-"""Qualify new finite measurements on a reopened comparison and retain each failed attempt."""
+"""Qualify supplemental evidence on a reopened comparison and retain each failed attempt."""
+import json
 import re
 
 import project_pr
 from project_evidence import JobOutput, digest, load, within
 from project_environment import qualify
+
+
+def assess_measurement(question, registered, answers, receipt, job):
+    """Keep missing controls and contradictory observations visible at the registered scope."""
+    ident, control = question["id"], registered["control"]
+    sides = {side: answers.get((ident, side)) for side in ("parent", "fix")}
+    control_id = ident if question["role"].lower() == "control" else control
+    controls = {side: answers.get((control_id, side)) for side in sides}
+    if None in sides.values():
+        status = "missing side"
+    elif None in controls.values():
+        status = "missing control"
+    elif not all(controls.values()):
+        status = "control mismatch"
+    elif not all(sides.values()):
+        status = "prediction mismatch"
+    else:
+        status = "matched"
+    question["freshObservation"] = {"status": status, "method": question["evidenceClass"], "sides": sides, "control": control,
+                                    "receipt": receipt, "job": job}
+    if status != "matched":
+        question["priorVerdict"] = question["verdict"]
+        question["verdict"] = "open"
+        question["firstOperation"] = f"{ident}: {status} in the new JVM observation ({job})"
 
 
 def attach(root, pair, review, view):
@@ -26,7 +51,8 @@ def attach(root, pair, review, view):
     comparison = load(original/"public/comparison.json")
     runtime = load(original/"public/runtime.json")
     batch = load(within(root/"verification/batches",selection["batch"]+".json"))
-    history = batch["rows"][selection["row"]]["history"]
+    batch_row = batch["rows"][selection["row"]]
+    history = batch_row["history"]
     jobs = {j["id"]:j for j in view["jobs"]}
     seen = set()
     for item in history:
@@ -47,7 +73,7 @@ def attach(root, pair, review, view):
         attempt.update(status=r["status"],sourceCommit=r["sourceCommit"],receiptSha256=digest(source.raw),
                        wallSeconds=(r.get("usage") or {}).get("wallSeconds"))
         # Only the registered job source can authorize an observation. A retry may have a previous registration.
-        from project_assessment import original_bytes
+        from project_assessment import original_bytes, primary_outcome
         committed = original_bytes(root,r["sourceCommit"],request_path.relative_to(root))
         prefix = (project_pr.folder(pair)/"runs"/job).as_posix()+"/"
         for name in source.outputs:
@@ -82,6 +108,9 @@ def attach(root, pair, review, view):
         for name, value in observed["inputs"].items():
             if digest(within(original/"public",name).read_bytes()) != value:
                 raise project_pr.Problem("original caller or fixture no longer matches its observation")
+        attempt["evidence"] = (output/"measurement.json").relative_to(directory).as_posix()
+        if job != batch_row["current"]:
+            continue
         from targets import public_comparison
         questions = {q["id"]:q for q in comparison["questions"]}
         answers = {}
@@ -97,13 +126,9 @@ def attach(root, pair, review, view):
             ident = q["id"]
             if ident not in questions:
                 continue
-            good = {s:answers.get((ident,s)) for s in ("parent","fix")}
-            control = questions[ident]["control"]
-            qualified_control = (all(good.values()) if q["role"].lower() == "control" else
-                                 all(answers.get((control,s)) for s in good))
-            if all(val is not None for val in good.values()) and qualified_control:
-                q["freshObservation"] = {"status":"matched" if all(good.values()) else "prediction mismatch",
-                    "method":q["evidenceClass"],"sides":good,"control":control,"receipt":href,"job":job}
+            assess_measurement(q, questions[ident], answers, href, job)
+            if q["role"].lower() == "intent" and q["verdict"] == "open" and q.get("priorVerdict"):
+                review.update(primaryOutcome=primary_outcome(review["claims"]), limitation=q["firstOperation"])
         if "methodEntries" in raw:
             for side, samples in raw["methodEntries"].items():
                 order = runtime["deployments"]["pins"]["classpath"][side]
@@ -119,5 +144,102 @@ def attach(root, pair, review, view):
                             raise project_pr.Problem("implementation reach lacks its registered method or original provider")
             review["implementationReach"] = {"receipt":(output/"measurement.json").relative_to(directory).as_posix(),
                                              "sides":raw["methodEntries"]}
-        attempt["evidence"] = (output/"measurement.json").relative_to(directory).as_posix()
     review["metrics"]["freshMeasurements"] = sum("freshObservation" in q for q in review["claims"])
+
+
+def attach_inspection(root, pair, review, view):
+    """Publish a registered, narrower class-file result alongside its original obligations."""
+    from project_assessment import original_bytes
+    from project_evidence import original_jars
+    directory = root / project_pr.folder(pair)
+    registration = directory / "bytecode-question.json"
+    if not registration.is_file():
+        return
+    request = load(registration)
+    seal = digest(registration.read_bytes())
+    fields = ("url", "assessment", "routingSha256")
+    claims = {q["id"] for q in review["claims"]}
+    parents = request["parentQuestions"]
+    if (request.get("schema") != "project-bytecode-question/v1" or any(request[k] != pair[k] for k in fields)
+            or request["revisions"] != review["revisions"] or not parents or not set(parents) <= claims
+            or not all(request.get(k) for k in ("domain", "basis", "falsifier", "control", "limitation"))):
+        raise project_pr.Problem("the class-file registration differs from the assessment or its original obligations")
+    original = within(root, review["reuse"]["case"])
+    handoff, runtime = load(original / "handoff.json"), load(original / "public/runtime.json")
+    task = next((t for t in handoff["tasks"] if t["receiptKey"] == request["readiness"]
+                 and t["task"] == request["setupTask"] and t["jobStatus"] == "passed"), None)
+    if not task or set(request["artifacts"]) != {"parent", "fix"}:
+        raise project_pr.Problem("the class-file registration requires both original artifact inventories")
+    for side, jars in original_jars(handoff, task).items():
+        original_path = runtime["deployments"]["pins"]["classpath"][side][0]
+        sha = runtime["sha256"][original_path]
+        if (request["artifacts"][side] != {"path": original_path, "sha256": sha}
+                or not any(j["sha256"] == sha for j in jars)):
+            raise project_pr.Problem("the class-file inspection selects a different artifact or provider")
+    batch = load(within(root / "verification/batches", request["batch"] + ".json"))
+    selection = batch["rows"][request["row"]]
+    jobs = {j["id"]: j for j in view["jobs"]}
+    inspection = {k: request[k] for k in ("id", "method", "statement", "domain", "basis", "falsifier", "sides",
+                                           "control", "parentQuestions", "limitation")}
+    review["bytecodeInspection"] = inspection
+    inspection.update(status="open", registration=registration.name, attempts=[])
+    for job in dict.fromkeys(h["job"] for h in selection["history"]):
+        state = jobs.get(job, {})
+        attempt = {"job": job, "state": state.get("state", "unknown")}
+        inspection["attempts"].append(attempt)
+        result = state.get("result") or {}
+        if not result or result.get("where") in ("staged", "staged-elsewhere"):
+            attempt["firstBlocker"] = state.get("why") or "awaiting the committed inspection receipt"
+            continue
+        source = JobOutput(root, job, result)
+        receipt = source.receipt
+        spec = receipt["job"]["spec"]
+        if (spec.get("case") != pair["entry"] or spec.get("batch", {}).get("id") != request["batch"]
+                or spec["batch"].get("row") != request["row"]):
+            raise project_pr.Problem("the inspection job belongs to another comparison or registration")
+        attempt.update(status=receipt["status"], receiptSha256=digest(source.raw), sourceCommit=receipt["sourceCommit"],
+                       wallSeconds=(receipt.get("usage") or {}).get("wallSeconds"))
+        if receipt["status"] != "passed" or (receipt.get("fulfillment") or {}).get("state") != "fulfilled":
+            attempt["firstBlocker"] = next(iter(receipt.get("attention", [])), "the inspection job did not fulfill its outputs")
+            continue
+        at_source = original_bytes(root, receipt["sourceCommit"], registration.relative_to(root))
+        if digest(at_source) != seal:
+            if job != selection["current"]:
+                attempt["previousRegistration"] = True
+                continue
+            raise project_pr.Problem("the selected inspection job ran a different registered question")
+        path = directory / "inspections" / job / "result.json"
+        raw = source.output(path.relative_to(root).as_posix())
+        data = json.loads(raw)
+        if (data.get("schema") != "project-bytecode-observation/v1" or data.get("job") != job
+                or data.get("registrationSha256") != seal
+                or any(data.get(k) != request[k] for k in ("url", "assessment", "id", "revisions", "artifacts", "readiness"))):
+            raise project_pr.Problem("the class-file observation does not bind its registration and original artifacts")
+        if request["method"] == "monitor eligibility":
+            checks = data.get("sides", {})
+            if (data.get("status") != "unsupported" or set(checks) != set(request["sides"])
+                    or any(set(c.get("firstOperation", {})) != {"counter", "synchronized-map"}
+                           or not all(c["firstOperation"].values()) or c.get("control") != "entry and receiver accepted"
+                           or not all(re.fullmatch("[0-9a-f]{64}", c.get(k, "")) for k in ("classSha256", "controlClassSha256"))
+                           or c.get("schedulesExplored") != 0 for c in checks.values())):
+                raise project_pr.Problem("the monitor eligibility receipt lacks the first gate or the independent control")
+        elif request["method"] == "bounded class-file inspection":
+            methods = data.get("methods", [])
+            if (data.get("status") != "established" or set(data.get("control", {})) != {"parent", "fix"}
+                    or any(not c.get("call") or not re.fullmatch("[0-9a-f]{64}", c.get("classSha256", ""))
+                           for c in data["control"].values())
+                    or [m["owner"] for m in methods] != request["classes"]
+                    or any(not m.get("instructions") or not m.get("cases") or not re.fullmatch("[0-9a-f]{64}", m.get("classSha256", ""))
+                           for m in methods)):
+                raise project_pr.Problem("the bounded class-file receipt lacks a registered method or independent control")
+        else:
+            raise project_pr.Problem("unknown class-file inspection method")
+        import immutable
+        immutable.publish(path, raw)
+        attempt["receipt"] = path.relative_to(directory).as_posix()
+        if job == selection["current"]:
+            inspection.update(status=data["status"], receipt=attempt["receipt"], job=job, sha256=digest(raw))
+            if data["status"] == "unsupported":
+                inspection["firstOperation"] = {side: row["firstOperation"] for side, row in data["sides"].items()}
+        if not any(q.get("priorVerdict") for q in review["claims"]):
+            review["limitation"] = request["limitation"]

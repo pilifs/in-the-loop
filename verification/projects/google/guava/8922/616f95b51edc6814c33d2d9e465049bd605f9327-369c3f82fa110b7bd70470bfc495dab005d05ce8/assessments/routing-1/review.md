@@ -2,11 +2,19 @@
 
 Preserve eight-byte FarmHash fingerprints at the end of a slice
 
-**Primary outcome — established.** The finite histories do not exhaust the general public domain.
+**Primary outcome — established.** Public dispatch to the guarded fallback, JVM initialization and the behavior of the native operation remain open. The earlier valid-input JVM observations cover the selected VarHandle reader.
 
 | Subject | Consumer | Selected method |
 |---|---|---|
 | shipped-runtime | callers of the shipped API | original-jvm |
+
+**Bounded class-file inspection — established.** In each landed endian-specific word reader, a short tail takes the range-error branch and a full word takes the branch containing the native read site.
+
+Conditional on entering either compiled JRE fallback reader with a non-null byte array of length 0 through 16 and a starting position from zero through its length. Inspect control flow up to the range-error or native-read block.
+
+Independent control — The VarHandle reader delegates to the same VarHandle.get method on both pins, independently of either fallback guard.
+
+[Registered question](bytecode-question.json) · [Class-file result](inspections/20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11/result.json)
 
 Both return `f3d2cee53d149ec9`, the hash of the scalar word `0807060504030201` (hex).
 

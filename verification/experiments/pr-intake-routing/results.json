@@ -997,6 +997,104 @@
     "assessmentJobs": {
       "passed": 7,
       "failed": 1
+    },
+    "additionalInspections": [
+      {
+        "case": "verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/assessments/routing-1",
+        "id": "landed-word-read-guard",
+        "method": "bounded class-file inspection",
+        "statement": "In each landed endian-specific word reader, a short tail takes the range-error branch and a full word takes the branch containing the native read site.",
+        "domain": "Conditional on entering either compiled JRE fallback reader with a non-null byte array of length 0 through 16 and a starting position from zero through its length. Inspect control flow up to the range-error or native-read block.",
+        "basis": "A word occupies eight consecutive bytes. The remaining byte count independently predicts which branch each length and start must select.",
+        "falsifier": "A short tail selects the native-read block or a full word selects the bounds-error block. Unrecognized bytecode or ambiguous provenance leaves the question open.",
+        "sides": [
+          "fix"
+        ],
+        "control": {
+          "statement": "The VarHandle reader delegates to the same VarHandle.get method on both pins, independently of either fallback guard.",
+          "class": "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes$1"
+        },
+        "parentQuestions": [
+          "general"
+        ],
+        "limitation": "Public dispatch to the guarded fallback, JVM initialization and the behavior of the native operation remain open. The earlier valid-input JVM observations cover the selected VarHandle reader.",
+        "status": "established",
+        "registration": "bytecode-question.json",
+        "attempts": [
+          {
+            "job": "20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11",
+            "state": "recorded-elsewhere",
+            "status": "passed",
+            "receiptSha256": "3d94d7b5f9452bea54eee256bf418ec83d59f4f2d475cc7836fae0ade15d39c5",
+            "sourceCommit": "0fb33ad0bcf54bd44886b39ad68a4c6340c07d3d",
+            "wallSeconds": 1.6,
+            "receipt": "inspections/20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11/result.json"
+          }
+        ],
+        "receipt": "inspections/20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11/result.json",
+        "job": "20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11",
+        "sha256": "ad0e37555679a6ed27ec0ed0b5535541b3213f2379bd061601de7fc69e415dca",
+        "casesPerMethod": {
+          "word-read": 45,
+          "range-error": 108
+        },
+        "inspectedMethods": 2
+      },
+      {
+        "case": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1",
+        "id": "disconnect-monitor-admission",
+        "method": "monitor eligibility",
+        "statement": "Determine whether the existing two-thread monitor explorer accepts the implemented disconnect callback on each original server artifact.",
+        "domain": "Admission of the compiled callback to the existing counter and synchronized-map models. Proposed bounds are two platform threads, one call each, and sequential consistency. Eligibility is checked before any schedule is generated.",
+        "basis": "The original compiled method and receiver must satisfy the same entry gate used by the monitor explorer.",
+        "falsifier": "The registered callback passes an existing entry gate, or the positive control on the same classpath fails. A missing provider or class file leaves eligibility unresolved.",
+        "sides": [
+          "parent",
+          "fix"
+        ],
+        "control": {
+          "statement": "The original cache size method accepts zero arguments, returns int and passes the counter receiver and entry gate on each revision.",
+          "class": "org/apache/kafka/server/share/session/ShareSessionCache",
+          "entry": "size",
+          "descriptor": "()I"
+        },
+        "parentQuestions": [
+          "q1",
+          "q4",
+          "q5",
+          "q6"
+        ],
+        "limitation": "The callback history, partition accounting, exceptional completion and generation-bound ownership remain open.",
+        "status": "unsupported",
+        "registration": "bytecode-question.json",
+        "attempts": [
+          {
+            "job": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2",
+            "state": "recorded-elsewhere",
+            "status": "passed",
+            "receiptSha256": "4b12904ca22f54a042a680bac2d9e4ca3c4b19dfe270d5e2648c0650801e7f97",
+            "sourceCommit": "0fb33ad0bcf54bd44886b39ad68a4c6340c07d3d",
+            "wallSeconds": 0.4,
+            "receipt": "inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json"
+          }
+        ],
+        "receipt": "inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json",
+        "job": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2",
+        "sha256": "86db7acd78077c068bb8b49730d2256b9dea861e94e84359db0030d6ea9f10c0",
+        "firstOperation": {
+          "parent": {
+            "counter": "counter requires entry descriptor ()I, found (Ljava/lang/String;)V",
+            "synchronized-map": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V"
+          },
+          "fix": {
+            "counter": "counter requires entry descriptor ()I, found (Ljava/lang/String;)V",
+            "synchronized-map": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V"
+          }
+        }
+      }
+    ],
+    "inspectionJobs": {
+      "passed": 2
     }
   },
   "crosswalk": [
@@ -2693,7 +2791,7 @@
       "falsifier": "A different object returned at any admitted chain length.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "strict bounded bytecode with JVM controls",
       "expectedRelation": "unmeasured",
       "adverseBehavior": "not asserted",
       "expected": null,
@@ -4838,7 +4936,7 @@
         ]
       },
       "qualification": "matching plain and traced return values with original class and JAR identity",
-      "remaining": "The changed guard belongs to a different backend and remains open."
+      "remaining": "Dispatch from this public caller to the endian-specific fallback remains open."
     }
   ]
 }

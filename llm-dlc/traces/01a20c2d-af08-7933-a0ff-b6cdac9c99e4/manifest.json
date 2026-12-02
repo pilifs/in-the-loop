@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-02T22:12:35.221Z",
-  "duration_seconds": 748904,
+  "ended": "2026-12-02T22:23:26.134Z",
+  "duration_seconds": 749555,
   "stats": {
     "turns": 63,
-    "api_calls": 10232,
-    "tool_calls": 24711,
-    "tool_errors": 520,
+    "api_calls": 10275,
+    "tool_calls": 24802,
+    "tool_errors": 521,
     "compactions": 43,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 13780618,
-      "output_tokens": 6062829,
-      "cache_read_input_tokens": 2827583232,
+      "input_tokens": 13797541,
+      "output_tokens": 6084017,
+      "cache_read_input_tokens": 2837261824,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 13350,
-    "exec": 9777,
-    "apply_patch": 1284,
+    "Bash": 13383,
+    "exec": 9820,
+    "apply_patch": 1299,
     "wait": 134,
     "sleep": 119,
     "send_message": 35,
@@ -435,8 +435,10 @@
     "llm-dlc/tools/changes.py",
     "llm-dlc/tools/fixtures/project-build-correspondence-brief.md",
     "llm-dlc/tools/landing.py",
+    "llm-dlc/tools/project_assessment.py",
     "llm-dlc/tools/project_caller_qualification.py",
     "llm-dlc/tools/project_evidence.py",
+    "llm-dlc/tools/project_observations.py",
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/project_worker.py",
@@ -476,6 +478,7 @@
     "verification/experiments/java-pr-intake-2026-11-30/recover.py",
     "verification/experiments/java-pr-project-depth/audit.py",
     "verification/experiments/java-pr-project-depth/source_runtime.py",
+    "verification/experiments/pr-intake-routing/evaluate.py",
     "verification/experiments/pr-intake-routing/inspect_bytecode.py",
     "verification/experiments/proof-assembly-line/replay.py",
     "verification/findings.md",
@@ -1482,24 +1485,24 @@
     {
       "index": 43,
       "started": "2026-12-02T21:56:59.426Z",
-      "ended": "2026-12-02T22:12:35.221Z",
+      "ended": "2026-12-02T22:23:26.134Z",
       "turns": 1,
-      "api_calls": 77,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 171919,
-        "output_tokens": 28793,
-        "cache_read_input_tokens": 12292608,
+        "input_tokens": 188842,
+        "output_tokens": 49981,
+        "cache_read_input_tokens": 21971200,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 208670
+      "peak_context_tokens": 244091
     }
   ],
   "log": {
-    "sha256": "f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558",
-    "bytes": 167216779,
-    "lines": 80402,
-    "gzip_bytes": 30457922,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558.jsonl.gz"
+    "sha256": "d2a84a4fa02d0112939648d3a49aa27a7c29b82f88324b983c71db4615887072",
+    "bytes": 167630181,
+    "lines": 80718,
+    "gzip_bytes": 30520328,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/d2a84a4fa02d0112939648d3a49aa27a7c29b82f88324b983c71db4615887072.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6179,20 +6182,20 @@
       "log_sha256": "c1f06db71b96a6ee7a38e779e1a6c7e2f9e99420fd3ee6e89d69b1b85c57e9f6"
     },
     {
-      "change_id": "vuoqnrznpwvwsyvsvurmslwwkwplkqxr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558"
-    },
-    {
       "change_id": "nlnymznzsxotrpuqzzwqqxwtymuppqtt",
       "commit_id": null,
       "immutable": false,
       "summary": "Check Guava guards and Kafka monitor admission (verification pending)",
       "body": "Register a landed class-file question for both Guava fallback readers and a method-eligibility question for both original Kafka callbacks. Each question fixes its domain, independent control, falsifier, toolchain, artifact digests and open parent obligations before measurement. The monitor explorer and its admission probe now share the same receiver test.\n\nAll 76 affected test suites passed. Jobs 20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11 and 20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2 inspect the original prepared archives.",
       "log_sha256": "f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558"
+    },
+    {
+      "change_id": "kswznktuoktpkwpvupqylwlnookykwuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish scoped bytecode evidence and preserve independent PR reviews",
+      "body": "Qualified both new collector receipts against their registered comparisons, controls and original artifacts. Each landed Guava fallback selected the expected branch in 153 length and position combinations, up to the native call boundary. Both Kafka disconnect callbacks failed the existing monitor entry requirements, while the adjacent cache size control passed. The four original Kafka questions stay open.\n\nReassessment now isolates a missing comparison, handoff or baseline at its input position, retains the first publication stop through recovery, and protects a published review when an older delivery fails. Incomplete control evidence and a different checker JDK cannot qualify a paired result.\n\nAll 77 affected test suites passed. Regression tests exercised a mixed batch with duplicates, delayed source recovery, a stale publication, incomplete controls and a different JDK. Rebuilding twice produced 24 byte-identical reviews and rollup files. Checked 135 relative link targets and all 30 original plan and review files at their historical revision.",
+      "log_sha256": "d2a84a4fa02d0112939648d3a49aa27a7c29b82f88324b983c71db4615887072"
     }
   ],
   "logs": {
@@ -7509,6 +7512,12 @@
       "lines": 63251,
       "gzip_bytes": 23595768,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/d28fd392b0f61e434f991d889339c58d79769c7c9498cf7b5ce2281d8d1d1a09.jsonl.gz"
+    },
+    "d2a84a4fa02d0112939648d3a49aa27a7c29b82f88324b983c71db4615887072": {
+      "bytes": 167630181,
+      "lines": 80718,
+      "gzip_bytes": 30520328,
+      "url": null
     },
     "d49cc1a78b9ce072ca4698670945a0dd221f450199298c0f68d1886f9124ce84": {
       "bytes": 117883805,

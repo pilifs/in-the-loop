@@ -50,6 +50,8 @@ python3 llm-dlc/tools/brief_queue.py report URL --revision LANDED_SHA --assessme
 
 A key names one assessment under the exact comparison. Redelivery reopens its existing plan and receipts. The assessment records its predecessor. Ordinary revision lookup continues to open the original report. A routed plan records the comparison's `routingSha256` and assessment key. The project setup, job and publication commands take the same `--assessment KEY` option.
 
+If a list member lacks its original comparison or reuse evidence, its review records the first missing input and the other positions proceed. A later delivery can resume it. Completed source reviews use the saved handoff on redelivery. An older collector view leaves the last published evidence in place.
+
 The aggregate brief author supplies an ordered JSON array of `url`, `before` and `after` to
 `python3 llm-dlc/tools/brief_queue.py classify PINS --output ROUTING`.
 `--isolated` runs the classifier with only that input's pinned changes, their packaging metadata,
@@ -70,6 +72,8 @@ Reconstruct the counts for a recorded submission with
 `python3 llm-dlc/tools/brief_queue.py routing-report verification/project-submissions/BATCH/EDITION.json`.
 Each position retains its assessment, and repeated positions share their qualified claim evidence.
 The report separates a finite paired prediction from a strict proof on either revision.
+
+A reassessment may register a narrower class-file question in `bytecode-question.json`. It identifies the original obligations, sides, artifacts, bounds, independent control and verifier job row. The publisher checks the registration at the job's source revision, the setup inventory and the collector's output digest. The rollup gives these inspections and their attempts a separate count. A method eligibility refusal identifies the first unsupported operation on each side.
 
 For a generated URL-list brief, its `.routing.json` sibling covers each input position in order.
 The watcher verifies the handoff before queuing setup. An all-source aggregate can finish at that boundary.

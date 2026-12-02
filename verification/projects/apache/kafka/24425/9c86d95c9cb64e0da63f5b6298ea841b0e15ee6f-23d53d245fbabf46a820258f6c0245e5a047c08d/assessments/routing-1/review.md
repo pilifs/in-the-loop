@@ -2,14 +2,25 @@
 
 Keep a replacement share session when the old connection disconnects
 
-**Primary outcome — open.** Bind a notification to the replacement ownership at the callback boundary. The first recorder covers completed operations in q2, q3 and q7 and the public notification surface in q8.
+**Primary outcome — open.** The callback history, partition accounting, exceptional completion and generation-bound ownership remain open.
 
 | Subject | Consumer | Selected method |
 |---|---|---|
 | repository-test | upstream test authors | pinned-source |
 | shipped-runtime | callers of the shipped API | controlled-schedule |
 
-The parent loses the replacement ownership and reports an empty group. Landed retains the new owner, one member and five partitions.
+**Monitor eligibility — unsupported.** Determine whether the existing two-thread monitor explorer accepts the implemented disconnect callback on each original server artifact.
+
+Admission of the compiled callback to the existing counter and synchronized-map models. Proposed bounds are two platform threads, one call each, and sequential consistency. Eligibility is checked before any schedule is generated.
+
+Independent control — The original cache size method accepts zero arguments, returns int and passes the counter receiver and entry gate on each revision.
+
+- parent · counter requires entry descriptor ()I, found (Ljava/lang/String;)V. synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V.
+- fix · counter requires entry descriptor ()I, found (Ljava/lang/String;)V. synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V.
+
+[Registered question](bytecode-question.json) · [Class-file result](inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json)
+
+**Registered prediction (open).** The parent loses the replacement ownership and reports an empty group. Landed retains the new owner, one member and five partitions.
 
 
 [Source routing](routing.json) · [Registration](plan.json) · [Predecessor](../../review.md)

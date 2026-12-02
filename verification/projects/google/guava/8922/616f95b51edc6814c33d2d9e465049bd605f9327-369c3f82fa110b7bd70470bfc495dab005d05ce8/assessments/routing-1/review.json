@@ -382,7 +382,7 @@
   ],
   "setup": null,
   "questions": [],
-  "limitation": "The finite histories do not exhaust the general public domain.",
+  "limitation": "Public dispatch to the guarded fallback, JVM initialization and the behavior of the native operation remain open. The earlier valid-input JVM observations cover the selected VarHandle reader.",
   "metrics": {
     "priorAttempts": 1,
     "priorFailed": 0,
@@ -528,9 +528,44 @@
       ]
     }
   },
+  "bytecodeInspection": {
+    "id": "landed-word-read-guard",
+    "method": "bounded class-file inspection",
+    "statement": "In each landed endian-specific word reader, a short tail takes the range-error branch and a full word takes the branch containing the native read site.",
+    "domain": "Conditional on entering either compiled JRE fallback reader with a non-null byte array of length 0 through 16 and a starting position from zero through its length. Inspect control flow up to the range-error or native-read block.",
+    "basis": "A word occupies eight consecutive bytes. The remaining byte count independently predicts which branch each length and start must select.",
+    "falsifier": "A short tail selects the native-read block or a full word selects the bounds-error block. Unrecognized bytecode or ambiguous provenance leaves the question open.",
+    "sides": [
+      "fix"
+    ],
+    "control": {
+      "statement": "The VarHandle reader delegates to the same VarHandle.get method on both pins, independently of either fallback guard.",
+      "class": "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes$1"
+    },
+    "parentQuestions": [
+      "general"
+    ],
+    "limitation": "Public dispatch to the guarded fallback, JVM initialization and the behavior of the native operation remain open. The earlier valid-input JVM observations cover the selected VarHandle reader.",
+    "status": "established",
+    "registration": "bytecode-question.json",
+    "attempts": [
+      {
+        "job": "20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11",
+        "state": "recorded-elsewhere",
+        "status": "passed",
+        "receiptSha256": "3d94d7b5f9452bea54eee256bf418ec83d59f4f2d475cc7836fae0ade15d39c5",
+        "sourceCommit": "0fb33ad0bcf54bd44886b39ad68a4c6340c07d3d",
+        "wallSeconds": 1.6,
+        "receipt": "inspections/20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11/result.json"
+      }
+    ],
+    "receipt": "inspections/20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11/result.json",
+    "job": "20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11",
+    "sha256": "ad0e37555679a6ed27ec0ed0b5535541b3213f2379bd061601de7fc69e415dca"
+  },
   "planSha256": "1cd6485799b7ae4b5e2134adf1ea1b05303893203bb75a69293779a819f21ded",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "1cb70a25b1aaa49bf96a2a77542b1a856f4175556aaf1739ae407e0e8b00b589"
+    "sha256": "e6c5c2686c661efc06763ce1c09f5f39e9f2ae392a0c70a45d1029d4b0e20b50"
   }
 }

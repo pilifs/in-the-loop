@@ -128,6 +128,10 @@ No agent moves `main`, pushes a tag or promotes. `sync.py release --dry-run`, `s
 
 ## Which record answers which question
 
+A blocked reassessment keeps its first publication stop inside the assessment directory. A later delivery can qualify that position while the rest of its input list proceeds. The review publisher uses the same collector lock for successful publication and for recording a blocker. [Assessment lookup and resumption](llm-dlc/project-proof.md#classify-and-reassess-a-pinned-change)
+
+Supplemental class-file questions bind the original provider and readiness receipt to a registered child of a wider obligation. The review publisher checks the registration against the collected job and counts these inspections separately. The monitor explorer owns the method and receiver eligibility check used by the Kafka assessment. [Inspection and admission evidence](verification/experiments/pr-intake-routing/results.json)
+
 The test-cost writer projects the source tree, the frozen historical measurements and exact tier decisions, and the immutable test attempts under `verification/test-costs/`. A Proof Workflow workspace named `proof-line-…` writes its working projection under `verification/.state/`. The landing writer refreshes the public `lib/tests/costs.json` after integrating source edits. Both the Rust and Python tier readers accept the workspace projection. [Test costs](lib/README.md#tests)
 
 | Question | First record to read |
