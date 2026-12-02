@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-02T11:07:10.468Z",
-  "duration_seconds": 328880,
+  "ended": "2026-12-02T23:39:47.365Z",
+  "duration_seconds": 374037,
   "stats": {
-    "turns": 36,
-    "api_calls": 933,
-    "tool_calls": 1744,
+    "turns": 37,
+    "api_calls": 936,
+    "tool_calls": 1753,
     "tool_errors": 36,
     "compactions": 2,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 2711262,
-      "output_tokens": 345206,
-      "cache_read_input_tokens": 264604672,
+      "input_tokens": 2815512,
+      "output_tokens": 346399,
+      "cache_read_input_tokens": 264829824,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 827,
-    "exec": 824,
+    "Bash": 833,
+    "exec": 827,
     "wait": 69,
     "apply_patch": 21,
     "send_message_to_user_async": 3
@@ -87,24 +87,24 @@
     {
       "index": 2,
       "started": "2026-12-02T09:35:09.689Z",
-      "ended": "2026-12-02T11:07:10.468Z",
-      "turns": 2,
-      "api_calls": 71,
+      "ended": "2026-12-02T23:39:47.365Z",
+      "turns": 3,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 87795,
-        "output_tokens": 9037,
-        "cache_read_input_tokens": 4745216,
+        "input_tokens": 192045,
+        "output_tokens": 10230,
+        "cache_read_input_tokens": 4970368,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 105434
+      "peak_context_tokens": 111950
     }
   ],
   "log": {
-    "sha256": "b4fe23411541e8dbcff497ccd713beadf84f367b109d366a04c85324d5219ee9",
-    "bytes": 13018144,
-    "lines": 6598,
-    "gzip_bytes": 2403925,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b4fe23411541e8dbcff497ccd713beadf84f367b109d366a04c85324d5219ee9.jsonl.gz"
+    "sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496",
+    "bytes": 13089973,
+    "lines": 6630,
+    "gzip_bytes": 2417482,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1451,6 +1451,150 @@
       "summary": "Preserve fully redacted signed-URL parameters",
       "body": "Policy 9 recognizes a complete redaction marker as the whole value of a signed query parameter. The scanner and the redactor use the same boundary, so trailing value bytes still trigger both. This lets the uploader read historical logs already scrubbed by the environment-secret rule.\n\nBoth affected historical logs matched their recorded digests and had zero leak hits under policy 9. All 16 selected suites passed. The full stamp completed and proposed one auth-header finding for human review.",
       "log_sha256": "de533805b10faa4e1f686b67bc905192b4c7d71f931b166e1c6b6ee6fa664fe5"
+    },
+    {
+      "change_id": "vqovqnptqxpnqvnyvnlpxxzlqyqzkwwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drop the self-commissioning step from briefs 46 and 47, and say where their work goes",
+      "body": "At the user's request (2026-12-02), before the queued briefs verification-intake-fast-follow-10 and guided-java-pr-calibration-10 start: their first step told the domain agent to commission the brief with brief_queue.py add, which the queue had already done, so an agent could have queued itself again. The step now submits the URL list with prove from the checkout's root and says that, from a run's workspace, the comparisons go to the watcher's project queue in the default workspace. Brief 47's heading 'Execute through the watcher' becomes 'Running the campaign', and both briefs now say that the classification brief (and, for 47, the fast follow) runs before them in the queue, instead of leaving it as an open condition. The functional content is unchanged. The same edits are in the analysis copies; verified with diff that both copies of each brief match.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "tmwyxmxrnsnzsswxuyuxvlvmoqktxrwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-tika-3543-5accb438a674",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/pr-tika-3543-5accb438a674-urls.md is copied unchanged to verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/pr-tika-3543-5accb438a674-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-tika-3543-5accb438a674-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "yyvwuktomxzpyusqstqkuurrsymrpxut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "wyktsyxzswmzpotsmpzzrmyktsvqyxvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "xnntopvxsonzzllkyqnzwlorokwpzzpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261202-204738-pr-tika-3543-5accb43-review-3814dfd2: passed: 1 passed step(s) in 2m50s, peak 3.5 GiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "lpxyvqvolwunqsrlttxtuqsoswxsoypu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "vlunoznoppotymrvyrqkpzvpopnnzqxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 11 job(s)",
+      "body": "Outputs applied for 9 of the 11 job(s); 1 declared or produced none; 1 kept under outputs/, not applied (the job didn't pass). 20261202-204738-pr-tika-3543-5accb43-review-9eebe503: passed: 1 passed step(s) in 3m03s, peak 2.9 GiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261202-204738-pr-tika-3543-5accb43-review-dcbdb3fa: failed: 1 failed step(s) in 0.4s, peak 43.7 MiB (estimated 10m00s, 6.0 GiB) 20261202-210500-pr-intake-routing-co-admission-bf50350c: passed: 1 passed step(s) in 1.8s, peak 81.5 MiB (estimated 1m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261202-210500-pr-intake-routing-co-whole-monitor-360d766a: passed: 1 passed step(s) in 4.0s, peak 236.3 MiB (estimated 2m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6: passed: 1 passed step(s) in 2.4s, peak 117.6 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261202-210500-pr-intake-routing-ob-guava-8919-248c5937: passed: 1 passed step(s) in 4.5s, peak 123.5 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f: failed: 1 failed step(s) in 4.9s, peak 179.9 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed 20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8: passed: 1 passed step(s) in 2.8s, peak 252.6 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018: passed: 1 passed step(s) in 5.5s, peak 228.3 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c: passed: 1 passed step(s) in 3.4s, peak 194.5 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d: passed: 1 passed step(s) in 5.5s, peak 265.0 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "tzvzympkyttxtxmnkypumsluwzwutyql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261202-210500-pr-intake-routing-co-admission-e6d85887: passed: 1 passed step(s) in 1.2s, peak 76.1 MiB (estimated 1m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce: passed: 1 passed step(s) in 4.0s, peak 176.0 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "wlwmspppqrqymvwwmqktvqxppzytknrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2: passed: 1 passed step(s) in 0.4s, peak 30.4 MiB (estimated 1m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11: passed: 1 passed step(s) in 1.6s, peak 68.8 MiB (estimated 1m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "qoomyyqmwkykzqzxwtwoytrxmvwytuxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "qmrpkwpssxoupuwvwuoswntypqpkvwnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "tlzxlmzommykznntppvplqrupwysuuwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "uxupswmuovmpwzltozvpwxmzolvkrwro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "lzmsrpnttlxlylsxswvokzszupkmmsmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f: passed: 1 passed step(s) in 58.5s, peak 2.2 GiB (estimated 3m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "qkozryxlxmzsuwlullzurlyoytrzqyml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6: passed: 1 passed step(s) in 2.3s, peak 266.0 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e: passed: 1 passed step(s) in 5.1s, peak 181.7 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "qzpvspqvrlqwpzxxlqulkntmsklmpzvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261202-232002-pr-intake-routing-pa-guava-8921-9f406885: passed: 1 passed step(s) in 8.9s, peak 368.0 MiB (estimated 3m00s, 4.0 GiB); 16 output file(s) changed Applied 16 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "mvmlotzptuqpzqnykvmskwyvvxpsrtln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's continue answers for the PR-intake routing domain run",
+      "body": "D001 (cycle 1) and D002 (cycle 2) of in-the-loop-pr-intake-routing: both continue, because the brief's primary capability expansion, Kafka #24425's concurrency questions, had no attempted method in cycle 1 and still lacks the deterministic-gate experiment on the original classes after cycle 2's monitor-model attempt stopped at the callback's signature.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
+    },
+    {
+      "change_id": "sruurtpsxtuxxpxqromnuulvnmwmnnux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's edits to briefs 46 and 47 into the line",
+      "body": "The advisor's vqovqnpt (advisor-notes, on 59b5259b43b8) changes the queued copies of verification-intake-fast-follow-10 and guided-java-pr-calibration-10 at the user's request: step 1 now submits with prove and says where the comparisons go instead of commissioning the brief with brief_queue.py add, 47's 'Execute through the watcher' becomes 'Running the campaign', and both say the classification brief runs before them. The functional content is unchanged; neither brief has started. The advisor's session manifest conflicted, since both lines had synced that live session (this line by a commit in the default checkout, where its transcript lives); taking one side would have dropped a log a commit's trace line names, so it was re-rendered from the transcript with sync.py sync (566 logs, every trace line bound, adopt-logs clean), and the summaries that sync also rendered were restored from the first parent to keep the merge to the manifest and the four rollups.",
+      "log_sha256": "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496"
     }
   ],
   "logs": {
@@ -1682,12 +1826,6 @@
       "gzip_bytes": 1941557,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/afae1f0712018667a221c7d331d4d82847967a7f36d6133a2eeb06ad2c0f8610.jsonl.gz"
     },
-    "b4fe23411541e8dbcff497ccd713beadf84f367b109d366a04c85324d5219ee9": {
-      "bytes": 13018144,
-      "lines": 6598,
-      "gzip_bytes": 2403925,
-      "url": null
-    },
     "b8dc5a24526ee71d35952ec8fea4a5c9d423b291e19b0e2351ce82970d5ab03c": {
       "bytes": 11623810,
       "lines": 5870,
@@ -1807,6 +1945,12 @@
       "lines": 5099,
       "gzip_bytes": 1913399,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e566e19a0c6a95afd03d0730f590e47c05fa9f99f1ac606047e6e491504e60da.jsonl.gz"
+    },
+    "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496": {
+      "bytes": 13089973,
+      "lines": 6630,
+      "gzip_bytes": 2417482,
+      "url": null
     },
     "eec7b4d9b3da49c57fbd5d369367075cce65b0c11f75ca33d1c0f4366438fcce": {
       "bytes": 8008063,

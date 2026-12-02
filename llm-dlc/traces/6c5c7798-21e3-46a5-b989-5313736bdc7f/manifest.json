@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-02T23:34:04.262Z",
-  "duration_seconds": 1490798,
+  "ended": "2026-12-02T23:39:22.999Z",
+  "duration_seconds": 1491116,
   "stats": {
     "turns": 2461,
-    "api_calls": 10290,
-    "tool_calls": 8949,
-    "tool_errors": 98,
+    "api_calls": 10311,
+    "tool_calls": 8970,
+    "tool_errors": 101,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 25730,
-      "output_tokens": 4074350,
-      "cache_read_input_tokens": 3413914768,
-      "cache_creation_input_tokens": 14185185
+      "input_tokens": 25772,
+      "output_tokens": 4087594,
+      "cache_read_input_tokens": 3419451296,
+      "cache_creation_input_tokens": 14209674
     }
   },
   "tools": {
-    "Bash": 8558,
+    "Bash": 8579,
     "SendMessage": 180,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-02T23:34:04.262Z",
+      "ended": "2026-12-02T23:39:22.999Z",
       "turns": 57,
-      "api_calls": 236,
+      "api_calls": 257,
       "usage": {
-        "input_tokens": 588,
-        "output_tokens": 60850,
-        "cache_read_input_tokens": 40033589,
-        "cache_creation_input_tokens": 225693
+        "input_tokens": 630,
+        "output_tokens": 74094,
+        "cache_read_input_tokens": 45570117,
+        "cache_creation_input_tokens": 250182
       },
-      "peak_context_tokens": 252485
+      "peak_context_tokens": 276974
     }
   ],
   "log": {
-    "sha256": "336ef08b0a514e3a8af18e63348f2cd0ffb0d59082066c28deea00e09a65ea22",
-    "bytes": 155810927,
-    "lines": 92022,
-    "gzip_bytes": 24013545,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/336ef08b0a514e3a8af18e63348f2cd0ffb0d59082066c28deea00e09a65ea22.jsonl.gz"
+    "sha256": "3f2dc963a1e7fa3f8910f161bab9ebdf1b9ccd66c23e9896453e9fe82efc26ed",
+    "bytes": 156194120,
+    "lines": 92235,
+    "gzip_bytes": 24072963,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3f2dc963a1e7fa3f8910f161bab9ebdf1b9ccd66c23e9896453e9fe82efc26ed.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -24644,6 +24644,22 @@
       "summary": "Record the watcher's continue answers for the PR-intake routing domain run",
       "body": "D001 (cycle 1) and D002 (cycle 2) of in-the-loop-pr-intake-routing: both continue, because the brief's primary capability expansion, Kafka #24425's concurrency questions, had no attempted method in cycle 1 and still lacks the deterministic-gate experiment on the original classes after cycle 2's monitor-model attempt stopped at the callback's signature.",
       "log_sha256": "336ef08b0a514e3a8af18e63348f2cd0ffb0d59082066c28deea00e09a65ea22"
+    },
+    {
+      "change_id": "vqovqnptqxpnqvnyvnlpxxzlqyqzkwwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drop the self-commissioning step from briefs 46 and 47, and say where their work goes",
+      "body": "At the user's request (2026-12-02), before the queued briefs verification-intake-fast-follow-10 and guided-java-pr-calibration-10 start: their first step told the domain agent to commission the brief with brief_queue.py add, which the queue had already done, so an agent could have queued itself again. The step now submits the URL list with prove from the checkout's root and says that, from a run's workspace, the comparisons go to the watcher's project queue in the default workspace. Brief 47's heading 'Execute through the watcher' becomes 'Running the campaign', and both briefs now say that the classification brief (and, for 47, the fast follow) runs before them in the queue, instead of leaving it as an open condition. The functional content is unchanged. The same edits are in the analysis copies; verified with diff that both copies of each brief match.",
+      "log_sha256": "3f2dc963a1e7fa3f8910f161bab9ebdf1b9ccd66c23e9896453e9fe82efc26ed"
+    },
+    {
+      "change_id": "sruurtpsxtuxxpxqromnuulvnmwmnnux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's edits to briefs 46 and 47 into the line",
+      "body": "The advisor's vqovqnpt (advisor-notes, on 59b5259b43b8) changes the queued copies of verification-intake-fast-follow-10 and guided-java-pr-calibration-10 at the user's request: step 1 now submits with prove and says where the comparisons go instead of commissioning the brief with brief_queue.py add, 47's 'Execute through the watcher' becomes 'Running the campaign', and both say the classification brief runs before them. The functional content is unchanged; neither brief has started. The advisor's session manifest conflicted, since both lines had synced that live session (this line by a commit in the default checkout, where its transcript lives); taking one side would have dropped a log a commit's trace line names, so it was re-rendered from the transcript with sync.py sync (566 logs, every trace line bound, adopt-logs clean), and the summaries that sync also rendered were restored from the first parent to keep the merge to the manifest and the four rollups.",
+      "log_sha256": "3f2dc963a1e7fa3f8910f161bab9ebdf1b9ccd66c23e9896453e9fe82efc26ed"
     }
   ],
   "logs": {
@@ -27074,6 +27090,12 @@
       "lines": 24819,
       "gzip_bytes": 8275794,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3f29c12bd353ccf3b743a553722ddd9c122904508c2e3a9cd0f5616131f538d0.jsonl.gz"
+    },
+    "3f2dc963a1e7fa3f8910f161bab9ebdf1b9ccd66c23e9896453e9fe82efc26ed": {
+      "bytes": 156194120,
+      "lines": 92235,
+      "gzip_bytes": 24072963,
+      "url": null
     },
     "3f3df799fa577a470c14301a2106a91cbe316f4a9fa70d996b10994d5b34dceb": {
       "bytes": 81324430,
