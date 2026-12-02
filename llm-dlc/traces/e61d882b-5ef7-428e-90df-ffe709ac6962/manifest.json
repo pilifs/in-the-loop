@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-02T19:31:20.934Z",
-  "duration_seconds": 1320817,
+  "ended": "2026-12-02T20:04:08.968Z",
+  "duration_seconds": 1322786,
   "stats": {
     "turns": 464,
-    "api_calls": 4954,
-    "tool_calls": 4348,
+    "api_calls": 4957,
+    "tool_calls": 4350,
     "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111301,
-      "output_tokens": 3073352,
-      "cache_read_input_tokens": 1699821253,
-      "cache_creation_input_tokens": 9719129
+      "input_tokens": 111309,
+      "output_tokens": 3074956,
+      "cache_read_input_tokens": 1700719913,
+      "cache_creation_input_tokens": 9723187
     }
   },
   "tools": {
-    "Bash": 3866,
+    "Bash": 3868,
     "SendMessage": 170,
     "Edit": 92,
     "Read": 69,
@@ -358,24 +358,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-02T19:31:20.934Z",
+      "ended": "2026-12-02T20:04:08.968Z",
       "turns": 12,
-      "api_calls": 170,
+      "api_calls": 173,
       "usage": {
-        "input_tokens": 398,
-        "output_tokens": 116443,
-        "cache_read_input_tokens": 32568195,
-        "cache_creation_input_tokens": 270340
+        "input_tokens": 406,
+        "output_tokens": 118047,
+        "cache_read_input_tokens": 33466855,
+        "cache_creation_input_tokens": 274398
       },
-      "peak_context_tokens": 298201
+      "peak_context_tokens": 302259
     }
   ],
   "log": {
-    "sha256": "cc0b0df9d8a4ad16f6726fa446a458b34256c7e57e26bdeb00c0d0449b24ffa5",
-    "bytes": 84828269,
-    "lines": 41289,
-    "gzip_bytes": 14155245,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/cc0b0df9d8a4ad16f6726fa446a458b34256c7e57e26bdeb00c0d0449b24ffa5.jsonl.gz"
+    "sha256": "4dbb14db5a7a3ba99f03b4884573e7e90901c65d92d0b8ab2a940ffc525eaaec",
+    "bytes": 84861995,
+    "lines": 41313,
+    "gzip_bytes": 14160357,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/4dbb14db5a7a3ba99f03b4884573e7e90901c65d92d0b8ab2a940ffc525eaaec.jsonl.gz"
   },
   "subagents": [
     {
@@ -21800,6 +21800,14 @@
       "summary": "Close what two more reviews found in the third cycle's changes",
       "body": "Two reviewers with no part in the code read the third cycle's changes, from a frozen copy: one the promotion writer and the rehearsal, one the checkpoint, sealing, the detection store and the budget. They reported 17 defects, 12 of them reproduced; 15 are fixed here with tests and 2 are recorded in VF-101 (item 11) with three smaller notes.\n\nThe writer. A session's current log, which its manifest names and no trace line does, was never published by this writer, though the earlier one published it (3 such logs on this line). A subagent's log of a session with no trace line in the range was published and then left out of the sealed inventory and the receipt, because whether it was a member was asked of a fact the promotion itself wrote. The expected set is now a function of Git alone: the snapshots the trace lines name, and the subagents' and current logs listed by the manifests of the range's sessions, which are those a trace line names and those whose manifest the range changed (kinds subagent-log and session-log; the receipt lists the public ones whose address the tree does not give). A withdrawal recorded in an earlier promotion's tag now keeps a log from being published on a machine that has lost the fact, and a tag's withdrawn list is read for logs no trace line names. A manifest that is no JSON object is named and blocks, where it ended every dry run with a traceback. The dry run reads what was made of a log under the rules in use here and no other, offers no earlier cut for a missing log no commit names, and names the tools that judge a promotion when the range changes one. release facts --restore adds everything the archive holds or nothing. A rehearsal's state folder is used by that rehearsal's clone alone: left set elsewhere, every sync.py command refuses and a real promotion no longer reads the rehearsal's records of logs as public.\n\nThe checkpoint. The policy version is 5, so verdicts kept from the earlier reading of a damaged gzip are answers no more. A file placed among the trace files that git could not size stops the checkpoint instead of being judged by its path. After a push whose answer was lost, the repository's view of the remote's develop is set to the commit the remote was seen to hold, so jj counts it immutable. What a push that never left meant to record is dropped when a later push publishes its commit, where a later command wrote a receipt of a push that never happened; a push given up on as unanswered is unknown, not failed. A gzip member after zero padding is opened. The lock between checkpoints says that it waits and gives up after 15 minutes. A log that could not be judged is not sealed. Also: the host's own transfer budget is set in budget.json alone, and a rehearsal removes what a killed one left.\n\nVerified: 12 new tests and 6 extended across test_promotion.py, test_checkpoint.py, test_rehearsal.py, test_workspaces.py and test_transfers.py; reverting three of the checkpoint fixes makes their tests fail. The tests chosen from the change passed, 42 of 42 files, and the four files touched by one later tightening passed again.",
       "log_sha256": "3aa7037d5d30a0b08500421d02897fc5ab9a6e44db1a9eaca2df1d68bea39b60"
+    },
+    {
+      "change_id": "kutpnqkozuqnrwuqmtqzyxkqqslqoquk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "4dbb14db5a7a3ba99f03b4884573e7e90901c65d92d0b8ab2a940ffc525eaaec"
     }
   ],
   "logs": {
@@ -22768,6 +22776,12 @@
       "lines": 16641,
       "gzip_bytes": 6800839,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/4d92e43d1f59c2c2c8e23e076e2029dd199a6287f1851dc1fec5267fbfd6013f.jsonl.gz"
+    },
+    "4dbb14db5a7a3ba99f03b4884573e7e90901c65d92d0b8ab2a940ffc525eaaec": {
+      "bytes": 84861995,
+      "lines": 41313,
+      "gzip_bytes": 14160357,
+      "url": null
     },
     "4e0211dffa68366e339df802a0986266cb47d2e7015475f52ba6d84dd194b75d": {
       "bytes": 745833,
@@ -24408,12 +24422,6 @@
       "lines": 27258,
       "gzip_bytes": 9521503,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/cb94265411ff222fd437b17527a4d189663a684db916a4c9a405a6b7de11c82e.jsonl.gz"
-    },
-    "cc0b0df9d8a4ad16f6726fa446a458b34256c7e57e26bdeb00c0d0449b24ffa5": {
-      "bytes": 84828269,
-      "lines": 41289,
-      "gzip_bytes": 14155245,
-      "url": null
     },
     "cc12a9878234fba82c9e6e5ec752db40386d13725ec4c94513d7884f9c96818a": {
       "bytes": 19357970,

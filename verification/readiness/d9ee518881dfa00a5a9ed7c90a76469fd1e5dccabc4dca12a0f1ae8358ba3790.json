@@ -1,0 +1,102 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "JPI_VIEW"
+  },
+  "rounds": 6,
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "tika-3543 (apache/tika#3543): build tika-core, the two changed parser modules and the standard integration tests, and run the three changed test classes, at the fix and at the parent",
+  "consumer": "tika-3543",
+  "describes": {
+    "batch": "java-pr-intake-2026-11-30",
+    "case": "tika-3543",
+    "project": "https://github.com/apache/tika.git",
+    "pullRequest": "https://github.com/apache/tika/pull/3543",
+    "revisions": {
+      "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799",
+      "parent": "339693b6cf22ddcc868294d0f597b946c967b67c"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-17",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "build": "maven 3.10.0 (the version the pin's .mvn/wrapper names; this machine's tree of it) on Temurin 17.0.21+9 (maven.compiler.release 17), -pl tika-core, tika-parser-microsoft-module, tika-parser-pkg-module and tika-parsers-standard-integration-tests -am, package and dependency:copy-dependencies (runtime)",
+    "tests": "the three test classes the landing changed: MimeTypesReaderTest (tika-core: the packaged registry's 3MF name and supertype), TestContainerAwareDetector and ZipParserTest (the standard integration tests, on the project's fixture test3mf.3mf), at both pins",
+    "kept": "the jars of tika-core, the microsoft, pkg and zip-commons parser modules, and the runtime dependencies of the two changed parser modules; artifacts-SIDE.json says whether the packaged tika-mimetypes.xml is the pin's blob and gives the fixture's blob id",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "script": "tika_task.sh"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/tika.git",
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+    "entries": [
+      "revision:tika@339693b6cf22ddcc868294d0f597b946c967b67c",
+      "revision:tika@5992a150a7fe4f7ee7c04420c70fa4d379095799",
+      "tool:jdk-17",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/tika.git\" CASE_FIX=5992a150a7fe4f7ee7c04420c70fa4d379095799 CASE_PARENT=339693b6cf22ddcc868294d0f597b946c967b67c bash verification/setups/java-pr-intake-2026-11-30/tika_task.sh fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/tika.git\" CASE_FIX=5992a150a7fe4f7ee7c04420c70fa4d379095799 CASE_PARENT=339693b6cf22ddcc868294d0f597b946c967b67c bash verification/setups/java-pr-intake-2026-11-30/tika_task.sh parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 7200,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 3
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json"
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json"
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "90m"
+  }
+}

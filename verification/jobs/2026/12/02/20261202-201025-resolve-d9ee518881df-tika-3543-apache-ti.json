@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261202-201025-resolve-d9ee518881df-tika-3543-apache-ti",
+  "title": "Resolve readiness d9ee518881df: tika-3543 (apache/tika#3543): build tika-core, the two changed parser modules and the standard integration tests, and run the three changed test classes, at the fix and",
+  "description": "Makes the operation in verification/readiness/d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38"
+    ],
+    "paths": [
+      "verification/readiness/d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "tika-3543",
+  "submitted": {
+    "at": "2026-12-02T20:10:25+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-pr-intake-routing-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "2556e9c8ff22a8917af625f9f228d79857292c58"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790.json --receipt verification/readiness/receipts/d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
