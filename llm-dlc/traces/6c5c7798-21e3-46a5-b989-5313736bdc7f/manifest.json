@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-02T23:47:30.735Z",
-  "duration_seconds": 1491604,
+  "ended": "2026-12-03T00:25:03.259Z",
+  "duration_seconds": 1493857,
   "stats": {
-    "turns": 2462,
-    "api_calls": 10318,
-    "tool_calls": 8977,
+    "turns": 2464,
+    "api_calls": 10324,
+    "tool_calls": 8981,
     "tool_errors": 101,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 25788,
-      "output_tokens": 4091255,
-      "cache_read_input_tokens": 3421408186,
-      "cache_creation_input_tokens": 14216872
+      "input_tokens": 25802,
+      "output_tokens": 4092002,
+      "cache_read_input_tokens": 3423120618,
+      "cache_creation_input_tokens": 14219397
     }
   },
   "tools": {
-    "Bash": 8585,
+    "Bash": 8589,
     "SendMessage": 181,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-02T23:47:30.735Z",
-      "turns": 58,
-      "api_calls": 264,
+      "ended": "2026-12-03T00:25:03.259Z",
+      "turns": 60,
+      "api_calls": 270,
       "usage": {
-        "input_tokens": 646,
-        "output_tokens": 77755,
-        "cache_read_input_tokens": 47527007,
-        "cache_creation_input_tokens": 257380
+        "input_tokens": 660,
+        "output_tokens": 78502,
+        "cache_read_input_tokens": 49239439,
+        "cache_creation_input_tokens": 259905
       },
-      "peak_context_tokens": 284172
+      "peak_context_tokens": 286697
     }
   ],
   "log": {
-    "sha256": "539c891ec6a71c2bab92806b663154c3995183e2ae66de70e84cc037e92e15bd",
-    "bytes": 156325754,
-    "lines": 92305,
-    "gzip_bytes": 24094218,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/539c891ec6a71c2bab92806b663154c3995183e2ae66de70e84cc037e92e15bd.jsonl.gz"
+    "sha256": "2ba7e5c18966798677b395eb603efd57e891a10a3bd6f11cd9b11d309dd01666",
+    "bytes": 156371563,
+    "lines": 92351,
+    "gzip_bytes": 24098933,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2ba7e5c18966798677b395eb603efd57e891a10a3bd6f11cd9b11d309dd01666.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -24660,6 +24660,38 @@
       "summary": "Merge the advisor's edits to briefs 46 and 47 into the line",
       "body": "The advisor's vqovqnpt (advisor-notes, on 59b5259b43b8) changes the queued copies of verification-intake-fast-follow-10 and guided-java-pr-calibration-10 at the user's request: step 1 now submits with prove and says where the comparisons go instead of commissioning the brief with brief_queue.py add, 47's 'Execute through the watcher' becomes 'Running the campaign', and both say the classification brief runs before them. The functional content is unchanged; neither brief has started. The advisor's session manifest conflicted, since both lines had synced that live session (this line by a commit in the default checkout, where its transcript lives); taking one side would have dropped a log a commit's trace line names, so it was re-rendered from the transcript with sync.py sync (566 logs, every trace line bound, adopt-logs clean), and the summaries that sync also rendered were restored from the first parent to keep the merge to the manifest and the four rollups.",
       "log_sha256": "3f2dc963a1e7fa3f8910f161bab9ebdf1b9ccd66c23e9896453e9fe82efc26ed"
+    },
+    {
+      "change_id": "urmlmtklunupknnnqksrqqnwmyotyxms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-tika-3543-51f1643fc7a5",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/pr-tika-3543-51f1643fc7a5-urls.md is copied unchanged to verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/pr-tika-3543-51f1643fc7a5-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-tika-3543-51f1643fc7a5-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "2ba7e5c18966798677b395eb603efd57e891a10a3bd6f11cd9b11d309dd01666"
+    },
+    {
+      "change_id": "uxyqkulrkpyukvollkttlussmmzzylmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "2ba7e5c18966798677b395eb603efd57e891a10a3bd6f11cd9b11d309dd01666"
+    },
+    {
+      "change_id": "ktrpztrrmuynnntyuxtszkvlyzmystol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "2ba7e5c18966798677b395eb603efd57e891a10a3bd6f11cd9b11d309dd01666"
+    },
+    {
+      "change_id": "ounokysuntvwopquspkmlwlpuysrwkqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e: passed: 1 passed step(s) in 2m24s, peak 3.8 GiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "2ba7e5c18966798677b395eb603efd57e891a10a3bd6f11cd9b11d309dd01666"
     }
   ],
   "logs": {
@@ -26319,6 +26351,12 @@
       "gzip_bytes": 12350704,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2b99fb1c7ccdea479ffff2ccf85ba8a2380e27d04e6b0ec7d38507f9c71029e6.jsonl.gz"
     },
+    "2ba7e5c18966798677b395eb603efd57e891a10a3bd6f11cd9b11d309dd01666": {
+      "bytes": 156371563,
+      "lines": 92351,
+      "gzip_bytes": 24098933,
+      "url": null
+    },
     "2baac71a63687b8ccfa9e7586e3f8ca6ea950f46d053756435e8252d46533848": {
       "bytes": 74248876,
       "lines": 39557,
@@ -27840,12 +27878,6 @@
       "lines": 65323,
       "gzip_bytes": 17326370,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/534c40d0ed32ff5a0585ab02c792de6b40a303ad242e900edf417120b6dd1729.jsonl.gz"
-    },
-    "539c891ec6a71c2bab92806b663154c3995183e2ae66de70e84cc037e92e15bd": {
-      "bytes": 156325754,
-      "lines": 92305,
-      "gzip_bytes": 24094218,
-      "url": null
     },
     "5413f92ed271f0f58de73c6c661a087ed5a95c863a7a6196d9b0e90089253518": {
       "bytes": 124740689,
