@@ -112,11 +112,16 @@ class ProjectComparison(unittest.TestCase):
             rel = "verification/record.json"
             original = b"{}\n"
             (base / "result.json").write_text(json.dumps({"id": job, "outputs": [
+                {"path": "empty.stderr", "sha256": project_evidence.digest(b""), "bytes": 0},
+                {"path": "invalid.stderr", "sha256": project_evidence.digest(original), "bytes": 0},
                 {"path": rel, "sha256": project_evidence.digest(original), "bytes": len(original)}]}))
             (root / rel).write_text("different")
             patch_file = base / "changes.diff"
             patch_file.write_text(f"--- /dev/null\n+++ b/{rel}\n@@ -0,0 +1 @@\n+{{}}\n")
             self.assertEqual(project_evidence.JobOutput(root, job).output(rel), original)
+            self.assertEqual(project_evidence.JobOutput(root, job).output("empty.stderr"), b"")
+            with self.assertRaisesRegex(project_pr.Problem, "recorded digest"):
+                project_evidence.JobOutput(root, job).output("invalid.stderr")
             patch_file.write_text(patch_file.read_text().replace("+{}", "+[]"))
             with self.assertRaisesRegex(project_pr.Problem, "recorded digest"):
                 project_evidence.JobOutput(root, job).output(rel)

@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-02T23:25:28.418Z",
-  "duration_seconds": 753278,
+  "ended": "2026-12-02T23:45:25.127Z",
+  "duration_seconds": 754474,
   "stats": {
     "turns": 64,
-    "api_calls": 10513,
-    "tool_calls": 25323,
-    "tool_errors": 526,
+    "api_calls": 10581,
+    "tool_calls": 25457,
+    "tool_errors": 528,
     "compactions": 44,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 14128425,
-      "output_tokens": 6191197,
-      "cache_read_input_tokens": 2894631296,
+      "input_tokens": 14148951,
+      "output_tokens": 6215509,
+      "cache_read_input_tokens": 2913411584,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 13629,
-    "exec": 10056,
-    "apply_patch": 1338,
+    "Bash": 13680,
+    "exec": 10124,
+    "apply_patch": 1353,
     "wait": 134,
     "sleep": 119,
     "send_message": 35,
@@ -40,6 +40,7 @@
     "spawn_agent": 2
   },
   "files_touched": [
+    ".gitignore",
     "ARCHITECTURE.md",
     "CLAUDE.md",
     "README.md",
@@ -1511,24 +1512,24 @@
     {
       "index": 44,
       "started": "2026-12-02T22:57:37.482Z",
-      "ended": "2026-12-02T23:25:28.418Z",
+      "ended": "2026-12-02T23:45:25.127Z",
       "turns": 1,
-      "api_calls": 131,
+      "api_calls": 199,
       "usage": {
-        "input_tokens": 198839,
-        "output_tokens": 55089,
-        "cache_read_input_tokens": 25509504,
+        "input_tokens": 219365,
+        "output_tokens": 79401,
+        "cache_read_input_tokens": 44289792,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 257896
+      "peak_context_tokens": 297260
     }
   ],
   "log": {
-    "sha256": "29f95d56404147120755a0af0ce3dd3a3e4e29d0d4cd37c6490b26a7252e31db",
-    "bytes": 171149448,
-    "lines": 82481,
-    "gzip_bytes": 31187057,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/29f95d56404147120755a0af0ce3dd3a3e4e29d0d4cd37c6490b26a7252e31db.jsonl.gz"
+    "sha256": "04d5d5059af15a92ef2c3823ea3f5a2df15dba04f8bd280c6396940d51793530",
+    "bytes": 171663204,
+    "lines": 82958,
+    "gzip_bytes": 31259735,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/04d5d5059af15a92ef2c3823ea3f5a2df15dba04f8bd280c6396940d51793530.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6256,20 +6257,20 @@
       "log_sha256": "b71fd6133a5b5f7488863f0f1ec3380e5358af96c1f955388e32afc136089cb2"
     },
     {
-      "change_id": "pquppxvqkuzmsmxryowunqkrspvomruu",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "29f95d56404147120755a0af0ce3dd3a3e4e29d0d4cd37c6490b26a7252e31db"
-    },
-    {
       "change_id": "vspmqwulxxpxwoowywzpywqqomyxqumu",
       "commit_id": null,
       "immutable": false,
       "summary": "Retry parent identity with observed startup (verification pending)",
       "body": "Job 20261202-232002-pr-intake-routing-pa-guava-8921-9f406885 uses the original Guava caller, parent JRE artifact, Temurin 17.0.10+7, chain domain and independent oracle. The first strict invocation captures the original Throwables initializer on a JVM. The target must reproduce its class and state digests on a second capture and bind the original JVM controls before the narrower result qualifies. The original cold-start question retains its first stop.\n\nVerified both setup-bound JARs, the JDK release and every input digest, and recompiled the original public caller to the bytecode hashes of its prior strict attempt. The job manifest passed admission and the three selected Python suites passed.",
       "log_sha256": "29f95d56404147120755a0af0ce3dd3a3e4e29d0d4cd37c6490b26a7252e31db"
+    },
+    {
+      "change_id": "vpzvmxkwxllnyxrlkuwlovytutrsssry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the strict parent proof under its recorded JVM startup",
+      "body": "On Guava #8921 the original parent caller returns the identical terminal exception for every chain depth from zero through eight under the recorded Throwables initializer state. Two captures matched on Temurin 17.0.10+7. The standard target verified the original predicate in strict mode with complete bounds, a non-vacuity check and nine independent JVM controls. The earlier cold-start stop and the landed-only historical proof remain separately visible.\n\nPublication checks both state digests, the original class, caller, ordered JARs, JDK, unchanged claim and controls against the sealed job. Empty diagnostic streams can be recovered from their exact size and SHA-256. The public report retains the original capture, canonical target records and first publication stop. The proof job passed in 8.9 seconds. Altering the caller, state or initializer digest was rejected, and withholding the lookup control left the result open.\n\nAll 91 affected Python suites passed, 89 through changed selection and two additionally selected by tracking the full target records. The evaluator reproduced 26 publications, 217 links, 33 historical source records and all 20 collector outputs from the three new jobs. The ten original PRs retain their original historical denominators.",
+      "log_sha256": "04d5d5059af15a92ef2c3823ea3f5a2df15dba04f8bd280c6396940d51793530"
     }
   ],
   "logs": {
@@ -6290,6 +6291,12 @@
       "lines": 12823,
       "gzip_bytes": 4212894,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/03e3b96520ce27fa1c600f619bcfb685bedcb70e81ccc3aa80711ed7feb1f06d.jsonl.gz"
+    },
+    "04d5d5059af15a92ef2c3823ea3f5a2df15dba04f8bd280c6396940d51793530": {
+      "bytes": 171663204,
+      "lines": 82958,
+      "gzip_bytes": 31259735,
+      "url": null
     },
     "04e535a6163c3b0452b9735a4403919494cb8d6c66a09f001071585d42ad3065": {
       "bytes": 106884914,

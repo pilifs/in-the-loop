@@ -235,8 +235,12 @@ def main():
             for side, row in measurements["sides"].items()}
     inspections = totals["additionalInspections"]
     inspection_attempts = {a["job"]:a for item in inspections for a in item["attempts"]}
-    costs["bytecodeInspectionAttempts"] = len(inspection_attempts)
-    costs["bytecodeInspectionWallSeconds"] = sum(a.get("wallSeconds") or 0 for a in inspection_attempts.values())
+    startup = next((i for i in inspections if i["method"] == "strict bytecode after observed initialization"), {})
+    startup_jobs = {a["job"] for a in startup.get("attempts", [])}
+    costs["bytecodeInspectionAttempts"] = len(inspection_attempts.keys() - startup_jobs)
+    costs["bytecodeInspectionWallSeconds"] = sum(a.get("wallSeconds") or 0 for j, a in inspection_attempts.items() if j not in startup_jobs)
+    costs["conditionalStartupAttempts"] = len(startup_jobs)
+    costs["conditionalStartupWallSeconds"] = sum(inspection_attempts[j].get("wallSeconds") or 0 for j in startup_jobs)
     costs["heldOutPackagingAttempts"] = packaged_test["attempts"]
     linked_trials = totals.get("linkedCallerAttempts", [])
     costs["linkedCallerAttempts"] = len(linked_trials)
@@ -270,7 +274,7 @@ def main():
                 or any(r["attempts"][-1].get("status")!="passed" or r["freshMatched"] != r["freshMeasurements"] for r in active)
                 or right_jdk.get("presented") != "17.0.21+9" or not positive["latest"] or tr.get("primaryOutcome")!="covered"
                 or packaged_test["status"] != "established"
-                or {r["id"]:r["status"] for r in inspections} != {"landed-word-read-guard":"established",
+                or {r["id"]:r["status"] for r in inspections if r is not startup} != {"landed-word-read-guard":"established",
                                                                   "disconnect-monitor-admission":"unsupported"}):
             raise SystemExit("The current measurement jobs or registered controls still require attention.")
         expected = {"genuine-leave-last", "genuine-leave-with-peer", "genuine-leave-control",
@@ -279,6 +283,9 @@ def main():
                 or any(q["verdict"] not in ("established", "refuted") or not q["receipt"] or
                        set(q["values"]) != {"parent", "fix"} for q in result["linkedCallerEvidence"])):
             raise SystemExit("The linked original-JVM questions or controls remain open.")
+        if (startup.get("status") not in ("established", "open") or not startup.get("receipt")
+                or (startup["status"] == "open" and not startup.get("firstOperation"))):
+            raise SystemExit("The startup-conditioned target still needs its original receipt or first checker stop.")
     write(HERE/"results.json",result)
     render(result)
     print(json.dumps({"originals":len(members),"historical":totals["populations"],"fresh":costs["freshCallerStates"],
@@ -296,12 +303,13 @@ def render(data):
     lines=["# PR intake classification and evidence routing","","## Product behavior","",
            "The watcher classifies the original Git trees before admitting work. An explained source disposition can publish with zero behavioral claims. A module that attaches a Maven test JAR can route its test classes and resources to a focused consumer check. Admission checks the role-specific JDK and artifact identity.","",
            "A reassessment can recover a missing caller or plan from the selected commit and requalify each claim on its own subject. A blocked input keeps its first stop while the other positions proceed. The review distinguishes finite observations, artifact checks, method eligibility and strict proofs on each side.","",
+           "A new case-owned caller can now test a narrower question on the original deployments. The publisher checks both side predictions against an independent control. A strict retry can also bind an original initializer to two matching JVM captures. Its receipt and counts retain the startup premise.","",
            "## Original ten comparisons","",f"All ten original input positions are accounted for. The classifier ran without the checkout or network. The subsequent reassessment explicitly reused the November plans after freezing the decisions. {costs['sourceCompletions']} source dispositions finished without an upstream build or proof job.","",
            "| PR | Changed subjects | Primary outcome | Fresh matching histories |","|---|---|---|---:|"]
     for r in data["originals"]:
         org,repo_name,_,number=r["url"].rsplit("/",3)
         lines.append(f"| [{repo_name} #{number}]({href(r['review'])}) | {', '.join(r['subjects'])} | {r['primary']} | {r['freshMatched']} |")
-    lines += ["", "Seventeen of the 43 established original predictions concern the repository test, documented contract, published test library or CI configuration. The remaining 26 concern finite product behavior.", "", "Of 47 original questions, 43 were established on their registered finite histories and four remain open. Of six additional questions, five were established and one remains open. Each of the ten general obligations stays open. The strict product-proof count is one landed side, zero parent sides and zero paired proofs.","",
+    lines += ["", "Seventeen of the 43 established original predictions concern the repository test, documented contract, published test library or CI configuration. The remaining 26 concern finite product behavior.", "", "Of 47 original questions, 43 were established on their registered finite histories and four remain open. Of six additional questions, five were established and one remains open. Each of the ten general obligations stays open. The historical strict product-proof count is one landed side, zero parent sides and zero paired proofs.","",
               f"The seven caller jobs matched {sum(r['freshMatched'] for r in data['originals'])} registered histories, including their unchanged controls. Across {costs['freshCallerAttempts']} attempts, {costs['freshCallerStates'].get('failed',0)} failed. Their summed measured execution time was {costs['freshCallerWallSeconds']:.1f} seconds. The original 18 attempts include five historical failures.","",
               "Kafka #24425 retains four open questions about replacement ownership, intermediate partition accounting during replacement, exceptional notification and generation-bound record ownership. The original recorder covered completed operations. The concurrent replacement objective remains incomplete.",""]
     for check in data["accounting"]["additionalInspections"]:
@@ -335,7 +343,7 @@ def render(data):
     lines += ["The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. "
               "The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.","",
               "Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. "
-              "The retained strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The parent still stops at the three-argument Class.forName in Throwables.getJla.",""]
+              "The original strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The cold-start parent check stops at the three-argument Class.forName in Throwables.getJla.",""]
     lines += ["## New observations inside the original calls", "",
               "Each child ran on the same two deployments as its wider question. Its registration identifies the inputs, expected values, falsifier and independent control.", ""]
     for q in data["accounting"].get("linkedCallerQuestions", []):
@@ -349,6 +357,23 @@ def render(data):
     lines += [f"The linked callers used {costs['linkedCallerAttempts']} job attempts and "
               f"{costs['linkedCallerWallSeconds']:.1f} seconds of measured execution time. "
               "These observations have their own question and control counts in the result index.", ""]
+    for check in data["accounting"]["additionalInspections"]:
+        if check["method"] != "strict bytecode after observed initialization" or not check.get("receipt"):
+            continue
+        base = ROOT / check["case"]
+        lines += ["## Guava parent identity after observed initialization", ""]
+        if check["status"] == "established":
+            lines += [f"The native checker established terminal identity at depths 0–8 on parent {check['jdk']} "
+                      f"under the recorded initializer state. A second JVM capture matched the state and original class bytes, "
+                      f"and all {check['originalJvmControls']} independent original-JVM controls passed. "
+                      f"[Strict target receipt]({os.path.relpath(base / check['targetReceipt'], repo)})", ""]
+        else:
+            for side, stops in check.get("firstOperation", {}).items():
+                lines += [f"The {side} target remains open. " + ". ".join(f"{op} — {why}" for op, why in stops.items()) + ".", ""]
+        lines += ["This target has an explicit initializer-state premise. The original cold-start parent stop and "
+                  "landed proof stay in the historical totals. "
+                  f"[First capture]({os.path.relpath(base / check['capture'], repo)}) · "
+                  f"[Original parent stop]({os.path.relpath(base / check['priorReceipt'], repo)})", ""]
     t=data["tika"]
     lines += ["## Held-out mixed change and controls","",f"Tika #3543 has primary status **{t['primary']}**. Its registered caller separately reads the packaged MIME registry, calls OPCPackageDetector on the original 3MF fixture, and checks an independent ZIP control. ZipParser metadata is still open. "
               f"[Tika review]({href(t['review'])})","",
@@ -371,6 +396,18 @@ def render(data):
               "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess packaging-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json --reuse-from 56010b5ded8a0a1531f3b3bdf0ace37b2c22f144",
               "python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled","```","",
               f"[Ordered pins]({href('pins.json')}) · [Frozen decisions]({href('generation.json')}) · [Supplemental job registration]({href('register.py')}) · [Crosswalk, costs and receipts]({href('results.json')})",""]
+    manifests = {str(Path(q["registration"]).parents[1]/"jobs.manifest.json") for q in data["linkedCallerEvidence"]}
+    startup_case = next((r["case"] for r in data["accounting"]["additionalInspections"]
+                         if r["method"] == "strict bytecode after observed initialization"), None)
+    if startup_case:
+        manifests.add(link(ROOT / startup_case / "startup-target.manifest.json"))
+    lines += ["Submit a recorded caller or startup check with `python3 jobs/pipeline.py submit --manifest FILE`. "
+              "The job identity is stable on repeated submission.", ""]
+    for manifest in sorted(manifests):
+        path = (HERE / manifest).resolve()
+        description = load(path)["title"]
+        lines.append(f"- [{description.rstrip('.')}]({href(manifest)})")
+    lines.append("")
     page.write_text("\n".join(lines))
 
 

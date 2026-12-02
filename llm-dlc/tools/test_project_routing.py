@@ -34,6 +34,19 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 
 class Routes(unittest.TestCase):
+    def test_recorded_initializer_requires_the_same_original_bytes_and_one_engine_state(self):
+        from project_startup_qualification import records_state
+        owner, original, state = "example.Registry", "1" * 64, "2" * 64
+        entry = {"basis": "engine", "kind": "library", "id": f"observed-initializer:{owner}:{original}:{state}"}
+        def matches(assumptions, code=original, snapshot=state):
+            return records_state({"assumptions": assumptions}, owner, code, snapshot)
+        self.assertTrue(matches([{"kind": "platform"}, entry]))
+        self.assertFalse(matches([entry], code="3" * 64))
+        self.assertFalse(matches([entry], snapshot="4" * 64))
+        self.assertFalse(matches([{**entry, "basis": "user"}]))
+        self.assertFalse(matches([entry, {**entry, "id": entry["id"].replace("Registry", "Other")}]))
+        self.assertFalse(matches([]))
+
     def test_linked_caller_registers_a_distinct_control_and_parent_on_its_pinned_subject(self):
         from project_observations import linked_questions, linked_verdicts
         plan = {"claims": [{"id": "owner", "subjectId": "runtime"}]}

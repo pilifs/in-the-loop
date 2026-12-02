@@ -251,8 +251,18 @@ def render(review):
                 lines.append(f"- {side} · " + ". ".join(stops.values()) + ".")
         links = f"[Registered question]({inspection['registration']})"
         if inspection.get("receipt"):
-            links += f" · [Class-file result]({inspection['receipt']})"
+            label = "Target result" if inspection["method"] == "strict bytecode after observed initialization" else "Class-file result"
+            links += f" · [{label}]({inspection['receipt']})"
+        if inspection.get("capture"):
+            links += f" · [First JVM capture]({inspection['capture']})"
+        if inspection.get("targetReceipt"):
+            links += f" · [Strict target and original controls]({inspection['targetReceipt']})"
+        if inspection.get("priorReceipt"):
+            links += f" · [Original cold-start stop]({inspection['priorReceipt']})"
         lines += ["", links]
+        for attempt in inspection.get("attempts", []):
+            if attempt.get("firstBlocker"):
+                lines += ["", f"Job `{attempt['job']}` · {attempt['firstBlocker']}"]
     for caller in review.get("linkedCallers", []):
         lines.extend(["", caller["scope"], "", "| Linked question | Scope | Original JVM verdict |",
                       "|---|---|---|"])
@@ -419,6 +429,11 @@ def rollup(root, members):
         linked_summary = {"linkedCallerQuestions": rows, "linkedCallerAttempts": list(linked_jobs.values()),
                           "linkedCallerVerdicts": {role: dict(Counter(q["verdict"] for q in rows if q["role"] == role))
                                                    for role in ("Narrower obligation", "Control")}}
+    conditional = [check for _, check in inspections.values() if check["method"] == "strict bytecode after observed initialization"]
+    if conditional:
+        counts = Counter(side for check in conditional if check["status"] == "established" and check.get("targetReceipt")
+                         and check.get("capture") and check.get("subject") == "shipped-runtime" for side in check["sides"])
+        linked_summary["strictProductProofsAfterObservedStartup"] = {s: counts[s] for s in ("parent", "fix", "paired")}
     return {"schema":"project-routing-rollup/v1", **linked_summary, "received":len(members),"positions":positions,
             "classified":sum(row["route"] not in ("unknown","open") for row in positions),
             "scopedOutOfRuntimeProof":sum(bool(row["subjects"]) and all(s in ("documentation","ci-build","repository-test",

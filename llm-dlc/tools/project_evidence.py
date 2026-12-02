@@ -219,6 +219,9 @@ class JobOutput:
         item = self.outputs.get(name)
         if not item or not item.get("sha256") or not job_setup.inside(name):
             raise project_pr.Problem(f"{self.receipt['id']} records no output digest for {name}")
+        # A collector patch has no content hunk for a newly created, empty stream.
+        if item.get("bytes") == 0 and item["sha256"] == digest(b""):
+            return b""
         # A later result can replace the applied file. Only the collector's own digest decides.
         for path in (self.directory / "outputs" / name, Path(name)):
             data = self.read(path)

@@ -319,6 +319,13 @@ def attach_inspection(root, pair, review, view):
                        wallSeconds=(receipt.get("usage") or {}).get("wallSeconds"))
         if receipt["status"] != "passed" or (receipt.get("fulfillment") or {}).get("state") != "fulfilled":
             attempt["firstBlocker"] = next(iter(receipt.get("attention", [])), "the inspection job did not fulfill its outputs")
+            if request["method"] == "strict bytecode after observed initialization":
+                from project_startup_qualification import retain
+                stopped = retain(directory, root, source, job) / "result.json"
+                if stopped.relative_to(root).as_posix() in source.outputs:
+                    raw_stop = load(stopped)
+                    if raw_stop.get("job") == job and raw_stop.get("firstOperation"):
+                        attempt.update(firstBlocker=raw_stop["firstOperation"], receipt=str(stopped.relative_to(directory)))
             continue
         at_source = original_bytes(root, receipt["sourceCommit"], registration.relative_to(root))
         if digest(at_source) != seal:
@@ -333,7 +340,11 @@ def attach_inspection(root, pair, review, view):
                 or data.get("registrationSha256") != seal
                 or any(data.get(k) != request[k] for k in ("url", "assessment", "id", "revisions", "artifacts", "readiness"))):
             raise project_pr.Problem("the class-file observation does not bind its registration and original artifacts")
-        if request["method"] == "monitor eligibility":
+        verified = {}
+        if request["method"] == "strict bytecode after observed initialization":
+            from project_startup_qualification import qualify as qualify_startup
+            verified = qualify_startup(root, directory, request, data, source, review)
+        elif request["method"] == "monitor eligibility":
             checks = data.get("sides", {})
             if (data.get("status") != "unsupported" or set(checks) != set(request["sides"])
                     or any(set(c.get("firstOperation", {})) != {"counter", "synchronized-map"}
@@ -374,6 +385,7 @@ def attach_inspection(root, pair, review, view):
         attempt["receipt"] = path.relative_to(directory).as_posix()
         if job == selection["current"]:
             inspection.update(status=data["status"], receipt=attempt["receipt"], job=job, sha256=digest(raw))
+            inspection.update(verified)
             if data["status"] == "unsupported":
                 inspection["firstOperation"] = {side: row["firstOperation"] for side, row in data["sides"].items()}
         if not any(q.get("priorVerdict") for q in review["claims"]):

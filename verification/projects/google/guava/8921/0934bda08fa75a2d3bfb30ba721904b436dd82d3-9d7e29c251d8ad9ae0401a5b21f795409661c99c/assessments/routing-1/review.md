@@ -2,11 +2,19 @@
 
 Defer the legacy stack-trace lookup until its public API is used
 
-**Primary outcome — established.** the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)
+**Primary outcome — established.** The original cold-start parent proof still stops in Class.forName. A target conditioned on observed initialization has an extra premise. Lookup timing and a paired cold-start proof retain their own results.
 
 | Subject | Consumer | Selected method |
 |---|---|---|
 | shipped-runtime | callers of the shipped API | original-jvm |
+
+**Strict bytecode after observed initialization — established.** On the original parent JRE artifact, getRootCause returns the identical terminal object at every chain length from zero through eight when Throwables initializes to its independently recorded state.
+
+Temurin 17.0.10+7, the original caller and parent JAR, one Exception terminal and zero through eight enclosing Exception objects. Native strict mode with unwind 32 and maximum array length 96. A fresh JVM captures the original Throwables initializer; a second capture in the target must match its class bytes and state digest.
+
+Independent control — The original chain driver checks predicate, terminal reference identity and the single-throwable control on all nine inputs. The exact-image public lookup and its independent direct bootstrap control must also qualify.
+
+[Registered question](bytecode-question.json) · [Target result](inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/result.json) · [First JVM capture](inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/capture.json) · [Strict target and original controls](inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/result.json) · [Original cold-start stop](../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json)
 
 Identify the caught bootstrap lookup exception at Guava’s original getJla call on the exact observation JDK.
 

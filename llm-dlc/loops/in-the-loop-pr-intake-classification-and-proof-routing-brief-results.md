@@ -6,6 +6,8 @@ The watcher classifies the original Git trees before admitting work. An explaine
 
 A reassessment can recover a missing caller or plan from the selected commit and requalify each claim on its own subject. A blocked input keeps its first stop while the other positions proceed. The review distinguishes finite observations, artifact checks, method eligibility and strict proofs on each side.
 
+A new case-owned caller can now test a narrower question on the original deployments. The publisher checks both side predictions against an independent control. A strict retry can also bind an original initializer to two matching JVM captures. Its receipt and counts retain the startup premise.
+
 ## Original ten comparisons
 
 All ten original input positions are accounted for. The classifier ran without the checkout or network. The subsequent reassessment explicitly reused the November plans after freezing the decisions. 2 source dispositions finished without an upstream build or proof job.
@@ -25,7 +27,7 @@ All ten original input positions are accounted for. The classifier ran without t
 
 Seventeen of the 43 established original predictions concern the repository test, documented contract, published test library or CI configuration. The remaining 26 concern finite product behavior.
 
-Of 47 original questions, 43 were established on their registered finite histories and four remain open. Of six additional questions, five were established and one remains open. Each of the ten general obligations stays open. The strict product-proof count is one landed side, zero parent sides and zero paired proofs.
+Of 47 original questions, 43 were established on their registered finite histories and four remain open. Of six additional questions, five were established and one remains open. Each of the ten general obligations stays open. The historical strict product-proof count is one landed side, zero parent sides and zero paired proofs.
 
 The seven caller jobs matched 36 registered histories, including their unchanged controls. Across 8 attempts, 1 failed. Their summed measured execution time was 33.0 seconds. The original 18 attempts include five historical failures.
 
@@ -47,7 +49,7 @@ The monitor explorer checked the original disconnect callback on both Kafka revi
 
 The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.
 
-Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. The retained strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The parent still stops at the three-argument Class.forName in Throwables.getJla.
+Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. The original strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The cold-start parent check stops at the three-argument Class.forName in Throwables.getJla.
 
 ## New observations inside the original calls
 
@@ -75,6 +77,12 @@ Each child ran on the same two deployments as its wider question. Its registrati
 
 The linked callers used 2 job attempts and 7.4 seconds of measured execution time. These observations have their own question and control counts in the result index.
 
+## Guava parent identity after observed initialization
+
+The native checker established terminal identity at depths 0–8 on parent 17.0.10+7 under the recorded initializer state. A second JVM capture matched the state and original class bytes, and all 9 independent original-JVM controls passed. [Strict target receipt](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/result.json)
+
+This target has an explicit initializer-state premise. The original cold-start parent stop and landed proof stay in the historical totals. [First capture](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/capture.json) · [Original parent stop](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json)
+
 ## Held-out mixed change and controls
 
 Tika #3543 has primary status **covered**. Its registered caller separately reads the packaged MIME registry, calls OPCPackageDetector on the original 3MF fixture, and checks an independent ZIP control. ZipParser metadata is still open. [Tika review](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/review.md)
@@ -100,3 +108,9 @@ python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled
 ```
 
 [Ordered pins](../../verification/experiments/pr-intake-routing/pins.json) · [Frozen decisions](../../verification/experiments/pr-intake-routing/generation.json) · [Supplemental job registration](../../verification/experiments/pr-intake-routing/register.py) · [Crosswalk, costs and receipts](../../verification/experiments/pr-intake-routing/results.json)
+
+Submit a recorded caller or startup check with `python3 jobs/pipeline.py submit --manifest FILE`. The job identity is stable on repeated submission.
+
+- [Read the original share-session cache from a second thread inside a genuine departure callback and again after it returns](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/jobs.manifest.json)
+- [Identify the caught bootstrap lookup exception at Guava’s original getJla call on the exact observation JDK](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/jobs.manifest.json)
+- [Check Guava parent terminal identity with observed JVM initialization](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/startup-target.manifest.json)

@@ -136,6 +136,8 @@ Supplemental class-file questions bind the original provider and readiness recei
 
 A reopened assessment can register a new public caller under `callers/NAME/`. Its finite questions name their original obligations, routed subject, domain, falsifier and independent control. The job runs the case-owned caller on the original ordered classpaths and observation JDK. [Caller registration](verification/experiments/pr-intake-routing/register.py)
 
+A strict target can retry the same predicate under a recorded initializer state. The first capture supplies the state digest. The target repeats the capture on the original JVM and checks the admitted inputs with its original oracle. Publication binds both attempts to the initializer class, caller bytes, ordered dependency and JDK. The review keeps this conditional result alongside the original cold-start result. [Startup target qualification](llm-dlc/tools/project_startup_qualification.py)
+
 The test-cost writer projects the source tree, the frozen historical measurements and exact tier decisions, and the immutable test attempts under `verification/test-costs/`. A Proof Workflow workspace named `proof-line-…` writes its working projection under `verification/.state/`. The landing writer refreshes the public `lib/tests/costs.json` after integrating source edits. Both the Rust and Python tier readers accept the workspace projection. [Test costs](lib/README.md#tests)
 
 | Question | First record to read |

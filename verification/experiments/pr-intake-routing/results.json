@@ -1025,6 +1025,11 @@
         "established": 2
       }
     },
+    "strictProductProofsAfterObservedStartup": {
+      "parent": 1,
+      "fix": 0,
+      "paired": 0
+    },
     "received": 10,
     "positions": [
       {
@@ -1300,10 +1305,54 @@
             "synchronized-map": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V"
           }
         }
+      },
+      {
+        "case": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1",
+        "id": "parent-terminal-after-observed-initialization",
+        "method": "strict bytecode after observed initialization",
+        "statement": "On the original parent JRE artifact, getRootCause returns the identical terminal object at every chain length from zero through eight when Throwables initializes to its independently recorded state.",
+        "domain": "Temurin 17.0.10+7, the original caller and parent JAR, one Exception terminal and zero through eight enclosing Exception objects. Native strict mode with unwind 32 and maximum array length 96. A fresh JVM captures the original Throwables initializer; a second capture in the target must match its class bytes and state digest.",
+        "basis": "The independent flight recording identifies the exact missing bootstrap class on the original public path. The stock JVM supplies the initializer state for the symbolic target, and a separate original-JVM control checks terminal identity at each admitted depth.",
+        "falsifier": "A different returned reference at any admitted depth refutes the predicate. A missing or different capture, JDK, provider, bound or original control leaves the target open.",
+        "sides": [
+          "parent"
+        ],
+        "control": {
+          "statement": "The original chain driver checks predicate, terminal reference identity and the single-throwable control on all nine inputs. The exact-image public lookup and its independent direct bootstrap control must also qualify."
+        },
+        "parentQuestions": [
+          "bounded-chains"
+        ],
+        "limitation": "The original cold-start parent proof still stops in Class.forName. A target conditioned on observed initialization has an extra premise. Lookup timing and a paired cold-start proof retain their own results.",
+        "status": "established",
+        "registration": "bytecode-question.json",
+        "attempts": [
+          {
+            "job": "20261202-232002-pr-intake-routing-pa-guava-8921-9f406885",
+            "state": "recorded-elsewhere",
+            "status": "passed",
+            "receiptSha256": "ea9cf7500d13c3a1c1148b5ac0071b679f7695448b5df95bf1fd9da4b0977f2a",
+            "sourceCommit": "a70be71d95d6e4b0aca4897bb798b490d8e42585",
+            "wallSeconds": 8.9,
+            "receipt": "inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/result.json"
+          }
+        ],
+        "receipt": "inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/result.json",
+        "job": "20261202-232002-pr-intake-routing-pa-guava-8921-9f406885",
+        "sha256": "39b9e4da17fcf78b93748f06aa41f9d080e3c9f92f9c264e77684474529c83b2",
+        "priorReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json",
+        "capture": "inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/capture.json",
+        "subject": "shipped-runtime",
+        "targetReceipt": "inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/result.json",
+        "initializer": "com.google.common.base.Throwables",
+        "stateSha256": "620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002",
+        "classSha256": "0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046",
+        "originalJvmControls": 9,
+        "jdk": "17.0.10+7"
       }
     ],
     "inspectionJobs": {
-      "passed": 2
+      "passed": 3
     }
   },
   "crosswalk": [
@@ -4562,6 +4611,8 @@
     ],
     "bytecodeInspectionAttempts": 2,
     "bytecodeInspectionWallSeconds": 2.0,
+    "conditionalStartupAttempts": 1,
+    "conditionalStartupWallSeconds": 8.9,
     "heldOutPackagingAttempts": [
       {
         "job": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
