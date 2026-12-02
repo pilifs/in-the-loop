@@ -10,7 +10,7 @@ The final audit matched 621 retained files to their collector digests. All 50 re
 
 ## Results that changed the interpretation
 
-- JUnit #6281 distinguishes two cleanup APIs. On the landed revision, cancellation in the first before-each callback skipped the annotated after-each method. The ordinary lifecycle and cancellation inside the running test remained controls. The review separately evaluates an extension after-each callback.
+- JUnit #6281 accounts for both refuted brief predictions. Each expected an annotated `@AfterEach` after cancellation in a `BeforeEachCallback`, before the annotated lifecycle phase was entered. The q5 follow-up observed the extension's `AfterEachCallback`. Upstream's phase rules explain both refutations as claim errors. [Contract check and corrected expectations](../../verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/hints.md)
 - Jackson Core #1838 emitted the expected benign JSON on both pins. The parent requested pre-quoted bytes for both fields and values and also consulted raw field-name text. The original exact callback prediction and the narrower positive request claim are both retained.
 - Vavr #3353 separates acquisition, iterator consumption and stream production. The first fixture counted stream production inside a probe. The replacement counts calls to the public iterator's next method itself.
 - Jackson Core #1818 preserved an exact decimal readback and then lost a unit converting the same token to a long on the landed revision. The positive 2⁶³ boundary also saturated in the registered decimal-first history.
