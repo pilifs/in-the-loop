@@ -1,0 +1,3154 @@
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/capture.json
+@@ -0,0 +1,213 @@
++{
++  "argv": [
++    "prove",
++    "PublicCaller#terminalIsRoot(int)",
++    "--classes",
++    "/tmp/tmp735dj2r0/caller",
++    "--classpath",
++    "/home/filip/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "links >= 0 && links <= 8",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json",
++    "--observed-initializer",
++    "com.google.common.base.Throwables",
++    "--work",
++    "/tmp/tmp735dj2r0/capture"
++  ],
++  "exitCode": 0,
++  "outcomes": [
++    {
++      "wire_version": 1,
++      "verdict": "verified",
++      "target": "PublicCaller#terminalIsRoot(int)",
++      "domain": "links: int",
++      "assume": "links >= 0 && links <= 8",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.3 s; loops unwound 32 times with unwinding assertions",
++      "problem": null,
++      "statement": "/tmp/tmp735dj2r0/capture/harness/PropertyHarness.java",
++      "findings": [],
++      "output": "✓ PublicCaller#terminalIsRoot(int) satisfies `result` on every input where links >= 0 && links <= 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.3 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: terminalIsRoot(links=4) reaches the calls\n",
++      "work": "/tmp/tmp735dj2r0/capture",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 2.306194835,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 11,
++          "merges": 0,
++          "solver_calls": 10,
++          "solving_seconds": 0.000111021,
++          "gates_evaluated": 304,
++          "evaluating_seconds": 8.425e-06,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 578,
++          "clauses": 1899,
++          "seconds": 0.006168935,
++          "loading_seconds": 0.00018432,
++          "decoding_seconds": 4.4114e-05,
++          "encoding_seconds": 0.000278703,
++          "witness_seconds": 0.0,
++          "assumed": [
++            "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
++          ]
++        },
++        "gap_mode": "strict",
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 57.703,
++            "seconds": 0.006,
++            "ended": "verified",
++            "ending": "verified",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.006,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 578,
++              "clauses": 1899
++            }
++          },
++          {
++            "checker": "native",
++            "purpose": "probe",
++            "stage": null,
++            "budget_seconds": 57.694,
++            "seconds": 0.002,
++            "ended": "violation",
++            "ending": "counterexample",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.002,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 160,
++              "clauses": 442
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 2.322,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.008,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 2.313
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "links",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "links: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "links >= 0 && links <= 8",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++            "basis": "engine",
++            "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": true
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "17.0.10"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null,
++        "vacuity": {
++          "status": "non-vacuous",
++          "basis": "probe",
++          "text": "Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).",
++          "witness": "terminalIsRoot(links=4)"
++        }
++      }
++    }
++  ],
++  "diagnostic": ""
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/result.json
+@@ -0,0 +1,34 @@
++{
++  "schema": "project-bytecode-observation/v1",
++  "job": "20261202-232002-pr-intake-routing-pa-guava-8921-9f406885",
++  "registrationSha256": "107b10007d54fc67cf07127d4999b0abff1f8c8274b20176b49121b35c9c92f4",
++  "url": "https://github.com/google/guava/pull/8921",
++  "assessment": "routing-1",
++  "revisions": {
++    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
++  },
++  "id": "parent-terminal-after-observed-initialization",
++  "artifacts": {
++    "parent": {
++      "path": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++      "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++    },
++    "fix": {
++      "path": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++      "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++    }
++  },
++  "readiness": "e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513",
++  "jdkReleaseSha256": "d2ee1f4516897bd9ed3cbb436c913c6482cf59b3b73ed1affece1f5da4301d8f",
++  "status": "established",
++  "captureSha256": "31b7b7a0185c5b1d5882633126a04e4c079e42d4e6775fc4b75be4c2cc656686",
++  "classSha256": "0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046",
++  "stateSha256": "620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002",
++  "targetReceipt": "target/20261202T232958Z-eef753a2/result.json",
++  "callerJarSha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++  "callerClasses": {
++    "PublicCaller$Counter.class": "c58fc662e0961f6726d4f81b48a937a795afa331f0d22d4466475ef71aa14102",
++    "PublicCaller.class": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70"
++  }
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/completion.json
+@@ -0,0 +1 @@
++{"executionId": "20261202T232958Z-eef753a2", "digest": "88e5236a7ffc2207963bce53a6e448196ea1a6f4bb4a4d5c20c9214c78d7ec70"}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/plan.json
+@@ -0,0 +1,240 @@
++{
++  "plan": {
++    "example": "pr-guava-8921-f690cc530249",
++    "task": "bounded-chains-parent",
++    "kind": "prove",
++    "relation": "calibration",
++    "target": "PublicCaller#terminalIsRoot(I)Z",
++    "revisions": [
++      "parent"
++    ],
++    "claim": {
++      "task": "bounded-chains-parent",
++      "kind": "prove",
++      "relation": "calibration",
++      "target": "PublicCaller#terminalIsRoot(I)Z",
++      "file": "claims/bounded-chains.json",
++      "sha256": "4ee42e0c31be8a21dbaaa314db4e4d0a42c590a4f2c3b00f58196a1fc570aff9",
++      "property": "bounded-chains",
++      "claimKind": "property",
++      "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
++      "assume": "links >= 0 && links <= 8",
++      "assert": "result",
++      "throws": [],
++      "nullable": [],
++      "mayAlias": [],
++      "observations": [
++        "result",
++        "exception"
++      ],
++      "assumptions": [],
++      "allowedChange": null,
++      "bounds": {
++        "unwind": 32,
++        "maxArrayLength": 96
++      },
++      "explicitBounds": {
++        "unwind": 32,
++        "maxArrayLength": 96
++      },
++      "defaultBounds": [],
++      "models": [],
++      "plan": null,
++      "contracts": null,
++      "gaps": "strict",
++      "parent": null,
++      "controls": [
++        {
++          "id": "chain-driver",
++          "kind": "driver",
++          "path": "controls/ChainControl.java",
++          "sha256": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea"
++        },
++        {
++          "id": "terminal-identity",
++          "kind": "oracle",
++          "path": "controls/chain_oracle.py",
++          "sha256": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
++        }
++      ],
++      "observedInitializers": {
++        "com.google.common.base.Throwables": "620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++      },
++      "key": "3dcd23d04b7960a4"
++    },
++    "prerequisites": [],
++    "artifacts": [
++      {
++        "revision": "parent",
++        "route": "fixture",
++        "repository": "https://github.com/pilifs/in-the-loop",
++        "fixture": "caller",
++        "fixtureCompiler": {
++          "jdk": "17",
++          "flags": [
++            "-parameters"
++          ]
++        },
++        "compileLibraries": [
++          "guava-parent"
++        ],
++        "runtimeLibraries": [
++          "guava-parent"
++        ],
++        "libraries": {
++          "guava-parent": {
++            "class": "com.google.common.base.Throwables",
++            "repository": "https://github.com/google/guava",
++            "commit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++            "build": {
++              "tool": "maven",
++              "argv": [
++                "mvn",
++                "-pl",
++                "guava",
++                "-am",
++                "-DskipTests",
++                "package"
++              ],
++              "jdk": "25"
++            },
++            "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        "adapters": [],
++        "jdks": [
++          "17"
++        ]
++      }
++    ],
++    "tools": {
++      "required": [
++        "java",
++        "javac",
++        "git",
++        "maven",
++        "python3",
++        "jvmcontract"
++      ],
++      "optional": []
++    },
++    "engine": "native",
++    "gaps": "strict",
++    "expected": "established",
++    "outputs": {
++      "receipts": "receipts/bounded-chains-parent"
++    },
++    "folder": "/tmp/tmp735dj2r0/subject",
++    "network": true
++  },
++  "inputs": {
++    "example": "pr-guava-8921-f690cc530249",
++    "task": "bounded-chains-parent",
++    "kind": "prove",
++    "relation": "calibration",
++    "target": "PublicCaller#terminalIsRoot(I)Z",
++    "revisions": [
++      "parent"
++    ],
++    "claim": {
++      "task": "bounded-chains-parent",
++      "kind": "prove",
++      "relation": "calibration",
++      "target": "PublicCaller#terminalIsRoot(I)Z",
++      "file": "claims/bounded-chains.json",
++      "sha256": "4ee42e0c31be8a21dbaaa314db4e4d0a42c590a4f2c3b00f58196a1fc570aff9",
++      "property": "bounded-chains",
++      "claimKind": "property",
++      "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
++      "assume": "links >= 0 && links <= 8",
++      "assert": "result",
++      "throws": [],
++      "nullable": [],
++      "mayAlias": [],
++      "observations": [
++        "result",
++        "exception"
++      ],
++      "assumptions": [],
++      "allowedChange": null,
++      "bounds": {
++        "unwind": 32,
++        "maxArrayLength": 96
++      },
++      "explicitBounds": {
++        "unwind": 32,
++        "maxArrayLength": 96
++      },
++      "defaultBounds": [],
++      "models": [],
++      "plan": null,
++      "contracts": null,
++      "gaps": "strict",
++      "parent": null,
++      "controls": [
++        {
++          "id": "chain-driver",
++          "kind": "driver",
++          "path": "controls/ChainControl.java",
++          "sha256": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea"
++        },
++        {
++          "id": "terminal-identity",
++          "kind": "oracle",
++          "path": "controls/chain_oracle.py",
++          "sha256": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
++        }
++      ],
++      "observedInitializers": {
++        "com.google.common.base.Throwables": "620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++      },
++      "key": "3dcd23d04b7960a4"
++    },
++    "artifacts": [
++      {
++        "revision": "parent",
++        "route": "fixture",
++        "repository": "https://github.com/pilifs/in-the-loop",
++        "fixture": "caller",
++        "fixtureCompiler": {
++          "jdk": "17",
++          "flags": [
++            "-parameters"
++          ]
++        },
++        "compileLibraries": [
++          "guava-parent"
++        ],
++        "runtimeLibraries": [
++          "guava-parent"
++        ],
++        "libraries": {
++          "guava-parent": {
++            "class": "com.google.common.base.Throwables",
++            "repository": "https://github.com/google/guava",
++            "commit": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++            "build": {
++              "tool": "maven",
++              "argv": [
++                "mvn",
++                "-pl",
++                "guava",
++                "-am",
++                "-DskipTests",
++                "package"
++              ],
++              "jdk": "25"
++            },
++            "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        "adapters": [],
++        "jdks": [
++          "17"
++        ]
++      }
++    ],
++    "adapters": []
++  },
++  "key": "3d357c9cbdff5900c530e1e33a74fb3885d9be4309ec69cc39eace9b11c7402b"
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/records/control-parent-jdk17.stdout
+@@ -0,0 +1,9 @@
++{"input":0,"predicate":true,"identity":true,"q3":true,"origins":{"PublicCaller":"68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf","com.google.common.base.Throwables":"b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"}}
++{"input":1,"predicate":true,"identity":true,"q3":true,"origins":{"PublicCaller":"68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf","com.google.common.base.Throwables":"b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"}}
++{"input":2,"predicate":true,"identity":true,"q3":true,"origins":{"PublicCaller":"68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf","com.google.common.base.Throwables":"b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"}}
++{"input":3,"predicate":true,"identity":true,"q3":true,"origins":{"PublicCaller":"68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf","com.google.common.base.Throwables":"b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"}}
++{"input":4,"predicate":true,"identity":true,"q3":true,"origins":{"PublicCaller":"68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf","com.google.common.base.Throwables":"b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"}}
++{"input":5,"predicate":true,"identity":true,"q3":true,"origins":{"PublicCaller":"68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf","com.google.common.base.Throwables":"b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"}}
++{"input":6,"predicate":true,"identity":true,"q3":true,"origins":{"PublicCaller":"68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf","com.google.common.base.Throwables":"b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"}}
++{"input":7,"predicate":true,"identity":true,"q3":true,"origins":{"PublicCaller":"68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf","com.google.common.base.Throwables":"b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"}}
++{"input":8,"predicate":true,"identity":true,"q3":true,"origins":{"PublicCaller":"68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf","com.google.common.base.Throwables":"b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"}}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/records/controls.json
+@@ -0,0 +1,189 @@
++{
++  "task": "bounded-chains-parent",
++  "records": [
++    {
++      "kind": "jvm-control",
++      "revision": "parent",
++      "argv": [
++        "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7/bin/java",
++        "-Xmx512m",
++        "-Dfile.encoding=UTF-8",
++        "-Dstdout.encoding=UTF-8",
++        "-Dstderr.encoding=UTF-8",
++        "-Duser.language=en",
++        "-Duser.country=US",
++        "-Duser.timezone=UTC",
++        "-cp",
++        "driver.jar:parent.jar:libraries/guava-parent.jar",
++        "ChainControl",
++        "0",
++        "1",
++        "2",
++        "3",
++        "4",
++        "5",
++        "6",
++        "7",
++        "8"
++      ],
++      "status": "exited",
++      "exitCode": 0,
++      "seconds": 0.916,
++      "stdout": "controls/control-parent-jdk17.stdout",
++      "stderr": "controls/control-parent-jdk17.stderr",
++      "identities": {
++        "jdk": "openjdk version \"17.0.10\" 2024-01-16",
++        "jdkFeature": "17",
++        "jdkHome": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++        "jdkRelease": {
++          "JAVA_VERSION": "17.0.10",
++          "JAVA_RUNTIME_VERSION": "17.0.10+7",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++          "OS_ARCH": "x86_64"
++        },
++        "commit": "fixture:caller",
++        "classpath": [
++          {
++            "path": "driver.jar",
++            "sha256": "a6de734f5c70502c0946dff5197e7e64b8d8eb10f03324ac8ec85ab66789b33c",
++            "role": "driver"
++          },
++          {
++            "path": "parent.jar",
++            "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "role": "original"
++          },
++          {
++            "path": "libraries/guava-parent.jar",
++            "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++            "role": "dependency"
++          }
++        ],
++        "driver": {
++          "control": "chain-driver",
++          "main": "ChainControl"
++        },
++        "inputs": {
++          "from": "PROBES",
++          "oracle": "controls/chain_oracle.py",
++          "oracleSha256": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
++        },
++        "environment": {
++          "LANG": "C.UTF-8",
++          "LC_ALL": "C.UTF-8",
++          "TZ": "UTC"
++        },
++        "flags": [
++          "-Xmx512m",
++          "-Dfile.encoding=UTF-8",
++          "-Dstdout.encoding=UTF-8",
++          "-Dstderr.encoding=UTF-8",
++          "-Duser.language=en",
++          "-Duser.country=US",
++          "-Duser.timezone=UTC"
++        ],
++        "replay": "original-jvm"
++      },
++      "observations": [
++        {
++          "input": 0,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 1,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 2,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 3,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 4,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 5,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 6,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 7,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 8,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        }
++      ],
++      "control": "chain-driver",
++      "directory": "/tmp/tmp735dj2r0/target/20261202T232958Z-eef753a2",
++      "record": "controls/controls.json",
++      "reason": null,
++      "log": {
++        "cwd": "/tmp/tmp735dj2r0/target/20261202T232958Z-eef753a2/prepare/parent"
++      }
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/records/execution.json
+@@ -0,0 +1,616 @@
++{
++  "task": "bounded-chains-parent",
++  "records": [
++    {
++      "kind": "jvm-control",
++      "revision": "parent",
++      "argv": [
++        "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7/bin/java",
++        "-Xmx512m",
++        "-Dfile.encoding=UTF-8",
++        "-Dstdout.encoding=UTF-8",
++        "-Dstderr.encoding=UTF-8",
++        "-Duser.language=en",
++        "-Duser.country=US",
++        "-Duser.timezone=UTC",
++        "-cp",
++        "driver.jar:parent.jar:libraries/guava-parent.jar",
++        "ChainControl",
++        "0",
++        "1",
++        "2",
++        "3",
++        "4",
++        "5",
++        "6",
++        "7",
++        "8"
++      ],
++      "status": "exited",
++      "exitCode": 0,
++      "seconds": 0.916,
++      "stdout": "controls/control-parent-jdk17.stdout",
++      "stderr": "controls/control-parent-jdk17.stderr",
++      "identities": {
++        "jdk": "openjdk version \"17.0.10\" 2024-01-16",
++        "jdkFeature": "17",
++        "jdkHome": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++        "jdkRelease": {
++          "JAVA_VERSION": "17.0.10",
++          "JAVA_RUNTIME_VERSION": "17.0.10+7",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++          "OS_ARCH": "x86_64"
++        },
++        "commit": "fixture:caller",
++        "classpath": [
++          {
++            "path": "driver.jar",
++            "sha256": "a6de734f5c70502c0946dff5197e7e64b8d8eb10f03324ac8ec85ab66789b33c",
++            "role": "driver"
++          },
++          {
++            "path": "parent.jar",
++            "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "role": "original"
++          },
++          {
++            "path": "libraries/guava-parent.jar",
++            "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++            "role": "dependency"
++          }
++        ],
++        "driver": {
++          "control": "chain-driver",
++          "main": "ChainControl"
++        },
++        "inputs": {
++          "from": "PROBES",
++          "oracle": "controls/chain_oracle.py",
++          "oracleSha256": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
++        },
++        "environment": {
++          "LANG": "C.UTF-8",
++          "LC_ALL": "C.UTF-8",
++          "TZ": "UTC"
++        },
++        "flags": [
++          "-Xmx512m",
++          "-Dfile.encoding=UTF-8",
++          "-Dstdout.encoding=UTF-8",
++          "-Dstderr.encoding=UTF-8",
++          "-Duser.language=en",
++          "-Duser.country=US",
++          "-Duser.timezone=UTC"
++        ],
++        "replay": "original-jvm",
++        "executionId": "20261202T232958Z-eef753a2",
++        "startedAt": "2026-12-02T23:29:58.978805+00:00"
++      },
++      "observations": [
++        {
++          "input": 0,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 1,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 2,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 3,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 4,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 5,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 6,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 7,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        },
++        {
++          "input": 8,
++          "predicate": true,
++          "identity": true,
++          "q3": true,
++          "origins": {
++            "PublicCaller": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "com.google.common.base.Throwables": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          }
++        }
++      ],
++      "control": "chain-driver",
++      "record": "controls/controls.json",
++      "reason": null
++    },
++    {
++      "kind": "verifier",
++      "revision": "parent",
++      "argv": [
++        "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/b02ff9b07050e56c93a7d7abdba4565a886580ac/jvmcontract",
++        "prove",
++        "PublicCaller#terminalIsRoot(int)",
++        "--classes",
++        "prepare/parent/parent.jar",
++        "--classpath",
++        "prepare/parent/libraries/guava-parent.jar",
++        "--assume",
++        "links >= 0 && links <= 8",
++        "--assert",
++        "result",
++        "--engine",
++        "native",
++        "--gaps",
++        "strict",
++        "--observed-initializer",
++        "com.google.common.base.Throwables",
++        "--unwind",
++        "32",
++        "--max-array-length",
++        "96",
++        "--timeout",
++        "60",
++        "--work",
++        "verifier/work",
++        "--report",
++        "verifier/report",
++        "--json"
++      ],
++      "status": "exited",
++      "exitCode": 0,
++      "seconds": 2.449,
++      "stdout": "verifier/verifier.stdout",
++      "stderr": "verifier/verifier.stderr",
++      "identities": {
++        "jvmcontract": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++        "commit": "a70be71d95d6e4b0aca4897bb798b490d8e42585",
++        "libTree": "b02ff9b07050e56c93a7d7abdba4565a886580ac",
++        "command": "prove",
++        "jdk": "openjdk version \"17.0.10\" 2024-01-16",
++        "jdkFeature": "17",
++        "jdkHome": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++        "jdkRelease": {
++          "JAVA_VERSION": "17.0.10",
++          "JAVA_RUNTIME_VERSION": "17.0.10+7",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++          "OS_ARCH": "x86_64"
++        },
++        "engine": "native",
++        "gaps": "strict",
++        "bounds": {
++          "unwind": 32,
++          "maxArrayLength": 96
++        },
++        "timeout": 60,
++        "scope": {
++          "label": "constructed-fixture",
++          "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
++          "method": "PublicCaller#terminalIsRoot(I)Z",
++          "revisions": {
++            "parent": {
++              "commit": "fixture:caller",
++              "loadedFrom": "parent.jar",
++              "classSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
++              "origin": "built from caller by the fixture recipe",
++              "parameters": {
++                "names": [
++                  "links"
++                ],
++                "recordedIn": "MethodParameters"
++              }
++            }
++          },
++          "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
++          "models": [],
++          "assumptions": []
++        },
++        "classpath": {
++          "parent": [
++            {
++              "path": "parent.jar",
++              "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++              "role": "original"
++            },
++            {
++              "path": "libraries/guava-parent.jar",
++              "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++              "role": "dependency"
++            }
++          ]
++        },
++        "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
++        "entryBindings": {
++          "parent": {
++            "entry": "PublicCaller#terminalIsRoot(I)Z",
++            "classSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
++            "loadedFrom": "parent.jar",
++            "subject": "PublicCaller#terminalIsRoot(I)Z",
++            "subjectClassSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
++            "initializerClasses": {
++              "com.google.common.base.Throwables": "0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046"
++            }
++          }
++        },
++        "recipe": {
++          "kind": "direct-method",
++          "command": "prove",
++          "subject": "PublicCaller#terminalIsRoot(I)Z",
++          "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
++          "arguments": [
++            {
++              "field": "assume",
++              "flag": "--assume",
++              "value": "links >= 0 && links <= 8"
++            },
++            {
++              "field": "assert",
++              "flag": "--assert",
++              "value": "result"
++            },
++            {
++              "field": "engine",
++              "flag": "--engine",
++              "value": "native"
++            },
++            {
++              "field": "gaps",
++              "flag": "--gaps",
++              "value": "strict"
++            },
++            {
++              "field": "observedInitializers",
++              "flag": "--observed-initializer",
++              "value": "com.google.common.base.Throwables"
++            },
++            {
++              "field": "bounds.unwind",
++              "flag": "--unwind",
++              "value": "32"
++            },
++            {
++              "field": "bounds.maxArrayLength",
++              "flag": "--max-array-length",
++              "value": "96"
++            }
++          ],
++          "checkerDefaults": {
++            "observations": {
++              "values": [
++                "result",
++                "exception"
++              ],
++              "evidence": "stated.observations"
++            },
++            "nullable": {
++              "values": [],
++              "evidence": "stated.domain"
++            },
++            "mayAlias": {
++              "values": [],
++              "evidence": "stated.domain"
++            }
++          },
++          "preparation": "Bind each original class and the ordered classpath of its revision by digest.",
++          "observedInitializerStates": {
++            "com.google.common.base.Throwables": "620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++          }
++        },
++        "commits": {
++          "parent": "fixture:caller"
++        },
++        "environment": {
++          "LANG": "C.UTF-8",
++          "LC_ALL": "C.UTF-8",
++          "TZ": "UTC",
++          "JAVA_HOME": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++          "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
++          "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m",
++          "JVMCONTRACT_JAR_RELEASE": "17"
++        },
++        "cwd": "the attempt directory",
++        "probe": {
++          "parent": {
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/b02ff9b07050e56c93a7d7abdba4565a886580ac/jvmcontract",
++              "gaps",
++              "--target",
++              "PublicCaller#terminalIsRoot(int)",
++              "--classes",
++              "prepare/parent/parent.jar",
++              "--classpath",
++              "prepare/parent/libraries/guava-parent.jar",
++              "--json"
++            ],
++            "status": "exited",
++            "exitCode": 0,
++            "seconds": 0.016,
++            "stdout": "verifier/probe-parent.stdout",
++            "stderr": "verifier/probe-parent.stderr",
++            "gaps": [
++              {
++                "id": "jdk-reference-method:java.lang.Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;@jdk-17.0.10",
++                "kind": "jdk-reference-method",
++                "call": "java.lang.Class.getMethod(java.lang.String, java.lang.Class[])",
++                "sites": [
++                  "com.google.common.base.Throwables.getJla:490",
++                  "com.google.common.base.Throwables.getJlaMethod:539"
++                ]
++              },
++              {
++                "id": "jdk-reference-method:java.lang.Throwable.getCause()Ljava/lang/Throwable;@jdk-17.0.10",
++                "kind": "jdk-reference-method",
++                "call": "java.lang.Throwable.getCause()",
++                "sites": [
++                  "com.google.common.base.Throwables.getRootCause:255",
++                  "com.google.common.base.Throwables.getRootCause:262"
++                ]
++              },
++              {
++                "id": "jdk-reference-method:java.lang.reflect.Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;@jdk-17.0.10",
++                "kind": "jdk-reference-method",
++                "call": "java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])",
++                "sites": [
++                  "com.google.common.base.Throwables.getJla:491",
++                  "com.google.common.base.Throwables.getSizeMethod:528"
++                ]
++              }
++            ]
++          }
++        },
++        "usage": {
++          "cpuSeconds": 4.7616,
++          "peakRssBytes": 260685824,
++          "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++        },
++        "executionId": "20261202T232958Z-eef753a2",
++        "startedAt": "2026-12-02T23:29:58.978805+00:00"
++      },
++      "observations": [
++        {
++          "wire_version": 1,
++          "verdict": "verified",
++          "target": "PublicCaller#terminalIsRoot(int)",
++          "domain": "links: int",
++          "assume": "links >= 0 && links <= 8",
++          "assert": "result",
++          "throws": [],
++          "throws_checked": [],
++          "counterexample": null,
++          "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions",
++          "problem": null,
++          "statement": "verifier/work/harness/PropertyHarness.java",
++          "findings": [],
++          "output": "✓ PublicCaller#terminalIsRoot(int) satisfies `result` on every input where links >= 0 && links <= 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: terminalIsRoot(links=4) reaches the calls\n",
++          "work": "verifier/work",
++          "search": {
++            "engine": "native",
++            "checker": "jvmcontract's own checker (CaDiCaL)",
++            "seconds": 2.421098089,
++            "properties": 1,
++            "unwind": 32,
++            "max_array_length": 96,
++            "stage": null,
++            "native": {
++              "paths": 11,
++              "merges": 0,
++              "solver_calls": 10,
++              "solving_seconds": 0.00013785,
++              "gates_evaluated": 304,
++              "evaluating_seconds": 1.1744e-05,
++              "divisions": 0,
++              "divisions_built": 0,
++              "multiplications": 0,
++              "multiplications_built": 0,
++              "variables": 578,
++              "clauses": 1899,
++              "seconds": 0.003757606,
++              "loading_seconds": 0.000242224,
++              "decoding_seconds": 5.8933e-05,
++              "encoding_seconds": 0.000339395,
++              "witness_seconds": 0.0,
++              "assumed": [
++                "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
++              ]
++            },
++            "gap_mode": "strict",
++            "deadline_seconds": 60.0,
++            "runs": [
++              {
++                "checker": "native",
++                "purpose": "proof",
++                "stage": null,
++                "budget_seconds": 57.585,
++                "seconds": 0.004,
++                "ended": "verified",
++                "ending": "verified",
++                "phases": {
++                  "loading": 0.0,
++                  "lowering": 0.0,
++                  "symbolic": 0.003,
++                  "encoding": 0.0,
++                  "solving": 0.0,
++                  "trace": 0.0,
++                  "other": 0.0
++                },
++                "formula": {
++                  "variables": 578,
++                  "clauses": 1899
++                }
++              },
++              {
++                "checker": "native",
++                "purpose": "probe",
++                "stage": null,
++                "budget_seconds": 57.579,
++                "seconds": 0.002,
++                "ended": "violation",
++                "ending": "counterexample",
++                "phases": {
++                  "loading": 0.0,
++                  "lowering": 0.0,
++                  "symbolic": 0.002,
++                  "encoding": 0.0,
++                  "solving": 0.0,
++                  "trace": 0.0,
++                  "other": 0.0
++                },
++                "formula": {
++                  "variables": 160,
++                  "clauses": 442
++                }
++              }
++            ],
++            "phases": {
++              "seconds": 2.435,
++              "setup": 0.001,
++              "harness": 0.0,
++              "gaps": 0.0,
++              "contracts": 0.0,
++              "runs": 0.006,
++              "replay": 0.0,
++              "jvm": 0.0,
++              "other": 2.427
++            }
++          },
++          "stated": {
++            "kind": "property",
++            "domain": {
++              "parameters": [
++                {
++                  "name": "links",
++                  "type": "int",
++                  "kind": "primitive",
++                  "null": false
++                }
++              ],
++              "shared_arrays": false,
++              "text": "links: int"
++            },
++            "assumptions": [
++              {
++                "kind": "precondition",
++                "text": "links >= 0 && links <= 8",
++                "basis": "stated"
++              },
++              {
++                "kind": "initialization",
++                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                "basis": "engine"
++              },
++              {
++                "kind": "library",
++                "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++                "basis": "engine",
++                "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++              }
++            ],
++            "observations": {
++              "result": "the result and the parameters, against result",
++              "exceptions": "none may be thrown"
++            },
++            "bounds": {
++              "unwind": 32,
++              "max_array_length": null,
++              "complete": true
++            },
++            "models": {
++              "used": true,
++              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++              "classes": 40,
++              "jdk": "17.0.10"
++            },
++            "checker": {
++              "engine": "native",
++              "name": "jvmcontract's own checker (CaDiCaL)",
++              "solver": "CaDiCaL 1.9.5 (bundled)",
++              "fallback": null,
++              "sat": {
++                "solver": "CaDiCaL",
++                "version": "1.9.5",
++                "source": "bundled by the Rust crate cadical 0.1.16",
++                "configuration": [
++                  "CaDiCaL's default options",
++                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                  "the run's deadline through CaDiCaL's terminate callback",
++                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                ]
++              }
++            },
++            "gap_mode": "strict",
++            "confirmation": null,
++            "vacuity": {
++              "status": "non-vacuous",
++              "basis": "probe",
++              "text": "Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).",
++              "witness": "terminalIsRoot(links=4)"
++            }
++          }
++        }
++      ],
++      "control": null,
++      "record": "verifier/verifier.json",
++      "reason": null
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/records/streams.json
+@@ -0,0 +1,65 @@
++{
++  "cap": 524288,
++  "streams": [
++    {
++      "stage": "jvm-control parent on JDK 17",
++      "stream": "stdout",
++      "source": "controls/control-parent-jdk17.stdout",
++      "kept": "records/control-parent-jdk17.stdout",
++      "bytes": 2268,
++      "sha256": "1a4ff65c60bfeb7fea7e6f6f9c2357e9699ed83908f56c3f367c1352410b0b1b",
++      "keptBytes": 2268,
++      "truncated": false
++    },
++    {
++      "stage": "jvm-control parent on JDK 17",
++      "stream": "stderr",
++      "source": "controls/control-parent-jdk17.stderr",
++      "kept": "records/control-parent-jdk17.stderr",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++      "keptBytes": 0,
++      "truncated": false
++    },
++    {
++      "stage": null,
++      "stream": "record",
++      "source": "controls/controls.json",
++      "kept": "records/controls.json",
++      "bytes": 6313,
++      "sha256": "b51809e4132675a1b073037fd310af092811a7a31a5f3047f35e238d9d3208a1",
++      "keptBytes": 6313,
++      "truncated": false
++    },
++    {
++      "stage": "verifier parent on JDK 17",
++      "stream": "stdout",
++      "source": "verifier/verifier.stdout",
++      "kept": "records/verifier.stdout",
++      "bytes": 6739,
++      "sha256": "0de881955400eee74100cf2d5016335eec7657332243333ef41407001b8f563b",
++      "keptBytes": 6739,
++      "truncated": false
++    },
++    {
++      "stage": "verifier parent on JDK 17",
++      "stream": "stderr",
++      "source": "verifier/verifier.stderr",
++      "kept": "records/verifier.stderr",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++      "keptBytes": 0,
++      "truncated": false
++    },
++    {
++      "stage": null,
++      "stream": "record",
++      "source": "verifier/verifier.json",
++      "kept": "records/verifier.json",
++      "bytes": 16094,
++      "sha256": "42928ba5b8771275769cd285c1ca359361dc3317869ff5d50b4f672342135812",
++      "keptBytes": 16094,
++      "truncated": false
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/records/verifier-output.txt
+@@ -0,0 +1,2 @@
++✓ PublicCaller#terminalIsRoot(int) satisfies `result` on every input where links >= 0 && links <= 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions)
++  not vacuous: terminalIsRoot(links=4) reaches the calls
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/records/verifier.json
+@@ -0,0 +1,434 @@
++{
++  "task": "bounded-chains-parent",
++  "record": {
++    "kind": "verifier",
++    "revision": "parent",
++    "argv": [
++      "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/b02ff9b07050e56c93a7d7abdba4565a886580ac/jvmcontract",
++      "prove",
++      "PublicCaller#terminalIsRoot(int)",
++      "--classes",
++      "prepare/parent/parent.jar",
++      "--classpath",
++      "prepare/parent/libraries/guava-parent.jar",
++      "--assume",
++      "links >= 0 && links <= 8",
++      "--assert",
++      "result",
++      "--engine",
++      "native",
++      "--gaps",
++      "strict",
++      "--observed-initializer",
++      "com.google.common.base.Throwables",
++      "--unwind",
++      "32",
++      "--max-array-length",
++      "96",
++      "--timeout",
++      "60",
++      "--work",
++      "verifier/work",
++      "--report",
++      "verifier/report",
++      "--json"
++    ],
++    "status": "exited",
++    "exitCode": 0,
++    "seconds": 2.449,
++    "stdout": "verifier/verifier.stdout",
++    "stderr": "verifier/verifier.stderr",
++    "identities": {
++      "jvmcontract": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++      "commit": "a70be71d95d6e4b0aca4897bb798b490d8e42585",
++      "libTree": "b02ff9b07050e56c93a7d7abdba4565a886580ac",
++      "command": "prove",
++      "jdk": "openjdk version \"17.0.10\" 2024-01-16",
++      "jdkFeature": "17",
++      "jdkHome": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++      "jdkRelease": {
++        "JAVA_VERSION": "17.0.10",
++        "JAVA_RUNTIME_VERSION": "17.0.10+7",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++        "OS_ARCH": "x86_64"
++      },
++      "engine": "native",
++      "gaps": "strict",
++      "bounds": {
++        "unwind": 32,
++        "maxArrayLength": 96
++      },
++      "timeout": 60,
++      "scope": {
++        "label": "constructed-fixture",
++        "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
++        "method": "PublicCaller#terminalIsRoot(I)Z",
++        "revisions": {
++          "parent": {
++            "commit": "fixture:caller",
++            "loadedFrom": "parent.jar",
++            "classSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
++            "origin": "built from caller by the fixture recipe",
++            "parameters": {
++              "names": [
++                "links"
++              ],
++              "recordedIn": "MethodParameters"
++            }
++          }
++        },
++        "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
++        "models": [],
++        "assumptions": []
++      },
++      "classpath": {
++        "parent": [
++          {
++            "path": "parent.jar",
++            "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++            "role": "original"
++          },
++          {
++            "path": "libraries/guava-parent.jar",
++            "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++            "role": "dependency"
++          }
++        ]
++      },
++      "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
++      "entryBindings": {
++        "parent": {
++          "entry": "PublicCaller#terminalIsRoot(I)Z",
++          "classSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
++          "loadedFrom": "parent.jar",
++          "subject": "PublicCaller#terminalIsRoot(I)Z",
++          "subjectClassSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
++          "initializerClasses": {
++            "com.google.common.base.Throwables": "0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046"
++          }
++        }
++      },
++      "recipe": {
++        "kind": "direct-method",
++        "command": "prove",
++        "subject": "PublicCaller#terminalIsRoot(I)Z",
++        "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
++        "arguments": [
++          {
++            "field": "assume",
++            "flag": "--assume",
++            "value": "links >= 0 && links <= 8"
++          },
++          {
++            "field": "assert",
++            "flag": "--assert",
++            "value": "result"
++          },
++          {
++            "field": "engine",
++            "flag": "--engine",
++            "value": "native"
++          },
++          {
++            "field": "gaps",
++            "flag": "--gaps",
++            "value": "strict"
++          },
++          {
++            "field": "observedInitializers",
++            "flag": "--observed-initializer",
++            "value": "com.google.common.base.Throwables"
++          },
++          {
++            "field": "bounds.unwind",
++            "flag": "--unwind",
++            "value": "32"
++          },
++          {
++            "field": "bounds.maxArrayLength",
++            "flag": "--max-array-length",
++            "value": "96"
++          }
++        ],
++        "checkerDefaults": {
++          "observations": {
++            "values": [
++              "result",
++              "exception"
++            ],
++            "evidence": "stated.observations"
++          },
++          "nullable": {
++            "values": [],
++            "evidence": "stated.domain"
++          },
++          "mayAlias": {
++            "values": [],
++            "evidence": "stated.domain"
++          }
++        },
++        "preparation": "Bind each original class and the ordered classpath of its revision by digest.",
++        "observedInitializerStates": {
++          "com.google.common.base.Throwables": "620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++        }
++      },
++      "commits": {
++        "parent": "fixture:caller"
++      },
++      "environment": {
++        "LANG": "C.UTF-8",
++        "LC_ALL": "C.UTF-8",
++        "TZ": "UTC",
++        "JAVA_HOME": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++        "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
++        "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m",
++        "JVMCONTRACT_JAR_RELEASE": "17"
++      },
++      "cwd": "the attempt directory",
++      "probe": {
++        "parent": {
++          "argv": [
++            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/b02ff9b07050e56c93a7d7abdba4565a886580ac/jvmcontract",
++            "gaps",
++            "--target",
++            "PublicCaller#terminalIsRoot(int)",
++            "--classes",
++            "prepare/parent/parent.jar",
++            "--classpath",
++            "prepare/parent/libraries/guava-parent.jar",
++            "--json"
++          ],
++          "status": "exited",
++          "exitCode": 0,
++          "seconds": 0.016,
++          "stdout": "verifier/probe-parent.stdout",
++          "stderr": "verifier/probe-parent.stderr",
++          "gaps": [
++            {
++              "id": "jdk-reference-method:java.lang.Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;@jdk-17.0.10",
++              "kind": "jdk-reference-method",
++              "call": "java.lang.Class.getMethod(java.lang.String, java.lang.Class[])",
++              "sites": [
++                "com.google.common.base.Throwables.getJla:490",
++                "com.google.common.base.Throwables.getJlaMethod:539"
++              ]
++            },
++            {
++              "id": "jdk-reference-method:java.lang.Throwable.getCause()Ljava/lang/Throwable;@jdk-17.0.10",
++              "kind": "jdk-reference-method",
++              "call": "java.lang.Throwable.getCause()",
++              "sites": [
++                "com.google.common.base.Throwables.getRootCause:255",
++                "com.google.common.base.Throwables.getRootCause:262"
++              ]
++            },
++            {
++              "id": "jdk-reference-method:java.lang.reflect.Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;@jdk-17.0.10",
++              "kind": "jdk-reference-method",
++              "call": "java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])",
++              "sites": [
++                "com.google.common.base.Throwables.getJla:491",
++                "com.google.common.base.Throwables.getSizeMethod:528"
++              ]
++            }
++          ]
++        }
++      },
++      "usage": {
++        "cpuSeconds": 4.7616,
++        "peakRssBytes": 260685824,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++      }
++    },
++    "observations": [
++      {
++        "wire_version": 1,
++        "verdict": "verified",
++        "target": "PublicCaller#terminalIsRoot(int)",
++        "domain": "links: int",
++        "assume": "links >= 0 && links <= 8",
++        "assert": "result",
++        "throws": [],
++        "throws_checked": [],
++        "counterexample": null,
++        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions",
++        "problem": null,
++        "statement": "verifier/work/harness/PropertyHarness.java",
++        "findings": [],
++        "output": "✓ PublicCaller#terminalIsRoot(int) satisfies `result` on every input where links >= 0 && links <= 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: terminalIsRoot(links=4) reaches the calls\n",
++        "work": "verifier/work",
++        "search": {
++          "engine": "native",
++          "checker": "jvmcontract's own checker (CaDiCaL)",
++          "seconds": 2.421098089,
++          "properties": 1,
++          "unwind": 32,
++          "max_array_length": 96,
++          "stage": null,
++          "native": {
++            "paths": 11,
++            "merges": 0,
++            "solver_calls": 10,
++            "solving_seconds": 0.00013785,
++            "gates_evaluated": 304,
++            "evaluating_seconds": 1.1744e-05,
++            "divisions": 0,
++            "divisions_built": 0,
++            "multiplications": 0,
++            "multiplications_built": 0,
++            "variables": 578,
++            "clauses": 1899,
++            "seconds": 0.003757606,
++            "loading_seconds": 0.000242224,
++            "decoding_seconds": 5.8933e-05,
++            "encoding_seconds": 0.000339395,
++            "witness_seconds": 0.0,
++            "assumed": [
++              "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
++            ]
++          },
++          "gap_mode": "strict",
++          "deadline_seconds": 60.0,
++          "runs": [
++            {
++              "checker": "native",
++              "purpose": "proof",
++              "stage": null,
++              "budget_seconds": 57.585,
++              "seconds": 0.004,
++              "ended": "verified",
++              "ending": "verified",
++              "phases": {
++                "loading": 0.0,
++                "lowering": 0.0,
++                "symbolic": 0.003,
++                "encoding": 0.0,
++                "solving": 0.0,
++                "trace": 0.0,
++                "other": 0.0
++              },
++              "formula": {
++                "variables": 578,
++                "clauses": 1899
++              }
++            },
++            {
++              "checker": "native",
++              "purpose": "probe",
++              "stage": null,
++              "budget_seconds": 57.579,
++              "seconds": 0.002,
++              "ended": "violation",
++              "ending": "counterexample",
++              "phases": {
++                "loading": 0.0,
++                "lowering": 0.0,
++                "symbolic": 0.002,
++                "encoding": 0.0,
++                "solving": 0.0,
++                "trace": 0.0,
++                "other": 0.0
++              },
++              "formula": {
++                "variables": 160,
++                "clauses": 442
++              }
++            }
++          ],
++          "phases": {
++            "seconds": 2.435,
++            "setup": 0.001,
++            "harness": 0.0,
++            "gaps": 0.0,
++            "contracts": 0.0,
++            "runs": 0.006,
++            "replay": 0.0,
++            "jvm": 0.0,
++            "other": 2.427
++          }
++        },
++        "stated": {
++          "kind": "property",
++          "domain": {
++            "parameters": [
++              {
++                "name": "links",
++                "type": "int",
++                "kind": "primitive",
++                "null": false
++              }
++            ],
++            "shared_arrays": false,
++            "text": "links: int"
++          },
++          "assumptions": [
++            {
++              "kind": "precondition",
++              "text": "links >= 0 && links <= 8",
++              "basis": "stated"
++            },
++            {
++              "kind": "initialization",
++              "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++              "basis": "engine"
++            },
++            {
++              "kind": "library",
++              "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++              "basis": "engine",
++              "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++            }
++          ],
++          "observations": {
++            "result": "the result and the parameters, against result",
++            "exceptions": "none may be thrown"
++          },
++          "bounds": {
++            "unwind": 32,
++            "max_array_length": null,
++            "complete": true
++          },
++          "models": {
++            "used": true,
++            "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++            "classes": 40,
++            "jdk": "17.0.10"
++          },
++          "checker": {
++            "engine": "native",
++            "name": "jvmcontract's own checker (CaDiCaL)",
++            "solver": "CaDiCaL 1.9.5 (bundled)",
++            "fallback": null,
++            "sat": {
++              "solver": "CaDiCaL",
++              "version": "1.9.5",
++              "source": "bundled by the Rust crate cadical 0.1.16",
++              "configuration": [
++                "CaDiCaL's default options",
++                "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                "the run's deadline through CaDiCaL's terminate callback",
++                "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++              ]
++            }
++          },
++          "gap_mode": "strict",
++          "confirmation": null,
++          "vacuity": {
++            "status": "non-vacuous",
++            "basis": "probe",
++            "text": "Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).",
++            "witness": "terminalIsRoot(links=4)"
++          }
++        }
++      }
++    ],
++    "control": null,
++    "directory": "/tmp/tmp735dj2r0/target/20261202T232958Z-eef753a2",
++    "record": "verifier/verifier.json",
++    "reason": null
++  },
++  "log": {
++    "cwd": "/tmp/tmp735dj2r0/target/20261202T232958Z-eef753a2"
++  }
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/records/verifier.stdout
+@@ -0,0 +1,182 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "PublicCaller#terminalIsRoot(int)",
++    "domain": "links: int",
++    "assume": "links >= 0 && links <= 8",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions",
++    "problem": null,
++    "statement": "verifier/work/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ PublicCaller#terminalIsRoot(int) satisfies `result` on every input where links >= 0 && links <= 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: terminalIsRoot(links=4) reaches the calls\n",
++    "work": "verifier/work",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 2.421098089,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 11,
++        "merges": 0,
++        "solver_calls": 10,
++        "solving_seconds": 0.00013785,
++        "gates_evaluated": 304,
++        "evaluating_seconds": 0.000011744,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 578,
++        "clauses": 1899,
++        "seconds": 0.003757606,
++        "loading_seconds": 0.000242224,
++        "decoding_seconds": 0.000058933,
++        "encoding_seconds": 0.000339395,
++        "witness_seconds": 0.0,
++        "assumed": [
++          "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
++        ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 57.585,
++          "seconds": 0.004,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.003,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 578,
++            "clauses": 1899
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 57.579,
++          "seconds": 0.002,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.002,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 160,
++            "clauses": 442
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 2.435,
++        "setup": 0.001,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.006,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 2.427
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "links",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "links: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "links >= 0 && links <= 8",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++          "basis": "engine",
++          "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.10"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).",
++        "witness": "terminalIsRoot(links=4)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/result.json
+@@ -0,0 +1,533 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "fbd99153ae0a718c",
++    "format": 1,
++    "example": "pr-guava-8921-f690cc530249",
++    "statement": {
++      "approach": "target",
++      "task": "bounded-chains-parent",
++      "kind": "prove",
++      "relation": "calibration",
++      "target": "PublicCaller#terminalIsRoot(I)Z",
++      "revisions": [
++        "parent"
++      ],
++      "expected": "established",
++      "gaps": "strict",
++      "claim": {
++        "task": "bounded-chains-parent",
++        "kind": "prove",
++        "relation": "calibration",
++        "target": "PublicCaller#terminalIsRoot(I)Z",
++        "file": "claims/bounded-chains.json",
++        "sha256": "4ee42e0c31be8a21dbaaa314db4e4d0a42c590a4f2c3b00f58196a1fc570aff9",
++        "property": "bounded-chains",
++        "claimKind": "property",
++        "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
++        "assume": "links >= 0 && links <= 8",
++        "assert": "result",
++        "throws": [],
++        "nullable": [],
++        "mayAlias": [],
++        "observations": [
++          "result",
++          "exception"
++        ],
++        "assumptions": [],
++        "allowedChange": null,
++        "bounds": {
++          "unwind": 32,
++          "maxArrayLength": 96
++        },
++        "explicitBounds": {
++          "unwind": 32,
++          "maxArrayLength": 96
++        },
++        "defaultBounds": [],
++        "models": [],
++        "plan": null,
++        "contracts": null,
++        "gaps": "strict",
++        "parent": null,
++        "controls": [
++          {
++            "id": "chain-driver",
++            "kind": "driver",
++            "path": "controls/ChainControl.java",
++            "sha256": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea"
++          },
++          {
++            "id": "terminal-identity",
++            "kind": "oracle",
++            "path": "controls/chain_oracle.py",
++            "sha256": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
++          }
++        ],
++        "observedInitializers": {
++          "com.google.common.base.Throwables": "620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++        },
++        "key": "3dcd23d04b7960a4"
++      }
++    },
++    "scope": {
++      "maxArrayLength": 96
++    },
++    "inputs": {
++      "patch": null,
++      "before": null,
++      "after": {
++        "sha256": "d08b56b9b622ef6111f21e0c26b84d24086adc3e727ccf1141c752059983313a",
++        "files": 1
++      },
++      "dependencies": "pinned in target.dependencies"
++    },
++    "target": {
++      "task": "bounded-chains-parent",
++      "sidecar": "77a8275cf19831bac7d33391edab07feb73375cd6f9c7cc10bd6d932848da9e4",
++      "revisions": {
++        "parent": "ab0e6151dcb8c4db659a09e9caf2e39cbbf27dd1"
++      },
++      "dependencies": [
++        {
++          "revision": "parent",
++          "position": 0,
++          "role": "driver",
++          "sha256": "a6de734f5c70502c0946dff5197e7e64b8d8eb10f03324ac8ec85ab66789b33c"
++        },
++        {
++          "revision": "parent",
++          "position": 1,
++          "role": "original",
++          "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf"
++        },
++        {
++          "revision": "parent",
++          "position": 2,
++          "role": "dependency",
++          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++        }
++      ],
++      "jdks": [
++        "openjdk version \"17.0.10\" 2024-01-16"
++      ],
++      "files": {
++        "claims/bounded-chains.json": "4ee42e0c31be8a21dbaaa314db4e4d0a42c590a4f2c3b00f58196a1fc570aff9",
++        "controls/ChainControl.java": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea",
++        "controls/chain_oracle.py": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
++      },
++      "claimKey": "3dcd23d04b7960a4"
++    }
++  },
++  "attempt": {
++    "id": "20261202T232958Z-eef753a2",
++    "claim": "fbd99153ae0a718c",
++    "startedAt": "2026-12-02T23:29:58+00:00",
++    "seconds": 3.4,
++    "engine": "native",
++    "options": [
++      "prove",
++      "PublicCaller#terminalIsRoot(int)",
++      "--classes",
++      "prepare/parent/parent.jar",
++      "--classpath",
++      "prepare/parent/libraries/guava-parent.jar",
++      "--assume",
++      "links >= 0 && links <= 8",
++      "--assert",
++      "result",
++      "--engine",
++      "native",
++      "--gaps",
++      "strict",
++      "--observed-initializer",
++      "com.google.common.base.Throwables",
++      "--unwind",
++      "32",
++      "--max-array-length",
++      "96",
++      "--timeout",
++      "60",
++      "--work",
++      "verifier/work",
++      "--report",
++      "verifier/report",
++      "--json"
++    ],
++    "tools": {
++      "java": "openjdk version \"17.0.10\" 2024-01-16",
++      "jvmcontract": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0"
++    },
++    "bytecode": {
++      "before": null,
++      "after": {
++        "sha256": "24744873ade34c598389aa1653bea6820a066ea787e59d12750d785a98c60d62",
++        "files": 1
++      }
++    },
++    "pipeline": {
++      "jobId": "20261202-232002-pr-intake-routing-pa-guava-8921-9f406885",
++      "sourceCommit": "a70be71d95d6e4b0aca4897bb798b490d8e42585",
++      "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/001-5853c9/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 0,
++      "reason": null
++    },
++    "stages": [
++      {
++        "name": "jvm-control parent on JDK 17",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.916,
++        "stdout": "records/control-parent-jdk17.stdout",
++        "stderr": "records/control-parent-jdk17.stderr"
++      },
++      {
++        "name": "verifier parent on JDK 17",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 2.449,
++        "stdout": "records/verifier.stdout",
++        "stderr": "records/verifier.stderr"
++      }
++    ],
++    "workspace": null,
++    "exploration": {
++      "unwind": 32,
++      "maxArrayLength": 96,
++      "complete": true
++    }
++  },
++  "conclusion": {
++    "claim": "fbd99153ae0a718c",
++    "attempt": "20261202T232958Z-eef753a2",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++      {
++        "kind": "property",
++        "name": "property-1",
++        "statement": "result",
++        "status": "established",
++        "evidence": {
++          "harness": null,
++          "assert": "result",
++          "assume": "links >= 0 && links <= 8",
++          "verdict": "verified",
++          "domain": "links: int",
++          "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions",
++          "problem": null,
++          "vacuous": null,
++          "counterexample": null,
++          "statement": null,
++          "search": {
++            "engine": "native",
++            "checker": "jvmcontract's own checker (CaDiCaL)",
++            "seconds": 2.421,
++            "properties": 1,
++            "unwind": 32,
++            "maxArrayLength": 96,
++            "stage": null,
++            "deadlineSeconds": 60.0,
++            "runs": [
++              {
++                "checker": "native",
++                "purpose": "proof",
++                "stage": null,
++                "budgetSeconds": 57.585,
++                "seconds": 0.004,
++                "ended": "verified",
++                "ending": "verified",
++                "phases": {
++                  "loading": 0.0,
++                  "lowering": 0.0,
++                  "symbolic": 0.003,
++                  "encoding": 0.0,
++                  "solving": 0.0,
++                  "trace": 0.0,
++                  "other": 0.0
++                },
++                "formula": {
++                  "variables": 578,
++                  "clauses": 1899
++                }
++              },
++              {
++                "checker": "native",
++                "purpose": "probe",
++                "stage": null,
++                "budgetSeconds": 57.579,
++                "seconds": 0.002,
++                "ended": "violation",
++                "ending": "counterexample",
++                "phases": {
++                  "loading": 0.0,
++                  "lowering": 0.0,
++                  "symbolic": 0.002,
++                  "encoding": 0.0,
++                  "solving": 0.0,
++                  "trace": 0.0,
++                  "other": 0.0
++                },
++                "formula": {
++                  "variables": 160,
++                  "clauses": 442
++                }
++              }
++            ],
++            "native": {
++              "paths": 11,
++              "merges": 0,
++              "solverCalls": 10,
++              "solvingSeconds": 0.00013785,
++              "gatesEvaluated": 304,
++              "evaluatingSeconds": 1.1744e-05,
++              "divisions": 0,
++              "divisionsBuilt": 0,
++              "multiplications": 0,
++              "multiplicationsBuilt": 0,
++              "variables": 578,
++              "clauses": 1899,
++              "seconds": 0.003757606,
++              "loadingSeconds": 0.000242224,
++              "decodingSeconds": 5.8933e-05,
++              "encodingSeconds": 0.000339395,
++              "witnessSeconds": 0.0
++            },
++            "modelsAssume": [
++              "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
++            ],
++            "gapMode": "strict"
++          },
++          "replay": null,
++          "stated": {
++            "kind": "property",
++            "domain": {
++              "parameters": [
++                {
++                  "name": "links",
++                  "type": "int",
++                  "kind": "primitive",
++                  "null": false
++                }
++              ],
++              "sharedArrays": false,
++              "text": "links: int"
++            },
++            "assumptions": [
++              {
++                "kind": "precondition",
++                "text": "links >= 0 && links <= 8",
++                "basis": "stated"
++              },
++              {
++                "kind": "initialization",
++                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                "basis": "engine"
++              },
++              {
++                "kind": "library",
++                "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++                "basis": "engine",
++                "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++              }
++            ],
++            "observations": {
++              "result": "the result and the parameters, against result",
++              "exceptions": "none may be thrown"
++            },
++            "bounds": {
++              "unwind": 32,
++              "maxArrayLength": null,
++              "complete": true
++            },
++            "models": {
++              "used": true,
++              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++              "classes": 40,
++              "jdk": "17.0.10"
++            },
++            "checker": {
++              "engine": "native",
++              "name": "jvmcontract's own checker (CaDiCaL)",
++              "solver": "CaDiCaL 1.9.5 (bundled)",
++              "fallback": null,
++              "sat": {
++                "solver": "CaDiCaL",
++                "version": "1.9.5",
++                "source": "bundled by the Rust crate cadical 0.1.16",
++                "configuration": [
++                  "CaDiCaL's default options",
++                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                  "the run's deadline through CaDiCaL's terminate callback",
++                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                ]
++              }
++            },
++            "gapMode": "strict",
++            "confirmation": null,
++            "vacuity": {
++              "status": "non-vacuous",
++              "basis": "probe",
++              "text": "Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).",
++              "witness": "terminalIsRoot(links=4)"
++            }
++          }
++        }
++      }
++    ],
++    "label": "✓ Verified",
++    "obligationKeys": {
++      "property": "properties"
++    }
++  },
++  "evidence": {
++    "existingTests": null,
++    "before": null,
++    "after": {
++      "file": "target.json",
++      "startLine": 12,
++      "code": "\"parent\": {"
++    },
++    "casesTotal": null,
++    "purityViolations": [],
++    "trustedCalls": [],
++    "sarif": null,
++    "output": "records/verifier-output.txt",
++    "statement": null,
++    "counterexamples": [],
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions",
++    "problem": null,
++    "domain": "links: int",
++    "replay": null,
++    "property": {
++      "assert": "result",
++      "assume": "links >= 0 && links <= 8"
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "links",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "sharedArrays": false,
++        "text": "links: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "links >= 0 && links <= 8",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++          "basis": "engine",
++          "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "maxArrayLength": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.10"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++          ]
++        }
++      },
++      "gapMode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).",
++        "witness": "terminalIsRoot(links=4)"
++      }
++    }
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "records/execution.json",
++        "sha256": "5a599f0dcea827867c897db7afd9ae5e05a1d48fb8c62811ae35fd37b9e2948e",
++        "bytes": 23104
++      },
++      {
++        "path": "records/verifier-output.txt",
++        "sha256": "728d7b849ad8e94ac99eee637ea4bbc359648bfe2bc24c156455d7a80ac0c200",
++        "bytes": 293
++      },
++      {
++        "path": "records/streams.json",
++        "sha256": "7c99f92b25e7cee931a8d823650e71bd7b4fe89b3376f0aab4cc94139bf49799",
++        "bytes": 1967
++      },
++      {
++        "path": "records/control-parent-jdk17.stdout",
++        "sha256": "1a4ff65c60bfeb7fea7e6f6f9c2357e9699ed83908f56c3f367c1352410b0b1b",
++        "bytes": 2268
++      },
++      {
++        "path": "records/control-parent-jdk17.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "bytes": 0
++      },
++      {
++        "path": "records/controls.json",
++        "sha256": "b51809e4132675a1b073037fd310af092811a7a31a5f3047f35e238d9d3208a1",
++        "bytes": 6313
++      },
++      {
++        "path": "records/verifier.stdout",
++        "sha256": "0de881955400eee74100cf2d5016335eec7657332243333ef41407001b8f563b",
++        "bytes": 6739
++      },
++      {
++        "path": "records/verifier.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "bytes": 0
++      },
++      {
++        "path": "records/verifier.json",
++        "sha256": "42928ba5b8771275769cd285c1ca359361dc3317869ff5d50b4f672342135812",
++        "bytes": 16094
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/executions/20261202T232958Z-eef753a2/attempt.json
+@@ -0,0 +1,367 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261202T232958Z-eef753a2",
++  "task": "bounded-chains-parent",
++  "claimKey": "3dcd23d04b7960a4",
++  "revisions": [
++    "parent"
++  ],
++  "startedAt": "2026-12-02T23:29:58.978805+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 60
++  },
++  "strategy": {
++    "engine": "native",
++    "gaps": "strict"
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261202-232002-pr-intake-routing-pa-guava-8921-9f406885",
++  "sourceCommit": "a70be71d95d6e4b0aca4897bb798b490d8e42585",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    },
++    {
++      "stage": "artifacts-ready",
++      "elapsedSeconds": 1.6994
++    },
++    {
++      "stage": "controls-returned",
++      "elapsedSeconds": 2.6548
++    },
++    {
++      "stage": "invocation-bound",
++      "elapsedSeconds": 2.7094
++    },
++    {
++      "stage": "checker-returned",
++      "elapsedSeconds": 5.1597
++    },
++    {
++      "stage": "receipt-published",
++      "elapsedSeconds": 5.3191
++    }
++  ],
++  "status": "completed",
++  "lastCompletedStage": "receipt-published",
++  "bindings": {
++    "parent": {
++      "revision": "fixture:caller",
++      "target": {
++        "class": "PublicCaller",
++        "method": "terminalIsRoot",
++        "descriptor": "(I)Z",
++        "loadedFrom": "parent.jar",
++        "classSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70"
++      },
++      "jdk": {
++        "feature": "17",
++        "version": "openjdk version \"17.0.10\" 2024-01-16",
++        "home": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++        "release": {
++          "JAVA_VERSION": "17.0.10",
++          "JAVA_RUNTIME_VERSION": "17.0.10+7",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++          "OS_ARCH": "x86_64"
++        }
++      },
++      "classpath": [
++        {
++          "path": "driver.jar",
++          "sha256": "a6de734f5c70502c0946dff5197e7e64b8d8eb10f03324ac8ec85ab66789b33c",
++          "role": "driver",
++          "coordinates": null,
++          "origin": "built from controls"
++        },
++        {
++          "path": "parent.jar",
++          "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++          "role": "original",
++          "coordinates": null,
++          "origin": "built from caller by the fixture recipe"
++        },
++        {
++          "path": "libraries/guava-parent.jar",
++          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++          "role": "dependency",
++          "coordinates": null,
++          "origin": "full maven build of https://github.com/google/guava at 0934bda08fa75a2d3bfb30ba721904b436dd82d3"
++        }
++      ],
++      "originalCompiler": {
++        "jdk": {
++          "feature": "17",
++          "version": "openjdk version \"17.0.10\" 2024-01-16",
++          "home": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++          "release": {
++            "JAVA_VERSION": "17.0.10",
++            "JAVA_RUNTIME_VERSION": "17.0.10+7",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++            "OS_ARCH": "x86_64"
++          }
++        },
++        "flags": [
++          "-parameters"
++        ]
++      }
++    }
++  },
++  "bindingId": "31ebd296fc926bf25f11b0a0161cbcec93161d26fc6e44aaaf69a8ea68806777",
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/b02ff9b07050e56c93a7d7abdba4565a886580ac/jvmcontract",
++    "prove",
++    "PublicCaller#terminalIsRoot(int)",
++    "--classes",
++    "prepare/parent/parent.jar",
++    "--classpath",
++    "prepare/parent/libraries/guava-parent.jar",
++    "--assume",
++    "links >= 0 && links <= 8",
++    "--assert",
++    "result",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--observed-initializer",
++    "com.google.common.base.Throwables",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--timeout",
++    "60",
++    "--work",
++    "verifier/work",
++    "--report",
++    "verifier/report",
++    "--json"
++  ],
++  "checker": {
++    "jvmcontract": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
++    "commit": "a70be71d95d6e4b0aca4897bb798b490d8e42585",
++    "libTree": "b02ff9b07050e56c93a7d7abdba4565a886580ac",
++    "command": "prove",
++    "jdk": "openjdk version \"17.0.10\" 2024-01-16",
++    "jdkFeature": "17",
++    "jdkHome": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++    "jdkRelease": {
++      "JAVA_VERSION": "17.0.10",
++      "JAVA_RUNTIME_VERSION": "17.0.10+7",
++      "IMPLEMENTOR": "Eclipse Adoptium",
++      "IMPLEMENTOR_VERSION": "Temurin-17.0.10+7",
++      "OS_ARCH": "x86_64"
++    },
++    "engine": "native",
++    "gaps": "strict",
++    "bounds": {
++      "unwind": 32,
++      "maxArrayLength": 96
++    },
++    "timeout": 60,
++    "scope": {
++      "label": "constructed-fixture",
++      "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
++      "method": "PublicCaller#terminalIsRoot(I)Z",
++      "revisions": {
++        "parent": {
++          "commit": "fixture:caller",
++          "loadedFrom": "parent.jar",
++          "classSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
++          "origin": "built from caller by the fixture recipe",
++          "parameters": {
++            "names": [
++              "links"
++            ],
++            "recordedIn": "MethodParameters"
++          }
++        }
++      },
++      "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
++      "models": [],
++      "assumptions": []
++    },
++    "classpath": {
++      "parent": [
++        {
++          "path": "parent.jar",
++          "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf",
++          "role": "original"
++        },
++        {
++          "path": "libraries/guava-parent.jar",
++          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++          "role": "dependency"
++        }
++      ]
++    },
++    "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
++    "entryBindings": {
++      "parent": {
++        "entry": "PublicCaller#terminalIsRoot(I)Z",
++        "classSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
++        "loadedFrom": "parent.jar",
++        "subject": "PublicCaller#terminalIsRoot(I)Z",
++        "subjectClassSha256": "39a88e0f9e1235a57e87d1d1d62b9a41e783266c724ecd60fc8368edd958db70",
++        "initializerClasses": {
++          "com.google.common.base.Throwables": "0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046"
++        }
++      }
++    },
++    "recipe": {
++      "kind": "direct-method",
++      "command": "prove",
++      "subject": "PublicCaller#terminalIsRoot(I)Z",
++      "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
++      "arguments": [
++        {
++          "field": "assume",
++          "flag": "--assume",
++          "value": "links >= 0 && links <= 8"
++        },
++        {
++          "field": "assert",
++          "flag": "--assert",
++          "value": "result"
++        },
++        {
++          "field": "engine",
++          "flag": "--engine",
++          "value": "native"
++        },
++        {
++          "field": "gaps",
++          "flag": "--gaps",
++          "value": "strict"
++        },
++        {
++          "field": "observedInitializers",
++          "flag": "--observed-initializer",
++          "value": "com.google.common.base.Throwables"
++        },
++        {
++          "field": "bounds.unwind",
++          "flag": "--unwind",
++          "value": "32"
++        },
++        {
++          "field": "bounds.maxArrayLength",
++          "flag": "--max-array-length",
++          "value": "96"
++        }
++      ],
++      "checkerDefaults": {
++        "observations": {
++          "values": [
++            "result",
++            "exception"
++          ],
++          "evidence": "stated.observations"
++        },
++        "nullable": {
++          "values": [],
++          "evidence": "stated.domain"
++        },
++        "mayAlias": {
++          "values": [],
++          "evidence": "stated.domain"
++        }
++      },
++      "preparation": "Bind each original class and the ordered classpath of its revision by digest.",
++      "observedInitializerStates": {
++        "com.google.common.base.Throwables": "620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++      }
++    },
++    "commits": {
++      "parent": "fixture:caller"
++    },
++    "environment": {
++      "LANG": "C.UTF-8",
++      "LC_ALL": "C.UTF-8",
++      "TZ": "UTC",
++      "JAVA_HOME": "/home/filip/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
++      "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
++      "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m",
++      "JVMCONTRACT_JAR_RELEASE": "17"
++    },
++    "cwd": "the attempt directory",
++    "probe": {
++      "parent": {
++        "argv": [
++          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/b02ff9b07050e56c93a7d7abdba4565a886580ac/jvmcontract",
++          "gaps",
++          "--target",
++          "PublicCaller#terminalIsRoot(int)",
++          "--classes",
++          "prepare/parent/parent.jar",
++          "--classpath",
++          "prepare/parent/libraries/guava-parent.jar",
++          "--json"
++        ],
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.016,
++        "stdout": "verifier/probe-parent.stdout",
++        "stderr": "verifier/probe-parent.stderr",
++        "gaps": [
++          {
++            "id": "jdk-reference-method:java.lang.Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;@jdk-17.0.10",
++            "kind": "jdk-reference-method",
++            "call": "java.lang.Class.getMethod(java.lang.String, java.lang.Class[])",
++            "sites": [
++              "com.google.common.base.Throwables.getJla:490",
++              "com.google.common.base.Throwables.getJlaMethod:539"
++            ]
++          },
++          {
++            "id": "jdk-reference-method:java.lang.Throwable.getCause()Ljava/lang/Throwable;@jdk-17.0.10",
++            "kind": "jdk-reference-method",
++            "call": "java.lang.Throwable.getCause()",
++            "sites": [
++              "com.google.common.base.Throwables.getRootCause:255",
++              "com.google.common.base.Throwables.getRootCause:262"
++            ]
++          },
++          {
++            "id": "jdk-reference-method:java.lang.reflect.Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;@jdk-17.0.10",
++            "kind": "jdk-reference-method",
++            "call": "java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])",
++            "sites": [
++              "com.google.common.base.Throwables.getJla:491",
++              "com.google.common.base.Throwables.getSizeMethod:528"
++            ]
++          }
++        ]
++      }
++    },
++    "usage": {
++      "cpuSeconds": 4.7616,
++      "peakRssBytes": 260685824,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++    }
++  },
++  "budgetExhausted": false,
++  "usage": {
++    "cpuSeconds": 4.7616,
++    "peakRssBytes": 260685824,
++    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++  },
++  "checkerEvidence": "checker.json",
++  "checkerStatus": "exited",
++  "checkerSeconds": 2.449,
++  "missing": [],
++  "receipt": "receipts/bounded-chains-parent/20261202T232958Z-eef753a2/result.json",
++  "preparedClaim": "fbd99153ae0a718c",
++  "firstBlocker": null,
++  "endedAt": "2026-12-02T23:30:04.297959+00:00"
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/executions/20261202T232958Z-eef753a2/checker.json
+@@ -0,0 +1,227 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/b02ff9b07050e56c93a7d7abdba4565a886580ac/jvmcontract",
++    "prove",
++    "PublicCaller#terminalIsRoot(int)",
++    "--classes",
++    "prepare/parent/parent.jar",
++    "--classpath",
++    "prepare/parent/libraries/guava-parent.jar",
++    "--assume",
++    "links >= 0 && links <= 8",
++    "--assert",
++    "result",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--observed-initializer",
++    "com.google.common.base.Throwables",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--timeout",
++    "60",
++    "--work",
++    "verifier/work",
++    "--report",
++    "verifier/report",
++    "--json"
++  ],
++  "status": "exited",
++  "exitCode": 0,
++  "seconds": 2.449,
++  "reason": null,
++  "outcomes": [
++    {
++      "wire_version": 1,
++      "verdict": "verified",
++      "target": "PublicCaller#terminalIsRoot(int)",
++      "domain": "links: int",
++      "assume": "links >= 0 && links <= 8",
++      "assert": "result",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions",
++      "problem": null,
++      "statement": "verifier/work/harness/PropertyHarness.java",
++      "findings": [],
++      "output": "✓ PublicCaller#terminalIsRoot(int) satisfies `result` on every input where links >= 0 && links <= 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 2.4 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: terminalIsRoot(links=4) reaches the calls\n",
++      "work": "verifier/work",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 2.421098089,
++        "properties": 1,
++        "unwind": 32,
++        "max_array_length": 96,
++        "stage": null,
++        "native": {
++          "paths": 11,
++          "merges": 0,
++          "solver_calls": 10,
++          "solving_seconds": 0.00013785,
++          "gates_evaluated": 304,
++          "evaluating_seconds": 1.1744e-05,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 578,
++          "clauses": 1899,
++          "seconds": 0.003757606,
++          "loading_seconds": 0.000242224,
++          "decoding_seconds": 5.8933e-05,
++          "encoding_seconds": 0.000339395,
++          "witness_seconds": 0.0,
++          "assumed": [
++            "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
++          ]
++        },
++        "gap_mode": "strict",
++        "deadline_seconds": 60.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 57.585,
++            "seconds": 0.004,
++            "ended": "verified",
++            "ending": "verified",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.003,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 578,
++              "clauses": 1899
++            }
++          },
++          {
++            "checker": "native",
++            "purpose": "probe",
++            "stage": null,
++            "budget_seconds": 57.579,
++            "seconds": 0.002,
++            "ended": "violation",
++            "ending": "counterexample",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.002,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 160,
++              "clauses": 442
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 2.435,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.006,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 2.427
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "links",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "links: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "links >= 0 && links <= 8",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++            "basis": "engine",
++            "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against result",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 32,
++          "max_array_length": null,
++          "complete": true
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "17.0.10"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null,
++        "vacuity": {
++          "status": "non-vacuous",
++          "basis": "probe",
++          "text": "Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).",
++          "witness": "terminalIsRoot(links=4)"
++        }
++      }
++    }
++  ],
++  "stdout": {
++    "bytes": 6739,
++    "sha256": "0de881955400eee74100cf2d5016335eec7657332243333ef41407001b8f563b"
++  },
++  "stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "excerpt": ""
++  }
++}
