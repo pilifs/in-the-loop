@@ -1310,9 +1310,7 @@
         "tool:jdk-25"
       ],
       "bundle": "357d730a80c96dd6e48c66673dfccc81c866e1cc3133282b85bc2ac9c551ca6e"
-    }
-  ],
-  "withheld": [
+    },
     {
       "case": "tika-3543",
       "task": "landed-tests",
@@ -1321,14 +1319,43 @@
       "operation": "verification/readiness/d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38",
-        "state": "waiting",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
-      "stage": null,
-      "outcome": null,
-      "why": "waiting: readiness d9ee518881df has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+      "receipt": "verification/readiness/receipts/d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 948,
+        "bytes": 292339809,
+        "seconds": 102.406,
+        "reused": 779,
+        "reusedBytes": 145331338,
+        "outside": {
+          "files": 166,
+          "bytes": 146039833
+        },
+        "doorAsked": {
+          "questions": 1590,
+          "outside": 642
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 155,
+      "lock": [
+        "revision:tika@339693b6cf22ddcc868294d0f597b946c967b67c",
+        "revision:tika@5992a150a7fe4f7ee7c04420c70fa4d379095799",
+        "tool:jdk-17",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "8c4319b534a622f668d362d63606e49eb0c4d08c7907a968259506be68e103f5"
     }
   ],
+  "withheld": [],
   "judgments": [
     {
       "by": "the setup agent (Claude Opus 5.5)",
@@ -1556,6 +1583,15 @@
       "rely": "may",
       "at": "2026-12-02T20:08:41+00:00",
       "n": 27
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5)",
+      "what": "tika-3543's landed-tests receipt (readiness d9ee518881df, ready at tests-run; job 20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38, passed) is taken as enough for setup, and the case is not set up from released inputs. What a domain agent may rely on: both pins build offline on the prepared inputs (Maven 3.10.0, Temurin 17.0.21+9, the nisse 0.9.11 extension and every dependency served by the door from the S mirror and Maven Central, nothing from an unlisted source); MimeTypesReaderTest, TestContainerAwareDetector and ZipParserTest ran with no failure at both pins (fix 20/33/15 tests, parent 19/33/15; MimeTypesReaderTest's extra test at the fix is the landing's new test3MFNameAndSupertype); the tika-mimetypes.xml packaged in each side's tika-core jar is byte-identical to that pin's blob (fix d271b21d, parent 984eaf40); the 3MF fixture's blob is f7d0cf5a at both pins; the jars holding OPCPackageDetector and ZipParser were built at both pins, with their digests in artifacts-SIDE.json. What it may not rely on: the kept jars themselves, which the consumer job wrote to its own /tmp and which did not outlast it (only their digests did); a domain agent's observation of the packaged registry or of detection on the fixture runs as its own job with --needs-readiness on d9ee518881df, rebuilding on the same prepared inputs, and compares against those digests where the build is reproducible. A passing upstream test is the project's oracle, not an answer to the brief's Tika questions (how the former 3MF name resolves, whether model/3mf stays an application/zip subtype, what detection or parsing emits on test3mf.3mf, and which path was exercised): those stay the domain agent's to observe and attribute.",
+      "why": "The task was built to show exactly these four things (build, the three changed classes run, the packaged registry is the pin's, the changed classes are compiled) and the receipt shows each, with an offline run that passed at both pins and no warning. Falling back to released inputs (step 4) would only weaken it: a release jar is not a build of either pin. The jars were deliberately sent to the consumer's /tmp, as the ten replayed cases' jobs do, so as not to commit binaries; the dependencies to rebuild them are in the readiness bundle, so the domain agent loses nothing but a rebuild of about three minutes. The brief scores Tika outside the original ten and asks for the exercised path to be named, so the test results are kept apart from the claims the domain agent will make.",
+      "case": "tika-3543",
+      "rely": "may",
+      "at": "2026-12-02T20:26:54+00:00",
+      "n": 28
     }
   ],
   "rely": {
@@ -1578,6 +1614,7 @@
       "kafka-24440 landed-tests: ready at `tests-run` by receipt `c55f0ef138df`: the task ran through with no network on the base and the bundle the receipt names, and 270 test(s) executed.",
       "kafka-24440 caller-runtime: ready at `builds` by receipt `c0d0a1193c97`: the task ran through with no network on the base and the bundle the receipt names.",
       "kafka-24440 retained-runtime: ready at `builds` by receipt `c1dae5bd39b2`: the task ran through with no network on the base and the bundle the receipt names.",
+      "tika-3543 landed-tests: ready at `tests-run` by receipt `d9ee518881df`: the task ran through with no network on the base and the bundle the receipt names, and 155 test(s) executed.",
       "revision `fdad93e630bf00062b36bbee5c6f94d87eac15e4` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `23d53d245fbabf46a820258f6c0245e5a047c08d` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
@@ -1605,11 +1642,11 @@
       "kafka-24425: No new build for the concurrency escalation of q1, q4, q5 and q6: the caller-runtime (763046d809b5) and retained-runtime (95f045433dab) receipts hold the original Kafka classes and their runtime classpath at both pins, and the monitor-history explorer (examples/tools/targets/monitor_histories.py) and TLC (~/tools/tla2tools.jar) are on this machine (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): The brief's gates, schedules and bounded models run on the original classes those receipts already prepared; what a harness or a model needs beyond them is the domain agent's design, asked for with setup.py add if it reaches something unprepared)",
       "Example 343 (synchronized-map reservations) is not a case of this request: its split and whole-monitor variants are in the repository and run by its own tools (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): Nothing of it comes from outside the checkout, so there is nothing to pin or resolve)",
       "kafka-24438: kafka-24438's source-only disposition and its configuration checks use the existing workflow-documents task (the two pinned workflow blobs and snakeyaml 2.5, receipt 8bb7049457df); no upstream build is asked (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): The brief's setup rule for a source-only disposition is the two pinned blobs and their hashes, with a parser for a configuration check; both are already prepared)",
-      "tika-3543: tika-3543's one task, landed-tests at tests-run, by a script of its own (tika_task.sh; case_task.sh is left as the ten cases' receipts ran it): at each pin, Maven 3.10.0 (requested by the pin's .mvn/wrapper, resolved to this machine's tree of the same version, pinned in the lock; the wrapper's own download is not used) on Temurin 17.0.21+9 (compatible, not exact: the pin's maven.compiler.release is 17 and nothing in the POMs asks for a vendor or patch), -pl tika-core, tika-parser-microsoft-module, tika-parser-pkg-module and tika-parsers-standard-integration-tests -am, package and dependency:copy-dependencies (runtime), running the three test classes the landing changed. Quality gates (checkstyle, spotless, rat, forbiddenapis, enforcer) are skipped. It keeps the tika-core, microsoft, pkg and zip-commons jars and the two changed parser modules' runtime dependencies, and records whether the packaged tika-mimetypes.xml is the pin's blob and the fixture test3mf.3mf's blob id (the same at both pins, f7d0cf5a). (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): The brief asks for the bundled registry as packaged (the former 3MF name, the ZIP supertype) and, separately, detection or parser metadata on the project's 3MF fixture. The changed tests exercise exactly these: MimeTypesReaderTest on the packaged registry; TestContainerAwareDetector and ZipParserTest on test3mf.3mf, through the integration-tests module, which needs the standard parser package and so -am. The kept jars and runtime let a domain agent observe the registry and the detector/parser paths apart, on its own inputs, without another build. The diff (7 files: the registry, OPCPackageDetector, ZipParser, the three tests, CHANGES.txt) was read from the pinned mirror. Nothing in the reactor downloads outside Maven, and there are no third-party snapshots, so the door's sources (this machine's mirror, then Central) should be enough.)"
+      "tika-3543: tika-3543's one task, landed-tests at tests-run, by a script of its own (tika_task.sh; case_task.sh is left as the ten cases' receipts ran it): at each pin, Maven 3.10.0 (requested by the pin's .mvn/wrapper, resolved to this machine's tree of the same version, pinned in the lock; the wrapper's own download is not used) on Temurin 17.0.21+9 (compatible, not exact: the pin's maven.compiler.release is 17 and nothing in the POMs asks for a vendor or patch), -pl tika-core, tika-parser-microsoft-module, tika-parser-pkg-module and tika-parsers-standard-integration-tests -am, package and dependency:copy-dependencies (runtime), running the three test classes the landing changed. Quality gates (checkstyle, spotless, rat, forbiddenapis, enforcer) are skipped. It keeps the tika-core, microsoft, pkg and zip-commons jars and the two changed parser modules' runtime dependencies, and records whether the packaged tika-mimetypes.xml is the pin's blob and the fixture test3mf.3mf's blob id (the same at both pins, f7d0cf5a). (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): The brief asks for the bundled registry as packaged (the former 3MF name, the ZIP supertype) and, separately, detection or parser metadata on the project's 3MF fixture. The changed tests exercise exactly these: MimeTypesReaderTest on the packaged registry; TestContainerAwareDetector and ZipParserTest on test3mf.3mf, through the integration-tests module, which needs the standard parser package and so -am. The kept jars and runtime let a domain agent observe the registry and the detector/parser paths apart, on its own inputs, without another build. The diff (7 files: the registry, OPCPackageDetector, ZipParser, the three tests, CHANGES.txt) was read from the pinned mirror. Nothing in the reactor downloads outside Maven, and there are no third-party snapshots, so the door's sources (this machine's mirror, then Central) should be enough.)",
+      "tika-3543: tika-3543's landed-tests receipt (readiness d9ee518881df, ready at tests-run; job 20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38, passed) is taken as enough for setup, and the case is not set up from released inputs. What a domain agent may rely on: both pins build offline on the prepared inputs (Maven 3.10.0, Temurin 17.0.21+9, the nisse 0.9.11 extension and every dependency served by the door from the S mirror and Maven Central, nothing from an unlisted source); MimeTypesReaderTest, TestContainerAwareDetector and ZipParserTest ran with no failure at both pins (fix 20/33/15 tests, parent 19/33/15; MimeTypesReaderTest's extra test at the fix is the landing's new test3MFNameAndSupertype); the tika-mimetypes.xml packaged in each side's tika-core jar is byte-identical to that pin's blob (fix d271b21d, parent 984eaf40); the 3MF fixture's blob is f7d0cf5a at both pins; the jars holding OPCPackageDetector and ZipParser were built at both pins, with their digests in artifacts-SIDE.json. What it may not rely on: the kept jars themselves, which the consumer job wrote to its own /tmp and which did not outlast it (only their digests did); a domain agent's observation of the packaged registry or of detection on the fixture runs as its own job with --needs-readiness on d9ee518881df, rebuilding on the same prepared inputs, and compares against those digests where the build is reproducible. A passing upstream test is the project's oracle, not an answer to the brief's Tika questions (how the former 3MF name resolves, whether model/3mf stays an application/zip subtype, what detection or parsing emits on test3mf.3mf, and which path was exercised): those stay the domain agent's to observe and attribute. (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): The task was built to show exactly these four things (build, the three changed classes run, the packaged registry is the pin's, the changed classes are compiled) and the receipt shows each, with an offline run that passed at both pins and no warning. Falling back to released inputs (step 4) would only weaken it: a release jar is not a build of either pin. The jars were deliberately sent to the consumer's /tmp, as the ten replayed cases' jobs do, so as not to commit binaries; the dependencies to rebuild them are in the readiness bundle, so the domain agent loses nothing but a rebuild of about three minutes. The brief scores Tika outside the original ten and asks for the exercised path to be named, so the test results are kept apart from the claims the domain agent will make.)"
     ],
     "mayNot": [
       "guava-8921 observation-jdk: this resolution fetched from https://github.com/adoptium/ (1 request(s), first https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not",
-      "tika-3543 landed-tests: no readiness yet (waiting).",
       "revision `a6615d4a795f1e5c4525bce20c871e9e86a17c88` of kafka is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `72E522CC9FCBBAC9`).",
       "revision `369c3f82fa110b7bd70470bfc495dab005d05ce8` of guava is pinned by its id alone: its signature is missing.",
       "revision `616f95b51edc6814c33d2d9e465049bd605f9327` of guava is pinned by its id alone: its signature is missing.",
