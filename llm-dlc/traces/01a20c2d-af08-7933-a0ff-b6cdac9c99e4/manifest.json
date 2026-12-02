@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-02T22:54:23.660Z",
-  "duration_seconds": 751413,
+  "ended": "2026-12-02T23:12:19.384Z",
+  "duration_seconds": 752489,
   "stats": {
-    "turns": 63,
-    "api_calls": 10375,
-    "tool_calls": 24988,
+    "turns": 64,
+    "api_calls": 10451,
+    "tool_calls": 25204,
     "tool_errors": 524,
-    "compactions": 43,
+    "compactions": 44,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 13837606,
-      "output_tokens": 6131161,
-      "cache_read_input_tokens": 2866935424,
+      "input_tokens": 14106167,
+      "output_tokens": 6165218,
+      "cache_read_input_tokens": 2880013952,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 13455,
-    "exec": 9920,
-    "apply_patch": 1313,
+    "Bash": 13587,
+    "exec": 9994,
+    "apply_patch": 1323,
     "wait": 134,
     "sleep": 119,
     "send_message": 35,
@@ -482,6 +482,8 @@
     "verification/experiments/java-pr-project-depth/source_runtime.py",
     "verification/experiments/pr-intake-routing/evaluate.py",
     "verification/experiments/pr-intake-routing/inspect_bytecode.py",
+    "verification/experiments/pr-intake-routing/observe.py",
+    "verification/experiments/pr-intake-routing/register.py",
     "verification/experiments/proof-assembly-line/replay.py",
     "verification/findings.md",
     "verification/generated-observers/campaign.py",
@@ -563,8 +565,12 @@
     "verification/product-behaviour/transfer_controls.py",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/hints.md",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public/caller/PublicCaller.java",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/public/caller/PublicCaller.java",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/public/comparison.json",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/WorkflowDocuments.java",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/public/caller/PublicCaller.java",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/public/comparison.json",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/controls/ChainControl.java",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/controls/chain_oracle.py",
     "verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py",
@@ -1487,24 +1493,38 @@
     {
       "index": 43,
       "started": "2026-12-02T21:56:59.426Z",
-      "ended": "2026-12-02T22:54:23.660Z",
+      "ended": "2026-12-02T22:57:37.473Z",
       "turns": 1,
-      "api_calls": 220,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 228907,
-        "output_tokens": 97125,
-        "cache_read_input_tokens": 51644800,
+        "input_tokens": 320887,
+        "output_tokens": 102072,
+        "cache_read_input_tokens": 53831168,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 324241
+      "peak_context_tokens": 326785
+    },
+    {
+      "index": 44,
+      "started": "2026-12-02T22:57:37.482Z",
+      "ended": "2026-12-02T23:12:19.384Z",
+      "turns": 1,
+      "api_calls": 69,
+      "usage": {
+        "input_tokens": 176581,
+        "output_tokens": 29110,
+        "cache_read_input_tokens": 10892160,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 214071
     }
   ],
   "log": {
-    "sha256": "d3da96a292ce9c2c51d6b88cb8105266cb5957dd89f29abc12692166e2f0f730",
-    "bytes": 168466133,
-    "lines": 81451,
-    "gzip_bytes": 30638645,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/d3da96a292ce9c2c51d6b88cb8105266cb5957dd89f29abc12692166e2f0f730.jsonl.gz"
+    "sha256": "e2f4900dcba19a75b45384859a23e2f25c18f06114ccef9f736afb7712e4d86f",
+    "bytes": 170586869,
+    "lines": 82048,
+    "gzip_bytes": 31099053,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/e2f4900dcba19a75b45384859a23e2f25c18f06114ccef9f736afb7712e4d86f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6214,6 +6234,14 @@
       "summary": "Publish Tika’s verified downstream test archive",
       "body": "The original Maven reactor produced the attached tika-core tests JAR on each pinned revision. A fresh downstream JVM found the Jupiter annotation on test3MFNameAndSupertype only on the landed artifact, and found the independent testReadComment control on both. The archived class matched the compiled test class and was absent from the main artifact on each side.\n\nThe collector fulfilled job 20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f in 58.5 seconds on the existing offline readiness bundle. Published the archive and class digests, observed methods and original handoff stop in the named reassessment. All 87 affected suites passed. Republication reproduced 26 files byte for byte, all 141 relative review links resolved, and 33 historical plans and reviews matched their original commits.",
       "log_sha256": "d3da96a292ce9c2c51d6b88cb8105266cb5957dd89f29abc12692166e2f0f730"
+    },
+    {
+      "change_id": "vyxnynztlprkrntmsxwuxxstuzkvymkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register callback and JVM lookup observations (verification pending)",
+      "body": "A reopened PR can register an additional case-owned public caller with explicit original obligations, subject, finite domain, falsifier and independent control. Kafka job 20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6 observes a second reader during a genuine departure from a one-member or two-member group. Guava job 20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e records the actual caught bootstrap lookup on Temurin 17.0.10+7 and compares it with a direct lookup and the system module inventory.\n\nBoth callers compiled against the pinned toolchains. The 83 affected Python suites passed, the linked registration rejected missing or reused controls and altered domains, both manifests passed admission and test cost lint passed.",
+      "log_sha256": "e2f4900dcba19a75b45384859a23e2f25c18f06114ccef9f736afb7712e4d86f"
     }
   ],
   "logs": {
@@ -7620,6 +7648,12 @@
       "lines": 10979,
       "gzip_bytes": 3573788,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/e0d0f50264717a591f9aefc55161a8d16223fc4aca808388667c0df90efce9d2.jsonl.gz"
+    },
+    "e2f4900dcba19a75b45384859a23e2f25c18f06114ccef9f736afb7712e4d86f": {
+      "bytes": 170586869,
+      "lines": 82048,
+      "gzip_bytes": 31099053,
+      "url": null
     },
     "e3bd39185e83bc6153bd1b6e0342d8d7dcb55143421904b8b5c306e8d21abeb0": {
       "bytes": 137428370,

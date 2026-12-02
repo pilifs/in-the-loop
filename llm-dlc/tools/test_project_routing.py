@@ -34,6 +34,24 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 
 class Routes(unittest.TestCase):
+    def test_linked_caller_registers_a_distinct_control_and_parent_on_its_pinned_subject(self):
+        from project_observations import linked_questions
+        plan = {"claims": [{"id": "owner", "subjectId": "runtime"}]}
+        route = {"rows": [{"id": "runtime", "decision": "build-proof"}]}
+        row = {"id": "snapshot", "role": "Narrower obligation", "subjectId": "runtime", "parentQuestions": ["owner"],
+               "control": "quiet", "args": ["observe"], "domain": "ordinary call", "history": "read while active",
+               "prediction": "retains the object", "basis": "public contract", "refutation": "different object",
+               "limitation": "one invocation", "expected": {s: {"return": "present"} for s in ("parent", "fix")}}
+        control = {**row, "id": "quiet", "role": "Control", "args": ["idle"], "parentQuestions": []}
+        comparison = {"schema": "public-comparison/v1", "source": URL,
+                      "revisions": {"parent": PAIR["before"], "fix": PAIR["after"]}, "questions": [row, control]}
+        self.assertEqual(set(linked_questions(comparison, PAIR, plan, route)), {"snapshot", "quiet"})
+        for change in ({"id": "owner"}, {"parentQuestions": []}, {"parentQuestions": ["missing"]},
+                       {"args": ["idle"]}, {"expected": {"fix": {"return": "present"}}},
+                       {"subjectId": "other"}, {"control": "snapshot"}):
+            with self.subTest(change=change), self.assertRaises(project_pr.Problem):
+                linked_questions({**comparison, "questions": [{**row, **change}, control]}, PAIR, plan, route)
+
     def test_java_lexical_scope_and_packaged_files(self):
         self.assertEqual(routing.classify(packet(DOC))["decision"], "scope")
         for left, right in [('return "//one";', 'return "//two";'), ("return a + +b;", "return a ++b;"),

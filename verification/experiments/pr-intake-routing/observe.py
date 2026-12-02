@@ -98,7 +98,13 @@ def main(directory, expected):
             work = Path(tmp)
             cache,runtime,changes = prep.prepare(original,work,handoff,task)
             public = work/"public"
-            shutil.copytree(original/"public",public)
+            if request.get("caller"):
+                if within(ROOT, request["caller"]) != directory or request["methods"]:
+                    raise ValueError("the linked caller must run its own finite comparison on the original runtime")
+                shutil.copytree(directory/"public", public)
+                shutil.copyfile(original/"public/runtime.json", public/"runtime.json")
+            else:
+                shutil.copytree(original/"public",public)
             os.environ.update(PUBLIC_COMPARISON_CACHE=str(cache),PUBLIC_COMPARISON_JDK=str(jdk))
             stage = "run all registered public histories with their original providers"
             observed = public_comparison.replay(public,record=True,authored=True)

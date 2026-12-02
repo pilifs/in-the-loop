@@ -7,6 +7,39 @@ from project_evidence import JobOutput, digest, load, within
 from project_environment import qualify
 
 
+def linked_questions(comparison, pair, plan, routing):
+    """Bind each new finite question to its subject, wider obligation and independent history."""
+    sides = {"parent", "fix"}
+    if (comparison.get("schema") != "public-comparison/v1" or comparison.get("source") != pair["url"]
+            or comparison.get("revisions") != {"parent": pair["before"], "fix": pair["after"]}):
+        raise project_pr.Problem("the linked public comparison must use the assessment's URL and original pins")
+    prior = {q["id"]: q.get("subjectId") for q in plan["claims"]}
+    subjects = {s["id"]: s for s in routing["rows"]}
+    rows = comparison["questions"]
+    by_id = {q["id"]: q for q in rows}
+    if (len(by_id) != len(rows) or prior.keys() & by_id.keys()
+            or {q.get("role") for q in rows} != {"Narrower obligation", "Control"}):
+        raise project_pr.Problem("register new question IDs and a separate control for each linked caller")
+    for q in rows:
+        subject = q.get("subjectId")
+        parents = q.get("parentQuestions")
+        control = by_id.get(q.get("control"), {})
+        is_control = q["role"] == "Control"
+        if (not all(isinstance(q.get(k), str) and q[k].strip() for k in
+                    ("id", "domain", "history", "prediction", "basis", "refutation", "limitation"))
+                or subject not in subjects or subjects[subject]["decision"] in ("scope", "open")
+                or not isinstance(parents, list) or len(set(parents)) != len(parents)
+                or any(p not in prior or prior[p] != subject for p in parents)
+                or not is_control and not parents):
+            raise project_pr.Problem(f"{q['id']}: bind the narrower question to its original obligation, subject and domain")
+        if (not q.get("args") or set(q.get("expected", {})) != sides or q.get("omit")
+                or control.get("role") != "Control" or control.get("subjectId") != subject
+                or (is_control and (control is not q or q["expected"]["parent"] != q["expected"]["fix"]))
+                or (not is_control and control["args"] == q["args"])):
+            raise project_pr.Problem(f"{q['id']}: register both side predictions and an independent unchanged history")
+    return by_id
+
+
 def assess_measurement(question, registered, answers, receipt, job):
     """Keep missing controls and contradictory observations visible at the registered scope."""
     ident, control = question["id"], registered["control"]

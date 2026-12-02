@@ -134,6 +134,8 @@ When an explicitly selected historical comparison lives on another checkout, int
 
 Supplemental class-file questions bind the original provider and readiness receipt to a registered child of a wider obligation. The review publisher checks the registration against the collected job and counts these inspections separately. The monitor explorer owns the method and receiver eligibility check used by the Kafka assessment. [Inspection and admission evidence](verification/experiments/pr-intake-routing/results.json)
 
+A reopened assessment can register a new public caller under `callers/NAME/`. Its finite questions name their original obligations, routed subject, domain, falsifier and independent control. The job runs the case-owned caller on the original ordered classpaths and observation JDK. [Caller registration](verification/experiments/pr-intake-routing/register.py)
+
 The test-cost writer projects the source tree, the frozen historical measurements and exact tier decisions, and the immutable test attempts under `verification/test-costs/`. A Proof Workflow workspace named `proof-line-…` writes its working projection under `verification/.state/`. The landing writer refreshes the public `lib/tests/costs.json` after integrating source edits. Both the Rust and Python tier readers accept the workspace projection. [Test costs](lib/README.md#tests)
 
 | Question | First record to read |
