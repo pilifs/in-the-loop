@@ -114,6 +114,7 @@ def render(totals, cases):
     b = {s: totals["brief_" + s] for s in ("established", "refuted", "open")}
     extra = {s: totals["additional_" + s] for s in b}
     attempts = sum(v for k, v in totals.items() if k.startswith("job_"))
+    cancellation_note = next(folder / "hints.md" for name, folder, _, _ in cases if name == "junit-team/junit-framework#6281")
     record = Path(__file__).with_name("validation.json")
     checked = evidence.load(record)
     outputs = checked["originalOutputs"]["files"]
@@ -139,9 +140,10 @@ def render(totals, cases):
              f"all {checked['affectedTests']['suitesPassed']} affected test suites passed. "
              +link("Validation record",record), "",
              "## Results that changed the interpretation", "",
-             "- JUnit #6281 distinguishes two cleanup APIs. On the landed revision, cancellation in the first before-each callback "
-             "skipped the annotated after-each method. The ordinary lifecycle and cancellation inside the running test remained controls. "
-             "The review separately evaluates an extension after-each callback.",
+             "- JUnit #6281 accounts for both refuted brief predictions. Each expected an annotated `@AfterEach` after cancellation "
+             "in a `BeforeEachCallback`, before the annotated lifecycle phase was entered. The q5 follow-up observed the extension's "
+             "`AfterEachCallback`. Upstream's phase rules explain both refutations as claim errors. "
+             +link("Contract check and corrected expectations", cancellation_note),
              "- Jackson Core #1838 emitted the expected benign JSON on both pins. The parent requested pre-quoted bytes for both fields and values "
              "and also consulted raw field-name text. The original exact callback prediction and the narrower positive request claim are both retained.",
              "- Vavr #3353 separates acquisition, iterator consumption and stream production. The first fixture counted stream production inside a probe. "

@@ -1357,14 +1357,6 @@
       "log_sha256": "b8dc5a24526ee71d35952ec8fea4a5c9d423b291e19b0e2351ce82970d5ab03c"
     },
     {
-      "change_id": "ltqxmtrolrqzprzpkovznqmyuuzlyknx",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Classify the JUnit #6281 cleanup refutations as claim errors",
-      "body": "The registered expectations for both extension orders assumed that annotated teardown ran after cancellation in a before-each callback. The maintainer's lifecycle design, upstream tests and disassembly of the two pinned engine JARs explain the recorded behaviour. The review note, campaign results and VF-097 record the disposition while preserving the original predictions. Verified all five paired receipts, 621 campaign outputs and all 11 selected test suites.",
-      "log_sha256": "b8dc5a24526ee71d35952ec8fea4a5c9d423b291e19b0e2351ce82970d5ab03c"
-    },
-    {
       "change_id": "tnxslyvtlpowtwntunstvmoyusqxrnuv",
       "commit_id": null,
       "immutable": false,
@@ -1402,6 +1394,22 @@
       "immutable": false,
       "summary": "Merge the advisor's VF-097 items 8 to 14 into the line",
       "body": "Brings in pzursqpv from the advisor-notes workspace: one file, verification/findings.md, adding VF-097 items 8 to 14 from the project-depth and intake runs (among them that landing doesn't bring the script inventory up to date). Queue entry 44 (in-the-loop-vf097-lessons) cites these items. The advisor ran the --changed tests (7 of 7 passed); the merge had no conflict, and the generated trace files were regenerated.",
+      "log_sha256": "40ebf3e1dfbaa9bb5a5da8b657248cf7b88e446e9704773afcf7aaa7eeba9ccf"
+    },
+    {
+      "change_id": "ltqxmtrolrqzprzpkovznqmyuuzlyknx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Classify the JUnit #6281 cleanup refutations as claim errors",
+      "body": "The registered expectations for both extension orders assumed that annotated teardown ran after cancellation in a before-each callback. The maintainer's lifecycle design, upstream tests and disassembly of the two pinned engine JARs explain the recorded behaviour. The review note, campaign results and VF-097 record the disposition while preserving the original predictions. Verified all five paired receipts, 621 campaign outputs and all 11 selected test suites.",
+      "log_sha256": "b8dc5a24526ee71d35952ec8fea4a5c9d423b291e19b0e2351ce82970d5ab03c"
+    },
+    {
+      "change_id": "nsrlvutskslnoqqkzsvlzsmtnsnwpkvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the JUnit #6281 contract check into the line",
+      "body": "Brings in ltqxmtrolrqz from the junit6281-contract workspace: both JUnit #6281 refutations were errors in the domain run's predictions, not upstream bugs (a BeforeEachCallback that cancels skips the annotated lifecycle phase, @AfterEach included, while extension teardown still runs, as q5 showed and the maintainer's review asked for). It adds the case's hints.md, updates the fast-follow campaign page and audit, and rewrites VF-097 item 7. The merge conflicted in VF-097: kept the line's items 8 to 14 from the advisor, took the contract check's item 7, and combined the two Needs lines (entry 44's brief covers items 1 to 6 and 8 to 14; item 7 settled; the Adoptium source allowed by the user on 2026-12-02). The contract workspace reported 11 selected suites passing and the campaign audit verifying 621 outputs.",
       "log_sha256": "40ebf3e1dfbaa9bb5a5da8b657248cf7b88e446e9704773afcf7aaa7eeba9ccf"
     }
   ],
