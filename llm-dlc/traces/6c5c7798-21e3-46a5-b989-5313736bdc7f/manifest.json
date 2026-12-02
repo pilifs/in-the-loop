@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-02T22:13:40.815Z",
-  "duration_seconds": 1485974,
+  "ended": "2026-12-02T22:16:13.017Z",
+  "duration_seconds": 1486126,
   "stats": {
-    "turns": 2451,
-    "api_calls": 10257,
-    "tool_calls": 8925,
+    "turns": 2452,
+    "api_calls": 10260,
+    "tool_calls": 8927,
     "tool_errors": 98,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 25642,
-      "output_tokens": 4067517,
-      "cache_read_input_tokens": 3405884761,
-      "cache_creation_input_tokens": 14167680
+      "input_tokens": 25650,
+      "output_tokens": 4067904,
+      "cache_read_input_tokens": 3406591505,
+      "cache_creation_input_tokens": 14169315
     }
   },
   "tools": {
-    "Bash": 8534,
+    "Bash": 8536,
     "SendMessage": 180,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-02T22:13:40.815Z",
-      "turns": 47,
-      "api_calls": 203,
+      "ended": "2026-12-02T22:16:13.017Z",
+      "turns": 48,
+      "api_calls": 206,
       "usage": {
-        "input_tokens": 500,
-        "output_tokens": 54017,
-        "cache_read_input_tokens": 32003582,
-        "cache_creation_input_tokens": 208188
+        "input_tokens": 508,
+        "output_tokens": 54404,
+        "cache_read_input_tokens": 32710326,
+        "cache_creation_input_tokens": 209823
       },
-      "peak_context_tokens": 234980
+      "peak_context_tokens": 236615
     }
   ],
   "log": {
-    "sha256": "d3a300c192758dffbec59ff71f9b72be7da0b19b7f43e33bb246c1d1887d371d",
-    "bytes": 155518419,
-    "lines": 91761,
-    "gzip_bytes": 23981342,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/d3a300c192758dffbec59ff71f9b72be7da0b19b7f43e33bb246c1d1887d371d.jsonl.gz"
+    "sha256": "ea2f1062368041189f6b45a050152734436444bf0188d0cf7a81ab43f5eeec83",
+    "bytes": 155543667,
+    "lines": 91786,
+    "gzip_bytes": 23983921,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/ea2f1062368041189f6b45a050152734436444bf0188d0cf7a81ab43f5eeec83.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -24580,6 +24580,22 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2: passed: 1 passed step(s) in 0.4s, peak 30.4 MiB (estimated 1m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11: passed: 1 passed step(s) in 1.6s, peak 68.8 MiB (estimated 1m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
       "log_sha256": "d3a300c192758dffbec59ff71f9b72be7da0b19b7f43e33bb246c1d1887d371d"
+    },
+    {
+      "change_id": "qxvkrxnvrlrnvswvvxtxztknqxlkqkmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "ea2f1062368041189f6b45a050152734436444bf0188d0cf7a81ab43f5eeec83"
+    },
+    {
+      "change_id": "qoomyyqmwkykzqzxwtwoytrxmvwytuxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "ea2f1062368041189f6b45a050152734436444bf0188d0cf7a81ab43f5eeec83"
     }
   ],
   "logs": {
@@ -33128,6 +33144,12 @@
       "lines": 78941,
       "gzip_bytes": 20568540,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ea2584daecbf7df3d723af871bd8fd5461256160dccbc5dacc13b041eebceb0c.jsonl.gz"
+    },
+    "ea2f1062368041189f6b45a050152734436444bf0188d0cf7a81ab43f5eeec83": {
+      "bytes": 155543667,
+      "lines": 91786,
+      "gzip_bytes": 23983921,
+      "url": null
     },
     "ea330b847648567f085427c6649db073bc8882922be801479640ebe309ca4620": {
       "bytes": 85256108,
