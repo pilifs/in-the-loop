@@ -51,7 +51,7 @@ Written by `jobs/setup.py record` from `verification/setups/java-pr-intake-2026-
 
 ### What was withheld, and why
 
-- tika-3543: landed-tests at `tests-run`: not resolved yet
+- tika-3543: landed-tests at `tests-run`: waiting: readiness d9ee518881df has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)
 
 ### The judgment calls, and by whom
 
@@ -137,7 +137,7 @@ Written by `jobs/setup.py record` from `verification/setups/java-pr-intake-2026-
 **May not rely on:**
 
 - guava-8921 observation-jdk: this resolution fetched from https://github.com/adoptium/ (1 request(s), first https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not
-- tika-3543 landed-tests: no readiness yet (not resolved yet).
+- tika-3543 landed-tests: no readiness yet (waiting).
 - revision `a6615d4a795f1e5c4525bce20c871e9e86a17c88` of kafka is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `72E522CC9FCBBAC9`).
 - revision `369c3f82fa110b7bd70470bfc495dab005d05ce8` of guava is pinned by its id alone: its signature is missing.
 - revision `616f95b51edc6814c33d2d9e465049bd605f9327` of guava is pinned by its id alone: its signature is missing.
