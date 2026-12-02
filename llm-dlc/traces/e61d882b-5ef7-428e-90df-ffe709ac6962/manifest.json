@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-02T23:30:53.368Z",
-  "duration_seconds": 1335190,
+  "ended": "2026-12-02T23:34:15.796Z",
+  "duration_seconds": 1335392,
   "stats": {
     "turns": 466,
-    "api_calls": 4985,
-    "tool_calls": 4372,
+    "api_calls": 4992,
+    "tool_calls": 4380,
     "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111383,
-      "output_tokens": 3096183,
-      "cache_read_input_tokens": 1709631992,
-      "cache_creation_input_tokens": 9764318
+      "input_tokens": 111397,
+      "output_tokens": 3100667,
+      "cache_read_input_tokens": 1712067249,
+      "cache_creation_input_tokens": 9776115
     }
   },
   "tools": {
-    "Bash": 3890,
-    "SendMessage": 170,
+    "Bash": 3897,
+    "SendMessage": 171,
     "Edit": 92,
     "Read": 69,
     "Write": 53,
@@ -358,24 +358,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-02T23:30:53.368Z",
+      "ended": "2026-12-02T23:34:15.796Z",
       "turns": 14,
-      "api_calls": 201,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 480,
-        "output_tokens": 139274,
-        "cache_read_input_tokens": 42378934,
-        "cache_creation_input_tokens": 315529
+        "input_tokens": 494,
+        "output_tokens": 143758,
+        "cache_read_input_tokens": 44814191,
+        "cache_creation_input_tokens": 327326
       },
-      "peak_context_tokens": 343390
+      "peak_context_tokens": 355187
     }
   ],
   "log": {
-    "sha256": "a5bb69628f7ec7e632bb542e65ae45d2374291fcd94d34377bac65af5490a8dc",
-    "bytes": 85296767,
-    "lines": 41550,
-    "gzip_bytes": 14227370,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a5bb69628f7ec7e632bb542e65ae45d2374291fcd94d34377bac65af5490a8dc.jsonl.gz"
+    "sha256": "db6e66d32a0fccc4d725c7ddd2aeb1bfc27fa5775659ccf20b886c565899714e",
+    "bytes": 85398688,
+    "lines": 41607,
+    "gzip_bytes": 14241319,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/db6e66d32a0fccc4d725c7ddd2aeb1bfc27fa5775659ccf20b886c565899714e.jsonl.gz"
   },
   "subagents": [
     {
@@ -21970,20 +21970,28 @@
       "log_sha256": "b4b3c4c3a9f4b52ca9bbd43d541253777a2fb6aa34c2625af103af622ae07250"
     },
     {
-      "change_id": "yzpzsmzoplltlvunuxkwpowtrtxvzxvu",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "a5bb69628f7ec7e632bb542e65ae45d2374291fcd94d34377bac65af5490a8dc"
-    },
-    {
       "change_id": "qzpvspqvrlqwpzxxlqulkntmsklmpzvn",
       "commit_id": null,
       "immutable": false,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261202-232002-pr-intake-routing-pa-guava-8921-9f406885: passed: 1 passed step(s) in 8.9s, peak 368.0 MiB (estimated 3m00s, 4.0 GiB); 16 output file(s) changed Applied 16 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
       "log_sha256": "a5bb69628f7ec7e632bb542e65ae45d2374291fcd94d34377bac65af5490a8dc"
+    },
+    {
+      "change_id": "vqovqnptqxpnqvnyvnlpxxzlqyqzkwwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drop the self-commissioning step from briefs 46 and 47, and say where their work goes",
+      "body": "At the user's request (2026-12-02), before the queued briefs verification-intake-fast-follow-10 and guided-java-pr-calibration-10 start: their first step told the domain agent to commission the brief with brief_queue.py add, which the queue had already done, so an agent could have queued itself again. The step now submits the URL list with prove from the checkout's root and says that, from a run's workspace, the comparisons go to the watcher's project queue in the default workspace. Brief 47's heading 'Execute through the watcher' becomes 'Running the campaign', and both briefs now say that the classification brief (and, for 47, the fast follow) runs before them in the queue, instead of leaving it as an open condition. The functional content is unchanged. The same edits are in the analysis copies; verified with diff that both copies of each brief match.",
+      "log_sha256": "2974d46b7276ab970f774082501a94c38295c645e5b049fbb4aa04d1f1db4503"
+    },
+    {
+      "change_id": "mvmlotzptuqpzqnykvmskwyvvxpsrtln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's continue answers for the PR-intake routing domain run",
+      "body": "D001 (cycle 1) and D002 (cycle 2) of in-the-loop-pr-intake-routing: both continue, because the brief's primary capability expansion, Kafka #24425's concurrency questions, had no attempted method in cycle 1 and still lacks the deterministic-gate experiment on the original classes after cycle 2's monitor-model attempt stopped at the callback's signature.",
+      "log_sha256": "db6e66d32a0fccc4d725c7ddd2aeb1bfc27fa5775659ccf20b886c565899714e"
     }
   ],
   "logs": {
@@ -22466,6 +22474,12 @@
       "lines": 7057,
       "gzip_bytes": 3593849,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/28a891cc05c0f6105574303979ad70131b7cb477322c2bdea4cabc694490d3bd.jsonl.gz"
+    },
+    "2974d46b7276ab970f774082501a94c38295c645e5b049fbb4aa04d1f1db4503": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "29e2f2d886b716edcbb8a114051453edec5c03c2fc2fda72558af242b8b61322": {
       "bytes": 9165145,
@@ -24822,6 +24836,12 @@
       "lines": 19521,
       "gzip_bytes": 7315535,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/d9e31d2553722f331838bb01691e94897f1375602acb76e0777e595e3dc9d385.jsonl.gz"
+    },
+    "db6e66d32a0fccc4d725c7ddd2aeb1bfc27fa5775659ccf20b886c565899714e": {
+      "bytes": 85398688,
+      "lines": 41607,
+      "gzip_bytes": 14241319,
+      "url": null
     },
     "db6efb8f31757a7973cf3559c4f17d5e9287aa4bb3932661b1885c89d30013b8": {
       "bytes": 48417847,
