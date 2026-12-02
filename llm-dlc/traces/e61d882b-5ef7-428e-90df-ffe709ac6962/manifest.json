@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-02T20:04:08.968Z",
-  "duration_seconds": 1322786,
+  "ended": "2026-12-02T20:31:00.989Z",
+  "duration_seconds": 1324398,
   "stats": {
     "turns": 464,
-    "api_calls": 4957,
-    "tool_calls": 4350,
+    "api_calls": 4960,
+    "tool_calls": 4352,
     "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111309,
-      "output_tokens": 3074956,
-      "cache_read_input_tokens": 1700719913,
-      "cache_creation_input_tokens": 9723187
+      "input_tokens": 111317,
+      "output_tokens": 3076925,
+      "cache_read_input_tokens": 1701629862,
+      "cache_creation_input_tokens": 9727062
     }
   },
   "tools": {
-    "Bash": 3868,
+    "Bash": 3870,
     "SendMessage": 170,
     "Edit": 92,
     "Read": 69,
@@ -358,24 +358,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-02T20:04:08.968Z",
+      "ended": "2026-12-02T20:31:00.989Z",
       "turns": 12,
-      "api_calls": 173,
+      "api_calls": 176,
       "usage": {
-        "input_tokens": 406,
-        "output_tokens": 118047,
-        "cache_read_input_tokens": 33466855,
-        "cache_creation_input_tokens": 274398
+        "input_tokens": 414,
+        "output_tokens": 120016,
+        "cache_read_input_tokens": 34376804,
+        "cache_creation_input_tokens": 278273
       },
-      "peak_context_tokens": 302259
+      "peak_context_tokens": 306134
     }
   ],
   "log": {
-    "sha256": "4dbb14db5a7a3ba99f03b4884573e7e90901c65d92d0b8ab2a940ffc525eaaec",
-    "bytes": 84861995,
-    "lines": 41313,
-    "gzip_bytes": 14160357,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/4dbb14db5a7a3ba99f03b4884573e7e90901c65d92d0b8ab2a940ffc525eaaec.jsonl.gz"
+    "sha256": "1449a75fe92671faaecc6a651f4b48be0231993daad92cf12326a6a19c76a727",
+    "bytes": 84897667,
+    "lines": 41337,
+    "gzip_bytes": 14164857,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1449a75fe92671faaecc6a651f4b48be0231993daad92cf12326a6a19c76a727.jsonl.gz"
   },
   "subagents": [
     {
@@ -21816,6 +21816,14 @@
       "summary": "Compose the intake input lock with Tika #3543 pinned beside the ten replayed pairs",
       "body": "The pin job 20261201-170000-java-pr-intake-2026-pin-c331d241 passed: it cloned github.com/apache/tika into a new bare mirror and found both sides of Tika #3543 (parent 339693b6, fix 5992a150), each signed by GitHub's key and verified with the batch's keys. setup.py lock composed the lock from that result: 28 entries, no problems. Tika's build and test task follows once its diff has been read from the mirror.",
       "log_sha256": "4dbb14db5a7a3ba99f03b4884573e7e90901c65d92d0b8ab2a940ffc525eaaec"
+    },
+    {
+      "change_id": "rnqkonypxytrlupkoxvsppzkxsmukvzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on in-the-loop-pr-intake-routing-setup",
+      "body": "The watcher's verdicts on the single-agent run in-the-loop-pr-intake-routing-setup (llm-dlc/decisions/single-in-the-loop-pr-intake-routing-setup.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "1449a75fe92671faaecc6a651f4b48be0231993daad92cf12326a6a19c76a727"
     }
   ],
   "logs": {
@@ -22040,6 +22048,12 @@
       "lines": 1726,
       "gzip_bytes": 943999,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/143756e2ea1f4f78e4948178f2d67096414daec8edb5528f61f6c41d8512af60.jsonl.gz"
+    },
+    "1449a75fe92671faaecc6a651f4b48be0231993daad92cf12326a6a19c76a727": {
+      "bytes": 84897667,
+      "lines": 41337,
+      "gzip_bytes": 14164857,
+      "url": null
     },
     "1467b7a46a98a42b877ad4a7279ac93378ec3417b93d75e7ebbca112ddc1fdc5": {
       "bytes": 57405276,
