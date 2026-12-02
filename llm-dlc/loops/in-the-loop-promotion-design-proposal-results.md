@@ -230,6 +230,9 @@ promotion publishes them, the receipt lists them, and a clone reads them from th
 dry run counts 7 of them in the live cut, all public already; the inventory reads every manifest in the commit's
 tree for it, which made that dry run 9.2 s where it was 7.6 s.
 
+The tests chosen from each of the cycle's changes passed before its commit: 39 of 39 files, 89 of 89, and 20 of 20.
+The cycle added 25 tests and extended 6 (the commit of the reviews' fixes says 23 new where it added 22).
+
 What was not fixed is in [VF-101](../../verification/findings.md), each with what would trigger it: which
 commit's redaction decisions a promotion reads (it reads the asking checkout's, a design question for the user);
 the spool's uploader under a backlog (it sleeps while holding its place, `settle` uploads the whole backlog before
@@ -290,6 +293,14 @@ publish and none read by the scanner. The dry run of the live cut against the re
 that `origin` takes `main` and the tag in one update. The public upload path, which no real request had gone through
 since the budget went in, was exercised read-only: one log read through the CDN and two signed requests to the
 public bucket (a HEAD of an object and of a name that is not there), each admitted and measured, each as expected.
+
+And once more on the cycle's last commit, after the reviews' fixes and with subagent logs in the expected set: 11.0 s
+for the 817 commits, whose view now counts 15 subagent logs, all public already; and 13.2 s for the live cut, by then
+23 commits with 29 logs to publish (24 snapshots and this session's 5 subagent logs), none read by the scanner. Its
+view names the one log that holds a finding nobody has decided on, and its result says that the commit is not
+promotable until a checkpoint has put it on `develop`. Twelve rehearsals were made in all that day, each listed by
+`sync.py release pilot`; none left a tag, a ref, a folder or a state file behind, and the remote was read after
+each pair: `main` at `472c73da`, `develop` at `d718adf6`, no `promotion-alpha/` tag.
 
 For each: the stand-in's `main` is the commit itself, its tag is on the commit and carries the receipt, its
 `develop` was not written, every log in the stand-in CDN holds the content of its name, and this repository has no
@@ -365,7 +376,8 @@ ceiling, no public name served with other bytes, no intervention by hand. The ca
 data (`transfers.py attention --json`: kind, subject, since when, what would settle it), they show in
 `pipeline.py status`, and a run's watcher is told once per set, so an agent could take the surface over without a
 change. By the end of the day the figures were 11,099 requests, 43 failed in transport and retried, and still no
-case and no intervention; and the two rehearsed promotions needed none, which is as far as "interventions per
+case and no intervention (11,490 requests after the third cycle, the same 43, seal to verified custody p50 2 s and
+p95 2,733 s over 23,977 objects, nothing pending); and the two rehearsed promotions needed none, which is as far as "interventions per
 release" can be read before a release is made. What would change the answer: attention cases that recur faster
 than a watcher's cycle, or a second host writing to the same account, which nothing coordinates yet.
 
