@@ -1,0 +1,100 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/tika/pull/3543",
+  "revisions": {
+    "parent": "339693b6cf22ddcc868294d0f597b946c967b67c",
+    "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799"
+  },
+  "summary": "Tika's packaged 3MF name, ZIP subtype and detector result on its original fixture",
+  "routingSha256": "97e6b38877380d1d342c2897fcaa8ae3604177a695644e561b21c1219bba5934",
+  "claims": [
+    {
+      "id": "registry",
+      "role": "Intent",
+      "subjectId": "subject-0dc5bf881f19",
+      "method": "original resource",
+      "relation": "intended-change",
+      "statement": "Resolve the former 3MF name and read the resolved type's supertype.",
+      "domain": "the previous registered name passed to the packaged registry",
+      "basis": "The old registry declares its own type with the ZIP parent. The new registry declares model/3mf and the original name as its alias.",
+      "falsifier": "A different returned type, ZIP parent, original registry digest or fixture reading.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|application/zip|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+        },
+        "fix": {
+          "return": "model/3mf|application/zip|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+        }
+      }
+    },
+    {
+      "id": "detector",
+      "role": "Intent",
+      "subjectId": "subject-34ebb0fce401",
+      "method": "original JVM",
+      "relation": "intended-change",
+      "statement": "Read the media type returned by the project's container detector.",
+      "domain": "one direct OPCPackageDetector invocation on the unchanged upstream 3MF fixture",
+      "basis": "The project's 3MF file carries a 3D-model relationship. The public detector owns the container classification.",
+      "falsifier": "A different returned type, ZIP parent, original registry digest or fixture reading.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+        },
+        "fix": {
+          "return": "model/3mf|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "subjectId": "subject-0dc5bf881f19",
+      "method": "original resource",
+      "relation": "supporting-control",
+      "statement": "Resolve application/zip and independently check that the fixture contains a 3D model part.",
+      "domain": "the same packaged registry and same fixture",
+      "basis": "ZIP type registration and the fixture's model member are independent of the renamed media type.",
+      "falsifier": "A different returned type, ZIP parent, original registry digest or fixture reading.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "application/zip|true|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+        },
+        "fix": {
+          "return": "application/zip|true|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/public",
+    "setupTask": "landed-tests",
+    "attestFreshBuild": true,
+    "runtimeSha256": "6338c9c13a0d1646e42c8113e498b7c3675a1ccda4c807adad160ddbb563ec1c"
+  },
+  "fixture": {
+    "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/resources/test-documents/test3mf.3mf",
+    "pinBlob": "f7d0cf5a73da566202a50fb7cbf651aa63530ade"
+  },
+  "limitations": [
+    "ZipParser was built. This caller exercises OPCPackageDetector directly. Parser metadata and service discovery remain open."
+  ],
+  "additionalDependency": {
+    "taskReceipt": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790",
+    "path": "m2/org/apache/commons/commons-secure-xml/1.1.0/commons-secure-xml-1.1.0.jar",
+    "sha256": "5fc54f0d153bb9c42379a434a05177e79bbfddec7791c383370da1f592789513",
+    "reason": "MimeTypesReader links SecureSAXParserFactory. The original parser-module classpath omitted the tika-core dependency declared at both revisions."
+  },
+  "environments": {
+    "observation": {
+      "match": "compatible",
+      "version": "17",
+      "task": "landed-tests"
+    }
+  }
+}
