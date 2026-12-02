@@ -1,0 +1,51 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "9a878f13-546c-4476-beee-5c74b5dc6a1c",
+  "source": {"log_sha256":"4b6c73a295fcf662f2125e4bc898b018d1be96fe1b2ee4a33fd5c731119003db","log_lines":195,"redaction_policy":9},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":0,"peak_context_tokens":120311,"api_calls":22,"tool_calls":23,"input_tokens":44,"output_tokens":18589,"thinking_tokens":11191,"cache_read_tokens":1841763,"cache_write_tokens":108588,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108588,"usd":1.609012,"uncached_usd":8.17336,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":198578,"agent_ms":197717,"model_ms":182608,"tool_ms":17439,"busy_ms":196801,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"claude-opus-5-5","api_calls":22,"tool_calls":23,"input_tokens":44,"output_tokens":18589,"thinking_tokens":11191,"cache_read_tokens":1841763,"cache_write_tokens":108588,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108588,"usd":1.609012,"uncached_usd":8.17336,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":22,"tool_calls":23,"input_tokens":44,"output_tokens":18589,"thinking_tokens":11191,"cache_read_tokens":1841763,"cache_write_tokens":108588,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108588,"usd":1.609012,"uncached_usd":8.17336,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":22,"errors":0,"no_result":1,"total_ms":14063,"median_ms":506,"max_ms":1716,"result_chars":145315},
+    {"name":"Write","calls":1,"errors":0,"no_result":0,"total_ms":3376,"median_ms":3376,"max_ms":3376,"result_chars":224}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":6,"errors":0,"no_result":1,"total_ms":5432,"median_ms":823,"max_ms":1716,"result_chars":26078},
+    {"family":"sed","calls":4,"errors":0,"no_result":0,"total_ms":1725,"median_ms":401,"max_ms":832,"result_chars":48371},
+    {"family":"cat","calls":3,"errors":0,"no_result":0,"total_ms":1164,"median_ms":380,"max_ms":430,"result_chars":40573},
+    {"family":"grep","calls":3,"errors":0,"no_result":0,"total_ms":707,"median_ms":262,"max_ms":284,"result_chars":9338},
+    {"family":"ls","calls":3,"errors":0,"no_result":0,"total_ms":2178,"median_ms":506,"max_ms":1406,"result_chars":11398},
+    {"family":"mkdir","calls":1,"errors":0,"no_result":0,"total_ms":623,"median_ms":623,"max_ms":623,"result_chars":1426},
+    {"family":"setup","calls":1,"errors":0,"no_result":0,"total_ms":1313,"median_ms":1313,"max_ms":1313,"result_chars":5783},
+    {"family":"shell","calls":1,"errors":0,"no_result":0,"total_ms":921,"median_ms":921,"max_ms":921,"result_chars":2348}
+  ],
+  "by_cache_cause": [
+    {"cause":"session_start","events":1,"tokens":30634,"write_usd":0.245072,"excess_usd":0.238945,"reread_usd":0}
+  ],
+  "by_day": [
+    {"date":"2026-12-02","api_calls":22,"tool_calls":23,"input_tokens":44,"output_tokens":18589,"thinking_tokens":11191,"cache_read_tokens":1841763,"cache_write_tokens":108588,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108588,"usd":1.609012,"uncached_usd":8.17336,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-02T19:30:23.391Z","ended":"2026-12-02T19:33:40.609Z","prompts":1,"peak_context_tokens":120311,"api_calls":22,"tool_calls":23,"input_tokens":44,"output_tokens":18589,"thinking_tokens":11191,"cache_read_tokens":1841763,"cache_write_tokens":108588,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108588,"usd":1.609012,"uncached_usd":8.17336,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"sxqvtzzlrtoxszkpnzmonzsnuzxlluzl","summary":"Pin Tika #3543 beside the ten replayed intake pairs for the classification brief (verification pending)","log_sha256":"4b6c73a295fcf662f2125e4bc898b018d1be96fe1b2ee4a33fd5c731119003db","log_lines":195,"log_bytes":923140,"log_gzip_bytes":194448,"ts":"2026-12-02T19:33:40.739Z","api_calls":22,"tool_calls":23,"input_tokens":44,"output_tokens":18589,"thinking_tokens":11191,"cache_read_tokens":1841763,"cache_write_tokens":108588,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108588,"usd":1.609012,"uncached_usd":8.17336,"unpriced_calls":0,"prompts":1,"agent_ms":197717,"tool_errors":0}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-02T19:30:23.022Z","end":"2026-12-02T19:33:40.739Z","line":5,"window":0,"commit":0,"chars":5398,"text":"You are the SETUP AGENT for `llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.cl…","api_calls":22,"tool_calls":23,"input_tokens":44,"output_tokens":18589,"thinking_tokens":11191,"cache_read_tokens":1841763,"cache_write_tokens":108588,"cache_write_5m_tokens":0,"cache_write_1h_tokens":108588,"usd":1.609012,"uncached_usd":8.17336,"unpriced_calls":0,"tool_errors":0,"models":["claude-opus-5-5"],"agent_ms":197717,"model_ms":182608,"tool_ms":17439,"busy_ms":196801,"peak_context_tokens":120311,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":22,"usd":1.609012}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":22,"tools":23,"bytes":17849,"sha256":"66e5f2c5da87719578862ecafeb84e0aea2675c87c491beab037d70736f5f9b0"},
+  "cache_events": [
+    {"seq":0,"agent":null,"start":"2026-12-02T19:30:23.391Z","window":0,"prompt":0,"cause":"session_start","also":[],"tokens":30634,"cache_read_tokens":11721,"previous_context_tokens":null,"gap_ms":null,"after_tools":[],"later_calls":0,"write_usd":0.245072,"excess_usd":0.238945,"reread_usd":0}
+  ]
+}
