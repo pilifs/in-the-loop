@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-02T20:21:12.358Z",
-  "duration_seconds": 1479226,
+  "ended": "2026-12-02T20:23:33.323Z",
+  "duration_seconds": 1479367,
   "stats": {
-    "turns": 2437,
-    "api_calls": 10202,
-    "tool_calls": 8880,
+    "turns": 2438,
+    "api_calls": 10205,
+    "tool_calls": 8883,
     "tool_errors": 98,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 25504,
-      "output_tokens": 4054113,
-      "cache_read_input_tokens": 3394305036,
-      "cache_creation_input_tokens": 14123083
+      "input_tokens": 25512,
+      "output_tokens": 4055019,
+      "cache_read_input_tokens": 3394877794,
+      "cache_creation_input_tokens": 14124687
     }
   },
   "tools": {
-    "Bash": 8489,
+    "Bash": 8492,
     "SendMessage": 180,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-02T20:21:12.358Z",
-      "turns": 33,
-      "api_calls": 148,
+      "ended": "2026-12-02T20:23:33.323Z",
+      "turns": 34,
+      "api_calls": 151,
       "usage": {
-        "input_tokens": 362,
-        "output_tokens": 40613,
-        "cache_read_input_tokens": 20423857,
-        "cache_creation_input_tokens": 163591
+        "input_tokens": 370,
+        "output_tokens": 41519,
+        "cache_read_input_tokens": 20996615,
+        "cache_creation_input_tokens": 165195
       },
-      "peak_context_tokens": 190383
+      "peak_context_tokens": 191987
     }
   ],
   "log": {
-    "sha256": "4c4dc71e433da3036b0cb8c3d2a40c7a564607fdcc8cc819cee6b59e1c3ffed5",
-    "bytes": 154738275,
-    "lines": 91299,
-    "gzip_bytes": 23866290,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4c4dc71e433da3036b0cb8c3d2a40c7a564607fdcc8cc819cee6b59e1c3ffed5.jsonl.gz"
+    "sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752",
+    "bytes": 154766648,
+    "lines": 91323,
+    "gzip_bytes": 23869059,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -24422,20 +24422,20 @@
       "log_sha256": "2ac72aeb5456c29d05f0ab559f0edb703f2743524648c11920b26dc7069c33dc"
     },
     {
-      "change_id": "ztqvwmyspxwssqzpntrqtvxyvwuwvwmr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "4c4dc71e433da3036b0cb8c3d2a40c7a564607fdcc8cc819cee6b59e1c3ffed5"
-    },
-    {
       "change_id": "noyxqyqzwuyqkztpouysryvsxoztpskt",
       "commit_id": null,
       "immutable": false,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38: passed: 2 passed step(s) in 2m55s, peak 2.8 GiB (estimated 1h30m, 8.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "4c4dc71e433da3036b0cb8c3d2a40c7a564607fdcc8cc819cee6b59e1c3ffed5"
+    },
+    {
+      "change_id": "vonvsnxkqortqrlpqopvsyrlqulsposq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's second stop of the PR-intake routing setup to wait on Tika's jobs",
+      "body": "The setup run's second leg committed the input lock and the setup record, with Tika #3543's landed-tests task queued behind its resolution; the watcher answered stop (D002) so that the run waits on those jobs outside a cycle. Both have since passed (resolution 6m18s, build and tests 2m55s).",
+      "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
     }
   ],
   "logs": {
@@ -24516,6 +24516,12 @@
       "lines": 41275,
       "gzip_bytes": 11964384,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/029ba47668fa68abd9af2a5eff65482ee32362ba097ff6567298a405ede50ce8.jsonl.gz"
+    },
+    "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752": {
+      "bytes": 154766648,
+      "lines": 91323,
+      "gzip_bytes": 23869059,
+      "url": null
     },
     "02d8e286863f22b2d3e1f3be237992f25db83be8b6b3487a2f367d4d99cfd288": {
       "bytes": 137024715,
