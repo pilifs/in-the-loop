@@ -659,7 +659,10 @@ def publish_pending(s, state: dict, doc: dict, folder: Path) -> dict:
             work["from"][where.split(" (")[0]] = work["from"].get(where.split(" (")[0], 0) + 1
     if missing:
         raise Blocked(f"{len(missing)} log(s) of the frozen commits cannot be published:\n  " + "\n  ".join(missing[:50]))
-    redact = s.Redactor()
+    try:
+        redact = s.Redactor(at=state["commit"])  # the decisions the promoted commit holds, whichever checkout asks
+    except RuntimeError as e:
+        raise Blocked(f"the redaction decisions of {state['commit'][:12]} could not be read ({e}): nothing was published")
     # The caches of the state folder as it is now (a test points it elsewhere), with the machine's detection store.
     full = s.full_audit([])  # `LLM_TRACES_FULL=1`: nothing kept is trusted, here as in `check` and `upload`, and every log is read
     scans, checks = (s.ScanCache(redact, s.STATE / s.SCAN_CACHE.name, trusted=not full),
@@ -823,7 +826,11 @@ def receipt_problems(s, receipt: dict, message: str) -> list[str]:
     text = message.lower()
     problems += [f"it holds `{needle}`" for needle in ("x-amz-signature", "x-amz-credential", "secret_access_key", "access_key_id", "authorization")
                  if needle in text]
-    if found := checkpoint.content_kinds(s, s.Redactor(), message.encode(), strict=True):
+    try:
+        redact = s.Redactor(at=receipt["commit"])  # under the decisions the logs were published under: the commit's
+    except (RuntimeError, KeyError) as e:
+        return problems + [f"the redaction decisions of its commit could not be read ({e}), so it was not read under them"]
+    if found := checkpoint.content_kinds(s, redact, message.encode(), strict=True):
         problems.append("the redaction rules find in it: " + ", ".join(f"{kind} ×{n}" for kind, n in found.items()))
     if any(ord(c) < 32 and c not in "\n\t" for c in message):
         problems.append("a control character")
@@ -1049,11 +1056,28 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
         extra.append(f"BLOCKS: {len(refused)} log(s) to publish hold what the rules in use would still change, as last read: "
                      + ", ".join(refused[:20]) + (f", and {len(refused) - 20} more" if len(refused) > 20 else "")
                      + ". The promotion publishes none of them: withdraw each, or commit a log redacted under the rules in use.")
+    # Which decisions are in force: the commit's, and how this checkout's files differ from them, since the person
+    # asking sees `check` and `review` under the checkout's.
+    unread = 0
+    try:
+        held, here = s.decisions_at(state["commit"]), s.decisions_at(None)
+        differ = lambda a, b: sum(1 for name, entries in a.items() for fid, e in entries.items() if (b.get(name) or {}).get(fid) != e)
+        line = (f"Redaction decisions are read from the commit, whichever checkout asks: its allow list approves "
+                f"{len(held.get(s.ALLOWLIST.name) or {})} value(s) and its reviewed findings hold {len(held.get(s.REVIEWED.name) or {})}.")
+        if only_here := differ(here, held):
+            line += (f" {only_here} decision(s) in this checkout's files are not in the commit and are not in force for this promotion: "
+                     "checkpoint the commit that carries them, and promote that one.")
+        if only_there := differ(held, here):
+            line += f" {only_there} decision(s) of the commit are not in this checkout's files, and are in force as the commit holds them."
+        extra.append(line)
+    except RuntimeError as e:
+        unread = 1
+        extra.append(f"BLOCKS: the redaction decisions of the commit could not be read ({e}).")
     extra.append(f"The record is the tag `{tag_name(state['commit'])}` on the commit: no commit is made on top, and `{DEVELOP}` is not touched.")
     decisions = [o for o in doc["open"] if o.startswith("decision ")]
     stale = [o for o in doc["open"] if "taken off the CDN" in o]
     return view + "\n".join(extra) + "\n", (len(plan["missing"]) + len(orig["unverified"]) + len(decisions) + len(stale)
-                                             + bool(doc.get("archive_note")) + len(refused))
+                                             + bool(doc.get("archive_note")) + len(refused) + unread)
 
 
 def usage() -> int:

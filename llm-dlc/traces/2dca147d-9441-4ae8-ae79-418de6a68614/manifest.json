@@ -12,34 +12,38 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T18:20:59.245Z",
-  "duration_seconds": 22528,
+  "ended": "2026-12-02T18:40:12.086Z",
+  "duration_seconds": 23681,
   "stats": {
-    "turns": 15,
-    "api_calls": 627,
-    "tool_calls": 653,
-    "tool_errors": 3,
-    "compactions": 3,
+    "turns": 19,
+    "api_calls": 701,
+    "tool_calls": 742,
+    "tool_errors": 7,
+    "compactions": 4,
     "peak_context_tokens": 566922,
     "usage": {
-      "input_tokens": 1264,
-      "output_tokens": 1010004,
-      "cache_read_input_tokens": 216621331,
-      "cache_creation_input_tokens": 2111964
+      "input_tokens": 1412,
+      "output_tokens": 1104735,
+      "cache_read_input_tokens": 230496599,
+      "cache_creation_input_tokens": 2386351
     }
   },
   "tools": {
-    "Bash": 569,
-    "Read": 53,
-    "Write": 16,
-    "Edit": 6,
-    "Agent": 5,
+    "Bash": 627,
+    "Read": 71,
+    "Write": 18,
+    "Edit": 15,
+    "Agent": 7,
     "TaskStop": 2,
     "ToolSearch": 2
   },
   "files_touched": [
+    "ARCHITECTURE.md",
+    "CLAUDE.md",
+    "llm-dlc/README.md",
     "llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md",
     "llm-dlc/operating-notes.md",
+    "llm-dlc/specification.md",
     "llm-dlc/tools/detections.py",
     "llm-dlc/tools/promotion.py",
     "llm-dlc/tools/rehearsal.py",
@@ -48,7 +52,11 @@
     "llm-dlc/tools/test_detections.py",
     "llm-dlc/tools/test_promotion.py",
     "llm-dlc/tools/test_rehearsal.py",
+    "llm-dlc/tools/test_review.py",
     "llm-dlc/tools/transfers.py",
+    "verification/findings.md",
+    "~/.cache/in-the-loop/promotion-design/patch_c4_decisions2.py",
+    "~/.cache/in-the-loop/promotion-design/patch_c4_uploader.py",
     "~/.cache/in-the-loop/promotion-design/patch_complete_store.py",
     "~/.cache/in-the-loop/promotion-design/patch_frozen_cache.py",
     "~/.cache/in-the-loop/promotion-design/patch_lag_sessions.py",
@@ -104,24 +112,38 @@
     {
       "index": 3,
       "started": "2026-12-02T16:54:51.412Z",
-      "ended": "2026-12-02T18:20:59.245Z",
+      "ended": "2026-12-02T18:22:13.430Z",
       "turns": 7,
-      "api_calls": 142,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 290,
-        "output_tokens": 266741,
-        "cache_read_input_tokens": 48099666,
-        "cache_creation_input_tokens": 539231
+        "input_tokens": 294,
+        "output_tokens": 269079,
+        "cache_read_input_tokens": 49210111,
+        "cache_creation_input_tokens": 542732
       },
-      "peak_context_tokens": 554469
+      "peak_context_tokens": 557970
+    },
+    {
+      "index": 4,
+      "started": "2026-12-02T18:24:10.905Z",
+      "ended": "2026-12-02T18:40:12.086Z",
+      "turns": 4,
+      "api_calls": 72,
+      "usage": {
+        "input_tokens": 144,
+        "output_tokens": 92393,
+        "cache_read_input_tokens": 12764823,
+        "cache_creation_input_tokens": 270886
+      },
+      "peak_context_tokens": 286124
     }
   ],
   "log": {
-    "sha256": "32b1ed6e9675742fdc59711a2c2ae46f4b86afceae9988f13a7da111af1e6fb5",
-    "bytes": 16823521,
-    "lines": 6285,
-    "gzip_bytes": 2851748,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/32b1ed6e9675742fdc59711a2c2ae46f4b86afceae9988f13a7da111af1e6fb5.jsonl.gz"
+    "sha256": "34c4f20fbaea9f3ea138b2dde68d70c02ff2883d4df3504533fb391f8378cd50",
+    "bytes": 19204668,
+    "lines": 7113,
+    "gzip_bytes": 3320645,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/34c4f20fbaea9f3ea138b2dde68d70c02ff2883d4df3504533fb391f8378cd50.jsonl.gz"
   },
   "subagents": [
     {
@@ -152,6 +174,33 @@
       }
     },
     {
+      "agent": "agent-a2f83a4a48c44a6be",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 45,
+        "tool_calls": 49,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 282800,
+        "usage": {
+          "input_tokens": 90,
+          "output_tokens": 68862,
+          "cache_read_input_tokens": 8104493,
+          "cache_creation_input_tokens": 282798
+        }
+      },
+      "log": {
+        "sha256": "b0d4a5c4d74220b316ebe5eb62ba41074110d8db99e38508af43031eead1949e",
+        "bytes": 1206565,
+        "lines": 203,
+        "gzip_bytes": 309598,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/b0d4a5c4d74220b316ebe5eb62ba41074110d8db99e38508af43031eead1949e.jsonl.gz"
+      }
+    },
+    {
       "agent": "agent-a4395682ffa0732dd",
       "models": [
         "claude-fable-5-2"
@@ -176,6 +225,33 @@
         "lines": 408,
         "gzip_bytes": 344451,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/a0f79421c440301aa208bc8eceb80c422a77ee0e3add88c444886ffcac533d32.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a4490d1f6f962c798",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 41,
+        "tool_calls": 45,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 250389,
+        "usage": {
+          "input_tokens": 82,
+          "output_tokens": 64406,
+          "cache_read_input_tokens": 6401483,
+          "cache_creation_input_tokens": 250387
+        }
+      },
+      "log": {
+        "sha256": "383dd10c59bf8d44cc0afcf011dfa6d034d44d80ba3e4fddb3dfc0f2f014cb80",
+        "bytes": 1063026,
+        "lines": 189,
+        "gzip_bytes": 260547,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/383dd10c59bf8d44cc0afcf011dfa6d034d44d80ba3e4fddb3dfc0f2f014cb80.jsonl.gz"
       }
     },
     {
@@ -412,6 +488,14 @@
       "summary": "Record the final rehearsals of the promotion design's third cycle",
       "body": "The results page of the promotion design (llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md) takes the figures of the cycle's last commit. Both cuts were rehearsed again on it, against stand-ins and from a clean clone: the 817 commits of the last promotion in 11.0 s, with 15 subagent logs counted and all public already; the live cut, 23 commits with 29 logs to publish (24 snapshots and 5 subagent logs), in 13.2 s with none read by the scanner. The live cut's view names the one log that holds a finding nobody has decided on, and its result says the commit is not promotable until a checkpoint has put it on develop.\n\nTwelve rehearsals were made on 2026-12-02 in all. None left a tag, a ref, a folder or a state file, and the real remote was read after the last: main at 472c73da, develop at d718adf6, no promotion-alpha tag. The pilot's figures at the end of the cycle: 11,490 requests, 43 failed in transport and retried, at most 4 in flight and 2 writes, no case and no intervention by hand. The page also states the cycle's tests: 25 added and 6 extended, and the three runs of the changed tests that passed before its commits (39 of 39 files, 89 of 89, 20 of 20). Only this page changed: no test reads it.",
       "log_sha256": "32b1ed6e9675742fdc59711a2c2ae46f4b86afceae9988f13a7da111af1e6fb5"
+    },
+    {
+      "change_id": "sstluvnqxtzxtwvqsmkxpruktvtwxkqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish under the redaction decisions the promoted commit holds",
+      "body": "sync.py release read the allow list and the reviewed findings from the working copy of whichever checkout it was asked from, though it reads no working copy otherwise (VF-101 item 1, found by an independent review in the third cycle). A decision the promoted commit did not carry, or an edit nobody had committed, could waive a finding in a log main then named, and a stale workspace raised findings long decided. The earlier writer read them from its candidate workspace on the promoted commit. The new writer now does the same from Git: sync.Redactor(at=COMMIT) takes the two files as that commit holds them, each decision counted only when it is published or recorded as a person's, and a commit that cannot be read gives an error and never 'no decisions'. The tag's message is read under the same decisions. The dry run says how many decisions the commit holds and how the asking checkout's files differ from them. This is the run's own choice of the three readings the finding listed, taken because it is the one nobody had changed on purpose and it cannot waive more than the earlier writer did; the user can reverse it, and the finding says where.\n\ndecision_problems now reports a commit it could not read instead of taking it as one with no decisions. Specification (Promotions), ARCHITECTURE.md, CLAUDE.md, the operating notes and the README say whose decisions apply and what to do when the dry run names a difference.\n\nVerified: a new test in test_promotion.py (a decision only in the asking checkout waives nothing and the log is refused; committed and checkpointed it applies, even when the asking checkout has lost it again), which fails when the fix is reverted. The tests chosen from the change: 40 of 41 files passed and one failed on a stand-in for jj that gave no error text for a missing file; with jj's own words in the stand-in, test_review.py passes (37 tests).",
+      "log_sha256": "34c4f20fbaea9f3ea138b2dde68d70c02ff2883d4df3504533fb391f8378cd50"
     }
   ],
   "logs": {
@@ -449,6 +533,18 @@
       "bytes": 16823521,
       "lines": 6285,
       "gzip_bytes": 2851748,
+      "url": null
+    },
+    "34c4f20fbaea9f3ea138b2dde68d70c02ff2883d4df3504533fb391f8378cd50": {
+      "bytes": 19204668,
+      "lines": 7113,
+      "gzip_bytes": 3320645,
+      "url": null
+    },
+    "383dd10c59bf8d44cc0afcf011dfa6d034d44d80ba3e4fddb3dfc0f2f014cb80": {
+      "bytes": 1063026,
+      "lines": 189,
+      "gzip_bytes": 260547,
       "url": null
     },
     "60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627": {
@@ -497,6 +593,12 @@
       "bytes": 1950399,
       "lines": 517,
       "gzip_bytes": 409277,
+      "url": null
+    },
+    "b0d4a5c4d74220b316ebe5eb62ba41074110d8db99e38508af43031eead1949e": {
+      "bytes": 1206565,
+      "lines": 203,
+      "gzip_bytes": 309598,
       "url": null
     },
     "b100c2c737424206d9bb3bae537d4e38ad91b9a50802df445f5a17a038df91a9": {

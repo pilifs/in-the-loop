@@ -105,6 +105,11 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     archive's spool and not verified in the store: the session's owner seals it again (`sync.py sync SID` where
     its transcript is, then a commit), or a person withdraws it. Don't copy a log between workspaces by hand:
     `adopt-logs` and the archive find it by its digest.
+  - A promotion publishes under the redaction decisions the promoted commit holds, not those of the checkout
+    it is asked from. When the dry run says a log is refused, or that decisions in your checkout are not in
+    the commit: the person's `review accept` or `allow approve` is committed, that commit reaches `develop` by
+    a checkpoint, and the promotion is asked for that commit. Nothing is gained by asking from another
+    workspace.
   - The dry run asks the remote one thing a read of its branches cannot answer: whether it takes `main` and the
     tag in one update. The tool asks with `git push --dry-run` naming `main` at the commit the remote already has
     it at, which sends nothing and could change nothing if it did. That is the tool's question, not a push, and

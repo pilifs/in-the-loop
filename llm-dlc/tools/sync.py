@@ -436,15 +436,27 @@ def allowed_ids() -> dict[str, dict]:
 
 
 class Redactor(redactor.Redactor):
-    """The rules with this machine's literals, less the false positives a person has reviewed."""
+    """The rules with this machine's literals, less the false positives a person has reviewed. With AT, a commit,
+    the decisions are the ones that commit's two files hold and no working copy's: what a promotion of that commit
+    publishes under (promotion.py). The earlier writer read them so, from its candidate workspace on the commit;
+    the new one, asked from any checkout, read the asking checkout's files until 2026-12-02, so that a decision
+    its commit did not carry, or an edit nobody had committed, could waive a finding in what `main` then named.
+    Raises RuntimeError when the commit's files cannot be read: no answer is not "no decisions" in one reading
+    and every decision in another."""
 
-    def __init__(self) -> None:
+    def __init__(self, at: str | None = None) -> None:
         # A decision nobody is known to have taken waives nothing: an entry patched into either file leaves its
         # finding raised, here and in every check, until a person settles it (unrecorded_decisions).
-        open_ = unrecorded_decisions()
-        reviewed = {fid: e for fid, e in load_reviewed().items() if fid not in open_.get(REVIEWED.name, {})}
-        allowed = {fid: e for fid, e in allowed_ids().items() if fid not in open_.get(ALLOWLIST.name, {})}
+        open_ = unrecorded_decisions(at)
+        if at is None:
+            reviewed, allowed = load_reviewed(), allowed_ids()
+        else:
+            held = decisions_at(at)
+            reviewed, allowed = held.get(REVIEWED.name, {}), held.get(ALLOWLIST.name, {})
+        reviewed = {fid: e for fid, e in reviewed.items() if fid not in open_.get(REVIEWED.name, {})}
+        allowed = {fid: e for fid, e in allowed.items() if fid not in open_.get(ALLOWLIST.name, {})}
         super().__init__(personal_literals(), reviewed | allowed)
+        self.at = at
 
     def fingerprint(self) -> str:
         """Of the rules this process loaded (detections.LOADED), not of what the files hold when a cache is opened:
@@ -3721,6 +3733,46 @@ def _decisions(name: str, doc: dict) -> dict[str, dict]:
     return {fid: e for fid, e in (doc.get("findings") or {}).items() if isinstance(e, dict)}
 
 
+def decision_files(rev: str | None = None) -> dict[Path, bytes]:
+    """The bytes of the two decision files that are this repository's: the working copy's, or with REV the files as
+    that commit holds them, nothing for one it does not have. RuntimeError when the commit could not be read: until
+    2026-12-02 that read as a commit with no decisions, which is the lenient answer for whoever asks what a line
+    would bring in (decision_problems says so instead), and would be a second answer beside decisions_at. A commit
+    named by its full id is read once a process: it holds what it holds."""
+    paths = [p for p in (ALLOWLIST, REVIEWED) if REPO in p.parents]  # a file outside the repository has no commit to ask about
+    if rev is None:
+        return {p: p.read_bytes() if p.exists() else b"" for p in paths}
+    key = (str(REPO), rev, tuple(map(str, paths)))
+    if key in _DECISION_FILES:
+        return dict(_DECISION_FILES[key])
+    out = {}
+    for path in paths:
+        r = jj("file", "show", "-r", rev, str(path.relative_to(REPO)))
+        if r.returncode and "No such path" not in r.stderr:
+            raise RuntimeError(f"cannot read {path.name} at {rev[:12]}: {r.stderr.strip()[:200] or 'jj gave no answer'}")
+        out[path] = r.stdout.encode() if r.returncode == 0 else b""
+    if re.fullmatch(r"[0-9a-f]{40}", rev):
+        _DECISION_FILES[key] = dict(out)
+    return out
+
+
+_DECISION_FILES: dict[tuple, dict[Path, bytes]] = {}
+
+
+def decisions_at(rev: str | None) -> dict[str, dict[str, dict]]:
+    """{file name: {id: entry}} of the decisions the commit REV holds (with None, this working copy's files): the
+    allow list's approved entries and every reviewed finding, as `_decisions` reads them. A file that is no JSON
+    there holds none."""
+    out = {}
+    for path, data in decision_files(rev).items():
+        try:
+            doc = json.loads(data) if data else {}
+        except ValueError:
+            doc = {}
+        out[path.name] = _decisions(path.name, doc if isinstance(doc, dict) else {})
+    return out
+
+
 def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
     """{file name: {id: entry}} of the decisions in the two files that are neither in a published commit (the file
     as it is at the newest immutable ancestors of @, those only on `develop` apart), nor recorded here as a person's,
@@ -3730,14 +3782,7 @@ def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
     if not has_jj():
         return {}
     current, state = {}, hashlib.sha256()
-    for path in (ALLOWLIST, REVIEWED):
-        if REPO not in path.parents:
-            continue  # not a file of this repository: no commit of it to ask about
-        if rev:
-            r = jj("file", "show", "-r", rev, str(path.relative_to(REPO)))
-            data = r.stdout.encode() if r.returncode == 0 else b""
-        else:
-            data = path.read_bytes() if path.exists() else b""
+    for path, data in decision_files(rev or None).items():
         state.update(data + b"\0")
         try:
             current[path] = _decisions(path.name, json.loads(data)) if data else {}
@@ -3786,7 +3831,12 @@ def cmd_decisions(args: list[str]) -> int:
 def decision_problems(rev: str | None = None) -> list[str]:
     import delegation
     errors = delegation.problems(sys.modules[__name__])
-    for name, missing in unrecorded_decisions(rev).items():
+    try:
+        unrecorded = unrecorded_decisions(rev)
+    except RuntimeError as e:
+        return errors + [f"the decisions in the allow list and the reviewed findings could not be read ({e}): nothing says that "
+                         "each is a person's"]
+    for name, missing in unrecorded.items():
         how = "sync.py allow approve" if name == ALLOWLIST.name else "sync.py review accept"
         for fid, e in sorted(missing.items()):
             errors.append(f"{name}: {fid[:8]} ({e.get('kind')}) is a decision in the file that no person is recorded as having "

@@ -553,7 +553,7 @@ class Writer(Promotion):
         literals = sync.personal_literals()
 
         class Wider(sync.Redactor):  # this machine's literal set gains a name the log holds, with the upload still to come
-            def __init__(self):
+            def __init__(self, at=None):
                 redactor.Redactor.__init__(self, ([*literals[0], ("made", "host", re.I, "hostname")], literals[1]), {})
         with mock.patch.object(sync, "Redactor", Wider):
             status, _, err = self.run_release("--rev", head)
@@ -562,6 +562,45 @@ class Writer(Promotion):
         self.assertIn("hostname", err)
         self.assertEqual((self.puts, self.remote_ref("main"), self.remote_tag(head)[0]), ([], base, None))
         self.assertEqual(promotion.publications(sync), {})  # nothing is on record as published
+
+    @cost("tool")
+    def test_the_decisions_in_force_are_the_promoted_commits_whatever_the_asking_checkout_holds(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        literals = sync.personal_literals()
+        wider = mock.patch.object(sync, "personal_literals", lambda: ([*literals[0], ("made", "host", re.I, "hostname")], literals[1]))
+        wider.start()  # the rules in use remove a name the log holds: the log is refused until a person accepts the finding
+        self.addCleanup(wider.stop)
+        fid = redactor.finding_id("hostname", "made")
+        entry = {"kind": "hostname", "reason": "a made-up word, no host", "authorized_by": "a person", "date": "2026-12-02"}
+        # A person accepts it in the checkout the promotion is asked from, and commits nothing: the commit asked for
+        # holds no such decision, and what `main` would name is published under the commit's alone.
+        sync.save_reviewed({fid: entry})
+        sync.record_decisions(sync.REVIEWED.name, {fid: entry})
+        self.assertEqual(sync.Redactor().leaks(LOG_BYTES.decode()), [])  # waived for a check of this working copy
+        view = self.run_release("--rev", head, "--dry-run")[1]
+        self.assertIn("Redaction decisions are read from the commit, whichever checkout asks", view)
+        self.assertIn("1 decision(s) in this checkout's files are not in the commit and are not in force for this promotion", view)
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual(status, 1)
+        self.assertIn("refusing to upload", err)
+        self.assertEqual((self.puts, self.remote_ref("main"), self.remote_tag(head)[0]), ([], base, None))
+        # Committed and checkpointed, the decision is the commit's. The asking checkout then loses it again (a file
+        # put back, a stale workspace), and the promotion of that commit publishes under the commit's all the same.
+        self.commit("Accept a made-up word", {str(sync.REVIEWED.relative_to(sync.REPO)): sync.REVIEWED.read_text()})
+        accepted = self.checkpointed()
+        sync.save_reviewed({})
+        self.assertEqual(sync.Redactor().leaks(LOG_BYTES.decode()), ["hostname"])  # raised again in this working copy
+        view = self.run_release("--rev", accepted, "--dry-run")[1]
+        self.assertIn("its reviewed findings hold 1.", view)
+        self.assertIn("1 decision(s) of the commit are not in this checkout's files, and are in force as the commit holds them", view)
+        status, out, err = self.run_release("--rev", accepted)
+        self.assertEqual(status, 0, err + out)
+        self.assertEqual((len(self.puts), self.remote_ref("main"), self.remote_tag(accepted)[0]), (1, accepted, accepted))
+        # A commit that cannot be read gives no decisions and no redactor: never "none", which a second reading could contradict.
+        with self.assertRaises(RuntimeError):
+            sync.Redactor(at="0" * 39 + "1")
+        self.assertIn("could not be read", " ".join(sync.decision_problems("0" * 39 + "1")))
 
     @cost("tool")
     def test_a_withdrawn_log_is_listed_in_the_receipt_and_given_no_address(self):
