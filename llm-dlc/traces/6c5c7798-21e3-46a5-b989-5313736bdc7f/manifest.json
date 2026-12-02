@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-02T20:23:33.323Z",
-  "duration_seconds": 1479367,
+  "ended": "2026-12-02T20:26:16.900Z",
+  "duration_seconds": 1479530,
   "stats": {
     "turns": 2438,
-    "api_calls": 10205,
-    "tool_calls": 8883,
+    "api_calls": 10208,
+    "tool_calls": 8887,
     "tool_errors": 98,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 25512,
-      "output_tokens": 4055019,
-      "cache_read_input_tokens": 3394877794,
-      "cache_creation_input_tokens": 14124687
+      "input_tokens": 25518,
+      "output_tokens": 4056374,
+      "cache_read_input_tokens": 3395455591,
+      "cache_creation_input_tokens": 14126655
     }
   },
   "tools": {
-    "Bash": 8492,
+    "Bash": 8496,
     "SendMessage": 180,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-02T20:23:33.323Z",
+      "ended": "2026-12-02T20:26:16.900Z",
       "turns": 34,
-      "api_calls": 151,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 370,
-        "output_tokens": 41519,
-        "cache_read_input_tokens": 20996615,
-        "cache_creation_input_tokens": 165195
+        "input_tokens": 376,
+        "output_tokens": 42874,
+        "cache_read_input_tokens": 21574412,
+        "cache_creation_input_tokens": 167163
       },
-      "peak_context_tokens": 191987
+      "peak_context_tokens": 193955
     }
   ],
   "log": {
-    "sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752",
-    "bytes": 154766648,
-    "lines": 91323,
-    "gzip_bytes": 23869059,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752.jsonl.gz"
+    "sha256": "9bfdda5eb4115c010520d88e717f0156a7b65b2eba577564f249b2ac5cc4a3c8",
+    "bytes": 154889026,
+    "lines": 91356,
+    "gzip_bytes": 23893252,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9bfdda5eb4115c010520d88e717f0156a7b65b2eba577564f249b2ac5cc4a3c8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -24407,67 +24407,75 @@
     },
     {
       "change_id": "kutpnqkozuqnrwuqmtqzyxkqqslqoquk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f5e207d54ccc44b25b7af64de1de1357bfdfe749",
+      "immutable": true,
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "37a0398bba61afed03643d7509a2612dceae081b4ea6fce61241529d1045db64"
     },
     {
       "change_id": "uosnwtnqultxkvpxsutkqtxsuvwqzsrw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bb916fecd6a07f578f29fde09ae463201415168f",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261202-201025-resolve-d9ee518881df-tika-3543-apache-ti: passed: 1 passed step(s) in 6m18s, peak 4.4 GiB (estimated 1h30m, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "2ac72aeb5456c29d05f0ab559f0edb703f2743524648c11920b26dc7069c33dc"
     },
     {
       "change_id": "noyxqyqzwuyqkztpouysryvsxoztpskt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7860db0e512cb612b8be700a7d9f122160c22952",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38: passed: 2 passed step(s) in 2m55s, peak 2.8 GiB (estimated 1h30m, 8.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "4c4dc71e433da3036b0cb8c3d2a40c7a564607fdcc8cc819cee6b59e1c3ffed5"
     },
     {
       "change_id": "vonvsnxkqortqrlpqopvsyrlqulsposq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "556ee208262fb27c25747a565ea2be03cad4fe06",
+      "immutable": true,
       "summary": "Record the watcher's second stop of the PR-intake routing setup to wait on Tika's jobs",
       "body": "The setup run's second leg committed the input lock and the setup record, with Tika #3543's landed-tests task queued behind its resolution; the watcher answered stop (D002) so that the run waits on those jobs outside a cycle. Both have since passed (resolution 6m18s, build and tests 2m55s).",
       "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
     },
     {
       "change_id": "mxvpusmnulyzoqzzttuotvsqszylntrw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3e715694c5b0887a08687709c5928db5d3f67d3a",
+      "immutable": true,
       "summary": "Compose the intake input lock with Tika #3543 pinned beside the ten replayed pairs",
       "body": "The pin job 20261201-170000-java-pr-intake-2026-pin-c331d241 passed: it cloned github.com/apache/tika into a new bare mirror and found both sides of Tika #3543 (parent 339693b6, fix 5992a150), each signed by GitHub's key and verified with the batch's keys. setup.py lock composed the lock from that result: 28 entries, no problems. Tika's build and test task follows once its diff has been read from the mirror.",
       "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
     },
     {
       "change_id": "sonwxouvxvwypotzwprxnqspxvuqrlmk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "20cff6e276176ba5fe95e6931fc85f39ec5820e6",
+      "immutable": true,
       "summary": "Ask for Tika #3543's build and landed tests at both pins for the classification brief (verification pending)",
       "body": "Stage 2 of the setup of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md. Tika's diff, read from the mirror the pin job cloned, changes the bundled MIME registry (tika-core), OPCPackageDetector and ZipParser, and three tests. The case's one task, landed-tests at tests-run, runs a script of its own (verification/setups/java-pr-intake-2026-11-30/tika_task.sh). At each pin it runs Maven 3.10.0 on Temurin 17.0.21+9 behind the repository door, builds tika-core, the two changed parser modules and the standard integration tests with -am, and runs MimeTypesReaderTest, TestContainerAwareDetector and ZipParserTest. It keeps the module jars and the changed modules' runtime dependencies, and records whether the packaged registry is the pin's blob. The decision and its reasons are J27 in judgments.json.\n\nJob 20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38 (batch java-pr-intake-2026-11-30) needs readiness operation d9ee518881df. setup.py check reported no problems. The other 18 tasks of the request still plan to operations whose receipts exist, so their jobs were left as they were. The script was checked with bash -n only: building and testing it is the job's work.",
       "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
     },
     {
       "change_id": "vvnsusutulxwkxwpqtkyyqlyunlxpwvw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "db2163ed6873f04860277f2c697b5389406d1fda",
+      "immutable": true,
       "summary": "Write the setup record of the classification brief into its setup page (Tika's task pending)",
       "body": "setup.py record wrote the five sections into llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief-setup.md from the request, the input lock and the receipts. Of 19 tasks asked for, 18 are ready by their existing receipts. tika-3543's landed-tests waits for its readiness d9ee518881df, which job 20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38 needs. There are 27 judgment calls (J20-J27 are this brief's). The record is written again once Tika's job has settled.",
       "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
     },
     {
       "change_id": "lmwwvuszurlzzsqypyqmmyrnzqsylrxk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0e5375bf39c72e49066d59b2a4e7520c474549f5",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-pr-intake-routing-setup into the line",
       "body": "The single-agent run in-the-loop-pr-intake-routing-setup (session 9a878f13-546c-4476-beee-5c74b5dc6a1c) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
+    },
+    {
+      "change_id": "pkpqnxqwkzutwukuwtoktslpnwxrulpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Tika's task script to the verification script inventory",
+      "body": "The PR-intake routing setup landed verification/setups/.../tika_task.sh, Tika #3543's own build-and-test script, and the committed inventory no longer listed every script (jobs/test_script_inventory.py failed). Regenerated with python3 jobs/script_inventory.py --write: 160 scripts; the test passes again.",
+      "log_sha256": "9bfdda5eb4115c010520d88e717f0156a7b65b2eba577564f249b2ac5cc4a3c8"
     }
   ],
   "logs": {
@@ -30174,6 +30182,12 @@
       "lines": 26698,
       "gzip_bytes": 8616203,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9bfccd600bf87431f8704e3238bd29cac4515f87955b3a25ede9ff65d46d8ea6.jsonl.gz"
+    },
+    "9bfdda5eb4115c010520d88e717f0156a7b65b2eba577564f249b2ac5cc4a3c8": {
+      "bytes": 154889026,
+      "lines": 91356,
+      "gzip_bytes": 23893252,
+      "url": null
     },
     "9c5f4b38e3902d156c15e79595b45a72a551b7ca0c1bf02109d340bf23372a39": {
       "bytes": 147430883,
