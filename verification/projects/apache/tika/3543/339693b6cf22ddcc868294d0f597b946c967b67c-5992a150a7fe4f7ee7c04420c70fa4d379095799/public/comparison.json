@@ -1,0 +1,71 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/tika/pull/3543",
+  "revisions": {
+    "parent": "339693b6cf22ddcc868294d0f597b946c967b67c",
+    "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799"
+  },
+  "entry": "Read the packaged MIME registry and call the original OPCPackageDetector on test3mf.3mf.",
+  "questions": [
+    {
+      "id": "registry",
+      "role": "Intent",
+      "args": [
+        "registry"
+      ],
+      "history": "the previous registered name passed to the packaged registry",
+      "prediction": "Resolve the former 3MF name and read the resolved type's supertype.",
+      "basis": "The old registry declares its own type with the ZIP parent. The new registry declares model/3mf and the original name as its alias.",
+      "refutation": "A different returned type, ZIP parent, original registry digest or fixture reading.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|application/zip|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+        },
+        "fix": {
+          "return": "model/3mf|application/zip|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+        }
+      }
+    },
+    {
+      "id": "detector",
+      "role": "Intent",
+      "args": [
+        "detector"
+      ],
+      "history": "one direct OPCPackageDetector invocation on the unchanged upstream 3MF fixture",
+      "prediction": "Read the media type returned by the project's container detector.",
+      "basis": "The project's 3MF file carries a 3D-model relationship. The public detector owns the container classification.",
+      "refutation": "A different returned type, ZIP parent, original registry digest or fixture reading.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+        },
+        "fix": {
+          "return": "model/3mf|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "args": [
+        "control"
+      ],
+      "history": "the same packaged registry and same fixture",
+      "prediction": "Resolve application/zip and independently check that the fixture contains a 3D model part.",
+      "basis": "ZIP type registration and the fixture's model member are independent of the renamed media type.",
+      "refutation": "A different returned type, ZIP parent, original registry digest or fixture reading.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "application/zip|true|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+        },
+        "fix": {
+          "return": "application/zip|true|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+        }
+      }
+    }
+  ]
+}

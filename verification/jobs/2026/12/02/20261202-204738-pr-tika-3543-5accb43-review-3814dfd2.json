@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261202-204738-pr-tika-3543-5accb43-review-3814dfd2",
+  "title": "Review https://github.com/apache/tika/pull/3543 on the pinned landed change",
+  "description": "Tika's packaged 3MF name, ZIP subtype and detector result on its original fixture",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-tika-3543-5accb438a674",
+  "batch": {
+    "id": "pr-tika-3543-5accb438a674-proof",
+    "row": "review",
+    "work": "3814dfd23c4c016c12a1804f5d89099072721b7050b5ba677eecb6d78bfe2481"
+  },
+  "submitted": {
+    "at": "2026-12-02T20:47:38.927864+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799 db026e319dac2f5ab978d39d731b6b390168b48a7c1081d32c3a5ae08e86be24",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs"
+  ]
+}
