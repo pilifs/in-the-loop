@@ -161,26 +161,54 @@ def path_problems(path: str) -> list[str]:
 
 
 class Verdicts:
-    """What scanning a blob found, kept by its git id: a blob never changes, so neither does its verdict under
-    the same policy, rules, literals and decisions. Holds kinds and counts, never a value."""
+    """What scanning a blob found, kept by its git id in the machine's detection store (detections.py): a blob
+    never changes, so neither does what the same rules and literals find in it. The store holds the finding ids
+    and counts, never a value and never a decision: whether a finding is waived is read from the decisions as they
+    are now (`verdict`), so an acceptance or an approval changes the answer for the blobs that hold that finding
+    and no other blob is read again. Until 2026-12-02 the decisions were part of the key, and each one emptied it."""
 
     def __init__(self, s, redact) -> None:
-        self.path = s.STATE / "outgoing-verdicts.json"
-        h = hashlib.sha256(f"{POLICY}\0{redact.fingerprint()}\0{sorted(STRICT_KINDS)}\0{OPENED_MAX}\0".encode())  # an unread blob is read again when the room grows
-        # The decisions that waive a finding, not the files that hold them: a proposal changes no verdict.
-        h.update(json.dumps([sorted(s.load_reviewed()), sorted(s.allowed_ids())]).encode())
-        self.fingerprint = h.hexdigest()
-        try:
-            doc = json.loads(self.path.read_text())
-        except (OSError, ValueError):
-            doc = {}
-        self.entries = doc.get("blobs", {}) if doc.get("fingerprint") == self.fingerprint else {}
-        self.fresh = 0
+        import detections  # llm-dlc/tools/detections.py
+        self.s, self.redact = s, redact
+        self.scope = f"git-blob/{POLICY}/{OPENED_MAX}"  # an unread blob is read again when the room grows
+        self.store = detections.Detections.beside(redact, s.STATE)
+        self.entries: dict[str, dict] = {}
 
-    def save(self, s) -> None:
-        if self.fresh:
-            s.STATE.mkdir(parents=True, exist_ok=True)
-            s.atomic_write(self.path, json.dumps({"fingerprint": self.fingerprint, "blobs": self.entries}, separators=(",", ":")), private=True)
+    def load(self, oids: list[str]) -> None:
+        self.entries |= {oid: e["found"] for oid, e in self.store.many(oids, self.scope).items() if "found" in e}
+
+    def keep(self, rows: dict[str, dict]) -> None:
+        self.entries |= rows
+        self.store.put_many([(oid, {"found": found}, None, None) for oid, found in rows.items()], self.scope)
+
+    def verdict(self, oid: str, strict: bool) -> dict[str, int]:
+        """The kinds a blob is refused for under the decisions in force, with how often each occurs."""
+        return refused_kinds(self.s, self.redact, self.entries[oid], strict)
+
+
+def detect(s, redact, data: bytes) -> dict[str, dict[str, int]]:
+    """What the rules find in the content, before anyone's decision: kind -> {finding id: count}."""
+    data = opened(data)
+    if data is None:
+        return {UNREAD: {"": 1}}
+    try:
+        text = data.decode()
+    except UnicodeDecodeError:
+        text = data.decode(errors="replace")
+    leaks = redact.raw_hits(text)[0]
+    return {kind: {s.finding_id(kind, value): n for value, n in found.items()} for kind, found in sorted(leaks.items())}
+
+
+def refused_kinds(s, redact, found: dict[str, dict[str, int]], strict: bool) -> dict[str, int]:
+    """content_kinds, from a detection: the findings no decision in force waives, of the kinds this path is held to."""
+    out = {}
+    for kind, ids in sorted(found.items()):
+        if kind == UNREAD:
+            out[kind] = 1
+        elif not strict or kind in STRICT_KINDS:
+            if n := sum(count for fid, count in ids.items() if kind in s.NEVER_REVIEWED or fid not in redact.reviewed):
+                out[kind] = n
+    return out
 
 
 def opened(data: bytes) -> bytes | None:
@@ -312,7 +340,7 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
     verdicts = Verdicts(s, redact)
     stats = {"commits": len(commits), "blobs": len(blobs), "bytes": sum(b[1] for b in blobs), "scanned_blobs": 0,
              "scanned_bytes": 0, "kept_verdicts": 0, "carried": 0, "placed": 0}
-    todo, flagged = [], []
+    todo, flagged, judged_blobs, waiting, asked = [], [], [], [], {}
     # A file an outgoing commit places where the remote already holds its bytes elsewhere: its path is judged, and
     # among the trace files its content is read by their rules, which the place it came from was not held to.
     first = {(oid, path) for oid, _, path in blobs}
@@ -341,13 +369,18 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
             continue
         if path.startswith(SUMMARIES) and size > (CATALOG_MAX if path.rsplit("/", 1)[-1].startswith("catalog-") else SUMMARY_MAX):
             problems.append(f"{path}: is {size:,} bytes, over what a publication summary may be: its detail belongs in the private archive")
-        key = f"{oid}:{'trace' if s.trace_owned(path) or path.startswith(SUMMARIES) else 'strict'}"
-        if key in verdicts.entries:
+        judged_blobs.append((oid, size, path, not published(path)))
+    verdicts.load([oid for oid, *_ in judged_blobs])
+    for oid, size, path, strict in judged_blobs:
+        if oid in verdicts.entries:
             stats["kept_verdicts"] += 1
-            if verdicts.entries[key]:
-                flagged.append((oid, path, key))
-        else:
-            todo.append((oid, size, path, key))
+            if verdicts.verdict(oid, strict):
+                flagged.append((oid, path, strict))
+            continue
+        if oid not in asked:  # read once, whichever rules its paths are held to
+            asked[oid] = None
+            todo.append((oid, size))
+        waiting.append((oid, path, strict))
     if todo:
         with s.perf.phase("scan outgoing blobs"):
             proc = subprocess.Popen(["git", "-C", str(s.REPO), "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
@@ -358,26 +391,25 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
                     proc.stdin.write(oid.encode() + b"\n")
                 proc.stdin.close()
             threading.Thread(target=feed, daemon=True).start()
-            for oid, size, path, key in todo:
+            fresh = {}
+            for oid, size in todo:
                 header = proc.stdout.readline().split()
                 data = proc.stdout.read(int(header[2]))
                 proc.stdout.read(1)
-                found = content_kinds(s, redact, data, strict=not key.endswith(":trace"))
-                verdicts.entries[key] = found
-                verdicts.fresh += 1
+                fresh[oid] = detect(s, redact, data)
                 stats["scanned_blobs"] += 1
                 stats["scanned_bytes"] += size
-                if found:
-                    flagged.append((oid, path, key))
+            proc.stdout.close()
             proc.wait()
-        verdicts.save(s)
-    for oid, path, key in flagged:
-        if carried(s, redact, oid, path, bases, strict=not key.endswith(":trace")):
+        verdicts.keep(fresh)
+        flagged += [(oid, path, strict) for oid, path, strict in waiting if verdicts.verdict(oid, strict)]
+    for oid, path, strict in flagged:
+        if carried(s, redact, oid, path, bases, strict=strict):
             stats["carried"] += 1
         else:
-            problems.append(f"{path}: holds {_kinds(verdicts.entries[key])} (blob {oid[:12]})")
+            problems.append(f"{path}: holds {_kinds(verdicts.verdict(oid, strict))} (blob {oid[:12]})")
             if refused is not None:
-                refused.append((oid, path, not key.endswith(":trace"), problems[-1]))
+                refused.append((oid, path, strict, problems[-1]))
     if commits:
         for sha, message in messages(s, commits):
             if not message.strip():

@@ -62,7 +62,9 @@ def setUpModule():
     mock.patch.object(sync, "CHECK_CACHE", state / "check-cache.json").start()
     mock.patch.object(sync, "SYNC_CACHE", state / "sync-cache.json").start()
     mock.patch.object(sync, "UPLOADS", state / "uploads.json").start()
-    mock.patch.dict(os.environ, {"ITL_TRANSFERS_HOME": str(state / "transfers")}).start()  # no slot of this host's budget
+    # No slot of this host's budget, and nothing sealed into this machine's private archive, however the file is run
+    # (the test runner sets both; `python3 test_performance.py` does not).
+    mock.patch.dict(os.environ, {"ITL_TRANSFERS_HOME": str(state / "transfers"), "ITL_ORIGINALS_OFF": "1"}).start()
     # These tests name where the sessions are (sync.claude_project_dir): this machine's Codex sessions are not among them.
     mock.patch.object(sync.codex_rollout, "SESSIONS", state / "no-codex-sessions").start()
 
@@ -662,6 +664,7 @@ class Caches(unittest.TestCase):
         first = self.check(m, scans)
         scans.save()
         self.assertEqual(len([w for w in first[1] if "public-ip" in w]), 3)
+        self.assertEqual(scans.decided, {("s1", sha): "needs-a-person" for sha in shas})  # each not public yet, and nobody decided
         self.assertEqual(first, self.check(m, None))  # what scanning everything says
         scans = sync.ScanCache(self.r, path)
         self.assertEqual(set(scans.entries), set(shas))
@@ -1047,7 +1050,7 @@ class Fingerprints(unittest.TestCase):
 
     TOOLS = Path(__file__).resolve().parent
     SOURCES = ("sync.py", "redactor.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
-               "decisions.py", "codex_rollout.py", "transfers.py")
+               "decisions.py", "codex_rollout.py", "transfers.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
         tree = ast.parse((self.TOOLS / name).read_text())

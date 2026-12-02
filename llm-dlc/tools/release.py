@@ -13,7 +13,8 @@ promotes, and writes nothing a person did not ask for:
   the facts          are small immutable records, written once by the command that saw the thing happen and
                      never rewritten: a *binding* of each commit to its trailers and jobs when a checkpoint
                      publishes it (`record_bindings`), and a *publication* of each log when its upload is
-                     verified from the served URL, or a withdrawal (`record_publication`). They are lines in this
+                     verified from the served URL, or a withdrawal (`record_publication`), and what the rules
+                     and the decisions in force made of a log not yet public (`record_decisions`). They are lines in this
                      machine's state folder (`facts/`), an index that can be rebuilt, and each batch is sealed
                      into the private archive, which is the copy that survives the machine. A correction is a
                      later record; the latest for a key stands.
@@ -35,6 +36,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import socket
 import sys
 from datetime import datetime, timezone
@@ -46,6 +48,7 @@ from checkpoint import DEVELOP, MAIN, REMOTE, git, have, is_ancestor, remote_ref
 INVENTORY_SCHEMA = "itl-release-inventory/v2"
 BINDING_SCHEMA = "itl-commit-binding/v1"
 PUBLICATION_SCHEMA = "itl-publication/v1"
+DECISION_SCHEMA = "itl-redaction-decision/v1"
 VERIFIED, ABSENT, CLAIMED, OPEN = "verified", "recorded-absent", "claimed", "open"
 
 
@@ -93,10 +96,16 @@ def _read(s, name: str) -> list[dict]:
 def _seal(s, name: str, rows: list[dict], logical: str, source: dict | None = None) -> str | None:
     """The durable copy of a batch of facts: one ordinary occurrence in the private archive. None where capture is
     off, where this machine has no archive yet (a fact never starts one, as a checkpoint's receipt does not) or
-    where it cannot be opened; the lines in the state folder are then the only copy, and say so."""
+    where it cannot be opened; the lines in the state folder are then the only copy, and say so. Facts kept
+    somewhere other than this machine's state folder (a test points it at a folder of its own) go only into an
+    archive that was named with them: on 2026-12-02 a test file run by hand, outside the runner that switches
+    capture off, sealed 24 batches of made-up publications into this machine's archive."""
     try:
         import artifacts
         if artifacts.off() or not rows or not (artifacts.home() / "journal.sqlite").exists():
+            return None
+        machine = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state")) / "llm-traces"
+        if Path(s.STATE) != machine and not os.environ.get("ITL_ORIGINALS_HOME"):
             return None
         folder = facts_dir(s) / "sealing"
         folder.mkdir(parents=True, exist_ok=True)
@@ -138,6 +147,66 @@ def record_publication(s, session: str, sha: str, disposition: str, **detail) ->
            "basis": "recorded", "at": utc(), "host": socket.gethostname(), "policy": {"redaction": s.REDACTION_POLICY}, **detail}
     _append(s, "publications.jsonl", [row])
     return row
+
+
+def record_decisions(s, decided: dict[tuple[str, str], str], scanner: str) -> int:
+    """What the rules and the decisions in force made of each log that is not public yet, when `check` read it:
+    `eligible` (nothing found, or everything found is waived by a recorded decision), `needs-a-person` (something
+    no rule removes and nobody has decided on) or `refused` (something the redactor would still change). One line
+    when a log is first judged under a version of the rules, and one when its state changes: a decision arriving
+    is a later record, never an edit. It authorizes nothing: a publication reads the detection and the decisions
+    again when it happens (sync.Uploader). Returns how many lines were written."""
+    if not decided:
+        return 0
+    latest = {(r.get("session"), r.get("digest"), r.get("scanner")): r.get("state") for r in _read(s, "decisions.jsonl")}
+    now, host = utc(), socket.gethostname()
+    rows = [{"schema": DECISION_SCHEMA, "session": sid, "digest": qualified(sha), "state": state, "scanner": scanner,
+             "policy": {"redaction": s.REDACTION_POLICY}, "at": now, "host": host}
+            for (sid, sha), state in sorted(decided.items()) if latest.get((sid, qualified(sha), scanner)) != state]
+    _append(s, "decisions.jsonl", rows)
+    return len(rows)
+
+
+def decision_lag(s, days: float = 7) -> dict | None:
+    """From a log's sealing to its first redaction decision, for the logs sealed in the last `days`, and what waits
+    for a person now. None on a machine with no archive journal: nothing is sealed there."""
+    try:
+        import artifacts
+        if artifacts.off() or not (artifacts.home() / "journal.sqlite").exists():
+            return None
+        archive = artifacts.Archive()
+        try:
+            sealed = {}
+            for r in archive.rows(kind="trace-log"):
+                name = str(r.get("logical") or "").rsplit("/", 1)[-1].split(".", 1)[0]
+                if r.get("session") and len(name) == 64:
+                    sealed.setdefault((r["session"], qualified(name)), r.get("captured_at"))
+        finally:
+            archive.close()
+    except Exception:
+        return None
+    parse = lambda text: datetime.strptime(text[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+    since = datetime.now(timezone.utc).timestamp() - days * 86400
+    first, latest = {}, {}
+    for r in _read(s, "decisions.jsonl"):
+        if r.get("schema") == DECISION_SCHEMA:
+            key = (r["session"], r["digest"])
+            first.setdefault(key, r)
+            latest[key] = r
+    took = []
+    for key, at in sealed.items():
+        if at and parse(at) >= since and key in first:
+            took.append(max(0.0, parse(first[key]["at"]) - parse(at)))  # judged before a commit named it: no wait at all
+    took.sort()
+    pick = lambda q: round(took[min(len(took) - 1, int(q * len(took)))], 1) if took else None
+    recent = [key for key, at in sealed.items() if at and parse(at) >= since]
+    states: dict[str, int] = {}
+    for key in recent:
+        state = latest[key]["state"] if key in latest else "not judged yet"
+        states[state] = states.get(state, 0) + 1
+    return {"sealed": len(recent), "decided": len(took), "seal_to_decision_seconds_p50": pick(0.5),
+            "seal_to_decision_seconds_p95": pick(0.95),
+            "within_a_minute": round(sum(1 for x in took if x <= 60) / len(took), 3) if took else None, "now": states}
 
 
 def seal_publications(s, rows: list[dict]) -> str | None:

@@ -60,6 +60,9 @@ llm-dlc/
                                     upload to two private buckets, list, show and fetch with every byte checked
                                     (specification.md#original-outputs); test_artifacts.py tests it. verification/capture.py
                                     calls it from the runner and the collector, sync.py for source transcripts
+  tools/detections.py               the machine's detection store: what a scan found, by the content's digest, the exposure,
+                                    the rules and the literals, apart from any decision; the scan cache and a checkpoint
+                                    read through it (`status`, `forget`); test_detections.py tests it
   tools/release.py                  the release inventory: what a promotion of a commit must account for, from Git, and
                                     what holds each member, from recorded facts (a commit's binding at its checkpoint, a
                                     log's publication at its upload) and custody receipts; `sync.py promote --inventory`,

@@ -16,7 +16,7 @@ user's (decision 1 of the brief).
 | Increment 1 and decision 4: one transfer budget, public and private | done | `transfers.py`, `artifacts.py` (`Budgeted`, `_claim`, `settle`), `sync.py` (`served`, `R2Client.put`) |
 | Decision 5: no agent runs it; cases reach the watcher | done | `transfers.py attention`, `jobs/pipeline.py status`, `queue_keeping.transfer_cases` |
 | Increment 2: the release inventory beside today's receipt, in shadow | done: built, dual-written, and compared with both landed promotions and the live cut | `release.py`, `sync.py promote --inventory`, bindings from `checkpoint.py`, publications from `sync.py upload` |
-| Decision 3: the detection cache keyed by digest | not started | |
+| Decision 3: the detection cache keyed by digest | done: one store for the machine, behind the scan cache and in place of a checkpoint's verdict file; what `check` made of each unpublished log is a fact with its time | `detections.py`, `sync.ScanCache`, `checkpoint.Verdicts`, `release.record_decisions` |
 | Decision 3: redaction items 2 to 4 written up as a finding | done, with what the allow list shows; not built | [VF-100](../../verification/findings.md) |
 | Increment 3: the new writer, against a stand-in remote and storage | not started | |
 | Specification (Promotions), `ARCHITECTURE.md`, `CLAUDE.md`, operating notes for the new meaning of `main` | not started; the parts above are documented where they landed | |
@@ -68,6 +68,43 @@ commit's binding is `inferred` for both, as no checkpoint recorded one before th
 
 The live cut (`472c73da` → `develop` at `d718adf6`, 5 commits): 8 trace lines naming 6 snapshots, all pending
 publication, 1,687 originals verified, no default run covering the tree.
+
+## The detection store
+
+`detections.py` keeps what a scan found by the digest of what was scanned, the exposure it was scanned for, the
+rules and the version of this machine's literals, for every workspace of the machine. It changes no decision: the
+reviewed findings and the allow list are applied when an answer is read, as they were. What it changes is how often
+bytes are read:
+
+- A checkpoint kept its verdicts under a key that included every decision, so each approval emptied it (918
+  approvals in a month). On this line's four commits, a checkpoint's dry run read 511 blobs the first time and none
+  the second; an acceptance, and its withdrawal, change the answer for the one blob that holds the value and read
+  nothing (`test_checkpoint.py`).
+- `check` keeps in `scan-cache.json` only the logs it used, and the file is shared, so a log another workspace
+  scanned was scanned again. The store answers for it, and a longer log of a session is scanned on from the longest
+  earlier one whichever workspace scanned that (`test_detections.py`).
+- A change of the rules, or of the literal set, finds none of the earlier results: nothing has to be invalidated,
+  and nothing stale can authorize a publication, since a publication reads the detection under the rules in use and
+  the decisions in force when it happens.
+
+`check` now records what it made of each log that is not public yet (`eligible`, `needs-a-person`, `refused`) as a
+fact with its time, once, and again only when the state changes. `release.decision_lag` reads from them how long a
+sealed log waited for its first decision.
+
+## What went wrong on the way
+
+- **Made-up records in this machine's private archive, from tests run by hand.** The test runner switches capture
+  off for every test (`ITL_ORIGINALS_OFF`); a test file run directly does not, and until this run that was safe,
+  because the one thing `sync.py` sealed was a transcript in a client's own session store. The two things this run
+  added had no such condition. Running `test_performance.py` by hand while working on it sealed two made-up trace
+  logs (session `s1`, 318 and 530 bytes) and 24 batches of made-up publication facts (61 KB together) into the
+  real archive, ordinary class, and the uploader has since verified them in the store. Nothing private is in them, and nothing an agent
+  may delete: they are listed by `python3 llm-dlc/tools/artifacts.py list --kind release-facts` and
+  `--session s1`, for the user to remove or leave. The cause is closed at the source: a session's logs are sealed
+  only when its transcript is a client's own, release facts only from the machine's own state folder or into an
+  archive the caller named, and `test_performance.py` switches capture off itself.
+- **The first sealing queued every published log** (above, under the decisions): 2,178 logs, about 8 GB as
+  stored, which the budgeted uploader has since worked off.
 
 ## The pilot
 

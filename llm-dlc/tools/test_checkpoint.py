@@ -416,6 +416,35 @@ class Checkpoint(Sandbox):
         self.assertEqual(self.remote_ref(), develop)
 
     @cost("tool")
+    def test_a_decision_changes_the_answer_for_the_blob_that_holds_the_finding_and_no_blob_is_read_again(self):
+        develop = self.bootstrapped()
+        token = "gh" + "p_" + "Zk4" * 12
+        self.commit("A made-up token among other files", {"lib/test_fixture.py": f"OTHER = '{token}'\n", "lib/x1.txt": "eleven\n", "lib/x2.txt": "twelve\n"})
+        head = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
+
+        def scan():
+            commits, blobs = checkpoint.outgoing(sync, head, [develop])
+            problems, stats = checkpoint.scan(sync, sync.Redactor(), commits, blobs, head, [develop])
+            return problems, (stats["blobs"], stats["scanned_blobs"], stats["kept_verdicts"])
+        problems, counts = scan()
+        self.assertEqual((counts, len(problems)), ((3, 3, 0), 1))
+        self.assertIn("lib/test_fixture.py: holds github-token ×1", problems[0])
+        # A person accepts the value: the answer changes for the blob that holds it, from what was found before.
+        fid = sync.finding_id("github-token", token)
+        sync.REVIEWED.parent.mkdir(parents=True, exist_ok=True)
+        self.assertEqual(self.run_review("accept", fid[:8], "--checkpoint", "@-", "--reason", "made up for this test", person=True)[0], 0)
+        self.assertEqual(scan(), ([], (3, 0, 3)))
+        # The acceptance is taken back: the finding stands again, and still nothing is read again. What was kept
+        # is what the rules found, and never said that anything was allowed.
+        sync.REVIEWED.unlink()
+        problems, counts = scan()
+        self.assertEqual((counts, len(problems)), ((3, 0, 3), 1))
+        # The rules change: nothing found under the earlier ones answers for these, and every blob is read.
+        with mock.patch.object(sync.redactor, "CACHE_VERSION", sync.redactor.CACHE_VERSION + 1):
+            self.assertEqual(scan()[1], (3, 3, 0))
+        self.assertEqual(self.remote_ref(), develop)
+
+    @cost("tool")
     def test_a_structural_refusal_and_a_kind_never_waived_are_not_offered_for_acceptance(self):
         develop = self.bootstrapped()
         self.commit("A run record and a token", {"llm-dlc/loop-summaries/run/first.md": "private\n",

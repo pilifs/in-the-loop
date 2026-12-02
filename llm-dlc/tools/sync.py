@@ -180,6 +180,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import decisions  # llm-dlc/tools/decisions.py
+import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
 import codex_rollout  # llm-dlc/tools/codex_rollout.py: Codex sessions, read as Claude Code transcripts
 import loop_stats  # llm-dlc/tools/loop_stats.py
 import metrics  # llm-dlc/tools/metrics.py
@@ -680,6 +681,7 @@ def write_if_changed(path: Path, text: str) -> bool:
 
 TRANSCRIPT_CACHE = STATE / "transcript-cache.json"
 SCAN_CACHE = STATE / "scan-cache.json"
+TRACE_FILE = "trace-file"      # detections.py: a committed file of a session (summary, manifest, metrics, notes)
 CHECK_CACHE = STATE / "check-cache.json"
 # One per workspace: a session's state (session_state) holds this checkout's trace files and commits, and the
 # fingerprint names the checkout. Until 2026-11-25 every workspace shared one file, so a commit in one emptied the
@@ -717,8 +719,36 @@ def redacted_incrementally(raw: bytes, sid: str, key: str, redact: Redactor, cac
 
 
 class ScanCache(redactor.ScanCache):
+    """This checkout's scan cache, and behind it the machine's detection store (detections.py). `check` keeps in the
+    first only what it used, so a log another workspace, a checkpoint or a release scanned is not in it; the store
+    holds every result by the content's digest, the rules and the literals, and the same bytes are scanned once on
+    this machine whoever asks. Neither holds a decision: cached_leaks and cached_review apply those as they are
+    when asked."""
+
     def __init__(self, redact: Redactor, path: Path | None = ..., trusted: bool = True) -> None:
-        super().__init__(redact, SCAN_CACHE if path is ... else path, trusted)  # read now: tests point it elsewhere
+        shared = path is ...
+        super().__init__(redact, SCAN_CACHE if shared else path, trusted)  # read now: tests point it elsewhere
+        self.decided: dict[tuple[str, str], str] = {}  # (session, log) -> what `check` made of a log not yet public
+        self.store = detections.Detections.beside(redact, SCAN_CACHE.parent, trusted) if shared else None
+
+    def hits(self, sid: str | None, sha: str, data, size: int | None = None) -> dict:
+        if self.store is None:
+            return super().hits(sid, sha, data, size)
+        scope = detections.TRACE_LOG if sid is not None else TRACE_FILE
+        n = size if size is not None else None if callable(data) else len(data)
+        known = self.entries.get(sha)
+        if known is None or (n is not None and known["bytes"] != n):
+            if (entry := self.store.get(sha, scope, n)) is not None:
+                self.entries[sha] = entry
+                perf.count("detection store hits")
+            elif sid is not None:  # the session's earlier logs, wherever they were scanned: this one goes on from the longest
+                for digest, earlier in self.store.of_session(sid, scope).items():
+                    self.entries.setdefault(digest, earlier)
+        before = self.entries.get(sha)
+        entry = super().hits(sid, sha, data, size)
+        if entry is not before:
+            self.store.put(sha, scope, {"leaks": entry["leaks"], "review": entry["review"]}, entry["bytes"], sid)
+        return entry
 
 
 class CheckCache(redactor.CheckCache):
@@ -2090,8 +2120,9 @@ class Uploader:
     With LLM_TRACES_FULL=1 nothing is taken from them."""
 
     def __init__(self, redact: Redactor, scans: ScanCache | None = None, checks: CheckCache | None = None,
-                 record: UploadRecord | None = None, puts: int = 1) -> None:
+                 record: UploadRecord | None = None, puts: int = 1, where=None) -> None:
         self.redact = redact
+        self.where = where or log_path  # (session, log) -> the .gz file to send: a workspace's, or one the archive gave
         self.scans = scans or ScanCache(redact, path=None)
         self.checks = checks or CheckCache(redact, path=None)
         self.record = record or UploadRecord()
@@ -2120,7 +2151,7 @@ class Uploader:
         if remote_matches(url, sha):
             self.record.mark(sid, sha, "verified")
             return url
-        path = log_path(sid, sha)
+        path = self.where(sid, sha)
         with self.cpu:
             stored = self.checks.snapshot(path, by_stat=False)  # by the bytes about to be sent, never by the file's stat
             if stored is None:
@@ -2559,7 +2590,7 @@ def process(transcript: Path, redact: Redactor, status: str, live: bool, current
     finalize_logs(sid, m)
     if not render or publishing:  # a commit is being made: what its tree's manifest names leaves with it
         with perf.phase("seal logs"):
-            seal_logs(sid, m)
+            seal_logs(sid, m, transcript)
     with perf.phase("summary and metrics"):
         if render or not summary_path(sid).exists():
             render_summary(sid, m, entries, m.get("workspace") or redact.string(str(REPO)))
@@ -2957,7 +2988,7 @@ def seal_transcripts(transcripts: list[Path]) -> None:
         log(traceback.format_exc())
 
 
-def seal_logs(sid: str, m: dict) -> int:
+def seal_logs(sid: str, m: dict, transcript: Path) -> int:
     """Hand the redacted logs a session's manifest names to the private archive (artifacts.py, `trace-log`, the
     ordinary class), each under the digest its commits name it by, when a commit is made: the snapshot a trailer
     points at then no longer exists in the committing workspace alone. `adopt-logs`, a landing and a promotion find
@@ -2966,11 +2997,14 @@ def seal_logs(sid: str, m: dict) -> int:
     gone, or held the bytes while another held the manifest, was reported missing). Only a log that is not
     published yet: one with a URL is public and served from there, and needs no second copy (the first version of
     this sealed every log a synced session's manifest named, and one commit queued 2,178 published logs, 52 GB of
-    them, for a private upload nobody needed). A log already sealed costs one lookup. Nothing here fails a sync: an
-    error goes to the hook log. Returns how many were sealed."""
+    them, for a private upload nobody needed). A log already sealed costs one lookup. Only the logs of a session
+    whose transcript is in a client's own session store, as seal_transcripts takes only such a transcript: a
+    test's made-up session is none of the archive's (until 2026-12-02 this had no such condition, and a test file
+    run by hand, outside the runner that switches capture off, sealed two made-up logs into this machine's
+    archive). Nothing here fails a sync: an error goes to the hook log. Returns how many were sealed."""
     try:
         import artifacts
-        if artifacts.off():
+        if artifacts.off() or not artifacts.transcript_key(transcript):
             return 0
         todo = [(sha, log_path(sid, sha)) for sha, info in (m.get("logs") or {}).items()
                 if not info.get("withdrawn") and not info.get("url")]
@@ -4459,7 +4493,10 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
                     warnings.append(f"{sid}: published log {sha[:12]} has unredacted {leaks} and is not reviewed: "
                                     f"withdraw it with unpublish --reason, or add it to ACCEPTED_LOGS in sync.py")
             if not url:  # not public yet: what a person should look at before pushing
-                warnings += [f"{sid}: log {sha[:12]}: {w}" for w in redact.cached_review(found)]
+                review = redact.cached_review(found)
+                warnings += [f"{sid}: log {sha[:12]}: {w}" for w in review]
+                if actual == sha:  # the decision is about the content the name stands for
+                    scans.decided[sid, sha] = "refused" if leaks else "needs-a-person" if review else "eligible"
             del data, gz  # one log in memory at a time, besides the current one's .gz bytes
         if not summary_path(sid).exists():
             errors.append(f"{sid}: summary.md is missing (run: python3 llm-dlc/tools/sync.py sync {sid})")
@@ -5008,6 +5045,11 @@ def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed
         found_errors, found_warnings, found_notes, left_out = check_sessions(manifests, redact, remote, scans, checks, rendered)
     scans.save()
     checks.save()
+    try:  # what was made of each log not yet public, as a fact with its time (release.py): it authorizes nothing
+        import release
+        release.record_decisions(sys.modules[__name__], scans.decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
+    except Exception as e:
+        log(f"redaction decisions not recorded: {type(e).__name__}: {e}")
     errors += found_errors
     warnings += found_warnings
     notes += found_notes

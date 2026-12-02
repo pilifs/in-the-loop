@@ -230,9 +230,13 @@ class Workspaces(unittest.TestCase):
             m = sync.load_manifest("session-p")
             m["logs"][public]["url"] = sync.log_url("session-p", public)
             sync.manifest_path("session-p").write_text(json.dumps(m, indent=2) + "\n")
-            self.assertEqual(sync.seal_logs("session-p", m), 0)  # a published log is served from its URL: no second copy
-            self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b")), 1)  # as its commit does
-            self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b")), 0)  # once
+            # Where a client keeps a session's transcript, by its path alone: nothing is read or written there.
+            own = Path.home() / ".claude" / "projects" / "made-up-project" / "session.jsonl"
+            self.assertEqual(sync.seal_logs("session-p", m, own), 0)  # a published log is served from its URL: no second copy
+            mine = sync.load_manifest("session-b")
+            self.assertEqual(sync.seal_logs("session-b", mine, b / "a-test's-transcript.jsonl"), 0)  # not a client's session: none of the archive's
+            self.assertEqual(sync.seal_logs("session-b", mine, own), 1)  # as its commit does
+            self.assertEqual(sync.seal_logs("session-b", mine, own), 0)  # once
             self.line_b = self.traced("B's change", "session-b", sha)
         with self.at(self.a):
             self.run_jj("workspace", "forget", "b")

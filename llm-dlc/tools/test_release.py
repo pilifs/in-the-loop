@@ -116,6 +116,27 @@ class Inventory(Promotion):
         self.assertEqual((trace["disposition"], trace["bytes"], trace["evidence"]["basis"]), ("public", "claimed", "inferred"))
 
     @cost("tool")
+    def test_what_was_made_of_a_log_is_a_fact_with_its_time_written_again_only_when_it_changes(self):
+        import artifacts
+        self.traced("A slice", {"lib/b.txt": "two\n"})
+        self.assertIsNone(release.decision_lag(sync))  # no archive on this machine yet: nothing is sealed
+        archive = artifacts.Archive()
+        try:
+            archive.seal_log(sync.log_path(SESSION, LOG), LOG, f"llm-dlc/traces/{SESSION}/logs/{LOG}.jsonl.gz", session=SESSION)
+        finally:
+            archive.close()
+        self.assertEqual(release.decision_lag(sync)["now"], {"not judged yet": 1})
+        record = lambda state, scanner="rules-1": release.record_decisions(sync, {(SESSION, LOG): state}, scanner)
+        self.assertEqual((record("needs-a-person"), record("needs-a-person")), (1, 0))  # the same answer is not a new fact
+        self.assertEqual((record("eligible"), record("eligible", "rules-2")), (1, 1))   # a decision arrived; the rules changed
+        rows = release._read(sync, "decisions.jsonl")
+        self.assertEqual([(r["state"], r["scanner"], r["digest"]) for r in rows],
+                         [("needs-a-person", "rules-1", Q(LOG)), ("eligible", "rules-1", Q(LOG)), ("eligible", "rules-2", Q(LOG))])
+        lag = release.decision_lag(sync)
+        self.assertEqual((lag["sealed"], lag["decided"], lag["within_a_minute"], lag["now"]), (1, 1, 1.0, {"eligible": 1}))
+        self.assertLessEqual(lag["seal_to_decision_seconds_p95"], 60)
+
+    @cost("tool")
     def test_beside_an_earlier_inventory_every_difference_is_named_and_a_short_hash_is_never_guessed(self):
         base = self.remote_ref("main")
         twin = LOG[:12] + hashlib.sha256(b"twin").hexdigest()[12:]  # another log of the session that begins with the same 12 digits
