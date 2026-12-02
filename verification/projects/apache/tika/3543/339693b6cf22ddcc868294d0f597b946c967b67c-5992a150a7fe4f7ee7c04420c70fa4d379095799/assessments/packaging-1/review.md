@@ -26,8 +26,8 @@ Resolve the former 3MF name and read the resolved type's supertype.
 
 | Population and question | Evidence | Paired verdict | Strict proof |
 |---|---|---|---|
-| supplemental · registry | packaged resource check | established | — |
-| supplemental · detector | finite original JVM | established | — |
-| supplemental · control | packaged resource check | established | — |
+| new · registry | packaged resource check | established | — |
+| new · detector | finite original JVM | established | — |
+| new · control | packaged resource check | established | — |
 
 This assessment reopened 3 original job receipts. The parent is `339693b6cf22ddcc868294d0f597b946c967b67c` and the landed revision is `5992a150a7fe4f7ee7c04420c70fa4d379095799`.
