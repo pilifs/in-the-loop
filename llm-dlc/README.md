@@ -60,6 +60,9 @@ llm-dlc/
                                     upload to two private buckets, list, show and fetch with every byte checked
                                     (specification.md#original-outputs); test_artifacts.py tests it. verification/capture.py
                                     calls it from the runner and the collector, sync.py for source transcripts
+  tools/transfers.py                the host's one transfer budget: admits every request of the trace and artifact tools
+                                    (four in flight, two writes), measures each, names how it ended, and lists the cases
+                                    that need judgment (`status`, `attention`, `report`); test_transfers.py tests it
   tools/vm_inventory.py             what this machine holds that no other place does: `measure` (numbers fit to publish),
                                     `pin` (a git ref for each local head origin lacks), `protect` (seals run directories,
                                     run records, transcripts and example records into the archive); test_vm_inventory.py

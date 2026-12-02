@@ -180,6 +180,7 @@ import loop_stats  # llm-dlc/tools/loop_stats.py
 import metrics  # llm-dlc/tools/metrics.py
 import redaction_rules  # llm-dlc/tools/redaction_rules.py
 import redactor  # llm-dlc/tools/redactor.py: what decides a cached result
+import transfers  # llm-dlc/tools/transfers.py: the host's one transfer budget, which admits every request below
 from measure import perf  # llm-dlc/tools/measure.py
 from redactor import LocalCache, _mask, atomic_write, decoded, decompress, finding_id, prefix_digests, sha256
 from redaction_rules import NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp
@@ -1891,15 +1892,29 @@ def log_url(sid: str, sha: str) -> str:
 def fetch_log(url: str) -> bytes:
     perf.count("network requests CDN")
     req = urllib.request.Request(url, headers={"User-Agent": "llm-traces-sync"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return gzip.decompress(r.read())
+    with transfers.budget().admit("cdn", "GET") as slot:  # a CDN check is a request like any other: admitted, measured
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read()
+        slot.record["bytes"] = len(data)
+    return gzip.decompress(data)
 
 
 def remote_matches(url: str, sha: str) -> bool:
+    return served(url, sha) == "ok"
+
+
+def served(url: str, sha: str) -> str:
+    """What the CDN serves at a log's URL, as transfers.classify names it: `ok` (content with that SHA-256),
+    `absent` (it answered that there is none), `mismatch` (other bytes under the log's name), `unauthorized`, or
+    `retryable` (no usable answer: nothing is known of what it holds)."""
     try:
-        return hashlib.sha256(fetch_log(url)).hexdigest() == sha
-    except (OSError, EOFError, gzip.BadGzipFile):
-        return False
+        return "ok" if hashlib.sha256(fetch_log(url)).hexdigest() == sha else "mismatch"
+    except urllib.error.HTTPError as e:
+        return transfers.classify(e, status=e.code)
+    except (EOFError, gzip.BadGzipFile, zlib.error):
+        return "mismatch"
+    except OSError:
+        return "retryable"
 
 
 class UploadRecord:
@@ -1945,8 +1960,11 @@ def upload_jobs() -> tuple[int, int]:
             return max(1, int(os.environ.get(name, default)))
         except ValueError:
             return default
-    jobs = number("LLM_TRACES_UPLOAD_JOBS", UPLOAD_JOBS)
-    return jobs, number("LLM_TRACES_PUT_JOBS", jobs if R2Client.configured() else PUT_JOBS)
+    # The host's budget (transfers.py) is what bounds the requests in flight, whoever makes them: these are how many
+    # threads of this command wait for its slots, and never more than it has.
+    budget = transfers.budget().settings
+    jobs = min(number("LLM_TRACES_UPLOAD_JOBS", UPLOAD_JOBS), budget["requests"])
+    return jobs, min(number("LLM_TRACES_PUT_JOBS", jobs if R2Client.configured() else PUT_JOBS), budget["writes"])
 
 
 class R2Client:
@@ -2002,19 +2020,25 @@ class R2Client:
         req = urllib.request.Request(f"https://{self.host}{path}", data=body if method == "PUT" else None,
                                      method=method, headers=signed)
         perf.count(f"network requests R2 {method}")
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                r.read()
-                return r.status
-        except urllib.error.HTTPError as e:
-            if method == "HEAD" and e.code == 404:
-                return 404
-            code = re.search(rb"<Code>([A-Za-z]{1,64})</Code>", e.read(4096) or b"")
-            raise RuntimeError(f"R2 {method} {bucket}/{key}: HTTP {e.code}"
-                               + (f" {code.group(1).decode()}" if code else "")) from None
+        with transfers.budget().admit(f"r2:{bucket}", method, write=method in ("PUT", "DELETE"),
+                                      size=len(body) if method == "PUT" else None) as slot:
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    r.read()
+                    return r.status
+            except urllib.error.HTTPError as e:
+                if (method == "HEAD" and e.code == 404) or (e.code == 412 and "if-none-match" in {k.lower() for k in headers or {}}):
+                    slot.record["outcome"] = transfers.classify(status=e.code)
+                    return e.code
+                code = re.search(rb"<Code>([A-Za-z]{1,64})</Code>", e.read(4096) or b"")
+                slot.record["outcome"] = transfers.classify(status=e.code)
+                raise RuntimeError(f"R2 {method} {bucket}/{key}: HTTP {e.code}"
+                                   + (f" {code.group(1).decode()}" if code else "")) from None
 
-    def put(self, bucket: str, key: str, path: Path) -> None:
-        self.request("PUT", bucket, key, path.read_bytes(), {"content-type": "application/gzip"})
+    def put(self, bucket: str, key: str, path: Path) -> bool:
+        """Create the object if none is there: a log is named by its content, so one already under its name is
+        never written over (what it holds is judged by reading it back through the CDN). Whether it was created."""
+        return self.request("PUT", bucket, key, path.read_bytes(), {"content-type": "application/gzip", "if-none-match": "*"}) != 412
 
     def delete(self, bucket: str, key: str) -> None:
         self.request("DELETE", bucket, key)
@@ -2039,10 +2063,13 @@ def put_log(key: str, path: Path) -> None:
 
 def wrangler_put(key: str, path: Path) -> subprocess.CompletedProcess:
     perf.count("subprocess wrangler r2 put")
-    return subprocess.run([NODE, str(WRANGLER), "r2", "object", "put", key, "--remote",
-                           "--file", str(path), "--content-type", "application/gzip"],
-                          cwd=CDN_DIR, capture_output=True, text=True, timeout=300,
-                          env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
+    with transfers.budget().admit("wrangler", "PUT", write=True, size=path.stat().st_size) as slot:
+        r = subprocess.run([NODE, str(WRANGLER), "r2", "object", "put", key, "--remote",
+                            "--file", str(path), "--content-type", "application/gzip"],
+                           cwd=CDN_DIR, capture_output=True, text=True, timeout=300,
+                           env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
+        slot.record["outcome"] = "ok" if r.returncode == 0 else "retryable"
+        return r
 
 
 class UploadStopped(Exception):
@@ -2107,7 +2134,14 @@ class Uploader:
             self.record.mark(sid, sha, "attempted")
             put_log(f"raw-traces/{sid}/{sha}.jsonl.gz", path)
         if not remote_matches(url, sha):
+            # Verified from the served URL, apart from the put: a put that created nothing found an object under
+            # the log's name, and other bytes there are never written over. That is a person's to look at.
+            if served(url, sha) == "mismatch":
+                transfers.note_public(f"{sid}/{sha}", "the CDN serves other bytes under this log's name; nothing was written over")
+                raise RuntimeError(f"log {sha[:12]} of {sid}: the CDN serves other bytes under its name at {url}. Nothing was "
+                                   "written over; `transfers.py attention` lists it for a person")
             raise RuntimeError(f"uploaded {url} but the CDN does not serve content with sha256 {sha}")
+        transfers.note_public(f"{sid}/{sha}", None)
         self.record.mark(sid, sha, "verified")
         return url
 
@@ -2915,13 +2949,17 @@ def seal_logs(sid: str, m: dict) -> int:
     points at then no longer exists in the committing workspace alone. `adopt-logs`, a landing and a promotion find
     it by that digest in this machine's spool and in the store, whatever became of the workspace (until
     2026-12-02 a log lived in its workspace's folder until a promotion uploaded it, and one whose workspace was
-    gone, or held the bytes while another held the manifest, was reported missing). A log already sealed costs one
-    lookup. Nothing here fails a sync: an error goes to the hook log. Returns how many were sealed."""
+    gone, or held the bytes while another held the manifest, was reported missing). Only a log that is not
+    published yet: one with a URL is public and served from there, and needs no second copy (the first version of
+    this sealed every log a synced session's manifest named, and one commit queued 2,178 published logs, 52 GB of
+    them, for a private upload nobody needed). A log already sealed costs one lookup. Nothing here fails a sync: an
+    error goes to the hook log. Returns how many were sealed."""
     try:
         import artifacts
         if artifacts.off():
             return 0
-        todo = [(sha, log_path(sid, sha)) for sha, info in (m.get("logs") or {}).items() if not info.get("withdrawn")]
+        todo = [(sha, log_path(sid, sha)) for sha, info in (m.get("logs") or {}).items()
+                if not info.get("withdrawn") and not info.get("url")]
         todo = [(sha, path) for sha, path in todo if path.exists()]
         if not todo:
             return 0

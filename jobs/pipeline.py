@@ -2974,16 +2974,38 @@ def status_line_job(line: str) -> str:
     return line.split("  ", 1)[0]
 
 
+def transfer_cases():
+    """The cases of the host's transfer scheduler that need judgment (llm-dlc/tools/transfers.py attention): an
+    integrity failure, a credential a store refuses, a transfer still failing at its ceiling, a spool near its
+    reserve, a published log served as other bytes. No agent runs the scheduler (the user, 2026-12-02): what it
+    cannot settle itself is shown here, where the watcher of a run looks. [] when there is none, when the tool is
+    not in this checkout, or when it cannot be asked: a status that cannot read it still prints the queue."""
+    tool = ROOT / "llm-dlc" / "tools" / "transfers.py"
+    if not tool.exists():
+        return []
+    try:
+        r = subprocess.run([sys.executable, str(tool), "attention", "--json"], capture_output=True, text=True, timeout=60)
+        cases = json.loads(r.stdout) if r.returncode == 0 else []
+        return cases if isinstance(cases, list) else []
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def cmd_status(args):
     view = view_of(args)
     rows = legacy_rows(view)
     not_committed = rows.pop("not committed")
     unknown = [f"{name}: {said}" for name, said in view["snapshot"]["views"].items() if said.startswith("unavailable")]
+    transfers = transfer_cases()
     if args.json:
-        print(json.dumps({**rows, "not committed": not_committed, **({"unknown": unknown} if unknown else {})}, indent=2))
+        print(json.dumps({**rows, "not committed": not_committed, **({"unknown": unknown} if unknown else {}),
+                          **({"transfers": transfers} if transfers else {})}, indent=2))
         return 0
     if unknown:
         print("NOT READ, so what follows is not the whole queue: " + "; ".join(unknown))
+    if transfers:
+        print(f"{len(transfers)} transfer case(s) need judgment (`python3 llm-dlc/tools/transfers.py attention` says what would settle each): "
+              + "; ".join(f"{c['kind']}: {c['subject']}" for c in transfers[:5]) + (" ..." if len(transfers) > 5 else ""))
     try:
         proposed = proposed_sources()
     except Exception:  # noqa: BLE001  (a status that cannot read the store still prints the queue)

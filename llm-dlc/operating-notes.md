@@ -96,8 +96,13 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   ends it at once, from any shell, and is the thing to run when the trust boundary changes (another contributor on
   the machine, a client whose rules cannot keep agents from the key in `~/.config/in-the-loop/`).
 - Originals are sealed by the tools that produce them (the runner, the collector, `sync.py commit` for
-  transcripts) and uploaded in the background. `python3 llm-dlc/tools/artifacts.py status` says what is still on
-  this machine only; `upload --drain` finishes what a dead uploader left. Before removing a run directory, a work
+  transcripts and for the redacted logs it names that are not published yet) and uploaded in the background, under
+  the host's one transfer budget (`python3 llm-dlc/tools/transfers.py status`: four requests in flight, two
+  writes, for private and public uploads alike). `python3 llm-dlc/tools/artifacts.py status` says what is still on
+  this machine only; `upload --drain` finishes what a dead uploader left. Don't start uploads beside it to go
+  faster, and don't reset backoff across the journal (`retry_now`): a caller that needs its own occurrences puts
+  them first (`Archive.settle`), and a transfer that keeps failing is a case in `transfers.py attention`, shown by
+  `pipeline.py status`, with what would settle it. Change the budget only after reading `transfers.py report`. Before removing a run directory, a work
   directory or a workspace by hand, check that what it holds is `remote_verified`
   (`artifacts.py list --job ID --include-attempts`), or run `python3 llm-dlc/tools/vm_inventory.py protect` first.
 - A test that runs the pipeline or `sync.py` must not seal into this machine's archive: the test runner sets

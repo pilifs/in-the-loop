@@ -221,7 +221,9 @@ class RunningATier(unittest.TestCase):
             label, argv, env, cwd = runs[0]
             self.assertEqual(argv, ["cargo", "test", "--manifest-path", "lib/Cargo.toml", "--profile", "test-fast"])
             self.assertEqual((env, cwd), ({"JVMCONTRACT_TEST_TIER": value, "TEST_COST": value, "VERIFY_MACHINE_CONFIG": "",
-                                           "ITL_ORIGINALS_OFF": "1"}, self.root))
+                                           "ITL_ORIGINALS_OFF": "1",
+                                   # no test takes a slot of this host's transfer budget (llm-dlc/tools/transfers.py)
+                                   "ITL_TRANSFERS_HOME": os.path.join(tempfile.gettempdir(), "itl-transfers-of-tests")}, self.root))
             _, argv, env, _ = runs[1]
             self.assertEqual(argv[1:], ["-m", "unittest", "targets.test_x"])
             self.assertEqual(env["PYTHONPATH"], os.pathsep.join(["tools", "tools/targets"]))

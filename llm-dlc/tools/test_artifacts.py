@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import contextlib
 import json
+import time
 import os
 import tempfile
 import unittest
@@ -27,7 +29,8 @@ class Case(unittest.TestCase):
         self.dir = Path(self.tmp.name)
         self.env = mock.patch.dict(os.environ, {
             "ITL_ORIGINALS_HOME": str(self.dir / "home"), "ITL_ORIGINALS_CACHE": str(self.dir / "cache"),
-            "ITL_ORIGINALS_STORE": f"dir:{self.dir / 'store'}", "ITL_ORIGINALS_RESERVE": "0"})
+            "ITL_ORIGINALS_STORE": f"dir:{self.dir / 'store'}", "ITL_ORIGINALS_RESERVE": "0",
+            "ITL_TRANSFERS_HOME": str(self.dir / "transfers")})  # a budget of its own: no slot of this host's
         self.env.start()
         os.environ.pop("ITL_ORIGINALS_OFF", None)
         self.archive = Archive()
@@ -384,19 +387,63 @@ class Uploads(Case):
         self.assertEqual(self.state(record["id"]), "remote_verified")
         self.assertGreaterEqual(self.archive.status()["objects"]["remote_verified"]["retries"], 1)
 
-    def test_put_accepted_and_the_answer_lost_then_one_outcome_after_restart(self):
+    def writes(self):
+        """Count what the store is sent and what it creates: [puts sent, objects created]."""
+        counted, real = [0, 0], DirStore.put_if_absent
+
+        def put(store, key, path, digest=None):
+            if key.startswith("objects/"):
+                counted[0] += 1
+            made = False
+            try:
+                made = real(store, key, path, digest)
+                return made
+            except artifacts.StoreError as e:
+                made = e.uncertain  # the fault after the put: the object is there
+                raise
+            finally:
+                counted[1] += bool(made) and key.startswith("objects/")
+        return counted, mock.patch.object(DirStore, "put_if_absent", put)
+
+    def test_put_accepted_and_the_answer_lost_the_store_is_asked_and_nothing_is_sent_twice(self):
         record = self.one()
         self.stores["ordinary"].faults["put-after"] = lambda key: key.startswith("objects/")
+        counted, patched = self.writes()
+        with patched:
+            done = self.upload()  # each put reaches the store and its answer is lost: what the store holds decides
+        self.assertEqual((done["objects"], counted), ({"remote_verified": 3}, [3, 3]))
+        self.assertEqual(self.state(record["id"]), "remote_verified")
+        self.assertEqual(self.archive.db.execute("SELECT MAX(attempts) FROM objects").fetchone()[0], 1)  # in the same attempt
+        self.assertEqual(len(list((self.dir / "store" / artifacts.BUCKETS["ordinary"] / "occurrences").rglob("*.json"))), 1)
+
+    def test_killed_after_the_store_took_a_put_the_next_attempt_asks_before_it_sends(self):
+        record = self.one()
+        counted, patched = self.writes()
+        with patched:
+            with mock.patch.object(artifacts, "read_verified", side_effect=KeyboardInterrupt("killed after the put")):
+                with self.assertRaises(KeyboardInterrupt):
+                    self.archive.upload(stores=self.stores, workers=1)
+            self.assertEqual(counted, [1, 1])  # one object reached the store; nothing here says so
+            again = Archive()  # a restart: its lease has run out
+            again.db.execute("UPDATE objects SET lease_until=0")
+            again.upload(stores=self.stores)
+            self.assertEqual(self.state(record["id"]), "remote_verified")
+            self.assertEqual(counted, [3, 3])  # the other two were sent; the first was found, and not sent again
+            again.close()
+
+    def test_a_put_the_store_never_took_is_tried_again_after_its_backoff(self):
+        record = self.one()
+        self.stores["ordinary"].faults["put"] = True
         self.upload()
-        self.assertEqual(self.state(record["id"]), "retryable_error")
+        waits = [r["next_try"] - time.time() for r in self.archive.db.execute("SELECT next_try FROM objects")]
+        self.assertTrue(all(14 < w <= 30 for w in waits), waits)  # the first retry's wait: half of 30 s, and half at random
+        self.assertEqual(self.upload()["objects"], {})  # not due: a pass now leaves them alone
         self.stores["ordinary"].faults.clear()
-        again = Archive()  # a restart: the object is in the store, the journal says the attempt may have landed
-        again.db.execute("UPDATE objects SET next_try=0")
-        again.upload(stores=self.stores)
-        self.assertEqual(again.db.execute("SELECT state, COUNT(*) FROM occurrences GROUP BY state").fetchall()[0][:], ("remote_verified", 1))
-        receipts = list((self.dir / "store" / artifacts.BUCKETS["ordinary"] / "occurrences").rglob("*.json"))
-        self.assertEqual(len(receipts), 1)
-        again.close()
+        self.archive.db.execute("UPDATE objects SET next_try=0")
+        counted, patched = self.writes()
+        with patched:
+            self.upload()
+        self.assertEqual((self.state(record["id"]), counted), ("remote_verified", [3, 3]))  # confirmed absent, then sent
 
     def test_killed_after_the_put_and_before_the_receipt(self):
         record = self.one()
@@ -421,6 +468,102 @@ class Uploads(Case):
         self.assertEqual(self.state(record["id"]), "remote_verified")
         self.assertEqual(other.db.execute("SELECT MAX(attempts) FROM objects").fetchone()[0], 2)
         other.close()
+
+    def test_a_lease_is_taken_as_work_starts_and_only_its_holder_records_the_outcome(self):
+        self.one()
+        self.assertEqual(sum(self.archive.upload(stores=self.stores, limit=1)["objects"].values()), 1)
+        self.assertEqual([r[0] for r in self.archive.db.execute("SELECT attempts FROM objects ORDER BY attempts")], [0, 0, 1])  # not all at once
+        slow = self.archive._claim()  # a worker starts an object, and stalls past its lease
+        other = Archive()
+        self.assertNotEqual(other.worker, self.archive.worker)
+        other.db.execute("UPDATE objects SET lease_until=0 WHERE digest=?", (slow["digest"],))
+        taken = other._claim()
+        self.assertEqual((taken["digest"], taken["lease_gen"]), (slow["digest"], slow["lease_gen"] + 1))
+        self.assertEqual(other.upload_object(taken, self.stores["ordinary"]), "remote_verified")
+        # The stalled worker comes back with a failure: the lease is no longer its own, and its word is not taken.
+        self.assertFalse(self.archive._settle_object(slow, "retryable_error", "a late, wrong answer"))
+        self.assertEqual(self.archive.upload_object(slow, self.stores["ordinary"]), "lease_lost")
+        state = other.db.execute("SELECT state, last_error FROM objects WHERE digest=?", (slow["digest"],)).fetchone()
+        self.assertEqual((state["state"], state["last_error"]), ("remote_verified", None))
+        other.close()
+
+    def test_a_caller_puts_its_own_occurrences_first_and_no_other_backoff_is_forgotten(self):
+        mine = self.one()
+        theirs = self.archive.capture(self.tree("other", {"big": os.urandom(2 << 20)}), "job-logs", "k/logs", job="k", attempt=1)
+        self.stores["ordinary"].faults["put"] = True
+        self.upload()  # the store is down: everything failed, and waits
+        self.stores["ordinary"].faults.clear()
+        waits = lambda: {r["digest"]: r["next_try"] for r in self.archive.db.execute("SELECT digest, next_try FROM objects")}
+        before = waits()
+        with mock.patch.dict(os.environ, {"ITL_ORIGINALS_STORE": f"dir:{self.dir / 'store'}"}):
+            left = self.archive.settle([mine["id"]])
+        self.assertEqual((left["pending"], self.state(mine["id"])), ([], "remote_verified"))
+        self.assertEqual(self.state(theirs["id"]), "retryable_error")  # still waiting out its own backoff
+        untouched = [d for d, at in waits().items() if at == before[d] and at > time.time()]
+        self.assertEqual(len(untouched), 2)  # the other occurrence's object and inventory
+        # Another uploader holds the spool: the caller waits for it, and starts nothing of its own.
+        import fcntl
+        self.archive.db.execute("UPDATE objects SET next_try=0")
+        with open(self.archive.root / "uploader.lock", "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with mock.patch.object(Archive, "upload", side_effect=AssertionError("a second uploader ran")):
+                left = self.archive.settle([theirs["id"]], timeout=1.5)
+        self.assertEqual([state for _, state in left["pending"]], ["retryable_error"])
+
+    def test_every_request_is_admitted_by_the_hosts_budget_however_many_ask(self):
+        import threading
+        import transfers
+        for n in range(12):
+            self.archive.capture(self.tree(f"t{n}", {"log": os.urandom(40_000 if n % 3 else 2 << 20)}), "job-logs", f"j{n}/logs", job=f"j{n}", attempt=1)
+        now, most, guard = {"requests": 0, "writes": 0}, {"requests": 0, "writes": 0}, threading.Lock()
+        real_put, real_open = DirStore.put_if_absent, DirStore.open
+
+        @contextlib.contextmanager
+        def counted(*kinds):
+            with guard:
+                for k in kinds:
+                    now[k] += 1
+                    most[k] = max(most[k], now[k])
+            try:
+                time.sleep(0.01)
+                yield
+            finally:
+                with guard:
+                    for k in kinds:
+                        now[k] -= 1
+
+        def put(store, key, path, digest=None):
+            with counted("requests", "writes"):
+                return real_put(store, key, path, digest)
+
+        def opened(store, key):
+            with counted("requests"):
+                return real_open(store, key)
+        with mock.patch.object(DirStore, "put_if_absent", put), mock.patch.object(DirStore, "open", opened), \
+                mock.patch.dict(os.environ, {"ITL_ORIGINALS_STORE": f"dir:{self.dir / 'store'}"}):
+            def uploader():  # a journal connection of its own, as a process of its own has
+                archive = Archive()
+                try:
+                    archive.upload(workers=16)
+                finally:
+                    archive.close()
+            # four uploaders at once, as a promotion beside two commits and a drain
+            threads = [threading.Thread(target=uploader) for _ in range(4)]
+            for th in threads:
+                th.start()
+            for th in threads:
+                th.join()
+            self.archive.upload()  # what met another uploader's lease, or a receipt whose objects another verified
+        self.assertEqual(self.archive.db.execute("SELECT COUNT(*) FROM occurrences WHERE state!='remote_verified'").fetchone()[0], 0)
+        self.assertLessEqual(most["requests"], 4)
+        self.assertLessEqual(most["writes"], 2)
+        self.assertEqual(most["writes"], 2)  # and the budget is used, not only respected
+        doc = transfers.report(1)
+        self.assertLessEqual(doc["peak_requests_in_flight"], 4)
+        self.assertLessEqual(doc["peak_writes_in_flight"], 2)
+        puts = doc["endpoints"][f"dir:{artifacts.BUCKETS['ordinary']} PUT"]
+        self.assertEqual(puts["outcomes"].get("ok"), 48)  # of each of the 12: an intent, its bytes, its inventory, its receipt
+        self.assertGreaterEqual(doc["custody"]["verified_objects"], 24)
 
     def test_two_workers_uploading_the_same_object_agree(self):
         record = self.one()

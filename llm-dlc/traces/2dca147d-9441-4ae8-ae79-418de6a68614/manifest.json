@@ -12,49 +12,53 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T12:49:21.625Z",
-  "duration_seconds": 2630,
+  "ended": "2026-12-02T13:27:37.051Z",
+  "duration_seconds": 4926,
   "stats": {
     "turns": 1,
-    "api_calls": 73,
-    "tool_calls": 79,
-    "tool_errors": 0,
+    "api_calls": 114,
+    "tool_calls": 120,
+    "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 417462,
+    "peak_context_tokens": 526818,
     "usage": {
-      "input_tokens": 146,
-      "output_tokens": 96235,
-      "cache_read_input_tokens": 20696104,
-      "cache_creation_input_tokens": 405623
+      "input_tokens": 228,
+      "output_tokens": 180323,
+      "cache_read_input_tokens": 40582307,
+      "cache_creation_input_tokens": 514979
     }
   },
   "tools": {
-    "Bash": 61,
-    "Read": 18
+    "Bash": 100,
+    "Read": 18,
+    "Write": 2
   },
-  "files_touched": [],
+  "files_touched": [
+    "llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md",
+    "llm-dlc/tools/transfers.py"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-02T12:05:31.147Z",
-      "ended": "2026-12-02T12:49:21.625Z",
+      "ended": "2026-12-02T13:27:37.051Z",
       "turns": 1,
-      "api_calls": 73,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 96235,
-        "cache_read_input_tokens": 20696104,
-        "cache_creation_input_tokens": 405623
+        "input_tokens": 228,
+        "output_tokens": 180323,
+        "cache_read_input_tokens": 40582307,
+        "cache_creation_input_tokens": 514979
       },
-      "peak_context_tokens": 417462
+      "peak_context_tokens": 526818
     }
   ],
   "log": {
-    "sha256": "fd1565be0fd3552be37e6ec8f6ca711b299406e6fc4166d329e185ff063dcdaf",
-    "bytes": 3095432,
-    "lines": 709,
-    "gzip_bytes": 673614,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/fd1565be0fd3552be37e6ec8f6ca711b299406e6fc4166d329e185ff063dcdaf.jsonl.gz"
+    "sha256": "9386a653067dfa68947b82bb6470319c40395036d5aededc681cf38140c93138",
+    "bytes": 3972017,
+    "lines": 1070,
+    "gzip_bytes": 782330,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/9386a653067dfa68947b82bb6470319c40395036d5aededc681cf38140c93138.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -73,9 +77,23 @@
       "summary": "Seal each log by its digest at its commit, and give adopt-logs and landing a checked answer",
       "body": "Increment 1 of the promotion design, second part: a redacted log no longer lives in its workspace's folder alone until a promotion uploads it, and the commands that bring logs along answer for every digest.\n\nA commit now seals each log its session's manifest names into the private archive as a trace-log in the ordinary class (artifacts.Archive.seal_log, called from sync.py's process when a commit is made). The object's digest is the SHA-256 of the uncompressed log, which is what the LLM-Trace line carries, so the store's key follows from the trailer alone and artifacts.log_from_archive reads the snapshot from this machine's spool or from the store by that key, with no listing. The snapshot's own gzip file is the stored form, taken as a hard link, so the spool's copy costs no room while the workspace has its own, and outlives the workspace. A file that is not the log of its name is refused.\n\nsync.py adopt-logs returns a checked answer for every full digest the tree's manifests name (sync.adoption): present, adopted (from the archive by digest, then from another workspace as recovery, then the store when this machine did not seal it), public, withdrawn, or missing. A file already at the destination is validated against its name by the check cache's record of its size, time and inode, and one that is not the log is set aside as .damaged and the log looked for again; before, an existing file was never read. It reports a missing binding (an unpublished trace line whose log no manifest here lists) apart from missing bytes, with the workspaces whose manifests list the digest and those holding a verified copy, and exits 1 when bytes are missing or a binding is listed nowhere. On this workspace: 5,296 logs stored and sound, 306 published and not stored, 24 withdrawn, none missing, in 0.7 s.\n\nlanding.adopt_logs returns that answer and land puts it under logs; a command that fails is a Problem, where its exit and output were dropped. A merge whose sync.py regenerate fails without leaving a conflict is taken back and reported, where the merge was committed as it stood. A run's start says what adoption found and goes on.\n\nVerified by tests on real jj workspaces: a log sealed at its commit is adopted by digest after its workspace is forgotten and its folder deleted, and from the store alone on another machine with the store's listing forbidden; a damaged destination is set aside and the log taken again, or said to be missing by its full digest; the three references of the 2026-12-01 dry run (bytes in one workspace and the manifest in another, a folded commit's second log, a log nothing holds) are told apart from a fresh workspace with who holds each. test_costs.py run --changed: 80 of 80 files passed. The specification (Original outputs, Storage) and the operating notes say the same.",
       "log_sha256": "fd1565be0fd3552be37e6ec8f6ca711b299406e6fc4166d329e185ff063dcdaf"
+    },
+    {
+      "change_id": "kqzxuwnrpxytustxnrksnntlmxprqoqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Admit every transfer through one host budget, and show the watcher what it cannot settle",
+      "body": "Increment 1 and decisions 4 and 5 of the promotion design: one transfer budget for the host, for private and public uploads alike, with promotion's private transfers routed through it.\n\nllm-dlc/tools/transfers.py is the budget: four requests in flight and two writes among them (the pilot's settings, changed in budget.json in the state folder), held as flock'd slot files, so the bound holds across processes and a dead process gives its slots back. A request over 1 MiB leaves one slot of each kind to small ones. Every admitted request is one measured line (endpoint, method, bytes, wait, duration, attempt, outcome), and transfers.py report adds them up with the journal's seal-to-verified time. classify names an outcome the same way for every caller (ok, absent, exists, retryable, throttled, unauthorized, mismatch), and backoff gives the wait before a retry: 30 s doubled to an hour, half at random, never under a provider's Retry-After.\n\nartifacts.py: a store is wrapped so that each put, read, size and list is admitted and measured (Budgeted). A lease is taken one object at a time as a worker starts it and carries a generation, which the worker must still hold to record the outcome; before, a pass leased up to 1,000 objects before moving a byte. A retry asks the store before it sends, and a put that went out with no answer is settled in the same attempt by what the store holds, so nothing is written twice. Archive.settle puts a caller's own occurrences first and waits for the spool's one uploader; promote.py uses it where it reset every transfer's backoff and ran five passes of eight workers of its own. The uploader a capture starts now stays while transfers wait out a retry (upload --drain --stay).\n\nsync.py: the CDN reads, the R2 puts and wrangler's are admitted by the same budget. A public put only creates (If-None-Match), so an object already under a log's name is never written over; when the CDN then serves other bytes there the upload fails and records a case for a person. seal_logs now seals only a log that is not published: the first version queued 2,178 published logs (52 GB of content) in one commit, and its pre-budget uploader, with eight workers, met 22 connection resets before it was stopped.\n\nNo agent runs the scheduler: it is a host service started on demand, for the reasons in the results page. transfers.py attention lists as data the cases it cannot settle (integrity, a refused credential, a transfer failing after eight attempts, a spool near its reserve, a public log served as other bytes), each with what would settle it; jobs/pipeline.py status shows them, and queue_keeping tells a run's watcher once and starts the uploader when transfers are due and none is at work.\n\nVerified: test_transfers.py (8 tests: 40 threads with a budget object each never exceed 4 and 2; a large request cannot take the last slot; outcomes, backoff, attention, interventions); test_artifacts.py (46: four uploaders with 16 threads each stay within the budget, measured by the stand-in store itself and again by the report; a lost answer after the store took a put is settled without a second put; a killed attempt asks before it sends; a stale lease's outcome is dropped; settle leaves other backoffs alone and starts nothing while another uploader holds the spool); test_performance.Uploads (13, with a put that finds another object under a log's name). test_costs.py run --changed: 87 of 89 files passed, and the two that failed (the runner's pinned environment, and a test's list of the modules sync.py imports) pass after their fix. The specification, ARCHITECTURE.md, the operating notes and llm-dlc/README.md say the same; llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md is the run's report so far.",
+      "log_sha256": "9386a653067dfa68947b82bb6470319c40395036d5aededc681cf38140c93138"
     }
   ],
   "logs": {
+    "9386a653067dfa68947b82bb6470319c40395036d5aededc681cf38140c93138": {
+      "bytes": 3972017,
+      "lines": 1070,
+      "gzip_bytes": 782330,
+      "url": null
+    },
     "b4b5c04053accab0bdd2740d115de84cc131f1bfe5c6bbe34aea1e25943d3204": {
       "bytes": 2569370,
       "lines": 472,

@@ -226,6 +226,11 @@ class Workspaces(unittest.TestCase):
             os.environ.pop("ITL_ORIGINALS_OFF")
             (b / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")
             sha = self.stored_log("session-b", data)
+            public = self.stored_log("session-p", b'{"published": "before"}\n')
+            m = sync.load_manifest("session-p")
+            m["logs"][public]["url"] = sync.log_url("session-p", public)
+            sync.manifest_path("session-p").write_text(json.dumps(m, indent=2) + "\n")
+            self.assertEqual(sync.seal_logs("session-p", m), 0)  # a published log is served from its URL: no second copy
             self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b")), 1)  # as its commit does
             self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b")), 0)  # once
             self.line_b = self.traced("B's change", "session-b", sha)
@@ -240,7 +245,7 @@ class Workspaces(unittest.TestCase):
             self.assertEqual([(r["session"], r["sha256"], r.get("from")) for r in result["logs"] if r["state"] == "adopted"],
                              [("session-b", sha, "the private archive on this machine")])
             self.assertEqual(gzip.decompress(sync.log_path("session-b", sha).read_bytes()), data)  # the same identity
-            self.assertEqual(sync.adoption()["counts"]["present"], 1)  # and it is not taken twice
+            self.assertEqual((sync.adoption()["counts"]["present"], sync.adoption()["counts"]["public"]), (1, 1))  # not taken twice
             # Another machine, with nothing but the store: the same digest, read by its key, with no listing.
             archive = artifacts.Archive()
             self.assertEqual(archive.upload()["objects"], {"remote_verified": 2})

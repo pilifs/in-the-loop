@@ -263,12 +263,11 @@ def originals(s, commits: list[dict], rev: str, settle: bool = False) -> dict:
         relevant = lambda r: not str(r.get("kind")).startswith("promotion-") and (  # a promotion's own records are not its evidence
             r.get("job") in wanted or r.get("session") in sessions or (r.get("source") or {}).get("commit") in shas)
         rows = [r for r in archive.rows() if relevant(r)]
-        if settle and any(r["custody"]["state"] not in VERIFIED for r in rows):
-            archive.retry_now()
-            for _ in range(5):
-                done = archive.upload()
-                if done["errors"] or not (done["objects"] or done["receipts"] or done["intents"]):
-                    break
+        if settle and (waiting := [r["id"] for r in rows if r["custody"]["state"] not in VERIFIED]):
+            # Its own occurrences first, through the spool's one uploader and the host's transfer budget: no pool
+            # of its own, and no other transfer's backoff forgotten (until 2026-12-02 it reset every one and ran
+            # five passes of eight workers beside whatever else was uploading).
+            archive.settle(waiting)
             rows = [r for r in archive.rows() if relevant(r)]
     finally:
         archive.close()
@@ -746,13 +745,7 @@ def seal(s, file: Path, kind: str, logical: str, state: dict, wait: bool) -> str
         if not wait:
             artifacts.kick()
             return record["id"]
-        archive.retry_now()
-        for _ in range(5):
-            if archive.releasable(record["id"]):
-                return record["id"]
-            done = archive.upload()
-            if done["errors"]:
-                break
+        done = archive.settle([record["id"]])  # first in line, by the one uploader, under the host's budget
         if archive.releasable(record["id"]):
             return record["id"]
         raise Blocked(f"{file.name} is sealed here ({record['id']}) and is not verified in the private archive"
