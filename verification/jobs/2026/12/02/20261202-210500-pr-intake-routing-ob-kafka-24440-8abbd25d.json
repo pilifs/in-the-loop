@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261202-210500-pr-intake-routing-ob-kafka-24440-8abbd25d",
+  "title": "Observe kafka-24440 on the original deployments after source routing",
+  "description": "the original caller's frozen finite predictions with the registered independent control",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "case": "pr-kafka-24440-ecb10a7c66f2",
+  "batch": {
+    "id": "pr-intake-routing-observations",
+    "row": "kafka-24440",
+    "work": "8abbd25d4c55db3ace9e78af1f5facbd92f560c18a304f7ca3ee236ddc7e93ec"
+  },
+  "submitted": {
+    "at": "2026-12-02T21:05:00+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261201-170000-java-pr-intake-2026-kafka-24440-retained-46586a59"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "2m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Replay the registered caller and verify method origins",
+      "phase": "other",
+      "run": "python3 verification/experiments/pr-intake-routing/observe.py verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/assessments/routing-1 33a72b37b90432fd2f080d1537aa84e4b3163c8f79a6c75f8544c503225ae06d"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/assessments/routing-1/runs"
+  ]
+}

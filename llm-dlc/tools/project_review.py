@@ -199,6 +199,11 @@ def collect(root, pair, view):
     plan = registered_plan(directory, pair)
     handoff = load(directory / "handoff.json") if (directory / "handoff.json").is_file() else None
     routing = project_routing.checked(directory, pair)
+    if plan.get("reuse"):
+        import project_assessment
+        if not routing or not pair.get("assessment"):
+            raise Problem("prior evidence requires a separately registered reassessment")
+        return project_assessment.collect(root, pair, plan, routing, view)
     if routing and routing["decision"] == "scope":
         if handoff != project_routing.source_handoff(directory, pair):
             raise Problem("the source handoff must match this assessment and its pinned trees")
@@ -227,7 +232,7 @@ def collect(root, pair, view):
             continue
         evidence = JobOutput(root, job, state["result"])
         receipt = evidence.receipt
-        if ("verificationBatch" in plan or pair.get("assessment")) and receipt["job"]["spec"].get("case") != pair["entry"]:
+        if ("verificationBatch" in plan or pair.get("assessment") or routing) and receipt["job"]["spec"].get("case") != pair["entry"]:
             raise Problem("the selected batch row belongs to another project comparison")
         attempt.update(status=receipt["status"], execution=receipt.get("execution"), fulfillment=receipt.get("fulfillment"),
                        sourceCommit=receipt["sourceCommit"], finishedAt=receipt["finishedAt"], receiptSha256=digest(evidence.raw),
@@ -396,10 +401,18 @@ def collect(root, pair, view):
 
 
 def render(review):
+    if review.get("reuse"):
+        import project_assessment
+        return project_assessment.render(review)
     if review.get("sourceEvidence"):
         return project_routing.render_source(review)
     primary = next((c for c in review["claims"] if c["role"].lower() == "intent"), None)
     lines = ["# Proof Workflow review", "", review["summary"], ""]
+    if review.get("qualifiedQuestions"):
+        lines += [f"**Primary intent — {review['primaryOutcome']}.** {review['limitation']}", "",
+                  "| Subject | Registered method |", "|---|---|"]
+        lines += [f"| {r['subject']} | {r['method']} |" for r in review["routing"]["rows"]]
+        lines += ["", "[Pinned source and consumers](routing.json)", ""]
     if review.get("questions"):
         lines += ["## Maintainer input", ""]
         for question in review["questions"]:
@@ -583,6 +596,13 @@ def publish(root, pair, view):
     notes = within(directory, "evidence-notes.md")
     if notes.is_file():
         review["evidenceNotes"] = {"path": notes.name, "sha256": digest(notes.read_bytes())}
+    if pair.get("routingSha256") and not review.get("reuse") and not review.get("sourceEvidence"):
+        import project_assessment
+        routing = project_routing.checked(directory, pair)
+        review.update(project_assessment.live_summary(review, routing))
+        review["limitation"] = next(iter(plan.get("limitations", [])),
+                                   next((q["firstOperation"] for q in review["qualifiedQuestions"] if q["firstOperation"]),
+                                        "The evidence covers the registered inputs and environments."))
     write(directory / "review.json", review)
     atomic_text(directory / "review.md", render(review))
     return review

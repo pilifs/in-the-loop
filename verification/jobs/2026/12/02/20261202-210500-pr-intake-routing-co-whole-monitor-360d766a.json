@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261202-210500-pr-intake-routing-co-whole-monitor-360d766a",
+  "title": "Recheck the whole-monitor reservation invariant under the original finite bounds",
+  "description": "Enumerate the fixed whole-monitor implementation's two-thread, one-call-per-thread histories with its independently replayed original JVM outcomes.",
+  "purpose": "verify",
+  "workload": "verification",
+  "case": "routing-method-calibration",
+  "batch": {
+    "id": "pr-intake-routing-controls",
+    "row": "whole-monitor",
+    "work": "360d766a869d7b578f44d7971d236f8ed2abe8ee20ab0e1981844439bcb27554"
+  },
+  "submitted": {
+    "at": "2026-12-02T21:05:00+00:00"
+  },
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check example 343 whole-monitor exclusivity",
+      "phase": "proof",
+      "run": "python3 examples/tools/build.py 343 --monitor-histories reservations-whole"
+    }
+  ],
+  "outputs": [
+    "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-whole"
+  ]
+}

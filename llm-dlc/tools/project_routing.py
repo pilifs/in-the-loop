@@ -236,8 +236,14 @@ def classify(packet, *, audit=False):
             "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."}
 
 
-def assess(pair, audit=False):
-    return classify(tree_packet(pair, mirror_for(pair)), audit=audit)
+def assess(pair, audit=False, get=None):
+    packet = tree_packet(pair, mirror_for(pair))
+    if packet.get("unknown") and get:
+        import project_remote_source
+        packet = project_remote_source.inventory(pair, get)
+        if not packet.get("unknown"):
+            return {**classify(packet, audit=audit), "inventorySource": "GitHub Git trees"}
+    return classify(packet, audit=audit)
 
 
 def checked(directory, pair):
@@ -254,7 +260,14 @@ def source_handoff(directory, pair):
     decision = checked(directory, pair)
     if not decision or decision["decision"] != "scope" or not decision["complete"] or not decision["rows"]:
         raise project_pr.Problem("source completion requires a complete pinned source disposition")
-    if assess(pair, decision["auditRequested"]) != decision:
+    remote = project_pr.github if decision.get("inventorySource") == "GitHub Git trees" else None
+    if remote:
+        import project_remote_source
+        replay = {**classify(project_remote_source.inventory(pair, remote), audit=decision["auditRequested"]),
+                  "inventorySource": "GitHub Git trees"}
+    else:
+        replay = assess(pair, decision["auditRequested"])
+    if replay != decision:
         raise project_pr.Problem("the pinned tree and source blobs do not reproduce the registered scope")
     return {"schema": "project-source-handoff/v1", "url": pair["url"], "revisions": decision["revisions"],
             "assessment": pair.get("assessment"), "routingSha256": pair["routingSha256"],
@@ -325,7 +338,13 @@ def generation_batch(pairs, *, isolated=False):
     positions = []
     for position, pair in enumerate(pairs, 1):
         packet = tree_packet(pair, mirror_for(pair))
+        remote = bool(packet.get("unknown"))
+        if remote:
+            import project_remote_source
+            packet = project_remote_source.inventory(pair, project_pr.github)
         decision = isolated_decision(packet) if isolated else classify(packet)
+        if remote and not packet.get("unknown"):
+            decision["inventorySource"] = "GitHub Git trees"
         positions.append({"position": position, "url": pair["url"], "revisions": packet["revisions"],
                           "inputSha256": digest(packet), "routingSha256": digest(decision), "routing": decision})
     return {"schema": "project-generation-routing/v1", "positions": positions,

@@ -1,0 +1,59 @@
+{
+  "schema": "project-routing-observation-request/v1",
+  "url": "https://github.com/google/guava/pull/8920",
+  "original": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+  "revisions": {
+    "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+    "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+  },
+  "routingSha256": "6a509662ea05e3faee23b3240f9e21489fe80407d9d259fe07926b4d5341b57a",
+  "environments": {
+    "observation": {
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "match": "exact",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "task": "landed-tests",
+      "artifacts": {
+        "fix": {
+          "guava-999.0.0-HEAD-android-SNAPSHOT.jar": "251e9b6a978b022e2a02b5a35562fbd19f1abd5e81626dbc2a42225f125e2bf0"
+        },
+        "parent": {
+          "guava-999.0.0-HEAD-android-SNAPSHOT.jar": "fd5c58cdd52c6a97bcee3f19f640d9a90c8d4a768bc0fc39558aba4d7557bb9d"
+        }
+      }
+    }
+  },
+  "originalLock": "verification/experiments/pr-intake-routing/locks/a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e.json",
+  "task": "landed-tests",
+  "methods": [
+    "com/google/common/collect/Platform#preservesInsertionOrderOnPutsMapWithExpectedSize(I)Ljava/util/Map;",
+    "com/google/common/collect/Maps#newLinkedHashMapWithExpectedSize(I)Ljava/util/LinkedHashMap;",
+    "com/google/common/collect/CompactHashMap#createWithExpectedSize(I)Lcom/google/common/collect/CompactHashMap;"
+  ],
+  "tracedInputs": [
+    [
+      "1"
+    ],
+    [
+      "3"
+    ]
+  ],
+  "scope": "the original caller's frozen finite predictions with the registered independent control",
+  "changesEvidence": "Require actual method entry on the original definition and equal traced and uninstrumented results.",
+  "inputs": {
+    "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/comparison.json": "15f58f4c7cdfe91b79fc024e6f571568b22016c837c8a55731d1a422de5058c7",
+    "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/plan.json": "1a2a3ab732a82a082a9931553e856426d04edb9a919897965f4b1e205007846c",
+    "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/handoff.json": "2559f96f7b6241d55f82560136a8feb00dfca7b238a217fd3968ffbdc4287307",
+    "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/public/comparison.json": "993cdb3f73802d0d2a25c7671c654ba4c000fe1ffbc652f7122c63a32fe7b59b",
+    "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/public/runtime.json": "a0576cad252e40d610c5f6d6622a5fb4c3bc6733662fc7b668606df97f38271e",
+    "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/public/inputs.json": "fed6cd37f62839e3c9c46a3bdda0292796637cd68e346c3f4fc152910d9644be",
+    "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/public/caller/PublicCaller.java": "db03e5dd306532ea7e9ea3bd053b8f13af1f1c6f4989a876250d7e25f22263cf",
+    "verification/experiments/pr-intake-routing/locks/a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e.json": "a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e",
+    "verification/experiments/pr-intake-routing/observe.py": "6d1a0a804dd51aa5a51caf0471b32c59dd556d70001ec52fa210d2bb74b46051",
+    "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+    "llm-dlc/tools/project_environment.py": "43c59a0d91f0bdbfb46a8627a497504917e5a1290d52a8faace91bc3d049e552",
+    "examples/tools/targets/java/PublicHistoryAgent.cpp": "0bc5bda31a7dee521990fb5cda382625fa8d6b577e48a5e1f4c6f52d2d559a10",
+    "examples/tools/targets/public_histories.py": "4803da6841b29eea0ca0cca07a2dd453849cfe945754389247fe9956407526af"
+  }
+}

@@ -557,7 +557,7 @@ def project_status(root: Path, url: str, revision: str | None = None, *, selecte
     return {**record, "workflow": "Proof Workflow", "state": (published.get("state") if published.get("state") != "queued" else None) or
             ("open" if record.get("blocker") or setup_stop else state), "queueEntry": entry.get("name", record["entry"]),
             "generation": entry.get("generation"), "disposition": entry.get("disposition"),
-            "firstBlocker": record.get("blocker") or setup_stop or entry.get("problem"), "report": str(directory / "review.md"), "jobs": jobs}
+            "firstBlocker": published.get("firstBlocker") or record.get("blocker") or setup_stop or entry.get("problem"), "report": str(directory / "review.md"), "jobs": jobs}
 
 
 def show_project(row):
@@ -580,9 +580,11 @@ def watcher_root(root):
     return Path(default.stdout.strip()).resolve()
 
 
-def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False) -> list[dict]:
+def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None) -> list[dict]:
     if assessment is not None:
         project_pr.assessment_key(assessment)
+    if reuse_from and (not assessment or audit or not re.fullmatch("[0-9a-f]{40}", reuse_from)):
+        raise Problem("select a reassessment key and full baseline commit for evidence reuse")
     if (revision or audit) and not assessment:
         raise Problem("select a reassessment key for a pinned replay or an optional audit")
     if argument.lower().startswith(("http:", "https:")):
@@ -593,22 +595,41 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
             raise Problem("prove expects a public GitHub PR URL or a file listing PR URLs")
         urls = [project_pr.canonical(f"https://github.com/{owner}/{repo}/pull/{number}")
                 for owner, repo, number in PULL.findall(source)]
+    frozen = {}
+    if routing_index is not None:
+        index = json.loads(Path(routing_index).read_bytes())
+        members = [r for r in index["positions"] if r["url"] in urls]
+        if index.get("schema") != "project-generation-routing/v1" or [r["url"] for r in members] != urls:
+            raise Problem("the routing generation has different PRs or input positions")
+        frozen = {r["url"]: r for r in members}
+        for r in members:
+            if project_routing.digest(r["routing"]) != r["routingSha256"] or r["routing"]["revisions"] != r["revisions"]:
+                raise Problem("a frozen source decision has different evidence or revisions")
     # All project submissions use the watcher's queue. Read the supplied list in the caller's checkout first.
     root = watcher_root(root)
     if revision and len(set(urls)) != 1:
         raise Problem("a pinned revision selects one PR")
     result = []
+    collector = None
+    completed_files = []
     batch_id = proof_line.digest([urls, assessment] if assessment else urls)
     for position, url in enumerate(dict.fromkeys(urls), 1):
         try:
             if assessment:
-                original = project_pr.lookup(root, url, revision)
+                original = project_pr.lookup(root, url, revision or (frozen[url]["revisions"]["fix"] if url in frozen else None))
                 if original.get("blocker"):
                     raise Problem("resolve the original comparison before reassessing it")
                 record = {k: original[k] for k in ("schema", "url", "before", "after", "kind", "title", "submittedHead",
                                                    "targetTip", "method", "compare", "variant") if k in original}
                 record["assessment"] = assessment
+                if reuse_from:
+                    record["reuseFrom"] = reuse_from
                 record["previousReport"] = str(project_pr.folder(original) / "review.md")
+                former = [json.loads(p.read_bytes()) for p in (root / project_pr.folder(original) / "assessments").glob("*/comparison.json")
+                          if p.parent.name != assessment and (p.parent / "review.json").is_file()]
+                if former:
+                    prior = max(former, key=lambda r:r["submittedAt"])
+                    record["previousReport"] = str(project_pr.folder(prior) / "review.md")
             else:
                 record = project_pr.comparison(url, get or project_pr.github)
         except project_pr.Problem as exc:
@@ -618,9 +639,14 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
         except (KeyError, TypeError, AttributeError) as exc:
             record = {"schema": "project-pr-comparison/v1", "url": url,
                       "blocker": f"incomplete GitHub comparison metadata; recover the missing revision field ({exc})"}
+        if url in frozen and {"parent": record.get("before"), "fix": record.get("after")} != frozen[url]["revisions"]:
+            raise Problem("the resolved comparison differs from the selected generation")
         directory = project_pr.folder(record)
         name = project_pr.run_name(record)
         made = None
+        prepared_routing = None
+        if not record.get("blocker") and not (root / directory / "comparison.json").is_file():
+            prepared_routing = project_routing.assess(record, audit, get or project_pr.github)
         with locked(root) as data:
             path = root / directory / "comparison.json"
             if path.is_file() and record.get("kind") and json.loads(path.read_text()).get("kind") != record["kind"]:
@@ -637,7 +663,9 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 path.parent.mkdir(parents=True, exist_ok=True)
                 files = [str(directory / "comparison.json")]
                 if not record.get("blocker"):
-                    routing = project_routing.assess(record, audit)
+                    routing = prepared_routing or project_routing.assess(record, audit, get or project_pr.github)
+                    if url in frozen and routing != frozen[url]["routing"]:
+                        raise Problem("the pinned source no longer reproduces the supplied generation")
                     record["routingSha256"] = project_routing.digest(routing)
                     import project_evidence
                     project_evidence.write(path.parent / "routing.json", routing)
@@ -657,27 +685,63 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 files = [str(directory / "comparison.json")]
                 if record.get("routingSha256"):
                     routing = project_routing.checked(path.parent, record)
+                    if record.get("reuseFrom") != reuse_from:
+                        raise Problem("this reassessment key is frozen to another evidence registration")
                     if assessment and routing["auditRequested"] != audit:
                         raise Problem("this reassessment key already has a different audit choice")
                     files.append(str(directory / "routing.json"))
                 if record.get("setup", {}).get("created"):
                     files.append(record["setup"]["request"])
-            if record.get("routingSha256") and routing["decision"] == "scope":
+            if record.get("routingSha256") and (routing["decision"] == "scope" or reuse_from):
                 import project_evidence
                 import project_review
                 import immutable
-                plan = project_routing.source_plan(record, routing)
+                if reuse_from:
+                    import project_assessment
+                    plan = project_assessment.register(root, record, routing, reuse_from)
+                else:
+                    plan = project_routing.source_plan(record, routing)
                 immutable.publish(path.parent / "plan.json", immutable.encoded(plan))
-                handover = project_evidence.handoff(root, record, {})
+                if routing["decision"] == "scope":
+                    handover = project_evidence.handoff(root, record, {})
+                else:
+                    handover = {"schema": "project-reuse-handoff/v1", "url": url, "assessment": assessment,
+                                "revisions": routing["revisions"], "routingSha256": record["routingSha256"],
+                                "reuse": plan["reuse"], "tasks": []}
                 immutable.publish(path.parent / "handoff.json", immutable.encoded(handover))
-                project_review.publish(root, record, {"jobs": []})
+                if reuse_from and collector is None:
+                    collector = project_evidence.job_setup.queue_view()
+                try:
+                    project_review.publish(root, record, collector or {"jobs": []})
+                    handoff_stage = "reuse-handoff" if reuse_from else "source-handoff"
+                except (project_pr.Problem, OSError, KeyError, ValueError) as exc:
+                    if not reuse_from:
+                        raise
+                    why = project_pr.public_reason(str(exc))
+                    project_evidence.write(path.parent / "review.json", {"schema": "project-pr-review/v1",
+                        "state": "blocked", "url": url, "assessment": assessment, "firstBlocker": why,
+                        "routingSha256": record["routingSha256"], "reuse": plan["reuse"]})
+                    project_pr.atomic_text(path.parent / "review.md", f"# Proof Workflow review\n\nEvidence handoff blocked. {why}\n")
+                    handoff_stage = "blocked-reuse"
+                generation = proof_line.digest([str(directory),record["routingSha256"],project_routing.digest(plan)])
+                immutable.publish(path.parent / "admission.json", immutable.encoded({
+                    "schema":"project-routing-admission/v1","case":str(directory),"generation":generation,
+                    "assessment":assessment,"planSha256":project_routing.digest(plan),
+                    "routingSha256":record["routingSha256"],"handoffSha256":project_routing.digest(handover),
+                    "handoff":"reuse-handoff" if reuse_from else "source-handoff","newSetupTasks":0,"newProofJobs":0}))
                 if not any(e["name"] == name for e in data["entries"]):
                     data["entries"].append({"name": name, "state": "done", "ended": now(), "added": record["submittedAt"],
                                             "project": str(directory), "source": str(seed), "copy": str(seed.relative_to(root)),
-                                            "runs": {}, "done": ["classify", "source-handoff", "publish"], "settings": {},
-                                            "disposition": "pinned-source", "submission": {"batch": batch_id, "position": position}})
-                    log(root, "source-handoff", name, project=str(directory), decision=record["routingSha256"])
-                commit(root, [str(directory), LOG], "Publish a source-scoped project review", record["url"])
+                                            "runs": {}, "done": ["classify", handoff_stage, "publish"], "settings": {},
+                                            "disposition": plan["route"]["kind"], "submission": {"batch": batch_id, "position": position}})
+                    log(root, handoff_stage, name, project=str(directory), decision=record["routingSha256"])
+                direct_entry = next(e for e in data["entries"] if e["name"] == name)
+                direct_entry["generation"] = generation
+                direct_entry["done"] = ["classify", handoff_stage, "publish"]
+                if reuse_from:
+                    completed_files.append(str(directory))
+                else:
+                    commit(root, [str(directory), LOG], "Publish the project review from its registered evidence", record["url"])
             elif record.get("blocker"):
                 review = directory / "review.md"
                 if not (root / review).exists():
@@ -731,7 +795,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
     batch_path = Path("verification/project-submissions") / batch_id / (proof_line.digest(members) + ".json")
     import immutable
     immutable.publish(root / batch_path, immutable.encoded({"schema": "project-submission/v1", "members": members}))
-    commit(root, [str(batch_path)], "Record the revision pairs and input order of a project submission",
+    commit(root, [str(batch_path), *completed_files, *([LOG] if completed_files else [])], "Record the revision pairs and input order of a project submission",
            "Each input position names its immutable project comparison, including duplicates and unresolved entries.")
     for row in result:
         row["submissionBatch"] = batch_id
@@ -1146,6 +1210,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     a.add_argument("--no-setup", action="store_true")
     a.add_argument("--generate", action="store_true", help="the file is a list of pull requests: write its brief first")
     a.add_argument("settings", nargs="*", metavar="KEY=VALUE")
+    summary = sub.add_parser("routing-report", help="count the qualified records of one revision-bound submission")
+    summary.add_argument("submission", type=Path)
     route = sub.add_parser("classify", help="freeze source routing for an ordered aggregate generation or one comparison")
     route.add_argument("pins", help="JSON array with url, before and after for every input position")
     route.add_argument("--isolated", action="store_true", help="run the classifier without access to the checkout or network")
@@ -1155,6 +1221,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     proof.add_argument("--json", action="store_true")
     proof.add_argument("--reassess", metavar="KEY", help="open a distinct assessment on a recorded pair, or resume the same key")
     proof.add_argument("--revision", help="select the exact recorded revision for a single reassessment")
+    proof.add_argument("--routing-index", type=Path, help="bind intake to these previously frozen source decisions and pairs")
+    proof.add_argument("--reuse-from", help="requalify explicitly selected evidence at a full repository commit after classification")
     proof.add_argument("--audit", action="store_true", help="request behavioral conformance on a separate assessment")
     prep = sub.add_parser("project-setup", help="write the project worker's verified input handoff")
     prep.add_argument("url")
@@ -1210,7 +1278,11 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     args = ap.parse_args(argv)
     root = (args.root or root).resolve()
     try:
-        if args.command == "classify":
+        if args.command == "routing-report":
+            import project_assessment
+            members = json.loads(args.submission.read_bytes())["members"]
+            print(json.dumps(project_assessment.rollup(root, members), indent=2))
+        elif args.command == "classify":
             import immutable
             decisions = project_routing.generation_batch(project_routing.pinned_list(args.pins), isolated=args.isolated)
             if args.output:
@@ -1223,7 +1295,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 raise Problem("use prove URL for project admission; queue overrides apply to a supplied brief")
             projects = submit_project(root, args.url_or_list if args.command == "prove" else args.brief,
                                       assessment=getattr(args, "reassess", None), revision=getattr(args, "revision", None),
-                                      audit=getattr(args, "audit", False))
+                                      audit=getattr(args, "audit", False), reuse_from=getattr(args, "reuse_from", None),
+                                      routing_index=getattr(args, "routing_index", None))
             if getattr(args, "json", False):
                 print(json.dumps(projects, indent=2))
             else:

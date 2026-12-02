@@ -68,7 +68,7 @@ Keep a short record in {record}. For each pull request of {input}, record one of
 Your work is research and writing only:
 - Read pull requests, issues, commits, diffs, source, tests and documentation. Use immutable links, and make plain requests, one at a time.
 - A small check at authoring time is allowed when the handoff calls for one. That means reading a file at a pinned revision, or a probe capped as CLAUDE.md says. Record it in {record}.
-- Fetching dependencies, building the projects, and submitting verification jobs are for the setup agent and the domain agent who come after you. Don't change code, examples or verification files.
+- Fetching dependencies, building the projects, and submitting verification jobs are for the setup agent and the domain agent who come after you. For a new routed executable project, freeze its comparison-local plan.json with the subject IDs, role prerequisites, independent controls and falsifiers. Product code and verification execution belong to later stages.
 - Keep large raw output, such as a whole diff or a byte dump, in files under `~/.cache/in-the-loop/`, not in your replies.
 
 Work through the pull requests in input order, and write each case section into {output} as you finish it. Commit {output} and {record} at least once a cycle, and after every few pull requests: `python3 llm-dlc/tools/sync.py commit --only {output} {record} -m ... -m ...`. Before you end the cycle, run the handoff's final check over everything written so far, and check each case section against the four rules above.

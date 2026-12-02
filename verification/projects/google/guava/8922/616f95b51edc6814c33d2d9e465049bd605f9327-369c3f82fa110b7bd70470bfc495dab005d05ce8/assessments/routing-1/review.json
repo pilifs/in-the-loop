@@ -1,0 +1,302 @@
+{
+  "schema": "project-pr-review/v1",
+  "state": "reported",
+  "workflow": "Proof Workflow",
+  "kind": "landed",
+  "summary": "Preserve eight-byte FarmHash fingerprints at the end of a slice",
+  "url": "https://github.com/google/guava/pull/8922",
+  "revisions": {
+    "parent": "616f95b51edc6814c33d2d9e465049bd605f9327",
+    "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8"
+  },
+  "compare": "https://github.com/google/guava/compare/616f95b51edc6814c33d2d9e465049bd605f9327...369c3f82fa110b7bd70470bfc495dab005d05ce8",
+  "assessment": "routing-1",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/google/guava/pull/8922",
+    "revisions": {
+      "parent": "616f95b51edc6814c33d2d9e465049bd605f9327",
+      "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8"
+    },
+    "trees": {
+      "parent": "4aa178ac4e7c6cd66c7815ceafefd3243f267f52",
+      "fix": "26e9408fccc46ead3f7fba4730435bbb3766113a"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-ea87e2cf6048",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/hash/LittleEndianByteArray.java",
+            "blob": "74bdf8e5025d308aa716007cc2aae6944767a295",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/hash/LittleEndianByteArray.java",
+            "blob": "39e15be6ef0765c8c78402d32b2dbfe51b967bfe",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava/src/com/google/common/hash/LittleEndianByteArray.java",
+            "blob": "b6f4352dacc7511a626d3e7d1f289f35df8ea72d",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "fd464487e21adcd1061f8000030a141fa7c28535"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava/src/com/google/common/hash/LittleEndianByteArray.java",
+            "blob": "dc5999e31713119a97836ff38a0bd68c5ddc0677",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "fd464487e21adcd1061f8000030a141fa7c28535"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "reuse": {
+    "commit": "3689459c9cf0cb66ce599ec590be3684b799155b",
+    "case": "verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8",
+    "planSha256": "aa5a1a782771654e1d50e42a8906114ed28e64429eb6cc8e5ff9d9029a3e6d63",
+    "reviewSha256": "6f5b85a0f1ff4232ef98cc8836e1ec98c32d51c7752def6fdf82b600031f65d2"
+  },
+  "previousReport": "../../review.md",
+  "primaryOutcome": "established",
+  "claims": [
+    {
+      "id": "q1",
+      "domain": "Payload 01 02 03 04 05 06 07 08 after the sentinel",
+      "role": "Intent",
+      "population": "original",
+      "statement": "Both return `f3d2cee53d149ec9`, the hash of the scalar word `0807060504030201` (hex).",
+      "basis": "Eight bytes fit exactly. The scalar and slice encode the same value. The independent unsigned arithmetic gives the stated fingerprint.",
+      "falsifier": "Rejection at the last valid start, or a different bit pattern.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "f3d2cee53d149ec9|f3d2cee53d149ec9"
+        },
+        "fix": {
+          "return": "f3d2cee53d149ec9|f3d2cee53d149ec9"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/1402faa0be5e5ff643edb8cc9681e121184d162e2c2f65f65b453b7f8d6dc5e1.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the eight payload bytes to 08 07 06 05 04 03 02 01",
+      "role": "Variation",
+      "population": "original",
+      "statement": "Both return `2493b47cc124f01c`, matching the scalar word `0102030405060708`.",
+      "basis": "The byte order reverses the scalar word. The start, length and sentinel stay fixed.",
+      "falsifier": "The old fingerprint survives the reversal or either public entry disagrees.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "2493b47cc124f01c|2493b47cc124f01c"
+        },
+        "fix": {
+          "return": "2493b47cc124f01c|2493b47cc124f01c"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/c43c54c07b3bacbbe6c03fd51ac5f10efdd63522e32f4e8df9180b7846bda960.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Hash the four UTF-8 bytes of `test`",
+      "role": "Control",
+      "population": "original",
+      "statement": "Both return the signed long 8581389452482819506.",
+      "basis": "The pinned simple-vector test supplies this literal. A four-byte input takes the shorter path.",
+      "falsifier": "Either fingerprint differs from the published test vector.",
+      "control": "Independent expected readback: The pinned simple-vector test supplies this literal. A four-byte input takes the shorter path.",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "8581389452482819506"
+        },
+        "fix": {
+          "return": "8581389452482819506"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/ce33fc2c5d167b65b90341b75f7f593ef2c1a530ddc194f8ff0d160f5c9b7daf.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Wrap the original nine-byte array in a heap ByteBuffer, set position 1 and limit 9, and pass it to `hashBytes(buffer)`",
+      "role": "Challenge",
+      "population": "original",
+      "statement": "Both return the intent fingerprint and leave position and limit at 9. The sentinel is still 99 at absolute index 0.",
+      "basis": "Only the remaining eight bytes are consumed. The returned hash and public cursor jointly check offset handling.",
+      "falsifier": "A correct hash with position 1, consumption of the sentinel, or a different hash.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "f3d2cee53d149ec9|9|9|99"
+        },
+        "fix": {
+          "return": "f3d2cee53d149ec9|9|9|99"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/763f28fa0756381a53b2bb3301ead10cef5ad3e410126e368b82117e6a15f826.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "general",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "role": "Formal obligation",
+      "population": "general",
+      "statement": "Preserve eight-byte FarmHash fingerprints at the end of a slice",
+      "basis": "The PR describes tests of invalid offsets. The submitted and landed inventories contain just the two implementation files, with no test delta. The word constants above are authoring-time arithmetic, not runtime results. These public observations establish valid-input compatibility. A matching digest alone cannot establish which private backend ran or safety for callers outside the API contract.",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "priorQuestions": [],
+  "attempts": [],
+  "priorAttempts": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8922-ca77531d",
+      "status": "passed",
+      "receiptSha256": "4b5a14782c94b1756c938f9b640a4441d3955c77ece09f489276044a07a511b7",
+      "firstBlocker": null
+    }
+  ],
+  "setup": null,
+  "questions": [],
+  "limitation": "The finite histories do not exhaust the general public domain.",
+  "metrics": {
+    "priorAttempts": 1,
+    "priorFailed": 0,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "formalProductSides": {},
+    "pairedProductProofs": 0,
+    "maintainerQuestions": 0
+  }
+}

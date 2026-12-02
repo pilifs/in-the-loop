@@ -54,3 +54,19 @@ The aggregate brief author supplies an ordered JSON array of `url`, `before` and
 `python3 llm-dlc/tools/brief_queue.py classify PINS --output ROUTING`.
 `--isolated` runs the classifier with only that input's pinned changes, their packaging metadata,
 the classifier and the system interpreter. The resulting index binds each input position to its decision.
+
+A frozen source index can be supplied to `prove` with `--routing-index FILE`. For an explicitly assisted reassessment,
+`--reassess KEY --reuse-from FULL_REPOSITORY_COMMIT` reopens the original collector evidence after freezing the new
+decision. The original comparison, claim domain, plan digest and job receipt digests must agree. A source disposition
+keeps earlier executable checks in a separate historical population.
+
+An executable plan can register `environments` by role (`compile`, `upstream-test`, `observation`, `checker`).
+Each specifies its readiness task, exact runtime build or compatible feature version, and, when material, vendor,
+JDK tree digest and a map of original artifact names to SHA-256 per side. The domain gate and job manifest
+check those requirements before dispatch. An upstream test run with another Java update cannot qualify an exact
+observation environment.
+
+Reconstruct the counts for a recorded submission with
+`python3 llm-dlc/tools/brief_queue.py routing-report verification/project-submissions/BATCH/EDITION.json`.
+Each position retains its assessment, and repeated positions share their qualified claim evidence.
+The report separates a finite paired prediction from a strict proof on either revision.

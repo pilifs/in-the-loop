@@ -1,0 +1,271 @@
+{
+  "schema": "project-pr-review/v1",
+  "state": "reported",
+  "workflow": "Proof Workflow",
+  "kind": "landed",
+  "summary": "Resume bulk scoring at the next document window",
+  "url": "https://github.com/apache/lucene/pull/16982",
+  "revisions": {
+    "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+    "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+  },
+  "compare": "https://github.com/apache/lucene/compare/a20960887bdb3fd760e04e7d60da5ce18251ae9a...99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+  "assessment": "routing-1",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/lucene/pull/16982",
+    "revisions": {
+      "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+      "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+    },
+    "trees": {
+      "parent": "61bce82542f0e56bb5695c3224e956dafdde9f4e",
+      "fix": "8ec5eac6855541f08a4dbb901f24162d019292c0"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The complete Java sources have identical code after lexing comments."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "lucene/core/src/java/org/apache/lucene/search/BulkScorer.java",
+            "blob": "29234921bc42f16663453a844345671cd98c8196",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "lucene/core/src/java/org/apache/lucene/search/BulkScorer.java",
+            "blob": "f3319d972f55ba9b80a63e050a3b6d5791b71ebb",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "changedDocumentation": [
+          "+   * <p>This method may be called several times on the same bulk scorer with increasing ranges of",
+          "+   * doc IDs, where {@code min} is greater than or equal to the {@code max} of the previous call.",
+          "+   * Implementations must keep their position between calls instead of scoring from the start, like",
+          "+   * the example below does.",
+          "+   *"
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "scope",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "reuse": {
+    "commit": "3689459c9cf0cb66ce599ec590be3684b799155b",
+    "case": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+    "planSha256": "27dd8bb8357079ec7e54125066ef3ef61a39caae7f760f8bf1c72a67764b2e88",
+    "reviewSha256": "2a295c5b3e115c3cc6a90fb1e9b470a5ab839b810e080cfdf3d3c95135e2efe7"
+  },
+  "previousReport": "../../review.md",
+  "primaryOutcome": "source scope established",
+  "claims": [],
+  "priorQuestions": [
+    {
+      "id": "q1",
+      "domain": "Starting at 0, score consecutive windows of widths `[1,3]`",
+      "role": "Intent",
+      "population": "original",
+      "statement": "Both emit `[0]` and return 1, then emit `[1,2,3]` and return END.",
+      "basis": "Every ID in `[0,4)` matches. A half-open window excludes its upper bound. The next match is exactly 1, so the first return is bounded both above and below by 1.",
+      "falsifier": "A duplicate, missing or out-of-order ID, an ID in the wrong window, or a different return.",
+      "control": "q3",
+      "subject": "documentation",
+      "evidenceClass": "optional contract audit",
+      "expected": {
+        "parent": {
+          "return": "[0]->1|[1, 2, 3]->END"
+        },
+        "fix": {
+          "return": "[0]->1|[1, 2, 3]->END"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/bdcaeefa187561367dd9d896c64a3933fe9abb97f6944518bbd9e8b1d6ca2205.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the width sequence to `[3,1]`. Windows still advance from 0.",
+      "role": "Variation",
+      "population": "original",
+      "statement": "Both emit `[0,1,2]` and return 3, then emit `[3]` and return END.",
+      "basis": "Moving the boundary to 3 leaves the same four matching IDs and makes 3 the first possible uncollected match.",
+      "falsifier": "Doc 3 appears in the first batch, doc 2 reappears in the second, or either return differs.",
+      "control": "q3",
+      "subject": "documentation",
+      "evidenceClass": "optional contract audit",
+      "expected": {
+        "parent": {
+          "return": "[0, 1, 2]->3|[3]->END"
+        },
+        "fix": {
+          "return": "[0, 1, 2]->3|[3]->END"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/ee21739e7d6179d26ac9b7806280f76e9bd58cc240c5428bd8f913f27d8b7252.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Score the single window `[0,4)` on a fresh receiver.",
+      "role": "Control",
+      "population": "original",
+      "statement": "Both collect `[0,1,2,3]` in order and return END.",
+      "basis": "The complete match list for `all(4)` is known independently of how the request is partitioned.",
+      "falsifier": "A different ordered list or a finite continuation.",
+      "control": "Independent expected readback: The complete match list for `all(4)` is known independently of how the request is partitioned.",
+      "subject": "documentation",
+      "evidenceClass": "optional contract audit",
+      "expected": {
+        "parent": {
+          "return": "[0, 1, 2, 3]->END"
+        },
+        "fix": {
+          "return": "[0, 1, 2, 3]->END"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/299db79150d178d379ac6e03453a771fc68d700a41cf5ad3c309ba8cf3cd8fff.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Keep the first window `[0,1)`. Advance the second minimum past the saved continuation and score `[2,4)`.",
+      "role": "Challenge",
+      "population": "original",
+      "statement": "Both emit `[0]` and return 1, then emit `[2,3]` and return END.",
+      "basis": "The next-call precondition admits a gap. Doc 1 is a real match, but belongs to neither requested interval.",
+      "falsifier": "Emitting doc 1 on resumption, dropping doc 2, or restarting collection from 0.",
+      "control": "q3",
+      "subject": "documentation",
+      "evidenceClass": "optional contract audit",
+      "expected": {
+        "parent": {
+          "return": "[0]->1|[2, 3]->END"
+        },
+        "fix": {
+          "return": "[0]->1|[2, 3]->END"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/change-plan/receipts/2917a42cdc622fc7f30805e9e0e239276fb93c9ffcc4653c5aaa89229a4617bf.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "general",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "role": "Formal obligation",
+      "population": "general",
+      "statement": "Resume bulk scoring at the next document window",
+      "basis": "The PR links the existing windowed use by `TimeLimitingBulkScorer` and the assertions introduced by #7246. It attributes the separate `DrillSidewaysScorer` fix to #16981. The single submitted change and the landed diff add exactly the same five comment lines. These public expectations apply on both revisions. A count of four hides reordered or misplaced hits. The caller's trace measures collection and continuation, while redundant internal work could remain invisible.",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "control": "q3",
+      "subject": "documentation",
+      "evidenceClass": "optional contract audit",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "attempts": [],
+  "priorAttempts": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-lucene-16982-71842406",
+      "status": "passed",
+      "receiptSha256": "d779f54fe08643f552d930433945130585168fcec7c27c8b2683a3748157ce16",
+      "firstBlocker": null
+    }
+  ],
+  "setup": null,
+  "questions": [],
+  "limitation": "The finite histories do not exhaust the general public domain.",
+  "metrics": {
+    "priorAttempts": 1,
+    "priorFailed": 0,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "formalProductSides": {},
+    "pairedProductProofs": 0,
+    "maintainerQuestions": 0
+  }
+}

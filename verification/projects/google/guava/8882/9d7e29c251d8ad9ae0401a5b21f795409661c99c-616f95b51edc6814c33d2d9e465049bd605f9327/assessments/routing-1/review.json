@@ -1,0 +1,413 @@
+{
+  "schema": "project-pr-review/v1",
+  "state": "reported",
+  "workflow": "Proof Workflow",
+  "kind": "landed",
+  "summary": "Report the first duplicate in a fresh Android map builder",
+  "url": "https://github.com/google/guava/pull/8882",
+  "revisions": {
+    "parent": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+    "fix": "616f95b51edc6814c33d2d9e465049bd605f9327"
+  },
+  "compare": "https://github.com/google/guava/compare/9d7e29c251d8ad9ae0401a5b21f795409661c99c...616f95b51edc6814c33d2d9e465049bd605f9327",
+  "assessment": "routing-1",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/google/guava/pull/8882",
+    "revisions": {
+      "parent": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+      "fix": "616f95b51edc6814c33d2d9e465049bd605f9327"
+    },
+    "trees": {
+      "parent": "9f0ea3e56b69484ec4c61337847c2c1d0f44c3cd",
+      "fix": "4aa178ac4e7c6cd66c7815ceafefd3243f267f52"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-1856d757a537",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "android/guava-tests/test/com/google/common/collect/ImmutableMapTest.java",
+            "blob": "fd5431ebe89960fd749a5f86af660fd460a3c7ad",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava-tests/test/com/google/common/collect/ImmutableMapTest.java",
+            "blob": "213c2cadfe8744a0d77cdef694f98ae144e376d7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-ea87e2cf6048",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/collect/ImmutableMap.java",
+            "blob": "ed8e9b566a1580feb3d016a6573489a178d35a63",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/collect/ImmutableMap.java",
+            "blob": "a9cf5409c169ebe4e5a9140a629101df0d17a891",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/collect/RegularImmutableMap.java",
+            "blob": "cf958c18671f2de4bc717fee3662a283f5d38540",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/collect/RegularImmutableMap.java",
+            "blob": "be95f5f9763c86f03212f50c96884b6219c7fcac",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "reuse": {
+    "commit": "3689459c9cf0cb66ce599ec590be3684b799155b",
+    "case": "verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327",
+    "planSha256": "06325d1e3ed8cc968ecd3cb5e939ed272c005b42de1258a4f645103766c05b1e",
+    "reviewSha256": "216e2f25336cf48d39370b7649cd71dd1f598e44871d1d877a2855cd11d9b2ab"
+  },
+  "previousReport": "../../review.md",
+  "primaryOutcome": "established",
+  "claims": [
+    {
+      "id": "q1",
+      "domain": "Insert [a=1, a=2, b=3, b=4]",
+      "role": "Intent",
+      "population": "original",
+      "statement": "Both throw IllegalArgumentException. Parent identifies b=4 and b=3. Landed identifies a=2 and a=1.",
+      "basis": "The first duplicate in encounter order is a, the last is b. The public duplicate-key exception includes both competing mappings.",
+      "falsifier": "Success, a different exception type, or identification of the opposite pair.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "IllegalArgumentException|[b=4, b=3]"
+        },
+        "fix": {
+          "return": "IllegalArgumentException|[a=2, a=1]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/c199c20fd94eb71f70b03b3181dc93b13f4cb75cf4675dc8000f5db184e370fc.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the input list to [b=4, b=3, a=2, a=1]",
+      "role": "Variation",
+      "population": "original",
+      "statement": "Parent identifies a=1 and a=2. Landed identifies b=3 and b=4. Both throw the same exception type as in the intent.",
+      "basis": "The first and last collision swap while the keys and values stay fixed.",
+      "falsifier": "The diagnostic still identifies the same key as in the intent on either revision.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "IllegalArgumentException|[a=1, a=2]"
+        },
+        "fix": {
+          "return": "IllegalArgumentException|[b=3, b=4]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/fe04a63e71b2f02a75130d5121f4f5a989eae6ffb766c576a58a4254aa9259e0.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Build [b=3, a=1] with unique keys",
+      "role": "Control",
+      "population": "original",
+      "statement": "Both return entries [b=3, a=1] in that order. Looking up a yields 1.",
+      "basis": "The public builder preserves first-insertion order without a value comparator.",
+      "falsifier": "An exception, missing mapping, or reversed iteration.",
+      "control": "Independent expected readback: The public builder preserves first-insertion order without a value comparator.",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "[b=3, a=1]|1"
+        },
+        "fix": {
+          "return": "[b=3, a=1]|1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/235b5a9ee4dea14a1dc82a350ffdc6d2a509385d0d74e36b94ecc338daec3502.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Instead of a throwing build on the intent entries, use a fresh builder and call buildKeepingLast. Read entries, then look up b and a.",
+      "role": "Challenge",
+      "population": "original",
+      "statement": "Both return [a=2, b=4] in that order, and lookups [4,2].",
+      "basis": "First occurrence determines key position and last occurrence determines value. Point lookups also exercise the compacted table.",
+      "falsifier": "Right values in the wrong iteration order, or disagreement between iteration and lookup.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "[a=2, b=4]|4,2"
+        },
+        "fix": {
+          "return": "[a=2, b=4]|4,2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/35de6d48dc2c397d79dd7b620e7403f83698ddcf4241b31bd35f4713355eb3be.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Copy an AbstractCollection of entries whose iterator yields [a=1,b=2] but whose reported size is 0, using the public Iterable overload",
+      "role": "Remaining defect",
+      "population": "original",
+      "statement": "Parent iterates and returns [a=1,b=2]. Landed is predicted to return an empty map without obtaining the iterator.",
+      "basis": "The new test exercises an underreported size of 2. The zero-size fast path returns before iteration. This is a limit of that robustness claim for inconsistent size reports, outside ordinary Collection size semantics.",
+      "falsifier": "Landed reads the two entries, or parent also returns empty.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "[a=1, b=2]|iterated=true"
+        },
+        "fix": {
+          "return": "[]|iterated=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/d74b7ab7d59d0724129d3e26ce3207d932de0cc340a876061822dc1bc9e94d83.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "On a fresh builder holding the intent entries, first buildKeepingLast, then buildOrThrow on the same builder",
+      "role": "Remaining defect",
+      "population": "original",
+      "statement": "Both are predicted to identify the last collision (b=4 and b=3) in the later exception, even on landed.",
+      "basis": "The nonthrowing build caches the last duplicate. The throwing build consults the cached diagnostic first. The key chosen for a diagnostic is observable but unspecified by the public exception contract.",
+      "falsifier": "The second build on landed identifies the first collision a or succeeds.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "IllegalArgumentException|[b=4, b=3]"
+        },
+        "fix": {
+          "return": "IllegalArgumentException|[b=4, b=3]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/3f50fe7befdcb36c22eaa3e3bddc0a53a5882ead2235e4152ca2b11fd5c1852a.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "general",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "role": "Formal obligation",
+      "population": "general",
+      "statement": "Report the first duplicate in a fresh Android map builder",
+      "basis": "The landed regression checks ordered keep-last entries, table size tiers, and a throwing build followed by a nonthrowing build. The two reverse histories above distinguish which duplicate was detected. Merely observing an exception cannot do that. No allocation or timing result was measured.",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "priorQuestions": [],
+  "attempts": [],
+  "priorAttempts": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8882-6c823b05",
+      "status": "passed",
+      "receiptSha256": "6cdc57642777876dc8e87717c2baee03771b912bdb58f5e11d0393db8fdef46b",
+      "firstBlocker": null
+    }
+  ],
+  "setup": null,
+  "questions": [],
+  "limitation": "The finite histories do not exhaust the general public domain.",
+  "metrics": {
+    "priorAttempts": 1,
+    "priorFailed": 0,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "formalProductSides": {},
+    "pairedProductProofs": 0,
+    "maintainerQuestions": 0
+  }
+}

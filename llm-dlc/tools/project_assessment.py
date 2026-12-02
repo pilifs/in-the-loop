@@ -1,0 +1,256 @@
+"""Requalify explicitly requested prior evidence after freezing a new source-routing decision."""
+from __future__ import annotations
+
+from collections import Counter
+from pathlib import Path
+import json
+import os
+import re
+import subprocess
+
+import project_pr
+import project_routing
+from project_evidence import digest, load, within
+
+
+def original_bytes(root, revision, path):
+    if not re.fullmatch("[a-f0-9]{40}", revision):
+        raise project_pr.Problem("evidence reuse needs the full immutable repository commit")
+    source = subprocess.run(["git", "-C", str(root), "cat-file", "blob", revision + ":" + path.as_posix()],
+                            capture_output=True)
+    if source.returncode:
+        raise project_pr.Problem(f"prior evidence is unavailable at {revision[:12]} in {path}")
+    return source.stdout
+
+
+def baseline(root, pair, revision):
+    source_dir = project_pr.folder({k:v for k,v in pair.items() if k != "assessment"})
+    def read(name):
+        return original_bytes(root, revision, source_dir / name)
+    old = json.loads(read("comparison.json"))
+    if any(old.get(k) != pair.get(k) for k in ("url", "before", "after", "kind")):
+        raise project_pr.Problem("the requested evidence does not belong to both pinned revisions")
+    plan, report = read("plan.json"), read("review.json")
+    if json.loads(report).get("state") != "reported":
+        raise project_pr.Problem("the selected generation has no completed evidence review")
+    return source_dir, old, json.loads(plan), json.loads(report), {"commit": revision, "case": str(source_dir),
+                      "planSha256": digest(plan), "reviewSha256": digest(report)}
+
+
+def subject_for(routing):
+    subjects = routing["rows"]
+    runtime = [r for r in subjects if r["subject"] == "shipped-runtime"]
+    distinct = {r["subject"] for r in subjects}
+    if len(runtime) == 1:
+        return runtime[0]
+    if len(distinct) == 1 and len(subjects) == 1:
+        return subjects[0]
+    return None
+
+
+def population(claim):
+    if claim.get("briefId"):
+        return "original"
+    return "general" if claim["role"] == "Formal obligation" else "supplemental"
+
+
+def register(root, pair, decision, revision):
+    _, _, saved, _, identity = baseline(root, pair, revision)
+    if decision["decision"] == "scope":
+        plan = project_routing.source_plan(pair, decision)
+    else:
+        subject = subject_for(decision)
+        claims = [{**q, "subjectId": subject["id"] if subject else None} for q in saved["claims"]]
+        plan = {"schema": "project-review-plan/v1", "url": pair["url"], "revisions": decision["revisions"],
+                "assessment": pair["assessment"], "routingSha256": pair["routingSha256"],
+                "summary": saved["summary"], "claims": claims, "questions": saved.get("questions", []),
+                "route": {"kind": "reviewed-evidence"}}
+    return {**plan, "reuse": identity}
+
+
+def evidence_class(subject):
+    return {"shipped-runtime": "finite original JVM", "published-test-tooling": "published test oracle",
+            "repository-test": "test invocation", "documentation": "optional contract audit",
+            "ci-build": "configuration check", "shipped-resource": "packaged resource check"}.get(subject, "unknown")
+
+
+def question_result(claim, subject, old_dir, directory):
+    def link(path):
+        return os.path.relpath(within(old_dir, path), directory)
+    formal = {}
+    sides = {}
+    for side, row in claim["sides"].items():
+        receipt = row.get("receipt")
+        sides[side] = {"outcome": row["conclusion"], "receipt": link(receipt) if receipt else None}
+        qualified = row.get("targetQualification", {})
+        if qualified:
+            formal[side] = {k:qualified[k] for k in ("status", "bounds", "assume", "assert", "jdk", "firstOperation") if k in qualified}
+            formal[side]["receipt"] = link(qualified["receipt"])
+        elif row["kind"] in ("formal proof", "qualified counterexample"):
+            formal[side] = {"status": "established" if row["kind"] == "formal proof" else "refuted",
+                            "bounds": row["bounds"], "assume": row["assume"], "assert": row["assert"], "receipt": link(receipt)}
+    paired = claim.get("paired", {})
+    verdict = paired.get("status", "open")
+    if verdict not in ("established", "refuted", "open"):
+        verdict = "open"
+    return {"id": claim["id"], "domain": claim["domain"], "role": claim["role"], "population": population(claim),
+            "statement": claim["statement"], "basis": claim["basis"], "falsifier": claim.get("falsifier"),
+            "control": claim.get("control"), "subject": subject, "evidenceClass": evidence_class(subject),
+            "expected": claim.get("expected"), "sides": sides, "verdict": verdict,
+            "pairedReceipt": link(paired["receipt"]) if paired.get("receipt") else None, "formal": formal,
+            "pairedFormal": paired_formal(claim, formal),
+            "firstOperation": paired.get("firstOperation") or next((r.get("blocker") or r.get("checkerBlocker")
+                                    for r in claim["sides"].values() if r.get("blocker") or r.get("checkerBlocker")), None)}
+
+
+def collect(root, pair, plan, routing, view):
+    import project_review
+    directory = root / project_pr.folder(pair)
+    previous, old, _, stored, reference = baseline(root, pair, plan["reuse"]["commit"])
+    if reference != plan["reuse"] or plan != register(root, pair, routing, reference["commit"]):
+        raise project_pr.Problem("the reuse registration, previous report or domain has changed")
+    origin = root / previous
+    if digest((origin / "plan.json").read_bytes()) != reference["planSha256"]:
+        raise project_pr.Problem("restore the selected original plan before requalifying its receipts")
+    reopened = project_review.collect(root, old, view)
+    if reopened["state"] != "reported" or reopened["claims"] != stored["claims"]:
+        raise project_pr.Problem("the reopened collector evidence does not reproduce the pinned prior claims")
+    known = {a["job"]:a for a in stored["attempts"]}
+    if {(a["job"], a.get("receiptSha256")) for a in reopened["attempts"]} != {
+            (k,v.get("receiptSha256")) for k,v in known.items()}:
+        raise project_pr.Problem("the reopened proof attempts differ from the requested original history")
+    chosen = subject_for(routing)
+    subject = chosen["subject"] if chosen else "unknown"
+    questions = [question_result(q, subject, origin, directory) for q in reopened["claims"]]
+    source_only = routing["decision"] == "scope"
+    if source_only:
+        handover = project_routing.source_handoff(directory, pair)
+        if load(directory / "handoff.json") != handover:
+            raise project_pr.Problem("the source disposition has lost its original handoff")
+    elif load(directory / "handoff.json") != {"schema":"project-reuse-handoff/v1","url":pair["url"],
+            "assessment":pair["assessment"],"revisions":routing["revisions"],"routingSha256":pair["routingSha256"],
+            "reuse":reference,"tasks":[]}:
+        raise project_pr.Problem("the evidence handoff belongs to a different assessment")
+    outcome = "source scope established" if source_only else next(
+        (q["verdict"] for q in questions if q["role"].lower() == "intent"), "open")
+    formal_sides = Counter()
+    for q in questions:
+        if q["subject"] == "shipped-runtime" and q["role"].lower() != "control":
+            for side,f in q["formal"].items():
+                if f["status"] == "established":
+                    formal_sides[side] += 1
+    attempts = [{"job": j["job"], "status": j.get("status"), "receiptSha256": j.get("receiptSha256"),
+                 "firstBlocker": j.get("blocker")} for j in reopened["attempts"]]
+    return {"schema": "project-pr-review/v1", "state": "reported", "workflow": "Proof Workflow", "kind": pair["kind"],
+            "summary": plan["summary"], "url": pair["url"], "revisions": routing["revisions"], "compare": pair["compare"],
+            "assessment": pair["assessment"], "routing": routing, "reuse": reference,
+            "previousReport": os.path.relpath(origin / "review.md", directory), "primaryOutcome": outcome,
+            "claims": [] if source_only else questions, "priorQuestions": questions if source_only else [],
+            "attempts": [], "priorAttempts": attempts, "setup": None, "questions": plan.get("questions", []),
+            "limitation": next((q["firstOperation"] for q in questions if q["verdict"] == "open" and q["firstOperation"]),
+                               "Only the registered inputs and evidence classes were reviewed."),
+            "metrics": {"priorAttempts": len(attempts), "priorFailed": sum(a["status"] != "passed" for a in attempts),
+                        "proofAdmissions": 0, "newSetupTasks": 0, "formalProductSides": dict(formal_sides),
+                        "pairedProductProofs": sum(1 for q in questions if q["subject"] == "shipped-runtime"
+                            and q["role"].lower() != "control" and q["pairedFormal"]),
+                        "maintainerQuestions": len(plan.get("questions", []))}}
+
+
+def render(review):
+    lines = ["# Proof Workflow review", "", review["summary"], "",
+             f"**Primary outcome — {review['primaryOutcome']}.** {review['limitation']}", "",
+             "| Subject | Consumer | Selected method |", "|---|---|---|"]
+    for row in review["routing"]["rows"]:
+        lines.append(f"| {row['subject']} | {row['consumer']} | {row['method']} |")
+    lines += ["", "[Source routing](routing.json) · [Registration](plan.json) · "
+              f"[Predecessor]({review['previousReport']})", "",
+              "## Registered evidence", "", "| Population and question | Evidence | Paired verdict | Strict proof |",
+              "|---|---|---|---|"]
+    for q in review["claims"] + review["priorQuestions"]:
+        label = q["verdict"]
+        if q["pairedReceipt"]:
+            label = f"[{label}]({q['pairedReceipt']})"
+        strict = ", ".join(f"[{side} {f['status']}]({f['receipt']})" for side,f in q["formal"].items()) or "—"
+        lines.append(f"| {q['population']} · {q['id']} | {q['evidenceClass']} | {label} | {strict} |")
+    lines += ["", f"This assessment reopened {len(review['priorAttempts'])} original job receipts. "
+              f"The parent is `{review['revisions']['parent']}` and the landed revision is `{review['revisions']['fix']}`.", ""]
+    return "\n".join(lines)
+
+
+def paired_formal(claim, formal):
+    if (claim.get("formalRelation") != "same-property" or claim.get("role", "").lower() == "control"
+            or set(formal) != {"parent","fix"}):
+        return False
+    left, right = formal["parent"], formal["fix"]
+    return (all(f.get("status") == "established" and f.get("receipt") for f in (left,right))
+            and all(k in left and k in right and left[k] == right[k] for k in ("assert","assume","bounds"))
+            and bool(left["assert"]) and bool(left["bounds"]))
+
+
+def live_summary(review, routing):
+    subjects = {r["id"]:r["subject"] for r in routing["rows"]}
+    questions = []
+    by_id = {c["id"]:c for c in review["claims"]}
+    for claim in review["claims"]:
+        subject = subjects.get(claim.get("subjectId"), "unknown")
+        record = question_result(claim, subject, Path.cwd(), Path.cwd())
+        record["population"] = "new"
+        control = by_id.get(claim.get("control"))
+        expected = claim.get("expected") or {}
+        if (record["verdict"] == "open" and set(expected) == {"parent","fix"} and control
+                and control["role"].lower() == "control" and claim.get("falsifier") and claim.get("domain")):
+            if all(row["kind"] == "finite original JVM" and row["conclusion"] == "matched"
+                   for c in (claim,control) for row in c["sides"].values()):
+                record["verdict"] = "established"
+        questions.append(record)
+    primary = [q["verdict"] for q in questions if q["role"].lower() == "intent"]
+    outcome = ("covered" if primary and all(v == "established" for v in primary) else
+               "partial" if "established" in primary else "open")
+    counts = Counter(q["evidenceClass"] for q in questions)
+    proofs = sum(1 for q in questions if q["subject"] == "shipped-runtime" and q["pairedFormal"])
+    return {"routing":routing,"qualifiedQuestions":questions,"primaryOutcome":outcome,
+            "evidenceClasses":dict(counts),"pairedProductProofs":proofs}
+
+
+def rollup(root, members):
+    """One disposition per submission position, and one qualified question per pair, generation and domain."""
+    positions, questions, previous, jobs = [], {}, {}, {}
+    for index, member in enumerate(members, 1):
+        if member["position"] != index:
+            raise project_pr.Problem("the input position list is incomplete or out of order")
+        case = within(root, member["case"])
+        pair = load(case/"comparison.json")
+        if case != root/project_pr.folder(pair) or pair["url"] != member["url"]:
+            raise project_pr.Problem("the input position belongs to a different comparison")
+        decision = project_routing.checked(case, pair)
+        report = load(case/"review.json") if (case/"review.json").exists() else {}
+        positions.append({"position":index,"url":pair["url"],"case":member["case"],"assessment":pair.get("assessment"),
+                          "route":decision["decision"] if decision else "unknown",
+                          "primary":report.get("primaryOutcome","unknown"),"state":report.get("state","submitted"),
+                          "subjects":[r["subject"] for r in (decision or {}).get("rows",[])]})
+        for attempt in report.get("priorAttempts", []):
+            previous[attempt["job"]] = attempt.get("status","unknown")
+        for attempt in report.get("attempts", []):
+            jobs[attempt["job"]] = attempt.get("status",attempt.get("state","unknown"))
+        data = report.get("claims",[]) + report.get("priorQuestions",[]) if report.get("reuse") else report.get("qualifiedQuestions",[])
+        for q in data:
+            key = (pair["url"],pair["before"],pair["after"],q["id"],q["domain"],
+                   project_routing.digest(q.get("expected")))
+            questions[key] = {"case":member["case"],**q}
+    populations = {}
+    formal = Counter()
+    for q in questions.values():
+        group = populations.setdefault(q["population"],Counter())
+        group[q["verdict"]] += 1
+        if q["subject"] != "shipped-runtime" or q["role"].lower() == "control":
+            continue
+        for side, f in q["formal"].items():
+            if f["status"] == "established":
+                formal[side] += 1
+        if q["pairedFormal"]:
+            formal["paired"] += 1
+    return {"schema":"project-routing-rollup/v1","received":len(members),"positions":positions,
+            "classified":sum(row["route"] != "unknown" for row in positions),"questions":list(questions.values()),
+            "populations":{k:dict(v) for k,v in populations.items()},"strictProductProofs":{
+            k:formal[k] for k in ("parent","fix","paired")},"priorJobs":dict(Counter(previous.values())),
+            "assessmentJobs":dict(Counter(jobs.values()))}

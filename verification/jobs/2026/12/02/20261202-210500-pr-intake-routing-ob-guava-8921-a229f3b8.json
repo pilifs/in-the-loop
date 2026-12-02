@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8",
+  "title": "Observe guava-8921 on the original deployments after source routing",
+  "description": "the original caller's frozen finite predictions with the registered independent control",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "case": "pr-guava-8921-f690cc530249",
+  "batch": {
+    "id": "pr-intake-routing-observations",
+    "row": "guava-8921",
+    "work": "a229f3b8447bf636021b5e9d18705045b5ac035603a72731ee4b17a51a20cf1c"
+  },
+  "submitted": {
+    "at": "2026-12-02T21:05:00+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261201-181000-java-pr-intake-2026-guava-8921-observati-ba093fcd"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "2m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Replay the registered caller and verify method origins",
+      "phase": "other",
+      "run": "python3 verification/experiments/pr-intake-routing/observe.py verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1 1558c76fdba85ac1a621664da6044f91cd2034d6d529a5d2b0e68d8e528603cf"
+    }
+  ],
+  "outputs": [
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/runs"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/kafka/pull/24440",
+  "revisions": {
+    "parent": "8cdab7aace97151927a14ad99899979bf418cb02",
+    "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+  },
+  "trees": {
+    "parent": "9f06556aeba6d99808b9689d66cc68338689af11",
+    "fix": "8821686c9c59d98859bf377daed4e9879a999a00"
+  },
+  "changedFiles": 6,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupMetadataManager.java",
+          "blob": "c825ab0166dcf8c5b1c6a3ea799f74068f6feecd",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupMetadataManager.java",
+          "blob": "2ecf90272dfb78ee5226571e480b0b02eff014b8",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/Utils.java",
+          "blob": "5edbb94207d73fbc9bdc4cde106b3e8b150cf551",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/Utils.java",
+          "blob": "2964b8a328c0405618afd205c69526c4343eff41",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverter.java",
+          "blob": "07e19b36dc6e88b047427519772cf3929f0eda44",
+          "mode": "100644",
+          "change": "A"
+        },
+        {
+          "side": "parent",
+          "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup.java",
+          "blob": "f8e3f78fb58ab1a072585c8ef3cd08f44ef920fc",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup.java",
+          "blob": "dbe75a032e37f81dac695d17c9b19d7d763af02a",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverterTest.java",
+          "blob": "7f7e608aed167ade7ca13d8631b2e81fc56ad14b",
+          "mode": "100644",
+          "change": "A"
+        },
+        {
+          "side": "parent",
+          "path": "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroupTest.java",
+          "blob": "4b86e7721f6f435eb2347527533ad2dfc6ba3e35",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroupTest.java",
+          "blob": "ca995020610125c5e313db7d6a8cfc6484d2c55b",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

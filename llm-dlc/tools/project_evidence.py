@@ -48,7 +48,8 @@ def registered_plan(directory, pair):
         if plan.get("routingSha256") != pair["routingSha256"] or plan.get("assessment") != pair.get("assessment"):
             raise project_pr.Problem("register the plan against this exact routing decision and assessment")
         if plan.get("route", {}).get("kind") == "pinned-source":
-            if plan != project_routing.source_plan(pair, routing) or routing["decision"] != "scope":
+            if ({k:v for k,v in plan.items() if k != "reuse"} != project_routing.source_plan(pair, routing)
+                    or routing["decision"] != "scope"):
                 raise project_pr.Problem("zero behavioral claims require the registered source-only disposition")
             return plan
         if routing["decision"] == "scope":
@@ -59,6 +60,12 @@ def registered_plan(directory, pair):
                 for k in ("id", "statement", "role", "basis", "domain")) for r in rows) or
             len({r["id"] for r in rows}) != len(rows)):
         raise project_pr.Problem("register each material claim once with a statement, role, domain and independent basis")
+    if routing and not plan.get("reuse"):
+        subjects = {r["id"] for r in routing["rows"]}
+        controls = {r["id"] for r in rows if r["role"].lower() in ("control", "preservation")}
+        if not controls or any(r.get("subjectId") not in subjects or not r.get("falsifier")
+                               or r.get("control") not in controls for r in rows):
+            raise project_pr.Problem("bind every routed claim to a changed subject, falsifier and registered independent control")
     return plan
 
 
@@ -320,6 +327,9 @@ def job_manifest(root, pair):
     task = next((row for row in ready["tasks"] if row["task"] == plan["route"].get("setupTask")), None)
     if not task:
         raise project_pr.Problem("request the missing setup task with jobs/setup.py add and refresh the project handoff")
+    if routing:
+        import project_environment
+        project_environment.qualify(root, pair, plan, ready)
     formal = plan["route"]["kind"] == "numbered-target"
     checker = formal or bool(plan["route"].get("formalAttempt"))
     # The source-only route rechecks the locked reads and both output digests inside the checker job.

@@ -1,0 +1,129 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/google/guava/pull/8882",
+  "revisions": {
+    "parent": "9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+    "fix": "616f95b51edc6814c33d2d9e465049bd605f9327"
+  },
+  "trees": {
+    "parent": "9f0ea3e56b69484ec4c61337847c2c1d0f44c3cd",
+    "fix": "4aa178ac4e7c6cd66c7815ceafefd3243f267f52"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-1856d757a537",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "android/guava-tests/test/com/google/common/collect/ImmutableMapTest.java",
+          "blob": "fd5431ebe89960fd749a5f86af660fd460a3c7ad",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava-tests",
+            "type": "jar",
+            "path": "android/guava-tests/pom.xml",
+            "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "android/guava-tests/test/com/google/common/collect/ImmutableMapTest.java",
+          "blob": "213c2cadfe8744a0d77cdef694f98ae144e376d7",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava-tests",
+            "type": "jar",
+            "path": "android/guava-tests/pom.xml",
+            "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-ea87e2cf6048",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "android/guava/src/com/google/common/collect/ImmutableMap.java",
+          "blob": "ed8e9b566a1580feb3d016a6573489a178d35a63",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "android/guava/pom.xml",
+            "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "android/guava/src/com/google/common/collect/ImmutableMap.java",
+          "blob": "a9cf5409c169ebe4e5a9140a629101df0d17a891",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "android/guava/pom.xml",
+            "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "android/guava/src/com/google/common/collect/RegularImmutableMap.java",
+          "blob": "cf958c18671f2de4bc717fee3662a283f5d38540",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "android/guava/pom.xml",
+            "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "android/guava/src/com/google/common/collect/RegularImmutableMap.java",
+          "blob": "be95f5f9763c86f03212f50c96884b6219c7fcac",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "android/guava/pom.xml",
+            "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
