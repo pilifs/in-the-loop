@@ -103,6 +103,23 @@ class Store(unittest.TestCase):
         seen = self.counted(r)
         self.scans(r).hits(None, sha, log)
         self.assertEqual(len(seen), 1)
+        # A result that only a checkout's own file holds (from before there was a store, or after the store was emptied)
+        # is given to the store when that checkout saves, so that the next asker, whoever it is, finds it there.
+        holder = self.scans()
+        holder.hits("s1", sha, log)
+        holder.store.forget()
+        r = MadeUp()
+        seen = self.counted(r)
+        kept = self.scans(r)
+        kept.entries.update(holder.entries)  # as read from this checkout's file
+        self.assertEqual((kept.hits("s1", sha, log)["review"], seen, kept.store.count()), (found["review"], [], 0))
+        kept.save()
+        self.assertEqual((kept.store.count(), kept.complete_store()), (1, 0))  # given once
+        r = MadeUp()
+        seen = self.counted(r)
+        elsewhere = self.scans(r)
+        elsewhere.entries.clear()
+        self.assertEqual((elsewhere.hits("s1", sha, log)["review"], seen), (found["review"], []))
 
     def test_a_decision_is_read_when_it_is_asked_for_and_a_change_of_rules_or_literals_finds_nothing_stale(self):
         log = LINE.encode()

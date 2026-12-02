@@ -12,9 +12,9 @@ it writes to.
                      what the writer needs it must find by digest.
   a state folder     with a copy of this machine's recorded facts, of its record of whose the redaction decisions
                      are, and of its detection store: the receipts a promotion trusts.
-  a private archive  a copy of this machine's journal over an empty spool, and a store that is a folder, seeded
-                     with the logs the commits name that are not public yet, each from where the promotion would
-                     take it (the report says where).
+  a private archive  a copy of this machine's journal, a store that is a folder, and a spool that holds only the
+                     logs the commits name that are not public yet, where a commit's sealing puts them: each from
+                     where the promotion would take it (the report says where).
   a CDN              an empty folder (sync.cdn_folder).
 
 Then that checkout's own `sync.py release --rev REV` runs there, to its end: logs published, originals accounted
@@ -24,8 +24,8 @@ repository has no tag of it.
 
 It differs from the promotion it rehearses in what it says itself: it runs no default run (where no passed run
 covers the tree the promotion would make one first, and the rehearsal's receipt says the tests were skipped), and a
-log that only another workspace of this machine holds is handed to it through the stand-in store, since a clone
-has no other workspace.
+log that only a workspace of this machine holds is handed to it through the stand-in archive's spool, since a
+clone has no other workspace.
 
 Nothing real is written, by the way it is built and not by care taken on the way: the clone knows no remote but
 the folder, its state folder, archive and transfer log are the rehearsal's own, and with a folder standing in for
@@ -132,8 +132,8 @@ def stand_ins(s, root: Path, base: str, develop: str, tools: str) -> tuple[Path,
 
 def seed(s, root: Path, base: str, head: str) -> dict:
     """What a promotion trusts, copied: this machine's facts, its record of whose decisions the redaction decisions
-    are, its detection store, its archive's journal. And each log still to publish, put into the stand-in store
-    from where the promotion would take it."""
+    are, its detection store, its archive's journal. And each log still to publish, put into the stand-in
+    archive's spool from where the promotion would take it."""
     import artifacts
     import detections
     state = root / "state" / "llm-traces"
@@ -155,7 +155,7 @@ def seed(s, root: Path, base: str, head: str) -> dict:
     if not artifacts.off():
         seeded["journal"] = copy_sqlite(artifacts.home() / "journal.sqlite", root / "originals" / "journal.sqlite")
     doc = promotion.inventory(s, base, head, archive=False, test=None)
-    locations, bucket = promote.WorkspaceLogs(s), root / "store" / artifacts.BUCKETS["ordinary"]
+    locations, spool = promote.WorkspaceLogs(s), root / "originals" / "spool" / "ordinary"
     # A log that a workspace of this machine marks as withdrawn: the promotion records that and sends nothing, and a
     # clone has no other workspace to find the mark in. It is written into the rehearsal's facts, never this machine's.
     marks = promotion.withheld_here(s, doc, locations)
@@ -170,7 +170,7 @@ def seed(s, root: Path, base: str, head: str) -> dict:
         if path is None:
             seeded["missing"].append(f"{sid}/{sha}")
             continue
-        dest = bucket / artifacts.object_key(sha, "gzip")
+        dest = spool / sha[:2] / f"{sha}.gz"  # where artifacts.log_from_archive looks first, by the digest alone
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
         seeded["logs"][where.split(" (")[0]] = seeded["logs"].get(where.split(" (")[0], 0) + 1

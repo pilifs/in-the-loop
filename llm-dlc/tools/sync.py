@@ -747,6 +747,7 @@ class ScanCache(redactor.ScanCache):
         self.decided: dict[tuple[str, str], str] = {}  # (session, log) -> what `check` made of a log not yet public
         # The machine's store is beside the cache file; a cache kept in memory only (path None) has none.
         self.store = detections.Detections.beside(redact, path.parent, trusted) if path is not None else None
+        self.answered: dict[tuple[str, str], str | None] = {}  # (digest, scope) -> session, of what was answered with no scan
 
     def hits(self, sid: str | None, sha: str, data, size: int | None = None) -> dict:
         if self.store is None:
@@ -765,7 +766,35 @@ class ScanCache(redactor.ScanCache):
         entry = super().hits(sid, sha, data, size)
         if entry is not before:
             self.store.put(sha, scope, {"leaks": entry["leaks"], "review": entry["review"]}, entry["bytes"], sid)
+        else:
+            self.answered[sha, scope] = sid
         return entry
+
+    def complete_store(self) -> int:
+        """Give the machine's store what this checkout's file answered and the store does not hold: results from
+        before there was a store (2026-12-02), or from a store that was emptied. `check` keeps in the file only
+        what it used and the file is one for the machine, so a result that is only there is gone at the next
+        check of another workspace; in the store, every workspace, a checkpoint and a promotion find it. An entry of
+        the file was made under the rules and literals in use (its fingerprint), which is what the store keys by.
+        Returns how many were given."""
+        if self.store is None or not self.store.trusted or not self.answered:
+            return 0
+        given = 0
+        for scope in sorted({scope for _, scope in self.answered}):
+            digests = [sha for sha, s in self.answered if s == scope and sha in self.entries]
+            held = self.store.known(digests, scope)
+            rows = [(sha, {"leaks": self.entries[sha]["leaks"], "review": self.entries[sha]["review"]}, self.entries[sha]["bytes"],
+                     self.answered[sha, scope]) for sha in digests if sha not in held]
+            if rows:
+                self.store.put_many(rows, scope)
+                given += len(rows)
+        self.answered.clear()
+        perf.count("detection store completed from the scan cache", given)
+        return given
+
+    def save(self, keep: set[str] | None = None) -> None:
+        self.complete_store()
+        super().save(keep)
 
 
 class CheckCache(redactor.CheckCache):
@@ -1654,6 +1683,22 @@ def metrics_problems(sid: str, m: dict, data, redact: Redactor, checks: CheckCac
     return errors, warnings
 
 
+def promotion_watermark() -> list[tuple[str, str]]:
+    """The row of the overview that says which promotion was on record when the page was rendered: the one that made
+    the remote's `main` what this repository last saw it to be (promotion.latest). A page is rendered when it is
+    asked for, not when `main` moves, and a promotion writes no page: a reader of `main` tells from this row that
+    the page is of an earlier promotion, and that the logs a later one published are not counted as uploaded in it
+    yet (`sync.py release render` brings it up). No row where the repository knows of no promotion."""
+    try:
+        import promotion  # llm-dlc/tools/promotion.py
+        found = promotion.latest(sys.modules[__name__])
+    except Exception:
+        return []
+    if not found or not found["record"].get("id"):
+        return []
+    return [("Rendered when `main` was", f"`{found['commit'][:12]}`, promotion `{found['record']['id']}`")]
+
+
 def write_index() -> None:
     """llm-dlc/index.json lists every session with the commits it made, so a reader can go from
     a commit or a date to a session without opening every manifest. The same rows are rendered as
@@ -1782,6 +1827,7 @@ def render_traces_readme(manifests: dict[str, dict] | None = None) -> str:
             ("Commits with a trace", f"{len(commits):,}"),
             ("Log snapshots", f"{len(logs):,} ({gzip_mb(i.get('gzip_bytes', 0) for i in logs.values())} gzipped, "
                               f"{sum(1 for i in logs.values() if i.get('url')):,} uploaded)"),
+            *promotion_watermark(),
         ]),
         "sessions": _table(
             ["Started", "Session", "Status", "Elapsed", "Models", "Prompts>", "Model calls>", "Tool calls>", "Failed>",

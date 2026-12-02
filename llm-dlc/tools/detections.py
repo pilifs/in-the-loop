@@ -170,6 +170,17 @@ class Detections:
         self.misses += len(digests) - len(out)
         return out
 
+    def known(self, digests: list[str], scope: str) -> set[str]:
+        """Which of these the store holds a result for under the rules and literals in use, asked without counting a
+        hit or a miss: a question about the store, not a lookup for a scan."""
+        out: set[str] = set()
+        digests = list(dict.fromkeys(digests))
+        for at in range(0, len(digests), 500):
+            page = digests[at:at + 500]
+            out |= {row[0] for row in self._run(f"SELECT digest FROM detections WHERE scope=? AND scanner=? AND literals=? "
+                                                f"AND digest IN ({','.join('?' * len(page))})", (scope, self.scanner, self.literals, *page))}
+        return out
+
     def of_session(self, session: str, scope: str) -> dict[str, dict]:
         """Every result kept for one session's logs: what a longer log of the session is scanned on from."""
         if not self.trusted:

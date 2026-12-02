@@ -694,6 +694,7 @@ class Writer(Promotion):
         self.assertIn("nothing was changed", err)
         state = self.state_of(base, head)
         self.assertEqual((self.git("tag", "-l", "promotion-alpha/*"), "pushing" in state, state["stage"]), ("", False, "tag made"))
+        self.assertEqual(sync.promotion_watermark(), [])  # no promotion is on record: a page says nothing of one
         self.assertEqual((promotion.release_tags(sync), promotion.published_urls(sync) == {(SESSION, LOG): sync.log_url(SESSION, LOG)}), ([], True))
         # A tag someone made on a commit that is not `main`, with a receipt that claims a range: it is not a record.
         forged = {**state["receipt"], "id": state["id"]}
@@ -709,6 +710,8 @@ class Writer(Promotion):
         self.assertEqual(self.git("rev-parse", f"refs/tags/{tag}"), after["tag"]["object"])
         self.assertEqual(self.git("rev-parse", f"refs/tags/{tag}", repo=self.remote), after["tag"]["object"])
         self.assertEqual([row["commit"] for row in promotion.release_tags(sync)], [head])
+        # A page rendered from here on says which promotion it knew of, so a reader of a later `main` can tell it is behind.
+        self.assertEqual(sync.promotion_watermark(), [("Rendered when `main` was", f"`{head[:12]}`, promotion `{after['id']}`")])
         # A receipt whose id is not of the writer's form names no file: it is not read as one.
         self.assertTrue(promotion.ID_RE.fullmatch(after["id"]))
         self.assertIsNone(promotion.ID_RE.fullmatch("../../made-up"))

@@ -110,9 +110,21 @@ def is_generated(path: str) -> bool:
 
 # --------------------------------------------------------------------------- the frozen set
 
+_FROZEN: dict[tuple[str, str, str], list[dict]] = {}
+
+
 def frozen(s, base: str, head: str) -> list[dict]:
     """The commits of `ancestors(head) - ancestors(base)`, newest first, each with its trailers, the jobs whose
-    results it added, and what it changed apart from generated records."""
+    results it added, and what it changed apart from generated records. Between two whole commit ids it is a fact
+    of the repository and is listed once a command: the listing counts every changed line of every commit (7 s for
+    the 817 commits of 2026-12-02's range), and a promotion asks for it five times."""
+    key = (str(s.REPO), base, head)
+    if key not in _FROZEN or not (len(base) >= 40 and len(head) >= 40):
+        _FROZEN[key] = _frozen(s, base, head)
+    return [dict(c) for c in _FROZEN[key]]
+
+
+def _frozen(s, base: str, head: str) -> list[dict]:
     r = git(s, "log", "--format=%x01%H%x00%P%x00%B%x00", "--numstat", "--no-renames", head, "--not", base, timeout=600)
     if r.returncode:
         raise RuntimeError(f"git log: {r.stderr.decode(errors='replace').strip()[:300]}")
@@ -252,7 +264,7 @@ def originals(s, commits: list[dict], rev: str, settle: bool = False) -> dict:
     try:
         import artifacts
         if artifacts.off() or not (artifacts.home() / "journal.sqlite").exists():
-            out["note"] = "this machine has no private archive journal"
+            out["note"] = "capture is switched off here (ITL_ORIGINALS_OFF)" if artifacts.off() else "this machine has no private archive journal"
             return out
         archive = artifacts.Archive()
     except Exception as e:
@@ -303,14 +315,21 @@ def originals(s, commits: list[dict], rev: str, settle: bool = False) -> dict:
     return out
 
 
+_COVERING: dict[tuple, dict | None] = {}
+
+
 def covering(s, tree: str) -> dict | None:
-    """The latest passed default run whose tree covers `tree` (the same, or differing only in files no test reads)."""
+    """The latest passed default run whose tree covers `tree` (the same, or differing only in files no test reads).
+    Asked once a command for a tree and a list of runs: where none covers, every run on record is compared with the
+    tree (9 s for the 200 of 2026-12-02), and a promotion asks for its review view and again at its gate. A run
+    that ends meanwhile is a longer list, and is asked again."""
     sys.path.append(str(s.REPO / "lib" / "tools"))
     import default_run
-    for record in reversed(default_run.records()):
-        if default_run.covers(record["tree"], tree, s.REPO):
-            return record
-    return None
+    records = default_run.records()
+    key = (str(s.REPO), tree, len(records), json.dumps(records[-1], sort_keys=True) if records else None)
+    if key not in _COVERING:
+        _COVERING[key] = next((record for record in reversed(records) if default_run.covers(record["tree"], tree, s.REPO)), None)
+    return _COVERING[key]
 
 
 # --------------------------------------------------------------------------- the review view

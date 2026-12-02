@@ -64,6 +64,7 @@ TAG_MARK = "Receipt (itl-release-receipt/v1):"
 RECEIPT_MAX = 64 << 10                # a tag's message apart from its list of withdrawn logs: the detail is the inventory
 TAG_MAX = 4 << 20                     # the whole message: the withdrawn logs are listed one by one, however many
 ID_RE = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{12}")
+SESSION_RE = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 WRITER = "promotion.py/1"
 VERIFIED, ABSENT, CLAIMED, OPEN = "verified", "recorded-absent", "claimed", "open"
 
@@ -199,7 +200,9 @@ def decision_lag(s, days: float = 7) -> dict | None:
             sealed = {}
             for r in archive.rows(kind="trace-log"):
                 name = str(r.get("logical") or "").rsplit("/", 1)[-1].split(".", 1)[0]
-                if r.get("session") and len(name) == 64:
+                # A session of a client has a UUID for its id. The two logs of a made-up session `s1` that a test run
+                # by hand sealed into this machine's archive on 2026-12-02 are not sessions, and nobody will judge them.
+                if SESSION_RE.fullmatch(str(r.get("session"))) and len(name) == 64:
                     sealed.setdefault((r["session"], qualified(name)), r.get("captured_at"))
         finally:
             archive.close()
