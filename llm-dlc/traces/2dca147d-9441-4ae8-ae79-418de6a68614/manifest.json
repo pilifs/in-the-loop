@@ -12,29 +12,30 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T15:18:58.157Z",
-  "duration_seconds": 11607,
+  "ended": "2026-12-02T15:46:12.901Z",
+  "duration_seconds": 13242,
   "stats": {
     "turns": 8,
-    "api_calls": 353,
-    "tool_calls": 369,
+    "api_calls": 424,
+    "tool_calls": 442,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 563031,
     "usage": {
-      "input_tokens": 710,
-      "output_tokens": 560231,
-      "cache_read_input_tokens": 108818272,
-      "cache_creation_input_tokens": 1308588
+      "input_tokens": 852,
+      "output_tokens": 668004,
+      "cache_read_input_tokens": 137471435,
+      "cache_creation_input_tokens": 1466507
     }
   },
   "tools": {
-    "Bash": 319,
-    "Read": 40,
-    "Write": 7,
+    "Bash": 383,
+    "Read": 42,
+    "Write": 11,
+    "Edit": 2,
+    "ToolSearch": 2,
     "Agent": 1,
-    "Edit": 1,
-    "ToolSearch": 1
+    "TaskStop": 1
   },
   "files_touched": [
     "llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md",
@@ -44,7 +45,11 @@
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_detections.py",
     "llm-dlc/tools/test_rehearsal.py",
-    "llm-dlc/tools/transfers.py"
+    "llm-dlc/tools/transfers.py",
+    "~/.cache/in-the-loop/promotion-design/patch_frozen_cache.py",
+    "~/.cache/in-the-loop/promotion-design/patch_rehearsal_withheld.py",
+    "~/.cache/in-the-loop/promotion-design/patch_unblocked_cut.py",
+    "~/.cache/in-the-loop/promotion-design/patch_watermark.py"
   ],
   "context_windows": [
     {
@@ -78,24 +83,24 @@
     {
       "index": 2,
       "started": "2026-12-02T14:59:27.557Z",
-      "ended": "2026-12-02T15:18:58.157Z",
+      "ended": "2026-12-02T15:46:12.901Z",
       "turns": 4,
-      "api_calls": 54,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 114674,
-        "cache_read_input_tokens": 11453733,
-        "cache_creation_input_tokens": 290938
+        "input_tokens": 250,
+        "output_tokens": 222447,
+        "cache_read_input_tokens": 40106896,
+        "cache_creation_input_tokens": 448857
       },
-      "peak_context_tokens": 302777
+      "peak_context_tokens": 460696
     }
   ],
   "log": {
-    "sha256": "b5b27e313666d1d8685361bb22cc1a6cbf45cc3dc178adddff64ded8a8d768c9",
-    "bytes": 10292925,
-    "lines": 3382,
-    "gzip_bytes": 1875171,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/b5b27e313666d1d8685361bb22cc1a6cbf45cc3dc178adddff64ded8a8d768c9.jsonl.gz"
+    "sha256": "0c3606ddcc10fc712c9c0de2dbf5dcd3fb68012ce8d266a1215dc3d874c2162b",
+    "bytes": 11646164,
+    "lines": 4031,
+    "gzip_bytes": 2044176,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/0c3606ddcc10fc712c9c0de2dbf5dcd3fb68012ce8d266a1215dc3d874c2162b.jsonl.gz"
   },
   "subagents": [
     {
@@ -105,24 +110,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 29,
-        "tool_calls": 50,
+        "api_calls": 30,
+        "tool_calls": 51,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 224607,
+        "peak_context_tokens": 226102,
         "usage": {
-          "input_tokens": 58,
-          "output_tokens": 60280,
-          "cache_read_input_tokens": 4073480,
-          "cache_creation_input_tokens": 224605
+          "input_tokens": 60,
+          "output_tokens": 80198,
+          "cache_read_input_tokens": 4298085,
+          "cache_creation_input_tokens": 226100
         }
       },
       "log": {
-        "sha256": "630852c992d04f7e8d9f94ff376e9db640ddb6c38fdd226a98aa095047caa1d4",
-        "bytes": 1168839,
-        "lines": 227,
-        "gzip_bytes": 272359,
-        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/630852c992d04f7e8d9f94ff376e9db640ddb6c38fdd226a98aa095047caa1d4.jsonl.gz"
+        "sha256": "60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627",
+        "bytes": 1190165,
+        "lines": 230,
+        "gzip_bytes": 276511,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627.jsonl.gz"
       }
     }
   ],
@@ -198,6 +203,14 @@
       "summary": "Rehearse a promotion on stand-ins, from a clean clone of the commits",
       "body": "sync.py release rehearse --rev REV [--base REV] [--keep] (llm-dlc/tools/rehearsal.py) runs the new promotion writer on this repository's own commits with a stand-in for everything it writes to. It makes a bare repository for the remote (main at the base, develop holding REV, objects borrowed), a clean clone of that repository alone on the commit the asking checkout is on, a state folder with a copy of this machine's facts, of its record of whose the redaction decisions are and of its detection store, a private archive that is a copy of the journal over an empty spool with a folder for the store, seeded with each log still to publish from where the promotion would take it, and an empty folder for the CDN. The clone's own sync.py release then runs to its end, and what the stand-ins hold is checked from outside the writer: main is the commit, the tag is on it with its receipt, develop was not written, each published log holds the content of its name, and the asking repository has no tag of it. A record stays in the state folder and release pilot lists the rehearsed cuts.\n\nWhy: the writer had only run on made-up repositories. The brief's acceptance case is a warmed cut from a clean checkout with trusted receipts present, and its pilot asks for the time from an eligible cut to main beside the earlier path on the same input; neither can be had without promoting unless the promotion can be rehearsed on the real commits. Nothing real is written by construction: the clone knows no remote but the folder, a writer started as a rehearsal refuses a remote that is not a folder on the machine or storage that is not a stand-in, and with LLM_TRACES_CDN=dir:PATH (taken only beside a state folder that is not the machine's own, and refused otherwise) sync.py refuses every request to the real CDN, its bucket and its provider.\n\nVerified by test_rehearsal.py (6 tests: the folder CDN and its refusals; a rehearsal that promotes on the stand-ins from a clean clone and leaves the asking repository, its remote and its facts as they were; one that is blocked; the refusals; the writer's own guard) and test_costs.py run --changed, 37 of 37 files passed. A check by removing the seeded decision record showed the clone had been more lenient than the repository about redaction decisions (jj took the stand-in's default branch as trunk): the clone now takes the repository's trunk and immutable settings, and blocks as the promotion would. The specification, ARCHITECTURE.md, CLAUDE.md, the operating notes and the README describe the command.",
       "log_sha256": "b5b27e313666d1d8685361bb22cc1a6cbf45cc3dc178adddff64ded8a8d768c9"
+    },
+    {
+      "change_id": "qrmzmywnztnznxpvulptztlpywwyyqos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close what an independent review found in the promotion writer",
+      "body": "A reviewer with no part in writing it read promotion.py against its contract and found no way to move main wrongly, write over a tag or write develop, and eleven defects in what gets published, what is read as a record, and how a promotion recovers. Each is fixed and has a test. (1) A log a person withheld was still published by a promotion: review withhold, delegate withhold and mask marked the workspace's manifest and nothing else, and a promotion reads the commit, never a working copy. Withholding now records a publication fact; a promotion takes a withdrawn mark in any workspace's manifest as a withdrawal and records it; and the uploader refuses a log on record as withdrawn whichever command asks. (2) unpublish with no reason recorded nothing, so the fact of the upload gave every reader the URL back and the log was never sent again: it records 'unpublished', the latest fact stands, and the log is open in the inventory. (3) A withdrawal landed from another machine lost to this machine's fact of the upload: a withdrawal anywhere on record stands. (4) Readers trusted any local promotion-alpha tag, and the writer made the tag here before its push: the tag is now an object with no name in this repository until the remote holds it, and a tag is a record only on main or an earlier commit of it, with a receipt for that commit, an id of the writer's form and a base that is an earlier commit. (5) The originals check passed when the archive's journal was absent or unreadable: it blocks. (6) A push intent outlived a push the remote took nothing of. (7) A promotion that landed was never acknowledged once main had moved on. (8) A second command wrote over the state of one at work: the lock is taken first, and a state file that is another promotion's is refused. (9) The push itself now refuses a base that is not an earlier commit of the head. (10) The receipt no longer says the tests passed when they were skipped. (11) The bound on a receipt is on everything but its list of withdrawn logs, which about 560 entries would have overflowed for good.\n\nAlso: a blocked cut's review view names the newest earlier commit that owes none of the missing logs and unverified originals, with how many commits it covers (the brief's 'older cuts whose own obligations are complete can still be offered'); a rehearsal carries a workspace's withdrawn marks into its own facts and says up front when originals are still uploading; and the private archive's upload pass closes its workers' journal connections, which it had left to the collector because SQLite refused a close from another thread and the refusal was passed over.\n\nVerified by test_promotion.py (26 tests, 8 of them new: one a finding or group of findings), test_rehearsal.py (7), test_delegation.py and test_performance.py (a withheld log is a fact, and no upload sends it), and test_costs.py run --changed, 42 of 42 files passed. A rehearsal of the 817 commits the earlier writer promoted on 2026-12-02 ran on the real commits against stand-ins before this commit: main moved on the stand-in in 43 s with 0 uploads, scans, adoptions, rewrites, commits and merges, and nothing real changed. The specification, the operating notes and the results page say what changed.",
+      "log_sha256": "0c3606ddcc10fc712c9c0de2dbf5dcd3fb68012ce8d266a1215dc3d874c2162b"
     }
   ],
   "logs": {
@@ -213,16 +226,22 @@
       "gzip_bytes": 1045406,
       "url": null
     },
+    "0c3606ddcc10fc712c9c0de2dbf5dcd3fb68012ce8d266a1215dc3d874c2162b": {
+      "bytes": 11646164,
+      "lines": 4031,
+      "gzip_bytes": 2044176,
+      "url": null
+    },
     "2e351ee28c7fc9c12b4e3dc489a331db711bc486ccb427007f5359322432c632": {
       "bytes": 8243478,
       "lines": 2755,
       "gzip_bytes": 1460168,
       "url": null
     },
-    "630852c992d04f7e8d9f94ff376e9db640ddb6c38fdd226a98aa095047caa1d4": {
-      "bytes": 1168839,
-      "lines": 227,
-      "gzip_bytes": 272359,
+    "60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627": {
+      "bytes": 1190165,
+      "lines": 230,
+      "gzip_bytes": 276511,
       "url": null
     },
     "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea": {

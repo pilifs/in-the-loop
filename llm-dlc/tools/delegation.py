@@ -494,6 +494,12 @@ def _withhold(s, who: dict | None, by: str, sid: str, sha: str, reason: str) -> 
         raise Refused(str(e)) from e
     info.setdefault("withdrawn", f"withheld before publication by {by}: {reason}")
     s.save_manifest(sid, m)
+    # A fact of this machine as well as a line of this workspace's manifest: a promotion reads the commit it promotes
+    # and the recorded facts, never a working copy, and until the manifest's change is in that commit the fact is
+    # what keeps the log from being published (promotion.py).
+    import promotion
+    promotion.seal_publications(s, [promotion.record_publication(s, sid, sha, "withdrawn", reason=info["withdrawn"],
+                                                                 occurrence=info["withheldOccurrence"], by=by)])
     if who:
         append(s, who, file="manifest.json", finding=f"{sid}/{sha}", action="private-only", destination="the restricted archive only",
                scope="this log; later logs of the session are separate", policy=s.REDACTION_POLICY, rationale=reason)

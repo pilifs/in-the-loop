@@ -123,6 +123,25 @@ class Inventory(Promotion):
         self.assertEqual((trace["disposition"], trace["bytes"], trace["evidence"]["basis"]), ("public", "claimed", "inferred"))
 
     @cost("tool")
+    def test_a_log_taken_off_the_cdn_is_a_fact_whether_or_not_a_reason_was_given(self):
+        self.traced("A slice", {"lib/b.txt": "two\n"})
+        url = sync.log_url(SESSION, LOG)
+        promotion.record_publication(sync, SESSION, LOG, "public", url=url, verified_how="read back through the CDN and hashed")
+        self.assertEqual(sync.load_manifest(SESSION)["logs"][LOG]["url"], url)  # read from the fact: the manifest on disk has none
+        bucket = mock.Mock()
+        with mock.patch.object(sync.R2Client, "configured", staticmethod(lambda: True)), \
+                mock.patch.object(sync.R2Client, "from_file", classmethod(lambda cls, path=None: bucket)), \
+                mock.patch.object(sync, "purge_url", lambda url: None), mock.patch.object(sync, "UPLOADS", Path(self.tmp.name) / "uploads.json"), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(sync.cmd_unpublish([SESSION, LOG]), 0)
+        bucket.delete.assert_called_once()
+        # Until 2026-12-02 only a withdrawal with a reason was recorded: the fact of the upload stayed the latest, every
+        # reader of the manifest got the URL back, and no upload would have sent the log again.
+        self.assertEqual(promotion.publications(sync)[SESSION, Q(LOG)]["disposition"], "unpublished")
+        self.assertIsNone(sync.load_manifest(SESSION)["logs"][LOG].get("url"))
+        self.assertEqual(promotion.published_urls(sync), {})
+
+    @cost("tool")
     def test_what_was_made_of_a_log_is_a_fact_with_its_time_written_again_only_when_it_changes(self):
         import artifacts
         self.traced("A slice", {"lib/b.txt": "two\n"})
@@ -184,6 +203,7 @@ class Writer(Promotion):
         base = Path(self.tmp.name)
         self.cdn, self.puts, self.default_runs = base / "cdn", [], 0
         os.environ["ITL_TRANSFERS_HOME"] = str(base / "transfers")
+        artifacts.Archive().close()  # a machine at work has an archive: a promotion is made where its journal is
         self.real_build, self.real_forward = promote.build, promote.forward
         never = lambda what: mock.Mock(side_effect=AssertionError(f"the release {what}"))
         mine = [mock.patch.object(sync, "put_log", self.put), mock.patch.object(sync, "served", self.served),
@@ -199,6 +219,17 @@ class Writer(Promotion):
         for m in mine:
             m.start()
             self.addCleanup(m.stop)
+
+    def checkpointed(self, rev="@-"):
+        """A checkpoint, and the archive's uploader after it, as on a machine at work: the checkpoint's receipt is an
+        original of the commit, and is verified in the store before anyone asks."""
+        head = super().checkpointed(rev)
+        archive = artifacts.Archive()
+        try:
+            archive.upload()
+        finally:
+            archive.close()
+        return head
 
     # ----- stand-ins for the CDN and the default run
 
@@ -456,7 +487,7 @@ class Writer(Promotion):
         self.assertEqual((status, self.default_runs, self.remote_ref("main")), (0, 2, later), err)
         message = self.remote_tag(later)[1]
         self.assertIn("NOT covered by a default run, as asked: the suite ran between cycles", message)
-        self.assertEqual(promotion.read_receipt(message)["test"], {"passed": True, "covering_run": None, "ran_here": False, "skipped": "the suite ran between cycles"})
+        self.assertEqual(promotion.read_receipt(message)["test"], {"passed": False, "covering_run": None, "ran_here": False, "skipped": "the suite ran between cycles"})  # skipped is not passed
         self.assertEqual(promotion.read_receipt(message)["base"], head)
 
     # ----- what cannot be overwritten, and what a lost answer leaves
@@ -518,7 +549,7 @@ class Writer(Promotion):
         def apart(s, head, base, tag, tag_object, main_too=True):  # a remote that does not take the two together
             subprocess.run(["git", "-C", str(self.root), "push", "-q", "origin", f"{head}:refs/heads/main"], check=True, capture_output=True)
             there = promotion.observed(s, tag)
-            return False, f"the remote's main is at {there['main'][:12]} and it has no tag {tag}: it took the two apart"
+            return False, f"the remote's main is at {there['main'][:12]} and it has no tag {tag}: it took the two apart", there
         with mock.patch.object(promotion, "push", apart):
             status, _, err = self.run_release("--rev", head)
         self.assertEqual((status, self.remote_ref("main"), self.remote_tag(head)[0]), (1, head, None))
@@ -542,9 +573,11 @@ class Writer(Promotion):
         state = {"id": "20261202T000000Z-made-up", "base": base, "commit": head, "tree": self.git("rev-parse", f"{head}^{{tree}}")}
         obj = promotion.make_tag(sync, tag, head, "a made-up record\n")
         subprocess.run(["git", "-C", str(self.root), "push", "-q", "origin", f"{first}:refs/heads/main"], check=True, capture_output=True)
-        done, how = promotion.push(sync, head, base, tag, obj)
+        done, how, there = promotion.push(sync, head, base, tag, obj)
         self.assertFalse(done)
         self.assertIn("nothing was changed", how)
+        self.assertEqual((there["main"], there["tag"]), (first, None))
+        self.assertEqual(self.git("tag", "-l", "promotion-alpha/*"), "")  # a tag the remote did not take has no name here
         self.assertEqual((self.remote_ref("main"), self.remote_tag(head)[0], self.remote_ref("develop")), (first, None, newer))  # both or neither
         # The command itself, started before the other promotion and continued after it, says so and changes nothing.
         promotion.save(sync, promotion.state_path(sync, base, head), {"schema": promotion.STATE_SCHEMA, **state, "stage": "frozen", "started": "2026-12-02T00:00:00Z"})
@@ -575,6 +608,199 @@ class Writer(Promotion):
         self.assertEqual(status, 1)
         self.assertIn("is not an ancestor of", err)
 
+    @cost("tool")
+    def test_a_blocked_cut_names_the_newest_earlier_cut_that_owes_nothing_of_what_is_open(self):
+        base = self.remote_ref("main")
+        self.traced("First slice", {"lib/b.txt": "two\n"})
+        first = self.checkpointed()
+        gone = hashlib.sha256(b"a log that is nowhere\n").hexdigest()
+        self.commit(f"Second slice\n\nLLM-Trace: {SESSION} sha256:{gone}", {"lib/c.txt": "three\n"})
+        self.commit("Third slice", {"lib/d.txt": "four\n"})
+        head = self.checkpointed()
+        self.covered = PASSED
+        status, out, err = self.run_release("--rev", head, "--dry-run")
+        self.assertEqual(status, 0, err)
+        self.assertIn("1 thing(s) above would block", out)
+        self.assertIn(f"An earlier cut is not held up by the missing logs and unverified originals above: `{first[:12]}` (First slice), 2 of the 4 commit(s)", out)
+        doc = promotion.inventory(sync, base, head)
+        self.assertEqual(promotion.unblocked_cut(doc, {(SESSION, Q(gone))}), (first, 2))
+        self.assertIsNone(promotion.unblocked_cut(doc, set()))                 # nothing of that kind is open: there is nothing to route round
+        self.assertEqual(promotion.unblocked_cut(doc, {(SESSION, Q(LOG))})[1], 1)  # were the first slice's log missing: only the commit before it
+        # The cut it names is promotable as it stands, and the rest waits for a later promotion.
+        status, _, err = self.run_release("--rev", first)
+        self.assertEqual((status, self.remote_ref("main")), (0, first), err)
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.remote_ref("main")), (1, first))
+        self.assertIn("cannot be published", err)
+
+    # ----- what an independent review of the writer found (2026-12-02), each as the case it would have been
+
+    @cost("tool")
+    def test_a_log_withheld_in_a_workspace_is_recorded_as_withdrawn_and_never_published(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        # Withheld after the commit was made: the mark is in this workspace's manifest and in no commit of the range.
+        m = json.loads(sync.manifest_path(SESSION).read_text())
+        m["logs"][LOG].update(withdrawn="withheld before publication by a person: it may name a customer", withheldOccurrence="20261202T000000Z-made-up")
+        sync.manifest_path(SESSION).write_text(json.dumps(m))
+        self.assertEqual(promotion.inventory(sync, base, head)["held"]["traces"], {"pending": 1})  # the commit says nothing of it
+        status, out, err = self.run_release("--rev", head, "--dry-run")
+        self.assertEqual(status, 0, err)
+        self.assertIn("marked withdrawn in a session's manifest in a workspace of this machine", out)
+        self.assertEqual(promotion.publications(sync), {})  # a dry run records nothing
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err)
+        receipt = promotion.read_receipt(self.remote_tag(head)[1])
+        self.assertEqual((self.puts, receipt["withdrawn"], receipt["held"]["trace_logs"]), ([], [f"{SESSION}/sha256:{LOG}"], {"withdrawn": 1}))
+        fact = promotion.publications(sync)[SESSION, Q(LOG)]
+        self.assertEqual((fact["disposition"], fact["basis"], fact["occurrence"]), ("withdrawn", "inferred", "20261202T000000Z-made-up"))
+        self.assertNotIn((SESSION, LOG), promotion.published_urls(sync))
+
+    @cost("tool")
+    def test_a_withdrawal_in_the_tree_stands_over_this_machines_fact_of_the_upload_and_a_log_taken_down_is_not_read_as_public(self):
+        base = self.remote_ref("main")
+        url = sync.log_url(SESSION, LOG)
+        self.traced("A slice", {"lib/b.txt": "two\n"})
+        promotion.record_publication(sync, SESSION, LOG, "public", url=url, verified_how="read back through the CDN and hashed")
+        # Another machine withdrew it, and that landed: this machine still holds the fact of its own upload.
+        manifest = {"schema": sync.SCHEMA, "session_id": SESSION, "logs": {LOG: {"withdrawn": "a redaction miss", "withheldOccurrence": "20261202T000000Z-" + "0" * 16}}}
+        self.commit("The withdrawal, as it landed", {f"llm-dlc/traces/{SESSION}/manifest.json": json.dumps(manifest)})
+        self.covered = PASSED
+        head = self.checkpointed()
+        trace = promotion.inventory(sync, base, head)["members"]["traces"][0]
+        self.assertEqual((trace["disposition"], trace["bytes"], trace["evidence"]["basis"]), ("withdrawn", "recorded-absent", "inferred"))
+        # `unpublish` with no reason: the latest fact stands, so no reader gives the address back and it is to publish again.
+        self.jj("new", base)
+        self.traced("Another line", {"lib/c.txt": "three\n"})
+        other = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
+        self.assertEqual(promotion.published_urls(sync), {(SESSION, LOG): url})
+        promotion.record_publication(sync, SESSION, LOG, "unpublished", url=url)
+        self.assertEqual(promotion.published_urls(sync), {})
+        self.assertIsNone(sync.load_manifest(SESSION)["logs"][LOG].get("url"))
+        doc = promotion.inventory(sync, base, other, archive=False, test=None)
+        self.assertEqual((doc["held"]["traces"], len(doc["open"])), ({"pending": 1}, 1))
+        self.assertIn("taken off the CDN", doc["open"][0])
+
+    @cost("tool")
+    def test_a_tag_is_a_record_here_only_when_the_remote_took_it_and_its_commit_is_on_main(self):
+        base = self.remote_ref("main")
+        head = self.ready("Second slice")
+        tag = promotion.tag_name(head)
+        # A push the remote refuses leaves no tag of that name here, and no intent to finish.
+        with mock.patch.object(promotion, "git", lambda s, *a, **k: (subprocess.CompletedProcess(a, 1, b"", b"refused (made up)") if a[0] == "push"
+                                                                         else promotion.checkpoint.git(s, *a, **k))):
+            status, _, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.remote_ref("main"), self.remote_tag(head)[0]), (1, base, None))
+        self.assertIn("nothing was changed", err)
+        state = self.state_of(base, head)
+        self.assertEqual((self.git("tag", "-l", "promotion-alpha/*"), "pushing" in state, state["stage"]), ("", False, "tag made"))
+        self.assertEqual((promotion.release_tags(sync), promotion.published_urls(sync) == {(SESSION, LOG): sync.log_url(SESSION, LOG)}), ([], True))
+        # A tag someone made on a commit that is not `main`, with a receipt that claims a range: it is not a record.
+        forged = {**state["receipt"], "id": state["id"]}
+        subprocess.run(["git", "-C", str(self.root), "-c", "user.name=o", "-c", "user.email=o@example.com", "tag", "-a", "-m",
+                        promotion.tag_message(forged), tag, head], check=True, capture_output=True)
+        promotion._PUBLISHED.clear()
+        self.assertEqual((promotion.release_tags(sync), promotion.latest(sync, head)), ([], None))
+        self.git("tag", "-d", tag)
+        # The same command then promotes; the name is given here once the remote holds exactly that object.
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err)
+        after = self.state_of(base, head)
+        self.assertEqual(self.git("rev-parse", f"refs/tags/{tag}"), after["tag"]["object"])
+        self.assertEqual(self.git("rev-parse", f"refs/tags/{tag}", repo=self.remote), after["tag"]["object"])
+        self.assertEqual([row["commit"] for row in promotion.release_tags(sync)], [head])
+        # A receipt whose id is not of the writer's form names no file: it is not read as one.
+        self.assertTrue(promotion.ID_RE.fullmatch(after["id"]))
+        self.assertIsNone(promotion.ID_RE.fullmatch("../../made-up"))
+
+    @cost("tool")
+    def test_an_archive_that_cannot_be_asked_blocks_instead_of_counting_as_nothing_owed(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        elsewhere = Path(self.tmp.name) / "a-machine-with-no-journal"
+        with mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(elsewhere)}):
+            status, out, err = self.run_release("--rev", head, "--dry-run")
+            self.assertIn("BLOCKS: what the private archive holds of this range cannot be established here", out)
+            self.assertIn("1 thing(s) above would block", out)
+            status, _, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.remote_ref("main"), self.remote_tag(head)[0]), (1, base, None))
+        self.assertIn("cannot be established here: this machine has no private archive journal", err)
+        self.assertFalse((elsewhere / "journal.sqlite").exists())  # and none was started by sealing the inventory first
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.remote_ref("main")), (0, head), err)
+
+    @cost("tool")
+    def test_a_promotion_that_landed_is_acknowledged_though_main_has_moved_on_and_one_that_did_not_is_never_finished(self):
+        base = self.remote_ref("main")
+        self.traced("First slice", {"lib/b.txt": "two\n"})
+        head = self.checkpointed()
+        self.commit("Work that goes on", {"lib/c.txt": "three\n"})
+        newer = self.checkpointed()
+        self.covered = PASSED
+        real = promotion.push
+
+        def killed(*args, **kwargs):
+            real(*args, **kwargs)
+            raise KeyboardInterrupt("killed after the push")
+        with mock.patch.object(promotion, "push", killed), self.assertRaises(KeyboardInterrupt):
+            self.run_release("--rev", head)
+        # Before the command is asked again, another machine promotes a later commit: `main` is past this one.
+        subprocess.run(["git", "-C", str(self.root), "push", "-q", "origin", f"{newer}:refs/heads/main"], check=True, capture_output=True)
+        with mock.patch.object(promotion, "push", side_effect=AssertionError("pushed again")):
+            status, out, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err)
+        state = self.state_of(base, head)
+        self.assertEqual((state["stage"], state["main"]["after"], state["main"]["observed"]), ("promoted", head, newer))
+        self.assertIn("has moved on", state["main"]["since"])
+        self.assertTrue((promotion.releases(sync) / state["id"] / "receipt.json").exists())
+        # The other way round: a push the remote refused, and `main` reaching the commit by another route afterwards.
+        # There is no intent left to finish, and no tag of this promotion is sent after the fact.
+        self.commit("A third slice", {"lib/d.txt": "four\n"})
+        third = self.checkpointed()
+        self.covered = PASSED
+
+        def refused(s, *a, **k):
+            return subprocess.CompletedProcess(a, 1, b"", b"refused (made up)") if a[0] == "push" else promotion.checkpoint.git(s, *a, **k)
+        with mock.patch.object(promotion, "git", refused):
+            self.assertEqual(self.run_release("--rev", third)[0], 1)
+        self.assertNotIn("pushing", self.state_of(newer, third))
+        subprocess.run(["git", "-C", str(self.root), "push", "-q", "origin", f"{third}:refs/heads/main"], check=True, capture_output=True)
+        with mock.patch.object(promotion, "push", side_effect=AssertionError("sent a tag after the fact")):
+            status, out, _ = self.run_release("--rev", third)
+        self.assertEqual(status, 0)
+        self.assertIn("nothing to promote", out)
+        self.assertEqual(self.remote_tag(third)[0], None)
+
+    @cost("tool")
+    def test_a_second_command_never_writes_over_the_record_of_one_at_work_and_a_record_of_another_promotion_is_refused(self):
+        import fcntl
+        base = self.remote_ref("main")
+        head = self.ready()
+        path = promotion.state_path(sync, base, head)
+        at_work = {"schema": promotion.STATE_SCHEMA, "id": "20261202T000000Z-" + head[:12], "base": base, "commit": head, "stage": "gate passed",
+                   "work": {"published": 1}}
+        promotion.save(sync, path, at_work)
+        with open(promotion.releases(sync) / "lock", "w") as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            status, _, err = self.run_release("--rev", head)
+        self.assertEqual(status, 1)
+        self.assertIn("another promotion is at work on this machine", err)
+        self.assertEqual(json.loads(path.read_text()), at_work)
+        # A file under this promotion's name that says it is another's is not continued, and not written over.
+        other = {**at_work, "commit": "0" * 40}
+        promotion.save(sync, path, other)
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.remote_ref("main"), json.loads(path.read_text())), (1, base, other))
+        self.assertIn("is not the record of a promotion of", err)
+        # `main` only ever moves forward, whoever calls the push: the lease alone would let it go sideways.
+        self.jj("new", base, "-m", "A line of its own")
+        (self.root / "lib/z.txt").write_text("apart\n")
+        self.jj("new")
+        apart = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
+        done, how, there = promotion.push(sync, base, apart, "promotion-alpha/made-up", "0" * 40)
+        self.assertEqual((done, there, self.remote_ref("main")), (False, None, base))
+        self.assertIn("only ever moves forward", how)
+
     # ----- the record, and the readers of both writers
 
     @cost("tool")
@@ -594,8 +820,15 @@ class Writer(Promotion):
         self.assertNotIn(token, err)
         self.assertEqual((self.remote_ref("main"), self.remote_tag(head)[0]), (base, None))
         self.assertEqual(self.git("tag", "-l", "promotion-alpha/*"), "")  # not even here
-        big = {"schema": promotion.RECEIPT_SCHEMA, "withdrawn": ["x" * 100] * 1000}
-        self.assertIn("over the", promotion.receipt_problems(sync, big, json.dumps(big))[0])
+        # What is bounded is the record apart from its withdrawn logs: those are listed one by one, since a clone knows
+        # them from nowhere else, and a range with many of them can still be promoted.
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err)
+        receipt = promotion.read_receipt(self.remote_tag(head)[1])
+        problems = lambda doc: promotion.receipt_problems(sync, doc, promotion.tag_message(doc))
+        self.assertEqual(problems({**receipt, "withdrawn": [f"{SESSION}/sha256:{n:064x}" for n in range(2000)]}), [])
+        self.assertIn("apart from its withdrawn logs", problems({**receipt, "repository": "x" * promotion.RECEIPT_MAX})[0])
+        self.assertIn("a tag may be", problems({**receipt, "withdrawn": ["x" * 1000] * 5000})[0])
 
     @cost("tool")
     def test_the_earlier_writer_still_promotes_after_this_one_and_each_record_is_read_from_where_it_is(self):

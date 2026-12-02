@@ -110,6 +110,12 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     out from where `main` is. When `main` holds a commit the line does not, merge `main` into the line by an
     ordinary merge, checkpoint the merge and promote that. Never force `main`, never move or delete a
     `promotion-alpha/` tag, and take a promotion back with a commit that reverts, promoted like any other.
+  - A log someone decided not to publish is kept back by a recorded fact, not by a line in a workspace's manifest:
+    `review withhold`, `delegate withhold` and `unpublish` record one. A promotion also takes a `withdrawn` mark it
+    finds in a session's manifest in any workspace of this machine as a withdrawal, and records it. Never clear such
+    a mark by hand to "unblock" a log: publish a corrected log under its own digest instead.
+  - A promotion is made on a machine that has the private archive's journal. Where there is none, or it cannot
+    be read, the promotion stops and says so: it does not count an archive it could not ask as nothing owed.
   - After a promotion, the pages in the tree are behind until someone renders them: `sync.py release render`
     in a workspace on `develop`, committed like any change. Nothing waits on it.
   - The default run for the gate is made in the jj workspace `promote` (below) when no passed run covers the

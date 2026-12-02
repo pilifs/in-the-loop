@@ -2193,6 +2193,14 @@ def wrangler_put(key: str, path: Path) -> subprocess.CompletedProcess:
         return r
 
 
+def withdrawn_logs() -> set[tuple[str, str]]:
+    """(session, log) of every log this machine has on record as withdrawn (promotion.py's publication facts): a log
+    withheld in one workspace is then sent from none, whichever command asks and whatever its own manifest says."""
+    import promotion
+    return {(sid, digest.split(":", 1)[1]) for (sid, digest), fact in promotion.publications(sys.modules[__name__]).items()
+            if fact.get("disposition") == "withdrawn"}
+
+
 class UploadStopped(Exception):
     """A log not uploaded because the upload was interrupted before its put started."""
 
@@ -2212,6 +2220,7 @@ class Uploader:
         self.scans = scans or ScanCache(redact, path=None)
         self.checks = checks or CheckCache(redact, path=None)
         self.record = record or UploadRecord()
+        self.withdrawn = withdrawn_logs()
         self.cpu, self.puts = threading.Lock(), threading.Semaphore(puts)
         # Set on an interrupt, here or in cmd_upload: a worker freed by it would otherwise start the next
         # queued log before the pool is shut down. A put already running finishes; none starts after.
@@ -2233,6 +2242,8 @@ class Uploader:
 
     def upload(self, sid: str, sha: str) -> str:
         self.stop_point(sid, sha)
+        if (sid, sha) in self.withdrawn:
+            raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: it is on record as withdrawn on this machine")
         url = log_url(sid, sha)
         if remote_matches(url, sha):
             self.record.mark(sid, sha, "verified")
@@ -2294,6 +2305,11 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
         logs = m.setdefault("logs", {})
         todo += [(sid, sha) for sha in sorted(wanted)
                  if not logs.get(sha, {}).get("url") and not logs.get(sha, {}).get("withdrawn")]
+    if kept_back := sorted(set(todo) & withdrawn_logs()):
+        # Withheld in another workspace of this machine, whose manifest is not this one's: the fact is what says so.
+        print(f"{len(kept_back)} log(s) are on record as withdrawn on this machine and are not uploaded: "
+              + ", ".join(f"{sid[:8]}/{sha[:12]}" for sid, sha in kept_back))
+        todo = [pair for pair in todo if pair not in set(kept_back)]
     record = UploadRecord()
     if interrupted := [f"{sid[:8]}/{sha[:12]}" for sid, sha in todo if record.state(sid, sha)]:
         print(f"{len(interrupted)} log(s) an earlier push started to upload are looked for on the CDN first: "
@@ -2430,12 +2446,15 @@ def cmd_unpublish(args: list[str]) -> int:
     m = load_manifest(sid)
     entry = m.setdefault("logs", {}).setdefault(sha, {})
     entry.pop("url", None)
+    import promotion  # a later fact about the same log, and the latest stands: without one, the fact of its upload
+    me = sys.modules[__name__]  # would give every reader of the manifest its URL back, and no upload would send it again
     if reason:
         entry["withdrawn"] = reason
         entry["withheldOccurrence"] = occurrence
-        import promotion  # the withdrawal is a later fact about the same log: the latest stands
-        promotion.seal_publications(sys.modules[__name__], [promotion.record_publication(
-            sys.modules[__name__], sid, sha, "withdrawn", reason=reason, occurrence=occurrence)])
+        fact = promotion.record_publication(me, sid, sha, "withdrawn", reason=reason, occurrence=occurrence)
+    else:
+        fact = promotion.record_publication(me, sid, sha, "unpublished", url=url)
+    promotion.seal_publications(me, [fact])
     save_manifest(sid, m)
     print(f"unpublished {url}" + (f" and withdrew it: {reason}" if reason else ""))
     if any(sha in commit_logs(c) for c in m.get("commits", [])) and not reason:

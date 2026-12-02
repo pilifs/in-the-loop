@@ -657,12 +657,14 @@ class ObjectWriter:
 class Archive:
     """The spool on this machine and its journal. One per process or thread: each holds its own connection."""
 
-    def __init__(self, root: Path | None = None) -> None:
+    def __init__(self, root: Path | None = None, handed_over: bool = False) -> None:
+        """`handed_over`: the connection is used by one thread and closed by another once that one has ended (a pass's
+        workers, closed by the pass). SQLite refuses that close unless it is told the connection changes hands."""
         self.root = Path(root or home())
         self.tmp, self.intake = self.root / "tmp", self.root / "intake"
         for d in (self.root, self.tmp, self.intake, self.root / "spool"):
             d.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.db = sqlite3.connect(self.root / "journal.sqlite", timeout=60, isolation_level=None)
+        self.db = sqlite3.connect(self.root / "journal.sqlite", timeout=60, isolation_level=None, check_same_thread=not handed_over)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")  # an acknowledged capture survives a power cut
@@ -1265,7 +1267,7 @@ class Archive:
 
         def one(item):
             if not hasattr(local, "archive"):
-                local.archive = Archive(self.root)
+                local.archive = Archive(self.root, handed_over=True)
                 local.archive.worker = self.worker
                 opened.append(local.archive)
             return work(local.archive, item)
@@ -1273,6 +1275,9 @@ class Archive:
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 return list(pool.map(one, items))
         finally:
+            # The workers have ended: their connections are closed here. Until 2026-12-02 each was opened for its own
+            # thread alone, this close was refused and the refusal passed over, and every pass left its connections
+            # to the collector.
             for archive in opened:
                 with contextlib.suppress(sqlite3.Error):
                     archive.close()

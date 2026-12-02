@@ -38,6 +38,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -60,7 +61,9 @@ GATE_SCHEMA = "itl-release-gate/v1"
 STAGE = "alpha"                       # the writer is on trial: the tag's name and message say so until that ends
 TAG_PREFIX = "promotion-alpha/"       # + the whole commit id: an annotated tag on the commit `main` became
 TAG_MARK = "Receipt (itl-release-receipt/v1):"
-RECEIPT_MAX = 64 << 10                # a tag's message: the detail is the inventory, in the private archive
+RECEIPT_MAX = 64 << 10                # a tag's message apart from its list of withdrawn logs: the detail is the inventory
+TAG_MAX = 4 << 20                     # the whole message: the withdrawn logs are listed one by one, however many
+ID_RE = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{12}")
 WRITER = "promotion.py/1"
 VERIFIED, ABSENT, CLAIMED, OPEN = "verified", "recorded-absent", "claimed", "open"
 
@@ -155,7 +158,10 @@ def record_bindings(s, commits: list[str], tip: str) -> int:
 
 def record_publication(s, session: str, sha: str, disposition: str, **detail) -> dict:
     """One log's publication decision as it happened: `public` when its upload was verified from the served URL
-    (`url`, `verified_how`), `withdrawn` with its reason and the restricted occurrence that holds the original."""
+    (`url`, `verified_how`), `withdrawn` with its reason and the restricted occurrence that holds the original
+    (a log withheld before it was ever public included), `unpublished` when it was taken off the CDN with no
+    withdrawal recorded. The latest for a log stands, so one taken down is not read as public from the fact of
+    its upload."""
     row = {"schema": PUBLICATION_SCHEMA, "session": session, "digest": qualified(sha), "disposition": disposition,
            "basis": "recorded", "at": utc(), "host": socket.gethostname(), "policy": {"redaction": s.REDACTION_POLICY}, **detail}
     _append(s, "publications.jsonl", [row])
@@ -316,15 +322,21 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
         row = {"kind": "trace-snapshot", "session": sid, "digest": digest, "commits": len(named_by), "first_commit": named_by[-1],
                "binding": "listed" if info is not None else ("no manifest of its session in the tree" if sid not in manifests
                                                                else "its session's manifest does not list it")}
-        if fact and fact["disposition"] == "public":
-            row.update(disposition="public", bytes=VERIFIED, url=fact.get("url"),
-                       evidence={"basis": "recorded", "kind": "publication", "at": fact["at"], "how": fact.get("verified_how")})
-        elif fact and fact["disposition"] == "withdrawn":
-            row.update(disposition="withdrawn", bytes=ABSENT, evidence={"basis": "recorded", "kind": "publication", "at": fact["at"],
+        # A withdrawal on record anywhere stands over a publication: this machine may hold the fact of an upload
+        # that another machine's withdrawal, landed in the tree, came after.
+        if fact and fact["disposition"] == "withdrawn":
+            row.update(disposition="withdrawn", bytes=ABSENT, evidence={"basis": fact.get("basis", "recorded"), "kind": "publication", "at": fact["at"],
                                                                          "reason": fact.get("reason"), "occurrence": fact.get("occurrence")})
         elif info and info.get("withdrawn"):
             row.update(disposition="withdrawn", bytes=ABSENT, evidence={"basis": "inferred", "from": "the session's manifest in the tree",
                                                                          "reason": info["withdrawn"], "occurrence": info.get("withheldOccurrence")})
+        elif fact and fact["disposition"] == "public":
+            row.update(disposition="public", bytes=VERIFIED, url=fact.get("url"),
+                       evidence={"basis": "recorded", "kind": "publication", "at": fact["at"], "how": fact.get("verified_how")})
+        elif fact:  # taken off the CDN since, with no withdrawal: whatever a manifest still claims, it is to publish again or to withdraw
+            row.update(disposition="pending", bytes=OPEN, evidence={"basis": "recorded", "kind": "publication", "at": fact["at"],
+                                                                     "state": fact["disposition"]})
+            open_items.append(f"trace {sid}/{sha}: taken off the CDN on {fact['at']} and neither published again nor withdrawn")
         elif info and info.get("url"):
             row.update(disposition="public", bytes=CLAIMED, url=info["url"],
                        evidence={"basis": "inferred", "from": "the URL in the session's manifest in the tree: an earlier promotion verified "
@@ -466,6 +478,34 @@ def log_at_hand(s, sid: str, sha: str, folder: Path, locations) -> bool:
     return bool(locations.holders(sid, sha)[1])
 
 
+def withheld_here(s, doc: dict, locations) -> dict[tuple[str, str], dict]:
+    """The logs still to publish that a session's manifest in a workspace of this machine marks as withdrawn: a
+    decision someone took that neither a commit of the range nor a recorded fact says. `review withhold` and
+    `delegate withhold` record the fact since 2026-12-02; before, the mark was in the workspace's manifest alone,
+    and a promotion, which reads the commit and never a working copy, would have published the log. (session, log)
+    -> the reason, the restricted occurrence that holds the log, and the workspace."""
+    pending = {(t["session"], t["digest"].split(":", 1)[1]) for t in doc["members"]["traces"] if t["disposition"] == "pending"}
+    out: dict[tuple[str, str], dict] = {}
+    for sid in sorted({sid for sid, _ in pending}):
+        for root in locations.roots:
+            m = promote._read(Path(root) / locations.trace_dir / sid / "manifest.json")
+            logs = m.get("logs") if isinstance(m, dict) else None
+            for sha, info in (logs.items() if isinstance(logs, dict) else []):
+                if (sid, sha) in pending and (sid, sha) not in out and isinstance(info, dict) and info.get("withdrawn"):
+                    out[sid, sha] = {"reason": str(info["withdrawn"]), "occurrence": info.get("withheldOccurrence"), "where": str(root)}
+    return out
+
+
+def record_withheld(s, state: dict, marks: dict[tuple[str, str], dict]) -> int:
+    """Each of those marks as a fact, said to be inferred and from where: the log is then withdrawn for the inventory,
+    the receipt and every reader, and is never sent."""
+    rows = [record_publication(s, sid, sha, "withdrawn", reason=mark["reason"], occurrence=mark["occurrence"], basis="inferred",
+                               inferred_from=f"the session's manifest in the workspace {Path(mark['where']).name}", by=f"release {state['id']}")
+            for (sid, sha), mark in sorted(marks.items())]
+    seal_publications(s, rows)
+    return len(rows)
+
+
 def publish_pending(s, state: dict, doc: dict, folder: Path) -> dict:
     """Publish each log the frozen commits name that is on record nowhere as public or withdrawn: the bytes already
     sealed, read under the rules and the decisions as they are now (from the detection store when these bytes were
@@ -593,7 +633,7 @@ def public_receipt(s, state: dict, doc: dict, gate_doc: dict, occurrence: str) -
         "unlisted": sum(1 for t in traces if t["binding"] != "listed"),
         "inventory": {"schema": doc["schema"], "digest": doc["digest"], "occurrence": occurrence,
                       "read": f"python3 llm-dlc/tools/artifacts.py fetch {occurrence} --to DIR" if occurrence else None},
-        "test": {"passed": True, "covering_run": {k: run.get(k) for k in ("tree", "when", "tally")} if run else None,
+        "test": {"passed": run is not None, "covering_run": {k: run.get(k) for k in ("tree", "when", "tally")} if run else None,
                  "ran_here": gate_doc.get("ran_here", False), "skipped": gate_doc.get("skipped")},
         "policy": {"checkpoint": checkpoint.POLICY, "redaction": s.REDACTION_POLICY},
         "lookup": {"trace_log": s.log_url("SESSION", "SHA256"), "of": "each `LLM-Trace: SESSION sha256:SHA256` line of the commits, unless listed as withdrawn"},
@@ -634,8 +674,13 @@ def receipt_problems(s, receipt: dict, message: str) -> list[str]:
     """What keeps a receipt and its tag's message from becoming public: its size, a credential's field or a signed
     URL, and anything the redaction rules find in it, read as strictly as a commit's message."""
     problems = []
-    if len(message.encode()) > RECEIPT_MAX:
-        problems.append(f"the tag's message is {len(message.encode()):,} bytes, over the {RECEIPT_MAX:,} a public receipt may be")
+    # The withdrawn logs are listed one by one, since a clone knows them from nowhere else, and a range with many of
+    # them must still be promotable: the bound on a small public record is on everything else the message says.
+    fixed = len(tag_message({**receipt, "withdrawn": []}).encode())
+    if fixed > RECEIPT_MAX:
+        problems.append(f"the tag's message is {fixed:,} bytes apart from its withdrawn logs, over the {RECEIPT_MAX:,} a public receipt may be")
+    if len(message.encode()) > TAG_MAX:
+        problems.append(f"the tag's message is {len(message.encode()):,} bytes, over the {TAG_MAX:,} a tag may be")
     text = message.lower()
     problems += [f"it holds `{needle}`" for needle in ("x-amz-signature", "x-amz-credential", "secret_access_key", "access_key_id", "authorization")
                  if needle in text]
@@ -646,30 +691,45 @@ def receipt_problems(s, receipt: dict, message: str) -> list[str]:
     return problems
 
 
-def make_tag(s, name: str, commit: str, message: str) -> str:
-    """The annotated tag, in this repository only, pointing at the commit itself. A tag of that name left by an
-    earlier try that the remote does not hold is made again; one with this very message is kept. Its object id."""
-    existing = git(s, "rev-parse", "-q", "--verify", f"refs/tags/{name}").stdout.decode().strip()
-    if existing:
-        body = git(s, "cat-file", "tag", existing).stdout.decode(errors="replace").partition("\n\n")[2]
-        target = git(s, "rev-parse", f"{existing}^{{commit}}").stdout.decode().strip()
-        if body.rstrip("\n") == message.rstrip("\n") and target == commit:
-            return existing
-        git(s, "update-ref", "-d", f"refs/tags/{name}", existing)
+
+def make_tag(s, name: str, commit: str, message: str, kept: str | None = None) -> str:
+    """The annotated tag as an object of this repository, with no name here yet: a tag this repository has under
+    `refs/tags/` is then always one the remote took (`name_tag`), and a try whose push did not land leaves nothing
+    a reader could take for a record. An earlier try's object is kept when it says the same of the same commit.
+    Returns the object's id."""
+    if kept:
+        raw = git(s, "cat-file", "tag", kept)
+        head, _, body = raw.stdout.decode(errors="replace").partition("\n\n")
+        if raw.returncode == 0 and f"object {commit}\n" in head + "\n" and f"\ntag {name}\n" in head + "\n" and body.rstrip("\n") == message.rstrip("\n"):
+            return kept
     who = lambda key: jq(s, "config", "get", f"user.{key}").stdout.strip() or git(s, "config", "--get", f"user.{key}").stdout.decode().strip()
-    r = git(s, "-c", f"user.name={who('name') or 'in-the-loop'}", "-c", f"user.email={who('email') or 'in-the-loop@localhost'}",
-            "-c", "tag.gpgSign=false", "tag", "-a", "--no-sign", "--cleanup=verbatim", "-F", "-", name, commit, data=message.encode())
-    if r.returncode:
+    clean = lambda text, default: re.sub(r"[<>\n\r]", "", text).strip() or default
+    tagger = f"{clean(who('name'), 'in-the-loop')} <{clean(who('email'), 'in-the-loop@localhost')}> {int(time.time())} +0000"
+    r = git(s, "mktag", data=f"object {commit}\ntype commit\ntag {name}\ntagger {tagger}\n\n{message.rstrip(chr(10))}\n".encode())
+    made = r.stdout.decode().strip()
+    if r.returncode or not re.fullmatch(r"[0-9a-f]{40,64}", made):
         raise Blocked(f"the tag {name} could not be made: {r.stderr.decode(errors='replace').strip()[:300]}")
-    return git(s, "rev-parse", "-q", "--verify", f"refs/tags/{name}").stdout.decode().strip()
+    return made
 
 
-def push(s, head: str, base: str, tag: str, tag_object: str, main_too: bool = True) -> tuple[bool, str]:
+def name_tag(s, name: str, tag_object: str) -> None:
+    """Give the tag its name in this repository, once the remote is seen to hold exactly this object under it. A name
+    left here by something else gives way: the remote's is the record."""
+    if git(s, "rev-parse", "-q", "--verify", f"refs/tags/{name}").stdout.decode().strip() != tag_object:
+        git(s, "update-ref", f"refs/tags/{name}", tag_object)
+
+
+
+def push(s, head: str, base: str, tag: str, tag_object: str, main_too: bool = True) -> tuple[bool, str, dict | None]:
     """Move the remote's `main` from BASE to exactly HEAD and create the tag, in one atomic update: both or neither.
     `main` moves only if it is still at BASE, forward only, and the tag is made only if the remote has none of that
     name; nothing is forced, and `develop` is not touched. Whatever git answered, or did not, the remote is read
-    afterwards and its state is what counts. With `main_too` off only the tag is sent (the remote already holds the
-    commit as `main` and not the tag: a remote that took the two apart)."""
+    afterwards and its state is what counts: it is returned with the answer (None when it could not be read). With
+    `main_too` off only the tag is sent (the remote already holds the commit as `main` and not the tag: a remote
+    that took the two apart)."""
+    if main_too and (base == head or not is_ancestor(s, base, head)):
+        # The lease alone would let `main` go from BASE to a commit that does not hold it: asked here, whoever calls.
+        return False, f"{base[:12]} is not an earlier commit of {head[:12]}'s line: {MAIN} only ever moves forward, and nothing was sent", None
     refs = ([f"{head}:refs/heads/{MAIN}"] if main_too else []) + [f"{tag_object}:refs/tags/{tag}"]
     leases = ([f"--force-with-lease=refs/heads/{MAIN}:{base}"] if main_too else []) + [f"--force-with-lease=refs/tags/{tag}:"]
     try:
@@ -680,15 +740,58 @@ def push(s, head: str, base: str, tag: str, tag_object: str, main_too: bool = Tr
     try:
         there = observed(s, tag)
     except RuntimeError as e:
-        return False, f"{said or 'git push failed'}; and the remote could not be read to see what it holds: {e}"
+        return False, f"{said or 'git push failed'}; and the remote could not be read to see what it holds: {e}", None
     if there["main"] == head and there["tag"] == tag_object:
-        return True, "pushed" if r is not None and r.returncode == 0 else "the push's answer was lost or an error, and the remote holds the commit and the tag"
+        return True, "pushed" if r is not None and r.returncode == 0 else "the push's answer was lost or an error, and the remote holds the commit and the tag", there
     if there["main"] == head and there["tag"] is None:
         return False, (f"the remote's {MAIN} is at {head[:12]} and it has no tag {tag}: it took the two apart. The same command sends "
-                       f"the tag alone ({said[-200:] or 'no answer'})")
+                       f"the tag alone ({said[-200:] or 'no answer'})"), there
     if there["tag"] and there["tag"] != tag_object:
-        return False, f"the remote already has a tag {tag}, with another record ({there['tag'][:12]}): it is never written over"
-    return False, f"the remote's {MAIN} is at {(there['main'] or 'nothing')[:12]}, not {head[:12]}, and nothing was changed: {said[-300:] or 'git push failed'}"
+        return False, f"the remote already has a tag {tag}, with another record ({there['tag'][:12]}): it is never written over", there
+    return False, f"the remote's {MAIN} is at {(there['main'] or 'nothing')[:12]}, not {head[:12]}, and nothing was changed: {said[-300:] or 'git push failed'}", there
+
+
+def unblocked_cut(doc: dict, missing: set[tuple[str, str]]) -> tuple[str, int] | None:
+    """The newest commit of the range that owes none of what is open, and how many commits a promotion of it would
+    cover: the earlier cut that can still be offered when a later one is blocked. `missing` are the snapshots
+    (session, qualified digest) whose bytes are nowhere; the originals that are not verified are the inventory's.
+    A commit owes one of them when it names the snapshot, carries a trace line of the session or added the job's
+    result, and so does every commit after it. None when nothing of that kind is open, when every commit owes
+    something, or when an open original belongs to no job or session (it cannot be said which commits it holds up)."""
+    commits = {m["commit"]: m for m in doc["members"]["commits"]}
+    waiting = [o for o in doc["members"]["originals"] if o["bytes"] == OPEN]
+    if any(not o.get("job") and not o.get("session") for o in waiting):
+        return None
+    jobs, sessions = {o["job"] for o in waiting if o.get("job")}, {o["session"] for o in waiting if o.get("session")}
+    owing = {c for c, m in commits.items() if set(m["jobs"]) & jobs or set(m["legacy_trailers"]) & sessions
+             or any(sid in sessions or (sid, digest) in missing for sid, digest in m["trailers"])}
+    if not owing:
+        return None
+    children: dict[str, list[str]] = {}
+    for c, m in commits.items():
+        for parent in m["parents"]:
+            children.setdefault(parent, []).append(c)
+    stack = list(owing)
+    while stack:
+        for child in children.get(stack.pop(), []):
+            if child not in owing:
+                owing.add(child)
+                stack.append(child)
+    free = set(commits) - owing
+    if not free:
+        return None
+
+    def covers(commit: str) -> int:
+        seen, stack = set(), [commit]
+        while stack:
+            c = stack.pop()
+            if c in commits and c not in seen:
+                seen.add(c)
+                stack.extend(commits[c]["parents"])
+        return len(seen)
+    heads = sorted(c for c in free if not any(child in free for child in children.get(c, [])))
+    best = max(heads, key=covers)
+    return best, covers(best)
 
 
 def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, int]:
@@ -697,15 +800,17 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
     commits = promote.frozen(s, state["base"], state["commit"])
     plan = {"public": [], "withdrawn": [], "upload": [], "missing": []}
     locations = promote.WorkspaceLogs(s)
+    marks, nowhere = withheld_here(s, doc, locations), set()
     for t in doc["members"]["traces"]:
         sha = t["digest"].split(":", 1)[1]
         name = f"{t['session']}/{sha[:12]}"
-        if t["disposition"] in ("public", "withdrawn"):
-            plan[t["disposition"]].append(name)
+        if t["disposition"] in ("public", "withdrawn") or (t["session"], sha) in marks:
+            plan["public" if t["disposition"] == "public" else "withdrawn"].append(name)
             continue
         if log_at_hand(s, t["session"], sha, folder, locations):
             plan["upload"].append(name)
         else:
+            nowhere.add((t["session"], t["digest"]))
             plan["missing"].append(f"{name}: commit {t['first_commit'][:12]} points at it, it is published nowhere on record, and its bytes are in no "
                                    "workspace of this machine and not in the archive as this machine knows it (the store itself is asked "
                                    "when the promotion runs)")
@@ -721,9 +826,22 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
     if unlisted:
         extra.append(f"{unlisted} snapshot(s) are named by a commit and listed by no manifest of their session in this tree: they are found "
                      "by their digest, and the receipt counts them.")
+    if marks:
+        extra.append(f"{len(marks)} log(s) still to publish are marked withdrawn in a session's manifest in a workspace of this machine, and by "
+                     "no commit of the range: the promotion records each as withdrawn and does not publish it.")
+    if (plan["missing"] or orig["unverified"]) and (cut := unblocked_cut(doc, nowhere)):
+        about = next(m["summary"] for m in doc["members"]["commits"] if m["commit"] == cut[0])
+        extra.append(f"An earlier cut is not held up by the missing logs and unverified originals above: `{cut[0][:12]}` ({about}), "
+                     f"{cut[1]} of the {doc['expected']['commits']} commit(s). `sync.py release --rev {cut[0][:12]} --dry-run` shows it; "
+                     "promoting it leaves the rest for a later promotion.")
+    if doc.get("archive_note"):
+        extra.append(f"BLOCKS: what the private archive holds of this range cannot be established here ({doc['archive_note']}). A promotion "
+                     "is made on a machine that has the archive's journal.")
     extra.append(f"The record is the tag `{tag_name(state['commit'])}` on the commit: no commit is made on top, and `{DEVELOP}` is not touched.")
     decisions = [o for o in doc["open"] if o.startswith("decision ")]
-    return view + "\n".join(extra) + "\n", len(plan["missing"]) + len(orig["unverified"]) + len(decisions)
+    stale = [o for o in doc["open"] if "taken off the CDN" in o]
+    return view + "\n".join(extra) + "\n", (len(plan["missing"]) + len(orig["unverified"]) + len(decisions) + len(stale)
+                                             + bool(doc.get("archive_note")))
 
 
 def usage() -> int:
@@ -774,11 +892,27 @@ def _release(s, rev: str, dry: bool, skipped: str | None) -> int:
             return no(why)
     try:
         target = checkpoint.resolve(s, rev)
-        head = target["commit"]
-        there = observed(s, tag_name(head))
+        there = observed(s, tag_name(target["commit"]))
     except (ValueError, RuntimeError) as e:
         return no(str(e))
-    main, develop = there["main"], there["develop"]
+    if dry:
+        return _asked(s, target, there, True, skipped, started, no)
+    # One promotion at a time on this machine, from before its state is read until it ends: a second command never
+    # writes over the record of one at work. Another machine's meets the remote's lease.
+    releases(s).mkdir(parents=True, exist_ok=True)
+    lock = open(releases(s) / "lock", "w")
+    try:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return no("another promotion is at work on this machine: ask again when it has ended")
+        return _asked(s, target, there, False, skipped, started, no)
+    finally:
+        lock.close()
+
+
+def _asked(s, target: dict, there: dict, dry: bool, skipped: str | None, started: float, no) -> int:
+    head, main, develop = target["commit"], there["main"], there["develop"]
     if main is None:
         return no(f"{REMOTE} has no {MAIN}")
     if develop is None:
@@ -789,12 +923,16 @@ def _release(s, rev: str, dry: bool, skipped: str | None) -> int:
         return no(f"{REMOTE}'s {MAIN} or {DEVELOP} is at a commit this repository does not have: fetch first (`jj git fetch --remote {REMOTE}`)")
     earlier = [(p, d) for p in sorted(releases(s).glob("*.json")) if (d := _load(p)) and d.get("commit") == head and d.get("schema") == STATE_SCHEMA]
     if main == head or is_ancestor(s, head, main):
-        unfinished = next(((p, d) for p, d in earlier if d.get("stage") not in ("promoted", "superseded") and d.get("pushing")), None)
-        if main != head or unfinished is None or dry:
+        # `main` already holds the commit. A promotion of it by this machine whose push went out and whose record did
+        # not is finished from what the remote holds: the one whose tag the remote has, if there are several.
+        open_ = [(p, d) for p, d in earlier if d.get("stage") not in ("promoted", "superseded") and d.get("pushing")]
+        open_.sort(key=lambda found: found[1]["pushing"].get("tag_object") != there["tag"])
+        mine = bool(open_) and there["tag"] is not None and open_[0][1]["pushing"].get("tag_object") == there["tag"]
+        if dry or not open_ or not (mine or main == head):
             print(f"nothing to promote: {REMOTE}/{MAIN} ({main[:12]}) already holds {head[:12]}"
                   + (f", and the tag {tag_name(head)} records it" if there["tag_commit"] == head else ""))
             return 0
-        path, state = unfinished  # the push went out and its record did not: finish that release from what the remote holds
+        path, state = open_[0]
     else:
         if head != develop and not is_ancestor(s, head, develop):
             return no(f"{head[:12]} is not on {REMOTE}'s {DEVELOP} ({develop[:12]}): checkpoint it first (`sync.py checkpoint --rev ...`). "
@@ -807,6 +945,8 @@ def _release(s, rev: str, dry: bool, skipped: str | None) -> int:
                       "a tag is never written over, and this needs a person")
         path = state_path(s, main, head)
         state = _load(path)
+        if state is not None and (state.get("schema"), state.get("base"), state.get("commit")) != (STATE_SCHEMA, main, head):
+            return no(f"{path} is not the record of a promotion of {head[:12]} from {main[:12]}: it is left as it is, and needs a person")
         if state is None:
             state = {"schema": STATE_SCHEMA, "id": f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{head[:12]}", "base": main, "commit": head,
                      "tree": promote.tree_of(s, head), "stage": "frozen", "started": utc()}
@@ -828,34 +968,26 @@ def _release(s, rev: str, dry: bool, skipped: str | None) -> int:
     folder.mkdir(parents=True, exist_ok=True)
     s.atomic_write(folder / "review.md", view)
     save(s, path, state)
-    lock = open(releases(s) / "lock", "w")  # one promotion at a time on this machine; another machine's meets the remote's lease
     try:
+        _cut(s, path, state, folder, skipped, started, doc)
+    except promote.Blocked as e:
+        state["last_failure"] = {"at": utc(), "stage": state.get("stage"), "reason": str(e)}
+        save(s, path, state)
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            return no("another promotion is at work on this machine: ask again when it has ended")
-        try:
-            _cut(s, path, state, folder, skipped, started)
-        except promote.Blocked as e:
-            state["last_failure"] = {"at": utc(), "stage": state.get("stage"), "reason": str(e)}
-            save(s, path, state)
-            try:
-                where = observed(s, tag_name(head))["main"]
-            except RuntimeError:
-                where = None
-            print(f"not promoted: {e}\n{REMOTE}/{MAIN} is at {(where or 'a commit that could not be read')[:12]}. The promotion {state['id']} "
-                  f"is kept as it stands ({path}); the same command continues it", file=sys.stderr)
-            return 1
-        except Exception as e:  # a fault of the tools, not a refusal: the record still says where it stopped and why
-            state["last_failure"] = {"at": utc(), "stage": state.get("stage"), "reason": f"the command failed: {type(e).__name__}: {e}"[:500]}
-            save(s, path, state)
-            raise
-    finally:
-        lock.close()
+            where = observed(s, tag_name(head))["main"]
+        except RuntimeError:
+            where = None
+        print(f"not promoted: {e}\n{REMOTE}/{MAIN} is at {(where or 'a commit that could not be read')[:12]}. The promotion {state['id']} "
+              f"is kept as it stands ({path}); the same command continues it", file=sys.stderr)
+        return 1
+    except Exception as e:  # a fault of the tools, not a refusal: the record still says where it stopped and why
+        state["last_failure"] = {"at": utc(), "stage": state.get("stage"), "reason": f"the command failed: {type(e).__name__}: {e}"[:500]}
+        save(s, path, state)
+        raise
     return 0
 
 
-def _cut(s, path: Path, state: dict, folder: Path, skipped: str | None, started: float) -> None:
+def _cut(s, path: Path, state: dict, folder: Path, skipped: str | None, started: float, doc: dict | None = None) -> None:
     base, head, tag = state["base"], state["commit"], tag_name(state["commit"])
     timing, now = state.setdefault("timing_seconds", {}), {}
 
@@ -867,13 +999,43 @@ def _cut(s, path: Path, state: dict, folder: Path, skipped: str | None, started:
             now[name] = time.perf_counter() - t
             timing[name] = round(timing.get(name, 0) + now[name], 2)  # over every try; `now` is this command's alone
             save(s, path, state)
+
+    def holds(there: dict) -> bool:
+        return bool(there["main"]) and (there["main"] == head or is_ancestor(s, head, there["main"]))
     there = observed(s, tag)
-    if not (there["main"] == head and state.get("pushing")):
+    pushing = state.get("pushing") or {}
+    mine = bool(pushing) and there["tag"] is not None and there["tag"] == pushing.get("tag_object")
+    if pushing and there["main"] == head and there["tag"] not in (None, pushing.get("tag_object")):
+        # Another promotion of this very commit landed first, from another machine: its tag is the record.
+        state["stage"] = "superseded"
+        save(s, path, state)
+        raise Blocked(f"the remote's {MAIN} is at {head[:12]} and its tag {tag} is another promotion's record ({there['tag'][:12]}), "
+                      "not this one's: that promotion landed first and stands. What this one published and verified are facts, "
+                      "and there is nothing left to do")
+    if mine and not holds(there):
+        raise Blocked(f"the remote holds this promotion's tag {tag} and its {MAIN} is at {(there['main'] or 'nothing')[:12]}, which does not "
+                      f"hold {head[:12]}: this command does not mend that, and it needs a person")
+    if mine:
+        pass  # the push went out and its record did not: acknowledged below, from what the remote holds
+    elif pushing and there["main"] == head:
+        # The remote holds the commit as `main` and not the tag: it took the two apart, or the tag was removed.
+        done, how, there = step("push", lambda: push(s, head, base, tag, pushing["tag_object"], main_too=False))
+        if not done:
+            raise Blocked(how)
+    else:
+        if pushing:
+            state.pop("pushing")  # an intent the remote never took: nothing of it is there, and nothing is finished from it
+            save(s, path, state)
         if there["main"] != base:
             raise Blocked(f"{REMOTE}'s {MAIN} moved from {base[:12]} to {(there['main'] or 'nothing')[:12]} since this promotion froze its "
                           "set. What it published and verified stands; the same command works the range out again from where "
                           f"{MAIN} is now")
-        doc = inventory(s, base, head, test=None)
+        if there["tag"] is not None:
+            raise Blocked(f"{REMOTE} already has the tag {tag} and its {MAIN} is at {base[:12]}: a tag is never written over, and this needs a person")
+        doc = doc or inventory(s, base, head, test=None)
+        if marks := withheld_here(s, doc, promote.WorkspaceLogs(s)):
+            state["withheld_recorded"] = state.get("withheld_recorded", 0) + record_withheld(s, state, marks)
+            doc = inventory(s, base, head, test=None)
         work, before = step("publish", lambda: publish_pending(s, state, doc, folder)), state.get("work") or {}
         # Over every try of this promotion: a log an earlier try published is counted, and is not published again.
         state["work"] = {"to_publish": before.get("to_publish", work["to_publish"]),
@@ -882,6 +1044,11 @@ def _cut(s, path: Path, state: dict, folder: Path, skipped: str | None, started:
                          "workspace_adoptions": 0, "manifest_rewrites": 0, "return_merges": 0, "commits_made": 0}
         commits = promote.frozen(s, base, head)
         orig = step("originals", lambda: promote.originals(s, commits, head, settle=True))
+        if orig.get("note"):
+            # No journal, or one that could not be read: nothing was found unverified because nothing could be asked.
+            # Only an inventory that was actually read can say that a range owes nothing.
+            raise Blocked(f"what the private archive holds of the frozen set cannot be established here: {orig['note']}. A promotion is "
+                          "made on a machine that has the archive's journal (`python3 llm-dlc/tools/artifacts.py status`)")
         if orig["unverified"]:
             raise Blocked(f"{len(orig['unverified'])} original(s) of the frozen set are not verified in the private archive (run "
                           "`python3 llm-dlc/tools/transfers.py status`; the uploader works them under the host's budget):\n  "
@@ -908,34 +1075,31 @@ def _cut(s, path: Path, state: dict, folder: Path, skipped: str | None, started:
         if problems := receipt_problems(s, state["receipt"], message):
             state.pop("receipt")
             raise Blocked("the release's receipt is not one that may be published: " + "; ".join(problems))
-        state["tag"] = {"name": tag, "object": make_tag(s, tag, head, message)}
-        state["stage"] = "tagged here"
-        state["pushing"] = {"commit": head, "tag": tag, "tag_object": state["tag"]["object"], "at": utc()}  # on disk before the push
+        state["tag"] = {"name": tag, "object": make_tag(s, tag, head, message, (state.get("tag") or {}).get("object"))}
+        state["stage"] = "tag made"
+        state["pushing"] = pushing = {"commit": head, "tag": tag, "tag_object": state["tag"]["object"], "at": utc()}  # on disk before the push
         save(s, path, state)
-        done, how = step("push", lambda: push(s, head, base, tag, state["tag"]["object"]))
+        done, how, there = step("push", lambda: push(s, head, base, tag, pushing["tag_object"]))
         if not done:
+            if there is not None and there["main"] != head and there["tag"] != pushing["tag_object"]:
+                state.pop("pushing")  # the remote was read, and it took nothing of this push
+                save(s, path, state)
             raise Blocked(how)
         state["main"] = {"before": base, "after": head, "pushed": how, "at": utc()}
-    elif there["tag"] is None:
-        # The remote holds the commit as `main` and not the tag: it took the two apart, or the tag was removed.
-        done, how = step("push", lambda: push(s, head, base, tag, state["pushing"]["tag_object"], main_too=False))
-        if not done:
-            raise Blocked(how)
-    there = observed(s, tag)
-    if there["main"] == head and there["tag"] not in (None, state["pushing"]["tag_object"]):
-        # Another promotion of this very commit landed first, from another machine: its tag is the record.
-        state["stage"] = "superseded"
-        save(s, path, state)
-        raise Blocked(f"the remote's {MAIN} is at {head[:12]} and its tag {tag} is another promotion's record ({there['tag'][:12]}), "
-                      "not this one's: that promotion landed first and stands. What this one published and verified are facts, "
-                      "and there is nothing left to do")
-    if "main" not in state:  # the push went out and the command ended before this was written: say so, from the remote
-        state["main"] = {"before": base, "after": head, "at": utc(), "intended": state["pushing"]["at"],
-                         "pushed": "the push went out and the command ended before it was recorded: the remote holds the commit "
-                                   "and the tag, and this entry was written by the command that continued the promotion"}
-    if there["main"] != head or there["tag_commit"] != head:
+    # From here on the remote holds this promotion's tag: `main` was moved to the commit with it, in the same update.
+    pushing = state["pushing"]
+    if there is None or there["tag"] != pushing["tag_object"]:
+        there = observed(s, tag)
+    if there["tag"] != pushing["tag_object"] or there["tag_commit"] != head or not holds(there):
         raise Blocked(f"the remote's {MAIN} is at {(there['main'] or 'nothing')[:12]} and its tag {tag} at "
                       f"{(there['tag_commit'] or 'nothing')[:12]}: not the promotion this command recorded")
+    if "main" not in state:  # the push went out and the command ended before this was written: say so, from the remote
+        state["main"] = {"before": base, "after": head, "at": utc(), "intended": pushing["at"],
+                         "pushed": "the push went out and the command ended before it was recorded: the remote holds the commit "
+                                   "and the tag, and this entry was written by the command that continued the promotion"}
+    if there["main"] != head:
+        state["main"]["since"] = f"{MAIN} has moved on to {there['main'][:12]}, by a later promotion"
+    name_tag(s, tag, pushing["tag_object"])
     jq(s, "git", "import")
     checkpoint.ensure_immutable(s)
     state["main"]["observed"], state["develop_observed"] = there["main"], there["develop"]
@@ -947,6 +1111,7 @@ def _cut(s, path: Path, state: dict, folder: Path, skipped: str | None, started:
     s.atomic_write(folder / "receipt.json", json.dumps(state, indent=1) + "\n")
     promote.seal(s, folder / "receipt.json", "release-receipt", f"releases/{state['id']}/receipt.json",
                  {"id": state["id"], "base": base, "frozen": head, "candidate": None, "tree": state["tree"]}, wait=False)
+    shutil.rmtree(folder / "logs", ignore_errors=True)  # what the archive handed over to be published: it holds them
     work = state.get("work") or {}
     print(f"promoted: {REMOTE}/{MAIN} {base[:12]} -> {head[:12]}, the commit of {DEVELOP} itself ({state['receipt']['expected']['commits']} "
           f"commit(s), tree {state['tree'][:12]}), in {timing['eligible_cut_to_main']:.1f} s apart from tests")
@@ -959,9 +1124,14 @@ def _cut(s, path: Path, state: dict, folder: Path, skipped: str | None, started:
 # --------------------------------------------------------------------------- reading a release
 
 def release_tags(s) -> list[dict]:
-    """Every release tag this repository has: its name, its object, the commit it points at and the receipt its
-    message carries. A tag of that name that does not point at the commit its receipt and its name give is not one."""
-    r = git(s, "for-each-ref", "--format=%(refname:short)%00%(objectname)%00%(*objectname)%00%(contents)%00%01", f"refs/tags/{TAG_PREFIX}")
+    """Every release tag of this repository that can be a promotion's record: its name is the alpha prefix and the
+    commit it points at, that commit is `main` or an earlier commit of `main` as this repository last saw the
+    remote's, and its message carries a receipt for that commit under an id of the writer's form. The writer gives
+    a tag its name here only once the remote holds it (name_tag); every other arrives by a fetch. Its name, its
+    object, its commit and its receipt each. What a tag says is as good as the remote's protection of
+    `promotion-alpha/*`, which is the remote's setting."""
+    r = git(s, "for-each-ref", f"--merged=refs/remotes/{REMOTE}/{MAIN}", "--format=%(refname:short)%00%(objectname)%00%(*objectname)%00%(contents)%00%01",
+            f"refs/tags/{TAG_PREFIX}")
     out = []
     for entry in (r.stdout.decode(errors="replace").split("\0\x01") if r.returncode == 0 else []):
         fields = entry.lstrip("\n").split("\0", 3)
@@ -969,7 +1139,8 @@ def release_tags(s) -> list[dict]:
             continue
         name, obj, commit, message = fields
         receipt = read_receipt("\n" + message)
-        if receipt and commit and receipt.get("commit") == commit and name == tag_name(commit):
+        if (receipt and commit and receipt.get("commit") == commit and name == tag_name(commit) and ID_RE.fullmatch(str(receipt.get("id")))
+                and re.fullmatch(r"[0-9a-f]{40,64}", str(receipt.get("base")))):
             out.append({"tag": name, "object": obj, "commit": commit, "receipt": receipt})
     return sorted(out, key=lambda row: row["receipt"].get("decided", {}).get("at") or "")
 
@@ -986,8 +1157,8 @@ def released(s) -> dict[tuple[str, str], dict]:
         entry = index.get(row["object"])
         if entry is None:
             base, commit = row["receipt"].get("base"), row["commit"]
-            if not (base and have(s, base) and have(s, commit)):
-                continue  # a clone that does not reach the range: nothing is said of it
+            if not (base and have(s, base) and have(s, commit) and is_ancestor(s, base, commit)):
+                continue  # a clone that does not reach the range, or a receipt whose range is none: nothing is said of it
             trailers = sorted({(sid, digest) for c in commit_rows(s, frozen_range(s, base, commit)) for sid, digest in c["trailers"]})
             entry = index[row["object"]] = {"tag": row["tag"], "traces": [list(pair) for pair in trailers]}
             changed = True
@@ -1027,7 +1198,7 @@ def published_urls(s) -> dict[tuple[str, str], str]:
         pair = (sid, digest.split(":", 1)[1])
         if fact["disposition"] == "public" and fact.get("url"):
             out[pair] = fact["url"]
-        elif fact["disposition"] == "withdrawn":
+        else:  # withdrawn, or taken off the CDN: the latest fact stands, over a tag too
             out.pop(pair, None)
     _PUBLISHED[key] = (stamp, out, tagged)
     return out

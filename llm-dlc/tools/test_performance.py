@@ -2022,6 +2022,21 @@ class Uploads(unittest.TestCase):
             self.assertEqual(self.outcome(sync.cmd_upload, LLM_TRACES_UPLOAD_JOBS=jobs, LLM_TRACES_PUT_JOBS=puts),
                              expected, (jobs, puts))
 
+    def test_a_log_on_record_as_withdrawn_is_sent_by_no_upload_whatever_this_manifest_says(self):
+        logs = self.fixture()
+        kept_back = logs["clean"][0]
+        # Withheld in another workspace of the machine: this checkout's manifest says nothing of it, the fact does.
+        promotion.record_publication(sync, "s1", kept_back, "withdrawn", reason="it may name a customer", occurrence="made-up")
+        code, out, err = self.run_upload(sync.cmd_upload)
+        self.assertTrue(any("on record as withdrawn on this machine and are not uploaded" in line and kept_back[:12] in line for line in out), out)
+        self.assertNotIn(sync.log_url("s1", kept_back), self.cdn)
+        self.assertIn(sync.log_url("s1", logs["clean"][1]), self.cdn)  # the others went out as before
+        self.assertIsNone(sync.all_manifests()["s1"]["logs"][kept_back].get("url"))
+        # And the uploader itself refuses it, whoever asks.
+        with self.assertRaisesRegex(RuntimeError, "on record as withdrawn"):
+            sync.Uploader(MadeUpRedactor())("s1", kept_back)
+        self.assertNotIn(sync.log_url("s1", kept_back), self.cdn)
+
     def test_a_push_uploads_the_current_log_of_a_session_that_made_no_commit(self):
         empty = sync.store_log("s3", b"")["sha256"]
         sync.save_manifest("s3", {"schema": sync.SCHEMA, "commits": [], "subagents": [],

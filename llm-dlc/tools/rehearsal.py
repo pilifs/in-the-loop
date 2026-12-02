@@ -46,6 +46,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+import types
 import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
@@ -155,7 +156,15 @@ def seed(s, root: Path, base: str, head: str) -> dict:
         seeded["journal"] = copy_sqlite(artifacts.home() / "journal.sqlite", root / "originals" / "journal.sqlite")
     doc = promotion.inventory(s, base, head, archive=False, test=None)
     locations, bucket = promote.WorkspaceLogs(s), root / "store" / artifacts.BUCKETS["ordinary"]
+    # A log that a workspace of this machine marks as withdrawn: the promotion records that and sends nothing, and a
+    # clone has no other workspace to find the mark in. It is written into the rehearsal's facts, never this machine's.
+    marks = promotion.withheld_here(s, doc, locations)
+    scratch = types.SimpleNamespace(STATE=state, REDACTION_POLICY=s.REDACTION_POLICY)
+    for (sid, sha), mark in sorted(marks.items()):
+        promotion.record_publication(scratch, sid, sha, "withdrawn", reason=mark["reason"], occurrence=mark["occurrence"], basis="inferred",
+                                     inferred_from=f"the session's manifest in the workspace {Path(mark['where']).name}", by="the rehearsal's seeding")
     pending = [(t["session"], t["digest"].split(":", 1)[1]) for t in doc["members"]["traces"] if t["disposition"] == "pending"]
+    pending = [pair for pair in pending if pair not in marks]
     for sid, sha in pending:
         path, where = promotion.log_source(s, sid, sha, root / "seed", locations)
         if path is None:
@@ -165,7 +174,9 @@ def seed(s, root: Path, base: str, head: str) -> dict:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
         seeded["logs"][where.split(" (")[0]] = seeded["logs"].get(where.split(" (")[0], 0) + 1
-    seeded.update(expected=doc["expected"], pending=len(pending), traces=doc["held"]["traces"])
+    # What the promotion would have its uploader finish first: the rehearsal uploads nothing real, so it stops at these.
+    waiting = promote.originals(s, promote.frozen(s, base, head), head)["unverified"] if seeded["journal"] else []
+    seeded.update(expected=doc["expected"], pending=len(pending), traces=doc["held"]["traces"], originals_waiting=len(waiting), withheld=len(marks))
     return seeded
 
 
@@ -308,7 +319,7 @@ def _rehearse(s, rev: str, base_rev: str | None, keep: bool) -> int:
         except (RuntimeError, OSError, sqlite3.Error, subprocess.TimeoutExpired) as e:
             record["result"] = f"not run: {e}"[:500]
             return no(str(e))
-        record["seeded"], record["expected"] = {k: seeded[k] for k in ("facts", "decided", "detections", "journal", "logs", "missing", "pending")}, seeded["expected"]
+        record["seeded"], record["expected"] = {k: seeded[k] for k in ("facts", "decided", "detections", "journal", "logs", "missing", "pending", "originals_waiting", "withheld")}, seeded["expected"]
         print(f"  remote: a bare repository, {MAIN} at {base[:12]} ({'as --base names it' if given else f'where {REMOTE} has it, {asked}'}), "
               f"{DEVELOP} at {develop[:12]}"
               + ("" if on_develop else f" ({head[:12]} is not on {REMOTE}'s {DEVELOP}: the promotion itself wants it checkpointed first)"))
@@ -316,7 +327,13 @@ def _rehearse(s, rev: str, base_rev: str | None, keep: bool) -> int:
         print(f"  seeded: {seeded['facts']} file(s) of recorded facts, {seeded['decided']} of recorded decisions, {'the' if seeded['detections'] else 'no'} detection store, "
               f"{'the' if seeded['journal'] else 'no'} journal of the private archive; {seeded['pending']} log(s) to publish"
               + (": " + ", ".join(f"{n} from {src}" for src, n in sorted(seeded["logs"].items())) if seeded["logs"] else "")
-              + (f"; {len(seeded['missing'])} found nowhere" if seeded["missing"] else ""), flush=True)
+              + (f"; {len(seeded['missing'])} found nowhere" if seeded["missing"] else "")
+              + (f"; {seeded['withheld']} marked withdrawn in a workspace here, which the promotion records and does not publish" if seeded["withheld"] else ""),
+              flush=True)
+        if seeded["originals_waiting"]:
+            print(f"  {seeded['originals_waiting']} original(s) of the range are not verified in the private archive yet. The promotion has its "
+                  "uploader finish those first; the rehearsal uploads nothing real, so it will stop at them (`python3 "
+                  "llm-dlc/tools/transfers.py status` says where they are; rehearse again when they are verified)", flush=True)
         prepared = time.perf_counter()
         code = run_writer(s, checkout, head, environment(root, ident), root / "output.log")
         ended = time.perf_counter()

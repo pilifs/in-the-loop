@@ -112,6 +112,35 @@ changes. `promotion.decision_lag` reads from them how long a sealed log waited f
 - **The first sealing queued every published log** (above, under the decisions): 2,178 logs, about 8 GB as
   stored, which the budgeted uploader has since worked off.
 
+## What an independent review of the writer found
+
+Before the second cycle built anything, a reviewer with no part in writing the writer read `promotion.py` and what it
+calls, with the contract and nothing else: an agent of the same model, given the code and the question, and no
+summary of what the author thought of it. It found no way to move `main` wrongly, write over a tag or write
+`develop`. It found these, each confirmed against the code, fixed, and now a test (`test_promotion.py`, *what an
+independent review of the writer found*):
+
+| Finding | What would have happened | Now |
+| --- | --- | --- |
+| A log withheld by a person was published by a release | `review withhold`, `delegate withhold` and `mask` wrote `withdrawn` into the workspace's manifest and nowhere else. A promotion reads the commit, never a working copy, so until that manifest change was itself in the promoted commit, the log was `pending` and was uploaded. The earlier writer had the same gap since it began building in a workspace of its own | Withholding records a publication fact for the machine. A promotion also takes a `withdrawn` mark in any workspace's manifest as a withdrawal and records it. The uploader refuses a log on record as withdrawn, whichever command asks |
+| `unpublish` with no reason was undone by the readers | Only a withdrawal with a reason was recorded. The fact of the upload stayed the latest, so every reader of the manifest got the URL back, `upload` and `release render` wrote it down again, the log was never sent again, and a later receipt counted a log that returns 404 | It records `unpublished`; the latest fact stands, and the log is open in the inventory until published again or withdrawn |
+| A withdrawal landed from another machine lost to this machine's fact of the upload | The inventory asked the `public` fact before the manifest's `withdrawn`: the receipt omitted the withdrawal | A withdrawal anywhere on record stands over a publication |
+| Readers trusted any local `promotion-alpha/*` tag | The tag was made in this repository before the push. A push that failed left it behind, and `release show` and `release render` read it as a promotion that never happened; on the superseded path this machine kept reading its own unpushed receipt; a tag on a commit that was never `main` made every log of its range read as public | The tag is an object with no name here until the remote holds it. A tag counts as a record only on `main` or an earlier commit of it, with a receipt for that commit, an id of the writer's form and a base that is an earlier commit |
+| The originals check passed when the archive could not be asked | With no journal, or one that could not be opened, nothing was found unverified because nothing was asked; sealing the inventory then started a journal, and `main` moved with a receipt that said "none recorded" | It blocks: only an inventory that was read says a range owes nothing |
+| A push intent outlived a push that failed | If `main` later reached the commit by another route, the next command sent the stale tag alone, with the old base | The intent is dropped when the remote is seen to have taken nothing |
+| A landed promotion was never acknowledged if `main` moved on before the rerun | "nothing to promote", and its receipt was never written or sealed | Acknowledged from the remote's tag |
+| A second command wrote over the state of one at work | The lock was taken after the state was read and saved | The lock comes first; a state file that is another promotion's is refused |
+| The lease alone allows a sideways move | Nothing reached it, since every path checked ancestry first, but the push itself did not ask | The push refuses a base that is not an earlier commit of the head |
+| The receipt said `passed: true` under `--skip-tests` | A reader of the JSON alone was told the tests passed | `passed` is false, with the reason |
+| About 560 withdrawn logs would overflow the tag | The range would be blocked for good after its logs were already public | The bound is on the record apart from that list; the whole message may be 4 MiB |
+
+One more came out of testing the fixes: every upload pass of the private archive left its workers' journal
+connections to the collector, because each was opened for its own thread and the pass's close was refused and the
+refusal passed over (`artifacts._fan`). They are closed now.
+
+What the review did not change: a log with a finding nobody has decided on (`needs-a-person`) is still published
+with a warning, as it was by the earlier writer. Making it wait is the fourth item of VF-100, and a person's to decide.
+
 ## The new writer
 
 `python3 llm-dlc/tools/sync.py release --rev REV` moves `origin`'s `main` forward to exactly `REV` and creates the

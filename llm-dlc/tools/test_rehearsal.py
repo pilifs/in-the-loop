@@ -19,6 +19,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
+import artifacts
 import promotion
 import rehearsal
 import sync
@@ -98,6 +99,17 @@ class Rehearsal(Promotion):
         for m in mine:
             m.start()
             self.addCleanup(m.stop)
+        artifacts.Archive().close()  # a machine at work has an archive: a promotion, and so its rehearsal, is made where its journal is
+
+    def checkpointed(self, rev="@-"):
+        """A checkpoint, and the archive's uploader after it: the checkpoint's receipt is verified before anyone asks."""
+        head = super().checkpointed(rev)
+        archive = artifacts.Archive()
+        try:
+            archive.upload()
+        finally:
+            archive.close()
+        return head
 
     def writer(self, s, checkout, head, env, log):
         out = io.StringIO()
@@ -155,6 +167,7 @@ class Rehearsal(Promotion):
         self.assertEqual((all(record["checks"].values()), len(record["checks"])), (True, 5))
         self.assertEqual((record["seeded"]["pending"], record["seeded"]["logs"], record["seeded"]["missing"]), (1, {"this checkout": 1}, []))
         self.assertEqual((record["seeded"]["decided"], record["seeded"]["facts"]), (1, 1))  # the person's record; the checkpoint's bindings
+        self.assertEqual((record["seeded"]["journal"], record["receipt"]["held"]["originals"]), (True, {"verified": 1}))  # the checkpoint's receipt, from the copy of the journal
         # The clean clone had no log: the writer took it from the stand-in archive by its digest, and published it once.
         work = record["work"]
         self.assertEqual((work["published"], work["from"], work["workspace_adoptions"], work["manifest_rewrites"], work["commits_made"]),
@@ -176,6 +189,22 @@ class Rehearsal(Promotion):
         self.assertEqual([r["id"] for r in promotion.pilot(sync)["rehearsals"]], [record["id"]])
         # The real promotion afterwards starts from nothing the rehearsal left: the log is still to publish.
         self.assertEqual(promotion.inventory(sync, base, head, archive=False, test=None)["held"]["traces"], {"pending": 1})
+
+    @cost("tool")
+    def test_a_log_withheld_in_a_workspace_here_is_not_published_by_the_rehearsal_either(self):
+        base = self.remote_ref("main")
+        self.traced("A slice", {"lib/b.txt": "two\n"})
+        head = self.checkpointed()
+        self.tools()
+        m = json.loads(sync.manifest_path(SESSION).read_text())  # withheld since, in this workspace's manifest and no commit
+        m["logs"][LOG].update(withdrawn="withheld before publication by a person: it may name a customer", withheldOccurrence="20261202T000000Z-" + "0" * 16)
+        sync.manifest_path(SESSION).write_text(json.dumps(m))
+        status, out, err = self.rehearse("--rev", head)
+        self.assertEqual(status, 0, err + out + "".join(self.outputs))
+        record = self.record()
+        self.assertEqual((record["seeded"]["withheld"], record["seeded"]["pending"], record["work"]["published"]), (1, 0, 0))
+        self.assertEqual((record["receipt"]["withdrawn"], record["receipt"]["held"]["trace_logs"]), ([f"{SESSION}/sha256:{LOG}"], {"withdrawn": 1}))
+        self.untouched(base, head, head)  # the mark became a fact of the rehearsal, not of this machine
 
     @cost("tool")
     def test_a_rehearsal_that_is_blocked_says_why_and_its_folder_is_removed(self):
