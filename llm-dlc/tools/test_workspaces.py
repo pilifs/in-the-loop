@@ -235,8 +235,18 @@ class Workspaces(unittest.TestCase):
             self.assertEqual(sync.seal_logs("session-p", m, own), 0)  # a published log is served from its URL: no second copy
             mine = sync.load_manifest("session-b")
             self.assertEqual(sync.seal_logs("session-b", mine, b / "a-test's-transcript.jsonl"), 0)  # not a client's session: none of the archive's
-            self.assertEqual(sync.seal_logs("session-b", mine, own), 1)  # as its commit does
-            self.assertEqual(sync.seal_logs("session-b", mine, own), 0)  # once
+            redact = sync.Redactor()
+            self.assertEqual(sync.seal_logs("session-b", mine, own, redact), 1)  # as its commit does
+            self.assertEqual(sync.seal_logs("session-b", mine, own, redact), 0)  # once
+            # Judged as it was sealed: what the rules make of it is on record at once, and the check that follows
+            # (and any later reader on this machine) finds the scan and makes none.
+            import promotion
+            judged = [(r["session"], r["digest"], r["state"]) for r in promotion._read(sync, "decisions.jsonl")]
+            self.assertEqual(judged, [("session-b", f"sha256:{sha}", "eligible")])
+            self.assertEqual(promotion.decision_lag(sync)["within_a_minute"], 1.0)
+            later = sync.Redactor()
+            with mock.patch.object(later, "raw_hits", side_effect=AssertionError("scanned again")):
+                sync.ScanCache(later, sync.STATE / sync.SCAN_CACHE.name).hits("session-b", sha, data)
             self.line_b = self.traced("B's change", "session-b", sha)
         with self.at(self.a):
             self.run_jj("workspace", "forget", "b")

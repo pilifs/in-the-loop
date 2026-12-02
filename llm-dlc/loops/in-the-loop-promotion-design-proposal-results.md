@@ -93,9 +93,9 @@ bytes are read:
   and nothing stale can authorize a publication, since a publication reads the detection under the rules in use and
   the decisions in force when it happens.
 
-`check` now records what it made of each log that is not public yet (`eligible`, `needs-a-person`, `refused`) as a
-fact with its time, once, and again only when the state changes. `promotion.decision_lag` reads from them how long a
-sealed log waited for its first decision.
+What the rules and the decisions in force make of a log that is not public yet (`eligible`, `needs-a-person`,
+`refused`) is recorded as a fact with its time when the log is sealed, and again by `check` only when the state
+changes. `promotion.decision_lag` reads from them how long a sealed log waited for its first decision.
 
 ## What went wrong on the way
 
@@ -169,7 +169,7 @@ day the budget went in:
 | Retries by cause | 42 puts failed in transport (39 connection resets, 3 TLS errors) of 5,051, under 1%; each was asked of the store first and retried with backoff. 804 objects needed a second attempt, 28 a third or more, the most seven. None reached the ceiling |
 | Seal to verified custody | p50 3 s, p95 2,974 s over 13,343 objects: the p95 is the backlog waiting its turn behind two writes |
 | Pending bytes by age | 0: nothing waits |
-| Seal to redaction decision | 7 logs, p50 4,343 s: all seven were sealed before decisions were recorded (the recording came about 70 minutes later in this run), so this is the age of the feature, not a lag. A commit made since seals and judges in one command; the number to watch is the next days' |
+| Seal to redaction decision | Three stages of one day. The seven logs sealed before decisions were recorded show the age of the feature (p50 4,343 s), not a lag. The two commits made next recorded the decision in the check at the end of `sync.py commit`: 211 s and 212 s after the seal, which is the length of a commit on this repository's 599 sessions, and over the one-minute target. A log is now judged as it is sealed (`sync.judge_sealed`: the same scan, kept in the detection store for the check that follows), and the commits after that give the number to watch (`sync.py release pilot`) |
 | Eligible cut to `main` | none measured: no promotion was made |
 | Interventions by hand | 0. No case reached `transfers.py attention` |
 

@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T14:42:11.835Z",
-  "duration_seconds": 9401,
+  "ended": "2026-12-02T14:51:56.163Z",
+  "duration_seconds": 9985,
   "stats": {
-    "turns": 3,
-    "api_calls": 288,
-    "tool_calls": 298,
+    "turns": 4,
+    "api_calls": 296,
+    "tool_calls": 305,
     "tool_errors": 3,
     "compactions": 1,
     "peak_context_tokens": 563031,
     "usage": {
-      "input_tokens": 578,
-      "output_tokens": 433468,
-      "cache_read_input_tokens": 92137007,
-      "cache_creation_input_tokens": 1002770
+      "input_tokens": 596,
+      "output_tokens": 442475,
+      "cache_read_input_tokens": 95925613,
+      "cache_creation_input_tokens": 1014479
     }
   },
   "tools": {
-    "Bash": 267,
+    "Bash": 274,
     "Read": 25,
     "Write": 5,
     "ToolSearch": 1
@@ -59,24 +59,24 @@
     {
       "index": 1,
       "started": "2026-12-02T13:39:34.350Z",
-      "ended": "2026-12-02T14:42:11.835Z",
-      "turns": 2,
-      "api_calls": 163,
+      "ended": "2026-12-02T14:51:56.163Z",
+      "turns": 3,
+      "api_calls": 171,
       "usage": {
-        "input_tokens": 328,
-        "output_tokens": 222261,
-        "cache_read_input_tokens": 45536854,
-        "cache_creation_input_tokens": 451578
+        "input_tokens": 346,
+        "output_tokens": 231268,
+        "cache_read_input_tokens": 49325460,
+        "cache_creation_input_tokens": 463287
       },
-      "peak_context_tokens": 466856
+      "peak_context_tokens": 478565
     }
   ],
   "log": {
-    "sha256": "cfadbdce19114ab6b400fce58ebd0366111a3546b676401b4e3fa485f38d91a1",
-    "bytes": 8100549,
-    "lines": 2671,
-    "gzip_bytes": 1444283,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/cfadbdce19114ab6b400fce58ebd0366111a3546b676401b4e3fa485f38d91a1.jsonl.gz"
+    "sha256": "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea",
+    "bytes": 8215904,
+    "lines": 2737,
+    "gzip_bytes": 1457326,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -127,6 +127,14 @@
       "summary": "Move main to the commit of develop itself, with an alpha tag as its record",
       "body": "Increment 3 of the promotion design (llm-dlc/loops/in-the-loop-promotion-design-proposal.md) and the user's decision of 2026-12-02 that main becomes the selected develop commit. python3 llm-dlc/tools/sync.py release --rev REV moves origin's main forward to exactly REV, a commit already on develop, and creates the annotated tag promotion-alpha/<commit> on it, in one atomic push with a lease on each ref: main moves only if it is where the promotion found it, the tag is made only if the remote has none of that name, and develop is not written. Nothing is committed on top and nothing merged back. It reads no working copy and changes no workspace: the logs the frozen commits name are published from the bytes already sealed (this checkout, the archive by digest, another workspace as recovery), read under the rules and decisions in force from the detection store, through the host's transfer budget, each recorded as a fact; originals are settled as before; a passed default run must cover the commit's own tree (run in the promotions' workspace when none does; --skip-tests is the user's and is written into the tag); the closed inventory is sealed and verified in the store before main moves. The tag's message says it is an alpha release tag and carries a small public receipt, scanned before the tag exists. A lost answer, a command killed after the remote took the update, a remote that took main without the tag, a competing promotion and another machine's promotion of the same commit are each settled by reading the remote. The module is promotion.py (renamed from release.py, a name the register of retired tools holds); it also keeps the release inventory and its facts.\n\nReaders: sync.py release show prints the record of the promotion that made a commit main, from the tag or from the earlier writer's summary in the tree; every reader of a manifest sees a log's URL from the manifest, a publication fact or a release tag (sync.with_publications); sync.py release render writes the pages from what is on record as an ordinary change; release pilot prints the trial's measurements. The earlier writer, sync.py promote, and its readers keep working until the user has made the first promotion with this one. llm-dlc/specification.md (Promotions), ARCHITECTURE.md, CLAUDE.md, the operating notes and the README say so. No real promotion was made: main was not moved and no tag was pushed.\n\nVerified against a stand-in bare remote, a folder CDN and a folder store only: test_promotion.py, 14 tests of the writer (a warmed cut from a clean checkout with 0 uploads, scans, adoptions, manifest rewrites, commits and merges; logs published once, from the archive by digest when the workspace is gone; a rule change before the upload refused; a withdrawn log; killed after the push; main without the tag; a competing promotion; a newer develop commit; the gate and a skip; a receipt holding a made-up credential; the earlier writer afterwards; rendering). On the real repository only the dry run of the live cut ran (5 commits, 6 logs to publish, no blocker, 8 s, nothing written) and release show, which reads the real main's record. Also: a transfer's time is now taken before its slot is released, since the report had counted a third write in flight for the millisecond between. The tests of every changed file pass (test_costs.py run --changed: 44 of 45, then test_performance.py, 117 tests, after its upload tests were given a clean record of publications between runs).",
       "log_sha256": "cfadbdce19114ab6b400fce58ebd0366111a3546b676401b4e3fa485f38d91a1"
+    },
+    {
+      "change_id": "rzxopwvqwwkuklmwzpkymmqnnuuromvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a log's redaction decision when it is sealed, not at the commit's end",
+      "body": "The pilot of the promotion design (llm-dlc/loops/in-the-loop-promotion-design-proposal.md) asks how long a sealed log waits for its first redaction decision, with a target of a minute. The decision was recorded by the check at the end of sync.py commit, so the first two commits measured 211 s and 212 s: the length of a commit on this repository's 599 sessions, not the time a scan takes. sync.judge_sealed now reads each log as seal_logs seals it, under the same rules and the decisions in force, and records what it made of it (eligible, needs-a-person, refused) at once. What it finds goes into the detection store, so the check that follows finds the scan and makes none. It decides and authorizes nothing: a publication still reads the detection and the decisions when it happens.\n\nVerified: test_workspaces.py now seals a log with a redactor and finds its decision on record at once, within a minute by decision_lag, and a later reader that would fail on any scan. The tests of every changed file pass (test_costs.py run --changed: 36 of 36). The specification and the run's results page say what changed and give the three stages of the day's measurements.",
+      "log_sha256": "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea"
     }
   ],
   "logs": {
@@ -140,6 +148,12 @@
       "bytes": 5230686,
       "lines": 1418,
       "gzip_bytes": 1045406,
+      "url": null
+    },
+    "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea": {
+      "bytes": 8215904,
+      "lines": 2737,
+      "gzip_bytes": 1457326,
       "url": null
     },
     "9386a653067dfa68947b82bb6470319c40395036d5aededc681cf38140c93138": {

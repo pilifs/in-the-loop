@@ -2621,7 +2621,7 @@ def process(transcript: Path, redact: Redactor, status: str, live: bool, current
     finalize_logs(sid, m)
     if not render or publishing:  # a commit is being made: what its tree's manifest names leaves with it
         with perf.phase("seal logs"):
-            seal_logs(sid, m, transcript)
+            seal_logs(sid, m, transcript, redact)
     with perf.phase("summary and metrics"):
         if render or not summary_path(sid).exists():
             render_summary(sid, m, entries, m.get("workspace") or redact.string(str(REPO)))
@@ -3019,7 +3019,28 @@ def seal_transcripts(transcripts: list[Path]) -> None:
         log(traceback.format_exc())
 
 
-def seal_logs(sid: str, m: dict, transcript: Path) -> int:
+def judge_sealed(sid: str, logs: list[tuple[str, Path]], redact: Redactor) -> None:
+    """What the rules and the decisions in force make of each log just sealed, recorded at once as a fact
+    (promotion.record_decisions): `eligible`, `needs-a-person` or `refused`. It is the reading `check` makes at the
+    end of the commit, made when the log is sealed, so a log's first decision is seconds after its sealing and not
+    the length of the commit behind it (211 s on this repository's 599 sessions, on 2026-12-02). What it finds goes
+    into the detection store, where that check and every later reader find it: the log is scanned once. It decides
+    nothing and authorizes nothing, and counts no finding as left out for the commit's notes."""
+    import promotion  # llm-dlc/tools/promotion.py
+    scans, skipped, decided = ScanCache(redact, STATE / SCAN_CACHE.name), redact.skipped.copy(), {}
+    try:
+        for sha, path in logs:
+            data = decompress(path.read_bytes())
+            if sha256(data) != sha:
+                continue
+            found = scans.hits(sid, sha, data)
+            decided[sid, sha] = "refused" if redact.cached_leaks(found) else "needs-a-person" if redact.cached_review(found) else "eligible"
+    finally:
+        redact.skipped = skipped
+    promotion.record_decisions(sys.modules[__name__], decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
+
+
+def seal_logs(sid: str, m: dict, transcript: Path, redact: Redactor | None = None) -> int:
     """Hand the redacted logs a session's manifest names to the private archive (artifacts.py, `trace-log`, the
     ordinary class), each under the digest its commits name it by, when a commit is made: the snapshot a trailer
     points at then no longer exists in the committing workspace alone. `adopt-logs`, a landing and a promotion find
@@ -3042,7 +3063,7 @@ def seal_logs(sid: str, m: dict, transcript: Path) -> int:
         todo = [(sha, path) for sha, path in todo if path.exists()]
         if not todo:
             return 0
-        sealed, archive = 0, artifacts.Archive()
+        sealed, fresh, archive = 0, [], artifacts.Archive()
         try:
             for sha, path in todo:
                 if archive.db.execute("SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone():
@@ -3050,11 +3071,15 @@ def seal_logs(sid: str, m: dict, transcript: Path) -> int:
                 archive.seal_log(path, sha, f"llm-dlc/traces/{sid}/logs/{sha}.jsonl.gz", session=sid,
                                  notes={"stage": "sealed when a commit named it", "workspace": REPO.name})
                 sealed += 1
+                fresh.append((sha, path))
         finally:
             archive.close()
         perf.count("trace logs sealed", sealed)
         if sealed:
             artifacts.kick()
+        if fresh and redact is not None:
+            with perf.phase("judge sealed logs"):
+                judge_sealed(sid, fresh, redact)
         return sealed
     except Exception:
         log(traceback.format_exc())
