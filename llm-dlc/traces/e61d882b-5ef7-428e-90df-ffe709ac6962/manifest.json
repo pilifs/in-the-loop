@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "open",
+  "status": "ended",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,37 +12,37 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-02T12:00:35.609Z",
-  "duration_seconds": 1293772,
+  "ended": "2026-12-02T19:04:06.184Z",
+  "duration_seconds": 1319183,
   "stats": {
-    "turns": 459,
-    "api_calls": 4856,
-    "tool_calls": 4268,
-    "tool_errors": 36,
+    "turns": 464,
+    "api_calls": 4948,
+    "tool_calls": 4343,
+    "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111061,
-      "output_tokens": 3009115,
-      "cache_read_input_tokens": 1676488485,
-      "cache_creation_input_tokens": 9600463
+      "input_tokens": 111287,
+      "output_tokens": 3069635,
+      "cache_read_input_tokens": 1698054458,
+      "cache_creation_input_tokens": 9712326
     }
   },
   "tools": {
-    "Bash": 3790,
+    "Bash": 3861,
     "SendMessage": 170,
     "Edit": 92,
     "Read": 69,
-    "Write": 52,
-    "ToolSearch": 30,
-    "CronCreate": 11,
+    "Write": 53,
+    "ToolSearch": 31,
+    "CronCreate": 12,
     "AskUserQuestion": 10,
     "CronDelete": 10,
     "ListAgents": 10,
     "Agent": 7,
     "TaskStop": 6,
+    "CronList": 4,
     "Monitor": 4,
-    "CronList": 3,
     "PushNotification": 1,
     "Skill": 1,
     "WebFetch": 1,
@@ -56,6 +56,7 @@
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
     "~/.cache/in-the-loop/advisor/domain-prompt-scaffold-first.md",
+    "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/.cache/in-the-loop/advisor/setup-mechanics-handoff.md",
     "~/.cache/in-the-loop/advisor/vf-inherited-session-context.md",
     "~/.cache/in-the-loop/advisor/vf-manifest-merge-back.md",
@@ -357,24 +358,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-02T12:00:35.609Z",
-      "turns": 7,
-      "api_calls": 72,
+      "ended": "2026-12-02T19:04:06.184Z",
+      "turns": 12,
+      "api_calls": 164,
       "usage": {
-        "input_tokens": 158,
-        "output_tokens": 52206,
-        "cache_read_input_tokens": 9235427,
-        "cache_creation_input_tokens": 151674
+        "input_tokens": 384,
+        "output_tokens": 112726,
+        "cache_read_input_tokens": 30801400,
+        "cache_creation_input_tokens": 263537
       },
-      "peak_context_tokens": 179036
+      "peak_context_tokens": 291398
     }
   ],
   "log": {
-    "sha256": "e1e616f9f2756d58386990d6227c4b92150139c2ae552b408858b15a2513e54d",
-    "bytes": 83624464,
-    "lines": 40522,
-    "gzip_bytes": 13982901,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e1e616f9f2756d58386990d6227c4b92150139c2ae552b408858b15a2513e54d.jsonl.gz"
+    "sha256": "3aa7037d5d30a0b08500421d02897fc5ab9a6e44db1a9eaca2df1d68bea39b60",
+    "bytes": 84757322,
+    "lines": 41242,
+    "gzip_bytes": 14145867,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/3aa7037d5d30a0b08500421d02897fc5ab9a6e44db1a9eaca2df1d68bea39b60.jsonl.gz"
   },
   "subagents": [
     {
@@ -21615,6 +21616,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "e1e616f9f2756d58386990d6227c4b92150139c2ae552b408858b15a2513e54d"
+    },
+    {
+      "change_id": "pvqnuqzxnmrupykxpwowtyrtqxlvtxtv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on in-the-loop-promotion-design",
+      "body": "The watcher's verdicts on the single-agent run in-the-loop-promotion-design (llm-dlc/decisions/single-in-the-loop-promotion-design.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "3aa7037d5d30a0b08500421d02897fc5ab9a6e44db1a9eaca2df1d68bea39b60"
     }
   ],
   "logs": {
@@ -22337,6 +22346,12 @@
       "lines": 10100,
       "gzip_bytes": 4619089,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/3a6ee4b091ff7ecdddd5224cd9695ffc07673275018065047f67d8bdba697172.jsonl.gz"
+    },
+    "3aa7037d5d30a0b08500421d02897fc5ab9a6e44db1a9eaca2df1d68bea39b60": {
+      "bytes": 84757322,
+      "lines": 41242,
+      "gzip_bytes": 14145867,
+      "url": null
     },
     "3afe07d38f02790a9a26930d036cb7632b3b7e87ec7c6e692d5a6068ba1bf10d": {
       "bytes": 41766974,
