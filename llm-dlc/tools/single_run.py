@@ -242,8 +242,14 @@ def workspace_folder(run: Run, name: str) -> tuple[Path, bool]:
     if r.returncode != 0:
         raise Problem(f"could not add the workspace {name}: {r.stderr.strip()}")
     # the session logs this checkout stores and has not uploaded: without them every commit's check in the new
-    # workspace reports each as an error, which the agent would then try to fix
-    landing.adopt_logs(folder)
+    # workspace reports each as an error, which the agent would then try to fix. A run starts whatever this finds:
+    # what is missing is said here, and `sync.py adopt-logs` in the workspace says it again.
+    try:
+        logs = landing.adopt_logs(folder)
+        for problem in (logs or {}).get("problems", [])[:10]:
+            print(f"note: {problem}", file=sys.stderr)
+    except run_common.Problem as e:
+        print(f"note: {e}", file=sys.stderr)
     return folder, True
 
 

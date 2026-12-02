@@ -309,6 +309,16 @@ class Contain(Case):
         withdrawn = sync.load_manifest(SESSION)["logs"][private]["withdrawn"]
         self.assertEqual(withdrawn, "withheld before publication by the watcher of made-up-run: it may name a customer")
         self.assertEqual([(r["action"], r["finding"]) for r in self.ledger()], [("private-only", f"{SESSION}/{private}")])
+        # And a fact of this machine, which is what a promotion reads: it promotes a commit, never this workspace's
+        # manifest, and until the manifest's change is in that commit nothing else keeps the log from being published.
+        import promotion
+        fact = promotion.publications(sync)[SESSION, promotion.qualified(private)]
+        self.assertEqual((fact["disposition"], fact["occurrence"], fact["reason"]), ("withdrawn", occurrence, withdrawn))
+        # A mark from before 2026-12-02 has no fact: withholding the log again records one.
+        (promotion.facts_dir(sync) / "publications.jsonl").unlink()
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, private, "--reason", "again"]), 0, self.err.getvalue())
+        self.assertEqual(promotion.publications(sync)[SESSION, promotion.qualified(private)]["reason"], withdrawn)
         # A published log is not the watcher's to take down.
         self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, public, "--reason", "r"]), 1)
         self.assertIn("taking it down is a person's", self.err.getvalue())

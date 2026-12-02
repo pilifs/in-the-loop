@@ -25,10 +25,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
+import detections
 import measure
+import promotion
 import redaction_rules
 import redactor
 import sync
+import transfers
 from redaction_rules import EMAIL_RE, WIN_USER_RE, email_spans
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -61,6 +64,9 @@ def setUpModule():
     mock.patch.object(sync, "CHECK_CACHE", state / "check-cache.json").start()
     mock.patch.object(sync, "SYNC_CACHE", state / "sync-cache.json").start()
     mock.patch.object(sync, "UPLOADS", state / "uploads.json").start()
+    # No slot of this host's budget, and nothing sealed into this machine's private archive, however the file is run
+    # (the test runner sets both; `python3 test_performance.py` does not).
+    mock.patch.dict(os.environ, {"ITL_TRANSFERS_HOME": str(state / "transfers"), "ITL_ORIGINALS_OFF": "1"}).start()
     # These tests name where the sessions are (sync.claude_project_dir): this machine's Codex sessions are not among them.
     mock.patch.object(sync.codex_rollout, "SESSIONS", state / "no-codex-sessions").start()
 
@@ -660,6 +666,7 @@ class Caches(unittest.TestCase):
         first = self.check(m, scans)
         scans.save()
         self.assertEqual(len([w for w in first[1] if "public-ip" in w]), 3)
+        self.assertEqual(scans.decided, {("s1", sha): "needs-a-person" for sha in shas})  # each not public yet, and nobody decided
         self.assertEqual(first, self.check(m, None))  # what scanning everything says
         scans = sync.ScanCache(self.r, path)
         self.assertEqual(set(scans.entries), set(shas))
@@ -1045,7 +1052,7 @@ class Fingerprints(unittest.TestCase):
 
     TOOLS = Path(__file__).resolve().parent
     SOURCES = ("sync.py", "redactor.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
-               "decisions.py", "codex_rollout.py")
+               "decisions.py", "codex_rollout.py", "transfers.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
         tree = ast.parse((self.TOOLS / name).read_text())
@@ -1898,8 +1905,15 @@ class Uploads(unittest.TestCase):
                         mock.patch.object(sync, "wrangler_put", self.put)]
         for p in self.patches:
             p.start()
-        for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.UPLOADS):
+        self.fresh_machine()
+
+    def fresh_machine(self):
+        """A machine that has uploaded and scanned nothing: no cache, no upload record, no publication on record (a
+        later run's manifests would read it as already public) and an empty detection store."""
+        for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.UPLOADS, *sync.STATE.glob(detections.NAME + "*")):
             f.unlink(missing_ok=True)
+        shutil.rmtree(sync.STATE / "facts", ignore_errors=True)
+        promotion._PUBLISHED.clear()
 
     def tearDown(self):
         for p in reversed(self.patches):
@@ -2004,10 +2018,31 @@ class Uploads(unittest.TestCase):
             shutil.rmtree(sync.TRACES)
             shutil.copytree(saved, sync.TRACES)
             self.cdn = dict(cdn)
-            for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.UPLOADS):
-                f.unlink(missing_ok=True)
+            self.fresh_machine()
             self.assertEqual(self.outcome(sync.cmd_upload, LLM_TRACES_UPLOAD_JOBS=jobs, LLM_TRACES_PUT_JOBS=puts),
                              expected, (jobs, puts))
+
+    def test_a_log_on_record_as_withdrawn_is_sent_by_no_upload_whatever_this_manifest_says(self):
+        logs = self.fixture()
+        kept_back = logs["clean"][0]
+        # Withheld in another workspace of the machine: this checkout's manifest says nothing of it, the fact does.
+        promotion.record_publication(sync, "s1", kept_back, "withdrawn", reason="it may name a customer", occurrence="made-up")
+        code, out, err = self.run_upload(sync.cmd_upload)
+        self.assertTrue(any("on record as withdrawn on this machine and are not uploaded" in line and kept_back[:12] in line for line in out), out)
+        self.assertNotIn(sync.log_url("s1", kept_back), self.cdn)
+        self.assertIn(sync.log_url("s1", logs["clean"][1]), self.cdn)  # the others went out as before
+        self.assertIsNone(sync.all_manifests()["s1"]["logs"][kept_back].get("url"))
+        # And the uploader itself refuses it, whoever asks.
+        with self.assertRaisesRegex(RuntimeError, "on record as withdrawn"):
+            sync.Uploader(MadeUpRedactor())("s1", kept_back)
+        self.assertNotIn(sync.log_url("s1", kept_back), self.cdn)
+        # One withheld after an upload began is refused at the put: the uploader asks again there.
+        late, waiting = logs["clean"][2], sync.Uploader(MadeUpRedactor())
+        del self.cdn[sync.log_url("s1", late)]
+        promotion.record_publication(sync, "s1", late, "withdrawn", reason="withheld while its upload waited", occurrence="made-up")
+        with self.assertRaisesRegex(RuntimeError, "withdrawn on this machine while its upload waited"):
+            waiting("s1", late)
+        self.assertNotIn(sync.log_url("s1", late), self.cdn)
 
     def test_a_push_uploads_the_current_log_of_a_session_that_made_no_commit(self):
         empty = sync.store_log("s3", b"")["sha256"]
@@ -2062,12 +2097,13 @@ class Uploads(unittest.TestCase):
         shutil.rmtree(sync.TRACES)
         shutil.copytree(saved, sync.TRACES)
         self.cdn = dict(cdn)
-        for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.UPLOADS):
-            f.unlink(missing_ok=True)
+        self.fresh_machine()
         with contextlib.ExitStack() as stack:
             for p in self.made_up_r2():
                 stack.enter_context(p)
-            self.assertEqual(sync.upload_jobs(), (sync.UPLOAD_JOBS, sync.UPLOAD_JOBS))  # no OAuth login to share
+            # No OAuth login to share, so nothing of wrangler's limits a put: the host's transfer budget does, at two writes.
+            self.assertEqual(sync.upload_jobs(), (sync.UPLOAD_JOBS, transfers.settings()["writes"]))
+            self.assertEqual(transfers.settings()["writes"], 2)
             self.assertEqual(self.outcome(sync.cmd_upload), expected)
         puts = [r for r in self.r2_requests if r.get_method() == "PUT"]
         self.assertEqual(len(puts), len(logs["clean"]) + 2)  # the clean logs, the warned one, the subagent's
@@ -2077,6 +2113,37 @@ class Uploads(unittest.TestCase):
             self.assertEqual(headers["content-type"], "application/gzip")
             self.assertIn(f"Credential={self.r2_key_id}/", headers["authorization"])
             self.assertNotIn(self.r2_secret, json.dumps(headers))
+
+    def test_a_log_whose_name_the_cdn_serves_other_bytes_under_is_never_written_over(self):
+        import urllib.error
+        logs = self.fixture()
+        taken = sync.log_url("s1", logs["clean"][0])
+        other = gzip.compress(b"another log's bytes\n")
+        self.cdn[taken] = other  # an object is under the log's name already, and it is not the log
+        with contextlib.ExitStack() as stack:
+            for p in self.made_up_r2():
+                stack.enter_context(p)
+            real = sync.urllib.request.urlopen.side_effect
+
+            def urlopen(req, timeout=None):  # as R2 answers a create-if-absent put of a key that is there
+                url = sync.CDN_BASE + req.full_url.split(f"/{sync.CDN_BUCKET}", 1)[1]
+                if req.get_method() == "PUT" and url in self.cdn:
+                    self.r2_requests.append(req)
+                    raise urllib.error.HTTPError(req.full_url, 412, "Precondition Failed", {}, None)
+                return real(req, timeout)
+            sync.urllib.request.urlopen.side_effect = urlopen
+            code, out, err = self.run_upload(sync.cmd_upload)
+        puts = [r for r in self.r2_requests if r.get_method() == "PUT"]
+        self.assertTrue(all({k.lower(): v for k, v in r.header_items()}["if-none-match"] == "*" for r in puts))  # every put only creates
+        self.assertEqual(self.cdn[taken], other)  # nothing was written over
+        self.assertTrue(any(f"log {logs['clean'][0][:12]} of s1: the CDN serves other bytes under its name" in e for e in err), err)
+        self.assertIsNone(sync.load_manifest("s1")["logs"][logs["clean"][0]].get("url"))
+        self.assertTrue(sync.load_manifest("s1")["logs"][logs["clean"][1]].get("url"))  # the others went up
+        cases = [c for c in transfers.attention() if c["kind"] == "public"]
+        self.assertEqual([c["subject"] for c in cases], [f"log s1/{logs['clean'][0]}"])  # and a person is shown it
+        requests = transfers.report(1)["endpoints"][f"r2:{sync.CDN_BUCKET} PUT"]
+        self.assertEqual(requests["outcomes"].get("exists"), 1)
+        transfers.note_public(f"s1/{logs['clean'][0]}", None)
 
     def test_r2_signatures_match_the_aws_example(self):
         """AWS's documented SigV4 example (S3 GET Object with a Range header); its example keys are
@@ -2141,6 +2208,8 @@ class Uploads(unittest.TestCase):
         self.assertNotIn("url", sync.load_manifest("s1")["logs"][logs["leaked"]])
         for full, scans_expected in (("", 0), ("1", 7)):  # the same uploads again, from the caches, then without
             self.cdn.clear()
+            shutil.rmtree(sync.STATE / "facts", ignore_errors=True)  # as on a machine that has no record of publishing them:
+            promotion._PUBLISHED.clear()                             # a manifest read would otherwise give each its URL back
             for sid in ("s1", "s2"):
                 m = sync.load_manifest(sid)
                 sync.save_manifest(sid, {**m, "logs": {sha: i if sha == logs["done"] else {} for sha, i in m["logs"].items()}})
@@ -2164,7 +2233,11 @@ class Uploads(unittest.TestCase):
         record = sync.UploadRecord()
         bad = sync.log_url("s1", logs["clean"][1])
         self.serve_garbage.add(bad)
+        # A case raised when the CDN served other bytes under a log's name is over once it serves the log, which the
+        # uploader finds before it puts anything: the case used to stay for good.
+        sync.transfers.note_public(f"s1/{logs['remote']}", "the CDN served other bytes under this log's name")
         self.run_upload(sync.cmd_upload)
+        self.assertNotIn(f"log s1/{logs['remote']}", [c["subject"] for c in sync.transfers.attention()])
         record = sync.UploadRecord()
         self.assertEqual(record.state("s1", logs["clean"][1]), "attempted")  # put, never served
         self.assertEqual(record.state("s1", logs["clean"][0]), "verified")

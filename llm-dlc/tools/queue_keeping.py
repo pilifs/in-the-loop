@@ -210,6 +210,36 @@ def admit(run: Run, status: dict) -> dict | None:
     return out
 
 
+def transfer_cases(run: Run) -> dict | None:
+    """What the host's transfer scheduler cannot settle itself (llm-dlc/tools/transfers.py attention), told to the
+    watcher once for each set of cases: no agent runs the scheduler, so this is how a case that needs judgment
+    reaches one. The same call starts the uploader when transfers are due and none is at work (after a restart of
+    the machine nothing else would until the next capture). None when there is nothing new to say."""
+    tool = run.root / "llm-dlc" / "tools" / "transfers.py"
+    if not tool.exists():
+        return None
+    try:
+        r = subprocess.run([sys.executable, str(tool), "attention", "--json", "--kick"], cwd=run.root, capture_output=True, text=True,
+                           stdin=subprocess.DEVNULL, timeout=120)
+        if r.returncode:
+            raise ValueError(f"exit {r.returncode}: {r.stderr.strip()[-200:]}")
+        cases = json.loads(r.stdout)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:  # no answer is not "no case": the watcher is told, once
+        cases = [{"id": "attention:unasked", "kind": "unknown", "subject": "llm-dlc/tools/transfers.py attention", "since": None,
+                  "detail": f"it could not be asked ({type(e).__name__}: {str(e)[:200]}): whether a transfer needs judgment is not known",
+                  "settle": ["python3 llm-dlc/tools/transfers.py attention   # run by hand, it says why"]}]
+    ids = sorted(c["id"] for c in cases)
+    if ids == (run.read().get("transfersSaid") or []):
+        return None
+    run.update(transfersSaid=ids or None)
+    if not ids:
+        return None
+    return {"kind": "attention", "what": f"{len(cases)} transfer case(s) need judgment: " + "; ".join(f"{c['kind']}: {c['subject']}" for c in cases[:5]),
+            "cases": cases, "note": "each case names what would settle it (`settle`). An integrity failure, a refused credential and a "
+                                    "published log served as other bytes are the user's to decide: tell them. A transfer stuck at its "
+                                    "ceiling is tried again with `transfers.py retry DIGEST --reason TEXT` once its cause is gone"}
+
+
 def tend(run: Run) -> dict | None:
     """The watcher's part in the queue, at each look of `wait`. A verification loop running here keeps it as it
     did (it runs, collects and commits, in sessions of its own), and the watcher only announces jobs to it
@@ -242,6 +272,8 @@ def tend(run: Run) -> dict | None:
                         "is resubmitted (`pipeline.py resubmit ID ...`). Commit what you changed with `sync.py commit "
                         "--only $(python3 verification/pipeline.py commit-paths)`"
                         if got["attention"] else "say what came back in a line: every job passed"}
+    if (cases := transfer_cases(run)) is not None:
+        return cases
     status = queue(run.root)
     if not status:
         return None

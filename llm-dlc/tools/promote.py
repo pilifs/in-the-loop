@@ -110,9 +110,21 @@ def is_generated(path: str) -> bool:
 
 # --------------------------------------------------------------------------- the frozen set
 
+_FROZEN: dict[tuple[str, str, str], list[dict]] = {}
+
+
 def frozen(s, base: str, head: str) -> list[dict]:
     """The commits of `ancestors(head) - ancestors(base)`, newest first, each with its trailers, the jobs whose
-    results it added, and what it changed apart from generated records."""
+    results it added, and what it changed apart from generated records. Between two whole commit ids it is a fact
+    of the repository and is listed once a command: the listing counts every changed line of every commit (7 s for
+    the 817 commits of 2026-12-02's range), and a promotion asks for it five times."""
+    key = (str(s.REPO), base, head)
+    if key not in _FROZEN or not (len(base) >= 40 and len(head) >= 40):
+        _FROZEN[key] = _frozen(s, base, head)
+    return [dict(c) for c in _FROZEN[key]]
+
+
+def _frozen(s, base: str, head: str) -> list[dict]:
     r = git(s, "log", "--format=%x01%H%x00%P%x00%B%x00", "--numstat", "--no-renames", head, "--not", base, timeout=600)
     if r.returncode:
         raise RuntimeError(f"git log: {r.stderr.decode(errors='replace').strip()[:300]}")
@@ -211,7 +223,9 @@ class WorkspaceLogs:
     def stored(self, sid, sha):
         return any(self.state(root, sid, sha) == "verified" for root in self.roots)
 
-    def locate(self, sid, sha, missing_manifest):
+    def holders(self, sid, sha):
+        """(workspaces whose manifest of the session lists the digest, those holding a verified copy, the copies
+        rejected and why): a binding and its bytes can be in different places."""
         manifests, copies, rejected = [], [], []
         for root in self.roots:
             path = root / self.trace_dir / sid / "manifest.json"
@@ -223,6 +237,10 @@ class WorkspaceLogs:
                 copies.append(str(root))
             elif state != "absent":
                 rejected.append(f"{root} ({state})")
+        return manifests, copies, rejected
+
+    def locate(self, sid, sha, missing_manifest):
+        manifests, copies, rejected = self.holders(sid, sha)
         detail = "; workspace manifests listing the digest: " + (", ".join(manifests) or "none")
         detail += "; hash-verified workspace copies: " + (", ".join(copies) or "none")
         if rejected:
@@ -246,7 +264,7 @@ def originals(s, commits: list[dict], rev: str, settle: bool = False) -> dict:
     try:
         import artifacts
         if artifacts.off() or not (artifacts.home() / "journal.sqlite").exists():
-            out["note"] = "this machine has no private archive journal"
+            out["note"] = "capture is switched off here (ITL_ORIGINALS_OFF)" if artifacts.off() else "this machine has no private archive journal"
             return out
         archive = artifacts.Archive()
     except Exception as e:
@@ -254,15 +272,15 @@ def originals(s, commits: list[dict], rev: str, settle: bool = False) -> dict:
         return out
     try:
         wanted = set(jobs)
-        relevant = lambda r: not str(r.get("kind")).startswith("promotion-") and (  # a promotion's own records are not its evidence
+        # A promotion's own records, and the release inventory's facts about the range, are not its evidence.
+        relevant = lambda r: not str(r.get("kind")).startswith(("promotion-", "release-")) and (
             r.get("job") in wanted or r.get("session") in sessions or (r.get("source") or {}).get("commit") in shas)
         rows = [r for r in archive.rows() if relevant(r)]
-        if settle and any(r["custody"]["state"] not in VERIFIED for r in rows):
-            archive.retry_now()
-            for _ in range(5):
-                done = archive.upload()
-                if done["errors"] or not (done["objects"] or done["receipts"] or done["intents"]):
-                    break
+        if settle and (waiting := [r["id"] for r in rows if r["custody"]["state"] not in VERIFIED]):
+            # Its own occurrences first, through the spool's one uploader and the host's transfer budget: no pool
+            # of its own, and no other transfer's backoff forgotten (until 2026-12-02 it reset every one and ran
+            # five passes of eight workers beside whatever else was uploading).
+            archive.settle(waiting)
             rows = [r for r in archive.rows() if relevant(r)]
     finally:
         archive.close()
@@ -297,14 +315,21 @@ def originals(s, commits: list[dict], rev: str, settle: bool = False) -> dict:
     return out
 
 
+_COVERING: dict[tuple, dict | None] = {}
+
+
 def covering(s, tree: str) -> dict | None:
-    """The latest passed default run whose tree covers `tree` (the same, or differing only in files no test reads)."""
+    """The latest passed default run whose tree covers `tree` (the same, or differing only in files no test reads).
+    Asked once a command for a tree and a list of runs: where none covers, every run on record is compared with the
+    tree (9 s for the 200 of 2026-12-02), and a promotion asks for its review view and again at its gate. A run
+    that ends meanwhile is a longer list, and is asked again."""
     sys.path.append(str(s.REPO / "lib" / "tools"))
     import default_run
-    for record in reversed(default_run.records()):
-        if default_run.covers(record["tree"], tree, s.REPO):
-            return record
-    return None
+    records = default_run.records()
+    key = (str(s.REPO), tree, len(records), json.dumps(records[-1], sort_keys=True) if records else None)
+    if key not in _COVERING:
+        _COVERING[key] = next((record for record in reversed(records) if default_run.covers(record["tree"], tree, s.REPO)), None)
+    return _COVERING[key]
 
 
 # --------------------------------------------------------------------------- the review view
@@ -550,12 +575,15 @@ def _inside(s, path: Path, state: dict, skipped: str | None) -> None:
         candidate = state["candidate"]
         step("scan", lambda: scan_candidate(s, state))
         step("gate", lambda: gate_candidate(s, state, skipped))
+        state["pushing"] = {"candidate": candidate, "at": utc()}  # on disk before the push: see `acknowledge`
+        save(s, path, state)
         done, how = step("push", lambda: checkpoint.push(s, candidate, MAIN, base))
         if not done:
             raise Blocked(how)
         state["main"] = {"before": base, "after": candidate, "pushed": how, "at": utc()}
         state["stage"] = "pushed"
         save(s, path, state)
+    acknowledge(state, path, s)
     s.jj("git", "import")
     checkpoint.ensure_immutable(s)
     if "develop" not in state:
@@ -573,6 +601,21 @@ def _inside(s, path: Path, state: dict, skipped: str | None) -> None:
           f"{head[:12]}, tree {state['tree'][:12]})")
     print(f"  {DEVELOP}: {d['how']}")
     print(f"  receipt: {receipt}")
+
+
+def acknowledge(state: dict, path: Path, s) -> None:
+    """The remote's `main` is at the candidate, and this promotion's record does not say that its push went out: the
+    command was killed between the remote's answer and the line that writes it down (until 2026-12-02 the next
+    command then failed on the missing entry, and the promotion could not be finished without editing its state by
+    hand). The acknowledgment is written from what the remote holds, and says so."""
+    if "main" in state:
+        return
+    state["main"] = {"before": state["base"], "after": state["candidate"], "at": utc(),
+                     "pushed": "the push went out and the command ended before it was recorded: the remote holds the "
+                               "record, and this entry was written by the command that continued the promotion",
+                     "intended": (state.get("pushing") or {}).get("at")}
+    state["stage"] = "pushed"
+    save(s, path, state)
 
 
 def prepare(s, head: str) -> None:
@@ -722,13 +765,7 @@ def seal(s, file: Path, kind: str, logical: str, state: dict, wait: bool) -> str
         if not wait:
             artifacts.kick()
             return record["id"]
-        archive.retry_now()
-        for _ in range(5):
-            if archive.releasable(record["id"]):
-                return record["id"]
-            done = archive.upload()
-            if done["errors"]:
-                break
+        done = archive.settle([record["id"]])  # first in line, by the one uploader, under the host's budget
         if archive.releasable(record["id"]):
             return record["id"]
         raise Blocked(f"{file.name} is sealed here ({record['id']}) and is not verified in the private archive"

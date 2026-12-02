@@ -26,6 +26,7 @@ from __future__ import annotations
 import contextlib
 import fcntl
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -133,12 +134,25 @@ def writer(root: Path):
         os.close(fd)
 
 
-def adopt_logs(root: Path) -> None:
-    """Take the session logs the line now names and this workspace lacks, from the workspace storing them
-    (sync.py adopt-logs): else every later check here reports each as an error."""
+def adopt_logs(root: Path) -> dict | None:
+    """Take the session logs the line now names and this workspace lacks (sync.py adopt-logs: from the private
+    archive by their digest, then from the workspace storing them), and return its checked answer: how many logs
+    are stored and sound, taken, published, withdrawn or missing, and every problem in words, a missing binding
+    apart from missing bytes. A command that fails is a Problem, as it was not until 2026-12-02, when its exit and
+    output were dropped and every later check here reported each log as an error nobody had been told of. None
+    where the checkout has no sync.py."""
     sync = root / "llm-dlc" / "tools" / "sync.py"
-    if sync.exists():
-        subprocess.run([sys.executable, str(sync), "adopt-logs"], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if not sync.exists():
+        return None
+    r = subprocess.run([sys.executable, str(sync), "adopt-logs", "--json"], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    try:
+        result = json.loads(r.stdout)
+        return {"counts": result["counts"], "taken": [f"{x['session']}/{x['sha256'][:12]} from {x['from']}" for x in result["logs"]
+                                                      if x["state"] == "adopted"][:50],
+                "problems": result["problems"], "complete": r.returncode == 0}
+    except (ValueError, KeyError, TypeError):
+        raise Problem(f"the session logs could not be adopted: sync.py adopt-logs exited {r.returncode}: "
+                      f"{(r.stderr or r.stdout).strip()[-600:]}") from None
 
 
 def merged_in(root: Path, workspace: str) -> bool:
@@ -212,7 +226,10 @@ def integrate(run, workspace, message, at_work):
     out = _land(run, workspace, message, at_work)
     if files := conflicted(root, "@-"):
         raise Problem(f"the integration writer found a conflicted landed tree: {', '.join(files)}")
-    adopt_logs(run.root)
+    # The landing stands whatever this finds: a log or a binding that is missing is said in the result, with its
+    # owner, and landing again asks again (it finds the line has the work, and adopts).
+    if (logs := adopt_logs(run.root)) is not None:
+        out["logs"] = logs
     if workspace.startswith("proof-line-") and (run.root / "verification/test-costs/baseline.json.gz").exists():
         # This is inside the watcher's workspace writer. A retry after integration can rebuild the view alone.
         tool = run.root / "lib/tools/test_costs.py"
@@ -280,15 +297,20 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         if jj(root, "log", "--no-graph", "-r", f"{before} & empty() & ~@", "-T", "change_id", snapshot=False).stdout.strip():
             jj(root, "abandon", before, snapshot=False)  # left empty, but described (sync.py's "Record session traces")
         merge = jj(root, "log", "--no-graph", "-r", "@", "-T", "change_id").stdout.strip()
-    files = conflicted(root)
+    files, failed = conflicted(root), None
     sync = root / "llm-dlc" / "tools" / "sync.py"
     if sync.exists():  # the generated trace files, which every line's commits rewrite
-        subprocess.run([sys.executable, str(sync), "regenerate"], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        r = subprocess.run([sys.executable, str(sync), "regenerate"], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
         files = conflicted(root)
-    if files:
+        if r.returncode != 0 and not files:  # it failed, and not on a conflict it left: the merge's files are not regenerated
+            failed = (r.stderr or r.stdout).strip()[-600:] or f"exit {r.returncode}"
+    if files or failed:
         with sync_lock(root):
             jj(root, "new", ours)
             jj(root, "abandon", merge)
+        if failed:
+            raise Problem(f"the merge's generated trace files could not be regenerated (sync.py regenerate: {failed}): taken "
+                          f"back, and the line is where it was")
         raise Problem(f"the merge conflicts in {', '.join(files[:8])}: taken back. Have the session that wrote it rebuild "
                       f"on the line as it is now, or resolve it by hand as llm-dlc/operating-notes.md shows (\"A landing "
                       f"that conflicts\": a merge of @- and {workspace}@-)")

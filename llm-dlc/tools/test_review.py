@@ -280,7 +280,8 @@ class Decisions(unittest.TestCase):
             self.asked.append(args)
             rev = args[args.index("-r") + 1]
             doc = (self.published if rev == "base" else self.lines.get(rev, {})).get(Path(args[-1]).name)
-            return mock.Mock(returncode=0 if doc is not None else 1, stdout=json.dumps(doc) if doc is not None else "")
+            return mock.Mock(returncode=0 if doc is not None else 1, stdout=json.dumps(doc) if doc is not None else "",
+                             stderr="" if doc is not None else f"Error: No such path: {args[-1]}\n")  # jj's own words for a file the commit lacks
         (tmp / "cache.json").write_text(json.dumps({self.fid: {"level": "warn", "kind": "public-ip", "value": self.IP, "count": 1, "where": ["s"]}}))
         self.patches = [mock.patch.object(sync, "ALLOWLIST", tmp / "allowlist.json"), mock.patch.object(sync, "REPO", tmp),
                         mock.patch.object(sync, "REVIEWED", tmp / "reviewed-findings.json"),

@@ -304,13 +304,16 @@ class TheHandover(unittest.TestCase):
         loops.mkdir(parents=True)
         for name in ("setup-agent-template.md", "domain-prompt-aspirational.md"):
             shutil.copy(TOOLS.parent / "loops" / name, loops / name)
-        # A stand-in sync.py for what a landing asks of it: a merge is committed with its message, and the rest
-        # (the decisions check, regenerating trace files, adopting logs) has nothing to do here.
+        # A stand-in sync.py for what a landing asks of it: a merge is committed with its message, adopting logs
+        # answers that there is none to take, and the rest (the decisions check, regenerating trace files) has
+        # nothing to do here.
         (self.root / "llm-dlc/tools/sync.py").write_text(
             "import subprocess, sys\n"
             "args = sys.argv[1:]\n"
             "if args[:1] == ['commit']:\n"
-            "    sys.exit(subprocess.run(['jj', '--quiet', 'commit', '-m', args[args.index('-m') + 1]]).returncode)\n")
+            "    sys.exit(subprocess.run(['jj', '--quiet', 'commit', '-m', args[args.index('-m') + 1]]).returncode)\n"
+            "if args[:1] == ['adopt-logs']:\n"
+            "    print('{\"counts\": {\"present\": 0, \"adopted\": 0, \"missing\": 0}, \"logs\": [], \"problems\": []}')\n")
         self.jj("describe", "-m", "The templates")
         self.jj("new")
         self.home, self.inbox = self.tmp / "home", self.tmp / "inbox"

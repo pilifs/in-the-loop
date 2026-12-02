@@ -487,6 +487,11 @@ def _withhold(s, who: dict | None, by: str, sid: str, sha: str, reason: str) -> 
         raise Refused(f"log {sha[:12]} is published: taking it down is a person's (`sync.py unpublish {sid} {sha} --reason ...`). "
                       "Escalate it (`sync.py review escalate`)")
     if info.get("withdrawn") and info.get("withheldOccurrence"):
+        import promotion
+        if (promotion.publications(s).get((sid, promotion.qualified(sha))) or {}).get("disposition") != "withdrawn":
+            # Marked before 2026-12-02, when the manifest was the only record: the fact is what other workspaces read.
+            promotion.seal_publications(s, [promotion.record_publication(s, sid, sha, "withdrawn", reason=info["withdrawn"],
+                                                                         occurrence=info["withheldOccurrence"], by=by)])
         return f"log {sha[:12]} of {sid[:8]} was already withdrawn"
     try:
         info["withheldOccurrence"] = s.withdrawal_occurrence(sid, sha)
@@ -494,6 +499,12 @@ def _withhold(s, who: dict | None, by: str, sid: str, sha: str, reason: str) -> 
         raise Refused(str(e)) from e
     info.setdefault("withdrawn", f"withheld before publication by {by}: {reason}")
     s.save_manifest(sid, m)
+    # A fact of this machine as well as a line of this workspace's manifest: a promotion reads the commit it promotes
+    # and the recorded facts, never a working copy, and until the manifest's change is in that commit the fact is
+    # what keeps the log from being published (promotion.py).
+    import promotion
+    promotion.seal_publications(s, [promotion.record_publication(s, sid, sha, "withdrawn", reason=info["withdrawn"],
+                                                                 occurrence=info["withheldOccurrence"], by=by)])
     if who:
         append(s, who, file="manifest.json", finding=f"{sid}/{sha}", action="private-only", destination="the restricted archive only",
                scope="this log; later logs of the session are separate", policy=s.REDACTION_POLICY, rationale=reason)

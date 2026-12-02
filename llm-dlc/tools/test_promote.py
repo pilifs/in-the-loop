@@ -290,6 +290,33 @@ class Promote(Promotion):
         self.assertEqual(len(list(promote.promotions(sync).glob("*.json"))), 1)
 
     @cost("tool")
+    def test_killed_between_the_remotes_answer_and_its_record_the_same_command_finishes_the_promotion(self):
+        base = self.remote_ref("main")
+        self.traced("A slice", {"lib/b.txt": "two\n"})
+        head = self.checkpointed()
+        self.covered = PASSED
+        real = checkpoint.push
+
+        def killed(s, sha, branch, expected):
+            done = real(s, sha, branch, expected)  # the remote took the push: the process dies before it can say so
+            raise KeyboardInterrupt(f"killed after the push ({done})")
+        with mock.patch.object(checkpoint, "push", killed):
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_promote("--rev", head)
+        main = self.remote_ref("main")
+        state = self.state(base, head)
+        self.assertEqual(self.parents(main), [head])
+        self.assertNotIn("main", state)  # nothing here records that the push went out
+        self.assertEqual((state["candidate"], state["pushing"]["candidate"]), (main, main))
+        with mock.patch.object(promote, "build", side_effect=AssertionError("a second record was built")):
+            status, out, err = self.run_promote("--rev", head)
+        self.assertEqual((status, self.remote_ref("main"), self.remote_ref("develop")), (0, main, main), err)
+        after = self.state(base, head)
+        self.assertEqual((after["id"], after["stage"], after["main"]["after"], after["main"]["observed"]), (state["id"], "promoted", main, main))
+        self.assertIn("ended before it was recorded", after["main"]["pushed"])
+        self.assertEqual(json.loads((promote.promotions(sync) / state["id"] / "receipt.json").read_text())["main"]["after"], main)
+
+    @cost("tool")
     def test_a_frozen_commit_whose_log_is_nowhere_is_named_and_blocks(self):
         base = self.remote_ref("main")
         self.traced("A slice", {"lib/b.txt": "two\n"}, stored=False)

@@ -23,7 +23,7 @@ that day, a session that was compacted, or a client's own memory may still hold 
 - **Gone, with nothing to call in their place** (each has an entry in `retired.md`): `brief_run.py` and
   `run-streams.sh` (a brief's streams, their inboxes, the integration line, the helpers), `watch.py` and
   `prove-loop.sh` (the proof loop over examples), `verification-loop.sh`, `feature-loop.sh` under any name but
-  `single-agent`, and the plugin with `mode.py`, `release.py` and runtime mode. `python3 llm-dlc/tools/retired.py
+  `single-agent`, and the plugin with `mode.py`, `promotion.py` and runtime mode. `python3 llm-dlc/tools/retired.py
   list` prints every name.
 - **Moved:** what `watch.py preflight NNN` said is `python3 examples/tools/preflight.py NNN`, and its
   `startup-facts` and `public-observation` are `python3 examples/tools/observe.py` (the proof-loop entry of
@@ -82,22 +82,94 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
 - Once a commit is on `develop` it is immutable for jj (the repository's `immutable_heads()` names
   `develop@origin`): `sync.py commit` no longer stamps it, and `jj describe` on it is refused. Don't work round
   that with `--ignore-immutable`: others have fetched the commit.
-- `sync.py promote --rev REV` builds in the jj workspace `promote` (the folder `REPO-promote`), which is for
+- `sync.py release --rev REV` (since 2026-12-02) moves `main` forward to the commit of `develop` itself and tags
+  it; it makes no commit and merges nothing back ([`specification.md`](specification.md#promotions)). It is the
+  user's to ask for, like every promotion, and it is on trial: its tags are `promotion-alpha/<commit>`. What an
+  agent may run without asking is what changes nothing: `sync.py release --rev REV --dry-run` (the review view
+  and what would block), `release rehearse --rev REV` (the whole promotion on stand-ins), `release show [REV]`,
+  `release pilot`, and `promote --inventory`. Rules of practice:
+  - Rehearse a cut before the first promotions with this writer, and after a change to it: `sync.py release
+    rehearse --rev REV` promotes `REV` on a bare repository, a folder for the CDN and a folder for the private
+    store, from a clean clone on the commit your checkout is on, and says what it published, scanned and took
+    from where. It needs about 3 GB under `~/.cache/in-the-loop/rehearsals/` for a minute and removes it;
+    `--keep` leaves the stand-ins to look at, and they are then yours to remove. `--base REV` rehearses a range
+    that was already promoted. It runs the tools as committed (`@-`), never what is uncommitted, and no default
+    run. A rehearsal that is blocked is telling you what the promotion would say.
+  - `LLM_TRACES_CDN=dir:PATH` is the rehearsal's, not a switch for ordinary use: `sync.py` takes it only as
+    a rehearsal sets it (with `ITL_REHEARSAL` naming the rehearsal whose own folder holds the stand-in and the
+    state folder) and refuses it any other way. Don't set it, or `ITL_ORIGINALS_STORE=dir:`, by hand to "try an
+    upload", and don't export a rehearsal's variables into a shell: what was recorded would say a log is public,
+    or an original verified. `XDG_STATE_HOME` is one of them: with it pointing into a rehearsal's folder, every
+    `sync.py` command outside that rehearsal's clone refuses, and a hook does nothing, until it is unset. A rehearsal kept with `--keep` is for looking at: no `sync.py` command runs in its
+    checkout, and a rehearsal that stopped is asked again from the repository with `release rehearse`.
+  - Read the dry run before a promotion is asked for. A log it lists as missing is in no workspace, not in the
+    archive's spool and not verified in the store: the session's owner seals it again (`sync.py sync SID` where
+    its transcript is, then a commit), or a person withdraws it. Don't copy a log between workspaces by hand:
+    `adopt-logs` and the archive find it by its digest.
+  - A promotion publishes under the redaction decisions the promoted commit holds, not those of the checkout
+    it is asked from. When the dry run says a log is refused, or that decisions in your checkout are not in
+    the commit: the person's `review accept` or `allow approve` is committed, that commit reaches `develop` by
+    a checkpoint, and the promotion is asked for that commit. Nothing is gained by asking from another
+    workspace.
+  - The dry run asks the remote one thing a read of its branches cannot answer: whether it takes `main` and the
+    tag in one update. The tool asks with `git push --dry-run` naming `main` at the commit the remote already has
+    it at, which sends nothing and could change nothing if it did. That is the tool's question, not a push, and
+    no licence to run `git push` by hand, with or without `--dry-run`: a loop's agent still pushes nothing. A
+    remote that says no, or that lets no push be prepared (no right to write), blocks before a log is published.
+  - A promotion that stopped is continued by the same command, and so is one that was killed: what it published
+    and verified are facts and are not done again, and a push the remote took is finished from what the remote
+    holds. Its state is in `~/.local/state/llm-traces/releases/`; nothing there is edited by hand, and neither
+    is anything in `facts/` beside it.
+  - When `main` moved meanwhile because someone else promoted, run the same command again: it works the range
+    out from where `main` is. When `main` holds a commit the line does not, merge `main` into the line by an
+    ordinary merge, checkpoint the merge and promote that. Never force `main`, never move or delete a
+    `promotion-alpha/` tag, and take a promotion back with a commit that reverts, promoted like any other.
+  - A log someone decided not to publish is kept back by a recorded fact, not by a line in a workspace's manifest:
+    `review withhold`, `delegate withhold` and `unpublish` record one. A promotion also takes a `withdrawn` mark it
+    finds in a session's manifest in any workspace of this machine as a withdrawal, and records it. Never clear such
+    a mark by hand to "unblock" a log: publish a corrected log under its own digest instead.
+  - A promotion is made on a machine that has the private archive's journal. Where there is none, or it cannot
+    be read, the promotion stops and says so: it does not count an archive it could not ask as nothing owed.
+  - After a promotion, the pages in the tree are behind until someone renders them: `sync.py release render`
+    in a workspace on `develop`, committed like any change. Nothing waits on it.
+  - The facts a promotion reads (`~/.local/state/llm-traces/facts/`: which commit names what, which log is
+    public, withdrawn or taken down) are this machine's, and each batch is sealed in the private archive.
+    When the state folder was lost, or a machine takes over from another, `sync.py release facts` says what
+    the archive holds that the files lack, and `--restore` adds it, all of it or nothing: when it says a batch
+    waits for the store, run `artifacts.py upload --drain` and ask again. Do that before the first promotion there:
+    a log withheld on the other machine, whose mark is in no commit yet, is known from nowhere else. Reading
+    is anyone's; `--restore` is a person's or the watcher's. It takes half a minute, since it lists the store.
+  - The default run for the gate is made in the jj workspace `promote` (below) when no passed run covers the
+    commit's tree. To have the gate reuse a run, run the default run on that commit, with nothing uncommitted,
+    before asking.
+- `sync.py promote --rev REV`, the earlier writer, stays until the user has made the first promotion with the
+  one above. It builds in the jj workspace `promote` (the folder `REPO-promote`), which is for
   promotions only: don't work there, and don't remove it (it is moved, not remade, at each promotion; its first
   checkout takes a minute, and a default run there builds `lib/target` anew). To have the gate reuse a run
   instead of running one, run the default run on the commit to be promoted, with nothing uncommitted, before
   asking: a pass of that tree covers the record on top of it. A promotion that stopped is continued by the same
   command; its state is in `~/.local/state/llm-traces/promotions/`, and nothing there is edited by hand.
-- When `main` moved under a promotion (someone else promoted), merge `main` into the line by an ordinary merge,
-  checkpoint the merge and promote that. Never force `main` or `develop`.
+- When `main` moved under a promotion of the earlier writer (someone else promoted), merge `main` into the line
+  by an ordinary merge, checkpoint the merge and promote that. Never force `main` or `develop`.
+- A test file run by hand (`python3 llm-dlc/tools/test_x.py`) does not have the runner's environment, which
+  switches the private archive off and gives the transfer budget a folder of its own
+  (`lib/tools/test_costs.py`). A test that can reach a sealing path sets `ITL_ORIGINALS_OFF=1`, or names an
+  archive of its own with `ITL_ORIGINALS_HOME`, itself: on 2026-12-02 one that did not sealed made-up logs and
+  facts into this machine's archive, where no agent may delete them. New code that seals takes the same care at
+  its source: only a client's own session, only the machine's own state folder.
 - Redaction decisions are a person's unless `python3 llm-dlc/tools/sync.py delegate status` says a person
   delegated them to a run's watcher. A watcher that wants that asks (`sync.py delegate request --run NAME`) and
   tells the user the code; it never sets it up for itself, and a worker never decides. `sync.py delegate off`
   ends it at once, from any shell, and is the thing to run when the trust boundary changes (another contributor on
   the machine, a client whose rules cannot keep agents from the key in `~/.config/in-the-loop/`).
 - Originals are sealed by the tools that produce them (the runner, the collector, `sync.py commit` for
-  transcripts) and uploaded in the background. `python3 llm-dlc/tools/artifacts.py status` says what is still on
-  this machine only; `upload --drain` finishes what a dead uploader left. Before removing a run directory, a work
+  transcripts and for the redacted logs it names that are not published yet) and uploaded in the background, under
+  the host's one transfer budget (`python3 llm-dlc/tools/transfers.py status`: four requests in flight, two
+  writes, for private and public uploads alike). `python3 llm-dlc/tools/artifacts.py status` says what is still on
+  this machine only; `upload --drain` finishes what a dead uploader left. Don't start uploads beside it to go
+  faster, and don't reset backoff across the journal (`retry_now`): a caller that needs its own occurrences puts
+  them first (`Archive.settle`), and a transfer that keeps failing is a case in `transfers.py attention`, shown by
+  `pipeline.py status`, with what would settle it. Change the budget only after reading `transfers.py report`. Before removing a run directory, a work
   directory or a workspace by hand, check that what it holds is `remote_verified`
   (`artifacts.py list --job ID --include-attempts`), or run `python3 llm-dlc/tools/vm_inventory.py protect` first.
 - A test that runs the pipeline or `sync.py` must not seal into this machine's archive: the test runner sets
@@ -307,8 +379,12 @@ user had already settled the matter (VF-036, "nothing to change now").
 - When the default checkout's `@-` is in the middle of a merge it has two parents, and `jj workspace add -r
   @-` makes a conflicted merge: base the workspace on the line's single commit.
 - `python3 llm-dlc/tools/sync.py adopt-logs` brings in the logs of the sessions whose commits the workspace
-  holds. Without them `check` reports "log … is neither stored locally nor uploaded" for other sessions' logs;
-  those clear at the merge, and are not this workspace's errors. Any agent may run it without asking, the user
+  holds: from this machine's private archive by their digest (since 2026-12-02 a commit seals the logs it names
+  there), then from the workspace that stores them. It answers for every digest, exits 1 when a log has no
+  verified copy anywhere or a trace line's log is listed by no workspace's manifest, and tells a missing binding
+  (land the line whose manifest lists it) from missing bytes. Without the logs `check` reports "log … is neither
+  stored locally nor uploaded" for other sessions' logs; those clear at the merge, and are not this workspace's
+  errors. Any agent may run it without asking, the user
   said on 2026-11-20, and it needs no escalation in Codex's sandbox: it reads the workspaces without a snapshot.
   Never copy another workspace's `logs` folders
   into `llm-dlc/traces/` itself: on 2026-11-16 that put 660 logs where they are not ignored, and the next commit
