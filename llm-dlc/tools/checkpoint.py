@@ -15,13 +15,19 @@ What it does, in order:
      this machine's own secrets or account identifiers, in any blob or message; anything the redactor would still
      change in a file the trace tools publish; a redaction decision no person or delegated watcher is recorded as
      having taken. A blob's verdict is kept by its git id and the policy, so the work grows with the new bytes
-     (git names each new blob once, by the first path it has: content already on the remote is not new). A value
-     the same file already holds on the remote is not new either: an edit to a test that carries a made-up
-     credential does not expose it a second time;
+     (git names each new blob once, by the first path it has: content already on the remote is not new). A path
+     is judged wherever an outgoing commit puts a file, whether or not its bytes are new: content the remote
+     already holds as code is read again by the trace files' rules when a commit places it among them, and a
+     raw payload path is refused whatever it holds. A value the same file already holds on the remote is not
+     new either: an edit to a test that carries a made-up credential does not expose it a second time. Every
+     outgoing commit's message is read, however many there are;
   4. pushes exactly `SHA:refs/heads/develop` to `origin`, and if the answer is lost reads the remote before saying
      anything;
   5. writes a receipt outside the tree: the commits, the scan, and which evidence is public, which is pending
-     (sealed on this machine only, or queued for upload) and which is verified in the private archive.
+     (sealed on this machine only, or queued for upload) and which is verified in the private archive. What the
+     receipt will say is written down before the push (an intent beside it), so a command killed between the
+     remote's answer and the receipt is finished by the next one: it finds the remote at the commit, and writes
+     the receipt the first would have.
 
 `sync.py checkpoint --bootstrap` creates `develop` where the remote `main` is, once.
 
@@ -39,7 +45,8 @@ import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
-POLICY = 3           # bump when a rule below changes what is refused: every kept verdict is then worked out again
+POLICY = 4           # bump when a rule below changes what is refused: every kept verdict is then worked out again
+PAGE = 1000          # commits whose messages one `git log` is asked for: every outgoing commit is read, page by page
 REMOTE, DEVELOP, MAIN = "origin", "develop", "main"
 MAX_BLOB = 16 << 20  # a larger blob is refused: GitHub warns at 50 MiB and refuses at 100, and none here is meant to be near
 RECEIPT_SCHEMA = "itl-checkpoint/v1"
@@ -258,6 +265,45 @@ def outgoing(s, target: str, bases: list[str]) -> tuple[list[str], list[tuple[st
     return commits, blobs
 
 
+def messages(s, commits: list[str]):
+    """(commit, message) of every commit named, read a page at a time: the 5,000 a single call was once cut to left
+    the messages of a longer range unread, and their trailers uncounted."""
+    for at in range(0, len(commits), PAGE):
+        page = commits[at:at + PAGE]
+        log = git(s, "log", "--no-walk=unsorted", "--format=%H%x00%B%x00%x01", "--stdin", data="\n".join(page).encode() + b"\n", timeout=600)
+        if log.returncode:
+            raise RuntimeError(f"git log: {log.stderr.decode(errors='replace').strip()[:300]}")
+        seen = 0
+        for entry in log.stdout.decode(errors="replace").split("\x01"):
+            sha, _, message = entry.strip("\n").partition("\0")
+            if sha:
+                seen += 1
+                yield sha, message.rstrip("\0")
+        if seen != len(page):
+            raise RuntimeError(f"git log gave {seen} of the {len(page)} commit messages asked for")
+
+
+def placements(s, target: str, bases: list[str]) -> list[tuple[str, str]]:
+    """(blob id, path) wherever an outgoing commit adds or changes a file, each pair once. `git rev-list --objects`
+    names a new blob once and a blob the remote already holds never, so a path is not judged there when its content
+    is not new: these are the paths themselves, read from every outgoing commit against each of its parents."""
+    exclude = [b for b in bases if b]
+    r = git(s, "log", "--format=", "--raw", "--no-abbrev", "--no-renames", "-m", "--root", "--diff-filter=AMT", "-z",
+            target, "--not", *exclude, timeout=600)
+    if r.returncode:
+        raise RuntimeError(f"git log --raw: {r.stderr.decode(errors='replace').strip()[:300]}")
+    found, fields, at = {}, r.stdout.split(b"\0"), 0
+    while at + 1 < len(fields):
+        meta = fields[at].lstrip(b"\n").split(b" ")
+        if len(meta) != 5 or not meta[0].startswith(b":"):
+            at += 1
+            continue
+        if meta[1] not in (b"160000", b"040000"):  # a submodule's commit and a tree are not blobs
+            found[meta[3].decode(), fields[at + 1].decode(errors="surrogateescape")] = None
+        at += 2  # the path is read with its line, so a name that begins like one is never taken for one
+    return list(found)
+
+
 def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], target: str, bases: list[str],
          refused: list[tuple[str, str, bool, str]] | None = None) -> tuple[list[str], dict]:
     """(problems, counts) for what a push would expose. `refused`, when given, gets (blob, path, strict, problem)
@@ -265,8 +311,28 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
     problems: list[str] = []
     verdicts = Verdicts(s, redact)
     stats = {"commits": len(commits), "blobs": len(blobs), "bytes": sum(b[1] for b in blobs), "scanned_blobs": 0,
-             "scanned_bytes": 0, "kept_verdicts": 0, "carried": 0}
+             "scanned_bytes": 0, "kept_verdicts": 0, "carried": 0, "placed": 0}
     todo, flagged = [], []
+    # A file an outgoing commit places where the remote already holds its bytes elsewhere: its path is judged, and
+    # among the trace files its content is read by their rules, which the place it came from was not held to.
+    first = {(oid, path) for oid, _, path in blobs}
+    published = lambda path: s.trace_owned(path) or path.startswith(SUMMARIES)
+    by_rule = {(oid, published(path)) for oid, _, path in blobs}
+    placed = [(oid, path) for oid, path in (placements(s, target, bases) if commits else []) if (oid, path) not in first]
+    again = {}
+    for oid, path in placed:  # one reading a blob under the trace files' rules, by the first such path it has
+        if published(path) and (oid, True) not in by_rule:
+            again.setdefault(oid, path)
+    if again:
+        sized = git(s, "cat-file", "--batch-check=%(objectname) %(objectsize)", data="".join(oid + "\n" for oid in again).encode(), timeout=600)
+        sizes = dict(line.split(" ")[:2] for line in sized.stdout.decode().splitlines() if not line.endswith("missing"))
+        again = [(oid, int(sizes[oid]), path) for oid, path in again.items() if oid in sizes]
+        stats["placed"] = len(again)
+    again = list(again)
+    judged = {path for _, _, path in [*blobs, *again]}
+    for path in dict.fromkeys(path for _, path in placed if path not in judged):
+        problems += [f"{path}: {problem}" for problem in path_problems(path)]
+    blobs = [*blobs, *again]
     for oid, size, path in blobs:
         for problem in path_problems(path):
             problems.append(f"{path}: {problem}")
@@ -313,12 +379,7 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
             if refused is not None:
                 refused.append((oid, path, not key.endswith(":trace"), problems[-1]))
     if commits:
-        log = git(s, "log", "--no-walk=unsorted", "--format=%H%x00%B%x00%x01", *commits[:5000])
-        for entry in log.stdout.decode(errors="replace").split("\x01"):
-            sha, _, message = entry.strip("\n").partition("\0")
-            message = message.rstrip("\0")
-            if not sha:
-                continue
+        for sha, message in messages(s, commits):
             if not message.strip():
                 problems.append(f"commit {sha[:12]}: has no message")
             elif message.startswith("wip: another session's files"):
@@ -342,9 +403,8 @@ def evidence(s, commits: list[str], target: str) -> dict:
     """Which evidence of the outgoing commits is public, which is pending, and what the private archive holds:
     ids and counts only. A pending log is one its session's manifest in the target's tree gives no URL for."""
     pointed = {}
-    if commits:
-        log = git(s, "log", "--no-walk=unsorted", "--format=%B%x01", *commits[:5000])
-        for sid, sha in s.TRAILER_RE.findall(log.stdout.decode(errors="replace")):
+    for _, message in messages(s, commits):
+        for sid, sha in s.TRAILER_RE.findall(message):
             if sha:
                 pointed[sid, sha] = None
     manifests = s.tree_files([(target, f"llm-dlc/traces/{sid}/manifest.json") for sid, _ in pointed]) if pointed else {}
@@ -479,6 +539,8 @@ def _checkpoint(s, args: list[str]) -> int:
         print(f"not checkpointed: {REMOTE} has no {DEVELOP} yet. Create it where {MAIN} is with `sync.py checkpoint --bootstrap`", file=sys.stderr)
         return 1
     if develop == sha:
+        if finish_interrupted(s, sha):
+            return 0
         print(f"{DEVELOP} is already at {sha[:12]} ({target['change'][:12]}): nothing to push")
         return 0
     if not have(s, develop):
@@ -514,10 +576,16 @@ def _checkpoint(s, args: list[str]) -> int:
         print(json.dumps(receipt, indent=1))
         print(f"dry run: {sha[:12]} would move {DEVELOP} from {develop[:12]}; nothing was pushed")
         return 0
+    # What the receipt will say, on disk before the push: a command killed between the remote's answer and the
+    # receipt leaves this, and the next one finishes from it (finish_interrupted).
+    intent = intent_path(s, sha)
+    intent.parent.mkdir(parents=True, exist_ok=True)
+    s.atomic_write(intent, json.dumps(receipt, indent=1) + "\n")
     t = time.perf_counter()
     done, how = push(s, sha, DEVELOP, develop)
     timing["push"] = time.perf_counter() - t
     if not done:
+        intent.unlink(missing_ok=True)
         print(f"not checkpointed: {how}", file=sys.stderr)
         return 1
     jq(s, "git", "import")
@@ -526,6 +594,7 @@ def _checkpoint(s, args: list[str]) -> int:
     receipt["timing_seconds"] = {k: round(v, 2) for k, v in timing.items()}
     receipt["pushed"] = how
     save_receipt(s, receipt)
+    intent.unlink(missing_ok=True)
     e = receipt["evidence"]["trace_logs"]
     print(f"checkpoint: {REMOTE}/{DEVELOP} {develop[:12]} -> {sha[:12]} ({stats['commits']} commit(s), {stats['blobs']:,} new blob(s), "
           f"{stats['scanned_blobs']:,} scanned now) in {timing['total']:.1f} s")
@@ -556,6 +625,34 @@ def bootstrap(s) -> int:
 
 def receipt_path(s, sha: str) -> Path:
     return s.STATE / "checkpoints" / f"{sha}.json"
+
+
+def intent_path(s, sha: str) -> Path:
+    return s.STATE / "checkpoints" / f"{sha}.intent.json"
+
+
+def finish_interrupted(s, sha: str) -> bool:
+    """The remote's `develop` is at SHA, and a checkpoint of it here wrote what its receipt would say and never the
+    receipt: it was killed after the remote took the push. Do what it had left, once: tell jj, keep the commit
+    immutable, write the receipt and seal it. Whether there was such a checkpoint to finish."""
+    intent = intent_path(s, sha)
+    try:
+        receipt = json.loads(intent.read_text())
+    except (OSError, ValueError):
+        return False
+    if receipt.get("after") != sha or receipt_path(s, sha).exists():
+        intent.unlink(missing_ok=True)
+        return False
+    jq(s, "git", "import")
+    ensure_immutable(s)
+    receipt["pushed"] = ("the push went out and the command ended before its receipt was written: the remote holds the "
+                         "commit, and this receipt was written by the next command")
+    receipt["acknowledged"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    save_receipt(s, receipt)
+    intent.unlink(missing_ok=True)
+    print(f"checkpoint: {REMOTE}/{DEVELOP} is at {sha[:12]}, pushed by a command that ended before its receipt: the "
+          f"receipt is written now, nothing was pushed again\n  receipt: {receipt_path(s, sha)}")
+    return True
 
 
 def save_receipt(s, receipt: dict) -> None:

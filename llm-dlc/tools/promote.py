@@ -550,12 +550,15 @@ def _inside(s, path: Path, state: dict, skipped: str | None) -> None:
         candidate = state["candidate"]
         step("scan", lambda: scan_candidate(s, state))
         step("gate", lambda: gate_candidate(s, state, skipped))
+        state["pushing"] = {"candidate": candidate, "at": utc()}  # on disk before the push: see `acknowledge`
+        save(s, path, state)
         done, how = step("push", lambda: checkpoint.push(s, candidate, MAIN, base))
         if not done:
             raise Blocked(how)
         state["main"] = {"before": base, "after": candidate, "pushed": how, "at": utc()}
         state["stage"] = "pushed"
         save(s, path, state)
+    acknowledge(state, path, s)
     s.jj("git", "import")
     checkpoint.ensure_immutable(s)
     if "develop" not in state:
@@ -573,6 +576,21 @@ def _inside(s, path: Path, state: dict, skipped: str | None) -> None:
           f"{head[:12]}, tree {state['tree'][:12]})")
     print(f"  {DEVELOP}: {d['how']}")
     print(f"  receipt: {receipt}")
+
+
+def acknowledge(state: dict, path: Path, s) -> None:
+    """The remote's `main` is at the candidate, and this promotion's record does not say that its push went out: the
+    command was killed between the remote's answer and the line that writes it down (until 2026-12-02 the next
+    command then failed on the missing entry, and the promotion could not be finished without editing its state by
+    hand). The acknowledgment is written from what the remote holds, and says so."""
+    if "main" in state:
+        return
+    state["main"] = {"before": state["base"], "after": state["candidate"], "at": utc(),
+                     "pushed": "the push went out and the command ended before it was recorded: the remote holds the "
+                               "record, and this entry was written by the command that continued the promotion",
+                     "intended": (state.get("pushing") or {}).get("at")}
+    state["stage"] = "pushed"
+    save(s, path, state)
 
 
 def prepare(s, head: str) -> None:

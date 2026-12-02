@@ -258,6 +258,64 @@ class Checkpoint(Sandbox):
         self.assertIn(f"llm-dlc/traces/{SESSION}/summary.md: holds env-secret", out)
 
     @cost("tool")
+    def test_bytes_the_remote_already_holds_are_judged_again_where_a_commit_places_them(self):
+        self.bootstrapped()
+        context = "DB_PASS" + "WORD=" + "hunter2hunter2"   # passes in code, where its context shapes it; not in a trace file
+        head = self.commit("A test fixture", {"lib/fixture.properties": context + "\n", "lib/note.md": "private\n"})
+        self.assertEqual((self.run_checkpoint("--rev", "@-")[0], self.remote_ref()), (0, head))
+        # The same bytes, which the remote now holds, placed among the trace files and at a raw payload's path: git
+        # names neither blob as new, and both paths are judged all the same.
+        self.commit("A summary and a run record", {f"llm-dlc/traces/{SESSION}/summary.md": context + "\n",
+                                                   "llm-dlc/loop-summaries/run/first.md": "private\n"})
+        self.commit("And something clean on top", {"lib/c.txt": "three\n"})
+        status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, head), err)
+        self.assertIn(f"llm-dlc/traces/{SESSION}/summary.md: holds env-secret", out)
+        self.assertIn("llm-dlc/loop-summaries/run/first.md: is a loop's private run record", out)
+        self.assertNotIn("lib/c.txt", out)
+
+    @cost("tool")
+    def test_every_outgoing_commit_message_is_read_however_many_there_are(self):
+        self.bootstrapped()
+        self.commit(f"Use {TOKEN} in the deploy step\n\nLLM-Trace: {SESSION} sha256:{LOG}", {"lib/b.txt": "two\n"})
+        for n in range(5):
+            self.commit(f"Step {n}\n\nLLM-Trace: {SESSION} sha256:{hashlib.sha256(str(n).encode()).hexdigest()}", {f"lib/s{n}.txt": f"{n}\n"})
+        head = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
+        with mock.patch.object(checkpoint, "PAGE", 2):  # three pages: the oldest commit is on the last
+            commits, _ = checkpoint.outgoing(sync, head, [self.remote_ref()])
+            self.assertEqual([sha for sha, _ in checkpoint.messages(sync, commits)], commits)
+            self.assertEqual(checkpoint.evidence(sync, commits, head)["trace_logs"]["pending"], 6)
+            status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual(status, 1, err)
+        self.assertIn("its message holds github-token", out)
+        self.assertNotIn(TOKEN, out + err)
+
+    @cost("tool")
+    def test_killed_between_the_remotes_answer_and_the_receipt_the_next_command_writes_it_and_pushes_nothing(self):
+        develop = self.bootstrapped()
+        head = self.commit("first", {"lib/b.txt": "two\n"})
+        with mock.patch.object(checkpoint, "save_receipt", side_effect=KeyboardInterrupt("killed after the push")):
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_checkpoint("--rev", "@-")
+        self.assertEqual(self.remote_ref(), head)                       # the remote took it
+        self.assertFalse(checkpoint.receipt_path(sync, head).exists())  # and nothing here says so
+        with mock.patch.object(checkpoint, "push", side_effect=AssertionError("pushed a second time")):
+            status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual(status, 0, err)
+        receipt = json.loads(checkpoint.receipt_path(sync, head).read_text())
+        self.assertEqual((receipt["before"], receipt["after"], receipt["scan"]["commits"]), (develop, head, 1))
+        self.assertIn("ended before its receipt was written", receipt["pushed"])
+        self.assertFalse(checkpoint.intent_path(sync, head).exists())
+        self.assertIn("nothing to push", self.run_checkpoint("--rev", "@-")[1])  # once: the third command has nothing to finish
+        # A push the remote refused leaves no intent behind to be taken for one that went out.
+        self.elsewhere("develop")
+        self.commit("second", {"lib/c.txt": "three\n"})
+        later = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
+        with mock.patch.object(checkpoint, "remote_ref", side_effect=[head, self.remote_ref("main"), self.remote_ref()]):
+            self.assertEqual(self.run_checkpoint("--rev", "@-")[0], 1)
+        self.assertFalse(checkpoint.intent_path(sync, later).exists())
+
+    @cost("tool")
     def test_a_conflict_in_an_outgoing_commit_is_refused(self):
         self.bootstrapped()
         base = self.jj("log", "--no-graph", "-r", "@-", "-T", "change_id").strip()
