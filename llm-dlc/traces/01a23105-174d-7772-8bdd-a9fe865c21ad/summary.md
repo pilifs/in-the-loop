@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a23105-174d-7772-8bdd-a9fe865c21ad` (open) |
+| Session | `01a23105-174d-7772-8bdd-a9fe865c21ad` (ended) |
 | When | 2026-12-01 09:52 UTC to 2026-12-01 09:52 UTC |
 | Models | ? |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Pin the 100 revisions of the Java project-depth brief's setup (verification pending)
 
-change `pnymmpsunvxw` · [log `690304a72691`](https://terminalvalue.net/raw-traces/01a23105-174d-7772-8bdd-a9fe865c21ad/690304a7269187042f23207880c5df8141a123ff85863df878397976598d5a3c.jsonl.gz)
+[`8b0a2f7bacde`](https://github.com/pilifs/in-the-loop/commit/8b0a2f7bacdeeb5da91405d261dc3dcf0c212e2a) · [log `690304a72691`](https://terminalvalue.net/raw-traces/01a23105-174d-7772-8bdd-a9fe865c21ad/690304a7269187042f23207880c5df8141a123ff85863df878397976598d5a3c.jsonl.gz)
 
 Stage 1 of the setup of llm-dlc/loops/java-pr-project-depth-brief.md, through /run-setup: one request (verification/setups/java-pr-project-depth/request.json, written by make_request.py from the brief's 50 case paragraphs) pinning both sides of every pair over 8 repositories. 82 of the 100 revisions are not in this machine's shallow mirrors, so the pin job fetches them from each project's GitHub repository. Pin job 20261201-100000-java-pr-project-dept-pin-af55a312 (batch java-pr-project-depth-pin). The tasks come in stage 2, once the build files can be read from the mirrors. Checked with jobs/setup.py check.
 

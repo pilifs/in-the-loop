@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2326b-6256-7e12-babb-9b10da2cddb2` (open) |
+| Session | `01a2326b-6256-7e12-babb-9b10da2cddb2` (ended) |
 | When | 2026-12-01 16:23 UTC to 2026-12-01 16:23 UTC |
 | Models | ? |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Pin the ten pairs of the Java PR intake brief of 30 November (verification pending)
 
-change `ssqlxmkqqrsk` · [log `d3679b7c4282`](https://terminalvalue.net/raw-traces/01a2326b-6256-7e12-babb-9b10da2cddb2/d3679b7c4282c10773dd567dbeb80fc773442108ad63fcb39020e7920ded7a47.jsonl.gz)
+[`180b41de66f1`](https://github.com/pilifs/in-the-loop/commit/180b41de66f1e1ce0fcc3652cf036c52330cba75) · [log `d3679b7c4282`](https://terminalvalue.net/raw-traces/01a2326b-6256-7e12-babb-9b10da2cddb2/d3679b7c4282c10773dd567dbeb80fc773442108ad63fcb39020e7920ded7a47.jsonl.gz)
 
 Stage 1 of the setup of llm-dlc/loops/java-pr-intake-2026-11-30-brief.md through /run-setup: one request (verification/setups/java-pr-intake-2026-11-30/request.json, written by make_request.py from the brief's own revisions) for the ten cases (Kafka 24444, 24425, 24438, 24440; Lucene 16982; Guava 8922, 8882, 8921, 8919, 8920), both sides of each landed pair, the JDKs 11/17/21/25 and Maven 3.10.0 held here. Thirteen of the fourteen revisions are not in the machine's mirrors, so the pin job fetches them from github.com/apache and github.com/google, both allowed. Tasks are added once the trees are readable. Pin job 20261201-170000-java-pr-intake-2026-pin-41f28d3d (batch java-pr-intake-2026-11-30-pin). setup.py check reported the request well formed.
 
