@@ -824,6 +824,59 @@ class Archive:
         return self._commit(kind, logical, access, "segment", members, objects, "complete", stream=stream,
                             extra={"raw": {"bytes": n, "sha256": digest}, "stream": stream, "notes": meta.pop("notes", None) or {}}, **meta)
 
+    def seal_log(self, gz: Path, sha: str, logical: str, *, session: str | None = None, source: dict | None = None,
+                 notes: dict | None = None) -> dict | None:
+        """Seal a redacted trace log (a `<sha256>.jsonl.gz` snapshot) under the name its commits use: one object
+        whose digest is the SHA-256 of the uncompressed log, which is what an `LLM-Trace` line carries. The store's
+        key for it follows from the trailer alone (object_key(sha, "gzip")), so a reader needs no listing and no
+        workspace to find the snapshot a commit names (log_from_archive). The snapshot's own gzip bytes are the
+        stored form, taken as a hard link where the file system allows one: a log is never rewritten in place, so
+        the spool's copy costs no room while the workspace keeps its own, and outlives the workspace.
+        Returns the occurrence's record (the one already sealed for this session and log, when there is one), or
+        None when capture is switched off. A file that does not hold the content of its name is refused."""
+        if off():
+            return None
+        if not re.fullmatch(r"[0-9a-f]{64}", sha):
+            raise ManifestError(f"a trace log is named by a full SHA-256, not {sha!r}")
+        had = self.db.execute(
+            "SELECT o.record FROM needs n JOIN occurrences o ON o.id=n.occurrence WHERE n.digest=? AND n.encoding='gzip' "
+            "AND o.kind='trace-log' AND o.access='ordinary' AND o.session IS ? ORDER BY o.id LIMIT 1", (sha, session)).fetchone()
+        if had:
+            return json.loads(had["record"])
+        actual, raw_bytes = self._decode_hash(Path(gz), "gzip")
+        if actual != sha:
+            raise ManifestError(f"{Path(gz).name} does not hold the content of its name: nothing was sealed")
+        dest = self.object_path("ordinary", sha, "gzip")
+        row = self.db.execute("SELECT * FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone()
+        if not dest.exists():
+            tmp = self.tmp / f"{os.getpid()}.{secrets.token_hex(6)}"
+            try:
+                os.link(gz, tmp)
+            except OSError:  # another file system: a copy, which needs the room
+                self.headroom(Path(gz).stat().st_size)
+                shutil.copyfile(gz, tmp)
+                with open(tmp, "rb") as f:
+                    os.fsync(f.fileno())
+            install(tmp, dest)
+            if row is not None and sha256_file(dest)[0] != row["stored_sha256"]:
+                # The journal knows this log by other gzip bytes, which are gone from the spool: its row is what an
+                # upload signs, so these are not put in their place.
+                dest.unlink()
+                raise ManifestError(f"the journal holds log {sha[:12]} as other stored bytes, which the spool has lost")
+        if row is not None:  # sealed before, for another session or by a recovery: the object as the journal has it
+            info = {k: row[k] for k in ("digest", "encoding", "raw_bytes", "stored_bytes", "stored_sha256")} | {"role": "part"}
+        else:
+            stored, stored_bytes = sha256_file(dest)
+            if self._decode_hash(dest, "gzip")[0] != sha:
+                raise ManifestError(f"the spool's copy of log {sha[:12]} does not hold the content of its name")
+            info = {"digest": sha, "encoding": "gzip", "role": "part", "raw_bytes": raw_bytes, "stored_bytes": stored_bytes,
+                    "stored_sha256": stored}
+        members = [{"path": f"{sha}.jsonl", "type": "file", "mode": "644", "bytes": raw_bytes, "sha256": sha,
+                    "parts": [{"object": sha, "encoding": "gzip", "offset": 0, "bytes": raw_bytes}]}]
+        return self._commit("trace-log", logical, "ordinary", "blob", members, [info], "complete", session=session, source=source,
+                            extra={"raw": {"bytes": raw_bytes, "sha256": sha}, "absent": [], "deleted": [], "conflicts": [],
+                                   "notes": notes or {}})
+
     def missing(self, kind: str, logical: str, reason: str, *, derivatives: list[dict] | None = None, lost: bool = False,
                 expected: list[str] | None = None, notes: dict | None = None, **meta) -> dict | None:
         """Record an output with no bytes to keep: one that never materialized (a failed attempt's declared output)
@@ -1543,6 +1596,43 @@ class Reader:
         finally:
             tmp.unlink(missing_ok=True)
         done.update(members=1, files=1, bytes=at, segments=len(chain))
+
+
+def log_from_archive(sha: str, dest: Path, remote: bool = True) -> str | None:
+    """Put the redacted trace log named SHA (the SHA-256 of its uncompressed content, as an `LLM-Trace` line gives it)
+    at DEST as a `.jsonl.gz` file, from the private archive: this machine's spool when it holds the log (a hard
+    link where it can be one), else the ordinary store, read by the key the digest gives and with no listing.
+    Whatever is taken is decoded and hashed first, and nothing is put at DEST that does not hold the content of
+    its name. Returns where it came from ("spool" or "store"), or None when the archive has no such log that
+    verifies; an archive that cannot be asked (no credential, a store that does not answer) is None too."""
+    if not re.fullmatch(r"[0-9a-f]{64}", sha):
+        return None
+    dest = Path(dest)
+
+    def place(source: Path) -> bool:
+        if Archive._decode_hash(source, "gzip")[0] != sha:
+            return False
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_name(f".{dest.name}.{os.getpid()}.{secrets.token_hex(4)}")
+        try:
+            os.link(source, tmp)
+        except OSError:
+            shutil.copyfile(source, tmp)
+        os.replace(tmp, dest)
+        return True
+    spool = Path(home()) / "spool" / "ordinary" / sha[:2] / f"{sha}.gz"
+    if spool.exists() and place(spool):
+        return "spool"
+    if not remote:
+        return None
+    try:
+        cached = Reader()._object("ordinary", sha, "gzip", None)
+    except (Unavailable, StoreError, OSError):
+        return None
+    if place(cached):
+        return "store"
+    cached.unlink(missing_ok=True)
+    return None
 
 
 def kick() -> bool:

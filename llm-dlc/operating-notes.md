@@ -307,8 +307,12 @@ user had already settled the matter (VF-036, "nothing to change now").
 - When the default checkout's `@-` is in the middle of a merge it has two parents, and `jj workspace add -r
   @-` makes a conflicted merge: base the workspace on the line's single commit.
 - `python3 llm-dlc/tools/sync.py adopt-logs` brings in the logs of the sessions whose commits the workspace
-  holds. Without them `check` reports "log … is neither stored locally nor uploaded" for other sessions' logs;
-  those clear at the merge, and are not this workspace's errors. Any agent may run it without asking, the user
+  holds: from this machine's private archive by their digest (since 2026-12-02 a commit seals the logs it names
+  there), then from the workspace that stores them. It answers for every digest, exits 1 when a log has no
+  verified copy anywhere or a trace line's log is listed by no workspace's manifest, and tells a missing binding
+  (land the line whose manifest lists it) from missing bytes. Without the logs `check` reports "log … is neither
+  stored locally nor uploaded" for other sessions' logs; those clear at the merge, and are not this workspace's
+  errors. Any agent may run it without asking, the user
   said on 2026-11-20, and it needs no escalation in Codex's sandbox: it reads the workspaces without a snapshot.
   Never copy another workspace's `logs` folders
   into `llm-dlc/traces/` itself: on 2026-11-16 that put 660 logs where they are not ignored, and the next commit

@@ -211,7 +211,9 @@ class WorkspaceLogs:
     def stored(self, sid, sha):
         return any(self.state(root, sid, sha) == "verified" for root in self.roots)
 
-    def locate(self, sid, sha, missing_manifest):
+    def holders(self, sid, sha):
+        """(workspaces whose manifest of the session lists the digest, those holding a verified copy, the copies
+        rejected and why): a binding and its bytes can be in different places."""
         manifests, copies, rejected = [], [], []
         for root in self.roots:
             path = root / self.trace_dir / sid / "manifest.json"
@@ -223,6 +225,10 @@ class WorkspaceLogs:
                 copies.append(str(root))
             elif state != "absent":
                 rejected.append(f"{root} ({state})")
+        return manifests, copies, rejected
+
+    def locate(self, sid, sha, missing_manifest):
+        manifests, copies, rejected = self.holders(sid, sha)
         detail = "; workspace manifests listing the digest: " + (", ".join(manifests) or "none")
         detail += "; hash-verified workspace copies: " + (", ".join(copies) or "none")
         if rejected:

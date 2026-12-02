@@ -29,7 +29,12 @@ class Workspaces(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.base_dir = Path(self.tmp.name)
         self.env = mock.patch.dict(os.environ, {"JJ_USER": "Made Up", "JJ_EMAIL": "made-up@example.com",
-                                                "JJ_CONFIG": str(self.base_dir / "jj-config.toml")})
+                                                "JJ_CONFIG": str(self.base_dir / "jj-config.toml"),
+                                                # no test here reads or writes this machine's private archive
+                                                "ITL_ORIGINALS_OFF": "1", "ITL_ORIGINALS_HOME": str(self.base_dir / "originals"),
+                                                "ITL_ORIGINALS_STORE": f"dir:{self.base_dir / 'store'}",
+                                                "ITL_ORIGINALS_CACHE": str(self.base_dir / "originals-cache"),
+                                                "ITL_ORIGINALS_RESERVE": "0", "ITL_ORIGINALS_UPLOAD": "manual"})
         self.env.start()
         (self.base_dir / "jj-config.toml").write_text('[ui]\nconflict-marker-style = "diff"\n')
         self.a = self.base_dir / "a"
@@ -192,6 +197,128 @@ class Workspaces(unittest.TestCase):
             sync.manifest_path("session-b").write_text(json.dumps(m, indent=2) + "\n")
             sync.log_path("session-b", sha_good).unlink()
             self.assertEqual(sync.adopt_logs(), [f"session-b: log {sha_good[:12]}, from {b}"])
+
+    def stored_log(self, sid: str, data: bytes, title: str = "Made-up") -> str:
+        """A session whose manifest names the log of `data`, which is stored in the workspace sync.py points at."""
+        import gzip
+        import hashlib
+        sha = hashlib.sha256(data).hexdigest()
+        self.add_session(sid, sha, title)
+        sync.log_path(sid, sha).parent.mkdir(parents=True, exist_ok=True)
+        sync.log_path(sid, sha).write_bytes(gzip.compress(data, mtime=0))
+        return sha
+
+    def adopt(self, *args: str) -> tuple[int, dict, str]:
+        with mock.patch("sys.stdout", io.StringIO()) as out, mock.patch("sys.stderr", io.StringIO()) as err:
+            code = sync.cmd_adopt_logs(["--json", *args])
+        return code, json.loads(out.getvalue()), err.getvalue()
+
+    def test_a_log_sealed_at_its_commit_is_found_by_its_digest_after_its_workspace_is_deleted(self):
+        import artifacts
+        import gzip
+        data = b'{"made": "up"}\n' * 2000
+        with self.at(self.a):
+            self.add_session("session-a", "a" * 64, "Made-up A")
+            self.line_a = self.traced("A's change", "session-a", "a" * 64)
+            self.run_jj("workspace", "add", "--name", "b", "-r", self.base, str(self.base_dir / "b"))
+        b = self.base_dir / "b"
+        with self.at(b), mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            (b / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")
+            sha = self.stored_log("session-b", data)
+            self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b")), 1)  # as its commit does
+            self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b")), 0)  # once
+            self.line_b = self.traced("B's change", "session-b", sha)
+        with self.at(self.a):
+            self.run_jj("workspace", "forget", "b")
+        shutil.rmtree(b)  # the producer's workspace is gone, with the only copy a workspace held
+        with self.at(self.a), mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            self.run_jj("new", self.line_a, self.line_b)
+            code, result, err = self.adopt()
+            self.assertEqual((code, result["counts"]["adopted"], result["counts"]["missing"]), (1, 1, 1), err)  # session-a's made-up log is nowhere
+            self.assertEqual([(r["session"], r["sha256"], r.get("from")) for r in result["logs"] if r["state"] == "adopted"],
+                             [("session-b", sha, "the private archive on this machine")])
+            self.assertEqual(gzip.decompress(sync.log_path("session-b", sha).read_bytes()), data)  # the same identity
+            self.assertEqual(sync.adoption()["counts"]["present"], 1)  # and it is not taken twice
+            # Another machine, with nothing but the store: the same digest, read by its key, with no listing.
+            archive = artifacts.Archive()
+            self.assertEqual(archive.upload()["objects"], {"remote_verified": 2})
+            archive.close()
+            sync.log_path("session-b", sha).unlink()
+            listed = mock.patch.object(artifacts.DirStore, "list", side_effect=AssertionError("the store was listed"))
+            with mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(self.base_dir / "another-machine")}), listed:
+                code, result, _ = self.adopt()
+            self.assertEqual([r["from"] for r in result["logs"] if r["state"] == "adopted"], ["the private archive's store"])
+            self.assertEqual(gzip.decompress(sync.log_path("session-b", sha).read_bytes()), data)
+
+    def test_a_damaged_file_here_is_set_aside_and_the_log_taken_again_or_said_to_be_missing(self):
+        import gzip
+        data = b'{"made": "up"}\n'
+        with self.at(self.a):
+            self.run_jj("workspace", "add", "--name", "b", "-r", self.base, str(self.base_dir / "b"))
+        b = self.base_dir / "b"
+        with self.at(b):
+            (b / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")
+            sha = self.stored_log("session-b", data)
+            self.line_b = self.traced("B's change", "session-b", sha)
+        with self.at(self.a):
+            self.run_jj("new", self.line_b)
+            here = sync.log_path("session-b", sha)
+            here.parent.mkdir(parents=True, exist_ok=True)
+            here.write_bytes(gzip.compress(b"not that log\n"))  # a destination that exists, and is not the log
+            code, result, err = self.adopt()
+            self.assertEqual((code, result["counts"]["adopted"], result["counts"]["damaged"]), (0, 1, 1), err)
+            self.assertEqual(gzip.decompress(here.read_bytes()), data)
+            self.assertEqual(gzip.decompress(here.with_name(here.name + ".damaged").read_bytes()), b"not that log\n")  # kept, apart
+            self.assertEqual(self.adopt()[1]["counts"], {"present": 1, "adopted": 0, "public": 0, "withdrawn": 0, "missing": 0, "damaged": 0})
+            # Nothing holds the log any more: the answer names the digest in full, and the command fails.
+            here.write_bytes(b"cut short")
+            (b / here.relative_to(self.a)).unlink()
+            code, result, err = self.adopt()
+            self.assertEqual((code, [(r["state"], r["sha256"]) for r in result["logs"]]), (1, [("missing", sha)]))
+            self.assertIn(f"session-b: log {sha} has no verified copy", result["problems"][0])
+            self.assertFalse(here.exists())
+
+    def test_a_missing_binding_is_told_from_missing_bytes_and_names_who_holds_each(self):
+        # The three references of the promotion dry run of 2026-12-01 (VF-095), from a fresh workspace: bytes in one
+        # workspace and the manifest that lists them in another; a folded commit whose second log no manifest lists
+        # (VF-096); and a log nothing holds.
+        import hashlib
+        first, second = b'{"turn": 1}\n', b'{"turn": 1}\n{"turn": 2}\n'
+        with self.at(self.a):
+            self.run_jj("workspace", "add", "--name", "b", "-r", self.base, str(self.base_dir / "b"))
+            self.run_jj("workspace", "add", "--name", "fresh", "-r", self.base, str(self.base_dir / "fresh"))
+        b, fresh = self.base_dir / "b", self.base_dir / "fresh"
+        with self.at(b):
+            (b / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")
+            sha1 = self.stored_log("session-b", first)
+            sha2 = hashlib.sha256(second).hexdigest()
+            folded = self.commit(f"A folded change\n\n{sync.TRAILER}: session-b sha256:{sha1}\n{sync.TRAILER}: session-b sha256:{sha2}\n"
+                                 f"{sync.TRAILER}: session-b sha256:{'c' * 64}\n")
+            m = sync.load_manifest("session-b")  # after the commit, this workspace's manifest lists the second log too
+            m["logs"][sha2] = {"bytes": len(second), "url": None}
+            sync.manifest_path("session-b").write_text(json.dumps(m, indent=2) + "\n")
+        with self.at(self.a):  # the bytes of the second log are in a third workspace, which lists nothing
+            import gzip
+            sync.log_path("session-b", sha2).parent.mkdir(parents=True, exist_ok=True)
+            sync.log_path("session-b", sha2).write_bytes(gzip.compress(second))
+        with self.at(fresh):
+            self.run_jj("new", folded)
+            code, result, err = self.adopt()
+            self.assertEqual(code, 1)
+            self.assertEqual([(r["state"], r["from"]) for r in result["logs"]], [("adopted", str(b))])  # the log the manifest lists
+            unbound = {u["sha256"]: u for u in result["unbound"]}
+            self.assertEqual(set(unbound), {sha2, "c" * 64})
+            self.assertEqual((unbound[sha2]["listed_in"], unbound[sha2]["verified_copies"], unbound[sha2]["why"]),
+                             ([str(b)], [str(self.a)], "its session's manifest in this tree does not list it"))
+            self.assertEqual((unbound["c" * 64]["listed_in"], unbound["c" * 64]["verified_copies"]), ([], []))
+            text = "\n".join(result["problems"])
+            self.assertIn(f"names log {sha2} of session-b", text)
+            self.assertIn(f"the binding is missing, the bytes are in {self.a}; the manifest in {b} lists it: land that line", text)
+            self.assertIn(f"names log {'c' * 64} of session-b", text)
+            self.assertIn("the binding is missing, and so are the bytes; no workspace's manifest lists it", text)
+            self.assertFalse(sync.log_path("session-b", sha2).exists())  # finding it is not adopting it: nothing lists it here
 
     def test_after_the_merge_both_lines_are_checked(self):
         self.two_lines()

@@ -57,8 +57,12 @@ Commands:
                                 a queue's watcher), which README.md's table lists apart, under their roles. With
                                 a session and a role, record it; --end returns it to the ordinary rows. The
                                 change is to llm-dlc/standing-sessions.json; commit it as any change
-  sync.py adopt-logs            take each log a manifest names and this workspace lacks from the workspace that
-                                stores it, checked against its sha256 before it is kept
+  sync.py adopt-logs [--json] [--local]
+                                a checked answer for every log a manifest names: stored here and sound, taken
+                                (from the private archive by its digest, then from the workspace that stores
+                                it), published, withdrawn or missing; a damaged file here is set aside; and each
+                                unpublished trace line whose log no manifest lists, with who holds its binding
+                                and its bytes. Exits 1 when bytes are missing or a binding is listed nowhere
   sync.py upload                upload logs that commits point at to the CDN, verify, record URLs
   sync.py push [JJ PUSH ARGS]   record outstanding traces in a last commit, upload, check, then `jj git push`,
                                 moving any --bookmark to it, once the revision to push is shown to hold
@@ -164,6 +168,7 @@ import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -2504,6 +2509,9 @@ def process(transcript: Path, redact: Redactor, status: str, live: bool, current
         with perf.phase("link commits"):
             link_commits(sid, m, current, publishing)
     finalize_logs(sid, m)
+    if not render or publishing:  # a commit is being made: what its tree's manifest names leaves with it
+        with perf.phase("seal logs"):
+            seal_logs(sid, m)
     with perf.phase("summary and metrics"):
         if render or not summary_path(sid).exists():
             render_summary(sid, m, entries, m.get("workspace") or redact.string(str(REPO)))
@@ -2899,6 +2907,41 @@ def seal_transcripts(transcripts: list[Path]) -> None:
         artifacts.kick()
     except Exception:
         log(traceback.format_exc())
+
+
+def seal_logs(sid: str, m: dict) -> int:
+    """Hand the redacted logs a session's manifest names to the private archive (artifacts.py, `trace-log`, the
+    ordinary class), each under the digest its commits name it by, when a commit is made: the snapshot a trailer
+    points at then no longer exists in the committing workspace alone. `adopt-logs`, a landing and a promotion find
+    it by that digest in this machine's spool and in the store, whatever became of the workspace (until
+    2026-12-02 a log lived in its workspace's folder until a promotion uploaded it, and one whose workspace was
+    gone, or held the bytes while another held the manifest, was reported missing). A log already sealed costs one
+    lookup. Nothing here fails a sync: an error goes to the hook log. Returns how many were sealed."""
+    try:
+        import artifacts
+        if artifacts.off():
+            return 0
+        todo = [(sha, log_path(sid, sha)) for sha, info in (m.get("logs") or {}).items() if not info.get("withdrawn")]
+        todo = [(sha, path) for sha, path in todo if path.exists()]
+        if not todo:
+            return 0
+        sealed, archive = 0, artifacts.Archive()
+        try:
+            for sha, path in todo:
+                if archive.db.execute("SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone():
+                    continue
+                archive.seal_log(path, sha, f"llm-dlc/traces/{sid}/logs/{sha}.jsonl.gz", session=sid,
+                                 notes={"stage": "sealed when a commit named it", "workspace": REPO.name})
+                sealed += 1
+        finally:
+            archive.close()
+        perf.count("trace logs sealed", sealed)
+        if sealed:
+            artifacts.kick()
+        return sealed
+    except Exception:
+        log(traceback.format_exc())
+        return 0
 
 
 OWN_LOOP_SUMMARIES = LOOP_SUMMARIES  # where this checkout's are, whatever a test points LOOP_SUMMARIES at
@@ -4579,47 +4622,175 @@ def workspace_roots() -> list[Path]:
     return out
 
 
-def adopt_logs() -> list[str]:
-    """After a merge of another workspace's line: the logs its sessions' manifests name that aren't stored here, copied
-    from the workspace that stores them. One not uploaded would be an error in check; one uploaded is still an input of
-    the session's metrics, which a workspace holding fewer of its logs would compute otherwise. A snapshot is named by the sha256 of its uncompressed
-    content, so each copy is checked against its name before it is kept, and one that doesn't match is left out:
-    nothing is taken on trust, and nothing already here is touched. A log taken is a hard link where the filesystem
-    allows one (it costs no space; a hundred sessions' logs are over a gigabyte), and a copy where it doesn't."""
-    roots, adopted = workspace_roots(), []
-    for sid, m in all_manifests().items():
+ADOPTION_SCHEMA = "itl-log-adoption/v1"
+
+
+def stored_digest(checks: "CheckCache", path: Path) -> str | None:
+    """The SHA-256 of what a stored snapshot decompresses to, or None when there is no file: from the check cache
+    by the file's size, time and inode when its bytes were hashed before (a snapshot is never rewritten in place),
+    else by reading it. A file that cannot be read as gzip has the digest of nothing it could be named."""
+    try:
+        st = path.stat()
+    except FileNotFoundError:
+        return None
+    known = checks.entries.get(f"stat:{path}:{st.st_size}:{st.st_mtime_ns}:{st.st_ino}")
+    if isinstance(known, str) and (entry := checks.entries.get("gz:" + known)) is not None:
+        return entry["sha256"]
+    try:
+        stored = checks.snapshot(path)
+    except (OSError, EOFError, gzip.BadGzipFile):
+        return "unreadable"
+    return stored[0] if stored else None
+
+
+def adoption(remote: bool = True) -> dict:
+    """Every log this tree's manifests name, with a checked answer for each full digest, and every trace line of
+    the commits not yet published whose log no manifest here lists. One answer a log:
+
+      present    stored here, and its content is that of its name
+      adopted    was not here (or was here damaged) and was taken, checked, from this machine's private archive
+                 (the spool, by the digest), then the archive's store, then another workspace as recovery. Where
+                 this machine has an archive journal, a log its spool lacks was not sealed here, so the store is
+                 asked last, after the workspaces, and not once a log for every one sealed before 2026-12-02
+      public     not stored here; published at its URL, which serves it
+      withdrawn  withdrawn from publication: nothing to store
+      missing    no verified copy in any of those places: the bytes are what is missing
+
+    A file here whose content is not that of its name is never kept as the log: it is set aside beside it
+    (`.damaged`) and the log is looked for again. A trace line whose log no manifest lists is a missing *binding*,
+    whatever bytes exist: `unbound` names the commit, and the workspaces whose manifests do list the digest or that
+    hold a verified copy, so its owner is known. Nothing already stored and sound is touched."""
+    manifests, roots, redact = all_manifests(), None, Redactor()
+    checks = CheckCache(redact, STATE / CHECK_CACHE.name)  # the state folder as it is now: a test points it elsewhere
+    before = len(checks.entries)
+    out = {"schema": ADOPTION_SCHEMA, "workspace": str(REPO), "logs": [], "unbound": [],
+           "counts": {"present": 0, "adopted": 0, "public": 0, "withdrawn": 0, "missing": 0, "damaged": 0}}
+    try:
+        import artifacts
+        archive = None if artifacts.off() else artifacts
+        sealed_here = archive is not None and (artifacts.home() / "journal.sqlite").exists()
+    except Exception:
+        archive, sealed_here = None, False
+
+    def archived(sha: str, dest: Path, store: bool) -> str | None:
+        try:
+            source = archive.log_from_archive(sha, dest, remote=store) if archive is not None else None
+        except Exception:
+            return None
+        return source and {"spool": "the private archive on this machine", "store": "the private archive's store"}[source]
+    for sid, m in manifests.items():
         for sha, info in (m.get("logs") or {}).items():
-            dest = log_path(sid, sha)
-            if dest.exists() or info.get("withdrawn"):
+            row, dest = {"session": sid, "sha256": sha}, log_path(sid, sha)
+            if info.get("withdrawn"):
+                row["state"] = "withdrawn"
+            else:
+                actual = stored_digest(checks, dest)
+                if actual == sha:
+                    row["state"] = "present"
+                else:
+                    if actual is not None:  # here, and not the log of its name
+                        aside = dest.with_name(dest.name + ".damaged")
+                        os.replace(dest, aside)
+                        row["damaged"] = str(aside.relative_to(REPO))
+                        out["counts"]["damaged"] += 1
+                    ask_store = remote and not info.get("url")  # a published log is not fetched to be kept here
+                    source = archived(sha, dest, ask_store and not sealed_here)
+                    if source is None:
+                        roots = workspace_roots() if roots is None else roots
+                        source = _from_workspace(roots, dest, sha)
+                    if source is None and ask_store and sealed_here:
+                        source = archived(sha, dest, True)
+                    if source:
+                        row["state"], row["from"] = "adopted", source
+                    elif info.get("url"):
+                        row["state"] = "public"
+                    else:
+                        row["state"] = "missing"
+            out["counts"][row["state"]] += 1
+            if row["state"] not in ("present", "withdrawn", "public") or row.get("damaged"):
+                out["logs"].append(row)
+    if len(checks.entries) != before:  # what was hashed here is kept for `check`; nothing it keeps is dropped
+        checks.entries = LocalCache(checks.path, checks.fingerprint).entries | checks.entries
+        checks.save(keep=set(checks.entries))
+    if has_jj():
+        unlisted = [(c, sid, sha) for c in jj_commits(f'(::@ ~ {LOGS_PUBLISHED}) & description(substring:"{TRAILER}:")')
+                    for sid, sha in TRAILER_RE.findall(c["description"])
+                    if sha and sha not in (manifests.get(sid, {}).get("logs") or {})]
+        if unlisted:
+            import promote  # llm-dlc/tools/promote.py: where a missing reference's manifest and bytes are
+            where = promote.WorkspaceLogs(sys.modules[__name__])
+            for c, sid, sha in unlisted:
+                listing, copies, rejected = where.holders(sid, sha)
+                out["unbound"].append({"session": sid, "sha256": sha, "change": c["change_id"], "commit": c["commit_id"],
+                                       "why": "its session's manifest in this tree does not list it" if sid in manifests
+                                       else "this tree has no manifest of its session",
+                                       "listed_in": listing, "verified_copies": copies, "rejected_copies": rejected})
+    return out
+
+
+def _from_workspace(roots: list[Path], dest: Path, sha: str) -> str | None:
+    """Take a log from another workspace's folder, as recovery: checked against its name before it is kept. A hard
+    link where the filesystem allows one (it costs no space; a hundred sessions' logs are over a gigabyte)."""
+    for root in roots:
+        src = root / dest.relative_to(REPO)
+        try:
+            data = src.read_bytes()
+            if hashlib.sha256(gzip.decompress(data)).hexdigest() != sha:
                 continue
-            for root in roots:
-                src = root / dest.relative_to(REPO)
-                try:
-                    data = src.read_bytes()
-                    if hashlib.sha256(gzip.decompress(data)).hexdigest() != sha:
-                        continue
-                except (OSError, EOFError, gzip.BadGzipFile):
-                    continue
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                tmp = dest.with_name(dest.name + ".tmp")
-                tmp.unlink(missing_ok=True)
-                try:
-                    os.link(src, tmp)  # one file under two names: workspaces share a filesystem, and a log is
-                except OSError:        # never rewritten in place (it is named by its content), so no copy is needed
-                    tmp.write_bytes(data)
-                os.replace(tmp, dest)
-                adopted.append(f"{sid}: log {sha[:12]}, from {root}")
-                break
-    return adopted
+        except (OSError, EOFError, gzip.BadGzipFile, zlib.error):
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_name(dest.name + ".tmp")
+        tmp.unlink(missing_ok=True)
+        try:
+            os.link(src, tmp)  # one file under two names: workspaces share a filesystem, and a log is
+        except OSError:        # never rewritten in place (it is named by its content), so no copy is needed
+            tmp.write_bytes(data)
+        os.replace(tmp, dest)
+        return str(root)
+    return None
+
+
+def adoption_problems(result: dict) -> list[str]:
+    """What an adoption leaves for someone to act on, one line each, naming the exact item and where to look."""
+    problems = [f"{r['session']}: log {r['sha256']} has no verified copy here, in the private archive or in any workspace of "
+                "this machine: the bytes are missing" + (f" (a damaged file was set aside as {r['damaged']})" if r.get("damaged") else "")
+                for r in result["logs"] if r["state"] == "missing"]
+    for u in result["unbound"]:
+        owner = (f"the manifest in {', '.join(u['listed_in'])} lists it: land that line" if u["listed_in"] else
+                 "no workspace's manifest lists it: the session that made the commit syncs it (`sync.py sync SESSION`) and commits")
+        problems.append(f"change {u['change'][:12]}: its trace line names log {u['sha256']} of {u['session']}, and {u['why']}: "
+                        f"the binding is missing, {'and so are the bytes' if not u['verified_copies'] else 'the bytes are in ' + ', '.join(u['verified_copies'])}; {owner}")
+    return problems
+
+
+def adopt_logs() -> list[str]:
+    """After a merge of another workspace's line: the logs its sessions' manifests name that aren't stored here, taken
+    from where they are (`adoption`, which has the whole answer). One line a log taken, as before."""
+    return [f"{r['session']}: log {r['sha256'][:12]}, from {r['from']}" for r in adoption()["logs"] if r["state"] == "adopted"]
 
 
 def cmd_adopt_logs(args: list[str]) -> int:
-    if args:
-        print("usage: sync.py adopt-logs", file=sys.stderr)
+    """`sync.py adopt-logs [--json]`: exit 0 when every log a manifest names has a checked answer and every unpublished
+    trace line is bound, here or in a workspace it names; 1 when bytes or a binding are missing, each said."""
+    if set(args) - {"--json", "--local"}:
+        print("usage: sync.py adopt-logs [--json] [--local]", file=sys.stderr)
         return 2
-    for line in adopt_logs() or ["no log to take from another workspace"]:
-        print(line)
-    return 0
+    result = adoption(remote="--local" not in args)
+    problems = adoption_problems(result)
+    if "--json" in args:
+        print(json.dumps({**result, "problems": problems}, indent=1))
+    else:
+        for r in result["logs"]:
+            if r["state"] == "adopted":
+                print(f"{r['session']}: log {r['sha256'][:12]}, from {r['from']}" + (f" (a damaged file was set aside as {r['damaged']})" if r.get("damaged") else ""))
+        c = result["counts"]
+        print(f"{c['present']} log(s) stored and sound, {c['adopted']} taken, {c['public']} published and not stored here, "
+              f"{c['withdrawn']} withdrawn, {c['missing']} missing; {len(result['unbound'])} trace line(s) with no binding here")
+        for p in problems:
+            print("MISSING", p, file=sys.stderr)
+    pending = [u for u in result["unbound"] if u["listed_in"]]
+    return 1 if any(r["state"] == "missing" for r in result["logs"]) or len(pending) != len(result["unbound"]) else 0
 
 
 def cmd_regenerate(args: list[str]) -> int:

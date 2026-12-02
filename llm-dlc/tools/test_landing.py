@@ -30,13 +30,21 @@ FAKE_SYNC = textwrap.dedent('''\
     from pathlib import Path
     if sys.argv[1] == "adopt-logs":
         open(os.environ["STATUSES"] + "/adopted", "a").write(os.getcwd() + "\\n")
-        sys.exit(0)
+        if os.environ.get("STANDIN_ADOPTION") == "crash":
+            sys.exit("Traceback: the made-up adoption fell over")
+        missing = os.environ.get("STANDIN_ADOPTION") == "missing"
+        print('{"counts": {"present": 3, "adopted": 1, "missing": %d}, "logs": [{"session": "s", "sha256": "%s", "state": "adopted", '
+              '"from": "the private archive on this machine"}], "problems": %s}'
+              % (missing, "ab" * 32, '["s: log %s has no verified copy"]' % ("cd" * 32) if missing else "[]"))
+        sys.exit(1 if missing else 0)
     if sys.argv[1] == "decisions":  # asked of a workspace's line before it is landed
         open(os.environ["STATUSES"] + "/decisions-asked", "a").write(" ".join(sys.argv[2:]) + "\\n")
         if os.environ.get("STANDIN_DECISIONS"):
             print(os.environ["STANDIN_DECISIONS"])
             sys.exit(1)
         sys.exit(0)
+    if sys.argv[1] == "regenerate" and os.environ.get("STANDIN_REGENERATE") == "fails":
+        sys.exit("the made-up regeneration fell over before it wrote anything")
     Path("llm-dlc/index.json").write_text("".join(sorted(p.name + "\\n" for p in Path("sessions").glob("*"))))
     if os.environ.get("STANDIN_LATE") == "1":  # another session writes into the working copy meanwhile
         Path("verification").mkdir(exist_ok=True)
@@ -65,7 +73,7 @@ class Fixture(unittest.TestCase):
                "STATUSES": str(self.statuses), "XDG_STATE_HOME": str(base / "state")}
         self.env = mock.patch.dict(os.environ, env)
         self.env.start()
-        for key in ("STANDIN_DECISIONS", "STANDIN_LATE"):
+        for key in ("STANDIN_DECISIONS", "STANDIN_LATE", "STANDIN_ADOPTION", "STANDIN_REGENERATE"):
             os.environ.pop(key, None)
         files = {".gitignore": "llm-dlc/loop-summaries/\n", "llm-dlc/tools/sync.py": FAKE_SYNC, "sessions/base": "",
                  "llm-dlc/index.json": "base\n", "lib.txt": "one\n", **self.FILES}
@@ -155,6 +163,39 @@ class Landing(Fixture):
         self.assertEqual((self.root / "llm-dlc/index.json").read_text(), "base\ncollector\nwork\n")
         self.assertIn(MESSAGE[0], self.head("description"))
         self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "")
+
+    @cost("tool")
+    def test_a_landing_returns_the_checked_answer_for_the_logs_and_a_failed_adoption_is_a_problem(self):
+        self.work()
+        out = landing.land(self.run, "ws", MESSAGE)
+        self.assertEqual((out["logs"]["complete"], out["logs"]["counts"]["adopted"], out["logs"]["problems"]), (True, 1, []))
+        self.assertEqual(out["logs"]["taken"], [f"s/{'ab' * 6} from the private archive on this machine"])
+        # A log nothing holds does not undo the landing: the result names it, in full, for whoever reads the landing.
+        with mock.patch.dict(os.environ, {"STANDIN_ADOPTION": "missing"}):
+            out = landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("nothing to land", out["landed"])
+        self.assertEqual((out["logs"]["complete"], out["logs"]["problems"]), (False, [f"s: log {'cd' * 32} has no verified copy"]))
+        # The command itself failing was dropped until 2026-12-02; it is said, and landing again asks again.
+        with mock.patch.dict(os.environ, {"STANDIN_ADOPTION": "crash"}):
+            with self.assertRaises(run_common.Problem) as raised:
+                landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("the session logs could not be adopted", str(raised.exception))
+        self.assertIn("the made-up adoption fell over", str(raised.exception))
+        self.assertTrue(landing.land(self.run, "ws", MESSAGE)["logs"]["complete"])
+
+    @cost("tool")
+    def test_a_merge_whose_generated_files_cannot_be_regenerated_is_taken_back(self):
+        self.work()
+        self.write("lib.txt", "two\n", message="the line moves, in a file the workspace did not touch")
+        before = self.head()
+        with mock.patch.dict(os.environ, {"STANDIN_REGENERATE": "fails"}):  # no conflict is left to say so for it
+            with self.assertRaises(run_common.Problem) as raised:
+                landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("could not be regenerated", str(raised.exception))
+        self.assertIn("the made-up regeneration fell over", str(raised.exception))
+        self.assertEqual(self.head(), before)  # the line is where it was, and no merge is left behind
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "")
+        self.assertIn("merged", landing.land(self.run, "ws", MESSAGE)["landed"])  # with the tool working, it lands
 
     @cost("tool")
     def test_a_merge_made_without_words_of_its_own_names_the_workspace(self):

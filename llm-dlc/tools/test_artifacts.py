@@ -141,6 +141,51 @@ class Capture(Case):
         self.assertEqual(list((self.dir / "home/spool").rglob("*.gz")), [])
         self.assertTrue((root / "logs/1-run.log").exists())
 
+    def test_a_trace_log_is_one_object_named_by_the_digest_its_commits_use(self):
+        import gzip
+        data = b'{"made": "up"}\n' * 100  # far under SMALL_MAX: an ordinary capture would put it in a pack
+        sha = hashlib.sha256(data).hexdigest()
+        log = self.dir / "ws" / f"{sha}.jsonl.gz"
+        log.parent.mkdir(parents=True)
+        log.write_bytes(gzip.compress(data, mtime=0))
+        record = self.archive.seal_log(log, sha, f"llm-dlc/traces/session-a/logs/{sha}.jsonl.gz", session="session-a")
+        self.assertEqual((record["kind"], record["access"], record["raw"]), ("trace-log", "ordinary", {"bytes": len(data), "sha256": sha}))
+        sealed = self.archive.object_path("ordinary", sha, "gzip")
+        self.assertTrue(sealed.samefile(log))  # one file under two names: the spool's copy costs no room
+        self.assertEqual(self.archive.seal_log(log, sha, "anything", session="session-a")["id"], record["id"])  # once a session
+        other = self.archive.seal_log(log, sha, f"llm-dlc/traces/session-b/logs/{sha}.jsonl.gz", session="session-b")
+        self.assertNotEqual(other["id"], record["id"])  # another session naming the same bytes: its own occurrence, one object
+        self.assertEqual(self.archive.db.execute("SELECT COUNT(*) FROM objects WHERE digest=?", (sha,)).fetchone()[0], 1)
+        log.unlink()  # the workspace goes; the log does not
+        self.assertEqual(artifacts.log_from_archive(sha, self.dir / "back.jsonl.gz", remote=False), "spool")
+        self.assertEqual(gzip.decompress((self.dir / "back.jsonl.gz").read_bytes()), data)
+        # A file that is not the log of its name is never sealed under it, nor handed back as it.
+        wrong = self.dir / f"{'a' * 64}.jsonl.gz"
+        wrong.write_bytes(gzip.compress(data))
+        with self.assertRaises(artifacts.ManifestError):
+            self.archive.seal_log(wrong, "a" * 64, "wrong", session="session-a")
+        self.assertIsNone(artifacts.log_from_archive("a" * 64, self.dir / "no.jsonl.gz", remote=False))
+        sealed.write_bytes(gzip.compress(b"rotted\n"))  # the spool's copy damaged after it was sealed
+        self.assertIsNone(artifacts.log_from_archive(sha, self.dir / "no.jsonl.gz", remote=False))
+        self.assertFalse((self.dir / "no.jsonl.gz").exists())
+
+    def test_a_trace_log_is_read_from_the_store_by_its_key_and_as_any_occurrence_is(self):
+        import gzip
+        data = b'{"made": "up"}\n' * 100
+        sha = hashlib.sha256(data).hexdigest()
+        log = self.dir / f"{sha}.jsonl.gz"
+        log.write_bytes(gzip.compress(data, mtime=0))
+        record = self.archive.seal_log(log, sha, f"llm-dlc/traces/session-a/logs/{sha}.jsonl.gz", session="session-a")
+        self.assertEqual(self.upload()["objects"], {"remote_verified": 2})  # the log and its inventory
+        self.assertTrue((self.dir / "store" / artifacts.BUCKETS["ordinary"] / artifacts.object_key(sha, "gzip")).exists())
+        with mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(self.dir / "another-machine"), "ITL_ORIGINALS_CACHE": str(self.dir / "its-cache")}), \
+                mock.patch.object(DirStore, "list", side_effect=AssertionError("the store was listed")):
+            self.assertEqual(artifacts.log_from_archive(sha, self.dir / "there.jsonl.gz"), "store")
+            self.assertIsNone(artifacts.log_from_archive("b" * 64, self.dir / "absent.jsonl.gz"))
+        self.assertEqual(gzip.decompress((self.dir / "there.jsonl.gz").read_bytes()), data)
+        got = self.fresh_reader().fetch(record["id"], self.dir / "out", flat=True)  # and by its occurrence, like any other
+        self.assertEqual((got["files"], (self.dir / "out").read_bytes()), (1, data))
+
     def test_switched_off_it_does_nothing(self):
         with mock.patch.dict(os.environ, {"ITL_ORIGINALS_OFF": "1"}):
             self.assertIsNone(self.archive.capture(self.tree(), "job-logs", "j/logs"))
