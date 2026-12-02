@@ -60,6 +60,10 @@ llm-dlc/
                                     upload to two private buckets, list, show and fetch with every byte checked
                                     (specification.md#original-outputs); test_artifacts.py tests it. verification/capture.py
                                     calls it from the runner and the collector, sync.py for source transcripts
+  tools/release.py                  the release inventory: what a promotion of a commit must account for, from Git, and
+                                    what holds each member, from recorded facts (a commit's binding at its checkpoint, a
+                                    log's publication at its upload) and custody receipts; `sync.py promote --inventory`,
+                                    which also compares it with a promotion already made; test_release.py tests it
   tools/transfers.py                the host's one transfer budget: admits every request of the trace and artifact tools
                                     (four in flight, two writes), measures each, names how it ended, and lists the cases
                                     that need judgment (`status`, `attention`, `report`); test_transfers.py tests it

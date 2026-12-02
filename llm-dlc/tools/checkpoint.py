@@ -593,6 +593,7 @@ def _checkpoint(s, args: list[str]) -> int:
     timing["total"] = time.perf_counter() - started
     receipt["timing_seconds"] = {k: round(v, 2) for k, v in timing.items()}
     receipt["pushed"] = how
+    receipt["bindings"] = bind(s, commits, sha)
     save_receipt(s, receipt)
     intent.unlink(missing_ok=True)
     e = receipt["evidence"]["trace_logs"]
@@ -623,6 +624,17 @@ def bootstrap(s) -> int:
     return 0
 
 
+def bind(s, commits: list[str], tip: str) -> dict:
+    """Record, for each commit this checkpoint published, the trace lines it carries and the jobs whose results it
+    added (release.py): the commit now exists for others and will not change, so this is when its binding is a
+    fact. It never stops a checkpoint: what could not be recorded is said in the receipt."""
+    try:
+        import release  # llm-dlc/tools/release.py
+        return {"recorded": release.record_bindings(s, commits, tip)}
+    except Exception as e:
+        return {"recorded": 0, "note": f"not recorded ({type(e).__name__}): the release inventory infers them from the commits"}
+
+
 def receipt_path(s, sha: str) -> Path:
     return s.STATE / "checkpoints" / f"{sha}.json"
 
@@ -648,6 +660,7 @@ def finish_interrupted(s, sha: str) -> bool:
     receipt["pushed"] = ("the push went out and the command ended before its receipt was written: the remote holds the "
                          "commit, and this receipt was written by the next command")
     receipt["acknowledged"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    receipt["bindings"] = bind(s, outgoing(s, sha, [receipt.get("before"), receipt.get("main")])[0], sha)
     save_receipt(s, receipt)
     intent.unlink(missing_ok=True)
     print(f"checkpoint: {REMOTE}/{DEVELOP} is at {sha[:12]}, pushed by a command that ended before its receipt: the "

@@ -15,9 +15,9 @@ user's (decision 1 of the brief).
 | Increment 1: a log found by its digest whatever became of its workspace | done | `artifacts.Archive.seal_log`, `log_from_archive`, `sync.seal_logs`, `xnpoptut` |
 | Increment 1 and decision 4: one transfer budget, public and private | done | `transfers.py`, `artifacts.py` (`Budgeted`, `_claim`, `settle`), `sync.py` (`served`, `R2Client.put`) |
 | Decision 5: no agent runs it; cases reach the watcher | done | `transfers.py attention`, `jobs/pipeline.py status`, `queue_keeping.transfer_cases` |
-| Increment 2: the release inventory beside today's receipt, in shadow | not started | |
+| Increment 2: the release inventory beside today's receipt, in shadow | done: built, dual-written, and compared with both landed promotions and the live cut | `release.py`, `sync.py promote --inventory`, bindings from `checkpoint.py`, publications from `sync.py upload` |
 | Decision 3: the detection cache keyed by digest | not started | |
-| Decision 3: redaction items 2 to 4 written up as a finding | not started | |
+| Decision 3: redaction items 2 to 4 written up as a finding | done, with what the allow list shows; not built | [VF-100](../../verification/findings.md) |
 | Increment 3: the new writer, against a stand-in remote and storage | not started | |
 | Specification (Promotions), `ARCHITECTURE.md`, `CLAUDE.md`, operating notes for the new meaning of `main` | not started; the parts above are documented where they landed | |
 
@@ -49,6 +49,25 @@ user's (decision 1 of the brief).
 - **A large request leaves one slot of each kind to small ones.** With two writes, one large object at a time is
   in flight and a receipt never waits behind it. This halves the bulk rate at the pilot's settings, on purpose:
   it is what "a fair share for custody and small receipts" costs with locks and no queue to reorder.
+
+## The inventory in shadow
+
+`python3 llm-dlc/tools/sync.py promote --inventory --of PROMOTION` builds the new inventory for the range a landed
+promotion covered and compares it with the inventory that promotion sealed. Read on 2026-12-02, about 3.5 s each:
+
+| Promotion | Commits | Jobs | Traces | Originals then | Differences not accounted for |
+| --- | --- | --- | --- | --- | --- |
+| `20261127T164334Z-cad5e5ac5380` (`be470ab3` → `cad5e5ac`) | 612 the same | 320 the same | 877 the same, none ambiguous at 12 digits | 2,930 the same | 0 |
+| `20261202T095850Z-6ddcb7a51026` (`692c455f` → `6ddcb7a5`) | 816 the same | 710 the same | 1,088 the same (1,064 public, 24 withdrawn), dispositions equal | all the same | 0 |
+
+What differs is named and explained: originals sealed for the same sessions and jobs *after* each promotion (1,561
+for the first), among them the trace logs this run's first sealing queued, which were still uploading and so show
+as open. Neither promotion had a legacy gap: no job without an original, and no trace line without a digest. Every
+commit's binding is `inferred` for both, as no checkpoint recorded one before this run, and every public trace is
+`claimed` from its manifest's URL, as no publication receipt was kept; the inventory says so member by member.
+
+The live cut (`472c73da` → `develop` at `d718adf6`, 5 commits): 8 trace lines naming 6 snapshots, all pending
+publication, 1,687 originals verified, no default run covering the tree.
 
 ## The pilot
 

@@ -76,6 +76,11 @@ Commands:
                                 log and waits for nothing; it refuses if what the push would expose holds a
                                 conflict, a raw payload, a credential or an undecided redaction decision
                                 (checkpoint.py). --bootstrap creates `develop` where origin's `main` is
+  sync.py promote --inventory (--rev REV [--base REV] | --of PROMOTION) [--json]
+                                the release inventory of a range (release.py): what Git says a promotion of REV
+                                must account for (commits, trace lines, jobs) and what holds each (a recorded
+                                publication or binding, a custody receipt, or what an older record only claims);
+                                --of compares it with what a promotion already made recorded. Changes nothing
   sync.py promote --rev REV [--dry-run]
                                 move origin's `main` forward to a commit of `develop`: the commits between
                                 them are frozen, their logs uploaded and their originals accounted for in a
@@ -2178,9 +2183,14 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
               + ", ".join(interrupted))
     jobs, puts = upload_jobs()
     uploader = Uploader(redact, ScanCache(redact, trusted=not full), CheckCache(redact, trusted=not full), record, puts)
+    import release  # llm-dlc/tools/release.py: each publication is a fact, recorded when it is verified
+    facts = []
+
     def served(sid: str, sha: str, url: str) -> None:
         manifests[sid]["logs"].setdefault(sha, {})["url"] = url
         save_manifest(sid, manifests[sid])
+        facts.append(release.record_publication(sys.modules[__name__], sid, sha, "public", url=url,
+                                                verified_how="read back through the CDN and hashed"))
         perf.count("logs uploaded or found on the CDN")
         print(f"uploaded {url}")
 
@@ -2206,6 +2216,7 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
                 if not done.cancelled() and done.exception() is None:
                     served(sid, sha, done.result())
     save_previewed(uploader.scans, uploader.checks)  # adds to what check keeps; drops nothing
+    release.seal_publications(sys.modules[__name__], facts)  # the copy of those facts that survives this machine
     for sid, m in manifests.items():
         if m.get("schema") == SCHEMA:
             save_manifest(sid, m)
@@ -2299,6 +2310,9 @@ def cmd_unpublish(args: list[str]) -> int:
     if reason:
         entry["withdrawn"] = reason
         entry["withheldOccurrence"] = occurrence
+        import release  # the withdrawal is a later fact about the same log: the latest stands
+        release.seal_publications(sys.modules[__name__], [release.record_publication(
+            sys.modules[__name__], sid, sha, "withdrawn", reason=reason, occurrence=occurrence)])
     save_manifest(sid, m)
     print(f"unpublished {url}" + (f" and withdrew it: {reason}" if reason else ""))
     if any(sha in commit_logs(c) for c in m.get("commits", [])) and not reason:
@@ -5112,6 +5126,9 @@ def run(cmd: str, args: list[str]) -> int:
         import checkpoint  # llm-dlc/tools/checkpoint.py; it is handed this module, which runs as __main__
         return checkpoint.cmd_checkpoint(sys.modules[__name__], args)
     elif cmd == "promote":
+        if args[:1] == ["--inventory"]:
+            import release  # llm-dlc/tools/release.py: what a promotion is expected to account for, read-only
+            return release.cmd_inventory(sys.modules[__name__], args[1:])
         import promote  # llm-dlc/tools/promote.py
         return promote.cmd_promote(sys.modules[__name__], args)
     elif cmd == "trace":

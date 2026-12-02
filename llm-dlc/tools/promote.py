@@ -260,7 +260,8 @@ def originals(s, commits: list[dict], rev: str, settle: bool = False) -> dict:
         return out
     try:
         wanted = set(jobs)
-        relevant = lambda r: not str(r.get("kind")).startswith("promotion-") and (  # a promotion's own records are not its evidence
+        # A promotion's own records, and the release inventory's facts about the range, are not its evidence.
+        relevant = lambda r: not str(r.get("kind")).startswith(("promotion-", "release-")) and (
             r.get("job") in wanted or r.get("session") in sessions or (r.get("source") or {}).get("commit") in shas)
         rows = [r for r in archive.rows() if relevant(r)]
         if settle and (waiting := [r["id"] for r in rows if r["custody"]["state"] not in VERIFIED]):
