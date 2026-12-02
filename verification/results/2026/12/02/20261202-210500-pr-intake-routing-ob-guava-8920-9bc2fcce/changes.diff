@@ -1,0 +1,267 @@
+--- /dev/null
++++ b/verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/measurement.json
+@@ -0,0 +1,178 @@
++{
++  "schema": "project-routing-observation/v1",
++  "job": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce",
++  "url": "https://github.com/google/guava/pull/8920",
++  "revisions": {
++    "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
++    "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
++  },
++  "registrationSha256": "24a1e33e03aa5534f1fe7f3d753b9274fa4fb3957f447f48535bf0b0330365f9",
++  "environments": {
++    "observation": {
++      "requested": {
++        "version": "25.0.5+8-LTS",
++        "vendor": "Eclipse Adoptium",
++        "match": "exact",
++        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++        "task": "landed-tests",
++        "artifacts": {
++          "fix": {
++            "guava-999.0.0-HEAD-android-SNAPSHOT.jar": "251e9b6a978b022e2a02b5a35562fbd19f1abd5e81626dbc2a42225f125e2bf0"
++          },
++          "parent": {
++            "guava-999.0.0-HEAD-android-SNAPSHOT.jar": "fd5c58cdd52c6a97bcee3f19f640d9a90c8d4a768bc0fc39558aba4d7557bb9d"
++          }
++        }
++      },
++      "resolved": {
++        "version": "25.0.5+8-LTS",
++        "vendor": "Eclipse Adoptium",
++        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++      },
++      "receiptKey": "7588b3410dfa3c11af114145d86a14b6ffaf2cf87aedf412abe61cdadab8d16d",
++      "jobReceiptSha256": "b87f64b91abba81c8a664f09466d8aee4a24f872ed222cb445735789029a4653",
++      "revisions": {
++        "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
++        "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
++      }
++    }
++  },
++  "observationsSha256": "19755a92b47e020f929b0f9c9285f07fd147f288774b6a24b9aee69d2d791891",
++  "originalJars": {
++    "parent/guava-999.0.0-HEAD-android-SNAPSHOT.jar": "fd5c58cdd52c6a97bcee3f19f640d9a90c8d4a768bc0fc39558aba4d7557bb9d",
++    "fix/guava-999.0.0-HEAD-android-SNAPSHOT.jar": "251e9b6a978b022e2a02b5a35562fbd19f1abd5e81626dbc2a42225f125e2bf0"
++  },
++  "freshBuilds": [],
++  "methodEntries": {
++    "parent": [
++      {
++        "args": [
++          "1"
++        ],
++        "plain": "[A, B, C]|[A=1, A=3, B=2, C=4]",
++        "instrumented": "[A, B, C]|[A=1, A=3, B=2, C=4]",
++        "processDiagnostics": {
++          "plain": {
++            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++          },
++          "instrumented": {
++            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++          }
++        },
++        "eventSha256": "32a03ea439be2145ac53cd4f051f5b760df80bd665897eaf6a29553d2d182354",
++        "originsSha256": "48bc397a8c9c1f019587e04917ba729cc8ccf44bfc1e0dbff203ebdb6dba8dcd",
++        "classBytesSha256": "d5a144b0fd89c9519f486be9f923566c0bf53f809a40921a8c86b7e45fe6c8f8",
++        "entries": [
++          {
++            "method": "com/google/common/collect/Platform#preservesInsertionOrderOnPutsMapWithExpectedSize(I)Ljava/util/Map;",
++            "callerBci": 15,
++            "caller": "com/google/common/collect/ImmutableMultimap$Builder#<init>(I)V",
++            "classSha256": "91f65a0a50d8152beba7ea37b370c071dee05e55897583b3fba9fd798ebdcdca",
++            "provider": {
++              "providerIndex": 0,
++              "artifactSha256": "fd5c58cdd52c6a97bcee3f19f640d9a90c8d4a768bc0fc39558aba4d7557bb9d"
++            }
++          },
++          {
++            "method": "com/google/common/collect/Maps#newLinkedHashMapWithExpectedSize(I)Ljava/util/LinkedHashMap;",
++            "callerBci": 1,
++            "caller": "com/google/common/collect/Platform#preservesInsertionOrderOnPutsMapWithExpectedSize(I)Ljava/util/Map;",
++            "classSha256": "743d6e9e87f1ead0a1c7e7a7140dc69b9beec16ebaabeb46fa1e31a3b8c96e13",
++            "provider": {
++              "providerIndex": 0,
++              "artifactSha256": "fd5c58cdd52c6a97bcee3f19f640d9a90c8d4a768bc0fc39558aba4d7557bb9d"
++            }
++          }
++        ]
++      },
++      {
++        "args": [
++          "3"
++        ],
++        "plain": "[A, B, C]|[A=1, A=3, B=2, C=4]",
++        "instrumented": "[A, B, C]|[A=1, A=3, B=2, C=4]",
++        "processDiagnostics": {
++          "plain": {
++            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++          },
++          "instrumented": {
++            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++          }
++        },
++        "eventSha256": "776a6df1af06e421603435f0e54a3d5869e2e3d979dee4f2532936752c2f81a0",
++        "originsSha256": "d00f9d0c3f63c7e32c866037a28e75a6f9cfbbe420177d8ab81892f07fab35b3",
++        "classBytesSha256": "f0c4577251bbf1a5cf6daa65691ea64b791718b2a01f244968336047069280b5",
++        "entries": []
++      }
++    ],
++    "fix": [
++      {
++        "args": [
++          "1"
++        ],
++        "plain": "[A, B, C]|[A=1, A=3, B=2, C=4]",
++        "instrumented": "[A, B, C]|[A=1, A=3, B=2, C=4]",
++        "processDiagnostics": {
++          "plain": {
++            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++          },
++          "instrumented": {
++            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++          }
++        },
++        "eventSha256": "2fffd649c1d6a0854b021a3b7092a34d977be99c6905098523a7ad31689a99ee",
++        "originsSha256": "014bf51a8a99b6bc1a193ad4053a2e9569f0c618ffdb27ce08b4acf91d9841b3",
++        "classBytesSha256": "131c98b14ced525c4aeb61514f46e300c069d24723b38f70717c4ca629db2ed9",
++        "entries": [
++          {
++            "method": "com/google/common/collect/Platform#preservesInsertionOrderOnPutsMapWithExpectedSize(I)Ljava/util/Map;",
++            "callerBci": 15,
++            "caller": "com/google/common/collect/ImmutableMultimap$Builder#<init>(I)V",
++            "classSha256": "fd296466aabc2f23defc2555d774693a73ec4c32e6f683aa01db7ce335489f34",
++            "provider": {
++              "providerIndex": 0,
++              "artifactSha256": "251e9b6a978b022e2a02b5a35562fbd19f1abd5e81626dbc2a42225f125e2bf0"
++            }
++          },
++          {
++            "method": "com/google/common/collect/CompactHashMap#createWithExpectedSize(I)Lcom/google/common/collect/CompactHashMap;",
++            "callerBci": 1,
++            "caller": "com/google/common/collect/Platform#preservesInsertionOrderOnPutsMapWithExpectedSize(I)Ljava/util/Map;",
++            "classSha256": "c92d49716c3f50b2c833305f1b154b3b651e2668d9e0c32770a54b2cbaaafffb",
++            "provider": {
++              "providerIndex": 0,
++              "artifactSha256": "251e9b6a978b022e2a02b5a35562fbd19f1abd5e81626dbc2a42225f125e2bf0"
++            }
++          }
++        ]
++      },
++      {
++        "args": [
++          "3"
++        ],
++        "plain": "[A, B, C]|[A=1, A=3, B=2, C=4]",
++        "instrumented": "[A, B, C]|[A=1, A=3, B=2, C=4]",
++        "processDiagnostics": {
++          "plain": {
++            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++          },
++          "instrumented": {
++            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++          }
++        },
++        "eventSha256": "a4a520993b4d163f915b8779d57c5c07da63ae22bb941ade5aa8562226a0371e",
++        "originsSha256": "426ee5217f302a3054a074d2a52962867f7ae6eee9b15c72493bf469f9e2d12a",
++        "classBytesSha256": "131c98b14ced525c4aeb61514f46e300c069d24723b38f70717c4ca629db2ed9",
++        "entries": []
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json
+@@ -0,0 +1,83 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "993cdb3f73802d0d2a25c7671c654ba4c000fe1ffbc652f7122c63a32fe7b59b",
++  "runtimeSha256": "a0576cad252e40d610c5f6d6622a5fb4c3bc6733662fc7b668606df97f38271e",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "db03e5dd306532ea7e9ea3bd053b8f13af1f1c6f4989a876250d7e25f22263cf"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "7020dda8d6414d161b396675504022f0a1aa6121cf011a47e675f8ec241f0f03",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}

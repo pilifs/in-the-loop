@@ -1,0 +1,269 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce",
+  "title": "Observe guava-8920 on the original deployments after source routing",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4.0s, peak 176.0 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/02/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce.json",
+    "sha256": "a7e02379eed97eb1165f672d0a767387ec9598fd117a4fbde70edec7402199bd",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce",
+      "title": "Observe guava-8920 on the original deployments after source routing",
+      "description": "the original caller's frozen finite predictions with the registered independent control",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "case": "pr-guava-8920-32424dacb977",
+      "batch": {
+        "id": "pr-intake-routing-observations",
+        "row": "guava-8920",
+        "work": "9bc2fcce949c8255bfedd19a3ee7cf16aa055747400691daf1d216896b9f1e8b"
+      },
+      "submitted": {
+        "at": "2026-12-02T21:05:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261201-170000-java-pr-intake-2026-guava-8920-landed-te-549f2466"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "2m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Replay the registered caller and verify method origins",
+          "phase": "other",
+          "run": "python3 verification/experiments/pr-intake-routing/observe.py verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1 24a1e33e03aa5534f1fe7f3d753b9274fa4fb3957f447f48535bf0b0330365f9"
+        }
+      ],
+      "outputs": [
+        "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs"
+      ],
+      "supersedes": "20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f"
+    }
+  },
+  "sourceCommit": "42879706e6ebd1779fd1e2eb8969b136b5b597ae",
+  "startedAt": "2026-12-02T21:28:28+00:00",
+  "finishedAt": "2026-12-02T21:28:44+00:00",
+  "wallSeconds": 16.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2159159,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 184594432,
+    "wallSeconds": 4.0,
+    "cpuSeconds": 5.4,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Replay the registered caller and verify method origins",
+      "run": "python3 verification/experiments/pr-intake-routing/observe.py verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1 24a1e33e03aa5534f1fe7f3d753b9274fa4fb3957f447f48535bf0b0330365f9",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 4.024,
+      "cpuSeconds": 5.36,
+      "cpuThrottledSeconds": 0.295,
+      "peakMemoryBytes": 184594432,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-replay-the-registered-caller-a.log",
+        "lines": 8,
+        "bytes": 510,
+        "sha256": "daf5452582405496c326ec3a9ce2af96a292299b419e666e67df0d5180ce5045",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}",
+        "pins parent q2 {'return': '[C, A, B]|[C=4, A=3, A=1, B=2]'}",
+        "pins parent q3 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}",
+        "pins parent q4 {'return': '[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]'}",
+        "pins fix q1 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}",
+        "pins fix q2 {'return': '[C, A, B]|[C=4, A=3, A=1, B=2]'}",
+        "pins fix q3 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}",
+        "pins fix q4 {'return': '[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/measurement.json",
+      "change": "added",
+      "bytes": 8127,
+      "sha256": "d8c64692eb1d1dad80211dea50e15eed66b517ee7dc155cf1feaa779d3ef2f83",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json",
+      "change": "added",
+      "bytes": 2332,
+      "sha256": "19755a92b47e020f929b0f9c9285f07fd147f288774b6a24b9aee69d2d791891",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-02T21:29:38+00:00",
+    "applied": [
+      "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/measurement.json",
+      "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "058835168b050a58535f38978c3c0453515d9a3e4ebcb993a8c5779ef1f62a54"
+  },
+  "attempt": {
+    "id": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce.001.669d76",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/001-669d76",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.1,
+  "declared": [
+    {
+      "path": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2
+      },
+      "producer": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce.001.669d76"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1408.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 5.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 4.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261202T212844Z-978497ecc324b3d8",
+      "outputs": "20261202T212845Z-0107897bff575264",
+      "diff": "20261202T212845Z-031973ff3ada0981"
+    }
+  }
+}

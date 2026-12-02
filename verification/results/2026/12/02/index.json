@@ -3,6 +3,56 @@
   "shard": "2026/12/02",
   "results": [
     {
+      "id": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce",
+      "title": "Observe guava-8920 on the original deployments after source routing",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 4.0s, peak 176.0 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "public:jvm"
+      ],
+      "purpose": "test",
+      "case": "pr-guava-8920-32424dacb977",
+      "links": {},
+      "sourceCommit": "42879706e6ebd1779fd1e2eb8969b136b5b597ae",
+      "finishedAt": "2026-12-02T21:28:44+00:00",
+      "wallSeconds": 4.0,
+      "peakMemoryBytes": 184594432,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/02/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/result.json"
+    },
+    {
+      "id": "20261202-210500-pr-intake-routing-co-admission-e6d85887",
+      "title": "Reject a wrong observation JDK and Guava flavor, and retain the missing Kafka readback",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 1.2s, peak 76.1 MiB (estimated 1m00s, 1.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (Present the registered original artifacts at admission) was held back 1.0s by its 1-CPU quota in 1.2s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "routing-admission-controls",
+      "links": {},
+      "sourceCommit": "42879706e6ebd1779fd1e2eb8969b136b5b597ae",
+      "finishedAt": "2026-12-02T21:28:42+00:00",
+      "wallSeconds": 1.2,
+      "peakMemoryBytes": 79745024,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 1073741824,
+        "durationSeconds": 60.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/02/20261202-210500-pr-intake-routing-co-admission-e6d85887/result.json"
+    },
+    {
       "id": "20261202-204738-pr-tika-3543-5accb43-review-9eebe503",
       "title": "Review https://github.com/apache/tika/pull/3543 on the pinned landed change",
       "status": "passed",
