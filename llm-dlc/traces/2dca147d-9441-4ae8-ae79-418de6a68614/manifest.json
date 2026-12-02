@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T14:51:56.163Z",
-  "duration_seconds": 9985,
+  "ended": "2026-12-02T14:56:24.903Z",
+  "duration_seconds": 10254,
   "stats": {
     "turns": 4,
-    "api_calls": 296,
-    "tool_calls": 305,
+    "api_calls": 298,
+    "tool_calls": 307,
     "tool_errors": 3,
     "compactions": 1,
     "peak_context_tokens": 563031,
     "usage": {
-      "input_tokens": 596,
-      "output_tokens": 442475,
-      "cache_read_input_tokens": 95925613,
-      "cache_creation_input_tokens": 1014479
+      "input_tokens": 600,
+      "output_tokens": 443742,
+      "cache_read_input_tokens": 96884008,
+      "cache_creation_input_tokens": 1016447
     }
   },
   "tools": {
-    "Bash": 274,
+    "Bash": 276,
     "Read": 25,
     "Write": 5,
     "ToolSearch": 1
@@ -59,24 +59,24 @@
     {
       "index": 1,
       "started": "2026-12-02T13:39:34.350Z",
-      "ended": "2026-12-02T14:51:56.163Z",
+      "ended": "2026-12-02T14:56:24.903Z",
       "turns": 3,
-      "api_calls": 171,
+      "api_calls": 173,
       "usage": {
-        "input_tokens": 346,
-        "output_tokens": 231268,
-        "cache_read_input_tokens": 49325460,
-        "cache_creation_input_tokens": 463287
+        "input_tokens": 350,
+        "output_tokens": 232535,
+        "cache_read_input_tokens": 50283855,
+        "cache_creation_input_tokens": 465255
       },
-      "peak_context_tokens": 478565
+      "peak_context_tokens": 480533
     }
   ],
   "log": {
-    "sha256": "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea",
-    "bytes": 8215904,
-    "lines": 2737,
-    "gzip_bytes": 1457326,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea.jsonl.gz"
+    "sha256": "2e351ee28c7fc9c12b4e3dc489a331db711bc486ccb427007f5359322432c632",
+    "bytes": 8243478,
+    "lines": 2755,
+    "gzip_bytes": 1460168,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/2e351ee28c7fc9c12b4e3dc489a331db711bc486ccb427007f5359322432c632.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -135,6 +135,14 @@
       "summary": "Record a log's redaction decision when it is sealed, not at the commit's end",
       "body": "The pilot of the promotion design (llm-dlc/loops/in-the-loop-promotion-design-proposal.md) asks how long a sealed log waits for its first redaction decision, with a target of a minute. The decision was recorded by the check at the end of sync.py commit, so the first two commits measured 211 s and 212 s: the length of a commit on this repository's 599 sessions, not the time a scan takes. sync.judge_sealed now reads each log as seal_logs seals it, under the same rules and the decisions in force, and records what it made of it (eligible, needs-a-person, refused) at once. What it finds goes into the detection store, so the check that follows finds the scan and makes none. It decides and authorizes nothing: a publication still reads the detection and the decisions when it happens.\n\nVerified: test_workspaces.py now seals a log with a redactor and finds its decision on record at once, within a minute by decision_lag, and a later reader that would fail on any scan. The tests of every changed file pass (test_costs.py run --changed: 36 of 36). The specification and the run's results page say what changed and give the three stages of the day's measurements.",
       "log_sha256": "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea"
+    },
+    {
+      "change_id": "uoxuozrputnzzrqqtmuqlmvwzvplsnns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the measured seal-to-decision time in the promotion design's results",
+      "body": "The results page of llm-dlc/loops/in-the-loop-promotion-design-proposal.md now gives the figure the previous commit could not hold about itself: the first log sealed after decisions moved to the seal was judged in the same second (211 s and 212 s for the two commits before). It says that one log is not a distribution and where the pilot's report gives it as commits accumulate.\n\nA change to one page of prose: no test reads it (test_costs.py run --changed selects none), and the commit's own check reports 0 errors.",
+      "log_sha256": "2e351ee28c7fc9c12b4e3dc489a331db711bc486ccb427007f5359322432c632"
     }
   ],
   "logs": {
@@ -148,6 +156,12 @@
       "bytes": 5230686,
       "lines": 1418,
       "gzip_bytes": 1045406,
+      "url": null
+    },
+    "2e351ee28c7fc9c12b4e3dc489a331db711bc486ccb427007f5359322432c632": {
+      "bytes": 8243478,
+      "lines": 2755,
+      "gzip_bytes": 1460168,
       "url": null
     },
     "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea": {
