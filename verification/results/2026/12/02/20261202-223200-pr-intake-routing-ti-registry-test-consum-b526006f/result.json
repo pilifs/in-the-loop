@@ -1,0 +1,352 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+  "title": "Observe the 3MF test and an unchanged test in both attached tika-core archives",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 58.5s, peak 2.2 GiB (estimated 3m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/02/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f.json",
+    "sha256": "d1b4810f7c074c8b4604a2b9d4f98bf6ebbca8048c1e3beee032519c698041f3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+      "title": "Observe the 3MF test and an unchanged test in both attached tika-core archives",
+      "description": "A downstream JVM can discover the new annotated 3MF registry test in the landed tika-core tests JAR. The parent test archive lacks that method. A fresh JVM on each prepared revision loads MimeTypesReaderTest from the attached tests JAR and inspects the two named zero-argument methods. The main artifact is independently checked for absence of that tester.",
+      "purpose": "test",
+      "workload": "generic",
+      "case": "pr-tika-3543-848d974e547f",
+      "batch": {
+        "id": "pr-intake-routing-tika-test-archive",
+        "row": "registry-test-consumer",
+        "work": "b526006f72cc8d6a7f649b31cd33edd8aeecb9958f23c90ce6bcf3f95cf7e750"
+      },
+      "submitted": {
+        "at": "2026-12-02T22:32:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "4G",
+        "duration": "3m",
+        "timeout": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Build the prepared core module and inspect the public test artifact",
+          "phase": "other",
+          "run": "python3 verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/inspect_archive.py"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/inspections"
+      ]
+    }
+  },
+  "sourceCommit": "4fadc5bcc6068ba8bf88f5aa4d83c3708db04795",
+  "startedAt": "2026-12-02T22:43:34+00:00",
+  "finishedAt": "2026-12-02T22:44:44+00:00",
+  "wallSeconds": 70.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4002707,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2328875008,
+    "wallSeconds": 58.5,
+    "cpuSeconds": 89.7,
+    "memoryOfEstimate": 0.54,
+    "durationOfEstimate": 0.33
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Build the prepared core module and inspect the public test artifact",
+      "run": "python3 verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/inspect_archive.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 58.514,
+      "cpuSeconds": 89.656,
+      "cpuThrottledSeconds": 1.243,
+      "peakMemoryBytes": 2328875008,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-build-the-prepared-core-module.log",
+        "lines": 898,
+        "bytes": 72621,
+        "sha256": "a07c0dc3d6db3bc7d726fbbcd7a5b0433332d2a65460cc1d94a41fe6bb38c814",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "[tika] default locale en-US (reproduce with -Dtika.test.locale=en-US)",
+        "[INFO] Running org.apache.tika.utils.XmlSecurityContractTest",
+        "[Fatal Error] :1:139: The entity \"leak\" was referenced, but not declared.",
+        "[Fatal Error] :1:139: The entity \"leak\" was referenced, but not declared.",
+        "[WARNING] Tests run: 12, Failures: 0, Errors: 0, Skipped: 2, Time elapsed: 1.637 s -- in org.apache.tika.utils.XmlSecurityContractTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 2",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- bundle:6.2.0:bundle (default-bundle) @ tika-core ---",
+        "[WARNING] Bundle org.apache.tika:tika-core:bundle:4.3.0-SNAPSHOT : Unused Import-Package instructions: [com.fasterxml.jackson.*] ",
+        "[INFO] Building bundle: /tmp/tmpm4dg8axq/fix/tika-core/target/tika-core-4.3.0-SNAPSHOT.jar",
+        "[INFO] Writing manifest: /tmp/tmpm4dg8axq/fix/tika-core/target/classes/META-INF/MANIFEST.MF",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ tika-core ---",
+        "[INFO] Building jar: /tmp/tmpm4dg8axq/fix/tika-core/target/tika-core-4.3.0-SNAPSHOT-tests.jar",
+        "[INFO] ",
+        "[INFO] --- assembly:3.8.0:single (default) @ tika-core ---",
+        "[INFO] Reading assembly descriptor: src/main/assembly/test-jar-with-dependencies.xml",
+        "[INFO] Building jar: /tmp/tmpm4dg8axq/fix/tika-core/target/tika-core-4.3.0-SNAPSHOT-test-jar-with-dependencies.jar",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:copy-dependencies (default-cli) @ tika-core ---",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Tika parent 4.3.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Tika parent ................................. SUCCESS [  0.955 s]",
+        "[INFO] Apache Tika test support ........................... SUCCESS [  0.736 s]",
+        "[INFO] Apache Tika Annotation Processor ................... SUCCESS [  0.305 s]",
+        "[INFO] Apache Tika core ................................... SUCCESS [  9.706 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  12.550 s",
+        "[INFO] Finished at: 2026-12-02T22:44:43Z",
+        "[INFO] ------------------------------------------------------------------------"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/inspections/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/result.json",
+      "change": "added",
+      "bytes": 2745,
+      "sha256": "88a15d667e06588dc0adc0632e7f4ab78432c8e50338a4a0c4d3356cb6a66422",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-02T22:45:13+00:00",
+    "applied": [
+      "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/inspections/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "15796d6c0622e6dfe812e542f176012f4264b55545aeccd9a54aee61d3df7e26"
+  },
+  "attempt": {
+    "id": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f.001.782b38",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/001-782b38",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/001-782b38/readiness/d9ee518881dfa00a",
+      "env": "JPI_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/001-782b38/readiness/d9ee518881dfa00a/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/001-782b38/readiness/d9ee518881dfa00a/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/001-782b38/readiness/d9ee518881dfa00a/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "8c4319b534a622f668d362d63606e49eb0c4d08c7907a968259506be68e103f5",
+      "receiptAt": "2026-12-02T20:18:49+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/tika.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261202-201025-resolve-d9ee518881df-tika-3543-apache-ti",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 10.4,
+  "declared": [
+    {
+      "path": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/inspections",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f.001.782b38"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 694.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 70.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 58.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 89.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 58.5
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261202T224444Z-05511702c79db396",
+      "outputs": "20261202T224444Z-0757995bc4975fb6",
+      "diff": "20261202T224444Z-093837d0e6903d40"
+    }
+  }
+}
