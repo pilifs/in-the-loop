@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-02T19:26:57.554Z",
-  "duration_seconds": 1475971,
+  "ended": "2026-12-02T19:39:11.684Z",
+  "duration_seconds": 1476705,
   "stats": {
-    "turns": 2428,
-    "api_calls": 10166,
-    "tool_calls": 8850,
+    "turns": 2431,
+    "api_calls": 10180,
+    "tool_calls": 8862,
     "tool_errors": 98,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 25414,
-      "output_tokens": 4045380,
-      "cache_read_input_tokens": 3387865716,
-      "cache_creation_input_tokens": 14099211
+      "input_tokens": 25448,
+      "output_tokens": 4049623,
+      "cache_read_input_tokens": 3390262660,
+      "cache_creation_input_tokens": 14109988
     }
   },
   "tools": {
-    "Bash": 8459,
+    "Bash": 8471,
     "SendMessage": 180,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-02T19:26:57.554Z",
-      "turns": 24,
-      "api_calls": 112,
+      "ended": "2026-12-02T19:39:11.684Z",
+      "turns": 27,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 272,
-        "output_tokens": 31880,
-        "cache_read_input_tokens": 13984537,
-        "cache_creation_input_tokens": 139719
+        "input_tokens": 306,
+        "output_tokens": 36123,
+        "cache_read_input_tokens": 16381481,
+        "cache_creation_input_tokens": 150496
       },
-      "peak_context_tokens": 166511
+      "peak_context_tokens": 177288
     }
   ],
   "log": {
-    "sha256": "07858d1ccf1af4d62ef8c1d533ce235a6b4c1867366db3cd209efb55b77a686a",
-    "bytes": 154229513,
-    "lines": 90981,
-    "gzip_bytes": 23778544,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/07858d1ccf1af4d62ef8c1d533ce235a6b4c1867366db3cd209efb55b77a686a.jsonl.gz"
+    "sha256": "8826ac9def822689f4f4ce76b86653806e0cb0014af999a47a09932f68d67d0b",
+    "bytes": 154430437,
+    "lines": 91112,
+    "gzip_bytes": 23812838,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8826ac9def822689f4f4ce76b86653806e0cb0014af999a47a09932f68d67d0b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -24367,11 +24367,19 @@
     },
     {
       "change_id": "nrpuxpvsnrqzumoswwusnoqzrxusomqm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "111418f678bc5a2394075408dff05c1f9bff1e4d",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "07858d1ccf1af4d62ef8c1d533ce235a6b4c1867366db3cd209efb55b77a686a"
+    },
+    {
+      "change_id": "wtumxsqlkkmtywqznznzpyzlwrknumln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261201-170000-java-pr-intake-2026-pin-c331d241: passed: 1 passed step(s) in 25m24s, peak 1.2 GiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "8826ac9def822689f4f4ce76b86653806e0cb0014af999a47a09932f68d67d0b"
     }
   ],
   "logs": {
@@ -29302,6 +29310,12 @@
       "lines": 62292,
       "gzip_bytes": 16678045,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/881ff3b3363711501bd39f68c3df946a9e309aa4c015c9b760b58bd0d93ef643.jsonl.gz"
+    },
+    "8826ac9def822689f4f4ce76b86653806e0cb0014af999a47a09932f68d67d0b": {
+      "bytes": 154430437,
+      "lines": 91112,
+      "gzip_bytes": 23812838,
+      "url": null
     },
     "88c8358d2af7fbe7f37b0feee7afe1388d3a48a2e6b269422a650f44e8dea57e": {
       "bytes": 67671518,
