@@ -1,0 +1,334 @@
+"""Classify an exact Git tree difference before the Proof Workflow chooses its work."""
+from __future__ import annotations
+
+import hashlib
+import difflib
+import json
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import xml.etree.ElementTree as ET
+
+import project_pr
+
+# A file over the inspection budget still has a place, both blob IDs and an explicit stop.
+MAX_BLOB = 1024 * 1024
+ZERO = "0" * 40
+
+# The lexer recognizes literals before comments and preserves operator/word boundaries.
+# Unicode escapes are translated before Java tokenization. Decline the shortcut for those and text blocks.
+JAVA = re.compile(r'''//[^\r\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|[ \t\r\n\f]+|[^/"'\s]+|.''')
+SUBJECTS = {
+    "documentation": ("API readers", "pinned-source", "scope", "changed source blobs"),
+    "repository-test": ("upstream test authors", "pinned-source", "scope", "test invocation or oracle in the pinned blobs"),
+    "ci-build": ("build and CI users", "artifact-check", "focused", "pinned configuration and its reader"),
+    "shipped-resource": ("consumers of the packaged resource", "artifact-check", "focused", "packaged resource and its reader"),
+    "published-test-tooling": ("downstream suite authors", "artifact-check", "focused", "published tester, shared generator and consumer"),
+    "shipped-runtime": ("callers of the shipped API", "original-jvm", "build-proof", "original module, ordered dependencies and observation JVM"),
+    "unresolved": ("unknown", "unknown", "open", "complete pinned source or packaging evidence"),
+}
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def java_without_comments(data):
+    if not data or r"\u" in data or '"""' in data:
+        return None
+    # Replacing a comment with whitespace preserves the separation between adjacent Java tokens.
+    result = []
+    for token in JAVA.findall(data):
+        if token.startswith(("/*", "//")) or token.isspace():
+            if result and result[-1] != " ":
+                result.append(" ")
+        else:
+            result.append(token)
+    return "".join(result).strip()
+
+
+def git(mirror, *args, required=True):
+    proc = subprocess.run(["git", "--no-replace-objects", "--git-dir", str(mirror), *args],
+                          capture_output=True, timeout=30)
+    if proc.returncode and required:
+        raise project_pr.Problem(f"read the pinned Git {args[0]} objects in the project mirror")
+    return proc.stdout if not proc.returncode else None
+
+
+def mirror_for(pair):
+    owner, repo, _ = project_pr.identity(pair["url"])
+    base = Path.home() / ".cache/in-the-loop/git-mirrors"
+    for mirror in (base / owner / (repo + ".git"), base / (repo + ".git")):
+        if mirror.is_dir():
+            remote = git(mirror, "config", "--get", "remote.origin.url", required=False) or b""
+            if remote.decode().strip().lower().removesuffix(".git").rstrip("/") == f"https://github.com/{owner}/{repo}":
+                return mirror
+    return None
+
+
+def tree_packet(pair, mirror):
+    """Only source objects at the two named commits enter this packet. No project review or history input."""
+    revisions = {side: project_pr.sha(pair[key], key) for side, key in (("parent", "before"), ("fix", "after"))}
+    packet = {"url": pair["url"], "revisions": revisions, "files": [], "trees": {}, "packaging": {}}
+    if mirror is None:
+        packet["unknown"] = "Pin the two Git trees in the project's source mirror and classify their complete difference."
+        return packet
+    before, after = revisions.values()
+    for side, rev in revisions.items():
+        tree = git(mirror, "rev-parse", "--verify", rev + "^{tree}", required=False)
+        if not tree:
+            packet["unknown"] = f"Pin the missing {side} tree at {rev} and read its complete difference."
+            return packet
+        packet["trees"][side] = tree.decode().strip()
+    delta = git(mirror, "diff-tree", "-r", "--no-commit-id", "--no-ext-diff", "--raw", "-z", "--no-abbrev",
+                "--find-renames", before, after, "--").split(b"\0")
+    fields = iter(delta[:-1])
+    blobs = {}
+    def read(oid):
+        if oid not in blobs:
+            size = int(git(mirror, "cat-file", "-s", oid))
+            data = git(mirror, "cat-file", "blob", oid) if size <= MAX_BLOB else None
+            try:
+                blobs[oid] = data.decode("utf-8") if data is not None and b"\0" not in data else None
+            except UnicodeDecodeError:
+                blobs[oid] = None
+        return blobs[oid]
+    for header in fields:
+        old_mode, new_mode, old_oid, new_oid, status = header.decode().removeprefix(":").split()
+        old_path = next(fields).decode("utf-8", "surrogateescape")
+        new_path = next(fields).decode("utf-8", "surrogateescape") if status.startswith(("R", "C")) else old_path
+        row = {"status": status, "parent": None, "fix": None}
+        for side, path, oid, mode in (("parent", old_path, old_oid, old_mode), ("fix", new_path, new_oid, new_mode)):
+            if oid == ZERO:
+                continue
+            item = row[side] = {"path": path, "blob": oid, "mode": mode}
+            if mode not in ("100644", "100755"):
+                continue
+            item["text"] = read(oid)
+            if not path.endswith(".java"):
+                continue
+            for directory in PurePosixPath(path).parents:
+                manifest = str(directory / "pom.xml")
+                key = side + ":" + manifest
+                if key not in packet["packaging"]:
+                    found = git(mirror, "rev-parse", "--verify", revisions[side] + ":" + manifest, required=False)
+                    packet["packaging"][key] = None
+                    if found:
+                        pom = found.decode().strip()
+                        packet["packaging"][key] = {"path": manifest, "blob": pom, "text": read(pom)}
+                if packet["packaging"][key]:
+                    item["pom"] = key
+                    break
+        packet["files"].append(row)
+    return packet
+
+
+def pom_artifact(manifest):
+    if manifest and manifest.get("text"):
+        try:
+            node = ET.fromstring(manifest["text"])
+            artifact = node.findtext("{*}artifactId")
+            if artifact:
+                return {"id": artifact, "type": node.findtext("{*}packaging") or "jar",
+                        "path": manifest["path"], "blob": manifest["blob"]}
+        except ET.ParseError:
+            pass
+    return None
+
+
+def subject(item, both_comments, packaging):
+    path = PurePosixPath(item["path"])
+    parts = [p.lower() for p in path.parts]
+    name = parts[-1]
+    if item["mode"] not in ("100644", "100755"):
+        return "unresolved", "Resolve the changed link, file mode or submodule in its deployed context."
+    if item.get("text") is None:
+        return "unresolved", "Inspect the complete binary or oversized blob and its packaging."
+    if any(parts[i:i+2] in (["src", "test"], ["src", "testfixtures"], ["src", "integrationtest"])
+           for i in range(len(parts)-1)) or any(p.endswith("-tests") for p in parts[:-1]):
+        return "repository-test", "The changed file is an upstream test source or fixture."
+    if any(parts[i:i+3] == ["src", "main", "resources"] for i in range(len(parts)-2)):
+        return "shipped-resource", "The main source set packages this resource for application consumers."
+    if ".github" in parts and "workflows" in parts or name in ("pom.xml", "gradlew", "mvnw") or name.endswith((".gradle", ".gradle.kts")):
+        return "ci-build", "The changed input is consumed by a workflow or build system."
+    if both_comments or name.startswith(("readme.", "changes.", "changelog.")) or "docs" in parts and name.endswith((".md", ".rst", ".adoc")):
+        return "documentation", ("The complete Java sources have identical code after lexing comments."
+                                 if both_comments else "The changed document is read as project documentation.")
+    if name.endswith(".java") and "src" in parts:
+        if packaging and packaging["type"] in ("jar", "bundle") and re.search(r"(?:^|-)(?:testlib|testkit|test-kit)(?:-|$)", packaging["id"]):
+            return "published-test-tooling", "The declaring Maven module packages these main sources as a test library."
+        if packaging or "main" in parts or "java" in parts:
+            return "shipped-runtime", "The changed Java source belongs to the module's main implementation."
+    if name.endswith((".md", ".rst", ".adoc")) and len(parts) == 1:
+        return "documentation", "The changed top-level document is read as project documentation."
+    return "unresolved", "Identify this file's consumer from the pinned packaging or a built artifact."
+
+
+def classify(packet, *, audit=False):
+    rows = {}
+    for change in packet["files"]:
+        old, new = change["parent"], change["fix"]
+        comments = False
+        if (old and new and old["path"] == new["path"] and old["mode"] == new["mode"]
+                and old["path"].endswith(".java") and old.get("text") != new.get("text")):
+            code = java_without_comments(old.get("text"))
+            comments = code is not None and code == java_without_comments(new.get("text"))
+        changed_lines = []
+        if (old or new)["path"].endswith(".java"):
+            before = (old or {}).get("text") or ""
+            after = (new or {}).get("text") or ""
+            changed_lines = [line[1:] for line in difflib.unified_diff(before.splitlines(), after.splitlines(), n=0)
+                             if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
+        for side, item in (("parent", old), ("fix", new)):
+            if not item:
+                continue
+            pom = pom_artifact(packet["packaging"].get(item.get("pom")))
+            kind, why = subject(item, comments, pom)
+            # Preserve both consumers when a rename crosses source sets or a module's packaging changes.
+            if old and new and old["mode"] != new["mode"]:
+                kind, why = "unresolved", "Determine the effect of the changed Git mode before concluding scope."
+            if old and new and old["path"] != new["path"] and kind in ("documentation", "repository-test"):
+                kind, why = "unresolved", "Check consumers of the moved path before concluding source-only scope."
+            key = (kind, pom["id"] if pom else "")
+            if key not in rows:
+                consumer, method, route, need = SUBJECTS[kind]
+                if audit and route == "scope":
+                    method, route, need = "artifact-check", "focused", "the requested audit's original implementation and independent oracle"
+                rows[key] = {"id": "subject-" + digest(key)[:12], "subject": kind, "consumer": consumer,
+                             "relation": "contract-audit" if audit and kind == "documentation" else "intent",
+                             "method": method, "decision": route, "minimumInput": need, "rationale": [], "files": []}
+            row = rows[key]
+            path = PurePosixPath(item["path"])
+            if kind == "ci-build" and (path.name == "pom.xml" or path.name.endswith((".gradle", ".gradle.kts"))):
+                row.update(method="artifact-check", decision="build-proof",
+                           minimumInput="resolved build configuration and packaged artifact for each changed module")
+            if kind == "shipped-runtime" and any(re.search(
+                    r"\b(synchronized|concurrency|concurrent|atomically|race condition|compareAndSet|"
+                    r"putIfAbsent|computeIfPresent|ConcurrentHashMap|ReentrantLock)\b", line, re.I) for line in changed_lines):
+                row.update(method="controlled-schedule", minimumInput="original implementation and a registered concurrency invariant")
+            if comments and side == "fix":
+                changes = difflib.unified_diff(old["text"].splitlines(), new["text"].splitlines(), n=0)
+                row["changedDocumentation"] = [line[:600] for line in changes if line.startswith(("+", "-"))
+                                               and not line.startswith(("+++", "---"))][:30]
+            if why not in row["rationale"]:
+                row["rationale"].append(why)
+            ref = {k: item[k] for k in ("path", "blob", "mode")}
+            row["files"].append({"side": side, **ref, "change": change["status"], **({"module": pom} if pom else {})})
+    result = list(rows.values())
+    unknown = packet.get("unknown") or ("Inspect why these two pinned trees have no changed members." if not result else None)
+    decisions = {r["decision"] for r in result}
+    if unknown or ("open" in decisions and not decisions.intersection({"focused", "build-proof"})):
+        route = "open"
+    elif "build-proof" in decisions:
+        route = "build-proof"
+    elif "focused" in decisions:
+        route = "focused"
+    else:
+        route = "scope"
+    for row in result:
+        row["question"] = ("Which source contract or test invocation changed?" if row["decision"] == "scope" else
+                           f"What does the change to {row['subject']} mean for {row['consumer']}?")
+    return {"schema": "project-routing/v1", "url": packet["url"], "revisions": packet["revisions"],
+            "trees": packet["trees"], "changedFiles": len(packet["files"]) if not packet.get("unknown") else None,
+            "complete": not bool(packet.get("unknown")), "rows": result, "decision": route,
+            "auditRequested": audit, "decidedBy": "pinned Git tree classifier",
+            "firstBlocker": unknown or next((r["rationale"][0] for r in result if r["decision"] == "open"), None),
+            "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."}
+
+
+def assess(pair, audit=False):
+    return classify(tree_packet(pair, mirror_for(pair)), audit=audit)
+
+
+def checked(directory, pair):
+    if "routingSha256" not in pair:
+        return None
+    decision = json.loads((directory / "routing.json").read_bytes())
+    if (digest(decision) != pair["routingSha256"] or decision.get("schema") != "project-routing/v1"
+            or decision.get("url") != pair["url"] or decision.get("revisions") != {"parent": pair["before"], "fix": pair["after"]}):
+        raise project_pr.Problem("the routing decision differs from its pinned comparison")
+    return decision
+
+
+def source_handoff(directory, pair):
+    decision = checked(directory, pair)
+    if not decision or decision["decision"] != "scope" or not decision["complete"] or not decision["rows"]:
+        raise project_pr.Problem("source completion requires a complete pinned source disposition")
+    if assess(pair, decision["auditRequested"]) != decision:
+        raise project_pr.Problem("the pinned tree and source blobs do not reproduce the registered scope")
+    return {"schema": "project-source-handoff/v1", "url": pair["url"], "revisions": decision["revisions"],
+            "assessment": pair.get("assessment"), "routingSha256": pair["routingSha256"],
+            "trees": decision["trees"], "tasks": []}
+
+
+def source_plan(pair, decision):
+    return {"schema": "project-review-plan/v1", "url": pair["url"], "revisions": decision["revisions"],
+            "assessment": pair.get("assessment"), "routingSha256": pair["routingSha256"],
+            "summary": pair["title"], "claims": [], "route": {"kind": "pinned-source"},
+            "auditRequested": decision["auditRequested"]}
+
+
+def source_report(pair, plan, decision, handoff):
+    return {"schema": "project-pr-review/v1", "workflow": "Proof Workflow", "url": pair["url"], "kind": pair["kind"],
+            "state": "reported", "summary": plan["summary"], "revisions": decision["revisions"],
+            "compare": pair["compare"], "assessment": pair.get("assessment"), "previousReport": pair.get("previousReport"),
+            "routing": decision, "sourceEvidence": handoff, "claims": [], "attempts": [], "setup": None,
+            "metrics": {"scopedSources": len(decision["rows"]), "behavioralClaims": 0, "proofAdmissions": 0,
+                        "newSetupTasks": 0, "maintainerQuestions": 0, "pairedProductProofs": 0},
+            "primaryOutcome": "source scope established", "evidenceClass": "pinned-source",
+            "limitation": "Behavior on deployed artifacts remains unmeasured in this assessment.",
+            "preservation": {"changedMethodDenominator": 0 if all(r["subject"] == "documentation" for r in decision["rows"])
+                             else None}}
+
+
+def render_source(review):
+    lines = ["# Proof Workflow review", "", review["summary"], "", "**Source scope established.** " +
+             review["limitation"], "", "| Changed subject | Consumer | Evidence |", "|---|---|---|"]
+    for row in review["routing"]["rows"]:
+        lines.append(f"| {row['subject']} | {row['consumer']} | {' '.join(row['rationale'])} |")
+    for row in review["routing"]["rows"]:
+        excerpts = row.get("changedDocumentation", [])
+        if excerpts:
+            lines += ["", "Changed documentation", "", "```diff", *excerpts, "```"]
+    lines += ["", f"Parent `{review['revisions']['parent']}` → landed `{review['revisions']['fix']}`.",
+              "", "The complete pinned tree difference supports this disposition. The watcher admitted zero upstream builds "
+              "and zero proof jobs.", "", "[Pinned tree and blob evidence](routing.json) · [Source handoff](handoff.json) · "
+              "[Registered scope](plan.json)"]
+    return "\n".join(lines) + "\n"
+
+
+def pinned_list(source):
+    rows = json.loads(Path(source).read_bytes())
+    if not isinstance(rows, list) or not rows:
+        raise project_pr.Problem("supply an ordered list of URL, before and after records")
+    return [{"url": project_pr.canonical(row["url"]), "before": project_pr.sha(row["before"], "parent"),
+             "after": project_pr.sha(row["after"], "landed revision")} for row in rows]
+
+
+def isolated_decision(packet):
+    """The classification process sees stdin, the shipped classifier and the system interpreter alone."""
+    folder = Path(__file__).resolve().parent
+    command = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--ro-bind", "/usr", "/usr",
+               "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64", "--dir", "/author"]
+    for name in ("project_routing.py", "project_pr.py"):
+        command += ["--ro-bind", str(folder / name), "/author/" + name]
+    command += ["--chdir", "/author", "/usr/bin/python3", "-ISB", "-c",
+                "import json,sys;sys.path.insert(0,'/author');from project_routing import classify;"
+                "print(json.dumps(classify(json.load(sys.stdin))))"]
+    proc = subprocess.run(command, input=json.dumps(packet).encode(), capture_output=True, timeout=60)
+    if proc.returncode:
+        raise project_pr.Problem("the isolated source classifier could not start: " + proc.stderr.decode(errors="replace")[:200])
+    return json.loads(proc.stdout)
+
+
+def generation_batch(pairs, *, isolated=False):
+    positions = []
+    for position, pair in enumerate(pairs, 1):
+        packet = tree_packet(pair, mirror_for(pair))
+        decision = isolated_decision(packet) if isolated else classify(packet)
+        positions.append({"position": position, "url": pair["url"], "revisions": packet["revisions"],
+                          "inputSha256": digest(packet), "routingSha256": digest(decision), "routing": decision})
+    return {"schema": "project-generation-routing/v1", "positions": positions,
+            "author": {"implementationSha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                       "input": "pinned source and packaging", "isolated": isolated,
+                       "projectHintsRead": False, "priorPlansRead": False}}

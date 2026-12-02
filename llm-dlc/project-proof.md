@@ -37,3 +37,20 @@ The worker runs `brief_queue.py project-job URL --revision SHA`, submits the pri
 For a cohort submitted in one verification manifest, the plan can name its `verificationBatch` with the batch `name` and the comparison's `row`. Publication follows that row's complete job history and checks that each collected job names this comparison.
 
 Project-specific hints can live in `hints.md` beside their source review. Later submissions for the same repository name these files in their comparison record. The worker checks the hint's module, release family and substitutions against the new artifacts before reusing it. [Worked reviews and setup limits](loops/in-the-loop-project-pr-proof-workflow-brief-results.md)
+
+## Classify and reassess a pinned change
+
+New submissions record the complete tree difference in `routing.json`. Each subject identifies the consumer, evidence method, smallest required input and both sides' Git blobs. Documentation and changes confined to repository tests can complete at intake with zero behavioral claims. The source handoff reopens both pinned trees before publication. Missing trees or ambiguous packaging leave an explicit prerequisite. A Java conformance audit is a separate assessment.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py prove URL --reassess KEY --revision LANDED_SHA
+python3 llm-dlc/tools/brief_queue.py prove URL --reassess AUDIT_KEY --revision LANDED_SHA --audit
+python3 llm-dlc/tools/brief_queue.py report URL --revision LANDED_SHA --assessment KEY
+```
+
+A key names one assessment under the exact comparison. Redelivery reopens its existing plan and receipts. The assessment records its predecessor. Ordinary revision lookup continues to open the original report. A routed plan records the comparison's `routingSha256` and assessment key. The project setup, job and publication commands take the same `--assessment KEY` option.
+
+The aggregate brief author supplies an ordered JSON array of `url`, `before` and `after` to
+`python3 llm-dlc/tools/brief_queue.py classify PINS --output ROUTING`.
+`--isolated` runs the classifier with only that input's pinned changes, their packaging metadata,
+the classifier and the system interpreter. The resulting index binds each input position to its decision.

@@ -12,7 +12,7 @@ import immutable
 
 ROOT = Path("verification/assembly")
 MARKER = Path("verification/.state/assembly-worker")
-CASE = re.compile(r"verification/projects/[a-z0-9_.-]+/[a-z0-9_.-]+/[0-9]+/[a-zA-Z0-9_-]+(?:-[a-zA-Z0-9_-]+)*\Z")
+CASE = re.compile(r"verification/projects/[a-z0-9_.-]+/[a-z0-9_.-]+/[0-9]+/[a-zA-Z0-9_-]+(?:/assessments/[a-z0-9][a-z0-9-]{0,47})?\Z")
 NAME = re.compile(r"[A-Za-z0-9_.-]+\Z")
 
 

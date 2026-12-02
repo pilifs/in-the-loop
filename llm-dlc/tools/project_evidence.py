@@ -9,6 +9,7 @@ import re
 import sys
 
 import project_pr
+import project_routing
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "jobs"))
@@ -42,6 +43,16 @@ def registered_plan(directory, pair):
     if (plan.get("schema") != "project-review-plan/v1" or plan.get("url") != pair["url"] or
             plan.get("revisions") != {"parent": pair["before"], "fix": pair["after"]}):
         raise project_pr.Problem("the registered plan does not identify the submitted PR and exact comparison")
+    routing = project_routing.checked(directory, pair)
+    if routing:
+        if plan.get("routingSha256") != pair["routingSha256"] or plan.get("assessment") != pair.get("assessment"):
+            raise project_pr.Problem("register the plan against this exact routing decision and assessment")
+        if plan.get("route", {}).get("kind") == "pinned-source":
+            if plan != project_routing.source_plan(pair, routing) or routing["decision"] != "scope":
+                raise project_pr.Problem("zero behavioral claims require the registered source-only disposition")
+            return plan
+        if routing["decision"] == "scope":
+            raise project_pr.Problem("a behavioral audit requires a separate assessment")
     rows = plan.get("claims")
     if (not isinstance(rows, list) or not rows or
             any(not isinstance(r, dict) or not all(isinstance(r.get(k), str) and r[k].strip()
@@ -226,6 +237,13 @@ def pinned_setup(root, pair, source, view):
 
 
 def handoff(root, pair, view):
+    directory = root / project_pr.folder(pair)
+    routing = project_routing.checked(directory, pair)
+    if routing and routing["decision"] == "scope":
+        registered_plan(directory, pair)
+        return project_routing.source_handoff(directory, pair)
+    if routing and routing["decision"] == "open":
+        raise project_pr.Problem(routing["firstBlocker"])
     source = pair["setup"]
     request, lock, case, folder = pinned_setup(root, pair, source, view)
     revisions = {"parent": pair["before"], "fix": pair["after"]}
@@ -284,7 +302,7 @@ def work_key(root, directory):
     inputs = [directory / name for name in ("comparison.json", "plan.json", "handoff.json")]
     inputs += [root / "llm-dlc/tools" / name for name in ("project_worker.py", "project_evidence.py")]
     inputs += [asset / name for name in ("comparison.json", "runtime.json", "target.json", "example.json") if (asset / name).exists()]
-    for name in ("caller", "claims", "controls", "driver", "adapter"):
+    for name in ("caller", "claims", "controls", "driver", "adapter", "adapters", "fixtures"):
         inputs += sorted(p for p in (asset / name).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
     return digest(json.dumps([(str(p.relative_to(root)), digest(within(root, p.relative_to(root)).read_bytes()))
                               for p in inputs]).encode())
@@ -294,6 +312,9 @@ def job_manifest(root, pair):
     directory = project_pr.folder(pair)
     plan = registered_plan(root / directory, pair)
     ready = load(root / directory / "handoff.json")
+    routing = project_routing.checked(root / directory, pair)
+    if routing and routing["decision"] in ("scope", "open"):
+        raise project_pr.Problem(routing["firstBlocker"] or "source scope is complete without a proof job")
     if plan.get("route", {}).get("kind") not in ("public-comparison", "numbered-target"):
         raise project_pr.Problem("select a numbered target or an original public comparison for the registered claim")
     task = next((row for row in ready["tasks"] if row["task"] == plan["route"].get("setupTask")), None)

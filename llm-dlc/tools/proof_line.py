@@ -116,6 +116,8 @@ def registered_questions(root, entry, brief):
     if (directory / "plan.json").is_file():
         from project_evidence import registered_plan
         plan = registered_plan(directory, pair)
+        if plan.get("route", {}).get("kind") == "pinned-source":
+            return {"disposition": "pinned-source", "routingSha256": pair["routingSha256"], "questions": []}
         questions = [{k:r[k] for k in ("id","role","statement","domain","basis")} for r in plan["claims"]]
         if plan.get("blocker"):
             return {"firstBlocker": plan["blocker"], "questions": questions}
@@ -157,6 +159,13 @@ def handoff(root, entry):
         bound = json.loads(raw)
         if bound["revisions"] != {"parent": pair["before"], "fix": pair["after"]} or bound["url"] != pair["url"]:
             return None, "the setup handoff belongs to a different comparison"
+        if pair.get("routingSha256"):
+            import project_routing
+            decision = project_routing.checked(directory, pair)
+            if decision["decision"] == "scope":
+                return None, "this source disposition completes at publication"
+            if decision["decision"] == "open":
+                return None, decision["firstBlocker"]
         if hashlib.sha256((root / bound["lock"]).read_bytes()).hexdigest() != bound["lockSha256"]:
             return None, "the input lock changed after setup"
         if not bound["tasks"] or any(t["jobStatus"] != "passed" or not t["receiptKey"] or not t["jobReceiptSha256"] for t in bound["tasks"]):
@@ -188,6 +197,13 @@ def snapshot(root, rows, run_state, steps, settings, now):
         why = entry.get("supersededBy") and "superseded by " + entry["supersededBy"]
         if parked:
             why = "waiting for readiness " + parked["key"]
+        if stage == "setup" and edge == "start" and not why:
+            import project_routing
+            directory = root / entry["project"]
+            pair = json.loads((directory / "comparison.json").read_bytes())
+            decision = project_routing.checked(directory, pair)
+            if decision and decision["decision"] == "open":
+                why = decision["firstBlocker"]
         if stage == "domain" and edge == "start" and not why:
             _, why = handoff(root, entry)
             if not why:

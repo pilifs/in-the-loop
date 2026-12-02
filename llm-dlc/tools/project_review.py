@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "examples/tools"))
 from targets import public_comparison, workflow
 import build
 import result_format
+import project_routing
 
 
 def relative(path, directory):
@@ -197,6 +198,11 @@ def collect(root, pair, view):
     directory = root / folder(pair)
     plan = registered_plan(directory, pair)
     handoff = load(directory / "handoff.json") if (directory / "handoff.json").is_file() else None
+    routing = project_routing.checked(directory, pair)
+    if routing and routing["decision"] == "scope":
+        if handoff != project_routing.source_handoff(directory, pair):
+            raise Problem("the source handoff must match this assessment and its pinned trees")
+        return project_routing.source_report(pair, plan, routing, handoff)
     current = {j["id"]: j for j in view["jobs"]}
     selection = plan.get("verificationBatch", {"name": pair["entry"] + "-proof", "row": "review"})
     batch = within(root / "verification/batches", selection["name"] + ".json")
@@ -221,7 +227,7 @@ def collect(root, pair, view):
             continue
         evidence = JobOutput(root, job, state["result"])
         receipt = evidence.receipt
-        if "verificationBatch" in plan and receipt["job"]["spec"].get("case") != pair["entry"]:
+        if ("verificationBatch" in plan or pair.get("assessment")) and receipt["job"]["spec"].get("case") != pair["entry"]:
             raise Problem("the selected batch row belongs to another project comparison")
         attempt.update(status=receipt["status"], execution=receipt.get("execution"), fulfillment=receipt.get("fulfillment"),
                        sourceCommit=receipt["sourceCommit"], finishedAt=receipt["finishedAt"], receiptSha256=digest(evidence.raw),
@@ -390,6 +396,8 @@ def collect(root, pair, view):
 
 
 def render(review):
+    if review.get("sourceEvidence"):
+        return project_routing.render_source(review)
     primary = next((c for c in review["claims"] if c["role"].lower() == "intent"), None)
     lines = ["# Proof Workflow review", "", review["summary"], ""]
     if review.get("questions"):

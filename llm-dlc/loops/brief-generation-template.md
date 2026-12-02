@@ -40,6 +40,15 @@ Whoever rewords the rules keeps all four, in both texts:
 
 You are the BRIEF AUTHOR for the pull requests listed in {input}. Your instructions and the format of what you write are {handoff}: read it in full now, and follow it. Your instructions are that file, this text and the repository's CLAUDE.md. Notes other sessions left in a client's memory are background, not instructions.
 
+Classify the complete pinned difference before choosing claims. For a URL list, give
+`python3 llm-dlc/tools/brief_queue.py classify PINS --output ROUTING` the ordered JSON records
+with url, before and after. Keep the routing record beside the generated brief and link it from
+each case. A single project can already have a frozen routing.json in its comparison directory.
+Carry the subject, consumer, route, smallest prerequisite and decision digest into the handoff.
+A source-scoped disposition may finish with zero behavioral claims. Apply the behavioral
+case rules below to executable questions. Record audit requests, unknown inputs and any
+proposed correction with its basis and predecessor.
+
 When the Proof Workflow list names a comparison record, read it. Include both full revision IDs,
 the immutable comparison link and the exact setup request path in {output}. The setup and domain
 agents will read that same request. Keep the submitted head and target tip distinct.
@@ -71,6 +80,8 @@ At the end of your reply, say plainly where the brief stands:
 ## Continue message
 
 Continue writing the brief {output} from the pull requests in {input}, as {handoff} says. Read {record} first: it says which are written and what is open. Take the next pull requests in input order, write their case sections, commit {output} and {record}, and run the handoff's final check and the four rules below over what is written. When every pull request is accounted for and both hold, say plainly that the brief is complete, with the count of pull requests and the counts of the four rules, which also go into {record}: the `Variation` rows and how many of them are reversals, the orders left open, the observations that need more than a public call, and the `Remaining defect` rows. Otherwise say how many are written and which comes next.
+
+Reopen the frozen classification for each input position. Carry source dispositions, optional audits and unresolved prerequisites into the brief before choosing further setup work.
 
 The four rules for each case section, as your first text gave them:
 - **A second observation that changes one input.** A claim row of its own with the role `Variation`, beside the handoff's control and challenge. It repeats the case's main observation with exactly one input changed, names that input, and says what each revision should do. Where the behaviour depends on order, it is the reversal.

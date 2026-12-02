@@ -131,7 +131,9 @@ def run_public(plan, handoff, task, asset, out, work, result):
         write(out / "fresh-builds.json", changes)
         result["freshBuilds"] = "fresh-builds.json"
     case = work / "public"
-    shutil.copytree(asset / "caller", case / "caller")
+    for folder_name in ("caller", "fixtures", "adapters"):
+        if (asset / folder_name).is_dir():
+            shutil.copytree(asset / folder_name, case / folder_name)
     comparison = load(asset / "comparison.json")
     if comparison["revisions"] != handoff["revisions"] or comparison["source"].lower() != handoff["url"]:
         raise Problem("public caller registration belongs to a different comparison")
@@ -165,7 +167,9 @@ def run_public(plan, handoff, task, asset, out, work, result):
                 else:
                     expected = runtime["sha256"][item]
                     m2 = Path(os.environ["ITL_READINESS_M2"])
-                    source = next((p for p in m2.rglob(path.name) if digest(p.read_bytes()) == expected), None)
+                    retained = kept / side / "runtime" / path.name
+                    source = retained if retained.is_file() and digest(retained.read_bytes()) == expected else next(
+                        (p for p in m2.rglob(path.name) if digest(p.read_bytes()) == expected), None)
                     if not source:
                         raise Problem(f"prepare the runtime dependency {path.name} at its registered digest")
                 if digest(source.read_bytes()) != expected:
