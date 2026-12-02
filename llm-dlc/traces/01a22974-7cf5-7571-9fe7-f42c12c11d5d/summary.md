@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a22974-7cf5-7571-9fe7-f42c12c11d5d` (open) |
+| Session | `01a22974-7cf5-7571-9fe7-f42c12c11d5d` (ended) |
 | When | 2026-11-29 22:37 UTC to 2026-11-29 22:37 UTC |
 | Models | ? |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Time JMS warnings and connection closes (verification pending)
 
-change `xzmqmovloppy` · [log `099bbeec45ee`](https://terminalvalue.net/raw-traces/01a22974-7cf5-7571-9fe7-f42c12c11d5d/099bbeec45eef5895002273f56af0c29eeb83a12c78e38379721aaa6f24b3fad.jsonl.gz)
+[`6718e86c27e7`](https://github.com/pilifs/in-the-loop/commit/6718e86c27e7f06a473263cb469e80d726548fa9) · [log `099bbeec45ee`](https://terminalvalue.net/raw-traces/01a22974-7cf5-7571-9fe7-f42c12c11d5d/099bbeec45eef5895002273f56af0c29eeb83a12c78e38379721aaa6f24b3fad.jsonl.gz)
 
 The prior run timed the return or exception from Connection.start(). Capture the instant and thread of each close, timeout warning, metadata read and health return on a shared monotonic clock. This lets a reader distinguish the 100 ms deadline from the one-second provider delay and locate the second close after an early failure. Keep the six original predictions and the configuration-only scope of the oversized duration.
 

@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a230ef-4d8f-7b83-b4e9-9c28391e863a` (open) |
+| Session | `01a230ef-4d8f-7b83-b4e9-9c28391e863a` (ended) |
 | When | 2026-12-01 09:28 UTC to 2026-12-01 09:28 UTC |
 | Models | ? |
 | Client | codex 0.172.0 |
@@ -20,9 +20,21 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Specify stream encoding, wildcard and timestamp behavior
 
-change `sqxoxtwqylkp` · [log `bc3aa1c518e3`](https://terminalvalue.net/raw-traces/01a230ef-4d8f-7b83-b4e9-9c28391e863a/bc3aa1c518e3a03cc7e73e170beb717247a6446ae0a537b29f529e574bee84e5.jsonl.gz)
+[`54a9a56fa721`](https://github.com/pilifs/in-the-loop/commit/54a9a56fa7217905125d46be2c2b0e790d8321df) · [log `bc3aa1c518e3`](https://terminalvalue.net/raw-traces/01a230ef-4d8f-7b83-b4e9-9c28391e863a/bc3aa1c518e3a03cc7e73e170beb717247a6446ae0a537b29f529e574bee84e5.jsonl.gz)
 
 Add the first three project-depth cases and the ordered progress ledger. Reviewed the landed sources and tests, checked public observations and one-input variations against the pins, and ran the changed-file selector. No repository tests apply to the Markdown files.
+
+### Cover buffer cursors, conversion order and key validation
+
+[`c3d91d23cf49`](https://github.com/pilifs/in-the-loop/commit/c3d91d23cf498379087506aeb489e83489907903) · [log `bc3aa1c518e3`](https://terminalvalue.net/raw-traces/01a230ef-4d8f-7b83-b4e9-9c28391e863a/bc3aa1c518e3a03cc7e73e170beb717247a6446ae0a537b29f529e574bee84e5.jsonl.gz)
+
+Document the two-revision public observations through case 8. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.
+
+### Describe stream counts, sorting, nested types and map equality
+
+[`c2ec79bc9c1d`](https://github.com/pilifs/in-the-loop/commit/c2ec79bc9c1d58db602cbcc01b8a8ef742e2d062) · [log `bc3aa1c518e3`](https://terminalvalue.net/raw-traces/01a230ef-4d8f-7b83-b4e9-9c28391e863a/bc3aa1c518e3a03cc7e73e170beb717247a6446ae0a537b29f529e574bee84e5.jsonl.gz)
+
+Document the two-revision public observations through case 13. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.
 
 ## Conversation
 

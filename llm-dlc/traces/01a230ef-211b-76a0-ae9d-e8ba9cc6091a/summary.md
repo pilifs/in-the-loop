@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a230ef-211b-76a0-ae9d-e8ba9cc6091a` (open) |
+| Session | `01a230ef-211b-76a0-ae9d-e8ba9cc6091a` (ended) |
 | When | 2026-12-01 09:28 UTC to 2026-12-01 09:28 UTC |
 | Models | ? |
 | Client | codex 0.172.0 |
@@ -20,9 +20,15 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Specify stream encoding, wildcard and timestamp behavior
 
-change `sqxoxtwqylkp` · [log `d3b14ddd95c3`](https://terminalvalue.net/raw-traces/01a230ef-211b-76a0-ae9d-e8ba9cc6091a/d3b14ddd95c37d04da2e3ad1e70fd82ea282a0b8ffdb1e9f740678482effc900.jsonl.gz)
+[`54a9a56fa721`](https://github.com/pilifs/in-the-loop/commit/54a9a56fa7217905125d46be2c2b0e790d8321df) · [log `d3b14ddd95c3`](https://terminalvalue.net/raw-traces/01a230ef-211b-76a0-ae9d-e8ba9cc6091a/d3b14ddd95c37d04da2e3ad1e70fd82ea282a0b8ffdb1e9f740678482effc900.jsonl.gz)
 
 Add the first three project-depth cases and the ordered progress ledger. Reviewed the landed sources and tests, checked public observations and one-input variations against the pins, and ran the changed-file selector. No repository tests apply to the Markdown files.
+
+### Cover buffer cursors, conversion order and key validation
+
+[`c3d91d23cf49`](https://github.com/pilifs/in-the-loop/commit/c3d91d23cf498379087506aeb489e83489907903) · [log `d3b14ddd95c3`](https://terminalvalue.net/raw-traces/01a230ef-211b-76a0-ae9d-e8ba9cc6091a/d3b14ddd95c37d04da2e3ad1e70fd82ea282a0b8ffdb1e9f740678482effc900.jsonl.gz)
+
+Document the two-revision public observations through case 8. The audit checked input order, landed revisions, independent controls, one-input variations and immutable citations. The changed-file test selector found no applicable repository tests.
 
 ## Conversation
 

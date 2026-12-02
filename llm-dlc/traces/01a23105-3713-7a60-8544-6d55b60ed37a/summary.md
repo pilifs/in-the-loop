@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a23105-3713-7a60-8544-6d55b60ed37a` (open) |
+| Session | `01a23105-3713-7a60-8544-6d55b60ed37a` (ended) |
 | When | 2026-12-01 09:52 UTC to 2026-12-01 09:53 UTC (1 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.172.0 |
@@ -20,9 +20,15 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Pin the 100 revisions of the Java project-depth brief's setup (verification pending)
 
-change `pnymmpsunvxw` · [log `92cfe94df1aa`](https://terminalvalue.net/raw-traces/01a23105-3713-7a60-8544-6d55b60ed37a/92cfe94df1aa317372a71cfcd84fbb3a856dbe75629a0d66b04c49acd13da811.jsonl.gz)
+[`8b0a2f7bacde`](https://github.com/pilifs/in-the-loop/commit/8b0a2f7bacdeeb5da91405d261dc3dcf0c212e2a) · [log `92cfe94df1aa`](https://terminalvalue.net/raw-traces/01a23105-3713-7a60-8544-6d55b60ed37a/92cfe94df1aa317372a71cfcd84fbb3a856dbe75629a0d66b04c49acd13da811.jsonl.gz)
 
 Stage 1 of the setup of llm-dlc/loops/java-pr-project-depth-brief.md, through /run-setup: one request (verification/setups/java-pr-project-depth/request.json, written by make_request.py from the brief's 50 case paragraphs) pinning both sides of every pair over 8 repositories. 82 of the 100 revisions are not in this machine's shallow mirrors, so the pin job fetches them from each project's GitHub repository. Pin job 20261201-100000-java-pr-project-dept-pin-af55a312 (batch java-pr-project-depth-pin). The tasks come in stage 2, once the build files can be read from the mirrors. Checked with jobs/setup.py check.
+
+### Adopt three other sessions' logs into this workspace
+
+[`938d13625a9c`](https://github.com/pilifs/in-the-loop/commit/938d13625a9c6e760ed687f4ee6f3125c7e2cff7) · [log `92cfe94df1aa`](https://terminalvalue.net/raw-traces/01a23105-3713-7a60-8544-6d55b60ed37a/92cfe94df1aa317372a71cfcd84fbb3a856dbe75629a0d66b04c49acd13da811.jsonl.gz)
+
+sync.py check reported three logs of sessions 6c5c7798 and e61d882b (from the default checkout) as neither stored here nor uploaded; sync.py adopt-logs brought them in, and check reports 0 errors.
 
 ## Conversation
 
