@@ -1,0 +1,88 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/google/guava/pull/8919",
+  "revisions": {
+    "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+    "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+  },
+  "trees": {
+    "parent": "4016ebd3beb12de8fb21eff295ca47ec75ca52fd",
+    "fix": "20e6b0b1c14c15d535b4f69ab46e5749f6fdbc97"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-0b73a07afd8b",
+      "subject": "published-test-tooling",
+      "consumer": "downstream suite authors",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "published tester, shared generator and consumer",
+      "rationale": [
+        "The declaring Maven module packages these main sources as a test library."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "android/guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java",
+          "blob": "24b9eaf9dbf1f6981826c1757870751d2853fcf4",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava-testlib",
+            "type": "jar",
+            "path": "android/guava-testlib/pom.xml",
+            "blob": "cb7b6a0152ec70d38d204f931ad6f56cf09f9f72"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "android/guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java",
+          "blob": "e0fa3d737e658041347a5ecab255619a36ced20c",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava-testlib",
+            "type": "jar",
+            "path": "android/guava-testlib/pom.xml",
+            "blob": "cb7b6a0152ec70d38d204f931ad6f56cf09f9f72"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java",
+          "blob": "24b9eaf9dbf1f6981826c1757870751d2853fcf4",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava-testlib",
+            "type": "jar",
+            "path": "guava-testlib/pom.xml",
+            "blob": "5f63de118cadbee6c2b99c9967ffd29b8b6036f9"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java",
+          "blob": "e0fa3d737e658041347a5ecab255619a36ced20c",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava-testlib",
+            "type": "jar",
+            "path": "guava-testlib/pom.xml",
+            "blob": "5f63de118cadbee6c2b99c9967ffd29b8b6036f9"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream suite authors?"
+    }
+  ],
+  "decision": "focused",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

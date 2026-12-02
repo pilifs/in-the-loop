@@ -1,0 +1,88 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/google/guava/pull/8921",
+  "revisions": {
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+  },
+  "trees": {
+    "parent": "20e6b0b1c14c15d535b4f69ab46e5749f6fdbc97",
+    "fix": "9f0ea3e56b69484ec4c61337847c2c1d0f44c3cd"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-ea87e2cf6048",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "android/guava/src/com/google/common/base/Throwables.java",
+          "blob": "02c4f14dce6a515bd4af24f3de3c5efb5add87b3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "android/guava/pom.xml",
+            "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "android/guava/src/com/google/common/base/Throwables.java",
+          "blob": "61c200855e259fea599b46a904cbbe9693b6f695",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "android/guava/pom.xml",
+            "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "guava/src/com/google/common/base/Throwables.java",
+          "blob": "02c4f14dce6a515bd4af24f3de3c5efb5add87b3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "guava/pom.xml",
+            "blob": "fd464487e21adcd1061f8000030a141fa7c28535"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "guava/src/com/google/common/base/Throwables.java",
+          "blob": "61c200855e259fea599b46a904cbbe9693b6f695",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "guava/pom.xml",
+            "blob": "fd464487e21adcd1061f8000030a141fa7c28535"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

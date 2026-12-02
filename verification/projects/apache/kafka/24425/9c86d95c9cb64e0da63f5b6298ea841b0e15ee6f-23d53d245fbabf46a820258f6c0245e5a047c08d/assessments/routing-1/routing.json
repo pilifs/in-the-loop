@@ -1,0 +1,135 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "trees": {
+    "parent": "b435ec65f432655558cb450a8f69cb5308be6f83",
+    "fix": "d74ae9701309ae1fecd3aba9191f4f8dc312b9ab"
+  },
+  "changedFiles": 6,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/consumer/ShareConsumerTest.java",
+          "blob": "34e92867c99aed39f0b4a5bb6ad813a2a744a30a",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/consumer/ShareConsumerTest.java",
+          "blob": "b7a78c384abda199b8823895705bc9e03017b4e5",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/src/test/java/kafka/server/share/SharePartitionManagerTest.java",
+          "blob": "fb85cfdd81651fec203b76660bb91dbbb25602a7",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/src/test/java/kafka/server/share/SharePartitionManagerTest.java",
+          "blob": "e5c67793098c73faed3e6da333999e57c0cc2b10",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java",
+          "blob": "aecb35d8990fc9c55a7671f3cc79df1d761b7b29",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java",
+          "blob": "9872a5ab884604beaf1f6aaa6e7796a29e9ddd4b",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "controlled-schedule",
+      "decision": "build-proof",
+      "minimumInput": "original implementation and a registered concurrency invariant",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/src/main/java/kafka/server/share/SharePartitionManager.java",
+          "blob": "0412af783c2c7572fba2e092c67a372035c9ccdc",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/src/main/java/kafka/server/share/SharePartitionManager.java",
+          "blob": "d0f4e6aa22e1c8dbb3f47b5d25b687335f8d037e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "server/src/main/java/org/apache/kafka/server/share/ShareGroupListener.java",
+          "blob": "c1893333e2dacc36f229986e84a3dddef9644471",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "server/src/main/java/org/apache/kafka/server/share/ShareGroupListener.java",
+          "blob": "c58c01e13cd62cb184877883235d9c79bcfa7e1a",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java",
+          "blob": "0f6d70c3c8cc3b7aa5a03ca7bdc9c861d4a5cd13",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java",
+          "blob": "a9c898ae33b24d7c030c1f3fb68d31f7d372423f",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

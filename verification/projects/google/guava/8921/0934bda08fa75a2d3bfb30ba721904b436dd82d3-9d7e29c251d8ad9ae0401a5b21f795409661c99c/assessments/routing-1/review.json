@@ -1,0 +1,420 @@
+{
+  "schema": "project-pr-review/v1",
+  "state": "reported",
+  "workflow": "Proof Workflow",
+  "kind": "landed",
+  "summary": "Defer the legacy stack-trace lookup until its public API is used",
+  "url": "https://github.com/google/guava/pull/8921",
+  "revisions": {
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+  },
+  "compare": "https://github.com/google/guava/compare/0934bda08fa75a2d3bfb30ba721904b436dd82d3...9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+  "assessment": "routing-1",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/google/guava/pull/8921",
+    "revisions": {
+      "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+      "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+    },
+    "trees": {
+      "parent": "20e6b0b1c14c15d535b4f69ab46e5749f6fdbc97",
+      "fix": "9f0ea3e56b69484ec4c61337847c2c1d0f44c3cd"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-ea87e2cf6048",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/base/Throwables.java",
+            "blob": "02c4f14dce6a515bd4af24f3de3c5efb5add87b3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/base/Throwables.java",
+            "blob": "61c200855e259fea599b46a904cbbe9693b6f695",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava/src/com/google/common/base/Throwables.java",
+            "blob": "02c4f14dce6a515bd4af24f3de3c5efb5add87b3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "fd464487e21adcd1061f8000030a141fa7c28535"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava/src/com/google/common/base/Throwables.java",
+            "blob": "61c200855e259fea599b46a904cbbe9693b6f695",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "fd464487e21adcd1061f8000030a141fa7c28535"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "reuse": {
+    "commit": "3689459c9cf0cb66ce599ec590be3684b799155b",
+    "case": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c",
+    "planSha256": "4f11c16030c04f87a00b473ec9ec35e912debd8e0dcc92451ca20d922c77e027",
+    "reviewSha256": "3e3de3c13e0a55a70528fdddd13de73c89f516317457b1197550aa5c3922d4b3"
+  },
+  "previousReport": "../../review.md",
+  "primaryOutcome": "established",
+  "claims": [
+    {
+      "id": "q1",
+      "domain": "Call G then L, without prior initialization On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
+      "role": "Intent",
+      "population": "original",
+      "statement": "Both return R by identity then false. Parent lookup counts per call are [1,0]. Landed counts are [0,1].",
+      "basis": "On the parent the outer class initializes before G runs. On landed only L requires the holder. Both cache the unsuccessful lookup.",
+      "falsifier": "A lookup during landed G, no lookup during landed L, a different trace on parent, or different public values.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "root=true@1|lazy=false@0"
+        },
+        "fix": {
+          "return": "root=true@0|lazy=false@1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/efddfbbdb89779e59e3eae5efe0b658c802313c38ddf621a77f6ff7de7c10661.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the calls to L then G On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
+      "role": "Variation",
+      "population": "original",
+      "statement": "Both return false then R. Both have lookup counts [1,0].",
+      "basis": "Calling L first needs the legacy service on either implementation. Reading the root cause afterward never retries the initialized helper.",
+      "falsifier": "A second lookup during G, no lookup during initial L, or an incorrect return.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "lazy=false@1|root=true@0"
+        },
+        "fix": {
+          "return": "lazy=false@1|root=true@0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/9bcd23bb472e4f8780b4fa7372254531b65b02fa691f2ba946c70f2e293edd0c.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Call getRootCause on an exception with no cause On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
+      "role": "Control",
+      "population": "original",
+      "statement": "Both return the very same exception.",
+      "basis": "The terminal throwable in a one-element causal chain is its root.",
+      "falsifier": "A new exception object, a wrapper or null.",
+      "control": "Independent expected readback: The terminal throwable in a one-element causal chain is its root.",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "same=true"
+        },
+        "fix": {
+          "return": "same=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/1a29c3b1ec899019189540025856d2bba5e65ff0f2ffcc6bb0ace978cecb4c04.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Set a throwable’s stack trace to two distinct synthetic frames [A,B]. Take lazyStackTrace(t), replace the throwable’s trace with [B,A], then take another list. On OpenJDK 17.0.10+7 with a fresh non-bootstrap defining loader.",
+      "role": "Challenge",
+      "population": "original",
+      "statement": "On this JDK both pins return [A,B] for the first list and [B,A] for the second. The first list still reads [A,B]. Its set(0,B) throws UnsupportedOperationException.",
+      "basis": "The JDK 17 fallback takes a fresh array through getStackTrace and returns an unmodifiable view over that snapshot. Distinct synthetic frames make ordering and aliasing observable.",
+      "falsifier": "The first snapshot changes, either sequence is reordered, or the returned list accepts modification.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "A,B|B,A|A,B|UnsupportedOperationException"
+        },
+        "fix": {
+          "return": "A,B|B,A|A,B|UnsupportedOperationException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/8b43e5b42f448f8403aa6a907a7f1cba34945c8026b356672a8af34fde36de0f.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "bounded-chains",
+      "domain": "Fresh OpenJDK 17.0.10+7. One terminal Exception and zero through eight enclosing Exception objects.",
+      "role": "Additional formal obligation",
+      "population": "supplemental",
+      "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+      "basis": "The fixture retains the terminal object before creating its enclosing objects. Each constructor adds one link.",
+      "falsifier": "A different object returned at any admitted chain length.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched on every replayed input",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-parent.json"
+        },
+        "fix": {
+          "outcome": "matched on every replayed input",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-fix.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {
+        "parent": {
+          "status": "unresolved",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "links >= 0 && links <= 8",
+          "assert": "result",
+          "jdk": "17.0.10+7",
+          "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json"
+        },
+        "fix": {
+          "status": "established",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "links >= 0 && links <= 8",
+          "assert": "result",
+          "jdk": "17.0.10+7",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json"
+        }
+      },
+      "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    },
+    {
+      "id": "q5",
+      "domain": "One fresh OpenJDK 17.0.10+7 JVM. In order, construct fresh acyclic Exception chains with 0 through 8 links and compare the root by object identity.",
+      "role": "Narrower obligation",
+      "population": "supplemental",
+      "statement": "The original terminal object is returned at all nine lengths, on both revisions.",
+      "basis": "The previously registered bounded predicate retains the terminal independently of the traversal. This history exhausts the nine declared lengths in a single JVM. The strict attempt has a separate fresh JVM per length.",
+      "falsifier": "A false identity result, an omitted length or a different traversal result after startup.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+        },
+        "fix": {
+          "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/6b5e403d6c6fff9ca0fe425c5d4adb85a4025f7618f6b15229c8db654722b3b3.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "general",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "role": "Formal obligation",
+      "population": "general",
+      "statement": "Defer the legacy stack-trace lookup until its public API is used",
+      "basis": "The existing ThrowablesTest covers root-cause identity, lazy-mode availability, frame order and immutability. The two changed files are production copies. Identical public return values for G and L alone cannot reveal when reflection happened. Counts are source-derived predictions. The PR’s startup cost and shrinker benefits were not measured.",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "firstOperation": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "priorQuestions": [],
+  "attempts": [],
+  "priorAttempts": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-b45128db",
+      "status": "passed",
+      "receiptSha256": "ca7b3525140746456fd67eb2f1096eda80ee83a6e6f9695983c9af79b73d2087",
+      "firstBlocker": null
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b",
+      "status": "passed",
+      "receiptSha256": "966aed4ccf09d4ffb7903b468cfccdae60a42b899439b95e39828754c3b10636",
+      "firstBlocker": null
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-0aba2d51",
+      "status": "failed",
+      "receiptSha256": "e28692e5db40a1aaada9a280625488b7aae44d35573d5b40dee2489f4fc7caec",
+      "firstBlocker": "step 1 (Qualify both registered root-cause obligations) exited 1, expected 0"
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-b4136479",
+      "status": "failed",
+      "receiptSha256": "f04e95afc887d2557234de2036254ba9c4d1175383736327e086cfea5e55990d",
+      "firstBlocker": "qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker: unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready"
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-4dbca553",
+      "status": "failed",
+      "receiptSha256": "c14e0b5c134a37772c9d4edb770217bb0566562ab99d0ffb47168a5dc5f98e7f",
+      "firstBlocker": "qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker: a declared ordered class does not have multiple dependency providers"
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-9b29f008",
+      "status": "failed",
+      "receiptSha256": "dca0bf504ab98bacc9ed5118abeb8652d8a9baff78c992a0f8172a92601d44a6",
+      "firstBlocker": "qualify bounded-chains-parent with its fresh-JVM identity controls and strict checker: unsupported: ingest (example-targets-workflow): the receipt doesn't pass check_result: /home/filip/code/in-the-loop/verification/.state/attempts/20261201-180000-java-pr-intake-2026-guava-8921-9b29f008/001-611126/work/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/receipts/bounded-chains-parent/.20261201T195053Z-83b1dec9.913esd_q/result.json: 'pr-guava-8921-fd76eebe95e8' does not match '^\\\\d{3}$'"
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b",
+      "status": "passed",
+      "receiptSha256": "908c28151e77fca2933988733b01017107b903a18b50b85dc80de55f82288a09",
+      "firstBlocker": null
+    }
+  ],
+  "setup": null,
+  "questions": [],
+  "limitation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+  "metrics": {
+    "priorAttempts": 7,
+    "priorFailed": 4,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "formalProductSides": {
+      "fix": 1
+    },
+    "pairedProductProofs": 0,
+    "maintainerQuestions": 0
+  }
+}

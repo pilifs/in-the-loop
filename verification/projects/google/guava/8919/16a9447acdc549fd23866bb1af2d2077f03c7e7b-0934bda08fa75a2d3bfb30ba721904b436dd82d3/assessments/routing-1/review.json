@@ -1,0 +1,337 @@
+{
+  "schema": "project-pr-review/v1",
+  "state": "reported",
+  "workflow": "Proof Workflow",
+  "kind": "landed",
+  "summary": "Detect an ordered map that moves surviving entries after removal",
+  "url": "https://github.com/google/guava/pull/8919",
+  "revisions": {
+    "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+    "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+  },
+  "compare": "https://github.com/google/guava/compare/16a9447acdc549fd23866bb1af2d2077f03c7e7b...0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+  "assessment": "routing-1",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/google/guava/pull/8919",
+    "revisions": {
+      "parent": "16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+      "fix": "0934bda08fa75a2d3bfb30ba721904b436dd82d3"
+    },
+    "trees": {
+      "parent": "4016ebd3beb12de8fb21eff295ca47ec75ca52fd",
+      "fix": "20e6b0b1c14c15d535b4f69ab46e5749f6fdbc97"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-0b73a07afd8b",
+        "subject": "published-test-tooling",
+        "consumer": "downstream suite authors",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "published tester, shared generator and consumer",
+        "rationale": [
+          "The declaring Maven module packages these main sources as a test library."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "android/guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java",
+            "blob": "24b9eaf9dbf1f6981826c1757870751d2853fcf4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-testlib",
+              "type": "jar",
+              "path": "android/guava-testlib/pom.xml",
+              "blob": "cb7b6a0152ec70d38d204f931ad6f56cf09f9f72"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java",
+            "blob": "e0fa3d737e658041347a5ecab255619a36ced20c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-testlib",
+              "type": "jar",
+              "path": "android/guava-testlib/pom.xml",
+              "blob": "cb7b6a0152ec70d38d204f931ad6f56cf09f9f72"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java",
+            "blob": "24b9eaf9dbf1f6981826c1757870751d2853fcf4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-testlib",
+              "type": "jar",
+              "path": "guava-testlib/pom.xml",
+              "blob": "5f63de118cadbee6c2b99c9967ffd29b8b6036f9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava-testlib/src/com/google/common/collect/testing/testers/MapRemoveTester.java",
+            "blob": "e0fa3d737e658041347a5ecab255619a36ced20c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-testlib",
+              "type": "jar",
+              "path": "guava-testlib/pom.xml",
+              "blob": "5f63de118cadbee6c2b99c9967ffd29b8b6036f9"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream suite authors?"
+      }
+    ],
+    "decision": "focused",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "reuse": {
+    "commit": "3689459c9cf0cb66ce599ec590be3684b799155b",
+    "case": "verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "planSha256": "ecdf10617fd95d6753c06526aef3090000db660f72c7b9f9d642311f1ab293a6",
+    "reviewSha256": "58c539987904561a030cbc8fa0792ccc480ce0b73ef7e90c110e1dd7fe153c8a"
+  },
+  "previousReport": "../../review.md",
+  "primaryOutcome": "established",
+  "claims": [
+    {
+      "id": "q1",
+      "domain": "Samples `[C,B,A]`, diagnostic map",
+      "role": "Intent",
+      "population": "original",
+      "statement": "Parent yields `[pass, absent, absent, absent]`. Landed yields `[pass, pass, assertion failure, pass]`. Middle removal returns b and leaves keys `[A,C]` against expected `[C,A]`.",
+      "basis": "Removing B from the generator’s order preserves the relative positions of C and A. Size, values and membership all remain correct.",
+      "falsifier": "Missing landed methods, a passing middle check, an error in place of its assertion, or a first/last failure.",
+      "control": "q3",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|c=[B, A]/b=[A, C]/a=[C, B]"
+        },
+        "fix": {
+          "return": "pass,pass,assertion,pass|c=[B, A]/b=[A, C]/a=[C, B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/925f8f1a427e945350e06d78b5d466225bb4b65d32c930c6a3a9a7e8f866c492.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the three used sample entries to `[A,B,C]`",
+      "role": "Variation",
+      "population": "original",
+      "statement": "Parent gives the same four outcomes as above. Landed gives four passes. The same faulty middle removal now leaves the expected `[A,C]`.",
+      "basis": "Sorting the two survivors happens to preserve their insertion order in this direction.",
+      "falsifier": "The landed middle check still fails, or any parent order-test leaf appears.",
+      "control": "q3",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/198439a5fae139cf41c96a382d37665a3a74ebf8b4b67494d9537a273a35db7a.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Original samples, ordinary `LinkedHashMap` with no sorting on removal",
+      "role": "Control",
+      "population": "original",
+      "statement": "Parent gives `[pass, absent, absent, absent]`. All four landed checks pass. First, middle and last removal leave `[B,A]`, `[C,A]` and `[C,B]`, respectively.",
+      "basis": "Removing one key from an insertion-ordered map preserves the relative order of the other two.",
+      "falsifier": "Any order failure on the conforming map or an incorrect survivor sequence.",
+      "control": "Independent expected readback: Removing one key from an insertion-ordered map preserves the relative order of the other two.",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|c=[B, A]/b=[C, A]/a=[C, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|c=[B, A]/b=[C, A]/a=[C, B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/51b71a4f20539340367b47c3b47b75ecc1ccc168c67b4d540d5c3797db29843a.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Original input order, but a `TreeMap` generator that declares ascending key order in `order`",
+      "role": "Challenge",
+      "population": "original",
+      "statement": "Parent gives `[pass, absent, absent, absent]`. Landed gives four passes. The three order tests remove A, B and C respectively, leaving `[B,C]`, `[A,C]`, `[A,B]`.",
+      "basis": "Both generation and removal expectations follow the sorted map’s contract even though its input arrives as C, B, A.",
+      "falsifier": "A landed failure or removal of C as the first ordered entry.",
+      "control": "q3",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expected": {
+        "parent": {
+          "return": "pass,absent,absent,absent|a=[B, C]/b=[A, C]/c=[A, B]"
+        },
+        "fix": {
+          "return": "pass,pass,pass,pass|a=[B, C]/b=[A, C]/c=[A, B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/5b155638ac3868138956ce6d0c32c3981f4a526880e98f5da7f5359934eab1d5.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Remove B from a fresh ordinary LinkedHashMap made by the public test generator with C, B, A in insertion order.",
+      "role": "Control",
+      "population": "supplemental",
+      "statement": "Both pins return b and retain the ordered entries C=c, A=a.",
+      "basis": "Deleting the middle mapping from an insertion-ordered map preserves the relative position and values of the survivors.",
+      "falsifier": "A different returned value, survivor value or entry order.",
+      "control": "The independently known deletion of B from C,B,A.",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expected": {
+        "parent": {
+          "return": "b|[C=c, A=a]"
+        },
+        "fix": {
+          "return": "b|[C=c, A=a]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8919-259528ae/change-plan/receipts/b1ec58c266a243993d76d5d17c6b957b64dd043723c85ff688c442bbffac8301.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "general",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "role": "Formal obligation",
+      "population": "general",
+      "statement": "Detect an ordered map that moves surviving entries after removal",
+      "basis": "Issue #2097 describes the missing test-suite coverage. The earlier contribution #8914 reports running meta-tests against several map implementations. The landed patch here changes only the two copies of `MapRemoveTester`. Its old `testRemove_present` checked value, size and absence, allowing both orders of the survivors to escape detection. The deliberately faulty map and its two input directions are predictions for the public suite.",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "control": "q3",
+      "subject": "published-test-tooling",
+      "evidenceClass": "published test oracle",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "firstOperation": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "priorQuestions": [],
+  "attempts": [],
+  "priorAttempts": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8919-73f7bbd8",
+      "status": "failed",
+      "receiptSha256": "50994bc11a1c7363b363c60f976e20a97945476da1bc475eec35f5ba4e4e65b9",
+      "firstBlocker": "compile the public caller and read its registered observations on both original JVMs: registered parent q5: com.google.common.collect.testing.testers.MapRemoveTester did not load from guava-testlib-999.0.0-HEAD-jre-SNAPSHOT.jar. "
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8919-259528ae",
+      "status": "passed",
+      "receiptSha256": "7c7c1026a7d2aa181a2c08954f125d89ec4f9e6fe2afa02930d26404e5d2eab9",
+      "firstBlocker": null
+    }
+  ],
+  "setup": null,
+  "questions": [],
+  "limitation": "The finite histories do not exhaust the general public domain.",
+  "metrics": {
+    "priorAttempts": 2,
+    "priorFailed": 1,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "formalProductSides": {},
+    "pairedProductProofs": 0,
+    "maintainerQuestions": 0
+  }
+}

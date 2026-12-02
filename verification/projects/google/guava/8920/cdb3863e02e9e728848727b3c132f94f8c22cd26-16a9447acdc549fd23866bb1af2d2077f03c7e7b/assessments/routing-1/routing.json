@@ -1,0 +1,62 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/google/guava/pull/8920",
+  "revisions": {
+    "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+    "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+  },
+  "trees": {
+    "parent": "6f823913913c9dc3262c4c88be1608ff2930fc9b",
+    "fix": "4016ebd3beb12de8fb21eff295ca47ec75ca52fd"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-ea87e2cf6048",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "android/guava/src/com/google/common/collect/Platform.java",
+          "blob": "b3b375ddd3366baf83a6ba9ae163e450ccb93dc6",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "android/guava/pom.xml",
+            "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "android/guava/src/com/google/common/collect/Platform.java",
+          "blob": "dcaffc87be17894d26220212c32377648bf6f322",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "android/guava/pom.xml",
+            "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

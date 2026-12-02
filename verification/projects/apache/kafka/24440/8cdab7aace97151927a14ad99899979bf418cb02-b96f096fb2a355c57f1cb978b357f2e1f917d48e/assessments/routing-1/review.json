@@ -1,0 +1,438 @@
+{
+  "schema": "project-pr-review/v1",
+  "state": "reported",
+  "workflow": "Proof Workflow",
+  "kind": "landed",
+  "summary": "Preserve epochs, assignments and protocol preference during classic-group conversion",
+  "url": "https://github.com/apache/kafka/pull/24440",
+  "revisions": {
+    "parent": "8cdab7aace97151927a14ad99899979bf418cb02",
+    "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+  },
+  "compare": "https://github.com/apache/kafka/compare/8cdab7aace97151927a14ad99899979bf418cb02...b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+  "assessment": "routing-1",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/kafka/pull/24440",
+    "revisions": {
+      "parent": "8cdab7aace97151927a14ad99899979bf418cb02",
+      "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+    },
+    "trees": {
+      "parent": "9f06556aeba6d99808b9689d66cc68338689af11",
+      "fix": "8821686c9c59d98859bf377daed4e9879a999a00"
+    },
+    "changedFiles": 6,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupMetadataManager.java",
+            "blob": "c825ab0166dcf8c5b1c6a3ea799f74068f6feecd",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupMetadataManager.java",
+            "blob": "2ecf90272dfb78ee5226571e480b0b02eff014b8",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/Utils.java",
+            "blob": "5edbb94207d73fbc9bdc4cde106b3e8b150cf551",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/Utils.java",
+            "blob": "2964b8a328c0405618afd205c69526c4343eff41",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverter.java",
+            "blob": "07e19b36dc6e88b047427519772cf3929f0eda44",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "parent",
+            "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup.java",
+            "blob": "f8e3f78fb58ab1a072585c8ef3cd08f44ef920fc",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroup.java",
+            "blob": "dbe75a032e37f81dac695d17c9b19d7d763af02a",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ClassicGroupConverterTest.java",
+            "blob": "7f7e608aed167ade7ca13d8631b2e81fc56ad14b",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "parent",
+            "path": "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroupTest.java",
+            "blob": "4b86e7721f6f435eb2347527533ad2dfc6ba3e35",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/modern/consumer/ConsumerGroupTest.java",
+            "blob": "ca995020610125c5e313db7d6a8cfc6484d2c55b",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "reuse": {
+    "commit": "3689459c9cf0cb66ce599ec590be3684b799155b",
+    "case": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+    "planSha256": "70be6d21c659a04084abd437967a8fcb04c5b3194767c7c274a1da2992f7c45f",
+    "reviewSha256": "f8fe789c906cb36119ca5d9de35df6106ffbede287b814333cec3da1fc93bbaa"
+  },
+  "previousReport": "../../review.md",
+  "primaryOutcome": "established",
+  "claims": [
+    {
+      "id": "q1",
+      "domain": "Convert the one-member group and read group epoch, target epoch, member epoch, target partition membership, current partition epochs and stored classic protocol names",
+      "role": "Intent",
+      "population": "original",
+      "statement": "Both give epochs [10,10,10], membership [true,false,false], current epochs [10,−1,−1], names [range,roundrobin]. M's current assignment contains T/0 at epoch 10 and has no T/1 or T/2.",
+      "basis": "A stable group's existing generation carries forward. Only T/0 was assigned and still exists. The two join preferences are retained for the classic member.",
+      "falsifier": "Target and current disagree on partition 0, a stale partition survives, or the returned preference order changes.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"
+        },
+        "fix": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[range, roundrobin]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/9983733ec8f938409b38cb0d28ebf080bda81a07a67d9230d42773e8c78816b3.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only M's join protocol collection to [roundrobin,range], retaining both metadata byte arrays and the selected protocol range",
+      "role": "Variation",
+      "population": "original",
+      "statement": "Both return names [roundrobin,range]. The three epochs and both partition vectors remain exactly as in the intent.",
+      "basis": "Both subscriptions describe the same topic. Reordering preferences changes stored priority while leaving the previously assigned partitions and generation intact.",
+      "falsifier": "Either result rewrites the names in the original order or changes ownership or epochs.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[roundrobin, range]"
+        },
+        "fix": {
+          "return": "[10, 10, 10]|[true, false, false]|[10, -1, -1]|[10, -1, -1]|[roundrobin, range]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/faa10b2be5cd95185e9580da540e694d135d70ee9bbc8916eec74e576e66c765.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Use Kafka's zero-length assignment bytes for an unsynced classic member, retaining the main subscription and protocol order",
+      "role": "Control",
+      "population": "original",
+      "statement": "Both return M with epochs [10,10,10], names [range,roundrobin], target membership [false,false,false] and current epochs [−1,−1,−1].",
+      "basis": "A joined member can have no assignment yet. Its membership metadata and subscription still exist.",
+      "falsifier": "A decoding error or any reported ownership.",
+      "control": "Independent expected readback: A joined member can have no assignment yet. Its membership metadata and subscription still exist.",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "[10, 10, 10]|[false, false, false]|[-1, -1, -1]|[-1, -1, -1]|[range, roundrobin]"
+        },
+        "fix": {
+          "return": "[10, 10, 10]|[false, false, false]|[-1, -1, -1]|[-1, -1, -1]|[range, roundrobin]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/07782cae4e6a36f0feca535347b55341f921588cb832e272b57ce2f9bb395d02.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "On the unchanged intent result call createConsumerGroupRecords into a fresh list and inspect the records and their payloads",
+      "role": "Challenge",
+      "population": "original",
+      "statement": "Both append these five records in order — M's subscription, G's epoch, M's target assignment, G's target-assignment metadata, M's current assignment. The first retains [range,roundrobin]. Both assignment records name only T/0. The group and assignment epochs are 10.",
+      "basis": "Recovery needs the subscription and group metadata as well as both assignment views. A correct in-memory member alone cannot establish what will be replayed.",
+      "falsifier": "Missing, reordered or extra records, a different protocol order, or a persisted target/current partition missing from its counterpart.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "ConsumerGroupMemberMetadataKey=[range, roundrobin]|ConsumerGroupMetadataKey=10|ConsumerGroupTargetAssignmentMemberKey=[T[0]]|ConsumerGroupTargetAssignmentMetadataKey=10|ConsumerGroupCurrentMemberAssignmentKey=10/[T[0]]"
+        },
+        "fix": {
+          "return": "ConsumerGroupMemberMetadataKey=[range, roundrobin]|ConsumerGroupMetadataKey=10|ConsumerGroupTargetAssignmentMemberKey=[T[0]]|ConsumerGroupTargetAssignmentMetadataKey=10|ConsumerGroupCurrentMemberAssignmentKey=10/[T[0]]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/8aa21c64d6013f65ac734217ba1425adba898e1fa6d36c164b7ba3cef090e537.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Add member N with the same two protocols and an otherwise valid serialized assignment containing T/0, also claimed by M. Convert the group.",
+      "role": "Remaining defect",
+      "population": "original",
+      "statement": "Both are predicted to throw IllegalStateException naming T's UUID, partition 0 and the already-held epoch 10. No converted group returns.",
+      "basis": "A single partition can have at most one owner. The converter updates members independently at epoch 10. The second attempt to install that epoch for an already owned partition is rejected. The PR reserves single-owner resolution for later work.",
+      "falsifier": "Either conversion returns a group with one resolved owner or returns a group with two owners, or a different error occurs before the ownership conflict.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|Cannot set the epoch of T-0 to 10 because the partition is still owned at epoch 10"
+        },
+        "fix": {
+          "return": "IllegalStateException|Cannot set the epoch of T-0 to 10 because the partition is still owned at epoch 10"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/aa1fcdd27dae09fea7b926384c03b18b42878c056c74d4c7c428a53a4bf157d0.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "Give M session timeout 500 ms. After conversion, retain the returned member, read its classicProtocolSessionTimeout(), call classicMemberMetadata().orElseThrow().setSessionTimeoutMs(777) on that member, then read the timeout again through the group's member lookup.",
+      "role": "Remaining defect",
+      "population": "original",
+      "statement": "Both are predicted to report [500,777] even though the coordinator received no update. The source classic member should still report 500.",
+      "basis": "ConsumerGroupMember documents itself as immutable. Its public metadata accessor returns the stored mutable classic metadata value, and timeout lookup reads that value.",
+      "falsifier": "The setter cannot affect the converted member or its timeout still reads 500 after mutation.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "500|777|500"
+        },
+        "fix": {
+          "return": "500|777|500"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/2e53e43fefcace53f4ddbb204b10bb2268b4d19f268f3eaba0a1cde8c12cbe58.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q7",
+      "domain": "Convert the otherwise ordinary one-member group using the first adapter, whose valid partitions return immutable empty rack lists.",
+      "role": "Narrower obligation",
+      "population": "supplemental",
+      "statement": "Both conversions throw UnsupportedOperationException during the metadata hash computation when sorting the rack list.",
+      "basis": "Kafka sorts the list supplied by TopicMetadata.partitionRacks. The earlier adapter returned List.of() and the KRaft implementation returns a mutable list for an existing partition.",
+      "falsifier": "A returned group, a different exception, or a failure outside the topic-hash sort.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "UnsupportedOperationException|sort=true|topicHash=true"
+        },
+        "fix": {
+          "return": "UnsupportedOperationException|sort=true|topicHash=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7/change-plan/receipts/3ed17733e7db7ecf49ec89fc081111c3a3103c971118b3b44484a9461be58e0f.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "general",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "role": "Formal obligation",
+      "population": "general",
+      "statement": "Preserve epochs, assignments and protocol preference during classic-group conversion",
+      "basis": "The moved test checks a stable member and a separately recreated topic. In testBuild the expected target contains only foo although the current assignment contains foo and bar, and the assertions omit targetAssignment(). The recreated-topic test checks both maps. These tests motivate reading target, current and emitted records separately. The PR supplies no successful migration of overlapping owners. The duplicate-owner prediction is independent of which member the classic group visits first.",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "firstOperation": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "priorQuestions": [],
+  "attempts": [],
+  "priorAttempts": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-kafka-24440-cad6bb89",
+      "status": "passed",
+      "receiptSha256": "14b9d791feffcec1ba5120ff8281da6befd7ca4a5e133c52c9e92944c064c6a6",
+      "firstBlocker": null
+    },
+    {
+      "job": "20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7",
+      "status": "passed",
+      "receiptSha256": "9c2f5e03d180ddecc5461a17c65e1a07b3d18977774ecc5158f451341199026f",
+      "firstBlocker": null
+    }
+  ],
+  "setup": null,
+  "questions": [],
+  "limitation": "The finite histories do not exhaust the general public domain.",
+  "metrics": {
+    "priorAttempts": 2,
+    "priorFailed": 0,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "formalProductSides": {},
+    "pairedProductProofs": 0,
+    "maintainerQuestions": 0
+  }
+}

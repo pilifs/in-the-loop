@@ -1,0 +1,259 @@
+{
+  "schema": "project-pr-review/v1",
+  "state": "reported",
+  "workflow": "Proof Workflow",
+  "kind": "landed",
+  "summary": "Scope the preferred-election regression to the partition whose ISR is ready",
+  "url": "https://github.com/apache/kafka/pull/24444",
+  "revisions": {
+    "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88",
+    "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4"
+  },
+  "compare": "https://github.com/apache/kafka/compare/a6615d4a795f1e5c4525bce20c871e9e86a17c88...fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+  "assessment": "routing-1",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/kafka/pull/24444",
+    "revisions": {
+      "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88",
+      "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4"
+    },
+    "trees": {
+      "parent": "2a658ab2866496c4a714d7b606137cfa78f0b7d8",
+      "fix": "7b39661579e6e9f053fb6ccf81e991d01ba4406f"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "tools/src/test/java/org/apache/kafka/tools/LeaderElectionCommandTest.java",
+            "blob": "674ddf38ec485b8b343d26448d198e9ef79d4a3b",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "tools/src/test/java/org/apache/kafka/tools/LeaderElectionCommandTest.java",
+            "blob": "7d696984134fb33b2ca310d83d9d240ec97ce108",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "scope",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "reuse": {
+    "commit": "3689459c9cf0cb66ce599ec590be3684b799155b",
+    "case": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+    "planSha256": "c8d9d3cbe84a57d4caf3c8f2ff5af857c14b76480379ab8edf823f8cbb650e61",
+    "reviewSha256": "699d1621707bd583f652be996a0f30ef5e52aaeaf0875663b7024305138ccf00"
+  },
+  "previousReport": "../../review.md",
+  "primaryOutcome": "source scope established",
+  "claims": [],
+  "priorQuestions": [
+    {
+      "id": "q1",
+      "domain": "Use the checked-in selector, with U unavailable",
+      "role": "Intent",
+      "population": "original",
+      "statement": "Parent requests PREFERRED on all partitions, reports T's election then U's error and fails. Landed requests PREFERRED on T alone, reports T's election and succeeds.",
+      "basis": "Only T's ISR has been awaited. U is outside the named target but inside the all-partitions domain.",
+      "falsifier": "A request for U from the landed arguments, a missing T, or success despite the requested U failing.",
+      "control": "q3",
+      "subject": "repository-test",
+      "evidenceClass": "test invocation",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/a369424ed8aa5b0c516579706ef0dd094524083025d7efffe12c6dc2eecef7cb.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the mock response's source insertion order to U then T, filtering by the same selector",
+      "role": "Variation",
+      "population": "original",
+      "statement": "Parent still passes null, prints T's success before U's error, and exits 1. Landed still passes the singleton T, prints only T's success and exits 0.",
+      "basis": "Diagnostic category order is independent of the iteration order of the response. Each nonempty category has one member.",
+      "falsifier": "Parent prints U's error before T's success, or either status or scope changes on reversal.",
+      "control": "q3",
+      "subject": "repository-test",
+      "evidenceClass": "test invocation",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:all]|[success:T, error:U]|[1]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/f06a5376af5dcadc6f49f4472fb888d67f689273c658a7ba14b77d28900214c6.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Supply the same explicit T selector on both pins with U unavailable",
+      "role": "Control",
+      "population": "original",
+      "statement": "Both request exactly T once, report T and succeed.",
+      "basis": "There is no production-file delta. Scope follows the argument vector even on the parent.",
+      "falsifier": "The parent requests all, U appears in either response, or either command fails.",
+      "control": "Independent expected readback: There is no production-file delta. Scope follows the argument vector even on the parent.",
+      "subject": "repository-test",
+      "evidenceClass": "test invocation",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/3afde45a6d7eddf7463f839ca6522606f78630fc9d3020ec59fcf9471bbbb3a2.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Keep the intent fixture and selectors. Give U an ElectionNotNeededException, indicating its preferred leader is already elected",
+      "role": "Challenge",
+      "population": "original",
+      "statement": "Parent reports T's successful election, then U's already-elected diagnostic and exits 0. Landed again reports only T and exits 0.",
+      "basis": "A legitimately unchanged partition is a successful no-op with a distinct diagnostic. It is visible only within the requested scope.",
+      "falsifier": "Failure on the no-op, U printed for the targeted invocation, or missing or reversed categories on the all-partitions call.",
+      "control": "q3",
+      "subject": "repository-test",
+      "evidenceClass": "test invocation",
+      "expected": {
+        "parent": {
+          "return": "[PREFERRED:all]|[success:T, noop:U]|[0]"
+        },
+        "fix": {
+          "return": "[PREFERRED:[preferred-topic-0]]|[success:T]|[0]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95/change-plan/receipts/7862533762c2fbac9266b076e4ef9ee12e43bb21d19eab614c7ea735f1286471.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "general",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "role": "Formal obligation",
+      "population": "general",
+      "statement": "Scope the preferred-election regression to the partition whose ISR is ready",
+      "basis": "The PR attributes the intermittent parent failure to unsynchronized internal partitions after a restart. The upstream integration test orders the target leader checks as broker ID 1, then 2 after stopping 1, then 1 after restarting 1, waiting for its target ISR membership and running the election. The in-process observations isolate command scope and classify responses. They do not measure flake frequency or show an actual controller movement.",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "control": "q3",
+      "subject": "repository-test",
+      "evidenceClass": "test invocation",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "firstOperation": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "attempts": [],
+  "priorAttempts": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95",
+      "status": "passed",
+      "receiptSha256": "c97c8e1067a3dcc601231df1ea2e7b5b45cf18870910bab9945dde7648454041",
+      "firstBlocker": null
+    }
+  ],
+  "setup": null,
+  "questions": [],
+  "limitation": "The finite histories do not exhaust the general public domain.",
+  "metrics": {
+    "priorAttempts": 1,
+    "priorFailed": 0,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "formalProductSides": {},
+    "pairedProductProofs": 0,
+    "maintainerQuestions": 0
+  }
+}

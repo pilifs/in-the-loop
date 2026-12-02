@@ -1,0 +1,88 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/google/guava/pull/8922",
+  "revisions": {
+    "parent": "616f95b51edc6814c33d2d9e465049bd605f9327",
+    "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8"
+  },
+  "trees": {
+    "parent": "4aa178ac4e7c6cd66c7815ceafefd3243f267f52",
+    "fix": "26e9408fccc46ead3f7fba4730435bbb3766113a"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-ea87e2cf6048",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "android/guava/src/com/google/common/hash/LittleEndianByteArray.java",
+          "blob": "74bdf8e5025d308aa716007cc2aae6944767a295",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "android/guava/pom.xml",
+            "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "android/guava/src/com/google/common/hash/LittleEndianByteArray.java",
+          "blob": "39e15be6ef0765c8c78402d32b2dbfe51b967bfe",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "android/guava/pom.xml",
+            "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "guava/src/com/google/common/hash/LittleEndianByteArray.java",
+          "blob": "b6f4352dacc7511a626d3e7d1f289f35df8ea72d",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "guava/pom.xml",
+            "blob": "fd464487e21adcd1061f8000030a141fa7c28535"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "guava/src/com/google/common/hash/LittleEndianByteArray.java",
+          "blob": "dc5999e31713119a97836ff38a0bd68c5ddc0677",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "guava",
+            "type": "bundle",
+            "path": "guava/pom.xml",
+            "blob": "fd464487e21adcd1061f8000030a141fa7c28535"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

@@ -1,0 +1,271 @@
+{
+  "schema": "project-pr-review/v1",
+  "state": "reported",
+  "workflow": "Proof Workflow",
+  "kind": "landed",
+  "summary": "Preserve grouped key and value order in the Android sized multimap builder",
+  "url": "https://github.com/google/guava/pull/8920",
+  "revisions": {
+    "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+    "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+  },
+  "compare": "https://github.com/google/guava/compare/cdb3863e02e9e728848727b3c132f94f8c22cd26...16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+  "assessment": "routing-1",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/google/guava/pull/8920",
+    "revisions": {
+      "parent": "cdb3863e02e9e728848727b3c132f94f8c22cd26",
+      "fix": "16a9447acdc549fd23866bb1af2d2077f03c7e7b"
+    },
+    "trees": {
+      "parent": "6f823913913c9dc3262c4c88be1608ff2930fc9b",
+      "fix": "4016ebd3beb12de8fb21eff295ca47ec75ca52fd"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-ea87e2cf6048",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/collect/Platform.java",
+            "blob": "b3b375ddd3366baf83a6ba9ae163e450ccb93dc6",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/collect/Platform.java",
+            "blob": "dcaffc87be17894d26220212c32377648bf6f322",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "8488bb1281d9473e230c56c221f91a42677b262e"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "reuse": {
+    "commit": "3689459c9cf0cb66ce599ec590be3684b799155b",
+    "case": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b",
+    "planSha256": "1a2a3ab732a82a082a9931553e856426d04edb9a919897965f4b1e205007846c",
+    "reviewSha256": "a53244f4019d894796476892646927f4f24160379a2a7f66d352213c0aaeecfa"
+  },
+  "previousReport": "../../review.md",
+  "primaryOutcome": "established",
+  "claims": [
+    {
+      "id": "q1",
+      "domain": "Positive hint 1 and the four specified puts",
+      "role": "Intent",
+      "population": "original",
+      "statement": "Both yield keys `[A,B,C]` and entries `[A=1,A=3,B=2,C=4]`.",
+      "basis": "Group keys by first encounter. Retain the order of values within each group even when another key intervenes between two puts.",
+      "falsifier": "An exception when the hint is exceeded, an entry in a different position, or a missing value.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        },
+        "fix": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/89ce25a974f78ff5e2941ee45b555fae28784bb59e712be2ec0c90d6da9505c6.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the put sequence to `C=4,A=3,B=2,A=1`",
+      "role": "Variation",
+      "population": "original",
+      "statement": "Both yield keys `[C,A,B]` and entries `[C=4,A=3,A=1,B=2]`.",
+      "basis": "Reversal changes both the first encounter of keys and the order of A’s two values.",
+      "falsifier": "Keys appear sorted or in the previous order, or A’s values remain `[1,3]`.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+        },
+        "fix": {
+          "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/887286a6f386f4b80e4559cd7cb839c784cdf8a2f22d9e9c1a6b77ad5a2f7df3.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Change only the hint to 0 on the original fixture",
+      "role": "Control",
+      "population": "original",
+      "statement": "Both yield `[A,B,C]` and `[A=1,A=3,B=2,C=4]`.",
+      "basis": "Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent.",
+      "falsifier": "A different sequence solely from choosing the zero hint.",
+      "control": "Independent expected readback: Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent.",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        },
+        "fix": {
+          "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/1a4340da8e56e0a803c23c8a242a794fa843077c179149d57d65fc8347dd7896.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Retain the original built result. On its builder append `B=5` and a duplicate `A=1`, then build again.",
+      "role": "Challenge",
+      "population": "original",
+      "statement": "On both pins the first result still yields `[A=1,A=3,B=2,C=4]`. The second yields `[A=1,A=3,A=1,B=2,B=5,C=4]`.",
+      "basis": "Each built list multimap is immutable. Builder reuse appends within existing groups, including duplicate mappings, without moving the keys.",
+      "falsifier": "The first snapshot changes, the duplicate disappears, or B shifts position.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": {
+        "parent": {
+          "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+        },
+        "fix": {
+          "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/57d9566858937030c1a989b269b690ba20d323a12467f93bcb822b635e2ab19d.json",
+      "formal": {},
+      "firstOperation": null
+    },
+    {
+      "id": "general",
+      "domain": "All supported public inputs, configurations and operation histories at this entry.",
+      "role": "Formal obligation",
+      "population": "general",
+      "statement": "Preserve grouped key and value order in the Android sized multimap builder",
+      "basis": "The one-line change is confined to the Android `Platform` factory. The existing expected-key tests check a single mapping for zero and positive hints. The PR attributes lower per-entry allocation to the compact representation. These ordered public results check semantic preservation through growth and reuse. Map equality alone could hide a change in first-key encounter order, and these histories do not measure allocation or throughput.",
+      "falsifier": "An in-domain caller observation contradicting the public contract.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "firstOperation": "The finite histories do not exhaust the general public domain."
+    }
+  ],
+  "priorQuestions": [],
+  "attempts": [],
+  "priorAttempts": [
+    {
+      "job": "20261201-180000-java-pr-intake-2026-guava-8920-ae690092",
+      "status": "passed",
+      "receiptSha256": "f716c7dc058114ce52cb2ead48a6f823342b61a38992c18be26045c938bb105b",
+      "firstBlocker": null
+    }
+  ],
+  "setup": null,
+  "questions": [],
+  "limitation": "The finite histories do not exhaust the general public domain.",
+  "metrics": {
+    "priorAttempts": 1,
+    "priorFailed": 0,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "formalProductSides": {},
+    "pairedProductProofs": 0,
+    "maintainerQuestions": 0
+  }
+}

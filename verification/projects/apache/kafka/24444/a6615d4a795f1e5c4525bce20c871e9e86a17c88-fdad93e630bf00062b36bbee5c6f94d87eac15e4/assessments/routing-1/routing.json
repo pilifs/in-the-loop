@@ -1,0 +1,50 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/kafka/pull/24444",
+  "revisions": {
+    "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88",
+    "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4"
+  },
+  "trees": {
+    "parent": "2a658ab2866496c4a714d7b606137cfa78f0b7d8",
+    "fix": "7b39661579e6e9f053fb6ccf81e991d01ba4406f"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "tools/src/test/java/org/apache/kafka/tools/LeaderElectionCommandTest.java",
+          "blob": "674ddf38ec485b8b343d26448d198e9ef79d4a3b",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "tools/src/test/java/org/apache/kafka/tools/LeaderElectionCommandTest.java",
+          "blob": "7d696984134fb33b2ca310d83d9d240ec97ce108",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "scope",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

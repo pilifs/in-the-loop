@@ -1,0 +1,50 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/kafka/pull/24438",
+  "revisions": {
+    "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+    "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+  },
+  "trees": {
+    "parent": "8821686c9c59d98859bf377daed4e9879a999a00",
+    "fix": "b435ec65f432655558cb450a8f69cb5308be6f83"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-f534c12bd008",
+      "subject": "ci-build",
+      "consumer": "build and CI users",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "pinned configuration and its reader",
+      "rationale": [
+        "The changed input is consumed by a workflow or build system."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": ".github/workflows/build.yml",
+          "blob": "ccbcdf43f2beaea0474b30e11f405d2b6620a10a",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": ".github/workflows/build.yml",
+          "blob": "ce8447fc7c22979dd5ef62fa8375294d06f4f046",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to ci-build mean for build and CI users?"
+    }
+  ],
+  "decision": "focused",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
