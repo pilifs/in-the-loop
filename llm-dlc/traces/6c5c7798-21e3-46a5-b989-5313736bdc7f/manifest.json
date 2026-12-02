@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-02T20:01:55.118Z",
-  "duration_seconds": 1478068,
+  "ended": "2026-12-02T20:02:23.936Z",
+  "duration_seconds": 1478097,
   "stats": {
     "turns": 2432,
-    "api_calls": 10183,
-    "tool_calls": 8865,
+    "api_calls": 10184,
+    "tool_calls": 8866,
     "tool_errors": 98,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 25456,
-      "output_tokens": 4050596,
-      "cache_read_input_tokens": 3390795858,
-      "cache_creation_input_tokens": 14111369
+      "input_tokens": 25458,
+      "output_tokens": 4050792,
+      "cache_read_input_tokens": 3390974525,
+      "cache_creation_input_tokens": 14112000
     }
   },
   "tools": {
-    "Bash": 8474,
+    "Bash": 8475,
     "SendMessage": 180,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-02T20:01:55.118Z",
+      "ended": "2026-12-02T20:02:23.936Z",
       "turns": 28,
-      "api_calls": 129,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 314,
-        "output_tokens": 37096,
-        "cache_read_input_tokens": 16914679,
-        "cache_creation_input_tokens": 151877
+        "input_tokens": 316,
+        "output_tokens": 37292,
+        "cache_read_input_tokens": 17093346,
+        "cache_creation_input_tokens": 152508
       },
-      "peak_context_tokens": 178669
+      "peak_context_tokens": 179300
     }
   ],
   "log": {
-    "sha256": "4d16a0edec250d1bc56ab8be3b5423f1472dea0e48a38f0aed460064946e8c0d",
-    "bytes": 154461976,
-    "lines": 91139,
-    "gzip_bytes": 23815886,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4d16a0edec250d1bc56ab8be3b5423f1472dea0e48a38f0aed460064946e8c0d.jsonl.gz"
+    "sha256": "24e5538b850dc98c7fa2854661c547cf9e2383658c4bc9db94fe6a2a37445824",
+    "bytes": 154475710,
+    "lines": 91145,
+    "gzip_bytes": 23818044,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/24e5538b850dc98c7fa2854661c547cf9e2383658c4bc9db94fe6a2a37445824.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -24388,6 +24388,22 @@
       "summary": "Record the watcher's stop of the PR-intake routing setup to wait on its pin job",
       "body": "Cycle 1 of the setup run in-the-loop-pr-intake-routing-setup reused the 30 November intake request, added tika-3543 and queued its pin job; the watcher answered stop (D001) so that the run waits on the job outside a cycle, and continues the same session once the job is back. The job has since passed.",
       "log_sha256": "4d16a0edec250d1bc56ab8be3b5423f1472dea0e48a38f0aed460064946e8c0d"
+    },
+    {
+      "change_id": "sxqvtzzlrtoxszkpnzmonzsnuzxlluzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin Tika #3543 beside the ten replayed intake pairs for the classification brief (verification pending)",
+      "body": "The setup phase of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md uses the request of the 30 November intake, whose ten pairs the brief replays and whose 18 task receipts still match, and adds Tika #3543 at the landed pair 339693b6 -> 5992a150 as an eleventh case. Pin job 20261201-170000-java-pr-intake-2026-pin-c331d241 (batch java-pr-intake-2026-11-30-pin) clones github.com/apache/tika into a new mirror and re-pins the batch. Judgments J20-J26 record what is reused and why; checked with setup.py check, which plans all 18 existing tasks to existing receipts.",
+      "log_sha256": "24e5538b850dc98c7fa2854661c547cf9e2383658c4bc9db94fe6a2a37445824"
+    },
+    {
+      "change_id": "mqvwnruysoxypwnrlzmoqtlqnkrvypyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-pr-intake-routing-setup into the line",
+      "body": "The single-agent run in-the-loop-pr-intake-routing-setup (session 9a878f13-546c-4476-beee-5c74b5dc6a1c) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "24e5538b850dc98c7fa2854661c547cf9e2383658c4bc9db94fe6a2a37445824"
     }
   ],
   "logs": {
@@ -25840,6 +25856,12 @@
       "lines": 65376,
       "gzip_bytes": 17332879,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/24c450e116119b9a046182a2c64562725bf9ef0d1af28db3b059b5222f6a3bf8.jsonl.gz"
+    },
+    "24e5538b850dc98c7fa2854661c547cf9e2383658c4bc9db94fe6a2a37445824": {
+      "bytes": 154475710,
+      "lines": 91145,
+      "gzip_bytes": 23818044,
+      "url": null
     },
     "2517c997301792807b3f578426e78f32b3199941cab398e49ab24ce9cb19a3af": {
       "bytes": 51264068,
