@@ -24436,6 +24436,38 @@
       "summary": "Record the watcher's second stop of the PR-intake routing setup to wait on Tika's jobs",
       "body": "The setup run's second leg committed the input lock and the setup record, with Tika #3543's landed-tests task queued behind its resolution; the watcher answered stop (D002) so that the run waits on those jobs outside a cycle. Both have since passed (resolution 6m18s, build and tests 2m55s).",
       "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
+    },
+    {
+      "change_id": "mxvpusmnulyzoqzzttuotvsqszylntrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the intake input lock with Tika #3543 pinned beside the ten replayed pairs",
+      "body": "The pin job 20261201-170000-java-pr-intake-2026-pin-c331d241 passed: it cloned github.com/apache/tika into a new bare mirror and found both sides of Tika #3543 (parent 339693b6, fix 5992a150), each signed by GitHub's key and verified with the batch's keys. setup.py lock composed the lock from that result: 28 entries, no problems. Tika's build and test task follows once its diff has been read from the mirror.",
+      "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
+    },
+    {
+      "change_id": "sonwxouvxvwypotzwprxnqspxvuqrlmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for Tika #3543's build and landed tests at both pins for the classification brief (verification pending)",
+      "body": "Stage 2 of the setup of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md. Tika's diff, read from the mirror the pin job cloned, changes the bundled MIME registry (tika-core), OPCPackageDetector and ZipParser, and three tests. The case's one task, landed-tests at tests-run, runs a script of its own (verification/setups/java-pr-intake-2026-11-30/tika_task.sh). At each pin it runs Maven 3.10.0 on Temurin 17.0.21+9 behind the repository door, builds tika-core, the two changed parser modules and the standard integration tests with -am, and runs MimeTypesReaderTest, TestContainerAwareDetector and ZipParserTest. It keeps the module jars and the changed modules' runtime dependencies, and records whether the packaged registry is the pin's blob. The decision and its reasons are J27 in judgments.json.\n\nJob 20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38 (batch java-pr-intake-2026-11-30) needs readiness operation d9ee518881df. setup.py check reported no problems. The other 18 tasks of the request still plan to operations whose receipts exist, so their jobs were left as they were. The script was checked with bash -n only: building and testing it is the job's work.",
+      "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
+    },
+    {
+      "change_id": "vvnsusutulxwkxwpqtkyyqlyunlxpwvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the setup record of the classification brief into its setup page (Tika's task pending)",
+      "body": "setup.py record wrote the five sections into llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief-setup.md from the request, the input lock and the receipts. Of 19 tasks asked for, 18 are ready by their existing receipts. tika-3543's landed-tests waits for its readiness d9ee518881df, which job 20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38 needs. There are 27 judgment calls (J20-J27 are this brief's). The record is written again once Tika's job has settled.",
+      "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
+    },
+    {
+      "change_id": "lmwwvuszurlzzsqypyqmmyrnzqsylrxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-pr-intake-routing-setup into the line",
+      "body": "The single-agent run in-the-loop-pr-intake-routing-setup (session 9a878f13-546c-4476-beee-5c74b5dc6a1c) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "02d0e8dd133b666cbd9e2ecfc630191794cca823c6deedc178bb2ab2d7063752"
     }
   ],
   "logs": {
