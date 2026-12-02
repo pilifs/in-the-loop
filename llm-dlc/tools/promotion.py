@@ -255,11 +255,12 @@ def publications(s) -> dict[tuple[str, str], dict]:
     """The recorded decision that stands for each (session, qualified digest): the latest, except that a withdrawal
     stands over whatever was recorded after it. A log that was withdrawn is never public again under the same
     digest (a corrected log has another), so an upload that was already under way when the log was withheld, or
-    an `unpublish` with no reason afterwards, does not make it publishable again."""
+    an `unpublish` with no reason afterwards, does not make it publishable again. The latest is the latest by its
+    time, and by its place in the file within one second: a record restored from the archive (`restore_facts`) is
+    written after records that are newer than it, and does not stand over them."""
     out: dict[tuple[str, str], dict] = {}
-    for r in _read(s, "publications.jsonl"):
-        if r.get("schema") != PUBLICATION_SCHEMA:
-            continue
+    rows = [r for r in _read(s, "publications.jsonl") if r.get("schema") == PUBLICATION_SCHEMA]
+    for r in sorted(rows, key=lambda r: str(r.get("at") or "")):  # a stable sort: the file's order within a second
         key = (r["session"], r["digest"])
         if key in out and out[key]["disposition"] == "withdrawn" and r["disposition"] != "withdrawn":
             continue
@@ -269,6 +270,82 @@ def publications(s) -> dict[tuple[str, str], dict]:
 
 def bindings(s) -> dict[str, dict]:
     return {r["commit"]: r for r in _read(s, "bindings.jsonl") if r.get("schema") == BINDING_SCHEMA}
+
+
+# What `_seal` put in the archive, by kind: the fact file, the schema of a record, and what a record must hold to be read.
+SEALED_FACTS = {"bindings": ("bindings.jsonl", BINDING_SCHEMA, ("commit", "tree", "parents", "trailers", "legacy_trailers", "jobs")),
+                "publications": ("publications.jsonl", PUBLICATION_SCHEMA, ("session", "digest", "disposition", "at"))}
+
+
+def sealed_facts(s) -> tuple[dict[str, list[dict]], dict]:
+    """Every record in the batches of facts the private archive holds, by kind, each batch fetched and checked
+    against its inventory byte for byte (artifacts.Reader), with what was seen on the way: the batches read, those
+    not verified in the store yet (this machine sealed them and its own files hold their records), and those that
+    could not be read, with why. The decisions `check` records are not among them: they are worked out again from
+    the logs and the rules. Reads the archive as any agent may, and writes nothing but the reader's cache."""
+    import artifacts
+    found, seen = {kind: [] for kind in SEALED_FACTS}, {"batches": 0, "pending": 0, "unreadable": [], "store": None}
+    journal = artifacts.Archive() if (artifacts.home() / "journal.sqlite").exists() else None
+    scratch = Path(artifacts.cache_home()) / "facts-read" / f"{os.getpid()}"
+    try:
+        reader = artifacts.Reader(journal=journal)
+        for doc in reader.find(kind="release-facts"):
+            if (doc.get("custody") or {}).get("state") != "remote_verified":
+                seen["pending"] += 1
+                continue
+            try:
+                batch = json.loads(Path(reader.fetch(doc["id"], scratch / doc["id"], flat=True)["to"]).read_text())
+            except (artifacts.Unavailable, artifacts.StoreError, OSError, ValueError) as e:
+                seen["unreadable"].append(f"{doc['id']}: {e}")
+                continue
+            kind = batch.get("kind") if isinstance(batch, dict) and batch.get("schema") == "itl-release-facts/v1" else None
+            if kind not in SEALED_FACTS or not isinstance(batch.get("records"), list):
+                seen["unreadable"].append(f"{doc['id']}: not a batch of bindings or of publications")
+                continue
+            _, schema, needs = SEALED_FACTS[kind]
+            found[kind] += [r for r in batch["records"] if isinstance(r, dict) and r.get("schema") == schema and all(k in r for k in needs)]
+            seen["batches"] += 1
+        seen["store"] = reader.remote_error
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+        if journal is not None:
+            journal.close()
+    return found, seen
+
+
+def restore_facts(s, write: bool) -> dict:
+    """What the archive's sealed batches hold and this machine's fact files lack, and with `write` its addition to
+    them: after the state folder was lost, or on a machine that takes a promotion over from another. A binding is
+    added for a commit that has none here (it is a function of the commit, whoever bound it); a publication record
+    when it is not here word for word. Records are only ever added, and `publications` reads them by their times, so
+    an older record written after a newer one does not stand over it, and a withdrawal stands wherever it is.
+    A record that a log is public or was taken down is added only for a session this checkout has a manifest of:
+    one of a session it does not know says nothing here yet (its commits have not arrived, and a later run adds
+    it), or never will (the 142 records of made-up sessions that a test run by hand sealed on 2026-12-02). A
+    withdrawal is added whatever the session: a log can be withheld before any commit names it."""
+    sealed, seen = sealed_facts(s)
+    bound, here = set(bindings(s)), {canonical(r) for r in _read(s, "publications.jsonl")}
+    known = set(s.all_manifests())
+    add: dict[str, list[dict]] = {"bindings": [], "publications": []}
+    for r in sealed["bindings"]:
+        if r["commit"] not in bound:
+            bound.add(r["commit"])
+            add["bindings"].append(r)
+    unknown = set()
+    for r in sorted(sealed["publications"], key=lambda r: str(r["at"])):
+        if canonical(r) in here:
+            continue
+        if r["disposition"] != "withdrawn" and r["session"] not in known:
+            unknown.add(canonical(r))
+            continue
+        here.add(canonical(r))
+        add["publications"].append(r)
+    seen["of_unknown_sessions"] = len(unknown)
+    if write:
+        for kind, rows in add.items():
+            _append(s, SEALED_FACTS[kind][0], rows)
+    return {**seen, "sealed": {kind: len(rows) for kind, rows in sealed.items()}, "lacking": {kind: len(rows) for kind, rows in add.items()},
+            "withdrawals_lacking": sum(1 for r in add["publications"] if r["disposition"] == "withdrawn"), "written": write}
 
 
 def repository(s) -> str:
@@ -754,20 +831,59 @@ def name_tag(s, name: str, tag_object: str) -> None:
 
 
 
+def one_update(s, main: str) -> tuple[str, str]:
+    """Whether the remote takes `main` and the tag in one update, both or neither (git's `atomic`), asked before
+    anything is published. The question is put by a push that could change nothing, twice over: it is a dry run,
+    and the one ref it names is `main` at the commit the remote already has it at. To prepare even that, git reads
+    what the remote announces to whoever pushes, and its packet trace shows the announcement. One of
+
+      yes      the remote announces `atomic`;
+      no       it does not: this writer cannot promote to it, and says so before a log is published;
+      refused  the remote let no push be prepared (no right to write there, most likely): the same;
+      unknown  git prepared the push and showed no announcement (a transport that asks the remote nothing about a
+               ref that does not change). It blocks nothing: git itself refuses, before anything is sent, a
+               remote that cannot take the update whole, and `main` stays;
+
+    with the reason in words."""
+    s.perf.count("subprocess git push --dry-run")
+    env = {**os.environ, "GIT_TRACE_PACKET": "1", "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"}
+    try:
+        r = subprocess.run(["git", "-C", str(s.REPO), "push", "--dry-run", "--atomic", "--no-verify", "--no-follow-tags", REMOTE,
+                            f"{main}:refs/heads/{MAIN}"], capture_output=True, timeout=120, env=env)
+    except subprocess.TimeoutExpired:
+        return "refused", "it did not answer in two minutes"
+    said = r.stderr.decode(errors="replace")
+    announced = None
+    for line in said.splitlines():
+        # The first line of what a remote lists for a push ends in what it can do, after a NUL the trace writes as \0.
+        caps = line.split("\\0", 1)[1].split() if "packet:" in line and "\\0" in line else []
+        if "report-status" in caps or "report-status-v2" in caps:
+            announced = set(caps)
+            break
+    if "does not support --atomic push" in said or (announced is not None and "atomic" not in announced):
+        return "no", "it does not announce `atomic`, git's name for taking several refs together or none"
+    if announced is not None:
+        return "yes", "it announces `atomic`"
+    if r.returncode:
+        own = " ".join(l.strip() for l in said.splitlines() if l.strip() and "packet:" not in l)
+        return "refused", own[-300:] or f"git push ended with {r.returncode}"
+    return "unknown", "git showed nothing of what the remote announces to a push"
+
+
 def push(s, head: str, base: str, tag: str, tag_object: str, main_too: bool = True) -> tuple[bool, str, dict | None]:
     """Move the remote's `main` from BASE to exactly HEAD and create the tag, in one atomic update: both or neither.
     `main` moves only if it is still at BASE, forward only, and the tag is made only if the remote has none of that
     name; nothing is forced, and `develop` is not touched. Whatever git answered, or did not, the remote is read
     afterwards and its state is what counts: it is returned with the answer (None when it could not be read). With
     `main_too` off only the tag is sent (the remote already holds the commit as `main` and not the tag: a remote
-    that took the two apart)."""
+    that took the two apart), as an update of one ref, which asks nothing of the remote that any remote lacks."""
     if main_too and (base == head or not is_ancestor(s, base, head)):
         # The lease alone would let `main` go from BASE to a commit that does not hold it: asked here, whoever calls.
         return False, f"{base[:12]} is not an earlier commit of {head[:12]}'s line: {MAIN} only ever moves forward, and nothing was sent", None
     refs = ([f"{head}:refs/heads/{MAIN}"] if main_too else []) + [f"{tag_object}:refs/tags/{tag}"]
     leases = ([f"--force-with-lease=refs/heads/{MAIN}:{base}"] if main_too else []) + [f"--force-with-lease=refs/tags/{tag}:"]
     try:
-        r = git(s, "push", "--atomic", "--no-follow-tags", "--no-verify", *leases, REMOTE, *refs, timeout=600)
+        r = git(s, "push", *(["--atomic"] if main_too else []), "--no-follow-tags", "--no-verify", *leases, REMOTE, *refs, timeout=600)
         said = r.stderr.decode(errors="replace").strip()
     except subprocess.TimeoutExpired:
         r, said = None, "git push did not answer in time"
@@ -894,7 +1010,8 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
 def usage() -> int:
     print("usage: sync.py release --rev REV [--dry-run]\n       sync.py release rehearse --rev REV [--base REV] [--keep]\n"
           "       sync.py release show [REV] [--json]\n"
-          "       sync.py release pilot [--days N] [--json]\n       sync.py release render", file=sys.stderr)
+          "       sync.py release pilot [--days N] [--json]\n       sync.py release render\n"
+          "       sync.py release facts [--restore] [--json]", file=sys.stderr)
     return 2
 
 
@@ -905,6 +1022,8 @@ def cmd_release(s, args: list[str]) -> int:
         return cmd_pilot(s, args[1:])
     if args[:1] == ["render"]:
         return cmd_render(s, args[1:])
+    if args[:1] == ["facts"]:
+        return cmd_facts(s, args[1:])
     if args[:1] == ["rehearse"]:
         import rehearsal  # llm-dlc/tools/rehearsal.py: this writer on stand-ins for everything it writes to
         return rehearsal.cmd_rehearse(s, args[1:])
@@ -987,6 +1106,7 @@ def _asked(s, target: dict, there: dict, dry: bool, skipped: str | None, started
                   + (f", and the tag {tag_name(head)} records it" if there["tag_commit"] == head else ""))
             return 0
         path, state = open_[0]
+        fresh = False  # what is left of it is an acknowledgment, or a tag sent alone: neither needs two refs to move as one
     else:
         if head != develop and not is_ancestor(s, head, develop):
             return no(f"{head[:12]} is not on {REMOTE}'s {DEVELOP} ({develop[:12]}): checkpoint it first (`sync.py checkpoint --rev ...`). "
@@ -1001,6 +1121,7 @@ def _asked(s, target: dict, there: dict, dry: bool, skipped: str | None, started
         state = _load(path)
         if state is not None and (state.get("schema"), state.get("base"), state.get("commit")) != (STATE_SCHEMA, main, head):
             return no(f"{path} is not the record of a promotion of {head[:12]} from {main[:12]}: it is left as it is, and needs a person")
+        fresh = True
         if state is None:
             state = {"schema": STATE_SCHEMA, "id": f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{head[:12]}", "base": main, "commit": head,
                      "tree": promote.tree_of(s, head), "stage": "frozen", "started": utc()}
@@ -1014,11 +1135,26 @@ def _asked(s, target: dict, there: dict, dry: bool, skipped: str | None, started
         view, blockers = review(s, state, doc, develop, folder)
     except RuntimeError as e:
         return no(str(e))
+    whole = None
+    if fresh:
+        answer, why = one_update(s, main)
+        if answer in ("no", "refused"):
+            blockers += 1
+            whole = (f"{REMOTE} does not take `{MAIN}` and the tag in one update ({why}), and this writer moves both or neither. The earlier "
+                     f"writer (`sync.py promote`) is the way to promote to this remote" if answer == "no" else
+                     f"{REMOTE} let no push be prepared ({why})")
+            view += f"BLOCKS: {whole}. Asked before anything is published.\n"
+        else:
+            view += (f"One update: {REMOTE} takes `{MAIN}` and the tag together or neither ({why})" if answer == "yes" else
+                     f"One update: whether {REMOTE} takes `{MAIN}` and the tag together could not be learned beforehand ({why}); git refuses "
+                     f"the push before anything is sent if it cannot") + ".\n"
     print(view)
     if dry:
         print(f"dry run: nothing was published, tagged or pushed. {blockers} thing(s) above would block the promotion"
               + (" until the private archive verifies them, a person decides them or they are found" if blockers else "") + ".")
         return 0
+    if whole:
+        return no(f"{whole}. Nothing was published, tagged or pushed")
     folder.mkdir(parents=True, exist_ok=True)
     s.atomic_write(folder / "review.md", view)
     save(s, path, state)
@@ -1178,6 +1314,9 @@ def _cut(s, path: Path, state: dict, folder: Path, skipped: str | None, started:
     print(f"  work: {work.get('published', 0)} log(s) published now, {work.get('scans', 0)} read by the scanner now, 0 adopted into a workspace, "
           f"0 manifest(s) rewritten, 0 commit(s) made, 0 merged back; {DEVELOP} is at {(there['develop'] or 'nothing')[:12]}, untouched")
     print(f"  receipt: {folder / 'receipt.json'}")
+    if work.get("published"):
+        print(f"  pages: the manifests and the overview in {head[:12]}'s tree are from before these logs were public. `sync.py release render` "
+              "in any checkout brings its pages up to what is on record, as an ordinary change to commit; nothing waits on it")
 
 
 # --------------------------------------------------------------------------- reading a release
@@ -1365,6 +1504,40 @@ def cmd_pilot(s, args: list[str]) -> int:
           f"{doc['interventions']['attention_now']} case(s) need judgment now")
     print("  requests, retries by cause and the peak in flight: python3 llm-dlc/tools/transfers.py report")
     return 0
+
+
+def cmd_facts(s, args: list[str]) -> int:
+    """`sync.py release facts [--restore] [--json]`: what this machine's fact files hold beside what the archive's
+    sealed batches hold. Without `--restore` it reads and says what a restore would add. With it, the records the
+    files lack are added: recovery, for a person or a run's watcher, after the state folder was lost or on a machine
+    that takes over."""
+    if set(args) - {"--restore", "--json"}:
+        return usage()
+    try:
+        doc = restore_facts(s, "--restore" in args)
+    except Exception as e:
+        print(f"the archive's facts could not be read: {type(e).__name__}: {e}", file=sys.stderr)
+        return 1
+    doc["here"] = {"bindings": len(bindings(s)), "publications": len(_read(s, "publications.jsonl"))}
+    if "--json" in args:
+        print(json.dumps(doc, indent=1, sort_keys=True))
+    else:
+        print(f"facts in the private archive: {doc['batches']} sealed batch(es) read, {doc['sealed']['bindings']:,} binding(s) and "
+              f"{doc['sealed']['publications']:,} publication record(s)"
+              + (f"; {doc['pending']} batch(es) of this machine are not verified in the store yet" if doc["pending"] else ""))
+        for line in doc["unreadable"][:20]:
+            print(f"  not read: {line}")
+        if doc["store"]:
+            print(f"  the store could not be listed ({doc['store']}): this is what the journal and the cache know of")
+        verb = "added" if doc["written"] else "lacking here"
+        print(f"{verb}: {doc['lacking']['bindings']:,} binding(s), {doc['lacking']['publications']:,} publication record(s), "
+              f"{doc['withdrawals_lacking']} of them withdrawals. This machine now holds {doc['here']['bindings']:,} binding(s) and "
+              f"{doc['here']['publications']:,} publication record(s)"
+              + ("" if doc["written"] or not sum(doc["lacking"].values()) else ". `sync.py release facts --restore` adds them"))
+        if doc["of_unknown_sessions"]:
+            print(f"  left where they are: {doc['of_unknown_sessions']:,} record(s) of a publication or a take-down, of sessions this checkout "
+                  "has no manifest of")
+    return 1 if doc["unreadable"] or doc["store"] else 0
 
 
 def cmd_render(s, args: list[str]) -> int:

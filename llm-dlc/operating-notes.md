@@ -102,6 +102,11 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     archive's spool and not verified in the store: the session's owner seals it again (`sync.py sync SID` where
     its transcript is, then a commit), or a person withdraws it. Don't copy a log between workspaces by hand:
     `adopt-logs` and the archive find it by its digest.
+  - The dry run asks the remote one thing a read of its branches cannot answer: whether it takes `main` and the
+    tag in one update. The tool asks with `git push --dry-run` naming `main` at the commit the remote already has
+    it at, which sends nothing and could change nothing if it did. That is the tool's question, not a push, and
+    no licence to run `git push` by hand, with or without `--dry-run`: a loop's agent still pushes nothing. A
+    remote that says no, or that lets no push be prepared (no right to write), blocks before a log is published.
   - A promotion that stopped is continued by the same command, and so is one that was killed: what it published
     and verified are facts and are not done again, and a push the remote took is finished from what the remote
     holds. Its state is in `~/.local/state/llm-traces/releases/`; nothing there is edited by hand, and neither
@@ -118,6 +123,12 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     be read, the promotion stops and says so: it does not count an archive it could not ask as nothing owed.
   - After a promotion, the pages in the tree are behind until someone renders them: `sync.py release render`
     in a workspace on `develop`, committed like any change. Nothing waits on it.
+  - The facts a promotion reads (`~/.local/state/llm-traces/facts/`: which commit names what, which log is
+    public, withdrawn or taken down) are this machine's, and each batch is sealed in the private archive.
+    When the state folder was lost, or a machine takes over from another, `sync.py release facts` says what
+    the archive holds that the files lack, and `--restore` adds it. Do that before the first promotion there:
+    a log withheld on the other machine, whose mark is in no commit yet, is known from nowhere else. Reading
+    is anyone's; `--restore` is a person's or the watcher's. It takes half a minute, since it lists the store.
   - The default run for the gate is made in the jj workspace `promote` (below) when no passed run covers the
     commit's tree. To have the gate reuse a run, run the default run on that commit, with nothing uncommitted,
     before asking.

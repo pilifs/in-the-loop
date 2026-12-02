@@ -12,38 +12,41 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T16:51:40.360Z",
-  "duration_seconds": 17169,
+  "ended": "2026-12-02T17:17:16.664Z",
+  "duration_seconds": 18706,
   "stats": {
-    "turns": 8,
-    "api_calls": 483,
-    "tool_calls": 505,
+    "turns": 13,
+    "api_calls": 538,
+    "tool_calls": 565,
     "tool_errors": 3,
-    "compactions": 2,
-    "peak_context_tokens": 563827,
+    "compactions": 3,
+    "peak_context_tokens": 566922,
     "usage": {
-      "input_tokens": 970,
-      "output_tokens": 741142,
-      "cache_read_input_tokens": 167392645,
-      "cache_creation_input_tokens": 1569638
+      "input_tokens": 1082,
+      "output_tokens": 834348,
+      "cache_read_input_tokens": 178038325,
+      "cache_creation_input_tokens": 1809182
     }
   },
   "tools": {
-    "Bash": 440,
-    "Read": 42,
+    "Bash": 485,
+    "Read": 50,
     "Write": 15,
-    "Agent": 2,
-    "Edit": 2,
+    "Edit": 6,
+    "Agent": 5,
     "TaskStop": 2,
     "ToolSearch": 2
   },
   "files_touched": [
     "llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md",
+    "llm-dlc/operating-notes.md",
     "llm-dlc/tools/detections.py",
+    "llm-dlc/tools/promotion.py",
     "llm-dlc/tools/rehearsal.py",
     "llm-dlc/tools/release.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_detections.py",
+    "llm-dlc/tools/test_promotion.py",
     "llm-dlc/tools/test_rehearsal.py",
     "llm-dlc/tools/transfers.py",
     "~/.cache/in-the-loop/promotion-design/patch_complete_store.py",
@@ -87,24 +90,38 @@
     {
       "index": 2,
       "started": "2026-12-02T14:59:27.557Z",
-      "ended": "2026-12-02T16:51:40.360Z",
+      "ended": "2026-12-02T16:52:54.651Z",
       "turns": 4,
-      "api_calls": 184,
+      "api_calls": 186,
       "usage": {
-        "input_tokens": 368,
-        "output_tokens": 295585,
-        "cache_read_input_tokens": 70028106,
-        "cache_creation_input_tokens": 551988
+        "input_tokens": 372,
+        "output_tokens": 297706,
+        "cache_read_input_tokens": 71157126,
+        "cache_creation_input_tokens": 555083
       },
-      "peak_context_tokens": 563827
+      "peak_context_tokens": 566922
+    },
+    {
+      "index": 3,
+      "started": "2026-12-02T16:54:51.412Z",
+      "ended": "2026-12-02T17:17:16.664Z",
+      "turns": 5,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 108,
+        "output_tokens": 91085,
+        "cache_read_input_tokens": 9516660,
+        "cache_creation_input_tokens": 236449
+      },
+      "peak_context_tokens": 251687
     }
   ],
   "log": {
-    "sha256": "8df29c4f9bab73659481b65eea8663d52e45c53639920e898cf79f8a85aaba6f",
-    "bytes": 12699612,
-    "lines": 4619,
-    "gzip_bytes": 2163155,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/8df29c4f9bab73659481b65eea8663d52e45c53639920e898cf79f8a85aaba6f.jsonl.gz"
+    "sha256": "c6422772c91cf1a426519afd690897374ea59cf4737a0c3af781c1af4aaa1e2a",
+    "bytes": 14567465,
+    "lines": 5353,
+    "gzip_bytes": 2540539,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/c6422772c91cf1a426519afd690897374ea59cf4737a0c3af781c1af4aaa1e2a.jsonl.gz"
   },
   "subagents": [
     {
@@ -135,6 +152,60 @@
       }
     },
     {
+      "agent": "agent-a4395682ffa0732dd",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 54,
+        "tool_calls": 67,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 325020,
+        "usage": {
+          "input_tokens": 108,
+          "output_tokens": 100612,
+          "cache_read_input_tokens": 10853647,
+          "cache_creation_input_tokens": 325018
+        }
+      },
+      "log": {
+        "sha256": "44059efdc595d9861b8fbebc794c7fb17c834e1a2a8e0a75cea20deb55081e49",
+        "bytes": 1432124,
+        "lines": 325,
+        "gzip_bytes": 316247,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/44059efdc595d9861b8fbebc794c7fb17c834e1a2a8e0a75cea20deb55081e49.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a54a8fc4444872cd2",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 55,
+        "tool_calls": 67,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 330192,
+        "usage": {
+          "input_tokens": 110,
+          "output_tokens": 91156,
+          "cache_read_input_tokens": 11265196,
+          "cache_creation_input_tokens": 330190
+        }
+      },
+      "log": {
+        "sha256": "7697b3ae14ead0e20a6fc83c3ca9187352ba2002a972bd33e9b398e0db4ea8fc",
+        "bytes": 1473600,
+        "lines": 325,
+        "gzip_bytes": 344638,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/7697b3ae14ead0e20a6fc83c3ca9187352ba2002a972bd33e9b398e0db4ea8fc.jsonl.gz"
+      }
+    },
+    {
       "agent": "agent-a6356322a5a4fd3c9",
       "models": [
         "claude-fable-5-2"
@@ -159,6 +230,33 @@
         "lines": 230,
         "gzip_bytes": 276511,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-aca628a3b3f11a245",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 56,
+        "tool_calls": 61,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 271936,
+        "usage": {
+          "input_tokens": 112,
+          "output_tokens": 92746,
+          "cache_read_input_tokens": 9670037,
+          "cache_creation_input_tokens": 271934
+        }
+      },
+      "log": {
+        "sha256": "aee367d7ff2f602b87ba1cfc8fc83c1a3ac38c12d07490be0b8764a3b1d49b98",
+        "bytes": 1316083,
+        "lines": 308,
+        "gzip_bytes": 293395,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/aee367d7ff2f602b87ba1cfc8fc83c1a3ac38c12d07490be0b8764a3b1d49b98.jsonl.gz"
       }
     }
   ],
@@ -274,6 +372,14 @@
       "summary": "Record the final rehearsals and test run of the promotion design's second cycle",
       "body": "The results page now gives the last figures of the cycle, taken on the code as it stands after the second review's fixes: both rehearsals on the repository's own commits pass again (the 817 commits of the last promotion in 12.3 s, the live cut of 18 commits and 19 logs to publish in 15.7 s with no log read by the scanner, measured with the test suite running beside them), and the tests chosen from all of the cycle's commits pass, 44 of 44 files (test_costs.py run --changed --from the cycle's first commit). The remote's main and develop are where they were, and no tag was made.",
       "log_sha256": "8df29c4f9bab73659481b65eea8663d52e45c53639920e898cf79f8a85aaba6f"
+    },
+    {
+      "change_id": "wlyktormmzplxmltkqknuxrmlqutpvkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask the remote before publishing, and read sealed facts back",
+      "body": "Third cycle of the promotion design (llm-dlc/loops/in-the-loop-promotion-design-proposal.md). Two things the second cycle left for the first real promotion to show, or left unbuilt, are closed here.\n\nThe writer (sync.py release) now asks the remote whether it takes main and the tag in one update, in the dry run and again before a promotion publishes a log (promotion.one_update). Until now a remote that could not would have been found out by the push, after the logs were already public. The question is put by a push that is a dry run and names main at the commit the remote already has it at, so neither the flag nor the ref could change anything, and the answer is read from git's packet trace of what the remote announces. A remote that says no, or that lets no push be prepared, blocks with nothing published; a transport that shows nothing blocks nothing. A tag sent alone (a remote that took main without it) is no longer sent as an atomic push, which such a remote would have refused. Asked of the real remote by the dry run of the live cut: it announces atomic. The remote was read before and after: main 472c73da, develop d718adf6, no tag.\n\nsync.py release facts reads back the batches of bindings and publication records that are sealed in the private archive, each checked against its inventory, and says what this machine's files lack; --restore adds it, and only adds. It is recovery, for a lost state folder or a machine that takes over: a log withheld on another machine, whose mark is in no commit yet, is known from nowhere else. Publication records are now read by their time, so an older record restored after a newer one does not stand over it; a withdrawal stands wherever it is. Records of sessions the checkout has no manifest of are left in the archive unless they are withdrawals, which keeps out the made-up records a test run by hand sealed there on 2026-12-02. On the real archive it was run without --restore only: 24 batches read, nothing lacking, 40 made-up records left where they are.\n\nA promotion that published logs now says how the pages catch up (release render). Specification (Promotions, the release inventory), ARCHITECTURE.md, CLAUDE.md, the operating notes and the README say the same.\n\nVerified: test_promotion.py has two new tests and one extended (30 pass); the tag-alone test fails without the change to the push, and the restore test fails when records are read in file order. test_costs.py run --changed: 39 of 39 files passed. Also read for real, read-only, through the host's transfer budget for the first time: one log through the CDN and two signed HEADs of the public bucket, all as expected.",
+      "log_sha256": "c6422772c91cf1a426519afd690897374ea59cf4737a0c3af781c1af4aaa1e2a"
     }
   ],
   "logs": {
@@ -307,10 +413,22 @@
       "gzip_bytes": 300243,
       "url": null
     },
+    "44059efdc595d9861b8fbebc794c7fb17c834e1a2a8e0a75cea20deb55081e49": {
+      "bytes": 1432124,
+      "lines": 325,
+      "gzip_bytes": 316247,
+      "url": null
+    },
     "60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627": {
       "bytes": 1190165,
       "lines": 230,
       "gzip_bytes": 276511,
+      "url": null
+    },
+    "7697b3ae14ead0e20a6fc83c3ca9187352ba2002a972bd33e9b398e0db4ea8fc": {
+      "bytes": 1473600,
+      "lines": 325,
+      "gzip_bytes": 344638,
       "url": null
     },
     "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea": {
@@ -331,6 +449,12 @@
       "gzip_bytes": 782330,
       "url": null
     },
+    "aee367d7ff2f602b87ba1cfc8fc83c1a3ac38c12d07490be0b8764a3b1d49b98": {
+      "bytes": 1316083,
+      "lines": 308,
+      "gzip_bytes": 293395,
+      "url": null
+    },
     "b4b5c04053accab0bdd2740d115de84cc131f1bfe5c6bbe34aea1e25943d3204": {
       "bytes": 2569370,
       "lines": 472,
@@ -341,6 +465,12 @@
       "bytes": 10292925,
       "lines": 3382,
       "gzip_bytes": 1875171,
+      "url": null
+    },
+    "c6422772c91cf1a426519afd690897374ea59cf4737a0c3af781c1af4aaa1e2a": {
+      "bytes": 14567465,
+      "lines": 5353,
+      "gzip_bytes": 2540539,
       "url": null
     },
     "cfadbdce19114ab6b400fce58ebd0366111a3546b676401b4e3fa485f38d91a1": {

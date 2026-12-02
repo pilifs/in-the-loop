@@ -142,6 +142,65 @@ class Inventory(Promotion):
         self.assertEqual(promotion.published_urls(sync), {})
 
     @cost("tool")
+    def test_the_facts_sealed_in_the_archive_are_read_back_when_the_machine_has_lost_its_own(self):
+        import artifacts
+        self.traced("A slice", {"lib/b.txt": "two\n"})
+        self.checkpointed()  # the first finds no archive and seals nothing; from here on one is at work
+        self.commit("More", {"lib/c.txt": "three\n"})
+        head = self.checkpointed()
+        url, other = sync.log_url(SESSION, LOG), "ab" * 32
+        clock = iter(f"2026-12-02T10:00:{n:02d}Z" for n in range(60))
+        with mock.patch.object(promotion, "utc", lambda: next(clock)):
+            first = [promotion.record_publication(sync, SESSION, LOG, "public", url=url, verified_how="read back through the CDN and hashed"),
+                     promotion.record_publication(sync, SESSION, LOG, "unpublished", url=url),
+                     promotion.record_publication(sync, SESSION, other, "withdrawn", reason="a redaction miss", occurrence="20261202T000000Z-" + "0" * 16)]
+            # Of a session this checkout knows nothing of: its publication says nothing here, its withdrawal does.
+            elsewhere = [promotion.record_publication(sync, "a-session-from-elsewhere", other, "public", url="https://example.invalid/x"),
+                         promotion.record_publication(sync, "a-session-from-elsewhere", "cd" * 32, "withdrawn", reason="withheld before its commit")]
+            promotion.seal_publications(sync, first[:2])
+            promotion.seal_publications(sync, first[2:] + elsewhere)
+            # Sealed and not yet verified in the store: counted, and not read. Nothing is lacking here: the files hold it all.
+            seen = promotion.restore_facts(sync, write=False)
+            self.assertEqual((seen["pending"], seen["lacking"]), (2, {"bindings": 0, "publications": 0}))
+            archive = artifacts.Archive()
+            try:
+                archive.upload()
+            finally:
+                archive.close()
+            before = (promotion.bindings(sync)[head], promotion.publications(sync))
+            # The machine loses its state folder's facts. It goes on, and publishes the log again, before anyone restores.
+            shutil.rmtree(promotion.facts_dir(sync))
+            again = promotion.record_publication(sync, SESSION, LOG, "public", url=url, verified_how="read back through the CDN and hashed")
+        self.assertEqual((promotion.bindings(sync), set(promotion.publications(sync))), ({}, {(SESSION, Q(LOG))}))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(promotion.cmd_facts(sync, []), 0)
+        self.assertIn("lacking here: 1 binding(s), 4 publication record(s), 2 of them withdrawals", out.getvalue())
+        self.assertIn("left where they are: 1 record(s)", out.getvalue())
+        self.assertEqual(promotion.bindings(sync), {})  # asked without --restore, it only reads
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(promotion.cmd_facts(sync, ["--restore"]), 0)
+        self.assertEqual(promotion.bindings(sync)[head], before[0])
+        now = promotion.publications(sync)
+        # The withdrawal is back. The older records were written after the newer one, and do not stand over it.
+        self.assertEqual((now[SESSION, Q(other)], now[SESSION, Q(LOG)]), (before[1][SESSION, Q(other)], again))
+        self.assertEqual(promotion._read(sync, "publications.jsonl"), [again, *first, elsewhere[1]])
+        self.assertGreater(again["at"], first[-1]["at"])
+        self.assertEqual(promotion.restore_facts(sync, write=True)["lacking"], {"bindings": 0, "publications": 0})  # once
+        # A batch that is not a batch of facts is named and passed over, and the command says that it could not read everything.
+        junk = Path(self.tmp.name) / "junk.json"
+        junk.write_text('{"schema": "something else"}\n')
+        archive = artifacts.Archive()
+        try:
+            archive.capture(junk, "release-facts", "facts/publications/junk.json", source={})
+            archive.upload()
+        finally:
+            archive.close()
+        seen = promotion.restore_facts(sync, write=False)
+        self.assertEqual((len(seen["unreadable"]), seen["lacking"]), (1, {"bindings": 0, "publications": 0}))
+        self.assertIn("not a batch of bindings or of publications", seen["unreadable"][0])
+
+    @cost("tool")
     def test_what_was_made_of_a_log_is_a_fact_with_its_time_written_again_only_when_it_changes(self):
         import artifacts
         self.traced("A slice", {"lib/b.txt": "two\n"})
@@ -359,6 +418,7 @@ class Writer(Promotion):
         self.assertEqual((state["stage"], state["main"]["after"], state["main"]["observed"], self.default_runs), ("promoted", head, head, 0))
         self.assertIn("eligible_cut_to_main", state["timing_seconds"])
         self.assertIn("0 adopted into a workspace, 0 manifest(s) rewritten, 0 commit(s) made, 0 merged back", out)
+        self.assertIn("`sync.py release render`", out)  # a log went out: the pages in the tree are from before it, and it says how they catch up
         # Asked again, there is nothing to do, and nothing is pushed.
         with mock.patch.object(promotion, "push", side_effect=AssertionError("pushed again")):
             status, out, _ = self.run_release("--rev", head)
@@ -559,9 +619,49 @@ class Writer(Promotion):
             status, _, err = self.run_release("--rev", head)
         self.assertEqual((status, self.remote_ref("main"), self.remote_tag(head)[0]), (1, head, None))
         self.assertIn("took the two apart", err)
+        # A tag alone is an update of one ref: it asks nothing of the remote that such a remote lacks.
+        self.git("config", "receive.advertiseAtomic", "false", repo=self.remote)
         status, _, err = self.run_release("--rev", head)
         self.assertEqual((status, self.remote_tag(head)[0]), (0, head), err)
         self.assertEqual(self.state_of(base, head)["stage"], "promoted")
+
+    @cost("tool")
+    def test_a_remote_that_cannot_take_main_and_the_tag_in_one_update_is_refused_before_anything_is_published(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        self.assertEqual(promotion.one_update(sync, base)[0], "yes")
+        self.git("config", "receive.advertiseAtomic", "false", repo=self.remote)
+        self.assertEqual(promotion.one_update(sync, base)[0], "no")
+        status, out, err = self.run_release("--rev", head, "--dry-run")
+        self.assertEqual(status, 0, err)
+        self.assertIn("BLOCKS: origin does not take `main` and the tag in one update", out)
+        self.assertIn("1 thing(s) above would block", out)
+        with mock.patch.object(promotion, "push", side_effect=AssertionError("pushed")), \
+                mock.patch.object(promotion, "make_tag", side_effect=AssertionError("tagged")):
+            status, out, err = self.run_release("--rev", head)
+        self.assertEqual(status, 1)
+        self.assertIn("does not take `main` and the tag in one update", err)
+        self.assertIn("Nothing was published, tagged or pushed", err)
+        # Nothing went out and nothing was begun: no log, no fact of a publication, no tag, no record of a promotion.
+        self.assertEqual((self.remote_ref("main"), self.remote_tag(head)[0], self.puts), (base, None, []))
+        self.assertEqual((promotion.publications(sync), promotion.state_path(sync, base, head).exists(), self.git("for-each-ref", promotion.TAG_KEPT)),
+                         ({}, False, ""))
+        # A remote that lets this machine prepare no push at all is refused in the same place, with git's own words.
+        self.git("config", "--unset", "receive.advertiseAtomic", repo=self.remote)
+        self.git("remote", "set-url", "--push", "origin", str(Path(self.tmp.name) / "no-such-remote"))
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.puts, self.remote_ref("main")), (1, [], base))
+        self.assertIn("origin let no push be prepared", err)
+        self.assertIn("no-such-remote", err)
+        self.git("config", "--unset", "remote.origin.pushurl")
+        # A transport that shows nothing of what the remote announces blocks nothing: git refuses such a push itself.
+        quiet = subprocess.CompletedProcess([], 0, b"", b"")
+        with mock.patch.object(promotion.subprocess, "run", return_value=quiet):
+            self.assertEqual(promotion.one_update(sync, base)[0], "unknown")
+        # Asked of a remote that can, the same command promotes, and the view says what it was told.
+        status, out, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.remote_ref("main"), self.remote_tag(head)[0]), (0, head, head), err)
+        self.assertIn("One update: origin takes `main` and the tag together or neither (it announces `atomic`)", out)
 
     @cost("tool")
     def test_a_competing_promotion_and_a_newer_develop_commit_overwrite_nothing(self):

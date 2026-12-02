@@ -92,6 +92,10 @@ Commands:
                                 repository for the remote, a clean clone on this checkout's commit, folders for
                                 the CDN and the private store, a copy of this machine's facts. Nothing real is
                                 written; what the stand-ins hold afterwards is checked and reported
+  sync.py release facts [--restore] [--json]
+                                the facts a promotion reads (bindings, publications), as the private archive
+                                holds them in sealed batches beside this machine's files; --restore adds what
+                                the files lack, after the state folder was lost or on a machine that takes over
   sync.py promote --inventory (--rev REV [--base REV] | --of PROMOTION) [--json]
                                 the release inventory of a range (promotion.py): what Git says a promotion of REV
                                 must account for (commits, trace lines, jobs) and what holds each (a recorded
