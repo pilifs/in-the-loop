@@ -75,6 +75,55 @@ def records(s) -> Path:
     return s.STATE / "rehearsals"
 
 
+OWNER = "owner.json"  # in a rehearsal's folder: the process that runs it, and whether the folder is to be kept
+
+
+def process_start(pid: int) -> str | None:
+    """When the process was started, in the kernel's clock ticks: with the pid, it names one process and no later
+    one that was given the same number. None where that cannot be read."""
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19]
+    except (OSError, IndexError):
+        return None
+
+
+def running(owner: dict) -> bool:
+    pid = owner.get("pid")
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True  # there, and another user's
+    return owner.get("start") is None or process_start(pid) in (None, owner["start"])
+
+
+def sweep(s, where: Path) -> list[str]:
+    """Remove what a rehearsal that was killed left behind: a folder a rehearsal marked (sync.REHEARSAL_MARK) whose
+    record says it was not to be kept and whose process is gone. Each is about 3 GB (a clean checkout, copies of
+    the journal, the decision records and the detection store with its key), and nothing swept them until
+    2026-12-02. Left as they are: a folder kept with --keep, one whose rehearsal still runs, and one with no
+    record of who made it. Returns the names removed."""
+    removed = []
+    try:
+        folders = sorted(p for p in where.iterdir() if p.is_dir() and not p.is_symlink())
+    except OSError:
+        return removed
+    for root in folders:
+        try:
+            owner = json.loads((root / OWNER).read_text())
+        except (OSError, ValueError):
+            continue
+        if not isinstance(owner, dict) or owner.get("keep") is not False or not (root / s.REHEARSAL_MARK).is_file() or running(owner):
+            continue
+        forget_repo_config(s, root / "checkout")
+        shutil.rmtree(root, ignore_errors=True)
+        removed.append(root.name)
+    return removed
+
+
 def copy_sqlite(source: Path, dest: Path) -> bool:
     """A consistent copy of an SQLite file others may be writing, readable by this user alone. Whether there was one."""
     if not source.exists():
@@ -225,6 +274,12 @@ def out_of_bounds(s) -> str | None:
         return "a rehearsal's writer runs in the clean clone its rehearsal made, and this checkout is not that clone: nothing was done"
     if not os.environ.get("ITL_ORIGINALS_STORE", "").startswith("dir:") or not os.environ.get("ITL_ORIGINALS_HOME"):
         return "a rehearsal has a private archive of its own (ITL_ORIGINALS_HOME, ITL_ORIGINALS_STORE=dir:...), and none is set: nothing was done"
+    named, state, clone = os.environ.get("ITL_REHEARSAL"), s.rehearsal_state(), s.rehearsal_checkout()
+    if not (named and named == state == clone):
+        # One rehearsal, all of it: its name, its state folder and its clean clone. A state folder left set alone held
+        # the rehearsal's records of logs as public, and a real promotion took them (an independent review, 2026-12-02).
+        return (f"a rehearsal's writer is named by its rehearsal (ITL_REHEARSAL: {named or 'not set'}), keeps its state in that rehearsal's "
+                f"folder (it is {state or 'not one'}) and runs in its clean clone (this is {clone or 'not one'}): nothing was done")
     return None
 
 
@@ -319,6 +374,8 @@ def _rehearse(s, rev: str, base_rev: str | None, keep: bool) -> int:
     if s.REPO.resolve() in (where.resolve(), *where.resolve().parents):
         return no(f"{where} is inside this checkout: a rehearsal's folder is never there")
     where.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if swept := sweep(s, where):
+        print(f"removed what {len(swept)} earlier rehearsal(s) left when they were killed: {', '.join(swept[:5])}", flush=True)
     if shutil.disk_usage(where).free < ROOM:
         return no(f"{where} has under {ROOM >> 30} GB free: a clean checkout does not fit")
     ident = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{head[:12]}"
@@ -331,6 +388,7 @@ def _rehearse(s, rev: str, base_rev: str | None, keep: bool) -> int:
     try:
         root.mkdir(mode=0o700)
         (root / s.REHEARSAL_MARK).write_text(ident + "\n")  # what makes its folders stand-ins a command will take (sync.cdn_folder)
+        (root / OWNER).write_text(json.dumps({"pid": os.getpid(), "start": process_start(os.getpid()), "keep": keep, "at": promotion.utc()}) + "\n")
     except OSError as e:
         return no(f"{root} could not be made: {e}")
     try:

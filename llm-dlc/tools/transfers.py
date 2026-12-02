@@ -35,8 +35,10 @@ to rework and takes no new duty meanwhile (llm-dlc/operating-notes.md), and a lo
 supervisor.
 
 The pilot's settings are four requests in flight and two writes, for this host; change them in `budget.json` in the
-state folder, or with ITL_TRANSFER_REQUESTS and ITL_TRANSFER_WRITES, after reading `report`. Several hosts writing
-to one account will need the budget divided between them: nothing here coordinates hosts.
+state folder, after reading `report`. ITL_TRANSFER_REQUESTS and ITL_TRANSFER_WRITES set a budget that was named
+(ITL_TRANSFERS_HOME, or a store on disk: a test's, a rehearsal's) and never the host's own: one process with the
+variable set would otherwise have slots the others do not count. Several hosts writing to one account will need the
+budget divided between them: nothing here coordinates hosts.
 
     transfers.py status [--json]      the budget, what is in flight, and what waits in the archive's journal
     transfers.py attention [--json] [--kick]
@@ -86,15 +88,26 @@ def home() -> Path:
     return state / "in-the-loop" / "transfers"
 
 
+def hosts_own() -> Path:
+    """Where the host's own budget is, whatever names another one."""
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
+    return state / "in-the-loop" / "transfers"
+
+
 def settings(root: Path | None = None) -> dict:
-    """The budget in force: the pilot's defaults, then `budget.json` in the state folder, then the environment."""
+    """The budget in force: the pilot's defaults, then `budget.json` in the state folder, then, for a budget that is
+    not the host's own, the environment. The host's own is the same for every process: until 2026-12-02 one with
+    ITL_TRANSFER_REQUESTS set took slots the others did not count."""
     out = {"requests": REQUESTS, "writes": WRITES, "large_bytes": LARGE_BYTES}
+    root = Path(root or home())
     try:
-        stored = json.loads(((root or home()) / "budget.json").read_text())
+        stored = json.loads((root / "budget.json").read_text())
         out.update({k: int(v) for k, v in stored.items() if k in out})
     except (OSError, ValueError, TypeError):
         pass
     for key, name in (("requests", "ITL_TRANSFER_REQUESTS"), ("writes", "ITL_TRANSFER_WRITES")):
+        if root == hosts_own():
+            break
         try:
             out[key] = int(os.environ[name])
         except (KeyError, ValueError):

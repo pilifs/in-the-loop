@@ -273,6 +273,20 @@ class Checkpoint(Sandbox):
         self.assertIn(f"llm-dlc/traces/{SESSION}/summary.md: holds env-secret", out)
         self.assertIn("llm-dlc/loop-summaries/run/first.md: is a loop's private run record", out)
         self.assertNotIn("lib/c.txt", out)
+        # When git cannot say what such a file holds, it is not judged by its path alone and pushed: no answer stops the
+        # checkpoint (an independent review, 2026-12-02: with that one call killed, the push went out).
+        self.jj("abandon", "@--")
+        self.commit("A summary alone", {f"llm-dlc/traces/{SESSION}/summary.md": context + "\n"})
+        real = checkpoint.git
+
+        def killed(s, *args, **kwargs):
+            if args[:2] == ("cat-file", "--batch-check=%(objectname) %(objectsize)"):
+                return subprocess.CompletedProcess(args, -9, b"", b"")
+            return real(s, *args, **kwargs)
+        with mock.patch.object(checkpoint, "git", killed):
+            status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, head), err)
+        self.assertIn("git could not say what 1 file(s) placed among the trace files hold", err)
 
     @cost("tool")
     def test_every_outgoing_commit_message_is_read_however_many_there_are(self):
@@ -611,7 +625,86 @@ class Reviewed(Sandbox):
         self.assertIn("lib/large.gz: holds compressed-beyond-scan ×1", out)
 
 
+class ReviewedAgain(Sandbox):
+    """What a second independent review found in the fixes to the first (2026-12-02)."""
+
+    @cost("tool")
+    def test_a_commit_the_remote_took_with_no_answer_is_one_jj_no_longer_rewrites(self):
+        self.bootstrapped()
+        head = self.commit("first", {"lib/b.txt": "two\n"})
+        real = checkpoint.git
+        seen = lambda: subprocess.run(["git", "-C", str(self.root), "rev-parse", "refs/remotes/origin/develop"], capture_output=True, text=True).stdout.strip()
+        before = seen()
+
+        def lossy(s, *args, **kwargs):
+            r = real(s, *args, **kwargs)
+            if args[0] == "push":  # the remote took it and the answer never came: git does not move its view of the remote then
+                real(s, "update-ref", "refs/remotes/origin/develop", before)
+                return subprocess.CompletedProcess(r.args, 128, b"", b"fatal: the remote end hung up unexpectedly")
+            return r
+        with mock.patch.object(checkpoint, "git", lossy):
+            status, _, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref(), seen()), (0, head, head), err)
+        self.assertEqual(self.jj("log", "--no-graph", "-r", head, "-T", "immutable").strip(), "true")
+
+    @cost("tool")
+    def test_what_a_push_that_never_left_meant_to_record_is_dropped_when_a_later_push_publishes_the_commit(self):
+        self.bootstrapped()
+        first = self.commit("first", {"lib/b.txt": "two\n"})
+        # The network is down: the push did not go out, and the remote could not be read either. Nothing is known.
+        with mock.patch.object(checkpoint, "push", lambda s, sha, branch, expected: (None, "made up: no route to the remote")):
+            status, _, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual(status, 1)
+        self.assertIn("not known whether origin took the push", err)
+        self.assertTrue(checkpoint.intent_path(sync, first).exists())
+        second = self.commit("second", {"lib/c.txt": "three\n"})
+        self.assertEqual((self.run_checkpoint("--rev", "@-")[0], self.remote_ref()), (0, second))
+        # The second push published both commits, and its receipt covers both: nothing waits to be written of the first.
+        self.assertFalse(checkpoint.intent_path(sync, first).exists())
+        third = self.commit("third", {"lib/d.txt": "four\n"})
+        self.assertEqual((self.run_checkpoint("--rev", "@-")[0], self.remote_ref()), (0, third))
+        self.assertFalse(checkpoint.receipt_path(sync, first).exists())  # no receipt of a push that never happened
+        self.assertEqual(json.loads(checkpoint.receipt_path(sync, second).read_text())["scan"]["commits"], 2)
+        # A push given up on as unanswered may still land: it is not said to have failed, and what it would record stays.
+        real = checkpoint.git
+
+        def slow(s, *args, **kwargs):
+            if args[0] == "push":
+                raise subprocess.TimeoutExpired(args, 600)
+            return real(s, *args, **kwargs)
+        with mock.patch.object(checkpoint, "git", slow):
+            done, how = checkpoint.push(sync, third, "develop", third)
+        self.assertEqual(done, True)  # the remote holds it: settled by reading
+        fourth = self.commit("fourth", {"lib/e.txt": "five\n"})
+        with mock.patch.object(checkpoint, "git", slow):
+            done, how = checkpoint.push(sync, fourth, "develop", third)
+        self.assertEqual((done, "did not answer in time" in how), (None, True))
+
+    @cost("tool")
+    def test_a_checkpoint_says_that_it_waits_for_another_and_gives_up_on_one_that_never_ends(self):
+        import fcntl
+        self.bootstrapped()
+        self.commit("first", {"lib/b.txt": "two\n"})
+        folder = sync.STATE / "checkpoints"
+        folder.mkdir(parents=True, exist_ok=True)
+        with open(folder / "lock", "w") as held, mock.patch.object(checkpoint, "LOCK_WAIT", 0.5):
+            fcntl.flock(held, fcntl.LOCK_EX)
+            status, _, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual(status, 1)
+        self.assertIn("another checkpoint is at work on this machine: waiting for it", err)
+        self.assertIn("not checkpointed: another checkpoint has held this machine's lock", err)
+        self.assertEqual(self.run_checkpoint("--rev", "@-")[0], 0)  # and with the lock free it goes
+
+
 class Opened(unittest.TestCase):
+    def test_a_member_after_zero_padding_is_opened_as_the_repositorys_own_reader_opens_it(self):
+        import gzip
+        padded = gzip.compress(b"first\n") + b"\0" * 16 + gzip.compress(b"export GH_TOKEN=" + TOKEN.encode() + b"\n")
+        self.assertIn(TOKEN.encode(), gzip.decompress(padded))  # Python's reader, which the tools read a pack with
+        self.assertIn(TOKEN.encode(), checkpoint.opened(padded))  # until 2026-12-02: scanned in its compressed form alone
+        self.assertEqual(checkpoint.opened(gzip.compress(b"first\n") + b"\0" * 16 + b"tail"), b"first\n\n" + b"\0" * 16 + b"tail")
+        self.assertEqual(checkpoint.POLICY, 5)  # and the verdicts kept from the earlier reading are answers no more
+
     def test_a_gzip_that_breaks_off_gives_what_it_held_up_to_the_byte_that_is_wrong(self):
         import gzip
         text = os.urandom(150_000).hex().encode() + b"\nexport GH_TOKEN=" + TOKEN.encode() + b"\n"

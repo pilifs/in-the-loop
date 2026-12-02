@@ -199,6 +199,16 @@ class Inventory(Promotion):
         seen = promotion.restore_facts(sync, write=False)
         self.assertEqual((len(seen["unreadable"]), seen["lacking"]), (1, {"bindings": 0, "publications": 0}))
         self.assertIn("not a batch of bindings or of publications", seen["unreadable"][0])
+        # A restore is of everything the archive holds, or of nothing: with a batch that could not be read, a record that
+        # a log is public could come back without the take-down that followed it.
+        shutil.rmtree(promotion.facts_dir(sync))
+        seen = promotion.restore_facts(sync, write=True)
+        self.assertEqual((seen["whole"], seen["written"], promotion._read(sync, "publications.jsonl")), (False, False, []))
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            self.assertEqual(promotion.cmd_facts(sync, ["--restore"]), 1)
+        self.assertIn("a restore adds all of it or nothing", said.getvalue())
+        self.assertIn("Nothing was added", said.getvalue())
 
     @cost("tool")
     def test_what_was_made_of_a_log_is_a_fact_with_its_time_written_again_only_when_it_changes(self):
@@ -378,18 +388,27 @@ class Writer(Promotion):
         # its own, that the decision files were found in order.
         self.assertEqual((sync._decided_path().read_bytes(), len(sync._in_order())), (decided, 1))
         self.assertIn("dry run: nothing was published, tagged or pushed. 0 thing(s) above would block", out)
+        self.assertNotIn("the tools that judge a promotion", out)  # the range changes none of them
         self.assertEqual((self.remote_ref("main"), self.puts, self.remote_tag(head)[0]), (base, [], None))
         # What was last made of a log to publish is said in the view, before anything goes out: a finding nobody decided
         # on (published with a warning, as before) and what the rules would still change (which blocks).
-        promotion.record_decisions(sync, {(SESSION, LOG): "needs-a-person"}, "made-up-rules")
+        scans = sync.ScanCache(sync.Redactor(), sync.STATE / sync.SCAN_CACHE.name)
+        in_use = scans.store.scanner[:16] if scans.store else scans.fingerprint[:16]
+        promotion.record_decisions(sync, {(SESSION, LOG): "needs-a-person"}, in_use)
         out = self.run_release("--rev", "@-", "--dry-run")[1]
         self.assertIn(f"1 log(s) to publish hold a finding nobody has decided on, as last read", out)
         self.assertIn("0 thing(s) above would block", out)
-        promotion.record_decisions(sync, {(SESSION, LOG): "refused"}, "made-up-rules")
+        promotion.record_decisions(sync, {(SESSION, LOG): "refused"}, in_use)
         out = self.run_release("--rev", "@-", "--dry-run")[1]
         self.assertIn(f"BLOCKS: 1 log(s) to publish hold what the rules in use would still change, as last read: {SESSION}/{LOG[:12]}", out)
         self.assertIn("1 thing(s) above would block", out)
-        promotion.record_decisions(sync, {(SESSION, LOG): "eligible"}, "made-up-rules")
+        # What another workspace made of the log under other rules says nothing of the rules in use here, either way: it
+        # neither clears what these rules refuse nor blocks what they have not read.
+        promotion.record_decisions(sync, {(SESSION, LOG): "eligible"}, "other-rules")
+        self.assertIn("1 thing(s) above would block", self.run_release("--rev", "@-", "--dry-run")[1])
+        promotion.record_decisions(sync, {(SESSION, LOG): "eligible"}, in_use)
+        promotion.record_decisions(sync, {(SESSION, LOG): "refused"}, "other-rules")
+        self.assertIn("0 thing(s) above would block", self.run_release("--rev", "@-", "--dry-run")[1])
         status, out, err = self.run_release("--rev", "@-")
         self.assertEqual(status, 0, err + out)
         # `main` is the commit of develop, not a commit on top of it, and develop is where it was.
@@ -484,6 +503,89 @@ class Writer(Promotion):
         self.assertIn("1 thing(s) above would block", out)
 
     @cost("tool")
+    def test_the_logs_a_manifest_lists_are_the_promotions_whoever_committed_and_stay_in_its_record(self):
+        """An independent review of the change above (2026-12-02): a session's current log was never published by this
+        writer, and a subagent's log of a session with no trace line in the range was published and then left out of
+        the sealed inventory and the receipt, since whether it was a member was asked of a fact the promotion wrote."""
+        base = self.remote_ref("main")
+        self.traced("First slice", {"lib/b.txt": "two\n"})
+        # Another session, none of whose commits is in the range: it wrote on and made no commit, and someone else's
+        # commit wrote its manifest down, with its current log and its subagent's.
+        other = "22222222-3333-4444-8555-666666666666"
+        made = {name: data for name, data in (("current", b'{"the other session": "made up"}\n'), ("subagent", b'{"its subagent": "made up"}\n'))}
+        cur, sub = (hashlib.sha256(made[name]).hexdigest() for name in ("current", "subagent"))
+        for sha, data in ((cur, made["current"]), (sub, made["subagent"])):
+            sync.log_path(other, sha).parent.mkdir(parents=True, exist_ok=True)
+            sync.log_path(other, sha).write_bytes(gzip.compress(data, mtime=0))
+        manifest = {"schema": sync.SCHEMA, "session_id": other, "log": {"sha256": cur}, "subagents": [{"log": {"sha256": sub}}, {"no": "log"}, "not a row"],
+                    "logs": {cur: {"bytes": len(made["current"]), "url": None}, sub: {"bytes": len(made["subagent"]), "url": None}}}
+        self.commit("Another session, written down", {f"llm-dlc/traces/{other}/manifest.json": json.dumps(manifest)})
+        self.covered = PASSED
+        head = self.checkpointed()
+        before = promotion.inventory(sync, base, head)
+        self.assertEqual((before["expected"]["trace_snapshots"], before["expected"]["subagent_logs"], before["expected"]["session_logs"]), (1, 1, 1))
+        self.assertIn(f"trace {other}/{cur}: its session's current log, which the manifest names and no trace line does, published nowhere on record",
+                      before["open"])
+        # A log that only a manifest lists, of a session no commit of the range names, holds up no commit that could be
+        # named: no earlier cut is offered for it.
+        kept = sync.log_path(other, cur).read_bytes()
+        sync.log_path(other, cur).unlink()
+        view = self.run_release("--rev", head, "--dry-run")[1]
+        self.assertIn(f"MISSING {other}/{cur[:12]}: its session's manifest names it as the session's current log", view)
+        self.assertNotIn("An earlier cut is not held up", view)
+        sync.log_path(other, cur).write_bytes(kept)
+        status, out, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err + out)
+        self.assertEqual(sorted(self.puts), sorted(f"raw-traces/{sid}/{sha}.jsonl.gz" for sid, sha in ((SESSION, LOG), (other, cur), (other, sub))))
+        # What it published is what its record accounts for.
+        receipt = promotion.read_receipt(self.remote_tag(head)[1])
+        self.assertEqual((receipt["expected"]["subagent_logs"], receipt["expected"]["session_logs"], receipt["held"]["trace_logs"]), (1, 1, {"public": 3}))
+        self.assertEqual((receipt["subagent_logs"], receipt["session_logs"]), ([f"{other}/{Q(sub)}"], [f"{other}/{Q(cur)}"]))
+        self.assertEqual(promotion.inventory(sync, base, head)["expected"], before["expected"])  # the same set, before and after
+        self.assertIn("Logs of the range's sessions", self.remote_tag(head)[1])
+        (promotion.facts_dir(sync) / "publications.jsonl").unlink()
+        promotion._PUBLISHED.clear()
+        tags = promotion.released(sync)  # and a reader with nothing but Git has both from the tag
+        self.assertEqual((tags[other, cur]["disposition"], tags[other, sub]["disposition"]), ("public", "public"))
+        # A manifest that is no JSON object can be on develop: a checkpoint does not parse one. It is named and blocks,
+        # where it used to end the command with a traceback, whichever session it was of.
+        self.commit("A damaged manifest", {"llm-dlc/traces/33333333-4444-4555-8666-777777777777/manifest.json": "[1, 2"})
+        damaged = self.checkpointed()
+        status, view, err = self.run_release("--rev", damaged, "--dry-run")
+        self.assertEqual(status, 0, err)
+        self.assertIn("BLOCKS: manifest 33333333-4444-4555-8666-777777777777: the session's manifest in the tree is not a JSON object", view)
+        self.assertIn("1 thing(s) above would block", view)
+
+    @cost("tool")
+    def test_a_withdrawal_an_earlier_tag_records_stands_on_a_machine_that_has_lost_the_fact(self):
+        sub_bytes = b'{"a subagent": "said what was withheld, made up"}\n'
+        sub = hashlib.sha256(sub_bytes).hexdigest()
+        self.traced("First slice", {"lib/b.txt": "two\n"})
+        sync.log_path(SESSION, sub).write_bytes(gzip.compress(sub_bytes, mtime=0))
+        manifest = {"schema": sync.SCHEMA, "session_id": SESSION, "subagents": [{"log": {"sha256": sub}}],
+                    "logs": {LOG: {"bytes": len(LOG_BYTES), "url": None}, sub: {"bytes": len(sub_bytes), "url": None}}}
+        self.commit("Its subagent", {f"llm-dlc/traces/{SESSION}/manifest.json": json.dumps(manifest)})
+        self.covered = PASSED
+        head = self.checkpointed()
+        promotion.record_publication(sync, SESSION, sub, "withdrawn", reason="a redaction miss, made up")
+        self.assertEqual(self.run_release("--rev", head)[0], 0)
+        self.assertEqual(promotion.read_receipt(self.remote_tag(head)[1])["withdrawn"], [f"{SESSION}/{Q(sub)}"])
+        # The machine loses its facts (or another takes over), and nobody restores them. A later commit changes the
+        # session's manifest, which lists the subagent's log still: the tag of the earlier promotion says it is withdrawn.
+        shutil.rmtree(promotion.facts_dir(sync))
+        promotion._PUBLISHED.clear()
+        manifest["status"] = "ended"
+        self.commit("A later slice", {"lib/c.txt": "three\n", f"llm-dlc/traces/{SESSION}/manifest.json": json.dumps(manifest)})
+        later = self.checkpointed()
+        row = next(t for t in promotion.inventory(sync, head, later)["members"]["traces"] if t["digest"] == Q(sub))
+        self.assertEqual((row["kind"], row["disposition"], row["evidence"]["kind"]), ("subagent-log", "withdrawn", "release tag"))
+        self.puts.clear()
+        status, out, err = self.run_release("--rev", later)
+        self.assertEqual(status, 0, err + out)
+        self.assertNotIn(f"raw-traces/{SESSION}/{sub}.jsonl.gz", self.puts)
+        self.assertEqual(promotion.read_receipt(self.remote_tag(later)[1])["withdrawn"], [f"{SESSION}/{Q(sub)}"])
+
+    @cost("tool")
     def test_a_warmed_cut_from_a_clean_checkout_uploads_scans_adopts_and_commits_nothing(self):
         base = self.remote_ref("main")
         head = self.ready()
@@ -533,7 +635,7 @@ class Writer(Promotion):
         head = self.ready(stored=False)
         status, out, _ = self.run_release("--rev", head, "--dry-run")
         self.assertEqual(status, 0)
-        self.assertIn(f"MISSING {SESSION}/{LOG[:12]}: commit {head[:12]} points at it", out)
+        self.assertIn(f"MISSING {SESSION}/{LOG[:12]}: commit {head[:12]} names it", out)
         self.assertIn("1 thing(s) above would block", out)
         status, _, err = self.run_release("--rev", head)
         self.assertEqual(status, 1)
@@ -587,12 +689,15 @@ class Writer(Promotion):
         self.assertEqual((self.puts, self.remote_ref("main"), self.remote_tag(head)[0]), ([], base, None))
         # Committed and checkpointed, the decision is the commit's. The asking checkout then loses it again (a file
         # put back, a stale workspace), and the promotion of that commit publishes under the commit's all the same.
-        self.commit("Accept a made-up word", {str(sync.REVIEWED.relative_to(sync.REPO)): sync.REVIEWED.read_text()})
+        self.commit("Accept a made-up word", {str(sync.REVIEWED.relative_to(sync.REPO)): sync.REVIEWED.read_text(),
+                                              "lib/tools/default_run.py": "# made up: the range changes what records a passed run\n"})
         accepted = self.checkpointed()
         sync.save_reviewed({})
         self.assertEqual(sync.Redactor().leaks(LOG_BYTES.decode()), ["hostname"])  # raised again in this working copy
         view = self.run_release("--rev", accepted, "--dry-run")[1]
         self.assertIn("its reviewed findings hold 1.", view)
+        # The range changes a tool that judges a promotion: said to the person deciding, and no bar.
+        self.assertIn("This range changes 1 of the tools that judge a promotion (`lib/tools/default_run.py`)", view)
         self.assertIn("1 decision(s) of the commit are not in this checkout's files, and are in force as the commit holds them", view)
         status, out, err = self.run_release("--rev", accepted)
         self.assertEqual(status, 0, err + out)

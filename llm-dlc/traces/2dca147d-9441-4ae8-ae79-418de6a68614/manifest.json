@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T18:52:19.502Z",
-  "duration_seconds": 24408,
+  "ended": "2026-12-02T19:12:38.695Z",
+  "duration_seconds": 25628,
   "stats": {
-    "turns": 19,
-    "api_calls": 731,
-    "tool_calls": 777,
+    "turns": 20,
+    "api_calls": 760,
+    "tool_calls": 812,
     "tool_errors": 8,
     "compactions": 4,
     "peak_context_tokens": 566922,
     "usage": {
-      "input_tokens": 1474,
-      "output_tokens": 1143622,
-      "cache_read_input_tokens": 240040201,
-      "cache_creation_input_tokens": 2460092
+      "input_tokens": 1534,
+      "output_tokens": 1212788,
+      "cache_read_input_tokens": 252267417,
+      "cache_creation_input_tokens": 2566537
     }
   },
   "tools": {
-    "Bash": 649,
-    "Read": 79,
-    "Write": 21,
+    "Bash": 674,
+    "Read": 85,
+    "Write": 25,
     "Edit": 16,
     "Agent": 7,
     "ToolSearch": 3,
@@ -56,6 +56,10 @@
     "llm-dlc/tools/transfers.py",
     "verification/findings.md",
     "~/.cache/in-the-loop/promotion-design/patch_c4_decisions2.py",
+    "~/.cache/in-the-loop/promotion-design/patch_c4_review_a.py",
+    "~/.cache/in-the-loop/promotion-design/patch_c4_review_b.py",
+    "~/.cache/in-the-loop/promotion-design/patch_c4_review_docs.py",
+    "~/.cache/in-the-loop/promotion-design/patch_c4_review_tests.py",
     "~/.cache/in-the-loop/promotion-design/patch_c4_small.py",
     "~/.cache/in-the-loop/promotion-design/patch_c4_sweep.py",
     "~/.cache/in-the-loop/promotion-design/patch_c4_uploader.py",
@@ -129,24 +133,24 @@
     {
       "index": 4,
       "started": "2026-12-02T18:24:10.905Z",
-      "ended": "2026-12-02T18:52:19.502Z",
-      "turns": 4,
-      "api_calls": 102,
+      "ended": "2026-12-02T19:12:38.695Z",
+      "turns": 5,
+      "api_calls": 131,
       "usage": {
-        "input_tokens": 206,
-        "output_tokens": 131280,
-        "cache_read_input_tokens": 22308425,
-        "cache_creation_input_tokens": 344627
+        "input_tokens": 266,
+        "output_tokens": 200446,
+        "cache_read_input_tokens": 34535641,
+        "cache_creation_input_tokens": 451072
       },
-      "peak_context_tokens": 359865
+      "peak_context_tokens": 466310
     }
   ],
   "log": {
-    "sha256": "9efd27e6bc04d827850441b8da4e8ffdd274c663b3c6ee9cb36ccd70342fffaa",
-    "bytes": 19848605,
-    "lines": 7429,
-    "gzip_bytes": 3409680,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/9efd27e6bc04d827850441b8da4e8ffdd274c663b3c6ee9cb36ccd70342fffaa.jsonl.gz"
+    "sha256": "310d763fa0f00ac8fe2d30d16223a1da7d8fe658aa8e65216b58f987ce5fe15d",
+    "bytes": 20726018,
+    "lines": 7745,
+    "gzip_bytes": 3508853,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/310d763fa0f00ac8fe2d30d16223a1da7d8fe658aa8e65216b58f987ce5fe15d.jsonl.gz"
   },
   "subagents": [
     {
@@ -507,6 +511,14 @@
       "summary": "Keep the private uploader's place, deadline and lease honest under a backlog",
       "body": "Four defects of the spool's uploader that an independent review found in the third cycle and the run had left open (VF-101 items 2 and 3), which matter when a backlog is due. A staying uploader slept up to 300 s holding the uploader's place, so a log sealed meanwhile and a promotion's wait for its own originals waited for it: the place is now held while passes are made and given back for each sleep, and one process at a time stays. A promotion that settled three occurrences uploaded every object that was due before it answered and looked at its deadline only between passes: in the uploader's place it now works the intents, objects and receipts that were asked for and nothing else, and starts no request after the deadline. An object's lease ran from its claim, so a wait for a slot longer than the lease had a second worker send the same object: the lease's clock now starts when the budget admits the put, and a worker whose claim was lost in the wait sends nothing. Only a write could be large: a read now tells the budget its size, and a large read leaves a slot to small requests as a large write does.\n\nThe cases the watcher is shown gain three the surface could not see: a receipt still failing an hour after its objects were verified (the staying uploader also tries it again every five minutes, where nothing retried it until the next seal), eight attempts on an object that each ended with their worker, and a slot one process has held for an hour (a slot now records who holds it and since when). An attempt that ends in an error no store raised is recorded as failed with what happened, and the pass goes on.\n\nVerified: five new tests in test_artifacts.py and test_transfers.py; reverting the settle fix and the lease fix makes their tests fail. The tests chosen from the change passed, 40 of 40 files.",
       "log_sha256": "9efd27e6bc04d827850441b8da4e8ffdd274c663b3c6ee9cb36ccd70342fffaa"
+    },
+    {
+      "change_id": "qxmmknolzkmnnkqkktqwqynmqrwovnuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close what two more reviews found in the third cycle's changes",
+      "body": "Two reviewers with no part in the code read the third cycle's changes, from a frozen copy: one the promotion writer and the rehearsal, one the checkpoint, sealing, the detection store and the budget. They reported 17 defects, 12 of them reproduced; 15 are fixed here with tests and 2 are recorded in VF-101 (item 11) with three smaller notes.\n\nThe writer. A session's current log, which its manifest names and no trace line does, was never published by this writer, though the earlier one published it (3 such logs on this line). A subagent's log of a session with no trace line in the range was published and then left out of the sealed inventory and the receipt, because whether it was a member was asked of a fact the promotion itself wrote. The expected set is now a function of Git alone: the snapshots the trace lines name, and the subagents' and current logs listed by the manifests of the range's sessions, which are those a trace line names and those whose manifest the range changed (kinds subagent-log and session-log; the receipt lists the public ones whose address the tree does not give). A withdrawal recorded in an earlier promotion's tag now keeps a log from being published on a machine that has lost the fact, and a tag's withdrawn list is read for logs no trace line names. A manifest that is no JSON object is named and blocks, where it ended every dry run with a traceback. The dry run reads what was made of a log under the rules in use here and no other, offers no earlier cut for a missing log no commit names, and names the tools that judge a promotion when the range changes one. release facts --restore adds everything the archive holds or nothing. A rehearsal's state folder is used by that rehearsal's clone alone: left set elsewhere, every sync.py command refuses and a real promotion no longer reads the rehearsal's records of logs as public.\n\nThe checkpoint. The policy version is 5, so verdicts kept from the earlier reading of a damaged gzip are answers no more. A file placed among the trace files that git could not size stops the checkpoint instead of being judged by its path. After a push whose answer was lost, the repository's view of the remote's develop is set to the commit the remote was seen to hold, so jj counts it immutable. What a push that never left meant to record is dropped when a later push publishes its commit, where a later command wrote a receipt of a push that never happened; a push given up on as unanswered is unknown, not failed. A gzip member after zero padding is opened. The lock between checkpoints says that it waits and gives up after 15 minutes. A log that could not be judged is not sealed. Also: the host's own transfer budget is set in budget.json alone, and a rehearsal removes what a killed one left.\n\nVerified: 12 new tests and 6 extended across test_promotion.py, test_checkpoint.py, test_rehearsal.py, test_workspaces.py and test_transfers.py; reverting three of the checkpoint fixes makes their tests fail. The tests chosen from the change passed, 42 of 42 files, and the four files touched by one later tightening passed again.",
+      "log_sha256": "310d763fa0f00ac8fe2d30d16223a1da7d8fe658aa8e65216b58f987ce5fe15d"
     }
   ],
   "logs": {
@@ -544,6 +556,12 @@
       "bytes": 1271473,
       "lines": 282,
       "gzip_bytes": 300243,
+      "url": null
+    },
+    "310d763fa0f00ac8fe2d30d16223a1da7d8fe658aa8e65216b58f987ce5fe15d": {
+      "bytes": 20726018,
+      "lines": 7745,
+      "gzip_bytes": 3508853,
       "url": null
     },
     "32b1ed6e9675742fdc59711a2c2ae46f4b86afceae9988f13a7da111af1e6fb5": {

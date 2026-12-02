@@ -244,6 +244,14 @@ class Workspaces(unittest.TestCase):
             made = {r["digest"].split(":")[1]: r["state"] for r in promotion._read(sync, "decisions.jsonl")}
             self.assertEqual(made, {hashlib.sha256(leaking).hexdigest(): "refused", hashlib.sha256(sound).hexdigest(): "eligible"})
             self.assertEqual(sync.seal_logs("session-b", m, own, redact), 0)  # and nothing is sealed of them at the next commit either
+            # A log that was not judged (it could not be read at that moment) is not sealed either: only what the rules
+            # were seen to pass goes where any agent reads.
+            later = b'{"a later": "snapshot, sound and not read just then"}\n'
+            m["logs"][hashlib.sha256(later).hexdigest()] = {"url": None}
+            sync.log_path("session-b", hashlib.sha256(later).hexdigest()).write_bytes(gzip.compress(later, mtime=0))
+            with mock.patch.object(sync, "judge_sealed", lambda sid, logs, redact: {}):
+                self.assertEqual(sync.seal_logs("session-b", m, own, redact), 0)
+            self.assertEqual(sync.seal_logs("session-b", m, own, redact), 1)  # judged, at the next commit
 
     def test_a_manifest_key_that_is_no_digest_touches_no_file_and_a_log_that_cannot_be_read_is_left_where_it_is(self):
         import gzip

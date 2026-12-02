@@ -267,6 +267,37 @@ class Rehearsal(Promotion):
         self.untouched(base, head, head)
 
     @cost("tool")
+    def test_what_a_killed_rehearsal_left_is_swept_and_a_kept_or_running_one_is_not(self):
+        where = rehearsal.home()
+        gone = subprocess.Popen([sys.executable, "-c", "pass"])
+        gone.wait()
+
+        def left(name, owner, marked=True):
+            root = where / name
+            (root / "checkout").mkdir(parents=True)
+            (root / "checkout" / "file").write_text("made up\n")
+            if marked:
+                (root / sync.REHEARSAL_MARK).write_text(name + "\n")
+            if owner is not None:
+                (root / rehearsal.OWNER).write_text(json.dumps(owner))
+            return root
+        killed = left("killed", {"pid": gone.pid, "start": "1", "keep": False})
+        kept = left("kept", {"pid": gone.pid, "start": "1", "keep": True})
+        at_work = left("at-work", {"pid": os.getpid(), "start": rehearsal.process_start(os.getpid()), "keep": False})
+        reused = left("number-given-again", {"pid": os.getpid(), "start": "1", "keep": False})  # this process has the number, and is not it
+        unknown = left("no-record", None)
+        other = left("not-a-rehearsal", {"pid": gone.pid, "start": "1", "keep": False}, marked=False)
+        self.assertEqual(rehearsal.sweep(sync, where), ["killed", "number-given-again"])
+        self.assertEqual([p.exists() for p in (killed, reused, kept, at_work, unknown, other)], [False, False, True, True, True, True])
+        # A rehearsal says who runs it, sweeps as it starts, and leaves nothing of its own.
+        self.traced("A slice", {"lib/b.txt": "two\n"})
+        head = self.checkpointed()
+        self.tools()
+        status, out, err = self.rehearse("--rev", head)
+        self.assertEqual(status, 0, err + out)
+        self.assertEqual(sorted(p.name for p in where.iterdir()), ["at-work", "kept", "no-record", "not-a-rehearsal"])
+
+    @cost("tool")
     def test_what_cannot_be_rehearsed_is_refused_before_anything_is_made(self):
         base = self.remote_ref("main")
         self.traced("A slice", {"lib/b.txt": "two\n"})
@@ -304,6 +335,8 @@ class Rehearsal(Promotion):
         made = Path(self.tmp.name)
         (made / sync.REHEARSAL_MARK).write_text(made.name + "\n")
         stand_ins = {"ITL_REHEARSAL": made.name, "LLM_TRACES_CDN": f"dir:{made / 'cdn'}"}
+        clone_mark = self.root / ".git" / sync.REHEARSAL_CHECKOUT
+        clone_mark.write_text(made.name + "\n")
 
         def release():
             err = io.StringIO()
@@ -326,6 +359,28 @@ class Rehearsal(Promotion):
             with mock.patch.dict(os.environ, {"ITL_REHEARSAL": other.name, "LLM_TRACES_CDN": f"dir:{other / 'cdn'}"}), \
                     mock.patch.object(sync, "STATE", other / "state" / "llm-traces"):
                 self.assertIn("this checkout is not that clone", release()[1])
+            # One rehearsal, all of it: with the name and the stand-ins of this one and a checkout that is not marked
+            # as its clone, or a state folder that is not its own, the writer does nothing.
+            clone_mark.unlink()
+            self.assertIn("runs in its clean clone (this is not one)", release()[1])
+            clone_mark.write_text(made.name + "\n")
+            with mock.patch.object(sync, "STATE", other / "state" / "llm-traces"):
+                self.assertIn(f"keeps its state in that rehearsal's folder (it is {other.name})", release()[1])
+        clone_mark.unlink()
+        # A kept rehearsal's state folder left set alone (XDG_STATE_HOME), with no rehearsal named and no stand-in for the
+        # CDN: it records as public what the rehearsal put in a folder, and a real promotion that read it found nothing
+        # to publish and moved `main` with those logs nowhere (an independent review, 2026-12-02). Refused, by the writer
+        # and by every other command of this checkout.
+        with mock.patch.object(sync, "STATE", other / "state" / "llm-traces"), mock.patch.object(promotion, "push", side_effect=AssertionError("pushed")):
+            status, err = release()
+            self.assertEqual((status, self.remote_ref("main")), (1, base))
+            self.assertIn("not promoted: a rehearsal has a folder for its CDN", err)
+            self.assertEqual(sync.rehearsal_state(), other.name)
+            self.assertIn(f"this command's state folder is the rehearsal {other.name}'s", sync.rehearsal_problem())
+            said = io.StringIO()
+            with contextlib.redirect_stderr(said):
+                self.assertEqual((sync.main(["adopt-logs"]), sync.main(["hook"])), (2, 0))  # a hook does nothing, quietly
+            self.assertIn("Nothing was done; unset it", said.getvalue())
         # And the stand-in for the CDN alone, with no rehearsal named, is the writer's to refuse before anything else.
         with mock.patch.dict(os.environ, {"LLM_TRACES_CDN": stand_ins["LLM_TRACES_CDN"]}), mock.patch.object(promotion, "push", side_effect=AssertionError("pushed")):
             os.environ.pop("ITL_REHEARSAL", None)

@@ -2078,6 +2078,37 @@ def rehearsal_checkout() -> str | None:
         return None
 
 
+def rehearsal_state() -> str | None:
+    """The rehearsal whose folder this command's state folder is in, or None. That folder holds copies of this
+    machine's facts with the rehearsal's own added: records that logs are public, at their real addresses, of logs
+    it put in a folder."""
+    try:
+        for parent in STATE.resolve().parents:
+            # The mark names the folder it is in, as a rehearsal writes it: a stray file of that name is none.
+            if (parent / REHEARSAL_MARK).is_file() and (parent / REHEARSAL_MARK).read_text().strip() == parent.name:
+                return parent.name
+    except OSError:
+        pass
+    return None
+
+
+def rehearsal_problem() -> str | None:
+    """Why no command runs here, for what a rehearsal left, or None. Both ways: a rehearsal's clean clone is used
+    by that rehearsal alone, with its state folder, and a rehearsal's state folder by its clone alone. Until
+    2026-12-02 only the first was asked, of the clone and the rehearsal's name: with a kept rehearsal's
+    XDG_STATE_HOME left set in a shell, every command but `upload` ran in any checkout and read that the
+    rehearsal's logs were public, and a session's next sync would have written those addresses into its manifest,
+    after which nothing uploads the log."""
+    clone, state, named = rehearsal_checkout(), rehearsal_state(), os.environ.get("ITL_REHEARSAL")
+    if clone and not (named == clone == state):
+        return (f"this checkout is the clean clone of the rehearsal {clone}, kept to be looked at. No command runs in it outside "
+                "that rehearsal: its remote is a stand-in, and everything else it would write to is real")
+    if state and state != clone:
+        return (f"this command's state folder is the rehearsal {state}'s (XDG_STATE_HOME names a folder of it), and this checkout is "
+                "not that rehearsal's clone: what the folder records as public was put in a folder. Nothing was done; unset it")
+    return None
+
+
 def real_cdn(what: str) -> None:
     """Refuse a request to the real CDN, its bucket or its provider while a folder stands in for them."""
     if cdn_folder() is not None:
@@ -3279,6 +3310,8 @@ def seal_logs(sid: str, m: dict, transcript: Path, redact: Redactor | None = Non
                 if made.get((sid, sha)) == "refused":
                     refused += 1
                     continue
+                if redact is not None and (sid, sha) not in made:
+                    continue  # not judged (it could not be read just then): not sealed where any agent reads, until it is
                 try:
                     archive.seal_log(path, sha, f"llm-dlc/traces/{sid}/logs/{sha}.jsonl.gz", session=sid,
                                      notes={"stage": "sealed when a commit named it", "workspace": REPO.name})
@@ -5481,10 +5514,17 @@ def runtime_made(desc: str) -> bool:
 
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
-    if cmd not in ("", "hook", "hook-commit", "perf") and (mine := rehearsal_checkout()) and os.environ.get("ITL_REHEARSAL") != mine:
-        print(f"sync.py: this checkout is the clean clone of the rehearsal {mine}, kept to be looked at. No command runs in it outside "
-              "that rehearsal: its remote is a stand-in, and everything else it would write to is real", file=sys.stderr)
-        return 2
+    if cmd and (why := rehearsal_problem()):
+        # A hook is no command of a person's: in a kept clone it runs as before, and with a rehearsal's state folder
+        # set elsewhere it does nothing, quietly, since it is what would write the rehearsal's addresses into a manifest.
+        if cmd in ("hook", "hook-commit", "perf"):
+            if rehearsal_checkout():
+                why = None
+            else:
+                return 0
+        if why:
+            print(f"sync.py: {why}", file=sys.stderr)
+            return 2
     for sig in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, _terminated)
     try:

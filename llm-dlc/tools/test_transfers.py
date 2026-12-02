@@ -51,6 +51,10 @@ class TheBudget(Case):
         os.environ.pop("ITL_ORIGINALS_STORE")
         with mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.dir / "state")}):
             self.assertEqual(transfers.home(), self.dir / "state" / "in-the-loop" / "transfers")
+            # The host's own budget is the same for every process: a variable in one's environment gives it no slots
+            # the others do not count. It is changed in budget.json, for all of them.
+            with mock.patch.dict(os.environ, {"ITL_TRANSFER_REQUESTS": "9", "ITL_TRANSFER_WRITES": "9"}):
+                self.assertEqual((transfers.settings()["requests"], transfers.settings()["writes"]), (4, 2))
 
     def test_no_more_are_in_flight_than_the_budget_whoever_asks(self):
         now, most, guard = [0, 0], [0, 0], threading.Lock()

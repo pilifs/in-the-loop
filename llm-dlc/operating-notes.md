@@ -99,7 +99,8 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     a rehearsal sets it (with `ITL_REHEARSAL` naming the rehearsal whose own folder holds the stand-in and the
     state folder) and refuses it any other way. Don't set it, or `ITL_ORIGINALS_STORE=dir:`, by hand to "try an
     upload", and don't export a rehearsal's variables into a shell: what was recorded would say a log is public,
-    or an original verified. A rehearsal kept with `--keep` is for looking at: no `sync.py` command runs in its
+    or an original verified. `XDG_STATE_HOME` is one of them: with it pointing into a rehearsal's folder, every
+    `sync.py` command outside that rehearsal's clone refuses, and a hook does nothing, until it is unset. A rehearsal kept with `--keep` is for looking at: no `sync.py` command runs in its
     checkout, and a rehearsal that stopped is asked again from the repository with `release rehearse`.
   - Read the dry run before a promotion is asked for. A log it lists as missing is in no workspace, not in the
     archive's spool and not verified in the store: the session's owner seals it again (`sync.py sync SID` where
@@ -134,7 +135,8 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   - The facts a promotion reads (`~/.local/state/llm-traces/facts/`: which commit names what, which log is
     public, withdrawn or taken down) are this machine's, and each batch is sealed in the private archive.
     When the state folder was lost, or a machine takes over from another, `sync.py release facts` says what
-    the archive holds that the files lack, and `--restore` adds it. Do that before the first promotion there:
+    the archive holds that the files lack, and `--restore` adds it, all of it or nothing: when it says a batch
+    waits for the store, run `artifacts.py upload --drain` and ask again. Do that before the first promotion there:
     a log withheld on the other machine, whose mark is in no commit yet, is known from nowhere else. Reading
     is anyone's; `--restore` is a person's or the watcher's. It takes half a minute, since it lists the store.
   - The default run for the gate is made in the jj workspace `promote` (below) when no passed run covers the

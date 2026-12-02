@@ -343,11 +343,16 @@ def restore_facts(s, write: bool) -> dict:
         here.add(canonical(r))
         add["publications"].append(r)
     seen["of_unknown_sessions"] = len(unknown)
-    if write:
+    # All of what the archive holds, or nothing: a record that a log is public, restored without the take-down that
+    # followed it in a batch that could not be read, or that this machine sealed and the store has not verified yet,
+    # would make the log read as public. Until 2026-12-02 what was found was written whatever was missing.
+    whole = not (seen["pending"] or seen["unreadable"] or seen["store"])
+    if write and whole:
         for kind, rows in add.items():
             _append(s, SEALED_FACTS[kind][0], rows)
     return {**seen, "sealed": {kind: len(rows) for kind, rows in sealed.items()}, "lacking": {kind: len(rows) for kind, rows in add.items()},
-            "withdrawals_lacking": sum(1 for r in add["publications"] if r["disposition"] == "withdrawn"), "written": write}
+            "withdrawals_lacking": sum(1 for r in add["publications"] if r["disposition"] == "withdrawn"), "written": write and whole,
+            "whole": whole}
 
 
 def repository(s) -> str:
@@ -395,6 +400,48 @@ def frozen_range(s, base: str, head: str) -> list[str]:
 
 # --------------------------------------------------------------------------- the inventory
 
+LISTED = ("subagent-log", "session-log")  # the logs a session's manifest lists and no trace line names
+
+
+def changed_manifests(s, base: str, head: str) -> set[str]:
+    """The sessions whose manifest differs between the two commits' trees."""
+    r = git(s, "diff", "--name-only", "--no-renames", base, head, "--", s.TRACES.relative_to(s.REPO).as_posix() + "/", timeout=600)
+    if r.returncode:
+        raise RuntimeError(f"git diff: {r.stderr.decode(errors='replace').strip()[:300]}")
+    return {parts[-2] for line in r.stdout.decode(errors="replace").splitlines() if (parts := line.split("/"))[-1] == "manifest.json" and len(parts) >= 2}
+
+
+def manifests_in(s, rev: str, sessions) -> tuple[dict[str, dict], list[str]]:
+    """(the manifests of these sessions as the commit holds them, the sessions whose manifest there is no JSON
+    object). A checkpoint does not parse a manifest, so a damaged one can be on `develop`: it is named, and never
+    ends the command (until 2026-12-02 one damaged manifest anywhere in the tree ended every dry run and promotion
+    with a traceback)."""
+    files = s.tree_files([(rev, f"{s.TRACES.relative_to(s.REPO).as_posix()}/{sid}/manifest.json") for sid in sessions])
+    out, unreadable = {}, []
+    for (_, path), raw in files.items():
+        if raw is None:
+            continue
+        sid = path.split("/")[-2]
+        try:
+            doc = json.loads(raw)
+        except ValueError:
+            doc = None
+        if isinstance(doc, dict):
+            out[sid] = doc
+        else:
+            unreadable.append(sid)
+    return out, sorted(unreadable)
+
+
+def named_how(t: dict) -> str:
+    """How a log comes to be a promotion's to publish: by a commit's trace line, or by its session's manifest."""
+    if t["kind"] == "subagent-log":
+        return "its session's manifest lists it as a subagent's log"
+    if t["kind"] == "session-log":
+        return "its session's manifest names it as the session's current log"
+    return f"commit {t['first_commit'][:12]} names it"
+
+
 def inventory(s, base: str, head: str, manifests_at: str | None = None, archive: bool = True, test=...) -> dict:
     """The release inventory of `ancestors(head) - ancestors(base)`. `manifests_at` is the commit whose tree's
     session manifests are read for what older records claim (a log's URL, a withdrawal): the frozen commit itself,
@@ -406,7 +453,10 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
     rows = {c["commit"]: c for c in commit_rows(s, shas)}
     bound, published = bindings(s), publications(s)
     sessions = {sid for c in rows.values() for sid, _ in c["trailers"]} | {sid for c in rows.values() for sid in c["legacy_trailers"]}
-    manifests = promote.manifests_at(s, manifests_at or head, sessions)
+    # The range's sessions: those a trace line of it names, and those whose manifest it changed (a commit writes down
+    # every session lately at work, whoever made it). Both are read from Git, so what a promotion must account for
+    # is the same before and after it publishes.
+    manifests, unreadable = manifests_in(s, manifests_at or head, sorted(sessions | changed_manifests(s, base, head)))
     members, snapshots, open_items = [], {}, []
     for c in commits:
         row = rows[c["commit"]]
@@ -416,33 +466,35 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
                         if c["commit"] in bound else {"basis": "inferred", "from": "the commit's message and tree, read at inventory time"}})
         for sid, digest in row["trailers"]:
             snapshots.setdefault((sid, digest), []).append(c["commit"])
-    # A session's subagents have logs of their own, which no trace line names: the session's manifest lists them
-    # (`subagents[].log`), and they are published with it, as `sync.py upload` and so the earlier writer always
-    # published them. Until 2026-12-02 this inventory was of the trace lines alone, and a promotion by this writer
-    # would have left them unpublished. Expected here: those of every session the range carries a trace line of,
-    # and any other the tree's manifests list that is on record nowhere as public or withdrawn (a subagent that
-    # ended after its session's last commit, written down by a later commit of someone else's).
-    listed = git(s, "ls-tree", "--name-only", manifests_at or head, s.TRACES.relative_to(s.REPO).as_posix() + "/")
-    every = promote.manifests_at(s, manifests_at or head, sorted({Path(line).name for line in listed.stdout.decode().splitlines()} | sessions))
+    # The logs no trace line names, which a session's manifest lists and which are published with it, as `sync.py
+    # upload` and so the earlier writer always published them: each subagent's log (`subagents[].log`) and the
+    # session's current log (`log`: a session that wrote on after its last commit, or made none and was written down
+    # by someone else's). Until 2026-12-02 this inventory was of the trace lines alone, and a promotion by this
+    # writer would have left them unpublished: subagents' logs were added that day, with a rule that asked whether a
+    # log was already public, so that one this promotion published was no longer a member when its inventory was
+    # sealed, and the current logs were added after an independent review found both. Expected: those the manifests
+    # of the range's sessions list.
     last_of = {sid: c["commit"] for c in reversed(commits) for sid, _ in rows[c["commit"]]["trailers"]}  # the newest commit of each session
-    subagent = {}
-    for sid, m in sorted(every.items()):
-        for sub in m.get("subagents") or []:
-            sha = (sub.get("log") or {}).get("sha256") if isinstance(sub, dict) else None
-            if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha) or (sid, qualified(sha)) in snapshots:
-                continue
-            info, fact = (m.get("logs") or {}).get(sha) or {}, published.get((sid, qualified(sha)))
-            settled = info.get("url") or info.get("withdrawn") or (fact and fact["disposition"] in ("public", "withdrawn"))
-            if sid in sessions or not settled:
-                subagent[sid, qualified(sha)] = [last_of.get(sid, head)]
-    manifests = {**every, **manifests}
+    listed: dict[tuple[str, str], str] = {}
+    for sid, m in sorted(manifests.items()):
+        subs = m.get("subagents") if isinstance(m.get("subagents"), list) else []
+        named = [(sub["log"].get("sha256"), "subagent-log") for sub in subs if isinstance(sub, dict) and isinstance(sub.get("log"), dict)]
+        if isinstance(m.get("log"), dict):
+            named.append((m["log"].get("sha256"), "session-log"))
+        for sha, kind in named:
+            if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha) and (sid, qualified(sha)) not in snapshots:
+                listed.setdefault((sid, qualified(sha)), kind)
+    open_items += [f"manifest {sid}: the session's manifest in the tree is not a JSON object, and the logs it lists cannot be accounted for"
+                   for sid in unreadable]
+    tagged = released(s)  # a withdrawal an earlier promotion's tag records stands here too, on a machine that has no fact of it
     traces = []
-    for (sid, digest), named_by in [*snapshots.items(), *subagent.items()]:
+    for (sid, digest), named_by in [*snapshots.items(), *((key, [last_of.get(key[0], head)]) for key in listed)]:
         sha = digest.split(":", 1)[1]
-        info = ((manifests.get(sid) or {}).get("logs") or {}).get(sha)
+        logs = (manifests.get(sid) or {}).get("logs")
+        info = logs.get(sha) if isinstance(logs, dict) and isinstance(logs.get(sha), dict) else None
         fact = published.get((sid, digest))
-        of_subagent = (sid, digest) in subagent
-        row = {"kind": "subagent-log" if of_subagent else "trace-snapshot", "session": sid, "digest": digest,
+        of_subagent = (sid, digest) in listed
+        row = {"kind": listed.get((sid, digest), "trace-snapshot"), "session": sid, "digest": digest,
                "commits": 0 if of_subagent else len(named_by), "first_commit": named_by[-1],
                "binding": "listed" if info is not None or of_subagent else ("no manifest of its session in the tree" if sid not in manifests
                                                                               else "its session's manifest does not list it")}
@@ -454,6 +506,8 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
         elif info and info.get("withdrawn"):
             row.update(disposition="withdrawn", bytes=ABSENT, evidence={"basis": "inferred", "from": "the session's manifest in the tree",
                                                                          "reason": info["withdrawn"], "occurrence": info.get("withheldOccurrence")})
+        elif (tagged.get((sid, sha)) or {}).get("disposition") == "withdrawn":
+            row.update(disposition="withdrawn", bytes=ABSENT, evidence={"basis": "recorded", "kind": "release tag", "tag": tagged[sid, sha]["tag"]})
         elif fact and fact["disposition"] == "public":
             row.update(disposition="public", bytes=VERIFIED, url=fact.get("url"),
                        evidence={"basis": "recorded", "kind": "publication", "at": fact["at"], "how": fact.get("verified_how")})
@@ -469,9 +523,12 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
                                                                "it when it was uploaded, and no receipt of that was kept"})
         else:
             row.update(disposition="pending", bytes=OPEN, evidence=None)
-            open_items.append(f"trace {sid}/{sha}: " + ("a subagent's log its session's manifest lists, published nowhere on record" if of_subagent
+            open_items.append(f"trace {sid}/{sha}: " + ("a subagent's log its session's manifest lists, published nowhere on record" if row["kind"] == "subagent-log"
+                                                         else "its session's current log, which the manifest names and no trace line does, published nowhere on record"
+                                                         if row["kind"] == "session-log"
                                                          else "named by a commit and published nowhere on record" if info is not None
                                                          else f"the binding is missing ({row['binding']})"))
+        row["url_in_tree"] = bool(info and info.get("url"))  # a clone reads this log's address from the manifest: the receipt need not list it
         traces.append(row)
     legacy = [{"kind": "legacy-trailer", "session": sid, "commit": c["commit"]} for c in rows.values() for sid in c["legacy_trailers"]]
     orig = promote.originals(s, commits, head) if archive else {"jobs": 0, "by_kind": {}, "occurrences": [], "unverified": [], "gaps": [], "note": "not asked"}
@@ -489,7 +546,8 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
     doc = {
         "schema": INVENTORY_SCHEMA, "repository": repository(s), "base": base, "frozen": head, "tree": tree, "built_at": utc(),
         "expected": {"commits": len(commits), "merges": sum(c["merge"] for c in commits), "trace_snapshots": len(snapshots),
-                     "subagent_logs": len(subagent),
+                     "subagent_logs": sum(1 for kind in listed.values() if kind == "subagent-log"),
+                     "session_logs": sum(1 for kind in listed.values() if kind == "session-log"),
                      "trailers": sum(len(r["trailers"]) for r in rows.values()), "legacy_trailers": len(legacy),
                      "jobs": len({j for r in rows.values() for j in r["jobs"]}), "sessions": len(sessions)},
         "held": {"traces": _count(traces, "disposition"), "trace_bytes": _count(traces, "bytes"), "originals": _count(originals, "bytes"),
@@ -522,6 +580,11 @@ def _count(rows: list[dict], key: str) -> dict:
 
 
 # --------------------------------------------------------------------------- the writer
+
+# What decides whether a commit may become `main`: named in the review view when the range itself changes one.
+GATE_TOOLS = ("lib/tools/test_costs.py", "lib/tools/default_run.py", "lib/tools/cost_tier.py", "llm-dlc/tools/redaction_rules.py",
+              "llm-dlc/tools/redactor.py", "llm-dlc/tools/checkpoint.py", "llm-dlc/tools/promotion.py")
+
 
 class Blocked(promote.Blocked):
     """The release cannot go on, and why. `main` and every tag are where they were."""
@@ -642,18 +705,19 @@ def publish_pending(s, state: dict, doc: dict, folder: Path) -> dict:
     after this has nothing to do again. No workspace is changed: no log is adopted, no manifest rewritten."""
     work = {"to_publish": 0, "published": 0, "scans": 0, "from": {}}
     # Not a log a person took off the CDN: that one stays open in the inventory until a person publishes or withdraws it.
-    pending = [(t["session"], t["digest"].split(":", 1)[1], t["first_commit"]) for t in doc["members"]["traces"]
-               if t["disposition"] == "pending" and (t.get("evidence") or {}).get("state") != "unpublished"]
+    pending = [t for t in doc["members"]["traces"] if t["disposition"] == "pending" and (t.get("evidence") or {}).get("state") != "unpublished"]
     if not pending:
         return work
     work["to_publish"] = len(pending)
     locations, paths, missing = promote.WorkspaceLogs(s), {}, []
-    for sid, sha, commit in pending:
+    for t in pending:
+        sid, sha = t["session"], t["digest"].split(":", 1)[1]
         path, where = log_source(s, sid, sha, folder, locations)
         if path is None:
-            missing.append(f"trace {sid}/{sha}: commit {commit[:12]} names it, and its bytes are in no workspace of this machine, not in "
+            missing.append(f"trace {sid}/{sha}: {named_how(t)}, and its bytes are in no workspace of this machine, not in "
                            f"the archive's spool and not in its store. Whoever ran session {sid[:8]} seals it again (`sync.py sync {sid}` "
-                           "in a checkout that has its transcript, then a commit), or it is withdrawn with `sync.py unpublish --reason`")
+                           "in a checkout that has its transcript, then a commit), or it is withdrawn with `sync.py unpublish --reason`"
+                           + (": a snapshot of a subagent that has written on since may not be made again" if t["kind"] == "subagent-log" else ""))
         else:
             paths[sid, sha] = path
             work["from"][where.split(" (")[0]] = work["from"].get(where.split(" (")[0], 0) + 1
@@ -770,8 +834,12 @@ def public_receipt(s, state: dict, doc: dict, gate_doc: dict, occurrence: str) -
         "expected": doc["expected"],
         "held": {"trace_logs": doc["held"]["traces"], "originals": doc["held"]["originals"], "job_gaps": doc["held"]["job_gaps"]},
         "withdrawn": sorted(f"{t['session']}/{t['digest']}" for t in traces if t["disposition"] == "withdrawn"),
-        # No trace line names a subagent's log: a clone knows from here which ones this promotion accounts for as public.
-        "subagent_logs": sorted(f"{t['session']}/{t['digest']}" for t in traces if t["kind"] == "subagent-log" and t["disposition"] == "public"),
+        # No trace line names a subagent's log or a session's current log: a clone knows from here which of them this
+        # promotion accounts for as public, where the manifest in the tree does not give the address itself.
+        "subagent_logs": sorted(f"{t['session']}/{t['digest']}" for t in traces
+                                if t["kind"] == "subagent-log" and t["disposition"] == "public" and not t.get("url_in_tree")),
+        "session_logs": sorted(f"{t['session']}/{t['digest']}" for t in traces
+                               if t["kind"] == "session-log" and t["disposition"] == "public" and not t.get("url_in_tree")),
         "unlisted": sum(1 for t in traces if t["binding"] != "listed"),
         "inventory": {"schema": doc["schema"], "digest": doc["digest"], "occurrence": occurrence,
                       "read": f"python3 llm-dlc/tools/artifacts.py fetch {occurrence} --to DIR" if occurrence else None},
@@ -794,7 +862,8 @@ def tag_message(receipt: dict) -> str:
         "(llm-dlc/specification.md, Promotions), and this tag is the record of one promotion it made. The tag's name",
         f"and this message say so until the trial ends. `{REMOTE}/{MAIN}` moved from {receipt['base'][:12]} to this commit,",
         f"{receipt['expected']['commits']} commit(s) of `{DEVELOP}`. Nothing was committed on top of it and nothing was merged back.", "",
-        f"Trace logs the commits name: {logs.get('public', 0)} public, {logs.get('withdrawn', 0)} withdrawn. Originals in the private archive: "
+        f"Logs of the range's sessions (the snapshots its trace lines name, and the subagents' and current logs their manifests list): "
+        f"{logs.get('public', 0)} public, {logs.get('withdrawn', 0)} withdrawn. Originals in the private archive: "
         + (", ".join(f"{n} {state}" for state, n in sorted(held["originals"].items())) or "none recorded")
         + f"; {held['job_gaps']} job(s) disclosed as gaps. The tree is {ran}.", "",
         TAG_MARK, json.dumps(receipt, indent=1, sort_keys=True), ""])
@@ -818,7 +887,7 @@ def receipt_problems(s, receipt: dict, message: str) -> list[str]:
     problems = []
     # The withdrawn logs are listed one by one, since a clone knows them from nowhere else, and a range with many of
     # them must still be promotable: the bound on a small public record is on everything else the message says.
-    fixed = len(tag_message({**receipt, "withdrawn": [], "subagent_logs": []}).encode())  # the subagents' logs likewise: listed one by one
+    fixed = len(tag_message({**receipt, "withdrawn": [], "subagent_logs": [], "session_logs": []}).encode())  # the listed logs likewise: one by one
     if fixed > RECEIPT_MAX:
         problems.append(f"the tag's message is {fixed:,} bytes apart from its withdrawn logs, over the {RECEIPT_MAX:,} a public receipt may be")
     if len(message.encode()) > TAG_MAX:
@@ -955,8 +1024,12 @@ def unblocked_cut(doc: dict, missing: set[tuple[str, str]]) -> tuple[str, int] |
             or any(o.get("job") not in in_range_jobs and o.get("session") not in in_range_sessions for o in waiting)):
         return None
     jobs, sessions = {o["job"] for o in waiting if o.get("job")}, {o["session"] for o in waiting if o.get("session")}
-    # A subagent's log that is nowhere holds up every commit that carries a trace line of its session: none names it.
-    sessions |= {t["session"] for t in doc["members"].get("traces", []) if t.get("kind") == "subagent-log" and (t["session"], t["digest"]) in missing}
+    # A log that is nowhere and that only its session's manifest lists holds up every commit that carries a trace line
+    # of the session: none names it. When no commit of the range does, it cannot be said which commits it holds up.
+    unnamed = {t["session"] for t in doc["members"].get("traces", []) if t.get("kind") in LISTED and (t["session"], t["digest"]) in missing}
+    if unnamed - in_range_sessions:
+        return None
+    sessions |= unnamed
     owing = {c for c, m in commits.items() if set(m["jobs"]) & jobs or set(m["legacy_trailers"]) & sessions
              or any(sid in sessions or (sid, digest) in missing for sid, digest in m["trailers"])}
     if not owing:
@@ -1014,7 +1087,7 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
             going.append((t["session"], t["digest"], name))
         else:
             nowhere.add((t["session"], t["digest"]))
-            plan["missing"].append(f"{name}: commit {t['first_commit'][:12]} points at it, it is published nowhere on record, and its bytes are in no "
+            plan["missing"].append(f"{name}: {named_how(t)}, it is published nowhere on record, and its bytes are in no "
                                    "workspace of this machine and not in the archive as this machine knows it (the store itself is asked "
                                    "when the promotion runs)")
     orig = {"jobs": doc["expected"]["jobs"], "by_kind": doc["held"]["originals_by_kind"], "note": doc.get("archive_note"),
@@ -1029,9 +1102,11 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
     if unlisted:
         extra.append(f"{unlisted} snapshot(s) are named by a commit and listed by no manifest of their session in this tree: they are found "
                      "by their digest, and the receipt counts them.")
-    if doc["expected"].get("subagent_logs"):
-        extra.append(f"{doc['expected']['subagent_logs']} of the logs are subagents' logs, which their sessions' manifests list and no trace line "
-                     "names: each is published with its session, as `sync.py upload` always published them, and the receipt lists them.")
+    if doc["expected"].get("subagent_logs") or doc["expected"].get("session_logs"):
+        extra.append(f"{doc['expected'].get('subagent_logs', 0)} of the logs are subagents' logs and {doc['expected'].get('session_logs', 0)} are "
+                     "sessions' current logs, which the manifests of the range's sessions list and no trace line names (a session the range "
+                     "names, or whose manifest it changed): each is published with its session, as `sync.py upload` always published them, "
+                     "and the receipt lists those whose address the tree does not give.")
     if marks:
         extra.append(f"{len(marks)} log(s) still to publish are marked withdrawn in a session's manifest in a workspace of this machine, and by "
                      "no commit of the range: the promotion records each as withdrawn and does not publish it.")
@@ -1045,9 +1120,20 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
                      "is made on a machine that has the archive's journal.")
     # What was made of each log to publish when it was last read (the facts `check` and the sealing record): said
     # here, before anything goes out. The promotion reads each again under the rules and decisions in force then.
-    made = {(r["session"], r["digest"]): r["state"] for r in _read(s, "decisions.jsonl") if r.get("schema") == DECISION_SCHEMA}
+    # Under the rules in use on this machine now: a line another workspace wrote under other rules says nothing here
+    # (until 2026-12-02 the last line stood, whichever rules wrote it, and the count of what blocks went by it).
+    try:
+        scans = s.ScanCache(s.Redactor(at=state["commit"]), s.STATE / s.SCAN_CACHE.name)
+        scanner = scans.store.scanner[:16] if scans.store else scans.fingerprint[:16]
+    except Exception:
+        scanner = None
+    made = {(r["session"], r["digest"]): r["state"] for r in _read(s, "decisions.jsonl")
+            if r.get("schema") == DECISION_SCHEMA and scanner in (None, r.get("scanner"))}
     undecided = [name for sid, digest, name in going if made.get((sid, digest)) == "needs-a-person"]
     refused = [name for sid, digest, name in going if made.get((sid, digest)) == "refused"]
+    if unread_yet := sum(1 for sid, digest, _ in going if (sid, digest) not in made):
+        extra.append(f"{unread_yet} log(s) to publish were not read under the rules in use here yet: the promotion reads each when it "
+                     "publishes, and what the rules would still change blocks then.")
     if undecided:
         extra.append(f"{len(undecided)} log(s) to publish hold a finding nobody has decided on, as last read (`sync.py review` lists the "
                      "findings): each is published with a warning, as it always was. Decide them first if one should not go out: "
@@ -1056,6 +1142,16 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
         extra.append(f"BLOCKS: {len(refused)} log(s) to publish hold what the rules in use would still change, as last read: "
                      + ", ".join(refused[:20]) + (f", and {len(refused) - 20} more" if len(refused) > 20 else "")
                      + ". The promotion publishes none of them: withdraw each, or commit a log redacted under the rules in use.")
+    damaged = [o for o in doc["open"] if o.startswith("manifest ")]
+    extra += [f"BLOCKS: {o}. A later commit that puts the manifest right, checkpointed, is what can be promoted." for o in damaged]
+    # The tools that judge a promotion, changed by the range being promoted: the run that covers this tree was made by
+    # the tree's own runner, and the person deciding is told so. Nothing blocks: a change to them is ordinary work.
+    changed = git(s, "diff", "--name-only", state["base"], state["commit"], "--", *GATE_TOOLS)
+    if changed.returncode == 0 and (names := changed.stdout.decode().split()):
+        extra.append(f"This range changes {len(names)} of the tools that judge a promotion ({', '.join(f'`{n}`' for n in names)}): the test "
+                     "runner and its record of what was tested, the redaction rules, the checkpoint or this writer. The default run that "
+                     "covers the tree was made and recorded by the tree's own; the promotion itself runs the tools of the checkout it is "
+                     "asked from. Read those changes as what they are before promoting.")
     # Which decisions are in force: the commit's, and how this checkout's files differ from them, since the person
     # asking sees `check` and `review` under the checkout's.
     unread = 0
@@ -1077,7 +1173,7 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
     decisions = [o for o in doc["open"] if o.startswith("decision ")]
     stale = [o for o in doc["open"] if "taken off the CDN" in o]
     return view + "\n".join(extra) + "\n", (len(plan["missing"]) + len(orig["unverified"]) + len(decisions) + len(stale)
-                                             + bool(doc.get("archive_note")) + len(refused) + unread)
+                                             + bool(doc.get("archive_note")) + len(refused) + unread + len(damaged))
 
 
 def usage() -> int:
@@ -1125,7 +1221,7 @@ def _release(s, rev: str, dry: bool, skipped: str | None) -> int:
     def no(why: str) -> int:
         print(f"not promoted: {why}", file=sys.stderr)
         return 1
-    if os.environ.get("ITL_REHEARSAL") or os.environ.get("LLM_TRACES_CDN"):
+    if os.environ.get("ITL_REHEARSAL") or os.environ.get("LLM_TRACES_CDN") or s.rehearsal_state():
         import rehearsal
         if why := rehearsal.out_of_bounds(s):
             return no(why)
@@ -1434,12 +1530,19 @@ def released(s) -> dict[tuple[str, str], dict]:
                 continue  # a clone that does not reach the range, or a receipt whose range is none: nothing is said of it
             trailers = {(sid, digest) for c in commit_rows(s, frozen_range(s, base, commit)) for sid, digest in c["trailers"]}
             # And the subagents' logs the receipt lists as public: no trace line names one.
-            listed = {tuple(item.split("/", 1)) for item in row["receipt"].get("subagent_logs") or [] if isinstance(item, str) and "/sha256:" in item}
+            listed = {tuple(item.split("/", 1)) for field in ("subagent_logs", "session_logs") for item in row["receipt"].get(field) or []
+                      if isinstance(item, str) and "/sha256:" in item}
             entry = index[row["object"]] = {"tag": row["tag"], "traces": [list(pair) for pair in sorted(trailers | listed)]}
             changed = True
-        withdrawn = set(row["receipt"].get("withdrawn") or [])
+        withdrawn = {item for item in row["receipt"].get("withdrawn") or [] if isinstance(item, str) and "/sha256:" in item}
         for sid, digest in entry["traces"]:
-            out[sid, digest.split(":", 1)[1]] = {"tag": row["tag"], "disposition": "withdrawn" if f"{sid}/{digest}" in withdrawn else "public"}
+            if out.get((sid, digest.split(":", 1)[1]), {}).get("disposition") != "withdrawn":  # a withdrawal stands, whichever tag says it
+                out[sid, digest.split(":", 1)[1]] = {"tag": row["tag"], "disposition": "withdrawn" if f"{sid}/{digest}" in withdrawn else "public"}
+        # A withdrawn log that only a manifest lists (a subagent's, a session's current one) is named by no trace line:
+        # the receipt's own list is what says so (until 2026-12-02 it was read only for the logs the lines name).
+        for item in withdrawn:
+            sid, digest = item.split("/", 1)
+            out[sid, digest.split(":", 1)[1]] = {"tag": row["tag"], "disposition": "withdrawn"}
     if changed:
         try:
             save(s, path, index)
@@ -1610,11 +1713,17 @@ def cmd_facts(s, args: list[str]) -> int:
         print(f"{verb}: {doc['lacking']['bindings']:,} binding(s), {doc['lacking']['publications']:,} publication record(s), "
               f"{doc['withdrawals_lacking']} of them withdrawals. This machine now holds {doc['here']['bindings']:,} binding(s) and "
               f"{doc['here']['publications']:,} publication record(s)"
-              + ("" if doc["written"] or not sum(doc["lacking"].values()) else ". `sync.py release facts --restore` adds them"))
+              + ("" if doc["written"] or not sum(doc["lacking"].values()) or not doc["whole"] else ". `sync.py release facts --restore` adds them"))
+        if not doc["whole"]:
+            print("  not everything the archive holds could be read"
+                  + (f" ({doc['pending']} batch(es) sealed on this machine wait for the store: `python3 llm-dlc/tools/artifacts.py upload --drain` "
+                     "sends them)" if doc["pending"] else "")
+                  + ": a restore adds all of it or nothing, since a record of a publication without the take-down after it would say the log "
+                  "is public" + (". Nothing was added" if "--restore" in args else ""))
         if doc["of_unknown_sessions"]:
             print(f"  left where they are: {doc['of_unknown_sessions']:,} record(s) of a publication or a take-down, of sessions this checkout "
                   "has no manifest of")
-    return 1 if doc["unreadable"] or doc["store"] else 0
+    return 1 if doc["unreadable"] or doc["store"] or ("--restore" in args and not doc["whole"]) else 0
 
 
 def cmd_render(s, args: list[str]) -> int:
@@ -1671,7 +1780,7 @@ def compare(new: dict, old: dict) -> dict:
     jobs_old = {j for c in old["commits"] for j in c["jobs"]}
     out["jobs"] = {"same": len(jobs_new & jobs_old), "only_new": sorted(jobs_new - jobs_old), "only_old": sorted(jobs_old - jobs_new)}
     by_session: dict[str, list[dict]] = {}
-    for t in (t for t in new["members"]["traces"] if t["kind"] != "subagent-log"):  # an earlier inventory was of trace lines alone
+    for t in (t for t in new["members"]["traces"] if t["kind"] not in LISTED):  # an earlier inventory was of trace lines alone
         by_session.setdefault(t["session"], []).append(t)
     matched, ambiguous, unmatched, differs = set(), [], [], []
     for disposition in ("public", "withdrawn"):
@@ -1687,7 +1796,7 @@ def compare(new: dict, old: dict) -> dict:
                 if found[0]["disposition"] != disposition:
                     differs.append(f"{sid}/{found[0]['digest']}: {disposition} then, {found[0]['disposition']} now")
     extra = sorted(f"{t['session']}/{t['digest']}" for t in new["members"]["traces"]
-                   if t["kind"] != "subagent-log" and (t["session"], t["digest"]) not in matched)
+                   if t["kind"] not in LISTED and (t["session"], t["digest"]) not in matched)
     out["traces"] = {"same": len(matched), "only_new": extra, "only_old": sorted(unmatched), "ambiguous_prefixes": sorted(ambiguous),
                      "disposition_differs": differs}
     occ_new = {o["occurrence"]: o for o in new["members"]["originals"]}
