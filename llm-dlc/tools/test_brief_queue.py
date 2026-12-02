@@ -474,6 +474,15 @@ class TheHandover(unittest.TestCase):
         self.assertEqual(len(later), 1, "the continued author is given the continue message")
         self.assertEqual(test_single_run.missing_case_rules(later[0]), {}, "which holds the four case rules as well")
         written.write_text(written.read_text() + "\n" + DROPPED)
+        import project_routing
+        rows = []
+        for pos,url in enumerate(("https://github.com/made/up/pull/1","https://github.com/other/thing/pull/22"),1):
+            revisions = {"parent":"a"*40,"fix":"b"*40}
+            disposition = project_routing.classify({"url":url,"revisions":revisions,"trees":{},"files":[],"packaging":{},
+                                                   "unknown":"The stand-in needs its pinned trees."})
+            rows.append({"position":pos,"url":url,"revisions":revisions,"routing":disposition,
+                         "routingSha256":project_routing.digest(disposition)})
+        written.with_suffix(".routing.json").write_text(json.dumps({"schema":"project-generation-routing/v1","positions":rows}))
         subprocess.run(["jj", "--quiet", "commit", "-m", "The brief, whole"], cwd=folder, check=True, capture_output=True)
         out = self.data("next", "--finished")
         self.assertEqual(out["steps"], ["prs: generate-land", "prs: brief", "prs: checkpoint"], out)

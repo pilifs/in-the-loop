@@ -1194,11 +1194,63 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
     return operation
 
 
+def routed_tasks(request):
+    """A frozen aggregate disposition governs each case independently, including a mixed request."""
+    decision = request.get("routingIndex")
+    if context := os.environ.get("ITL_SETUP_ROUTING_INDEX"):
+        bound = json.loads(context)
+        if decision and decision != bound:
+            raise Problem("the setup request attempts to replace its watcher's frozen routing index")
+        decision = bound
+    if not decision:
+        return {}
+    if not inside(decision["path"]):
+        raise Problem("the routing index must be inside the checkout")
+    source = (ROOT / decision["path"]).resolve()
+    if not source.is_relative_to(ROOT.resolve()) or hashlib.sha256(source.read_bytes()).hexdigest() != decision["sha256"]:
+        raise Problem("the setup request's routing index has changed")
+    data = json.loads(source.read_bytes())
+    if data.get("schema") != "project-generation-routing/v1" or not data.get("positions"):
+        raise Problem("the setup request needs a populated frozen project routing index")
+    routes = {}
+    for pos,r in enumerate(data["positions"],1):
+        decision = r["routing"]
+        key = (r["url"],r["revisions"]["parent"],r["revisions"]["fix"])
+        if (r["position"] != pos or decision["url"] != r["url"] or decision["revisions"] != r["revisions"] or
+                decision["decision"] not in ("open","scope","focused","build-proof")
+                or key in routes and routes[key] != decision):
+            raise Problem("the setup index contains inconsistent comparison or disposition records")
+        routes[key] = decision
+    return routes
+
+
+def routing_stop(routes, case, task):
+    if not routes:
+        return None
+    revisions = case.get("revisions",{})
+    r = routes.get((case.get("pullRequest"),revisions.get("parent"),revisions.get("fix")))
+    if not r:
+        return "The task has no classified comparison at these revisions."
+    if r["decision"] in ("scope","open"):
+        return r.get("firstBlocker") or "The pinned source disposition needs no setup task."
+    if task.get("routingSubject"):
+        selected = next((row for row in r["rows"] if row["id"] == task["routingSubject"]), None)
+        if not selected or selected["decision"] in ("open","scope"):
+            return "This subject has no admitted executable setup task."
+    if r["decision"] == "focused" and not any(row["id"] == task.get("routingSubject") and row["decision"] == "focused"
+                                               for row in r["rows"]):
+        return "Name the classified artifact or parser for this focused task."
+    return None
+
+
 def planned(request: dict, lock: dict) -> list[dict]:
     """Every task of every case, with its operation and that operation's key."""
     out = []
+    routes = routed_tasks(request)
     for case in request["cases"]:
         for task in case.get("tasks") or []:
+            if routing_stop(routes, case, task):
+                continue
             operation = operation_of(request, case, task, lock)
             out.append({"case": case["case"], "task": task["name"], "row": f"{case['case']}-{task['name']}", "level": task["level"],
                         "operation": operation, "key": readiness.key(operation), "spec": task})
@@ -1279,8 +1331,11 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
     `unpinned`: why there is no lock to read, where the one on file cannot be used."""
     folder = folder_of(request)
     asked, ready, withheld, may, may_not = [], [], [], [], []
+    routes = routed_tasks(request)
     for case in request["cases"]:
         for task in case.get("tasks") or []:
+            if reason := routing_stop(routes, case, task):
+                withheld.append({"what": case["case"]+" "+task["name"], "why": reason})
             asked.append({"case": case["case"], "source": case["source"], **({"pullRequest": case["pullRequest"]} if case.get("pullRequest") else {}),
                           "revisions": case.get("revisions") or {}, "task": task["name"], "level": task["level"],
                           **{k: task[k] for k in ("missing", "askedBy") if task.get(k)}})

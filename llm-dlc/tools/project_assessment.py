@@ -81,21 +81,30 @@ def question_result(claim, subject, old_dir, directory):
     sides = {}
     for side, row in claim["sides"].items():
         receipt = row.get("receipt")
-        sides[side] = {"outcome": row["conclusion"], "receipt": link(receipt) if receipt else None}
+        sides[side] = {"outcome": row["conclusion"], "receipt": link(receipt) if receipt else None,
+                       **({"observed":row["observation"]} if "observation" in row else {})}
         qualified = row.get("targetQualification", {})
         if qualified:
-            formal[side] = {k:qualified[k] for k in ("status", "bounds", "assume", "assert", "jdk", "firstOperation") if k in qualified}
+            formal[side] = {k:qualified[k] for k in ("status", "bounds", "assume", "assert", "checkedEntry", "jdk", "firstOperation") if k in qualified}
             formal[side]["receipt"] = link(qualified["receipt"])
         elif row["kind"] in ("formal proof", "qualified counterexample"):
             formal[side] = {"status": "established" if row["kind"] == "formal proof" else "refuted",
-                            "bounds": row["bounds"], "assume": row["assume"], "assert": row["assert"], "receipt": link(receipt)}
+                            "bounds": row["bounds"], "assume": row["assume"], "assert": row["assert"],
+                            "checkedEntry":row.get("checkedEntry"), "receipt": link(receipt)}
     paired = claim.get("paired", {})
     verdict = paired.get("status", "open")
     if verdict not in ("established", "refuted", "open"):
         verdict = "open"
+    expected = claim.get("expected") or {}
+    relation = ("supporting control" if claim["role"].lower() == "control" else
+                "existing documented contract" if subject == "documentation" else
+                "predicted preservation" if expected and expected.get("parent") == expected.get("fix") else
+                "predicted difference" if set(expected) == {"parent","fix"} else "unmeasured")
+    evidence = evidence_class(subject) if any(s["receipt"] for s in sides.values()) or paired else "unmeasured"
     return {"id": claim["id"], "domain": claim["domain"], "role": claim["role"], "population": population(claim),
             "statement": claim["statement"], "basis": claim["basis"], "falsifier": claim.get("falsifier"),
-            "control": claim.get("control"), "subject": subject, "evidenceClass": evidence_class(subject),
+            "control": claim.get("control"), "subject": subject, "evidenceClass": evidence, "expectedRelation":relation,
+            "adverseBehavior":"not adjudicated" if claim["role"].lower() == "remaining defect" else "not asserted",
             "expected": claim.get("expected"), "sides": sides, "verdict": verdict,
             "pairedReceipt": link(paired["receipt"]) if paired.get("receipt") else None, "formal": formal,
             "pairedFormal": paired_formal(claim, formal),
@@ -139,13 +148,18 @@ def collect(root, pair, plan, routing, view):
             for side,f in q["formal"].items():
                 if f["status"] == "established":
                     formal_sides[side] += 1
+    documentation_only = source_only and routing["complete"] and all(r["subject"]=="documentation" for r in routing["rows"])
+    coverage = {"count":0 if documentation_only else reopened["preservation"].get("changedMethodDenominator"),
+                "basis":"complete pinned source difference" if documentation_only else
+                        "original deployment inventory" if reopened["preservation"].get("changedMethodDenominator") is not None else "unknown",
+                "evidence":"routing.json" if documentation_only else os.path.relpath(origin/"review.json",directory)}
     attempts = [{"job": j["job"], "status": j.get("status"), "receiptSha256": j.get("receiptSha256"),
                  "firstBlocker": j.get("blocker")} for j in reopened["attempts"]]
     return {"schema": "project-pr-review/v1", "state": "reported", "workflow": "Proof Workflow", "kind": pair["kind"],
             "summary": plan["summary"], "url": pair["url"], "revisions": routing["revisions"], "compare": pair["compare"],
             "assessment": pair["assessment"], "routing": routing, "reuse": reference,
-            "previousReport": os.path.relpath(origin / "review.md", directory), "primaryOutcome": outcome,
-            "claims": [] if source_only else questions, "priorQuestions": questions if source_only else [],
+            "previousReport": os.path.relpath(root/pair.get("previousReport",previous/"review.md"), directory), "primaryOutcome": outcome,
+            "changedExecutableMethods":coverage, "claims": [] if source_only else questions, "priorQuestions": questions if source_only else [],
             "attempts": [], "priorAttempts": attempts, "setup": None, "questions": plan.get("questions", []),
             "limitation": next((q["firstOperation"] for q in questions if q["verdict"] == "open" and q["firstOperation"]),
                                "Only the registered inputs and evidence classes were reviewed."),
@@ -162,6 +176,20 @@ def render(review):
              "| Subject | Consumer | Selected method |", "|---|---|---|"]
     for row in review["routing"]["rows"]:
         lines.append(f"| {row['subject']} | {row['consumer']} | {row['method']} |")
+    if review.get("changedExecutableMethods",{}).get("basis") == "complete pinned source difference":
+        lines += ["", "The complete source difference has zero executable method edits. [Pinned blobs](routing.json)"]
+    if primary := next((q for q in review["claims"] if q["role"].lower()=="intent"),None):
+        lines += ["",primary["statement"],""]
+        for side,r in primary["sides"].items():
+            if "observed" in r:
+                lines.append(f"- {side} · `{json.dumps(r['observed'],ensure_ascii=False)}`. [Original observation]({r['receipt']})")
+    for row in review["routing"]["rows"]:
+        if edits := row.get("changedDocumentation"):
+            lines += ["","Changed contract","","```diff",*edits,"```"]
+    for q in review["claims"]:
+        if q["formal"]:
+            for side,f in q["formal"].items():
+                lines.append(f"- {q['id']} · {side} · strict {f['status']}. {f.get('firstOperation','')} [Bounded receipt]({f['receipt']})")
     lines += ["", "[Source routing](routing.json) · [Registration](plan.json) · "
               f"[Predecessor]({review['previousReport']})", "",
               "## Registered evidence", "", "| Population and question | Evidence | Paired verdict | Strict proof |",
@@ -172,8 +200,23 @@ def render(review):
             label = f"[{label}]({q['pairedReceipt']})"
         strict = ", ".join(f"[{side} {f['status']}]({f['receipt']})" for side,f in q["formal"].items()) or "—"
         lines.append(f"| {q['population']} · {q['id']} | {q['evidenceClass']} | {label} | {strict} |")
+    if review["attempts"]:
+        lines += ["", "## Fresh measurements", ""]
+        for q in review["claims"]:
+            if obs := q.get("freshObservation"):
+                lines.append(f"- {q['id']} · {obs['status']} on the two registered inputs. [Original JVM observations]({obs['receipt']})")
+        if reached := review.get("implementationReach"):
+            for side,samples in reached["sides"].items():
+                methods = sorted({h["method"] for sample in samples for h in sample["entries"]})
+                lines.append(f"- {side} · "+(", ".join(f"`{m}`" for m in methods) or "no selected entry witnessed")+
+                             f". [Plain and instrumented executions]({reached['receipt']})")
+        for attempt in review["attempts"]:
+            if attempt.get("firstBlocker"):
+                lines.append(f"- Job `{attempt['job']}` · {attempt['firstBlocker']}")
     lines += ["", f"This assessment reopened {len(review['priorAttempts'])} original job receipts. "
               f"The parent is `{review['revisions']['parent']}` and the landed revision is `{review['revisions']['fix']}`.", ""]
+    if review.get("evidenceNotes"):
+        lines += ["[Scope and remaining obligations](evidence-notes.md)", ""]
     return "\n".join(lines)
 
 
@@ -183,8 +226,8 @@ def paired_formal(claim, formal):
         return False
     left, right = formal["parent"], formal["fix"]
     return (all(f.get("status") == "established" and f.get("receipt") for f in (left,right))
-            and all(k in left and k in right and left[k] == right[k] for k in ("assert","assume","bounds"))
-            and bool(left["assert"]) and bool(left["bounds"]))
+            and all(k in left and k in right and left[k] == right[k] for k in ("assert","assume","bounds","checkedEntry"))
+            and bool(left["checkedEntry"]) and bool(left["assert"]) and bool(left["bounds"]))
 
 
 def live_summary(review, routing):
@@ -215,6 +258,7 @@ def live_summary(review, routing):
 def rollup(root, members):
     """One disposition per submission position, and one qualified question per pair, generation and domain."""
     positions, questions, previous, jobs = [], {}, {}, {}
+    selected_generations = {}
     for index, member in enumerate(members, 1):
         if member["position"] != index:
             raise project_pr.Problem("the input position list is incomplete or out of order")
@@ -236,12 +280,20 @@ def rollup(root, members):
         for q in data:
             key = (pair["url"],pair["before"],pair["after"],q["id"],q["domain"],
                    project_routing.digest(q.get("expected")))
-            questions[key] = {"case":member["case"],**q}
+            order = (pair.get("submittedAt",""),member["case"])
+            if key not in selected_generations or order >= selected_generations[key]:
+                selected_generations[key] = order
+                questions[key] = {"case":member["case"],**q}
     populations = {}
+    by_method, by_subject, relations = Counter(), Counter(), Counter()
     formal = Counter()
     for q in questions.values():
         group = populations.setdefault(q["population"],Counter())
         group[q["verdict"]] += 1
+        if q["population"] == "original":
+            by_method[q["evidenceClass"]] += 1
+            by_subject[q["subject"]] += 1
+            relations[q.get("expectedRelation","unknown")] += 1
         if q["subject"] != "shipped-runtime" or q["role"].lower() == "control":
             continue
         for side, f in q["formal"].items():
@@ -250,7 +302,13 @@ def rollup(root, members):
         if q["pairedFormal"]:
             formal["paired"] += 1
     return {"schema":"project-routing-rollup/v1","received":len(members),"positions":positions,
-            "classified":sum(row["route"] != "unknown" for row in positions),"questions":list(questions.values()),
+            "classified":sum(row["route"] not in ("unknown","open") for row in positions),
+            "scopedOutOfRuntimeProof":sum(bool(row["subjects"]) and all(s in ("documentation","ci-build","repository-test",
+            "published-test-tooling") for s in row["subjects"]) for row in positions),
+            "unresolvedOrBlocked":sum(row["route"] in ("unknown","open") or row["state"] == "blocked" for row in positions),
+            "primaryOutcomes":dict(Counter(row["primary"] for row in positions)),
+            "originalQuestionEvidence":dict(by_method),"originalQuestionSubjects":dict(by_subject),
+            "originalExpectedRelations":dict(relations),"questions":list(questions.values()),
             "populations":{k:dict(v) for k,v in populations.items()},"strictProductProofs":{
             k:formal[k] for k in ("parent","fix","paired")},"priorJobs":dict(Counter(previous.values())),
             "assessmentJobs":dict(Counter(jobs.values()))}

@@ -137,6 +137,10 @@ def run_public(plan, handoff, task, asset, out, work, result):
     comparison = load(asset / "comparison.json")
     if comparison["revisions"] != handoff["revisions"] or comparison["source"].lower() != handoff["url"]:
         raise Problem("public caller registration belongs to a different comparison")
+    if result.get("roleAdmission",{}).get("blocked"):
+        eligible = set(result["roleAdmission"]["eligible"])
+        comparison["questions"] = [q for q in comparison["questions"] if q["id"] in eligible]
+        write(out/"selected-comparison.json", comparison)
     write(case / "comparison.json", comparison)
     jdk = Path(handoff["jdk"]["path"]).expanduser()
     release = digest((jdk / "release").read_bytes())
@@ -204,7 +208,8 @@ def run_public(plan, handoff, task, asset, out, work, result):
     result.update(classpath=bound, observations="observations.json", jdk=runtime_jdk.release(jdk)["JAVA_VERSION"])
     result["rows"] = [{"claim": row["id"], "kind": "finite", "side": row["side"], "outcome": row["outcome"]}
                       for deployment in measured["deployments"].values() for row in deployment["observations"]]
-    if spec := plan["route"].get("formalAttempt"):
+    spec = plan["route"].get("formalAttempt")
+    if spec and spec["claim"] not in result.get("roleAdmission",{}).get("blocked",{}):
         run_native_attempt(spec, asset, jdk, cache, bound["pins"], work, out, result)
 
 
@@ -275,9 +280,18 @@ def main(directory):
               "planSha256": digest((directory / "plan.json").read_bytes()),
               "handoffSha256": digest((directory / "handoff.json").read_bytes()), "rows": []}
     try:
+        if pair.get("routingSha256"):
+            from project_environment import admission
+            gate = admission(ROOT, pair, plan, handoff)
+            result["roleAdmission"] = gate
+            if not gate["eligible"]:
+                raise Problem(next(iter(gate["blocked"].values()), "all registered questions are blocked"))
+            plan = {**plan,"claims":[q for q in plan["claims"] if q["id"] in gate["eligible"]]}
         with tempfile.TemporaryDirectory(prefix="project-proof-") as tmp:
             worker = {"numbered-target": run_targets, "public-comparison": run_public}[plan["route"]["kind"]]
             worker(plan, handoff, task, asset, out, Path(tmp), result)
+            for ident, reason in result.get("roleAdmission",{}).get("blocked",{}).items():
+                result["rows"].extend({"claim":ident,"side":side,"kind":"open","blocker":reason} for side in revisions)
     except (Problem, ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
         result["blocker"] = str(exc)
         raise

@@ -104,8 +104,12 @@ def finite(directory, row, plan, raw, observations):
             "observation": row["outcome"], "receipt": f"runs/{raw['job']}/observations.json"}
 
 
-def current_public_caller(root, asset, observations, revision):
+def current_public_caller(root, asset, observations, revision, selected=None):
     registered = {**observations["inputs"], "comparison.json": observations["comparisonSha256"]}
+    if selected is not None:
+        if digest(selected.read_bytes()) != observations["comparisonSha256"]:
+            raise Problem("the selected caller histories differ from their registered bytes")
+        registered.pop("comparison.json")
     current = True
     for name, sha in registered.items():
         path = within(asset, name)
@@ -173,6 +177,26 @@ def paired_claims(root, path, directory, plan, raw, observations, registration=N
     return results
 
 
+def linkage_stops(out, registration, observations):
+    """A shared unexpected linkage failure on the independent control leaves that deployment unmeasured."""
+    err = {"java.lang.NoClassDefFoundError","java.lang.UnsupportedClassVersionError","java.lang.NoSuchMethodError",
+           "java.lang.IncompatibleClassChangeError","java.lang.UnsatisfiedLinkError"}
+    claims = {c["id"]:c for c in registration.get("claims",[])}
+    stops = {}
+    for side in ("parent","fix"):
+        rows = [r for deploy in observations.get("deployments",{}).values() for r in deploy["observations"] if r["side"]==side]
+        if not rows or not any(claims.get(r["id"],{}).get("role","").lower()=="control" for r in rows):
+            continue
+        failures = {r["outcome"].get("throws") for r in rows}
+        if len(failures) != 1 or not failures <= err:
+            continue
+        failure = next(iter(failures))
+        if all(claims.get(r["id"],{}).get("expected",{}).get(side,{}).get("throws") != failure for r in rows):
+            stops[side] = {"operation":"link the original public caller and its unchanged control","exception":failure,
+                           "evidence":f"runs/{out.name}/observations.json"}
+    return stops
+
+
 def earlier_stops(root, directory, path, raw, revision):
     """Recover a superseded attempt's diagnostics from its own registration and physical observations."""
     if not path.is_file() or not raw.get("observations"):
@@ -203,7 +227,10 @@ def collect(root, pair, view):
         import project_assessment
         if not routing or not pair.get("assessment"):
             raise Problem("prior evidence requires a separately registered reassessment")
-        return project_assessment.collect(root, pair, plan, routing, view)
+        reviewed = project_assessment.collect(root, pair, plan, routing, view)
+        from project_observations import attach
+        attach(root, pair, reviewed, view)
+        return reviewed
     if routing and routing["decision"] == "scope":
         if handoff != project_routing.source_handoff(directory, pair):
             raise Problem("the source handoff must match this assessment and its pinned trees")
@@ -237,6 +264,8 @@ def collect(root, pair, view):
         attempt.update(status=receipt["status"], execution=receipt.get("execution"), fulfillment=receipt.get("fulfillment"),
                        sourceCommit=receipt["sourceCommit"], finishedAt=receipt["finishedAt"], receiptSha256=digest(evidence.raw),
                        specification=relative(root / receipt["job"]["path"], directory))
+        if routing:
+            attempt["wallSeconds"] = (receipt.get("usage") or {}).get("wallSeconds")
         prefix = (folder(pair) / "runs" / job).as_posix() + "/"
         for name in evidence.outputs:
             if name.startswith(prefix):
@@ -263,6 +292,14 @@ def collect(root, pair, view):
             attempt["changePlan"] = relative(change_path, directory)
         if raw.get("job") != job or raw["url"] != pair["url"] or raw["revisions"] != plan["revisions"]:
             raise Problem("the collected job output belongs to a different project comparison")
+        ops = {}
+        if routing and raw.get("observations") and (out/"observations.json").is_file():
+            registered = job_setup.shown(receipt["sourceCommit"],str(folder(pair)/"plan.json"))
+            if registered and digest(registered) == raw["planSha256"]:
+                ops = linkage_stops(out,json.loads(registered),load(out/"observations.json"))
+                if ops:
+                    attempt["operationalStops"] = ops
+                    attempt["blocker"] = next(iter(ops.values()))["exception"]+" during the original caller and its control"
         if (raw["planSha256"] != digest((directory / "plan.json").read_bytes()) or not handoff
                 or raw["handoffSha256"] != digest((directory / "handoff.json").read_bytes())):
             if not attempt.get("blocker"):
@@ -285,7 +322,19 @@ def collect(root, pair, view):
             runtime = load(out / "runtime.json")
             if observations["runtimeSha256"] != digest((out / "runtime.json").read_bytes()):
                 raise Problem("finite JVM observations do not bind the executed runtime")
-            if not current_public_caller(root, asset, observations, receipt["sourceCommit"]):
+            selected = None
+            if gate := raw.get("roleAdmission"):
+                from project_environment import admission
+                if gate != admission(root,pair,plan,handoff):
+                    raise Problem("the admitted questions differ from their registered environment requirements")
+                if gate["blocked"]:
+                    selected = out/"selected-comparison.json"
+                    original = load(asset/"comparison.json")
+                    if load(selected) != {**original,"questions":[q for q in original["questions"] if q["id"] in gate["eligible"]]}:
+                        raise Problem("the subset measured is not the exact admitted set of original questions")
+                    if any(row["kind"] != "open" and row["claim"] not in gate["eligible"] for row in raw["rows"]):
+                        raise Problem("an environment-blocked question cannot contribute evidence")
+            if not current_public_caller(root, asset, observations, receipt["sourceCommit"], selected):
                 attempt["previousRegistration"] = "earlier caller or finite comparison, verified at the original job revision"
                 attempt["openPairedClaims"] = earlier_stops(root, directory, change_path, raw, receipt["sourceCommit"])
                 if first_useful is None:
@@ -329,7 +378,11 @@ def collect(root, pair, view):
         if raw.get("inventory"):
             inventory = {**load(out / "inventory.json"), "receipt": relative(out / "inventory.json", directory)}
         for row in raw["rows"]:
-            if row["kind"] == "target":
+            if row["kind"] == "finite" and row["side"] in ops:
+                stop = ops[row["side"]]
+                answer = {"claim":row["claim"],"side":row["side"],"kind":"open","conclusion":"operational failure",
+                          "blocker":stop["exception"],"receipt":stop["evidence"]}
+            elif row["kind"] == "target":
                 answer = verify_target(directory, row, plan, handoff, job)
             elif row["kind"] == "caller-target":
                 from project_caller_qualification import qualify
@@ -408,6 +461,8 @@ def render(review):
         return project_routing.render_source(review)
     primary = next((c for c in review["claims"] if c["role"].lower() == "intent"), None)
     lines = ["# Proof Workflow review", "", review["summary"], ""]
+    if review.get("previousAssessment"):
+        lines += [f"[Previous assessment]({review['previousAssessment']})", ""]
     if review.get("qualifiedQuestions"):
         lines += [f"**Primary intent — {review['primaryOutcome']}.** {review['limitation']}", "",
                   "| Subject | Registered method |", "|---|---|"]
@@ -548,9 +603,29 @@ def render(review):
 
 
 def publish(root, pair, view):
+    if not pair.get("routingSha256"):
+        return publish_current(root, pair, view)
+    from assembly_records import collector_lock
+    lock = root / "verification/.state/project-reviews" / digest(str(folder(pair)).encode())
+    with collector_lock(lock):
+        return publish_current(root, pair, view)
+
+
+def publish_current(root, pair, view):
     directory = root / folder(pair)
     review = collect(root, pair, view)
     plan = load(directory / "plan.json")
+    if pair.get("routingSha256"):
+        review["planSha256"] = digest((directory / "plan.json").read_bytes())
+        review["assessment"] = pair.get("assessment")
+        if pair.get("previousReport") and not review.get("reuse") and not review.get("sourceEvidence"):
+            review["previousAssessment"] = relative(within(root,pair["previousReport"]),directory)
+        prior = load(directory / "review.json") if (directory / "review.json").is_file() else {}
+        if prior.get("planSha256") == review["planSha256"] and prior.get("assessment") == review["assessment"]:
+            current = {a["job"]:a.get("receiptSha256") for a in review["attempts"]}
+            if any(a.get("receiptSha256") and current.get(a["job"]) != a["receiptSha256"] for a in prior.get("attempts", [])):
+                raise Problem("the collector view predates a published receipt for this assessment")
+
     if (directory / "handoff.json").is_file():
         original = load(directory / "handoff.json").get("originalSetup")
         if original:
@@ -600,6 +675,9 @@ def publish(root, pair, view):
         import project_assessment
         routing = project_routing.checked(directory, pair)
         review.update(project_assessment.live_summary(review, routing))
+        if (directory/"handoff.json").is_file() and plan.get("environments"):
+            import project_environment
+            review["environmentAdmission"] = project_environment.admission(root,pair,plan,load(directory/"handoff.json"))
         review["limitation"] = next(iter(plan.get("limitations", [])),
                                    next((q["firstOperation"] for q in review["qualifiedQuestions"] if q["firstOperation"]),
                                         "The evidence covers the registered inputs and environments."))

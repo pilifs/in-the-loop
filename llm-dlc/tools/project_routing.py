@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import difflib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
@@ -253,6 +254,11 @@ def checked(directory, pair):
     if (digest(decision) != pair["routingSha256"] or decision.get("schema") != "project-routing/v1"
             or decision.get("url") != pair["url"] or decision.get("revisions") != {"parent": pair["before"], "fix": pair["after"]}):
         raise project_pr.Problem("the routing decision differs from its pinned comparison")
+    if decision.get("supersedes"):
+        prior = json.loads((directory/"routing-before.json").read_bytes())
+        correction = json.loads((directory/"routing-correction.json").read_bytes())
+        if amend(prior,correction) != decision:
+            raise project_pr.Problem("the corrected source decision differs from its registered basis")
     return decision
 
 
@@ -267,6 +273,12 @@ def source_handoff(directory, pair):
                   "inventorySource": "GitHub Git trees"}
     else:
         replay = assess(pair, decision["auditRequested"])
+    if decision.get("supersedes"):
+        prior = json.loads((directory / "routing-before.json").read_bytes())
+        correction = json.loads((directory / "routing-correction.json").read_bytes())
+        if replay != prior:
+            raise project_pr.Problem("the superseded classification no longer matches the pinned trees")
+        replay = amend(prior, correction)
     if replay != decision:
         raise project_pr.Problem("the pinned tree and source blobs do not reproduce the registered scope")
     return {"schema": "project-source-handoff/v1", "url": pair["url"], "revisions": decision["revisions"],
@@ -284,7 +296,8 @@ def source_plan(pair, decision):
 def source_report(pair, plan, decision, handoff):
     return {"schema": "project-pr-review/v1", "workflow": "Proof Workflow", "url": pair["url"], "kind": pair["kind"],
             "state": "reported", "summary": plan["summary"], "revisions": decision["revisions"],
-            "compare": pair["compare"], "assessment": pair.get("assessment"), "previousReport": pair.get("previousReport"),
+            "compare": pair["compare"], "assessment": pair.get("assessment"), "previousReport": (
+                os.path.relpath(pair["previousReport"],project_pr.folder(pair)) if pair.get("previousReport") else None),
             "routing": decision, "sourceEvidence": handoff, "claims": [], "attempts": [], "setup": None,
             "metrics": {"scopedSources": len(decision["rows"]), "behavioralClaims": 0, "proofAdmissions": 0,
                         "newSetupTasks": 0, "maintainerQuestions": 0, "pairedProductProofs": 0},
@@ -307,6 +320,8 @@ def render_source(review):
               "", "The complete pinned tree difference supports this disposition. The watcher admitted zero upstream builds "
               "and zero proof jobs.", "", "[Pinned tree and blob evidence](routing.json) · [Source handoff](handoff.json) · "
               "[Registered scope](plan.json)"]
+    if review.get("previousReport"):
+        lines += ["",f"[Previous assessment]({review['previousReport']})"]
     return "\n".join(lines) + "\n"
 
 
@@ -314,8 +329,15 @@ def pinned_list(source):
     rows = json.loads(Path(source).read_bytes())
     if not isinstance(rows, list) or not rows:
         raise project_pr.Problem("supply an ordered list of URL, before and after records")
-    return [{"url": project_pr.canonical(row["url"]), "before": project_pr.sha(row["before"], "parent"),
-             "after": project_pr.sha(row["after"], "landed revision")} for row in rows]
+    pins = []
+    for row in rows:
+        url = project_pr.canonical(row["url"])
+        if isinstance(row.get("blocker"),str) and row["blocker"].strip():
+            pins.append({"url":url,"blocker":row["blocker"]})
+        else:
+            pins.append({"url":url,"before":project_pr.sha(row["before"],"parent"),
+                         "after":project_pr.sha(row["after"],"landed revision")})
+    return pins
 
 
 def isolated_decision(packet):
@@ -337,8 +359,9 @@ def isolated_decision(packet):
 def generation_batch(pairs, *, isolated=False):
     positions = []
     for position, pair in enumerate(pairs, 1):
-        packet = tree_packet(pair, mirror_for(pair))
-        remote = bool(packet.get("unknown"))
+        packet = ({"url":pair["url"],"revisions":{"parent":None,"fix":None},"trees":{},"files":[],"packaging":{},
+                   "unknown":pair["blocker"]} if pair.get("blocker") else tree_packet(pair, mirror_for(pair)))
+        remote = bool(packet.get("unknown")) and not pair.get("blocker")
         if remote:
             import project_remote_source
             packet = project_remote_source.inventory(pair, project_pr.github)
@@ -351,3 +374,42 @@ def generation_batch(pairs, *, isolated=False):
             "author": {"implementationSha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                        "input": "pinned source and packaging", "isolated": isolated,
                        "projectHintsRead": False, "priorPlansRead": False}}
+
+
+def amend(decision, correction):
+    """A generation author can revise a subject with pinned evidence; each revision owns a new assessment."""
+    if (correction.get("schema") != "project-routing-correction/v1" or correction.get("url") != decision["url"]
+            or correction.get("revisions") != decision["revisions"] or correction.get("supersedes") != digest(decision)
+            or not correction.get("by") or not correction.get("reason") or not decision["complete"]):
+        raise project_pr.Problem("the correction needs the complete pinned decision, its author and its basis")
+    replacement = json.loads(json.dumps(decision))
+    by_id = {row["id"]:row for row in replacement["rows"]}
+    revised = set()
+    for proposal in correction.get("rows", []):
+        ident = proposal.get("id")
+        if ident not in by_id or ident in revised:
+            raise project_pr.Problem("a correction must select each modified subject exactly once")
+        row = by_id[ident]
+        evidence = {(f["side"], f["path"], f["blob"]) for f in row["files"]}
+        for f in row["files"]:
+            if module := f.get("module"):
+                evidence.add((f["side"], module["path"], module["blob"]))
+        basis = proposal.get("basis", {})
+        if (basis.get("side"),basis.get("path"),basis.get("blob")) not in evidence:
+            raise project_pr.Problem("the correction's basis is outside this pinned subject")
+        kind = proposal.get("subject")
+        if kind not in SUBJECTS or not proposal.get("question"):
+            raise project_pr.Problem("name the corrected subject and its primary question")
+        consumer, method, route, need = SUBJECTS[kind]
+        if route == "scope" and row["decision"] != "scope":
+            # The source classifier could not establish this scope. A packaging or artifact check can do so.
+            method, route, need = "artifact-check","focused","verify the proposed source scope against the packaged artifacts"
+        row.update(subject=kind, consumer=proposal.get("consumer") or consumer, method=method, decision=route,
+                   minimumInput=need, question=proposal["question"], rationale=[correction["reason"]], correctionBasis=basis)
+        revised.add(ident)
+    if not revised:
+        raise project_pr.Problem("the correction selects no subject")
+    routes = {row["decision"] for row in replacement["rows"]}
+    replacement["decision"] = next(r for r in ("build-proof","focused","open","scope") if r in routes)
+    replacement.update(supersedes=digest(decision),decidedBy=correction["by"],correctionSha256=digest(correction))
+    return replacement

@@ -81,6 +81,11 @@
   },
   "previousReport": "../../review.md",
   "primaryOutcome": "established",
+  "changedExecutableMethods": {
+    "count": null,
+    "basis": "unknown",
+    "evidence": "../../review.json"
+  },
   "claims": [
     {
       "id": "q1",
@@ -93,6 +98,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
@@ -104,18 +111,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json",
+          "observed": {
+            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json",
+          "observed": {
+            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/89ce25a974f78ff5e2941ee45b555fae28784bb59e712be2ec0c90d6da9505c6.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce"
+      }
     },
     {
       "id": "q2",
@@ -128,6 +152,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
@@ -139,18 +165,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json",
+          "observed": {
+            "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json",
+          "observed": {
+            "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/887286a6f386f4b80e4559cd7cb839c784cdf8a2f22d9e9c1a6b77ad5a2f7df3.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce"
+      }
     },
     {
       "id": "q3",
@@ -163,6 +206,8 @@
       "control": "Independent expected readback: Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent.",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
@@ -174,18 +219,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json",
+          "observed": {
+            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json",
+          "observed": {
+            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/1a4340da8e56e0a803c23c8a242a794fa843077c179149d57d65fc8347dd7896.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "Independent expected readback: Zero follows the unchanged lazy unsized factory, which the public builder documents as semantically equivalent.",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce"
+      }
     },
     {
       "id": "q4",
@@ -198,6 +260,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
@@ -209,18 +273,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json",
+          "observed": {
+            "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/observations.json",
+          "observed": {
+            "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8920-ae690092/change-plan/receipts/57d9566858937030c1a989b269b690ba20d323a12467f93bcb822b635e2ab19d.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce"
+      }
     },
     {
       "id": "general",
@@ -232,7 +313,9 @@
       "falsifier": "An in-domain caller observation contradicting the public contract.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -252,7 +335,30 @@
     }
   ],
   "priorQuestions": [],
-  "attempts": [],
+  "attempts": [
+    {
+      "job": "20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "sourceCommit": "30b53736def074c7837bcd1efea4e4f3eced456c",
+      "receiptSha256": "808d82a8fc0f47611abd18a3479c0241f986187e346f7f213cbf7e5a4595e2dd",
+      "wallSeconds": 4.9,
+      "previousRegistration": true,
+      "firstBlocker": {
+        "operation": "bind actual method entry to loaded original bytes and compare the uninstrumented result",
+        "reason": "the traced and plain JVM caller returned different values"
+      }
+    },
+    {
+      "job": "20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "sourceCommit": "42879706e6ebd1779fd1e2eb8969b136b5b597ae",
+      "receiptSha256": "ebf9fb47df543d044d8940ac32fde79df7178c738b23670224db0b4469ea2e07",
+      "wallSeconds": 4.0,
+      "evidence": "runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/measurement.json"
+    }
+  ],
   "priorAttempts": [
     {
       "job": "20261201-180000-java-pr-intake-2026-guava-8920-ae690092",
@@ -271,6 +377,147 @@
     "newSetupTasks": 0,
     "formalProductSides": {},
     "pairedProductProofs": 0,
-    "maintainerQuestions": 0
+    "maintainerQuestions": 0,
+    "freshMeasurements": 4
+  },
+  "implementationReach": {
+    "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8920-9bc2fcce/measurement.json",
+    "sides": {
+      "parent": [
+        {
+          "args": [
+            "1"
+          ],
+          "plain": "[A, B, C]|[A=1, A=3, B=2, C=4]",
+          "instrumented": "[A, B, C]|[A=1, A=3, B=2, C=4]",
+          "processDiagnostics": {
+            "plain": {
+              "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instrumented": {
+              "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "eventSha256": "32a03ea439be2145ac53cd4f051f5b760df80bd665897eaf6a29553d2d182354",
+          "originsSha256": "48bc397a8c9c1f019587e04917ba729cc8ccf44bfc1e0dbff203ebdb6dba8dcd",
+          "classBytesSha256": "d5a144b0fd89c9519f486be9f923566c0bf53f809a40921a8c86b7e45fe6c8f8",
+          "entries": [
+            {
+              "method": "com/google/common/collect/Platform#preservesInsertionOrderOnPutsMapWithExpectedSize(I)Ljava/util/Map;",
+              "callerBci": 15,
+              "caller": "com/google/common/collect/ImmutableMultimap$Builder#<init>(I)V",
+              "classSha256": "91f65a0a50d8152beba7ea37b370c071dee05e55897583b3fba9fd798ebdcdca",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "fd5c58cdd52c6a97bcee3f19f640d9a90c8d4a768bc0fc39558aba4d7557bb9d"
+              }
+            },
+            {
+              "method": "com/google/common/collect/Maps#newLinkedHashMapWithExpectedSize(I)Ljava/util/LinkedHashMap;",
+              "callerBci": 1,
+              "caller": "com/google/common/collect/Platform#preservesInsertionOrderOnPutsMapWithExpectedSize(I)Ljava/util/Map;",
+              "classSha256": "743d6e9e87f1ead0a1c7e7a7140dc69b9beec16ebaabeb46fa1e31a3b8c96e13",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "fd5c58cdd52c6a97bcee3f19f640d9a90c8d4a768bc0fc39558aba4d7557bb9d"
+              }
+            }
+          ]
+        },
+        {
+          "args": [
+            "3"
+          ],
+          "plain": "[A, B, C]|[A=1, A=3, B=2, C=4]",
+          "instrumented": "[A, B, C]|[A=1, A=3, B=2, C=4]",
+          "processDiagnostics": {
+            "plain": {
+              "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instrumented": {
+              "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "eventSha256": "776a6df1af06e421603435f0e54a3d5869e2e3d979dee4f2532936752c2f81a0",
+          "originsSha256": "d00f9d0c3f63c7e32c866037a28e75a6f9cfbbe420177d8ab81892f07fab35b3",
+          "classBytesSha256": "f0c4577251bbf1a5cf6daa65691ea64b791718b2a01f244968336047069280b5",
+          "entries": []
+        }
+      ],
+      "fix": [
+        {
+          "args": [
+            "1"
+          ],
+          "plain": "[A, B, C]|[A=1, A=3, B=2, C=4]",
+          "instrumented": "[A, B, C]|[A=1, A=3, B=2, C=4]",
+          "processDiagnostics": {
+            "plain": {
+              "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instrumented": {
+              "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "eventSha256": "2fffd649c1d6a0854b021a3b7092a34d977be99c6905098523a7ad31689a99ee",
+          "originsSha256": "014bf51a8a99b6bc1a193ad4053a2e9569f0c618ffdb27ce08b4acf91d9841b3",
+          "classBytesSha256": "131c98b14ced525c4aeb61514f46e300c069d24723b38f70717c4ca629db2ed9",
+          "entries": [
+            {
+              "method": "com/google/common/collect/Platform#preservesInsertionOrderOnPutsMapWithExpectedSize(I)Ljava/util/Map;",
+              "callerBci": 15,
+              "caller": "com/google/common/collect/ImmutableMultimap$Builder#<init>(I)V",
+              "classSha256": "fd296466aabc2f23defc2555d774693a73ec4c32e6f683aa01db7ce335489f34",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "251e9b6a978b022e2a02b5a35562fbd19f1abd5e81626dbc2a42225f125e2bf0"
+              }
+            },
+            {
+              "method": "com/google/common/collect/CompactHashMap#createWithExpectedSize(I)Lcom/google/common/collect/CompactHashMap;",
+              "callerBci": 1,
+              "caller": "com/google/common/collect/Platform#preservesInsertionOrderOnPutsMapWithExpectedSize(I)Ljava/util/Map;",
+              "classSha256": "c92d49716c3f50b2c833305f1b154b3b651e2668d9e0c32770a54b2cbaaafffb",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "251e9b6a978b022e2a02b5a35562fbd19f1abd5e81626dbc2a42225f125e2bf0"
+              }
+            }
+          ]
+        },
+        {
+          "args": [
+            "3"
+          ],
+          "plain": "[A, B, C]|[A=1, A=3, B=2, C=4]",
+          "instrumented": "[A, B, C]|[A=1, A=3, B=2, C=4]",
+          "processDiagnostics": {
+            "plain": {
+              "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "instrumented": {
+              "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "eventSha256": "a4a520993b4d163f915b8779d57c5c07da63ae22bb941ade5aa8562226a0371e",
+          "originsSha256": "426ee5217f302a3054a074d2a52962867f7ae6eee9b15c72493bf469f9e2d12a",
+          "classBytesSha256": "131c98b14ced525c4aeb61514f46e300c069d24723b38f70717c4ca629db2ed9",
+          "entries": []
+        }
+      ]
+    }
+  },
+  "planSha256": "a748592047bad08d8d6a746bb64318ec74850bbc1de5a4169a7ebd46fbf62375",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "3a6a3507a7fc961dda4e39345a726a693e6d9cbe192248dfd98ac3507197c787"
   }
 }

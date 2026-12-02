@@ -107,6 +107,11 @@
   },
   "previousReport": "../../review.md",
   "primaryOutcome": "established",
+  "changedExecutableMethods": {
+    "count": null,
+    "basis": "unknown",
+    "evidence": "../../review.json"
+  },
   "claims": [
     {
       "id": "q1",
@@ -119,6 +124,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "f3d2cee53d149ec9|f3d2cee53d149ec9"
@@ -130,18 +137,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json",
+          "observed": {
+            "return": "f3d2cee53d149ec9|f3d2cee53d149ec9"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json",
+          "observed": {
+            "return": "f3d2cee53d149ec9|f3d2cee53d149ec9"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/1402faa0be5e5ff643edb8cc9681e121184d162e2c2f65f65b453b7f8d6dc5e1.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018"
+      }
     },
     {
       "id": "q2",
@@ -154,6 +178,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "2493b47cc124f01c|2493b47cc124f01c"
@@ -165,18 +191,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json",
+          "observed": {
+            "return": "2493b47cc124f01c|2493b47cc124f01c"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json",
+          "observed": {
+            "return": "2493b47cc124f01c|2493b47cc124f01c"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/c43c54c07b3bacbbe6c03fd51ac5f10efdd63522e32f4e8df9180b7846bda960.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018"
+      }
     },
     {
       "id": "q3",
@@ -189,6 +232,8 @@
       "control": "Independent expected readback: The pinned simple-vector test supplies this literal. A four-byte input takes the shorter path.",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "8581389452482819506"
@@ -200,18 +245,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json",
+          "observed": {
+            "return": "8581389452482819506"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json",
+          "observed": {
+            "return": "8581389452482819506"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/ce33fc2c5d167b65b90341b75f7f593ef2c1a530ddc194f8ff0d160f5c9b7daf.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "Independent expected readback: The pinned simple-vector test supplies this literal. A four-byte input takes the shorter path.",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018"
+      }
     },
     {
       "id": "q4",
@@ -224,6 +286,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "f3d2cee53d149ec9|9|9|99"
@@ -235,18 +299,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json",
+          "observed": {
+            "return": "f3d2cee53d149ec9|9|9|99"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/observations.json",
+          "observed": {
+            "return": "f3d2cee53d149ec9|9|9|99"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8922-ca77531d/change-plan/receipts/763f28fa0756381a53b2bb3301ead10cef5ad3e410126e368b82117e6a15f826.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018"
+      }
     },
     {
       "id": "general",
@@ -258,7 +339,9 @@
       "falsifier": "An in-domain caller observation contradicting the public contract.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -278,7 +361,17 @@
     }
   ],
   "priorQuestions": [],
-  "attempts": [],
+  "attempts": [
+    {
+      "job": "20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "sourceCommit": "30b53736def074c7837bcd1efea4e4f3eced456c",
+      "receiptSha256": "77c72c4812aa2b2f536904d1989dbcc9e1ba6af2025e24cf1f88d68b307f750a",
+      "wallSeconds": 5.5,
+      "evidence": "runs/20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018/measurement.json"
+    }
+  ],
   "priorAttempts": [
     {
       "job": "20261201-180000-java-pr-intake-2026-guava-8922-ca77531d",
@@ -297,6 +390,147 @@
     "newSetupTasks": 0,
     "formalProductSides": {},
     "pairedProductProofs": 0,
-    "maintainerQuestions": 0
+    "maintainerQuestions": 0,
+    "freshMeasurements": 4
+  },
+  "implementationReach": {
+    "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8922-0bd29018/measurement.json",
+    "sides": {
+      "parent": [
+        {
+          "args": [
+            "1"
+          ],
+          "plain": "f3d2cee53d149ec9|f3d2cee53d149ec9",
+          "instrumented": "f3d2cee53d149ec9|f3d2cee53d149ec9",
+          "eventSha256": "ecf89752aacea12d6d444fd43aed3ffdb3280de1e4922613588787db31606773",
+          "originsSha256": "1e4198cf98f025c44ef7cf390d1cab7a585706c5b91d908c07cee17e5070e1e2",
+          "classBytesSha256": "9e6d416baafc4e4429bf902fcab1b3e44769351190de5b41e5aae6249c4fbabc",
+          "entries": [
+            {
+              "method": "com/google/common/hash/LittleEndianByteArray#load64([BI)J",
+              "callerBci": 19,
+              "caller": "com/google/common/hash/FarmHashFingerprint64#hashLength0to16([BII)J",
+              "classSha256": "4670de77b8f4f3a032413610cfb43aa5f5f0ea9f0b53d550a461a28b48a93109",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+              }
+            },
+            {
+              "method": "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes$1#getLongLittleEndian([BI)J",
+              "callerBci": 28,
+              "caller": "com/google/common/hash/LittleEndianByteArray#load64([BI)J",
+              "classSha256": "f2f195c372b3fbfce6d22a818bd0fc731d8eb9e0d8e2c7cc3925141242bc74a3",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+              }
+            },
+            {
+              "method": "com/google/common/hash/LittleEndianByteArray#load64([BI)J",
+              "callerBci": 35,
+              "caller": "com/google/common/hash/FarmHashFingerprint64#hashLength0to16([BII)J",
+              "classSha256": "4670de77b8f4f3a032413610cfb43aa5f5f0ea9f0b53d550a461a28b48a93109",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+              }
+            },
+            {
+              "method": "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes$1#getLongLittleEndian([BI)J",
+              "callerBci": 28,
+              "caller": "com/google/common/hash/LittleEndianByteArray#load64([BI)J",
+              "classSha256": "f2f195c372b3fbfce6d22a818bd0fc731d8eb9e0d8e2c7cc3925141242bc74a3",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+              }
+            }
+          ]
+        },
+        {
+          "args": [
+            "3"
+          ],
+          "plain": "8581389452482819506",
+          "instrumented": "8581389452482819506",
+          "eventSha256": "c758f1c4053dbc0ba80f3bac1da7e854f4eba6901b71f4bf0d5960a9c6fd6243",
+          "originsSha256": "82f7d974379c8acc4842c3cb6ca8264432092c9613d70fe0975bb57dd73aba54",
+          "classBytesSha256": "9e6d416baafc4e4429bf902fcab1b3e44769351190de5b41e5aae6249c4fbabc",
+          "entries": []
+        }
+      ],
+      "fix": [
+        {
+          "args": [
+            "1"
+          ],
+          "plain": "f3d2cee53d149ec9|f3d2cee53d149ec9",
+          "instrumented": "f3d2cee53d149ec9|f3d2cee53d149ec9",
+          "eventSha256": "ff9df8523c3022168449d4afece6c6e603caf14e9ac0d4bad6254da1f08613e1",
+          "originsSha256": "d974d0967c7d673d40bf9ec50b4f189ca528e3dd47795b21c02ae41e54aef484",
+          "classBytesSha256": "76ec4a30f88628e9b326191bbd2314f0cfba3fc52480ce2fc092f3536e182c23",
+          "entries": [
+            {
+              "method": "com/google/common/hash/LittleEndianByteArray#load64([BI)J",
+              "callerBci": 19,
+              "caller": "com/google/common/hash/FarmHashFingerprint64#hashLength0to16([BII)J",
+              "classSha256": "14ac93d1001d1be4b2857453c16a0310426fed1ae87f16e3104a13f24a8e3f1b",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "f92f13fd936beef1eb2ae480723b517ae84ebbcd74063f8625a4ba7a6d57947a"
+              }
+            },
+            {
+              "method": "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes$1#getLongLittleEndian([BI)J",
+              "callerBci": 5,
+              "caller": "com/google/common/hash/LittleEndianByteArray#load64([BI)J",
+              "classSha256": "029b2211c577112066db6ee47dbb7d6cff7b7865609bbf4d58728a074a87595b",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "f92f13fd936beef1eb2ae480723b517ae84ebbcd74063f8625a4ba7a6d57947a"
+              }
+            },
+            {
+              "method": "com/google/common/hash/LittleEndianByteArray#load64([BI)J",
+              "callerBci": 35,
+              "caller": "com/google/common/hash/FarmHashFingerprint64#hashLength0to16([BII)J",
+              "classSha256": "14ac93d1001d1be4b2857453c16a0310426fed1ae87f16e3104a13f24a8e3f1b",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "f92f13fd936beef1eb2ae480723b517ae84ebbcd74063f8625a4ba7a6d57947a"
+              }
+            },
+            {
+              "method": "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes$1#getLongLittleEndian([BI)J",
+              "callerBci": 5,
+              "caller": "com/google/common/hash/LittleEndianByteArray#load64([BI)J",
+              "classSha256": "029b2211c577112066db6ee47dbb7d6cff7b7865609bbf4d58728a074a87595b",
+              "provider": {
+                "providerIndex": 0,
+                "artifactSha256": "f92f13fd936beef1eb2ae480723b517ae84ebbcd74063f8625a4ba7a6d57947a"
+              }
+            }
+          ]
+        },
+        {
+          "args": [
+            "3"
+          ],
+          "plain": "8581389452482819506",
+          "instrumented": "8581389452482819506",
+          "eventSha256": "2a67bf25d37e948b9b11293dabbdcc84d7bd7b405f98780d60dad623265cacfa",
+          "originsSha256": "f738fac1d1534dbe18f4bbc3c0eeae7666a4ca7718da54599e5f1304c1c96647",
+          "classBytesSha256": "76ec4a30f88628e9b326191bbd2314f0cfba3fc52480ce2fc092f3536e182c23",
+          "entries": []
+        }
+      ]
+    }
+  },
+  "planSha256": "1cd6485799b7ae4b5e2134adf1ea1b05303893203bb75a69293779a819f21ded",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "1cb70a25b1aaa49bf96a2a77542b1a856f4175556aaf1739ae407e0e8b00b589"
   }
 }

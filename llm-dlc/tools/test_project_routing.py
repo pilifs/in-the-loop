@@ -40,6 +40,15 @@ class Routes(unittest.TestCase):
                             ('return "/*old*/";', 'return "/*new*/";'), (r"// \u000a int x;", "// doc")]:
             diff = change("src/main/java/C.java", left, right)
             self.assertEqual(routing.classify(packet(diff))["decision"], "build-proof")
+        scope = routing.classify(packet(DOC))
+        row = scope["rows"][0]
+        correction = {"schema":"project-routing-correction/v1","url":URL,"revisions":scope["revisions"],
+                 "supersedes":routing.digest(scope),"by":"reviewer","reason":"Check a released test consumer.",
+                 "rows":[{"id":row["id"],"subject":"published-test-tooling", "question":"What can the suite author observe?",
+                          "basis":{k:row["files"][0][k] for k in ("side","path","blob")}}]}
+        self.assertEqual(routing.amend(scope,correction)["decision"],"focused")
+        with self.assertRaisesRegex(project_pr.Problem,"outside this pinned subject"):
+            routing.amend(scope,{**correction,"rows":[{**correction["rows"][0],"basis":{"blob":"changed"}}]})
         files = packet(DOC, change("src/main/resources/README.md", "a", "b"),
                        change("src/test/java/T.java", "old()", "new()"), change("pom.xml", "a", "b"))
         decision = routing.classify(files)
@@ -47,6 +56,24 @@ class Routes(unittest.TestCase):
         self.assertEqual({r["subject"] for r in decision["rows"]},
                          {"documentation", "shipped-resource", "repository-test", "ci-build"})
         self.assertEqual(routing.classify(packet(DOC), audit=True)["decision"], "focused")
+        import setup
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        url_list = root/"input.md"
+        url_list.write_text(URL+"\n")
+        (root/"brief.md").write_text("# Frozen documentation scope\n\n"+URL+"\n")
+        routing_file = root/"brief.routing.json"
+        aggregate = {"schema":"project-generation-routing/v1","positions":[
+            {"position":1,"url":URL,"revisions":scope["revisions"],"routing":scope,"routingSha256":routing.digest(scope)}]}
+        routing_file.write_text(json.dumps(aggregate))
+        entry = {"name":"aggregate","source":str(url_list),"copy":"input.md","brief":"brief.md","routingFile":"brief.routing.json",
+                 "pullRequests":["example/library#1"],"done":[],"runs":{}}
+        with patch.object(brief_queue,"commit"), patch.object(routing,"tree_packet",return_value=packet(DOC)):
+            brief_queue.written_brief(root,{"entries":[entry]},entry)
+        self.assertEqual(entry["disposition"],"pinned-source")
+        with patch.object(setup,"ROOT",root):
+            routes = setup.routed_tasks({"routingIndex":{"path":"brief.routing.json","sha256":project_evidence.digest(routing_file.read_bytes())}})
+        self.assertIn("no setup task",setup.routing_stop(routes,{"pullRequest":URL,"revisions":scope["revisions"]},{"name":"test"}))
+
 
     def test_missing_inventory_and_rename_cannot_conclude_documentation(self):
         missing = routing.classify({**packet(), "unknown": "pin the parent tree"})
@@ -100,6 +127,12 @@ class Routes(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem, "exact routing"):
             project_review.publish(root, new, {"jobs": []})
         self.assertEqual(saved, (base / "review.json").read_bytes())
+        previous = json.loads(saved)
+        previous["attempts"] = [{"job":"completed-job","receiptSha256":"sealed"}]
+        (base/"review.json").write_text(json.dumps(previous))
+        with self.assertRaisesRegex(project_pr.Problem,"predates a published receipt"):
+            project_review.publish(root,original,{"jobs":[]})
+        self.assertEqual(json.loads((base/"review.json").read_bytes())["attempts"],previous["attempts"])
 
     def test_role_specific_jdk_flavor_and_paired_qualification(self):
         import project_assessment
@@ -116,13 +149,19 @@ class Routes(unittest.TestCase):
         req = {"task":"runtime","match":"exact","version":"17.0.10+7",
                "artifacts":{side:{"android.jar":side} for side in revisions}}
         self.assertIn("observation",project_environment.qualify(root,PAIR,{"environments":{"observation":req}},deployment))
+        scoped = {"environments":{"observation":{**req,"version":"17.0.21+9"}},
+                  "claims":[{"id":"target","control":"stable","requiresRoles":["observation"]},
+                            {"id":"stable","requiresRoles":[]}]}
+        gate = project_environment.admission(root,PAIR,scoped,deployment)
+        self.assertEqual(gate["eligible"],["stable"])
+        self.assertIn("target",gate["blocked"])
         with self.assertRaisesRegex(project_pr.Problem,"prepared 17.0.10"):
             project_environment.qualify(root,PAIR,{"environments":{"observation":{**req,"version":"17.0.21+9"}}},deployment)
         wrong = {**req,"artifacts":{side:{"jre.jar":side} for side in revisions}}
         with self.assertRaisesRegex(project_pr.Problem,"artifact or flavor"):
             project_environment.qualify(root,PAIR,{"environments":{"observation":wrong}},deployment)
         registered = {"formalRelation":"same-property","role":"preservation"}
-        proof = {"receipt":"original-receipt","bounds":{"unwind":32},"assert":"result","assume":"valid","status":"established"}
+        proof = {"receipt":"original-receipt","bounds":{"unwind":32},"assert":"result","assume":"valid","checkedEntry":"Caller#observe(I)Z","status":"established"}
         self.assertFalse(project_assessment.paired_formal(registered,{"fix":proof}))
         self.assertFalse(project_assessment.paired_formal(registered,{"fix":proof,"parent":{**proof,"bounds":{"unwind":4}}}))
         self.assertFalse(project_assessment.paired_formal({"formalRelation":"difference"},{"fix":proof,"parent":proof}))

@@ -69,6 +69,11 @@
   },
   "previousReport": "../../review.md",
   "primaryOutcome": "established",
+  "changedExecutableMethods": {
+    "count": null,
+    "basis": "unknown",
+    "evidence": "../../review.json"
+  },
   "claims": [
     {
       "id": "q1",
@@ -81,6 +86,8 @@
       "control": "q3",
       "subject": "ci-build",
       "evidenceClass": "configuration check",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "DEVELOCITY_ACCESS_KEY|25"
@@ -92,18 +99,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json",
+          "observed": {
+            "return": "DEVELOCITY_ACCESS_KEY|25"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json",
+          "observed": {
+            "return": "absent|25"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/f18c797d4205896cc436c5caac38676d8bfe37c702e1c078f1371f6cc42cb677.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "configuration check",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c"
+      }
     },
     {
       "id": "q2",
@@ -116,6 +140,8 @@
       "control": "q3",
       "subject": "ci-build",
       "evidenceClass": "configuration check",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "DEVELOCITY_ACCESS_KEY|17"
@@ -127,18 +153,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json",
+          "observed": {
+            "return": "DEVELOCITY_ACCESS_KEY|17"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json",
+          "observed": {
+            "return": "absent|17"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/479afd745bcac59722f8e6d9513d111d33517b40b6c1e1d2363cb11592577f9b.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "configuration check",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c"
+      }
     },
     {
       "id": "q3",
@@ -151,6 +194,8 @@
       "control": "Independent expected readback: The validation job has its own setup for the compile-and-check step and explicitly selects its scan mode.",
       "subject": "ci-build",
       "evidenceClass": "configuration check",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "DEVELOCITY_ACCESS_KEY|25"
@@ -162,18 +207,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json",
+          "observed": {
+            "return": "DEVELOCITY_ACCESS_KEY|25"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json",
+          "observed": {
+            "return": "DEVELOCITY_ACCESS_KEY|25"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/24aeebefa74203e6c21a9be91546211c98a1696174125d2cd176581c21755995.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "configuration check",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "Independent expected readback: The validation job has its own setup for the compile-and-check step and explicitly selects its scan mode.",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c"
+      }
     },
     {
       "id": "q4",
@@ -186,6 +248,8 @@
       "control": "q3",
       "subject": "ci-build",
       "evidenceClass": "configuration check",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
@@ -197,18 +261,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json",
+          "observed": {
+            "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json",
+          "observed": {
+            "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/9bcde7703f6dfb76e997c7e9ae00367441f7fe9a0fa1cdc5f31a28df957d8998.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "configuration check",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c"
+      }
     },
     {
       "id": "q5",
@@ -221,6 +302,8 @@
       "control": "q3",
       "subject": "ci-build",
       "evidenceClass": "configuration check",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
       "expected": {
         "parent": {
           "return": "pages=1|[build-scan-25-noflaky-nonew]"
@@ -232,18 +315,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json",
+          "observed": {
+            "return": "pages=1|[build-scan-25-noflaky-nonew]"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/observations.json",
+          "observed": {
+            "return": "pages=1|[build-scan-25-noflaky-nonew]"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af/change-plan/receipts/3425b317d090d93aa33ddf35663dc14d9ac3e8fa538bc74600860790dd053740.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "configuration check",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c"
+      }
     },
     {
       "id": "general",
@@ -255,7 +355,9 @@
       "falsifier": "An in-domain caller observation contradicting the public contract.",
       "control": "q3",
       "subject": "ci-build",
-      "evidenceClass": "configuration check",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -275,7 +377,17 @@
     }
   ],
   "priorQuestions": [],
-  "attempts": [],
+  "attempts": [
+    {
+      "job": "20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "sourceCommit": "30b53736def074c7837bcd1efea4e4f3eced456c",
+      "receiptSha256": "8ffdb59dee963812e8a24526d89d26956518d3ed124c4b86c74c40ad556ec821",
+      "wallSeconds": 3.4,
+      "evidence": "runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/measurement.json"
+    }
+  ],
   "priorAttempts": [
     {
       "job": "20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af",
@@ -294,6 +406,12 @@
     "newSetupTasks": 0,
     "formalProductSides": {},
     "pairedProductProofs": 0,
-    "maintainerQuestions": 0
+    "maintainerQuestions": 0,
+    "freshMeasurements": 5
+  },
+  "planSha256": "c2f2172344ec0aeb90c38f4d6f8d78665c0ab053b5f821d79afc94d52c8626fe",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "0bddda3f9efc95687527c008a28535ae27d7b2283a11912d1fe6af90f9754fe2"
   }
 }

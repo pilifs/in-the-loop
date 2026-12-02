@@ -70,3 +70,14 @@ Reconstruct the counts for a recorded submission with
 `python3 llm-dlc/tools/brief_queue.py routing-report verification/project-submissions/BATCH/EDITION.json`.
 Each position retains its assessment, and repeated positions share their qualified claim evidence.
 The report separates a finite paired prediction from a strict proof on either revision.
+
+For a generated URL-list brief, its `.routing.json` sibling covers each input position in order.
+The watcher verifies the handoff before queuing setup. An all-source aggregate can finish at that boundary.
+The setup launch carries the frozen index into its task planner. A setup request records that file through `routingIndex.path` and `routingIndex.sha256`.
+A focused task identifies its `routingSubject`. Setup omits source-only and unresolved tasks and records
+why each was withheld. An independently ready case can proceed.
+
+A generation author can submit `--reassess KEY --correction FILE`. A `project-routing-correction/v1` record names
+the URL, revisions, superseded routing digest, author and reason. Each amended row names its original ID, new
+subject and primary question, and a `basis` with a pinned side, path and blob. The assessment retains both
+decisions. A proposed downgrade from executable work to source-only scope first needs an artifact check.

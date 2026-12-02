@@ -154,6 +154,11 @@
   },
   "previousReport": "../../review.md",
   "primaryOutcome": "open",
+  "changedExecutableMethods": {
+    "count": null,
+    "basis": "unknown",
+    "evidence": "../../review.json"
+  },
   "claims": [
     {
       "id": "q1",
@@ -165,7 +170,9 @@
       "falsifier": "Either observed owner or notification sequence disagrees.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -194,6 +201,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[leave, empty]|new|1|1|5"
@@ -205,11 +214,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[leave, empty]|new|1|1|5"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[leave, empty]|new|1|1|5"
+          }
         }
       },
       "verdict": "established",
@@ -229,6 +244,8 @@
       "control": "Independent expected readback: An unknown connection has no registration for G/M.",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[]|old|1|1|1|same=true"
@@ -240,11 +257,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[]|old|1|1|1|same=true"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[]|old|1|1|1|same=true"
+          }
         }
       },
       "verdict": "established",
@@ -263,7 +286,9 @@
       "falsifier": "The observed ownership, totals or callback sequence differs.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -291,7 +316,9 @@
       "falsifier": "The exception identity, retry notification or subsequent ownership differs.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not adjudicated",
       "expected": null,
       "sides": {
         "parent": {
@@ -319,7 +346,9 @@
       "falsifier": "An unexpired ownership remains exclusive throughout the registered history.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not adjudicated",
       "expected": null,
       "sides": {
         "parent": {
@@ -348,6 +377,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[leave, empty, leave, empty]|absent|0|null|0"
@@ -359,11 +390,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "[leave, empty, leave, empty]|absent|0|null|0"
+          }
         }
       },
       "verdict": "established",
@@ -383,6 +420,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
@@ -394,11 +433,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-kafka-24425-f2ea1a11/observations.json",
+          "observed": {
+            "return": "onMemberLeave[class java.lang.String, class java.lang.String, class java.lang.String]|[leave, empty]|0|0"
+          }
         }
       },
       "verdict": "established",
@@ -417,7 +462,9 @@
       "falsifier": "An in-domain caller observation contradicting the public contract.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -457,5 +504,10 @@
     "formalProductSides": {},
     "pairedProductProofs": 0,
     "maintainerQuestions": 0
+  },
+  "planSha256": "cf89bc0b3401b0a14680346102ff3fd9fa448510844fa9cdf4030e8e0d8a1426",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "189452c3b447964aad629466b6c06cf3fa870dc97068ff9c376c37d7dbc3faac"
   }
 }

@@ -1,0 +1,269 @@
+"""Reopen the Proof Workflow records and rebuild the routing study index with the collector's receipts."""
+import argparse
+from collections import Counter
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0,str(ROOT/"llm-dlc/tools"))
+import project_assessment
+import project_pr
+import project_review
+from project_evidence import JobOutput, digest, handoff, job_setup, load, write
+import project_environment
+from project_routing import checked
+
+
+def link(path):
+    return os.path.relpath(path, HERE)
+
+
+def job_receipt(view, job):
+    found = next((j for j in view["jobs"] if j["id"] == job), {})
+    result = found.get("result") or {}
+    return JobOutput(ROOT,job,result) if result and result.get("where") not in ("staged","staged-elsewhere") else None
+
+
+def artifact(batch, row, view):
+    history = load(ROOT/"verification/batches"/(batch+".json"))["rows"][row]
+    receipts = []
+    latest = None
+    for h in history["history"]:
+        job = h["job"]
+        output = job_receipt(view,job)
+        if not output:
+            receipts.append({"job":job,"status":"pending"})
+            continue
+        receipt = output.receipt
+        rec = {"job":job,"status":receipt["status"],"sha256":digest(output.raw),
+               "wallSeconds":receipt.get("usage",{}).get("wallSeconds")}
+        receipts.append(rec)
+        if receipt["status"] != "passed":
+            rec["firstBlocker"] = (receipt.get("attention") or ["the job did not fulfill its outputs"])[0]
+        elif job == history["current"]:
+            files = [p for p in output.outputs if p.endswith("/result.json")]
+            if len(files) != 1:
+                raise ValueError(f"{job}: expected one newly measured result, got {len(files)}")
+            raw = output.output(files[0])
+            doc = json.loads(raw)
+            if row == "admission" and doc.get("job") != job:
+                raise ValueError("the admission controls belong to another job")
+            dest = HERE/"controls"/job/"result.json"
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            if dest.exists() and dest.read_bytes() != raw:
+                raise ValueError("a previously recovered control or calibration changed")
+            dest.write_bytes(raw)
+            if row == "whole-monitor":
+                doc = {"status":doc["status"],"scope":doc["scope"],"originalJarSha256":doc["originalJarSha256"],
+                       "explorations":{k:{"visited":v["visited"],"transitions":v["transitions"],
+                       "completed":len(v["completed"])} for k,v in doc["explorations"].items()},
+                       "originalJvmReplays":len(doc["jvmReplays"])}
+            latest = {"job":job,"receipt":link(dest),"sha256":digest(raw),"result":doc}
+    return {"attempts":receipts,"latest":latest}
+
+
+def main():
+    flags = argparse.ArgumentParser(description=__doc__)
+    flags.add_argument("--require-settled",action="store_true")
+    args = flags.parse_args()
+    frozen = load(HERE/"generation.json")
+    pins = load(HERE/"pins.json")
+    population = (ROOT/"llm-dlc/loops/java-pr-intake-2026-11-30.md").read_text().splitlines()
+    submission = next((ROOT/"verification/project-submissions/d62ac972a40c5f8032fa6769504ad8b297c6cb7bb30f18b41875b4a838531a31").glob("*.json"))
+    members = load(submission)["members"]
+    if [m["url"] for m in members] != population or len(members) != 10 or len(pins) != 11:
+        raise ValueError("the original ten positions or the separate held-out case changed")
+    first = subprocess.check_output(["git","log","--diff-filter=A","-1","--format=%H","--",str((HERE/"generation.json").relative_to(ROOT))],cwd=ROOT,text=True).strip()
+    classifier = project_assessment.original_bytes(ROOT,first,Path("llm-dlc/tools/project_routing.py"))
+    if digest(classifier) != frozen["author"]["implementationSha256"]:
+        raise ValueError("the isolated author digest differs from the frozen classifier revision")
+    if not frozen["author"]["isolated"]:
+        raise ValueError("the generation did not use the isolated source classifier")
+    view = job_setup.queue_view()
+    summary = []
+    attempts = {}
+    for i, (m,pin,g) in enumerate(zip(members,pins,frozen["positions"]),1):
+        directory = ROOT/m["case"]; pair = load(directory/"comparison.json")
+        if (m["position"]!=i or pin["url"]!=g["url"] or pair["before"]!=pin["before"] or pair["after"]!=pin["after"]
+                or checked(directory,pair)!=g["routing"] or pair["routingSha256"]!=g["routingSha256"]):
+            raise ValueError("a replay decision differs from the frozen ordered batch")
+        admission = load(directory/"admission.json")
+        review = project_review.publish(ROOT,pair,view)
+        summary.append({"position":i,"url":pair["url"],"case":str(directory.relative_to(ROOT)),
+            "route":g["routing"]["decision"],"subjects":list(dict.fromkeys(r["subject"] for r in g["routing"]["rows"])),
+            "firstHandoff":admission,"primary":review["primaryOutcome"],"changedExecutableMethods":review["changedExecutableMethods"],"priorAttempts":len(review["priorAttempts"]),
+            "freshMatched":sum(q.get("freshObservation",{}).get("status")=="matched" for q in review["claims"]),
+            "freshMeasurements":review["metrics"].get("freshMeasurements",0),"implementationReach":review.get("implementationReach"),
+            "attempts":review["attempts"],"review":link(directory/"review.md")})
+        for a in review["attempts"]:
+            attempts[a["job"]] = a
+    totals = project_assessment.rollup(ROOT,members)
+    if totals["populations"] != {"original":{"established":43,"open":4},"supplemental":{"established":5,"open":1},
+                                 "general":{"open":10}} or totals["priorJobs"] != {"passed":13,"failed":5}:
+        raise ValueError("the original populations, open obligations or first attempts did not reopen")
+    # The supplied evaluator table is consulted only after the isolated decisions have frozen.
+    expected = ["repository-test","documentation","shipped-runtime","shipped-runtime","shipped-runtime",
+                "shipped-runtime","published-test-tooling","shipped-runtime","ci-build","shipped-runtime"]
+    compared = [r["position"] for r,subject in zip(summary,expected,strict=True) if subject in r["subjects"]]
+    if compared != list(range(1,11)):
+        raise ValueError("a classified comparison disagrees with the evaluator's primary subject")
+    ti = pins[-1]
+    tika = project_pr.lookup(ROOT,ti["url"],ti["after"]); tdir=ROOT/project_pr.folder(tika)
+    tr = project_review.publish(ROOT,tika,view)
+    if checked(tdir,tika)!=frozen["positions"][-1]["routing"]:
+        raise ValueError("cold per-PR Tika admission differs from the source-only author packet")
+    controls = artifact("pr-intake-routing-controls","admission",view)
+    positive = artifact("pr-intake-routing-controls","whole-monitor",view)
+    negative = ROOT/"examples/343-synchronized-map-reservations/records/monitor-histories/reservations-split/result.json"
+    old = load(negative)
+    if old["status"]!="refuted" or not old["jvmReplays"]:
+        raise ValueError("the retained split-monitor calibration lacks its original replay")
+    firsts = {r["id"]:r["firstOperation"] for r in totals["questions"] if r["case"]==summary[3]["case"]
+              and r["population"]=="original" and r["verdict"]=="open"}
+    if set(firsts)!={"q1","q4","q5","q6"}:
+        raise ValueError("the Kafka obligations or their first blockers changed")
+    setup_receipts = set()
+    for m in members:
+        case = ROOT/m["case"]; cfg = case/"observation-request.json"
+        if cfg.is_file():
+            request = load(cfg); prior = load(ROOT/request["original"]/"handoff.json")
+            setup_receipts.update(t["receiptKey"] for t in prior["tasks"] if t["task"]==request["task"])
+    costs = {"reusedSetupTaskReceipts":sorted(setup_receipts), "skippedUpstreamBuildsAtSourceDispositions":2,
+             "freshCallerAttempts":len(attempts),"retryCount":len(attempts)-sum(bool(r["attempts"]) for r in summary),
+             "originalGenerations":len(members),"sourceCompletions":sum(r["route"]=="scope" for r in summary),
+             "upstreamBuildsAdmittedForOriginals":0,"priorEvidenceHandoffs":len(members),
+             "freshCallerAdmissions":sum(bool(r["attempts"]) for r in summary),"freshCallerStates":dict(Counter(a.get("status","pending") for a in attempts.values())),
+             "freshCallerWallSeconds":sum(a.get("wallSeconds") or 0 for a in attempts.values()),
+             "historicalProofJobs":totals["priorJobs"],"tikaAttempts":[{k:a.get(k) for k in ("job","status","blocker","previousRegistration","operationalStops","wallSeconds")}
+                                                                        for a in tr["attempts"]]}
+    crosswalk = []
+    for q in totals.pop("questions"):
+        status=("still open" if q["verdict"]=="open" else "rerun" if q.get("freshObservation",{}).get("status")=="matched"
+                else "retained")
+        crosswalk.append({**q,"disposition":status,
+                          "beforeReview":str(Path(q["case"]).parents[1]/"review.json"),
+                          "afterReview":str(Path(q["case"])/"review.json")})
+    setup_request = load(ROOT/"verification/setups/java-pr-intake-2026-11-30/request.json")
+    routed = job_setup.routed_tasks({**setup_request,"routingIndex":{
+        "path":str((HERE/"generation.json").relative_to(ROOT)),"sha256":digest((HERE/"generation.json").read_bytes())}})
+    setup_choices = []
+    for case in setup_request["cases"]:
+        for task in case.get("tasks",[]):
+            chosen_task = dict(task)
+            decision = routed[(case["pullRequest"],case["revisions"]["parent"],case["revisions"]["fix"])]
+            if decision["decision"] == "focused" and task["name"] in ("caller-runtime","workflow-documents"):
+                chosen_task["routingSubject"] = next(row["id"] for row in decision["rows"] if row["decision"] == "focused")
+            why = job_setup.routing_stop(routed,case,chosen_task)
+            setup_choices.append({"case":case["case"],"task":task["name"],"admitted":why is None,"firstBlocker":why})
+    result = {"schema":"pr-intake-routing-study/v1","baseline":"3689459c9cf0cb66ce599ec590be3684b799155b",
+              "submission":str(submission.relative_to(ROOT)),"generation":"generation.json","author":frozen["author"],
+              "classifierCommit":first,"aggregateSetupPlannerReplay":setup_choices,"assistance":"The implementation author read the brief and its evaluator. The isolated classifier received pinned source and packaging only. Subsequent reassessment explicitly reused the prior plans and collector receipts.",
+              "originals":summary,"accounting":totals,"crosswalk":crosswalk,"operatingCost":costs,
+              "kafkaOpen":firsts,"tika":{"url":ti["url"],"review":link(tdir/"review.md"),"primary":tr.get("primaryOutcome"),
+              "claims":tr.get("qualifiedQuestions",[]),"attempts":tr["attempts"]},"controls":controls,
+              "calibration":{"positive":positive,"negative":{"status":old["status"],"source":"retained original replay",
+              "receipt":link(negative),"sha256":digest(negative.read_bytes()),"scope":old["scope"]}}}
+    # Exact compiler and test launchers are separate roles in the original Maven setup.
+    guava = ROOT/members[5]["case"]
+    env_req = load(guava/"observation-request.json")
+    original_pair = project_pr.lookup(ROOT,pins[5]["url"],pins[5]["after"])
+    original_dir = ROOT/project_pr.folder(original_pair)
+    original_handover = load(original_dir/"handoff.json")
+    roles = {"observation":env_req["environments"]["observation"]}
+    matched_setup = project_environment.runtime_setup(ROOT,original_pair,original_pair["setup"],roles["observation"])
+    if not matched_setup or matched_setup["request"] != original_handover["setup"]["request"]:
+        raise ValueError("the exact observation JDK was not found in the prepared setup records")
+    original_handover["roleHandoffs"] = {}
+    for name, tool_id, version in (("compile","tool:jdk-25","25.0.5+8-LTS"),("upstream-test","tool:jdk-17","17.0.21+9")):
+        roles[name] = {"setup":original_pair["setup"],"jdkId":tool_id,"version":version,"match":"exact","task":"landed-tests"}
+        original_handover["roleHandoffs"][name] = handoff(ROOT,original_pair,view,role_source=original_pair["setup"],jdk_id=tool_id)
+    result["guavaToolchainRoles"] = {"qualified":project_environment.qualify(ROOT,original_pair,{"environments":roles},original_handover),
+        "compilerRequestedByProject":"27","compilerSubstitution":"the original build used the setup's documented Java 25 substitution",
+        "checkerSemantics":next(q["formal"] for q in crosswalk if q["case"]==members[5]["case"] and q["id"]=="bounded-chains"),
+        "setupRecord":link(ROOT/"verification/setups/java-pr-intake-2026-11-30/setup-record.md")}
+    result["newAttributionObservations"] = []
+    for position, ident, limitation in (
+            (8,"android-sized-factory","The general Android-runtime and memory obligations remain open."),
+            (3,"farmhash-selected-reader","The changed guard belongs to a different backend and remains open.")):
+        case = summary[position-1]
+        directory = ROOT/case["case"]
+        reached = case["implementationReach"]
+        prior_case = directory.parents[1]
+        prior_q = next(q for q in load(prior_case/"review.json")["claims"] if q["id"]=="q1")
+        if reached:
+            result["newAttributionObservations"].append({"id":ident,"role":"finite implementation attribution",
+                "url":case["url"],"scope":"the registered original caller on its positive input and unchanged control",
+                "before":"the existing output observation did not identify the executed method",
+                "beforeReceipt":link(prior_case/prior_q["sides"]["fix"]["receipt"]),
+                "registration":link(directory/"observation-request.json"),"afterReceipt":link(directory/reached["receipt"]),
+                "observed":{side:[{"args":v["args"],"methods":sorted({h["method"] for h in v["entries"]})}
+                                   for v in samples] for side,samples in reached["sides"].items()},
+                "qualification":"matching plain and traced return values with original class and JAR identity",
+                "remaining":limitation})
+    write(HERE/"results.json",result)
+    render(result)
+    print(json.dumps({"originals":len(members),"historical":totals["populations"],"fresh":costs["freshCallerStates"],
+                      "matched":sum(r["freshMatched"] for r in summary),"tika":tr.get("primaryOutcome"),
+                      "controls":bool(controls["latest"]),"positiveCalibration":bool(positive["latest"])}))
+    if args.require_settled:
+        active = [r for r in summary if r["attempts"]]
+        right_jdk = ((controls["latest"] or {}).get("result") or {}).get("wrongObservationJdk",{})
+        if (len(active)!=7 or any(r["attempts"][-1].get("status")!="passed" or not r["freshMatched"] for r in active)
+                or right_jdk.get("presented") != "17.0.21+9" or not positive["latest"] or tr.get("primaryOutcome")!="covered"):
+            raise SystemExit("The current measurement jobs or registered controls still require attention.")
+
+
+def render(data):
+    repo = ROOT/"llm-dlc/loops"
+    page = repo/"in-the-loop-pr-intake-classification-and-proof-routing-brief-results.md"
+    def href(path):
+        return os.path.relpath((HERE/path).resolve(),repo)
+    costs = data["operatingCost"]
+    lines=["# PR intake classification and evidence routing","","## Product behavior","",
+           "The watcher classifies the original Git trees before admitting work. An explained source disposition can publish with zero behavioral claims. A new assessment keeps the prior plan, its controls and its attempts. Admission checks the role-specific JDK and artifact identity. Reviews distinguish finite public results, test-oracle evidence, configuration evidence and strict side proofs.","",
+           "## Original ten comparisons","",f"All ten original input positions are accounted for. The classifier ran without the checkout or network. The subsequent reassessment explicitly reused the November plans after freezing the decisions. {costs['sourceCompletions']} source dispositions finished without an upstream build or proof job.","",
+           "| PR | Changed subjects | Primary outcome | Fresh matching histories |","|---|---|---|---:|"]
+    for r in data["originals"]:
+        org,repo_name,_,number=r["url"].rsplit("/",3)
+        lines.append(f"| [{repo_name} #{number}]({href(r['review'])}) | {', '.join(r['subjects'])} | {r['primary']} | {r['freshMatched']} |")
+    lines += ["", "Seventeen of the 43 established original predictions concern the repository test, documented contract, published test library or CI configuration. The remaining 26 concern finite product behavior.", "", "Of 47 original questions, 43 were established on their registered finite histories and four remain open. Of six additional questions, five were established and one remains open. Each of the ten general obligations stays open. The strict product-proof count is one landed side, zero parent sides and zero paired proofs.","",
+              f"The seven caller jobs matched {sum(r['freshMatched'] for r in data['originals'])} registered histories, including their unchanged controls. Across {costs['freshCallerAttempts']} attempts, {costs['freshCallerStates'].get('failed',0)} failed. Their summed measured execution time was {costs['freshCallerWallSeconds']:.1f} seconds. The original 18 attempts include five historical failures.","",
+              "Kafka #24425 retains the four original ownership, accounting and notification questions. The approved evidence covers completed operations. A new overlap or exceptional-callback witness was not produced. The concurrency capability objective remains incomplete.",""]
+    guava = {r["url"].rsplit("/",1)[-1]:r for r in data["originals"]}
+    for number, title in (("8920","Android multimap factory"),("8922","FarmHash word reader")):
+        rec = guava[number]
+        lines += [f"**Guava #{number} — {title}.**", ""]
+        if reach := rec["implementationReach"]:
+            for side, samples in reach["sides"].items():
+                entries = sorted({h["method"].split("#")[0].rsplit("/",1)[-1]+"#"+h["method"].split("#")[1].split("(")[0]
+                                  for sample in samples for h in sample["entries"]})
+                lines.append(f"- {side} · "+(", ".join(f"`{e}`" for e in entries) or "no original method entry observed")+".")
+        else:
+            lines.append("The method-entry observation remains open.")
+        lines.append("")
+    lines += ["The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. The guard in the different backend remains open. "
+              "The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.","",
+              "Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. "
+              "The retained strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The parent still stops at the three-argument Class.forName in Throwables.getJla.",""]
+    t=data["tika"]
+    lines += ["## Held-out mixed change and controls","",f"Tika #3543 has primary status **{t['primary']}**. Its registered caller separately reads the packaged MIME registry, calls OPCPackageDetector on the original 3MF fixture, and checks an independent ZIP control. ZipParser metadata is still open. "
+              f"[Tika review]({href(t['review'])})","",
+              "Tika’s former 3MF name resolves to itself on the parent and to model/3mf on the landed revision. Both resolved types have application/zip as their supertype. "
+              "Direct OPC container detection returned the corresponding name on both pins. The first caller lacked commons-secure-xml; its receipt and the corrected classpath are retained.","",
+              "The wrong-flavor control uses the original JRE artifact on the Android case’s landed revision. Its public call returns [1], and admission rejects the artifact digest. "
+              "The exact-runtime control records the specific JDK substitution in its receipt. Kafka q6 has no original generation-bound lease readback to supply.","",
+              "Example 343 has its own calibration population. The split-monitor refutation reuses the prior witnessed result. The whole-monitor job checks the original two-thread bound.","",
+              "## Reproduce","","The following commands freeze source decisions, submit the ten pinned reassessments, and reconstruct the receipt-backed index.","",
+              "```sh","python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated",
+              "python3 llm-dlc/tools/brief_queue.py prove llm-dlc/loops/java-pr-intake-2026-11-30.md --reassess routing-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b",
+              "python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled","```","",
+              f"[Ordered pins]({href('pins.json')}) · [Frozen decisions]({href('generation.json')}) · [Supplemental job registration]({href('register.py')}) · [Crosswalk, costs and receipts]({href('results.json')})",""]
+    page.write_text("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()

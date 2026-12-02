@@ -13,9 +13,14 @@ def qualify(root, pair, plan, handoff):
         raise project_pr.Problem("register compile, upstream-test, observation and checker environments separately")
     answers = {}
     for role, required in requirements.items():
-        selected = handoff["jdk"]
-        path = within(root, handoff["lock"])
-        if digest(path.read_bytes()) != handoff["lockSha256"]:
+        prepared = handoff.get("roleHandoffs", {}).get(role, handoff)
+        if prepared["revisions"] != {"parent":pair["before"],"fix":pair["after"]}:
+            raise project_pr.Problem(f"{role}: the task belongs to a different original deployment")
+        if required.get("setup") and required["setup"] != prepared.get("setup"):
+            raise project_pr.Problem(f"{role}: the selected readiness source differs")
+        selected = prepared["jdk"]
+        path = within(root, prepared["lock"])
+        if digest(path.read_bytes()) != prepared["lockSha256"]:
             raise project_pr.Problem("the input lock changed after setup")
         lock = load(path)
         jdk = next((x for x in lock["entries"] if x["id"] == selected["id"] and x["kind"] == "jdk"), {})
@@ -26,16 +31,20 @@ def qualify(root, pair, plan, handoff):
         mode, wanted = required["match"], required["version"]
         if mode not in ("exact", "compatible") or not isinstance(wanted, str) or not wanted:
             raise project_pr.Problem(f"{role}: declare an exact build or compatible feature release")
-        ok = actual == wanted if mode == "exact" else actual.split(".")[0].split("+")[0] == wanted
+        feature = actual.removeprefix("1.").split(".")[0].split("+")[0].split("-")[0]
+        ok = actual == wanted if mode == "exact" else feature == wanted
         if not ok or required.get("vendor", release.get("IMPLEMENTOR")) != release.get("IMPLEMENTOR"):
             raise project_pr.Problem(f"{role}: needs {wanted} ({mode}), prepared {actual} from {release.get('IMPLEMENTOR')}")
         if required.get("treeSha256", selected["treeSha256"]) != selected["treeSha256"]:
             raise project_pr.Problem(f"{role}: the prepared JDK tree digest differs")
-        task = next((t for t in handoff["tasks"] if t["task"] == required["task"] and t["jobStatus"] == "passed"), None)
+        task = next((t for t in prepared["tasks"] if t["task"] == required["task"] and t["jobStatus"] == "passed"), None)
         if not task or not task["receiptKey"] or not task["jobReceiptSha256"]:
             raise project_pr.Problem(f"{role}: the requested task has no passed readiness receipt")
+        if required.get("jdkId") and (selected["id"] != required["jdkId"] or
+                                      selected["id"] not in task.get("lockedTools", [])):
+            raise project_pr.Problem(f"{role}: the readiness task did not include the selected toolchain")
         if artifacts := required.get("artifacts"):
-            originals = original_jars(handoff, task)
+            originals = original_jars(prepared, task)
             if set(artifacts) != {"parent", "fix"}:
                 raise project_pr.Problem(f"{role}: identify the original artifact on both revisions")
             for side, expected in artifacts.items():
@@ -46,3 +55,59 @@ def qualify(root, pair, plan, handoff):
                          "treeSha256": selected["treeSha256"]}, "receiptKey": task["receiptKey"],
                          "jobReceiptSha256": task["jobReceiptSha256"], "revisions": handoff["revisions"]}
     return answers
+
+
+def admission(root, pair, plan, handoff):
+    """Withhold dependent questions and their consumers while independent claims remain runnable."""
+    environments = plan.get("environments", {})
+    prepared, stops = {}, {}
+    for role, requirement in environments.items():
+        try:
+            prepared.update(qualify(root, pair, {"environments":{role:requirement}}, handoff))
+        except project_pr.Problem as exc:
+            stops[role] = str(exc)
+    allowed, blocked = [], {}
+    for q in plan["claims"]:
+        roles = q.get("requiresRoles", list(environments))
+        if not isinstance(roles,list) or any(r not in environments for r in roles):
+            raise project_pr.Problem(f"{q['id']}: register each required role before admission")
+        why = next((stops[r] for r in roles if r in stops),None)
+        if why:
+            blocked[q["id"]] = why
+        else:
+            allowed.append(q["id"])
+    while dependent := [q for q in plan["claims"] if q["id"] in allowed and q.get("control") in blocked]:
+        for q in dependent:
+            blocked[q["id"]] = "independent control is blocked: " + blocked[q["control"]]
+            allowed.remove(q["id"])
+    return {"eligible":allowed,"blocked":blocked,"prepared":prepared,"roleStops":stops}
+
+
+def runtime_setup(root, pair, primary, requirement):
+    """Nominate an exact existing observation setup; the ordinary setup handoff authenticates it."""
+    if requirement.get("match") != "exact":
+        return None
+    for record in sorted((root/"verification/setups").glob("*/setup-record.json")):
+        request_file = record.with_name("request.json")
+        lock_file = record.with_name("input-lock.json")
+        if not request_file.is_file() or not lock_file.is_file():
+            continue
+        setup = load(request_file)
+        candidates = [c for c in setup["cases"] if c["case"] == primary["case"] and
+                      c.get("revisions") == {"parent":pair["before"],"fix":pair["after"]} and
+                      c.get("pullRequest","").lower() == pair["url"]]
+        if not candidates:
+            continue
+        candidate = candidates[0]
+        if not any(t["case"]==candidate["case"] and t["task"]==requirement["task"] for t in load(record).get("ready",[])):
+            continue
+        selected = next((t for t in load(lock_file)["entries"] if t["id"] == "tool:"+candidate.get("jdk","")), {})
+        release = selected.get("release", {})
+        if (release.get("JAVA_RUNTIME_VERSION") == requirement["version"] and
+                requirement.get("vendor",release.get("IMPLEMENTOR")) == release.get("IMPLEMENTOR") and
+                requirement.get("treeSha256",selected.get("tree",{}).get("sha256")) == selected.get("tree",{}).get("sha256")):
+            if str(request_file.relative_to(root)) == primary["request"]:
+                return primary
+            return {"request":str(request_file.relative_to(root)),"record":str(record.relative_to(root)),
+                    "case":candidate["case"],"created":False}
+    return None

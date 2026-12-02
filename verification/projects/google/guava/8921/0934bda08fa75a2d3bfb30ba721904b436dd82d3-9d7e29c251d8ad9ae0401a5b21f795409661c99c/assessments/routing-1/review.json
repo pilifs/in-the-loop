@@ -107,6 +107,11 @@
   },
   "previousReport": "../../review.md",
   "primaryOutcome": "established",
+  "changedExecutableMethods": {
+    "count": null,
+    "basis": "unknown",
+    "evidence": "../../review.json"
+  },
   "claims": [
     {
       "id": "q1",
@@ -119,6 +124,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "root=true@1|lazy=false@0"
@@ -130,18 +137,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json",
+          "observed": {
+            "return": "root=true@1|lazy=false@0"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json",
+          "observed": {
+            "return": "root=true@0|lazy=false@1"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/efddfbbdb89779e59e3eae5efe0b658c802313c38ddf621a77f6ff7de7c10661.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8"
+      }
     },
     {
       "id": "q2",
@@ -154,6 +178,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "lazy=false@1|root=true@0"
@@ -165,18 +191,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json",
+          "observed": {
+            "return": "lazy=false@1|root=true@0"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json",
+          "observed": {
+            "return": "lazy=false@1|root=true@0"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/9bcd23bb472e4f8780b4fa7372254531b65b02fa691f2ba946c70f2e293edd0c.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8"
+      }
     },
     {
       "id": "q3",
@@ -189,6 +232,8 @@
       "control": "Independent expected readback: The terminal throwable in a one-element causal chain is its root.",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "same=true"
@@ -200,18 +245,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json",
+          "observed": {
+            "return": "same=true"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json",
+          "observed": {
+            "return": "same=true"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/1a29c3b1ec899019189540025856d2bba5e65ff0f2ffcc6bb0ace978cecb4c04.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "Independent expected readback: The terminal throwable in a one-element causal chain is its root.",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8"
+      }
     },
     {
       "id": "q4",
@@ -224,6 +286,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "A,B|B,A|A,B|UnsupportedOperationException"
@@ -235,18 +299,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json",
+          "observed": {
+            "return": "A,B|B,A|A,B|UnsupportedOperationException"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json",
+          "observed": {
+            "return": "A,B|B,A|A,B|UnsupportedOperationException"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/8b43e5b42f448f8403aa6a907a7f1cba34945c8026b356672a8af34fde36de0f.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8"
+      }
     },
     {
       "id": "bounded-chains",
@@ -259,6 +340,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -281,6 +364,7 @@
           },
           "assume": "links >= 0 && links <= 8",
           "assert": "result",
+          "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
           "jdk": "17.0.10+7",
           "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at com.google.common.base.Throwables.getJla:489). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
           "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json"
@@ -293,6 +377,7 @@
           },
           "assume": "links >= 0 && links <= 8",
           "assert": "result",
+          "checkedEntry": "PublicCaller#terminalIsRoot(I)Z",
           "jdk": "17.0.10+7",
           "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json"
         }
@@ -311,6 +396,8 @@
       "control": "q3",
       "subject": "shipped-runtime",
       "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
@@ -322,18 +409,35 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json",
+          "observed": {
+            "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json",
+          "observed": {
+            "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
+          }
         }
       },
       "verdict": "established",
       "pairedReceipt": "../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/change-plan/receipts/6b5e403d6c6fff9ca0fe425c5d4adb85a4025f7618f6b15229c8db654722b3b3.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": null
+      "firstOperation": null,
+      "freshObservation": {
+        "status": "matched",
+        "method": "finite original JVM",
+        "sides": {
+          "parent": true,
+          "fix": true
+        },
+        "control": "q3",
+        "receipt": "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json",
+        "job": "20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8"
+      }
     },
     {
       "id": "general",
@@ -345,7 +449,9 @@
       "falsifier": "An in-domain caller observation contradicting the public contract.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -365,7 +471,17 @@
     }
   ],
   "priorQuestions": [],
-  "attempts": [],
+  "attempts": [
+    {
+      "job": "20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "sourceCommit": "30b53736def074c7837bcd1efea4e4f3eced456c",
+      "receiptSha256": "199d5d467f2e3f40af9a19a99c351000b885fa182c6ea7ae289d50a94be9abcc",
+      "wallSeconds": 2.8,
+      "evidence": "runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/measurement.json"
+    }
+  ],
   "priorAttempts": [
     {
       "job": "20261201-180000-java-pr-intake-2026-guava-8921-b45128db",
@@ -422,6 +538,12 @@
       "fix": 1
     },
     "pairedProductProofs": 0,
-    "maintainerQuestions": 0
+    "maintainerQuestions": 0,
+    "freshMeasurements": 5
+  },
+  "planSha256": "7f10a65eac5a8305444967b95c509bcb4dfad288029913b0bd85464ed8152d9b",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "069bfbc93026b8966de4c351d15f43af07635e7f4556faeea02cf40ac261c336"
   }
 }

@@ -181,7 +181,9 @@ def handoff(root, entry):
         if pair.get("routingSha256"):
             from project_evidence import registered_plan
             import project_environment
-            roles = project_environment.qualify(root, pair, registered_plan(directory, pair), bound)
+            roles = project_environment.admission(root, pair, registered_plan(directory, pair), bound)
+            if not roles["eligible"]:
+                return None, next(iter(roles["blocked"].values()), "no eligible question in the registered domain")
         else:
             roles = {}
         # An approved parent-test failure is already reflected in the setup task's fulfillment.

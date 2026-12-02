@@ -531,6 +531,8 @@ def add(root: Path, source: Path, name: str | None = None, where: str | None = N
         over: dict | None = None) -> dict:
     with locked(root) as data:
         entry = make_entry(root, data, source, name, where, other, over)
+        if entry.get("brief"):
+            entry["routingFile"] = str(Path(entry["brief"]).with_suffix(".routing.json"))
     queued(root, entry, where, other)
     return entry
 
@@ -580,9 +582,12 @@ def watcher_root(root):
     return Path(default.stdout.strip()).resolve()
 
 
-def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None) -> list[dict]:
+def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None, correction=None) -> list[dict]:
     if assessment is not None:
         project_pr.assessment_key(assessment)
+    if correction and (not assessment or reuse_from):
+        raise Problem("a corrected subject or method needs its own assessment and fresh qualification")
+    amendment = json.loads(Path(correction).read_bytes()) if correction else None
     if reuse_from and (not assessment or audit or not re.fullmatch("[0-9a-f]{40}", reuse_from)):
         raise Problem("select a reassessment key and full baseline commit for evidence reuse")
     if (revision or audit) and not assessment:
@@ -607,7 +612,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 raise Problem("a frozen source decision has different evidence or revisions")
     # All project submissions use the watcher's queue. Read the supplied list in the caller's checkout first.
     root = watcher_root(root)
-    if revision and len(set(urls)) != 1:
+    if (revision or correction) and len(set(urls)) != 1:
         raise Problem("a pinned revision selects one PR")
     result = []
     collector = None
@@ -666,8 +671,13 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     routing = prepared_routing or project_routing.assess(record, audit, get or project_pr.github)
                     if url in frozen and routing != frozen[url]["routing"]:
                         raise Problem("the pinned source no longer reproduces the supplied generation")
-                    record["routingSha256"] = project_routing.digest(routing)
                     import project_evidence
+                    if amendment:
+                        project_evidence.write(path.parent / "routing-before.json", routing)
+                        routing = project_routing.amend(routing, amendment)
+                        project_evidence.write(path.parent / "routing-correction.json", amendment)
+                        files.extend(str(directory / n) for n in ("routing-before.json","routing-correction.json"))
+                    record["routingSha256"] = project_routing.digest(routing)
                     project_evidence.write(path.parent / "routing.json", routing)
                     files.append(str(directory / "routing.json"))
                     if routing["decision"] != "scope":
@@ -685,6 +695,8 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 files = [str(directory / "comparison.json")]
                 if record.get("routingSha256"):
                     routing = project_routing.checked(path.parent, record)
+                    if routing.get("correctionSha256") != (project_routing.digest(amendment) if amendment else None):
+                        raise Problem("this assessment key already has a different source correction")
                     if record.get("reuseFrom") != reuse_from:
                         raise Problem("this reassessment key is frozen to another evidence registration")
                     if assessment and routing["auditRequested"] != audit:
@@ -1004,6 +1016,32 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     if missing:
         raise again(f"{entry['brief']} does not name {len(missing)} of the list's pull requests by URL "
                     f"({', '.join(missing[:5])}{'…' if len(missing) > 5 else ''})")
+    if entry.get("routingFile") and not entry.get("project"):
+        import project_evidence
+        index = root / entry["routingFile"]
+        if not index.is_file():
+            raise again(f"freeze the ordered source routing at {entry['routingFile']}")
+        document = project_evidence.load(index)
+        source_urls = [project_pr.canonical(f"https://github.com/{a}/{b}/pull/{n}") for a,b,n in
+                       PULL.findall((root / entry["copy"]).read_text())]
+        rows = document.get("positions", [])
+        if (document.get("schema") != "project-generation-routing/v1" or
+                [(r.get("position"),r.get("url")) for r in rows] != list(enumerate(source_urls,1)) or
+                any(r.get("routingSha256") != project_routing.digest(r.get("routing")) or
+                    r["routing"].get("revisions") != r.get("revisions") or r["routing"].get("url") != r.get("url")
+                    for r in rows)):
+            raise again("the routing record does not cover every pinned comparison in input order")
+        entry["routingSha256"] = project_evidence.digest(index.read_bytes())
+        if all(r["routing"]["decision"] == "scope" for r in rows):
+            for r in rows:
+                pair = {"url":r["url"], "before":r["revisions"]["parent"], "after":r["revisions"]["fix"]}
+                if project_routing.assess(pair, get=project_pr.github) != r["routing"]:
+                    raise again("the source-only disposition differs from the original tree difference")
+            entry["disposition"] = "pinned-source"
+            log(root,"source-handoff",entry["name"],routingSha256=entry["routingSha256"],positions=len(rows))
+            commit(root,[entry["brief"],entry["routingFile"],LOG],"Complete the source-scoped aggregate review",
+                   "The original tree differences qualified every input position without upstream setup or proof jobs.")
+            return None
     if directory := entry.get("project"):
         pair = json.loads((root / directory / "comparison.json").read_text())
         if pair.get("blocker"):
@@ -1038,6 +1076,8 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     where, other = brief_place(effective(data, entry), entry)
     made = make_entry(root, data, beside, f"{entry['name']}-brief", where, other, own)
     made["generatedBy"] = entry["name"]
+    if entry.get("routingFile"):
+        made.update(routingFile=entry["routingFile"],routingSha256=entry["routingSha256"])
     if entry.get("project"):
         made["project"] = entry["project"]
     entry["queued"] = made["name"]
@@ -1221,6 +1261,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     proof.add_argument("--json", action="store_true")
     proof.add_argument("--reassess", metavar="KEY", help="open a distinct assessment on a recorded pair, or resume the same key")
     proof.add_argument("--revision", help="select the exact recorded revision for a single reassessment")
+    proof.add_argument("--correction", type=Path, help="revise the pinned subject and primary question in a new assessment")
     proof.add_argument("--routing-index", type=Path, help="bind intake to these previously frozen source decisions and pairs")
     proof.add_argument("--reuse-from", help="requalify explicitly selected evidence at a full repository commit after classification")
     proof.add_argument("--audit", action="store_true", help="request behavioral conformance on a separate assessment")
@@ -1296,7 +1337,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             projects = submit_project(root, args.url_or_list if args.command == "prove" else args.brief,
                                       assessment=getattr(args, "reassess", None), revision=getattr(args, "revision", None),
                                       audit=getattr(args, "audit", False), reuse_from=getattr(args, "reuse_from", None),
-                                      routing_index=getattr(args, "routing_index", None))
+                                      routing_index=getattr(args, "routing_index", None), correction=getattr(args,"correction",None))
             if getattr(args, "json", False):
                 print(json.dumps(projects, indent=2))
             else:

@@ -76,6 +76,11 @@
   },
   "previousReport": "../../review.md",
   "primaryOutcome": "source scope established",
+  "changedExecutableMethods": {
+    "count": 0,
+    "basis": "complete pinned source difference",
+    "evidence": "routing.json"
+  },
   "claims": [],
   "priorQuestions": [
     {
@@ -89,6 +94,8 @@
       "control": "q3",
       "subject": "documentation",
       "evidenceClass": "optional contract audit",
+      "expectedRelation": "existing documented contract",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[0]->1|[1, 2, 3]->END"
@@ -100,11 +107,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json",
+          "observed": {
+            "return": "[0]->1|[1, 2, 3]->END"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json",
+          "observed": {
+            "return": "[0]->1|[1, 2, 3]->END"
+          }
         }
       },
       "verdict": "established",
@@ -124,6 +137,8 @@
       "control": "q3",
       "subject": "documentation",
       "evidenceClass": "optional contract audit",
+      "expectedRelation": "existing documented contract",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[0, 1, 2]->3|[3]->END"
@@ -135,11 +150,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json",
+          "observed": {
+            "return": "[0, 1, 2]->3|[3]->END"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json",
+          "observed": {
+            "return": "[0, 1, 2]->3|[3]->END"
+          }
         }
       },
       "verdict": "established",
@@ -159,6 +180,8 @@
       "control": "Independent expected readback: The complete match list for `all(4)` is known independently of how the request is partitioned.",
       "subject": "documentation",
       "evidenceClass": "optional contract audit",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[0, 1, 2, 3]->END"
@@ -170,11 +193,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json",
+          "observed": {
+            "return": "[0, 1, 2, 3]->END"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json",
+          "observed": {
+            "return": "[0, 1, 2, 3]->END"
+          }
         }
       },
       "verdict": "established",
@@ -194,6 +223,8 @@
       "control": "q3",
       "subject": "documentation",
       "evidenceClass": "optional contract audit",
+      "expectedRelation": "existing documented contract",
+      "adverseBehavior": "not asserted",
       "expected": {
         "parent": {
           "return": "[0]->1|[2, 3]->END"
@@ -205,11 +236,17 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json",
+          "observed": {
+            "return": "[0]->1|[2, 3]->END"
+          }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json"
+          "receipt": "../../runs/20261201-180000-java-pr-intake-2026-lucene-16982-71842406/observations.json",
+          "observed": {
+            "return": "[0]->1|[2, 3]->END"
+          }
         }
       },
       "verdict": "established",
@@ -228,7 +265,9 @@
       "falsifier": "An in-domain caller observation contradicting the public contract.",
       "control": "q3",
       "subject": "documentation",
-      "evidenceClass": "optional contract audit",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "existing documented contract",
+      "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
@@ -267,5 +306,10 @@
     "formalProductSides": {},
     "pairedProductProofs": 0,
     "maintainerQuestions": 0
+  },
+  "planSha256": "cd7e8f1ad156a48e785756be03b0129ada9ca118858f8f67aff86816c5043d3d",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "9cc92fbe1d254f3bf32a66064cd5eac05507880fd8162142f5e69fb347b8c65c"
   }
 }

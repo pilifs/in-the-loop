@@ -9,6 +9,11 @@ Report the first duplicate in a fresh Android map builder
 | repository-test | upstream test authors | pinned-source |
 | shipped-runtime | callers of the shipped API | original-jvm |
 
+Both throw IllegalArgumentException. Parent identifies b=4 and b=3. Landed identifies a=2 and a=1.
+
+- parent · `{"return": "IllegalArgumentException|[b=4, b=3]"}`. [Original observation](../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json)
+- fix · `{"return": "IllegalArgumentException|[a=2, a=1]"}`. [Original observation](../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json)
+
 [Source routing](routing.json) · [Registration](plan.json) · [Predecessor](../../review.md)
 
 ## Registered evidence
@@ -21,6 +26,17 @@ Report the first duplicate in a fresh Android map builder
 | original · q4 | finite original JVM | [established](../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/35de6d48dc2c397d79dd7b620e7403f83698ddcf4241b31bd35f4713355eb3be.json) | — |
 | original · q5 | finite original JVM | [established](../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/d74b7ab7d59d0724129d3e26ce3207d932de0cc340a876061822dc1bc9e94d83.json) | — |
 | original · q6 | finite original JVM | [established](../../runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/change-plan/receipts/3f50fe7befdcb36c22eaa3e3bddc0a53a5882ead2235e4152ca2b11fd5c1852a.json) | — |
-| general · general | finite original JVM | open | — |
+| general · general | unmeasured | open | — |
+
+## Fresh measurements
+
+- q1 · matched on the two registered inputs. [Original JVM observations](runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json)
+- q2 · matched on the two registered inputs. [Original JVM observations](runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json)
+- q3 · matched on the two registered inputs. [Original JVM observations](runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json)
+- q4 · matched on the two registered inputs. [Original JVM observations](runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json)
+- q5 · matched on the two registered inputs. [Original JVM observations](runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json)
+- q6 · matched on the two registered inputs. [Original JVM observations](runs/20261202-210500-pr-intake-routing-ob-guava-8882-9eb1b4d6/observations.json)
 
 This assessment reopened 1 original job receipts. The parent is `9d7e29c251d8ad9ae0401a5b21f795409661c99c` and the landed revision is `616f95b51edc6814c33d2d9e465049bd605f9327`.
+
+[Scope and remaining obligations](evidence-notes.md)

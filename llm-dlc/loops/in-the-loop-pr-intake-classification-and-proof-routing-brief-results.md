@@ -1,0 +1,66 @@
+# PR intake classification and evidence routing
+
+## Product behavior
+
+The watcher classifies the original Git trees before admitting work. An explained source disposition can publish with zero behavioral claims. A new assessment keeps the prior plan, its controls and its attempts. Admission checks the role-specific JDK and artifact identity. Reviews distinguish finite public results, test-oracle evidence, configuration evidence and strict side proofs.
+
+## Original ten comparisons
+
+All ten original input positions are accounted for. The classifier ran without the checkout or network. The subsequent reassessment explicitly reused the November plans after freezing the decisions. 2 source dispositions finished without an upstream build or proof job.
+
+| PR | Changed subjects | Primary outcome | Fresh matching histories |
+|---|---|---|---:|
+| [kafka #24444](../../verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/assessments/routing-1/review.md) | repository-test | source scope established | 0 |
+| [lucene #16982](../../verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/routing-1/review.md) | documentation | source scope established | 0 |
+| [guava #8922](../../verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/assessments/routing-1/review.md) | shipped-runtime | established | 4 |
+| [kafka #24425](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/review.md) | repository-test, shipped-runtime | open | 0 |
+| [guava #8882](../../verification/projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/assessments/routing-1/review.md) | repository-test, shipped-runtime | established | 6 |
+| [guava #8921](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/review.md) | shipped-runtime | established | 5 |
+| [guava #8919](../../verification/projects/google/guava/8919/16a9447acdc549fd23866bb1af2d2077f03c7e7b-0934bda08fa75a2d3bfb30ba721904b436dd82d3/assessments/routing-1/review.md) | published-test-tooling | established | 5 |
+| [guava #8920](../../verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/review.md) | shipped-runtime | established | 4 |
+| [kafka #24438](../../verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/assessments/routing-1/review.md) | ci-build | established | 5 |
+| [kafka #24440](../../verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/assessments/routing-1/review.md) | shipped-runtime, repository-test | established | 7 |
+
+Seventeen of the 43 established original predictions concern the repository test, documented contract, published test library or CI configuration. The remaining 26 concern finite product behavior.
+
+Of 47 original questions, 43 were established on their registered finite histories and four remain open. Of six additional questions, five were established and one remains open. Each of the ten general obligations stays open. The strict product-proof count is one landed side, zero parent sides and zero paired proofs.
+
+The seven caller jobs matched 36 registered histories, including their unchanged controls. Across 8 attempts, 1 failed. Their summed measured execution time was 33.0 seconds. The original 18 attempts include five historical failures.
+
+Kafka #24425 retains the four original ownership, accounting and notification questions. The approved evidence covers completed operations. A new overlap or exceptional-callback witness was not produced. The concurrency capability objective remains incomplete.
+
+**Guava #8920 — Android multimap factory.**
+
+- parent · `Maps#newLinkedHashMapWithExpectedSize`, `Platform#preservesInsertionOrderOnPutsMapWithExpectedSize`.
+- fix · `CompactHashMap#createWithExpectedSize`, `Platform#preservesInsertionOrderOnPutsMapWithExpectedSize`.
+
+**Guava #8922 — FarmHash word reader.**
+
+- parent · `LittleEndianByteArray#load64`, `LittleEndianByteArray$VarHandleLittleEndianBytes$1#getLongLittleEndian`.
+- fix · `LittleEndianByteArray#load64`, `LittleEndianByteArray$VarHandleLittleEndianBytes$1#getLongLittleEndian`.
+
+The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. The guard in the different backend remains open. The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.
+
+Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. The retained strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The parent still stops at the three-argument Class.forName in Throwables.getJla.
+
+## Held-out mixed change and controls
+
+Tika #3543 has primary status **covered**. Its registered caller separately reads the packaged MIME registry, calls OPCPackageDetector on the original 3MF fixture, and checks an independent ZIP control. ZipParser metadata is still open. [Tika review](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/review.md)
+
+Tika’s former 3MF name resolves to itself on the parent and to model/3mf on the landed revision. Both resolved types have application/zip as their supertype. Direct OPC container detection returned the corresponding name on both pins. The first caller lacked commons-secure-xml; its receipt and the corrected classpath are retained.
+
+The wrong-flavor control uses the original JRE artifact on the Android case’s landed revision. Its public call returns [1], and admission rejects the artifact digest. The exact-runtime control records the specific JDK substitution in its receipt. Kafka q6 has no original generation-bound lease readback to supply.
+
+Example 343 has its own calibration population. The split-monitor refutation reuses the prior witnessed result. The whole-monitor job checks the original two-thread bound.
+
+## Reproduce
+
+The following commands freeze source decisions, submit the ten pinned reassessments, and reconstruct the receipt-backed index.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated
+python3 llm-dlc/tools/brief_queue.py prove llm-dlc/loops/java-pr-intake-2026-11-30.md --reassess routing-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b
+python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled
+```
+
+[Ordered pins](../../verification/experiments/pr-intake-routing/pins.json) · [Frozen decisions](../../verification/experiments/pr-intake-routing/generation.json) · [Supplemental job registration](../../verification/experiments/pr-intake-routing/register.py) · [Crosswalk, costs and receipts](../../verification/experiments/pr-intake-routing/results.json)

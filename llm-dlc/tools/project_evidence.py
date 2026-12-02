@@ -61,6 +61,12 @@ def registered_plan(directory, pair):
             len({r["id"] for r in rows}) != len(rows)):
         raise project_pr.Problem("register each material claim once with a statement, role, domain and independent basis")
     if routing and not plan.get("reuse"):
+        route = plan.get("route") or {}
+        environments = plan.get("environments",{})
+        if route.get("kind") in ("public-comparison","numbered-target") and "observation" not in environments:
+            raise project_pr.Problem("register the original observation environment before admitting this executable plan")
+        if (route.get("kind") == "numbered-target" or route.get("formalAttempt")) and "checker" not in environments:
+            raise project_pr.Problem("register the checker semantics environment for the strict claim")
         subjects = {r["id"] for r in routing["rows"]}
         controls = {r["id"] for r in rows if r["role"].lower() in ("control", "preservation")}
         if not controls or any(r.get("subjectId") not in subjects or not r.get("falsifier")
@@ -243,7 +249,7 @@ def pinned_setup(root, pair, source, view):
     return request, lock, case, folder
 
 
-def handoff(root, pair, view):
+def handoff(root, pair, view, *, role_source=None, jdk_id=None):
     directory = root / project_pr.folder(pair)
     routing = project_routing.checked(directory, pair)
     if routing and routing["decision"] == "scope":
@@ -251,12 +257,18 @@ def handoff(root, pair, view):
         return project_routing.source_handoff(directory, pair)
     if routing and routing["decision"] == "open":
         raise project_pr.Problem(routing["firstBlocker"])
-    source = pair["setup"]
+    source = role_source or pair["setup"]
     request, lock, case, folder = pinned_setup(root, pair, source, view)
     revisions = {"parent": pair["before"], "fix": pair["after"]}
     directory = root / project_pr.folder(pair)
     plan_path = directory / "plan.json"
-    alternative = load(plan_path).get("sourceSetup") if plan_path.is_file() else None
+    alternative = load(plan_path).get("sourceSetup") if not role_source and plan_path.is_file() else None
+    if not role_source and routing and plan_path.is_file() and not alternative:
+        import project_environment
+        environments = load(plan_path).get("environments",{})
+        need = environments.get("observation") or environments.get("checker",{})
+        if need:
+            alternative = project_environment.runtime_setup(root,pair,source,need)
     original = {}
     if alternative and alternative != source:
         registered_plan(directory, pair)
@@ -269,7 +281,7 @@ def handoff(root, pair, view):
         request, lock, case, folder = pinned_setup(root, pair, source, view)
     record = load(within(root, folder / "setup-record.json"))
     tools = {entry["id"]: entry for entry in lock["entries"] if entry["kind"] == "jdk"}
-    jdk = tools.get("tool:" + case.get("jdk", ""))
+    jdk = tools.get(jdk_id or "tool:" + case.get("jdk", ""))
     if not jdk:
         raise project_pr.Problem("setup must pin the JDK used by this case")
     jobs = {j["id"]: j for j in view["jobs"]}
@@ -293,12 +305,26 @@ def handoff(root, pair, view):
                 inputs.append({"path": name, "sha256": digest(data), "contents": json.loads(data)})
         ready.append({"task": row["task"], "level": row["level"], "operation": row["operation"],
                       "receipt": row["receipt"], "receiptKey": row["key"], "job": job, "jobStatus": result.receipt["status"],
-                      "jobReceiptSha256": digest(result.raw), "testsExecuted": row.get("testsExecuted"), "outputs": inputs})
+                      "jobReceiptSha256": digest(result.raw), "testsExecuted": row.get("testsExecuted"), "outputs": inputs,
+                      **({"lockedTools":row.get("lock", [])} if role_source else {})})
     if not ready:
         raise project_pr.Problem(f"prepare the original build for {case['case']} with jobs/setup.py add")
-    return {"schema": "project-setup-handoff/v1", "url": pair["url"], "revisions": revisions, "setup": source, **original,
+    prepared = {"schema": "project-setup-handoff/v1", "url": pair["url"], "revisions": revisions, "setup": source, **original,
             "lock": str(folder / "input-lock.json"), "lockSha256": digest((root / folder / "input-lock.json").read_bytes()),
             "jdk": {"id": jdk["id"], "path": jdk["path"], "treeSha256": jdk["tree"]["sha256"]}, "tasks": ready}
+    if not role_source and routing and plan_path.is_file():
+        plan = registered_plan(directory, pair)
+        for role, need in plan.get("environments",{}).items():
+            if need.get("setup") or need.get("jdkId"):
+                if role not in ("compile","upstream-test"):
+                    raise project_pr.Problem("the observation and checker must use the job's original deployment JDK")
+                child = handoff(root,pair,view,role_source=need.get("setup") or source,jdk_id=need.get("jdkId"))
+                prepared.setdefault("roleHandoffs",{})[role] = child
+        import project_environment
+        gate = project_environment.admission(root,pair,plan,prepared)
+        if prepared.get("roleHandoffs") or gate["blocked"]:
+            prepared["roleAdmission"] = gate
+    return prepared
 
 
 def work_key(root, directory):
@@ -308,6 +334,8 @@ def work_key(root, directory):
         raise project_pr.Problem("project assets must be inside this checkout")
     inputs = [directory / name for name in ("comparison.json", "plan.json", "handoff.json")]
     inputs += [root / "llm-dlc/tools" / name for name in ("project_worker.py", "project_evidence.py")]
+    if plan.get("routingSha256"):
+        inputs += [root/"llm-dlc/tools"/name for name in ("project_environment.py","project_routing.py")]
     inputs += [asset / name for name in ("comparison.json", "runtime.json", "target.json", "example.json") if (asset / name).exists()]
     for name in ("caller", "claims", "controls", "driver", "adapter", "adapters", "fixtures"):
         inputs += sorted(p for p in (asset / name).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
@@ -329,7 +357,9 @@ def job_manifest(root, pair):
         raise project_pr.Problem("request the missing setup task with jobs/setup.py add and refresh the project handoff")
     if routing:
         import project_environment
-        project_environment.qualify(root, pair, plan, ready)
+        gate = project_environment.admission(root, pair, plan, ready)
+        if not gate["eligible"]:
+            raise project_pr.Problem(next(iter(gate["blocked"].values()), "no eligible question in the registered domain"))
     formal = plan["route"]["kind"] == "numbered-target"
     checker = formal or bool(plan["route"].get("formalAttempt"))
     # The source-only route rechecks the locked reads and both output digests inside the checker job.
