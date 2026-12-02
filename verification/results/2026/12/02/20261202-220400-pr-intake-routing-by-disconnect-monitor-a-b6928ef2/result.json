@@ -1,0 +1,245 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2",
+  "title": "Check monitor-method eligibility on both original Kafka callback classes",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.4s, peak 30.4 MiB (estimated 1m00s, 512.0 MiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/02/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2.json",
+    "sha256": "1ed289ac74a05d8ef29245c0e0d9aa024d870ac6fb399438ef5cb51bfba0b5e3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2",
+      "title": "Check monitor-method eligibility on both original Kafka callback classes",
+      "description": "Determine whether the existing two-thread monitor explorer accepts the implemented disconnect callback on each original server artifact. Admission of the compiled callback to the existing counter and synchronized-map models. Proposed bounds are two platform threads, one call each, and sequential consistency. Eligibility is checked before any schedule is generated.",
+      "purpose": "test",
+      "workload": "generic",
+      "case": "pr-kafka-24425-e4bbcbe228b0",
+      "batch": {
+        "id": "pr-intake-routing-bytecode",
+        "row": "disconnect-monitor-admission",
+        "work": "b6928ef285dc03a4a017039a4fd81380cb7a07f7dcd9eb887d9c9bb312292067"
+      },
+      "submitted": {
+        "at": "2026-12-02T22:04:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261201-170000-java-pr-intake-2026-kafka-24425-retained-6b77278d"
+        }
+      ],
+      "requires": [
+        "javap"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "512M",
+        "duration": "1m",
+        "timeout": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Inspect registered original bytecode and independent control",
+          "phase": "other",
+          "run": "python3 verification/experiments/pr-intake-routing/inspect_bytecode.py verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/inspections"
+      ]
+    }
+  },
+  "sourceCommit": "0fb33ad0bcf54bd44886b39ad68a4c6340c07d3d",
+  "startedAt": "2026-12-02T22:13:46+00:00",
+  "finishedAt": "2026-12-02T22:13:57+00:00",
+  "wallSeconds": 11.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3302206,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 805306368,
+    "timeoutSeconds": 300.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 536870912,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 31920128,
+    "wallSeconds": 0.4,
+    "cpuSeconds": 0.3,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Inspect registered original bytecode and independent control",
+      "run": "python3 verification/experiments/pr-intake-routing/inspect_bytecode.py verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300.0,
+      "cancelled": false,
+      "wallSeconds": 0.401,
+      "cpuSeconds": 0.274,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 31920128,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-inspect-registered-original-by.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json",
+      "change": "added",
+      "bytes": 2256,
+      "sha256": "86db7acd78077c068bb8b49730d2256b9dea861e94e84359db0030d6ea9f10c0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-02T22:14:56+00:00",
+    "applied": [
+      "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "961da0e4894fe73e52f81cd97f6045986153e480cf71d8bbce4a213af23315df"
+  },
+  "attempt": {
+    "id": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2.001.0f78ce",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/001-0f78ce",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.6,
+  "declared": [
+    {
+      "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/inspections",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2.001.0f78ce"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 586.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 11.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 0.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261202T221357Z-87703817cb6ec8dc",
+      "outputs": "20261202T221357Z-902312a97c14568b",
+      "diff": "20261202T221357Z-922161a7c9939e81"
+    }
+  }
+}

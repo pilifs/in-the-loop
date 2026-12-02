@@ -1,0 +1,380 @@
+{
+  "schema": "project-bytecode-observation/v1",
+  "id": "landed-word-read-guard",
+  "job": "20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11",
+  "url": "https://github.com/google/guava/pull/8922",
+  "assessment": "routing-1",
+  "registrationSha256": "275ad2a45a81bba62a2b1b38112e9c179850172403620e793af39fbe69ab2b04",
+  "revisions": {
+    "parent": "616f95b51edc6814c33d2d9e465049bd605f9327",
+    "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8"
+  },
+  "artifacts": {
+    "parent": {
+      "path": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+    },
+    "fix": {
+      "path": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "f92f13fd936beef1eb2ae480723b517ae84ebbcd74063f8625a4ba7a6d57947a"
+    }
+  },
+  "readiness": "b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f",
+  "status": "established",
+  "control": {
+    "parent": {
+      "classSha256": "f2f195c372b3fbfce6d22a818bd0fc731d8eb9e0d8e2c7cc3925141242bc74a3",
+      "call": "Method java/lang/invoke/VarHandle.get:([BI)J"
+    },
+    "fix": {
+      "classSha256": "029b2211c577112066db6ee47dbb7d6cff7b7865609bbf4d58728a074a87595b",
+      "call": "Method java/lang/invoke/VarHandle.get:([BI)J"
+    }
+  },
+  "methods": [
+    {
+      "owner": "com/google/common/hash/LittleEndianByteArray$UnsafeByteArray$1",
+      "classSha256": "831898b55f3411a5c17a4905fdb72c04a166cccd6b46adf425870b23fde39351",
+      "instructions": [
+        {
+          "pc": 0,
+          "op": "iload_2",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 1,
+          "op": "iflt",
+          "arg": "13",
+          "member": ""
+        },
+        {
+          "pc": 4,
+          "op": "iload_2",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 5,
+          "op": "aload_1",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 6,
+          "op": "arraylength",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 7,
+          "op": "bipush",
+          "arg": "8",
+          "member": ""
+        },
+        {
+          "pc": 9,
+          "op": "isub",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 10,
+          "op": "if_icmple",
+          "arg": "27",
+          "member": ""
+        },
+        {
+          "pc": 13,
+          "op": "new",
+          "arg": "#7",
+          "member": "class java/lang/IndexOutOfBoundsException"
+        },
+        {
+          "pc": 16,
+          "op": "dup",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 17,
+          "op": "iload_2",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 18,
+          "op": "aload_1",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 19,
+          "op": "arraylength",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 20,
+          "op": "invokestatic",
+          "arg": "#9",
+          "member": "Method com/google/common/hash/LittleEndianByteArray$UnsafeByteArray.access$200:(II)Ljava/lang/String;"
+        },
+        {
+          "pc": 23,
+          "op": "invokespecial",
+          "arg": "#13",
+          "member": "Method java/lang/IndexOutOfBoundsException.\"<init>\":(Ljava/lang/String;)V"
+        },
+        {
+          "pc": 26,
+          "op": "athrow",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 27,
+          "op": "invokestatic",
+          "arg": "#16",
+          "member": "Method com/google/common/hash/LittleEndianByteArray$UnsafeByteArray.access$400:()Lsun/misc/Unsafe;"
+        },
+        {
+          "pc": 30,
+          "op": "aload_1",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 31,
+          "op": "iload_2",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 32,
+          "op": "i2l",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 33,
+          "op": "invokestatic",
+          "arg": "#20",
+          "member": "Method com/google/common/hash/LittleEndianByteArray$UnsafeByteArray.access$300:()I"
+        },
+        {
+          "pc": 36,
+          "op": "i2l",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 37,
+          "op": "ladd",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 38,
+          "op": "invokevirtual",
+          "arg": "#24",
+          "member": "Method sun/misc/Unsafe.getLong:(Ljava/lang/Object;J)J"
+        },
+        {
+          "pc": 41,
+          "op": "lreturn",
+          "arg": "",
+          "member": ""
+        }
+      ],
+      "cases": {
+        "range-error": 108,
+        "word-read": 45
+      },
+      "rangeErrorBlock": 13,
+      "wordReadBlock": 27,
+      "nativeCallSite": 38
+    },
+    {
+      "owner": "com/google/common/hash/LittleEndianByteArray$UnsafeByteArray$2",
+      "classSha256": "aa84d9ff0ce65311e491614bb0f6fd3031a453b71ad2ac832b61fe1785b0a82f",
+      "instructions": [
+        {
+          "pc": 0,
+          "op": "iload_2",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 1,
+          "op": "iflt",
+          "arg": "13",
+          "member": ""
+        },
+        {
+          "pc": 4,
+          "op": "iload_2",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 5,
+          "op": "aload_1",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 6,
+          "op": "arraylength",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 7,
+          "op": "bipush",
+          "arg": "8",
+          "member": ""
+        },
+        {
+          "pc": 9,
+          "op": "isub",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 10,
+          "op": "if_icmple",
+          "arg": "27",
+          "member": ""
+        },
+        {
+          "pc": 13,
+          "op": "new",
+          "arg": "#7",
+          "member": "class java/lang/IndexOutOfBoundsException"
+        },
+        {
+          "pc": 16,
+          "op": "dup",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 17,
+          "op": "iload_2",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 18,
+          "op": "aload_1",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 19,
+          "op": "arraylength",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 20,
+          "op": "invokestatic",
+          "arg": "#9",
+          "member": "Method com/google/common/hash/LittleEndianByteArray$UnsafeByteArray.access$200:(II)Ljava/lang/String;"
+        },
+        {
+          "pc": 23,
+          "op": "invokespecial",
+          "arg": "#13",
+          "member": "Method java/lang/IndexOutOfBoundsException.\"<init>\":(Ljava/lang/String;)V"
+        },
+        {
+          "pc": 26,
+          "op": "athrow",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 27,
+          "op": "invokestatic",
+          "arg": "#16",
+          "member": "Method com/google/common/hash/LittleEndianByteArray$UnsafeByteArray.access$400:()Lsun/misc/Unsafe;"
+        },
+        {
+          "pc": 30,
+          "op": "aload_1",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 31,
+          "op": "iload_2",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 32,
+          "op": "i2l",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 33,
+          "op": "invokestatic",
+          "arg": "#20",
+          "member": "Method com/google/common/hash/LittleEndianByteArray$UnsafeByteArray.access$300:()I"
+        },
+        {
+          "pc": 36,
+          "op": "i2l",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 37,
+          "op": "ladd",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 38,
+          "op": "invokevirtual",
+          "arg": "#24",
+          "member": "Method sun/misc/Unsafe.getLong:(Ljava/lang/Object;J)J"
+        },
+        {
+          "pc": 41,
+          "op": "lstore_3",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 42,
+          "op": "lload_3",
+          "arg": "",
+          "member": ""
+        },
+        {
+          "pc": 43,
+          "op": "invokestatic",
+          "arg": "#30",
+          "member": "Method java/lang/Long.reverseBytes:(J)J"
+        },
+        {
+          "pc": 46,
+          "op": "lreturn",
+          "arg": "",
+          "member": ""
+        }
+      ],
+      "cases": {
+        "range-error": 108,
+        "word-read": 45
+      },
+      "rangeErrorBlock": 13,
+      "wordReadBlock": 27,
+      "nativeCallSite": 38
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+--- /dev/null
++++ b/verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json
+@@ -0,0 +1,52 @@
++{
++  "schema": "project-bytecode-observation/v1",
++  "id": "disconnect-monitor-admission",
++  "job": "20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2",
++  "url": "https://github.com/apache/kafka/pull/24425",
++  "assessment": "routing-1",
++  "registrationSha256": "c97e6c501231525bf9ce812b5b779464b82e8d9d69670fed505d6b3d96251ea0",
++  "revisions": {
++    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
++    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
++  },
++  "artifacts": {
++    "parent": {
++      "path": "parent/kafka-server-4.5.0-SNAPSHOT.jar",
++      "sha256": "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b"
++    },
++    "fix": {
++      "path": "fix/kafka-server-4.5.0-SNAPSHOT.jar",
++      "sha256": "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31"
++    }
++  },
++  "readiness": "95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7",
++  "status": "unsupported",
++  "sides": {
++    "parent": {
++      "classSha256": "5ea7736be09b0c6eb4aa85849ce2164f1699ff317f1e1e24ca239d5efc3bfade",
++      "interfaceNames": [
++        "org/apache/kafka/server/network/ConnectionDisconnectListener"
++      ],
++      "firstOperation": {
++        "counter": "counter requires entry descriptor ()I, found (Ljava/lang/String;)V",
++        "synchronized-map": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V"
++      },
++      "controlClassSha256": "14e2ebfa154d47795d4e3513a424de25d8b1d719f5418acfbc3a99300880069b",
++      "control": "entry and receiver accepted",
++      "schedulesExplored": 0
++    },
++    "fix": {
++      "classSha256": "ce0def69468e9c40b75c5ada320cb53afed38f4be1932ba898e8ca2780245857",
++      "interfaceNames": [
++        "org/apache/kafka/server/network/ConnectionDisconnectListener"
++      ],
++      "firstOperation": {
++        "counter": "counter requires entry descriptor ()I, found (Ljava/lang/String;)V",
++        "synchronized-map": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/String;)V"
++      },
++      "controlClassSha256": "eb4901bf103b2e21bd183f98c8a79ab67c687598c6a6f798908d6827a25e67a9",
++      "control": "entry and receiver accepted",
++      "schedulesExplored": 0
++    }
++  }
++}
