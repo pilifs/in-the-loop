@@ -91,6 +91,14 @@ For the pilot, report p50/p95 **seal-to-verified-custody**, **seal-to-redaction-
 
 **Decision requested.** I recommend approving increment 1 now and shadowing the inventory before changing branch semantics. The consequential choice is whether `main` should identify the tested product commit while a protected release tag carries the publication record. Saying yes removes the generated return merge permanently and keeps a direct Git route from every release to its evidence.
 
+## Decisions for this run (the user, 2026-12-02)
+
+1. **All three increments.** Build increment 3 as well. The release tag is an alpha release tag for now, and its name and message say so. Build and test the new writer against a stand-in remote (a local bare repository) and stand-in storage. Never move the real `main`, push a tag or promote. Those stay the user's, and the user reviews the work afterwards.
+2. **`main` becomes the selected `develop` commit.** Adopt it now: `main` fast-forwards to the exact qualified commit, and the release tag carries the record. There is no generated commit on top and no return merge. Update `llm-dlc/specification.md` (Promotions), `ARCHITECTURE.md`, `CLAUDE.md` and the operating notes in the same commits as the code. Keep the old command and readers working until the user has made the first promotion with the new writer.
+3. **Redaction: the cache, not the policy.** Build the detection cache keyed by digest (item 1 of *Redaction with less operator work*), which changes no decision. Items 2 to 4 would change what is published without a person deciding: write them up as a finding with evidence, and don't build them.
+4. **The shared transfer budget.** Build one scheduler for the host, for public and private uploads, at the pilot settings (four requests in flight, two writes), and take the measurements before tuning. Promotion uses it and never starts its own pool.
+5. **No agent runs it.** The scheduler is code: a host service or the runner's loop, the run's choice, with its reasons. Cases that need judgment show in `pipeline.py status` and reach the watcher. Shape that surface so a dedicated custody agent could take it over later. The run's report says whether one is warranted, based on the pilot's intervention counts.
+
 [finding]: https://github.com/pilifs/in-the-loop/blob/6ddcb7a510261184243bace75b567e5be1af757f/verification/findings.md#L2053
 [build]: https://github.com/pilifs/in-the-loop/blob/6ddcb7a510261184243bace75b567e5be1af757f/llm-dlc/tools/promote.py#L598
 [final-scan]: https://github.com/pilifs/in-the-loop/blob/6ddcb7a510261184243bace75b567e5be1af757f/llm-dlc/tools/promote.py#L740

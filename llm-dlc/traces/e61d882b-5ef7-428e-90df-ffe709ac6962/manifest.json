@@ -12,33 +12,33 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-02T11:38:56.975Z",
-  "duration_seconds": 1292474,
+  "ended": "2026-12-02T11:49:01.183Z",
+  "duration_seconds": 1293078,
   "stats": {
-    "turns": 457,
-    "api_calls": 4832,
-    "tool_calls": 4246,
+    "turns": 458,
+    "api_calls": 4838,
+    "tool_calls": 4251,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111003,
-      "output_tokens": 2985371,
-      "cache_read_input_tokens": 1672578187,
-      "cache_creation_input_tokens": 9562960
+      "input_tokens": 111019,
+      "output_tokens": 2995221,
+      "cache_read_input_tokens": 1673470954,
+      "cache_creation_input_tokens": 9577335
     }
   },
   "tools": {
-    "Bash": 3773,
+    "Bash": 3777,
     "SendMessage": 168,
     "Edit": 92,
     "Read": 69,
     "Write": 50,
     "ToolSearch": 30,
     "CronCreate": 11,
+    "AskUserQuestion": 10,
     "CronDelete": 10,
     "ListAgents": 10,
-    "AskUserQuestion": 9,
     "Agent": 7,
     "TaskStop": 6,
     "Monitor": 4,
@@ -52,6 +52,9 @@
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/chrome-for-testing.apparmor",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/mcp_smoke.py",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/spring-setup-watch.md",
+    "llm-dlc/loops/domain-prompt-promotion-design.md",
+    "llm-dlc/loops/guided-java-pr-calibration-10-brief.md",
+    "llm-dlc/loops/verification-intake-fast-follow-10-brief.md",
     "verification/findings.md",
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
@@ -98,10 +101,6 @@
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/tools/sync.py",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/domain-prompt-promotion-design.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/guided-java-pr-calibration-10-brief.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/verification-intake-fast-follow-10-brief.md",
-    "~/code/in-the-loop-advisor-notes/verification/findings.md",
     "~/code/in-the-loop-brief-generation/llm-dlc/loops/brief-generation-template.md",
     "~/code/in-the-loop-brief-queue/.claude/skills/single-agent-run/SKILL.md",
     "~/code/in-the-loop-brief-queue/lib/README.md",
@@ -121,6 +120,7 @@
     "~/code/in-the-loop-codex-apps/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-project-structure/examples/tools/targets/README.md",
     "~/code/in-the-loop-setup-phase/llm-dlc/loops/setup-agent-template.md",
+    "~/code/in-the-loop/verification/findings.md",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-setup-as-a-tool-brief.md",
     "~/code/scripts/analysis/in-the-loop-vf097-runner-and-setup-lessons-brief.md",
@@ -355,24 +355,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-02T11:38:56.975Z",
-      "turns": 5,
-      "api_calls": 48,
+      "ended": "2026-12-02T11:49:01.183Z",
+      "turns": 6,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 28462,
-        "cache_read_input_tokens": 5325129,
-        "cache_creation_input_tokens": 114171
+        "input_tokens": 116,
+        "output_tokens": 38312,
+        "cache_read_input_tokens": 6217896,
+        "cache_creation_input_tokens": 128546
       },
-      "peak_context_tokens": 141533
+      "peak_context_tokens": 155908
     }
   ],
   "log": {
-    "sha256": "dc3c2994e227c2d2c60124b48da82d3b8cf70642b782b5bb730efdd2b28584ae",
-    "bytes": 83288873,
-    "lines": 40320,
-    "gzip_bytes": 13935435,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/dc3c2994e227c2d2c60124b48da82d3b8cf70642b782b5bb730efdd2b28584ae.jsonl.gz"
+    "sha256": "51eb841e94db9d4a3d949f40e9ceb7996ad5b48b93542db1735c6b402c00fc1f",
+    "bytes": 83388348,
+    "lines": 40372,
+    "gzip_bytes": 13949757,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/51eb841e94db9d4a3d949f40e9ceb7996ad5b48b93542db1735c6b402c00fc1f.jsonl.gz"
   },
   "subagents": [
     {
@@ -21568,35 +21568,35 @@
     },
     {
       "change_id": "vvmpulzlopxosoozuqmmtqlxyvqltvxn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c85c77f06c40cf9aaad30117b2131329ff0c8ac6",
+      "immutable": true,
       "summary": "Queue the brief in-the-loop-promotion-design",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md is copied unchanged to llm-dlc/loops/in-the-loop-promotion-design-proposal.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the head, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"session\": \"new\", \"setup\": \"none\"}.",
       "log_sha256": "528512ba2a77673d6df32de5faed8cb5aa1c0d581c93dc26188b2f37dced5b8f"
     },
     {
       "change_id": "ttyxlopxxypssyqzvllwpzymwrnuxynp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f33fd44bbfe62686acbd25f96952444a3d6d5779",
+      "immutable": true,
       "summary": "Add the domain prompt template promotion-design (in-the-loop-promotion-design)",
       "body": "The user's own first text and continue message for the queued brief in-the-loop-promotion-design (the design proposal for promoting an already verified commit), given on 2026-12-02. The queue entry takes them with prompt=promotion-design once this lands; until then it keeps the default aspirational texts and stays on hold. Verified by rendering both texts with single_run.setup_texts: two sections, the proposal's path as the user wrote it.",
       "log_sha256": "710a6bd8a90d3df413fd04a2892165e463a4ad69f1fc99d1ee2de677c16b40a4"
     },
     {
-      "change_id": "ktnoxtprwlusqplvktvpskpxwsxusrvm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "dc3c2994e227c2d2c60124b48da82d3b8cf70642b782b5bb730efdd2b28584ae"
-    },
-    {
       "change_id": "qupplpoysssuuzxpvyurwkqpxwomopmu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7f0e9a25c824d851fa38c887659e91012fc10066",
+      "immutable": true,
       "summary": "Merge the promotion record of 6ddcb7a51026 into the line",
       "body": "The user promoted 6ddcb7a51026 to main at 09:58Z; the promotion's record commit 472c73dab0c1 sits on top of it, and origin's develop and main both point there. This line had moved on from 6ddcb7a51026 by the queue's in-the-loop-promotion-design entry (88b60368ec0b) and the advisor's prompt template for it (ttyxlopx, fcf11f750493), so a checkpoint needs the record merged in. The one conflict was a generated trace manifest (session 01a222d3, the promotion workspace's), and sync.py regenerate rewrote it after taking that session's log from the promote workspace. The advisor's uncommitted queue.jsonl line stays in the working copy for the queue's next commit.",
       "log_sha256": "dc3c2994e227c2d2c60124b48da82d3b8cf70642b782b5bb730efdd2b28584ae"
+    },
+    {
+      "change_id": "uvlmkmwmquwyuzqtwlvqrvvykzxuxwuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the user's decisions in the promotion design proposal (in-the-loop-promotion-design)",
+      "body": "The user decided the proposal's open questions before its run (2026-12-02): all three increments, with an alpha release tag and the new writer tested against stand-ins only; main becomes the selected develop commit now, documents updated with the code; the redaction detection cache is built while the policy changes are only proposed as a finding; one shared transfer budget for the host; and no agent runs the scheduler, with the exceptions reaching the watcher. Added as a section after the proposal's decision request, identically in the analysis copy the run's prompt names and in llm-dlc/loops/; verified with diff that the two copies match.",
+      "log_sha256": "51eb841e94db9d4a3d949f40e9ceb7996ad5b48b93542db1735c6b402c00fc1f"
     }
   ],
   "logs": {
@@ -22601,6 +22601,12 @@
       "lines": 32576,
       "gzip_bytes": 11237952,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/51d4a66abac61c61462df0697fb4b970cd91fe2760f9a4675afbadb32dc68018.jsonl.gz"
+    },
+    "51eb841e94db9d4a3d949f40e9ceb7996ad5b48b93542db1735c6b402c00fc1f": {
+      "bytes": 83388348,
+      "lines": 40372,
+      "gzip_bytes": 13949757,
+      "url": null
     },
     "5252bb06941e77f2dd4fc8f5169e269bb66b6798dd78b3f34cd6df5964b17609": {
       "bytes": 75486483,
