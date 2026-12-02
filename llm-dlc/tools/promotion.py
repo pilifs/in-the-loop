@@ -61,10 +61,10 @@ GATE_SCHEMA = "itl-release-gate/v1"
 STAGE = "alpha"                       # the writer is on trial: the tag's name and message say so until that ends
 TAG_PREFIX = "promotion-alpha/"       # + the whole commit id: an annotated tag on the commit `main` became
 TAG_MARK = "Receipt (itl-release-receipt/v1):"
+TAG_KEPT = "refs/in-the-loop/release-tags/"   # + the commit: holds a tag object that has no name yet, so no `git gc` prunes it
 RECEIPT_MAX = 64 << 10                # a tag's message apart from its list of withdrawn logs: the detail is the inventory
 TAG_MAX = 4 << 20                     # the whole message: the withdrawn logs are listed one by one, however many
 ID_RE = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{12}")
-SESSION_RE = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 WRITER = "promotion.py/1"
 VERIFIED, ABSENT, CLAIMED, OPEN = "verified", "recorded-absent", "claimed", "open"
 
@@ -92,8 +92,15 @@ def _append(s, name: str, rows: list[dict]) -> None:
         return
     path = facts_dir(s) / name
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with open(path, "a") as f:  # one write: lines of one batch stay together, whoever else appends
-        f.write("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+    with open(path, "ab+") as f:  # one write: lines of one batch stay together, whoever else appends
+        # A line a kill cut short has no end: what follows starts on a line of its own, or it would be read as part
+        # of that fragment and dropped with it.
+        f.seek(0, os.SEEK_END)
+        cut = False
+        if f.tell():
+            f.seek(-1, os.SEEK_END)
+            cut = f.read(1) != b"\n"
+        f.write((("\n" if cut else "") + "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)).encode())
 
 
 def _read(s, name: str) -> list[dict]:
@@ -200,9 +207,7 @@ def decision_lag(s, days: float = 7) -> dict | None:
             sealed = {}
             for r in archive.rows(kind="trace-log"):
                 name = str(r.get("logical") or "").rsplit("/", 1)[-1].split(".", 1)[0]
-                # A session of a client has a UUID for its id. The two logs of a made-up session `s1` that a test run
-                # by hand sealed into this machine's archive on 2026-12-02 are not sessions, and nobody will judge them.
-                if SESSION_RE.fullmatch(str(r.get("session"))) and len(name) == 64:
+                if r.get("session") and len(name) == 64:
                     sealed.setdefault((r["session"], qualified(name)), r.get("captured_at"))
         finally:
             archive.close()
@@ -217,11 +222,15 @@ def decision_lag(s, days: float = 7) -> dict | None:
             first.setdefault(key, r)
             latest[key] = r
     try:
-        public = {(sid, qualified(sha)) for sid, m in s.all_manifests().items() for sha, info in (m.get("logs") or {}).items()
-                  if isinstance(info, dict) and info.get("url")}
+        manifests = s.all_manifests()
     except Exception:
-        public = set()
-    sealed = {key: at for key, at in sealed.items() if key in first or key not in public}
+        manifests = {}
+    public = {(sid, qualified(sha)) for sid, m in manifests.items() for sha, info in (m.get("logs") or {}).items()
+              if isinstance(info, dict) and info.get("url")}
+    # A sealed log counts when it was judged, or when it is a log of a session this checkout has and is not public
+    # yet. One of a session no checkout knows waits for nobody: the two logs of a made-up session that a test run by
+    # hand sealed into this machine's archive on 2026-12-02 would otherwise read "not judged yet" for good.
+    sealed = {key: at for key, at in sealed.items() if key in first or (key[0] in manifests and key not in public)}
     took = []
     for key, at in sealed.items():
         if at and parse(at) >= since and key in first:
@@ -243,8 +252,19 @@ def seal_publications(s, rows: list[dict]) -> str | None:
 
 
 def publications(s) -> dict[tuple[str, str], dict]:
-    """The latest recorded decision for each (session, qualified digest)."""
-    return {(r["session"], r["digest"]): r for r in _read(s, "publications.jsonl") if r.get("schema") == PUBLICATION_SCHEMA}
+    """The recorded decision that stands for each (session, qualified digest): the latest, except that a withdrawal
+    stands over whatever was recorded after it. A log that was withdrawn is never public again under the same
+    digest (a corrected log has another), so an upload that was already under way when the log was withheld, or
+    an `unpublish` with no reason afterwards, does not make it publishable again."""
+    out: dict[tuple[str, str], dict] = {}
+    for r in _read(s, "publications.jsonl"):
+        if r.get("schema") != PUBLICATION_SCHEMA:
+            continue
+        key = (r["session"], r["digest"])
+        if key in out and out[key]["disposition"] == "withdrawn" and r["disposition"] != "withdrawn":
+            continue
+        out[key] = r
+    return out
 
 
 def bindings(s) -> dict[str, dict]:
@@ -339,7 +359,9 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
         elif fact:  # taken off the CDN since, with no withdrawal: whatever a manifest still claims, it is to publish again or to withdraw
             row.update(disposition="pending", bytes=OPEN, evidence={"basis": "recorded", "kind": "publication", "at": fact["at"],
                                                                      "state": fact["disposition"]})
-            open_items.append(f"trace {sid}/{sha}: taken off the CDN on {fact['at']} and neither published again nor withdrawn")
+            open_items.append(f"trace {sid}/{sha}: taken off the CDN on {fact['at']} with no reason recorded, and neither published again "
+                              f"(`sync.py upload`) nor withdrawn (`sync.py unpublish {sid} {sha} --reason ...`): a promotion does not put "
+                              "back what a person took down")
         elif info and info.get("url"):
             row.update(disposition="public", bytes=CLAIMED, url=info["url"],
                        evidence={"basis": "inferred", "from": "the URL in the session's manifest in the tree: an earlier promotion verified "
@@ -516,7 +538,9 @@ def publish_pending(s, state: dict, doc: dict, folder: Path) -> dict:
     host's transfer budget. Each publication is recorded as a fact when it is verified, so a release that stops
     after this has nothing to do again. No workspace is changed: no log is adopted, no manifest rewritten."""
     work = {"to_publish": 0, "published": 0, "scans": 0, "from": {}}
-    pending = [(t["session"], t["digest"].split(":", 1)[1], t["first_commit"]) for t in doc["members"]["traces"] if t["disposition"] == "pending"]
+    # Not a log a person took off the CDN: that one stays open in the inventory until a person publishes or withdraws it.
+    pending = [(t["session"], t["digest"].split(":", 1)[1], t["first_commit"]) for t in doc["members"]["traces"]
+               if t["disposition"] == "pending" and (t.get("evidence") or {}).get("state") != "unpublished"]
     if not pending:
         return work
     work["to_publish"] = len(pending)
@@ -547,6 +571,11 @@ def publish_pending(s, state: dict, doc: dict, folder: Path) -> dict:
                 url = done.result()
             except Exception as e:
                 failed.append(f"trace {sid}/{sha}: {e}")
+                continue
+            if (sid, sha) in s.withdrawn_logs():
+                # Withheld while its upload was under way: the withdrawal stands, and what is on the CDN is to take down.
+                failed.append(f"trace {sid}/{sha}: it was withdrawn while it was being uploaded, and is on the CDN at {url}. "
+                              f"`sync.py unpublish {sid} {sha} --reason ...` takes it down")
                 continue
             facts.append(record_publication(s, sid, sha, "public", url=url, verified_how="read back through the CDN and hashed",
                                             by=f"release {state['id']}"))
@@ -712,6 +741,7 @@ def make_tag(s, name: str, commit: str, message: str, kept: str | None = None) -
     made = r.stdout.decode().strip()
     if r.returncode or not re.fullmatch(r"[0-9a-f]{40,64}", made):
         raise Blocked(f"the tag {name} could not be made: {r.stderr.decode(errors='replace').strip()[:300]}")
+    git(s, "update-ref", TAG_KEPT + commit, made)  # not a tag of this repository: no reader of release tags looks there
     return made
 
 
@@ -720,6 +750,7 @@ def name_tag(s, name: str, tag_object: str) -> None:
     left here by something else gives way: the remote's is the record."""
     if git(s, "rev-parse", "-q", "--verify", f"refs/tags/{name}").stdout.decode().strip() != tag_object:
         git(s, "update-ref", f"refs/tags/{name}", tag_object)
+    git(s, "update-ref", "-d", TAG_KEPT + name.removeprefix(TAG_PREFIX))
 
 
 
@@ -763,7 +794,12 @@ def unblocked_cut(doc: dict, missing: set[tuple[str, str]]) -> tuple[str, int] |
     something, or when an open original belongs to no job or session (it cannot be said which commits it holds up)."""
     commits = {m["commit"]: m for m in doc["members"]["commits"]}
     waiting = [o for o in doc["members"]["originals"] if o["bytes"] == OPEN]
-    if any(not o.get("job") and not o.get("session") for o in waiting):
+    in_range_jobs = {j for m in commits.values() for j in m["jobs"]}
+    in_range_sessions = {sid for m in commits.values() for sid in [*m["legacy_trailers"], *(sid for sid, _ in m["trailers"])]}
+    # An open original that came in by its source commit alone, or whose receipt could not be read (open, and not a
+    # member), belongs to no commit that can be named: nothing is offered then.
+    if (sum(1 for o in doc["open"] if o.startswith("original ")) != len(waiting)
+            or any(o.get("job") not in in_range_jobs and o.get("session") not in in_range_sessions for o in waiting)):
         return None
     jobs, sessions = {o["job"] for o in waiting if o.get("job")}, {o["session"] for o in waiting if o.get("session")}
     owing = {c for c, m in commits.items() if set(m["jobs"]) & jobs or set(m["legacy_trailers"]) & sessions
@@ -780,7 +816,15 @@ def unblocked_cut(doc: dict, missing: set[tuple[str, str]]) -> tuple[str, int] |
             if child not in owing:
                 owing.add(child)
                 stack.append(child)
-    free = set(commits) - owing
+    # Only a commit that holds the base can be promoted: a line that forked before it and was merged later is in the
+    # range, and `main` is not an ancestor of its commits.
+    on_line, stack = set(), [doc["base"]]
+    while stack:
+        for child in children.get(stack.pop(), []):
+            if child not in on_line:
+                on_line.add(child)
+                stack.append(child)
+    free = (set(commits) - owing) & on_line
     if not free:
         return None
 
@@ -928,6 +972,13 @@ def _asked(s, target: dict, there: dict, dry: bool, skipped: str | None, started
     if main == head or is_ancestor(s, head, main):
         # `main` already holds the commit. A promotion of it by this machine whose push went out and whose record did
         # not is finished from what the remote holds: the one whose tag the remote has, if there are several.
+        for _, d in earlier:
+            # A push that did not answer in time, was seen to have changed nothing, and landed afterwards: the intent
+            # was dropped, and the remote's tag is the object this promotion made. It is this promotion's all the same.
+            made = (d.get("tag") or {}).get("object")
+            if d.get("stage") not in ("promoted", "superseded") and not d.get("pushing") and made and made == there["tag"]:
+                d["pushing"] = {"commit": head, "tag": tag_name(head), "tag_object": made, "at": utc(),
+                                "restored": "the intent had been dropped, and the remote holds this promotion's tag"}
         open_ = [(p, d) for p, d in earlier if d.get("stage") not in ("promoted", "superseded") and d.get("pushing")]
         open_.sort(key=lambda found: found[1]["pushing"].get("tag_object") != there["tag"])
         mine = bool(open_) and there["tag"] is not None and open_[0][1]["pushing"].get("tag_object") == there["tag"]
@@ -1012,6 +1063,7 @@ def _cut(s, path: Path, state: dict, folder: Path, skipped: str | None, started:
         # Another promotion of this very commit landed first, from another machine: its tag is the record.
         state["stage"] = "superseded"
         save(s, path, state)
+        git(s, "update-ref", "-d", TAG_KEPT + head)  # this promotion's tag object is no one's record: the collector may have it
         raise Blocked(f"the remote's {MAIN} is at {head[:12]} and its tag {tag} is another promotion's record ({there['tag'][:12]}), "
                       "not this one's: that promotion landed first and stands. What this one published and verified are facts, "
                       "and there is nothing left to do")
@@ -1102,6 +1154,10 @@ def _cut(s, path: Path, state: dict, folder: Path, skipped: str | None, started:
                                    "and the tag, and this entry was written by the command that continued the promotion"}
     if there["main"] != head:
         state["main"]["since"] = f"{MAIN} has moved on to {there['main'][:12]}, by a later promotion"
+    if have(s, there["main"]):
+        # As a fetch would leave it: a push whose answer was lost, or one acknowledged by a later command, did not
+        # move this repository's view of the remote's `main`, and a release tag is read as a record only on it.
+        git(s, "update-ref", f"refs/remotes/{REMOTE}/{MAIN}", there["main"])
     name_tag(s, tag, pushing["tag_object"])
     jq(s, "git", "import")
     checkpoint.ensure_immutable(s)

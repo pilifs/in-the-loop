@@ -22,7 +22,7 @@ user's (decision 1 of the brief).
 | Increment 3: readers of both writers' records, and rendering from recorded facts | done | `promotion.latest`, `published_urls`, `sync.with_publications`, `sync.py release show`, `release render` |
 | Specification (Promotions), `ARCHITECTURE.md`, `CLAUDE.md`, operating notes for the new meaning of `main` | done, in the commit of the writer | |
 | Second cycle: the writer rehearsed on the repository's own commits, from a clean clone, against stand-ins | done: the 817 commits of the last promotion and the live cut, nothing real written | `rehearsal.py` (`sync.py release rehearse`), `test_rehearsal.py`, *The rehearsals* below |
-| Second cycle: an independent review of the writer | done: eleven defects, each fixed and a test | *What an independent review of the writer found* |
+| Second cycle: two independent reviews of the writer, the second of the fixes to the first | done: eleven defects and then eight smaller ones, each fixed and a test | *What an independent review of the writer found* |
 | Second cycle: an older cut that owes nothing is offered when a later one is blocked | done | `promotion.unblocked_cut`, in the review view |
 | Second cycle: a rendered view says which promotion it knew of | done for the overview | `sync.promotion_watermark` |
 
@@ -118,7 +118,10 @@ changes. `promotion.decision_lag` reads from them how long a sealed log waited f
 - **The first sealing queued every published log** (above, under the decisions): 2,178 logs, about 8 GB as
   stored, which the budgeted uploader has since worked off.
 - **The made-up records show in a measure.** The two logs of the made-up session counted as sealed and "not judged
-  yet" in the seal-to-decision figure, for good. The measure now counts logs of clients' sessions only.
+  yet" in the seal-to-decision figure, for good. The measure now counts a sealed log when it was judged or when it
+  is a log of a session the checkout has. The first form of that fix counted only sessions whose id is a UUID,
+  was committed after its own test file alone had been run, and left `test_workspaces.py` failing for one commit
+  (its made-up session is not a UUID): the next run of the changed tests caught it.
 
 ## What an independent review of the writer found
 
@@ -148,6 +151,26 @@ refusal passed over (`artifacts._fan`). They are closed now.
 
 What the review did not change: a log with a finding nobody has decided on (`needs-a-person`) is still published
 with a warning, as it was by the earlier writer. Making it wait is the fourth item of VF-100, and a person's to decide.
+
+**A second reviewer read the fixes**, again with the contract and the diff and no account of what the author
+thought of them, and walked every combination of local state, remote `main` and remote tag through the rewritten
+command. It found each combination handled rightly but one, no way to move `main` wrongly or acknowledge a
+promotion that did not happen, the tag made by `git mktag` sound (it tried it in a scratch repository), and eight
+smaller defects. Each is fixed and a test:
+
+| Finding | Now |
+| --- | --- |
+| A log withheld while its upload was under way still went out, since the uploader read the withdrawals once; and a take-down with no reason after a withdrawal made the log publishable again, since only the latest fact counted | The uploader asks again just before each put; a withdrawal stands over whatever is recorded after it; and a promotion that finds a log withdrawn during its upload says so, with the command that takes it down |
+| The earlier cut offered could be a commit of a line merged in from before the base, which `release` refuses, or could still owe an original that belongs to no commit | The cut holds the base, and none is offered when an open original cannot be placed |
+| A push given up as unanswered that landed afterwards was never acknowledged: "nothing to promote", and no receipt | A state whose tag object is the remote's tag is this promotion's, and is finished |
+| After a lost answer this repository's view of the remote's `main` stayed at the base, so its own tag was not read as a record until a fetch | The acknowledgment sets it to what was observed |
+| Every `check`, dry run and rehearsal rewrote the record of a person's redaction decisions (to cache that the files were in order), with no lock: a decision recorded in between was lost | The cache is a file of its own; only a person's command writes the record |
+| A fact appended after a line a kill had cut short was read as part of the fragment and dropped | It starts on a line of its own |
+| The dry run counted a log taken off the CDN as a blocker, and the promotion published it again | It blocks: a promotion does not put back what a person took down |
+| A `withdrawn` mark from before facts were recorded stayed a mark when the log was withheld again | Withholding it again records the fact. No such mark on this machine names an unpublished log: of 25, 24 are in `main`'s tree and one is of a log already public |
+
+The unnamed tag object is also held under a ref of its own until the remote has it, so that no `git gc` between a
+try and its retry prunes it.
 
 ## The new writer
 

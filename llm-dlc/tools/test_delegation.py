@@ -314,6 +314,11 @@ class Contain(Case):
         import promotion
         fact = promotion.publications(sync)[SESSION, promotion.qualified(private)]
         self.assertEqual((fact["disposition"], fact["occurrence"], fact["reason"]), ("withdrawn", occurrence, withdrawn))
+        # A mark from before 2026-12-02 has no fact: withholding the log again records one.
+        (promotion.facts_dir(sync) / "publications.jsonl").unlink()
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, private, "--reason", "again"]), 0, self.err.getvalue())
+        self.assertEqual(promotion.publications(sync)[SESSION, promotion.qualified(private)]["reason"], withdrawn)
         # A published log is not the watcher's to take down.
         self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, public, "--reason", "r"]), 1)
         self.assertIn("taking it down is a person's", self.err.getvalue())

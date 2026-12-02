@@ -2310,6 +2310,8 @@ class Uploader:
                 print(f"warn  {sid[:8]}/{sha[:12]}: {warning}")
         with self.puts:
             self.stop_point(sid, sha)
+            if (sid, sha) in withdrawn_logs():  # asked again here: it may have been withheld since this upload began
+                raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: it was withdrawn on this machine while its upload waited")
             self.record.mark(sid, sha, "attempted")
             put_log(f"raw-traces/{sid}/{sha}.jsonl.gz", path)
         if not remote_matches(url, sha):
@@ -3605,6 +3607,21 @@ def _decided_path() -> Path:
     return STATE / "person-decisions.json"
 
 
+def _in_order_path() -> Path:
+    """Which states of the two decision files were last found in order: a cache, apart from the record of a person's
+    decisions. Until 2026-12-02 it was a key of that record, and every `check`, dry run and rehearsal read the
+    record, asked jj, and wrote the whole of it back: a decision a person recorded in between was lost."""
+    return STATE / "decisions-in-order.json"
+
+
+def _in_order() -> list[str]:
+    try:
+        found = json.loads(_in_order_path().read_text())
+    except (OSError, ValueError):
+        found = []
+    return found if isinstance(found, list) else []
+
+
 def load_decided() -> dict:
     try:
         doc = json.loads(_decided_path().read_text())
@@ -3657,7 +3674,7 @@ def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
     import delegation
     state.update(delegation.fingerprint(sys.modules[__name__]))  # the watcher's record, and whether it counts
     doc = load_decided()
-    if state.hexdigest() in doc.get("in order", []):
+    if state.hexdigest() in _in_order() or state.hexdigest() in doc.get("in order", []):
         return {}
     watcher = delegation.recorded(sys.modules[__name__])
     bases = [c["commit_id"] for c in jj_commits(f"heads({DECISIONS_PUBLISHED} & ::({rev or '@'}))")] if any(current.values()) else []
@@ -3677,9 +3694,8 @@ def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
         if missing:
             open_[path.name] = missing
     if not open_:
-        doc["in order"] = (doc.get("in order", []) + [state.hexdigest()])[-20:]
         STATE.mkdir(parents=True, exist_ok=True)
-        _decided_path().write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+        atomic_write(_in_order_path(), json.dumps((_in_order() + [state.hexdigest()])[-20:]) + "\n")
     return open_
 
 

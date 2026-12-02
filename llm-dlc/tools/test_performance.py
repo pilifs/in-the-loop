@@ -2036,6 +2036,13 @@ class Uploads(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "on record as withdrawn"):
             sync.Uploader(MadeUpRedactor())("s1", kept_back)
         self.assertNotIn(sync.log_url("s1", kept_back), self.cdn)
+        # One withheld after an upload began is refused at the put: the uploader asks again there.
+        late, waiting = logs["clean"][2], sync.Uploader(MadeUpRedactor())
+        del self.cdn[sync.log_url("s1", late)]
+        promotion.record_publication(sync, "s1", late, "withdrawn", reason="withheld while its upload waited", occurrence="made-up")
+        with self.assertRaisesRegex(RuntimeError, "withdrawn on this machine while its upload waited"):
+            waiting("s1", late)
+        self.assertNotIn(sync.log_url("s1", late), self.cdn)
 
     def test_a_push_uploads_the_current_log_of_a_session_that_made_no_commit(self):
         empty = sync.store_log("s3", b"")["sha256"]

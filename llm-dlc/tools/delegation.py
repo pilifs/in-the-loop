@@ -487,6 +487,11 @@ def _withhold(s, who: dict | None, by: str, sid: str, sha: str, reason: str) -> 
         raise Refused(f"log {sha[:12]} is published: taking it down is a person's (`sync.py unpublish {sid} {sha} --reason ...`). "
                       "Escalate it (`sync.py review escalate`)")
     if info.get("withdrawn") and info.get("withheldOccurrence"):
+        import promotion
+        if (promotion.publications(s).get((sid, promotion.qualified(sha))) or {}).get("disposition") != "withdrawn":
+            # Marked before 2026-12-02, when the manifest was the only record: the fact is what other workspaces read.
+            promotion.seal_publications(s, [promotion.record_publication(s, sid, sha, "withdrawn", reason=info["withdrawn"],
+                                                                         occurrence=info["withheldOccurrence"], by=by)])
         return f"log {sha[:12]} of {sid[:8]} was already withdrawn"
     try:
         info["withheldOccurrence"] = s.withdrawal_occurrence(sid, sha)

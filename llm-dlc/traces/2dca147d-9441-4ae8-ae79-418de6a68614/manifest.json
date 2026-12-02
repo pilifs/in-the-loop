@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T16:08:31.540Z",
-  "duration_seconds": 14580,
+  "ended": "2026-12-02T16:42:39.135Z",
+  "duration_seconds": 16628,
   "stats": {
     "turns": 8,
-    "api_calls": 463,
-    "tool_calls": 483,
+    "api_calls": 480,
+    "tool_calls": 501,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 563031,
     "usage": {
-      "input_tokens": 930,
-      "output_tokens": 707398,
-      "cache_read_input_tokens": 156564395,
-      "cache_creation_input_tokens": 1525678
+      "input_tokens": 964,
+      "output_tokens": 738192,
+      "cache_read_input_tokens": 165710436,
+      "cache_creation_input_tokens": 1564618
     }
   },
   "tools": {
-    "Bash": 419,
+    "Bash": 436,
     "Read": 42,
-    "Write": 14,
+    "Write": 15,
     "Agent": 2,
     "Edit": 2,
     "TaskStop": 2,
@@ -52,7 +52,8 @@
     "~/.cache/in-the-loop/promotion-design/patch_rehearsal_spool.py",
     "~/.cache/in-the-loop/promotion-design/patch_rehearsal_withheld.py",
     "~/.cache/in-the-loop/promotion-design/patch_unblocked_cut.py",
-    "~/.cache/in-the-loop/promotion-design/patch_watermark.py"
+    "~/.cache/in-the-loop/promotion-design/patch_watermark.py",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/promotion-design-run.md"
   ],
   "context_windows": [
     {
@@ -86,24 +87,24 @@
     {
       "index": 2,
       "started": "2026-12-02T14:59:27.557Z",
-      "ended": "2026-12-02T16:08:31.540Z",
+      "ended": "2026-12-02T16:42:39.135Z",
       "turns": 4,
-      "api_calls": 164,
+      "api_calls": 181,
       "usage": {
-        "input_tokens": 328,
-        "output_tokens": 261841,
-        "cache_read_input_tokens": 59199856,
-        "cache_creation_input_tokens": 508028
+        "input_tokens": 362,
+        "output_tokens": 292635,
+        "cache_read_input_tokens": 68345897,
+        "cache_creation_input_tokens": 546968
       },
-      "peak_context_tokens": 519867
+      "peak_context_tokens": 558807
     }
   ],
   "log": {
-    "sha256": "ef334dbe5ef4dcd1250bbe7bd754cdadd37c409c8f4ba95c252dc24107eadcd1",
-    "bytes": 12240242,
-    "lines": 4373,
-    "gzip_bytes": 2111174,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/ef334dbe5ef4dcd1250bbe7bd754cdadd37c409c8f4ba95c252dc24107eadcd1.jsonl.gz"
+    "sha256": "f6fb2071490d161c1693d6cff83879570820500d0fc9cd8da09e6d64b70c9b96",
+    "bytes": 12643255,
+    "lines": 4583,
+    "gzip_bytes": 2157232,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/f6fb2071490d161c1693d6cff83879570820500d0fc9cd8da09e6d64b70c9b96.jsonl.gz"
   },
   "subagents": [
     {
@@ -113,24 +114,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 3,
-        "tool_calls": 5,
+        "api_calls": 46,
+        "tool_calls": 56,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 64738,
+        "peak_context_tokens": 293642,
         "usage": {
-          "input_tokens": 6,
-          "output_tokens": 914,
-          "cache_read_input_tokens": 73280,
-          "cache_creation_input_tokens": 64736
+          "input_tokens": 92,
+          "output_tokens": 126735,
+          "cache_read_input_tokens": 9121723,
+          "cache_creation_input_tokens": 293640
         }
       },
       "log": {
-        "sha256": "6529c2f6f362f2a3a9771d53a0ee3b1e3d2264b483257d7fb076539d5bf3902d",
-        "bytes": 511452,
-        "lines": 40,
-        "gzip_bytes": 160054,
-        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/6529c2f6f362f2a3a9771d53a0ee3b1e3d2264b483257d7fb076539d5bf3902d.jsonl.gz"
+        "sha256": "2e4829f2bc0e01a45734f9d17a26c33b7cf87d523a653e3855b924d2297e6d41",
+        "bytes": 1271473,
+        "lines": 282,
+        "gzip_bytes": 300243,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/2e4829f2bc0e01a45734f9d17a26c33b7cf87d523a653e3855b924d2297e6d41.jsonl.gz"
       }
     },
     {
@@ -257,6 +258,14 @@
       "summary": "Record the rehearsals and the second cycle in the promotion design's results",
       "body": "The results page of the promotion design now says what the second cycle did: the two rehearsals of the new writer on the repository's own commits with the finished code (the 817 commits the earlier writer promoted that morning in 11.0 s from a clean clone, against 1,123 s of build, scan and pushes in that promotion's receipt; the live cut of 16 commits with 17 logs to publish in 12.6 s, with no log read by the scanner again), what the rehearsals found and how each was fixed, what a rehearsal cannot show (time on the network, and whether the real remote takes main and the tag in one update), the end-of-day pilot figures (custody over 24,143 objects, six of six logs judged within a second of their seal since the decision moved to sealing, 11,099 requests with no case and no intervention), and what is still not built. Nothing real was promoted, pushed or tagged: the remote's main and develop are where they were.",
       "log_sha256": "ef334dbe5ef4dcd1250bbe7bd754cdadd37c409c8f4ba95c252dc24107eadcd1"
+    },
+    {
+      "change_id": "lmpzwttmnnzokznzryrppplywmlnwxqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close what a second review found in the fixes to the promotion writer",
+      "body": "A second reviewer, with the contract and the diff and no account of the author's view, walked every combination of local state, remote main and remote tag through the rewritten command. It found no way to move main wrongly or to acknowledge a promotion that did not happen, the tag made by git mktag sound, and eight smaller defects, each now fixed and a test. (1) A log withheld while its upload was under way still went out, and a take-down with no reason after a withdrawal made the log publishable again: the uploader asks again just before each put, a withdrawal stands over whatever is recorded after it, and a promotion that finds a log withdrawn during its upload says so. (2) The earlier cut offered for a blocked one could be a commit of a line merged in from before the base, which release refuses, or could still owe an original no commit accounts for: the cut holds the base, and none is offered when an open original cannot be placed. (3) A push given up as unanswered that landed afterwards was never acknowledged: a state whose tag object is the remote's tag is this promotion's. (4) After a lost answer this repository's view of the remote's main stayed at the base and its own tag was not read as a record: the acknowledgment sets it to what was observed. (5) Every check, dry run and rehearsal rewrote the record of a person's redaction decisions to cache that the files were in order, with no lock, so a decision recorded in between was lost: the cache is a file of its own. (6) A fact appended after a line a kill cut short was dropped with the fragment. (7) The dry run counted a log taken off the CDN as a blocker and the promotion published it again: it blocks, since a promotion does not put back what a person took down. (8) A withdrawn mark from before facts were recorded stayed a mark when the log was withheld again.\n\nAlso: the unnamed tag object is held under refs/in-the-loop/release-tags/ until the remote has it, so no git gc between a try and its retry prunes it. And a regression of the previous commit is fixed: the seal-to-decision measure had been narrowed to sessions whose id is a UUID after only test_promotion.py was rerun, which left test_workspaces.py failing (its made-up session is not one). The measure now counts a sealed log when it was judged or is a log of a session the checkout has.\n\nVerified by test_promotion.py (28 tests: two new, and the tag, earlier-cut and dry-run tests extended), test_performance.py (the uploader refuses at the put), test_delegation.py, test_review.py, test_rehearsal.py and test_costs.py run --changed: 36 of 37 files passed, the one failure being test_workspaces.py on the regression above, which passes after its fix (20 tests) together with test_promotion.py again.",
+      "log_sha256": "f6fb2071490d161c1693d6cff83879570820500d0fc9cd8da09e6d64b70c9b96"
     }
   ],
   "logs": {
@@ -284,16 +293,16 @@
       "gzip_bytes": 1460168,
       "url": null
     },
+    "2e4829f2bc0e01a45734f9d17a26c33b7cf87d523a653e3855b924d2297e6d41": {
+      "bytes": 1271473,
+      "lines": 282,
+      "gzip_bytes": 300243,
+      "url": null
+    },
     "60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627": {
       "bytes": 1190165,
       "lines": 230,
       "gzip_bytes": 276511,
-      "url": null
-    },
-    "6529c2f6f362f2a3a9771d53a0ee3b1e3d2264b483257d7fb076539d5bf3902d": {
-      "bytes": 511452,
-      "lines": 40,
-      "gzip_bytes": 160054,
       "url": null
     },
     "85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea": {
@@ -330,6 +339,12 @@
       "bytes": 12240242,
       "lines": 4373,
       "gzip_bytes": 2111174,
+      "url": null
+    },
+    "f6fb2071490d161c1693d6cff83879570820500d0fc9cd8da09e6d64b70c9b96": {
+      "bytes": 12643255,
+      "lines": 4583,
+      "gzip_bytes": 2157232,
       "url": null
     },
     "fcb1e371a6dd9fa803fc7042da72548bee2bffaa55af58f8c71bbb4e52e78de2": {
