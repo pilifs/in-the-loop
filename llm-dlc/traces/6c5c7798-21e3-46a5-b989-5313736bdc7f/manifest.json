@@ -12,31 +12,31 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-01T20:16:21.251Z",
-  "duration_seconds": 1392535,
+  "ended": "2026-12-02T02:51:44.677Z",
+  "duration_seconds": 1416258,
   "stats": {
-    "turns": 2401,
-    "api_calls": 9969,
-    "tool_calls": 8667,
-    "tool_errors": 95,
-    "compactions": 21,
+    "turns": 2403,
+    "api_calls": 9992,
+    "tool_calls": 8696,
+    "tool_errors": 96,
+    "compactions": 22,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 24960,
-      "output_tokens": 3940355,
-      "cache_read_input_tokens": 3354946129,
-      "cache_creation_input_tokens": 13584003
+      "input_tokens": 25006,
+      "output_tokens": 3966922,
+      "cache_read_input_tokens": 3359520420,
+      "cache_creation_input_tokens": 13878218
     }
   },
   "tools": {
-    "Bash": 8291,
+    "Bash": 8319,
     "SendMessage": 173,
     "Edit": 59,
     "ToolSearch": 31,
     "Read": 28,
     "Write": 24,
     "TaskStop": 21,
-    "AskUserQuestion": 16,
+    "AskUserQuestion": 17,
     "ListAgents": 9,
     "Skill": 5,
     "Monitor": 3,
@@ -385,24 +385,38 @@
     {
       "index": 21,
       "started": "2026-12-01T04:00:00.690Z",
-      "ended": "2026-12-01T20:16:21.251Z",
+      "ended": "2026-12-01T20:18:06.526Z",
       "turns": 227,
-      "api_calls": 759,
+      "api_calls": 761,
       "usage": {
-        "input_tokens": 1990,
-        "output_tokens": 247711,
-        "cache_read_input_tokens": 315790490,
-        "cache_creation_input_tokens": 614520
+        "input_tokens": 1994,
+        "output_tokens": 249221,
+        "cache_read_input_tokens": 317078394,
+        "cache_creation_input_tokens": 616206
       },
-      "peak_context_tokens": 643437
+      "peak_context_tokens": 645123
+    },
+    {
+      "index": 22,
+      "started": "2026-12-01T21:11:57.280Z",
+      "ended": "2026-12-02T02:51:44.677Z",
+      "turns": 2,
+      "api_calls": 21,
+      "usage": {
+        "input_tokens": 42,
+        "output_tokens": 25057,
+        "cache_read_input_tokens": 3286387,
+        "cache_creation_input_tokens": 292529
+      },
+      "peak_context_tokens": 188474
     }
   ],
   "log": {
-    "sha256": "fc14440e30abf22609439ed87d0f37dfeb5f4ee4d25d7b2b72f8971978f0d48c",
-    "bytes": 148762339,
-    "lines": 88768,
-    "gzip_bytes": 22679975,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fc14440e30abf22609439ed87d0f37dfeb5f4ee4d25d7b2b72f8971978f0d48c.jsonl.gz"
+    "sha256": "065ea774a1076e690213cb3b2022ca646af3189fda5e86fcdbd6fdc30f5fb976",
+    "bytes": 150518611,
+    "lines": 89307,
+    "gzip_bytes": 23100736,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/065ea774a1076e690213cb3b2022ca646af3189fda5e86fcdbd6fdc30f5fb976.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -23896,19 +23910,27 @@
     },
     {
       "change_id": "vzvzmnlrkrooqrqxltymyromrrrrynww",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bfeb7932ac4aad8ec4c16e5e1b6dcbc94608a9f4",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "44d257137d6c49af7685b215d45f8784df97631c1a39203c8bc7c0dc4c950196"
     },
     {
       "change_id": "rvsumkvkmlpyrtukwwuwwlkkppztovom",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3689459c9cf0cb66ce599ec590be3684b799155b",
+      "immutable": true,
       "summary": "Bring the script inventory up to date after entry 41's landing",
       "body": "Entry 41's domain run brought new experiment scripts (java-pr-intake-2026-11-30); verification/scripts.md and scripts.json were regenerated with jobs/script_inventory.py --write. jobs/test_script_inventory.py failed after the landing and passes after the regeneration.",
       "log_sha256": "fc14440e30abf22609439ed87d0f37dfeb5f4ee4d25d7b2b72f8971978f0d48c"
+    },
+    {
+      "change_id": "yklwqyqorpuztrtlvzwqzxqyuvyyzxwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow list: agent proposed 3c4b87ef, ed91bc37, 3c7e1d83, 9a675471",
+      "body": "agent proposed 4 value(s) with sync.py allow propose; the command committed the proposal itself. A proposal waives nothing until a person approves it.\n\n3c4b87ef  long-token  rol…ec (64 chars): Codex rollout file names (rollout-<timestamp>-<session uuid>, 64 chars) in session e61d882b's job logs, checked by shape for all four values; session ids, not credentials\ned91bc37  long-token  rol…7a (64 chars): Codex rollout file names (rollout-<timestamp>-<session uuid>, 64 chars) in session e61d882b's job logs, checked by shape for all four values; session ids, not credentials\n3c7e1d83  long-token  rol…f7 (64 chars): Codex rollout file names (rollout-<timestamp>-<session uuid>, 64 chars) in session e61d882b's job logs, checked by shape for all four values; session ids, not credentials\n9a675471  long-token  rol…05 (64 chars): Codex rollout file names (rollout-<timestamp>-<session uuid>, 64 chars) in session e61d882b's job logs, checked by shape for all four values; session ids, not credentials",
+      "log_sha256": "065ea774a1076e690213cb3b2022ca646af3189fda5e86fcdbd6fdc30f5fb976"
     }
   ],
   "logs": {
@@ -24235,6 +24257,12 @@
       "lines": 62984,
       "gzip_bytes": 16762350,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/063b73bb531591e4efa45bfac4dd543d7e71c47b8cc46688c43f4e4a18e5409f.jsonl.gz"
+    },
+    "065ea774a1076e690213cb3b2022ca646af3189fda5e86fcdbd6fdc30f5fb976": {
+      "bytes": 150518611,
+      "lines": 89307,
+      "gzip_bytes": 23100736,
+      "url": null
     },
     "066768a3f8fa1b1f07fef407d5c0223b7082a5b03e2fd98b6fec2e028dd6c7e4": {
       "bytes": 26668799,
