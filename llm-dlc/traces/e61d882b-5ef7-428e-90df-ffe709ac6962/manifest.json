@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-02T11:27:06.513Z",
-  "duration_seconds": 1291763,
+  "ended": "2026-12-02T11:36:32.054Z",
+  "duration_seconds": 1292329,
   "stats": {
-    "turns": 456,
-    "api_calls": 4798,
-    "tool_calls": 4210,
+    "turns": 457,
+    "api_calls": 4825,
+    "tool_calls": 4238,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 110931,
-      "output_tokens": 2961710,
-      "cache_read_input_tokens": 1668459210,
-      "cache_creation_input_tokens": 9525239
+      "input_tokens": 110987,
+      "output_tokens": 2978942,
+      "cache_read_input_tokens": 1671618644,
+      "cache_creation_input_tokens": 9554517
     }
   },
   "tools": {
-    "Bash": 3740,
+    "Bash": 3767,
     "SendMessage": 167,
     "Edit": 92,
     "Read": 69,
-    "Write": 49,
+    "Write": 50,
     "ToolSearch": 29,
     "CronCreate": 11,
     "CronDelete": 10,
@@ -52,6 +52,9 @@
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/chrome-for-testing.apparmor",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/mcp_smoke.py",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/spring-setup-watch.md",
+    "llm-dlc/loops/domain-prompt-promotion-design.md",
+    "llm-dlc/loops/guided-java-pr-calibration-10-brief.md",
+    "llm-dlc/loops/verification-intake-fast-follow-10-brief.md",
     "verification/findings.md",
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
@@ -98,9 +101,6 @@
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/tools/sync.py",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/guided-java-pr-calibration-10-brief.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/verification-intake-fast-follow-10-brief.md",
-    "~/code/in-the-loop-advisor-notes/verification/findings.md",
     "~/code/in-the-loop-brief-generation/llm-dlc/loops/brief-generation-template.md",
     "~/code/in-the-loop-brief-queue/.claude/skills/single-agent-run/SKILL.md",
     "~/code/in-the-loop-brief-queue/lib/README.md",
@@ -120,6 +120,7 @@
     "~/code/in-the-loop-codex-apps/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-project-structure/examples/tools/targets/README.md",
     "~/code/in-the-loop-setup-phase/llm-dlc/loops/setup-agent-template.md",
+    "~/code/in-the-loop/verification/findings.md",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-setup-as-a-tool-brief.md",
     "~/code/scripts/analysis/in-the-loop-vf097-runner-and-setup-lessons-brief.md",
@@ -354,24 +355,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-02T11:27:06.513Z",
-      "turns": 4,
-      "api_calls": 14,
+      "ended": "2026-12-02T11:36:32.054Z",
+      "turns": 5,
+      "api_calls": 41,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 4801,
-        "cache_read_input_tokens": 1206152,
-        "cache_creation_input_tokens": 76450
+        "input_tokens": 84,
+        "output_tokens": 22033,
+        "cache_read_input_tokens": 4365586,
+        "cache_creation_input_tokens": 105728
       },
-      "peak_context_tokens": 102819
+      "peak_context_tokens": 133090
     }
   ],
   "log": {
-    "sha256": "528512ba2a77673d6df32de5faed8cb5aa1c0d581c93dc26188b2f37dced5b8f",
-    "bytes": 82852647,
-    "lines": 40054,
-    "gzip_bytes": 13874297,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/528512ba2a77673d6df32de5faed8cb5aa1c0d581c93dc26188b2f37dced5b8f.jsonl.gz"
+    "sha256": "710a6bd8a90d3df413fd04a2892165e463a4ad69f1fc99d1ee2de677c16b40a4",
+    "bytes": 83208096,
+    "lines": 40259,
+    "gzip_bytes": 13926991,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/710a6bd8a90d3df413fd04a2892165e463a4ad69f1fc99d1ee2de677c16b40a4.jsonl.gz"
   },
   "subagents": [
     {
@@ -21572,6 +21573,14 @@
       "summary": "Queue the brief in-the-loop-promotion-design",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md is copied unchanged to llm-dlc/loops/in-the-loop-promotion-design-proposal.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the head, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"session\": \"new\", \"setup\": \"none\"}.",
       "log_sha256": "528512ba2a77673d6df32de5faed8cb5aa1c0d581c93dc26188b2f37dced5b8f"
+    },
+    {
+      "change_id": "ttyxlopxxypssyqzvllwpzymwrnuxynp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add the domain prompt template promotion-design (in-the-loop-promotion-design)",
+      "body": "The user's own first text and continue message for the queued brief in-the-loop-promotion-design (the design proposal for promoting an already verified commit), given on 2026-12-02. The queue entry takes them with prompt=promotion-design once this lands; until then it keeps the default aspirational texts and stays on hold. Verified by rendering both texts with single_run.setup_texts: two sections, the proposal's path as the user wrote it.",
+      "log_sha256": "710a6bd8a90d3df413fd04a2892165e463a4ad69f1fc99d1ee2de677c16b40a4"
     }
   ],
   "logs": {
@@ -22954,6 +22963,12 @@
       "lines": 11653,
       "gzip_bytes": 5028639,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/706fbaa035f428062381f6ce0ea07015534b97006539123a6881f6fc7cf0a889.jsonl.gz"
+    },
+    "710a6bd8a90d3df413fd04a2892165e463a4ad69f1fc99d1ee2de677c16b40a4": {
+      "bytes": 83208096,
+      "lines": 40259,
+      "gzip_bytes": 13926991,
+      "url": null
     },
     "71282ab2d01c9a2143a2f3baa683407276fa3631dac80601a2a2c511ea8f3cfe": {
       "bytes": 32770648,
