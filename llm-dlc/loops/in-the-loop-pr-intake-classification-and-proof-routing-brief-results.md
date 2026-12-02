@@ -55,7 +55,7 @@ Tika #3543 has primary status **covered**. Its registered caller separately read
 
 Tika’s former 3MF name resolves to itself on the parent and to model/3mf on the landed revision. Both resolved types have application/zip as their supertype. Direct OPC container detection returned the corresponding name on both pins. The first caller lacked commons-secure-xml; its receipt and the corrected classpath are retained.
 
-A separate assessment follows the test JAR attached by Tika’s core POM. [Packaging reassessment](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/review.md)
+Tika’s core POM also attaches a test JAR. A separate downstream JVM found the annotated 3MF test only in the landed test archive. It found the unchanged comment test on both revisions. The archive consumer checked the defining JAR and the separate main artifact. [Packaging reassessment](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/review.md)
 
 The wrong-flavor control uses the original JRE artifact on the Android case’s landed revision. Its public call returns [1], and admission rejects the artifact digest. The exact-runtime control records the specific JDK substitution in its receipt. Kafka q6 has no original generation-bound lease readback to supply.
 

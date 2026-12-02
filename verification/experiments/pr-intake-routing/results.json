@@ -4356,8 +4356,12 @@
     "heldOutPackagingAttempts": [
       {
         "job": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
-        "state": "uncommitted",
-        "firstBlocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+        "state": "recorded-elsewhere",
+        "status": "passed",
+        "receiptSha256": "447a0ec9f2c24fee638130610d532442cb97902a99bdb2b25f130d38129f04d8",
+        "sourceCommit": "4fadc5bcc6068ba8bf88f5aa4d83c3708db04795",
+        "wallSeconds": 58.5,
+        "receipt": "inspections/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/result.json"
       }
     ]
   },
@@ -4612,6 +4616,7 @@
     ],
     "packagingReassessment": {
       "sourceGeneration": "packaging-generation.json",
+      "assistance": "This follow-up used the earlier Tika review and pinned POM to design the archive consumer. The classifier ran in the isolated source view.",
       "review": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/review.md",
       "previousReview": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/review.md",
       "routing": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/routing.json",
@@ -4636,15 +4641,44 @@
           "registry"
         ],
         "limitation": "This consumer observes test membership and annotations on locally built original archives. ZipParser metadata, service discovery and installation in an external artifact repository remain unmeasured.",
-        "status": "open",
+        "status": "established",
         "registration": "bytecode-question.json",
         "attempts": [
           {
             "job": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
-            "state": "uncommitted",
-            "firstBlocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+            "state": "recorded-elsewhere",
+            "status": "passed",
+            "receiptSha256": "447a0ec9f2c24fee638130610d532442cb97902a99bdb2b25f130d38129f04d8",
+            "sourceCommit": "4fadc5bcc6068ba8bf88f5aa4d83c3708db04795",
+            "wallSeconds": 58.5,
+            "receipt": "inspections/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/result.json"
           }
-        ]
+        ],
+        "receipt": "inspections/20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f/result.json",
+        "job": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+        "sha256": "88a15d667e06588dc0adc0632e7f4ab78432c8e50338a4a0c4d3356cb6a66422"
+      },
+      "observed": {
+        "parent": {
+          "testArchive": "tika-core-4.3.0-SNAPSHOT-tests.jar",
+          "testArchiveSha256": "7dcf2335ad28e73618337a7d643faa4a2dbf2f555a9962d0f0634de3768bd754",
+          "classSha256": "9e1ab9724d384bd7b120b1dfd36ce199b004e9cc8b86092db27dedc8344c7e90",
+          "methods": {
+            "test3MFNameAndSupertype": "absent",
+            "testReadComment": "junit-test"
+          },
+          "mainContainsTester": false
+        },
+        "fix": {
+          "testArchive": "tika-core-4.3.0-SNAPSHOT-tests.jar",
+          "testArchiveSha256": "b9b8453fb352c4fe5289fca63cc93f72176bd2f340978d0e971299885c50741b",
+          "classSha256": "247ad620e438e0c0b7d5d476ee452a33844a6f148354e6e42179dd29390647f6",
+          "methods": {
+            "test3MFNameAndSupertype": "junit-test",
+            "testReadComment": "junit-test"
+          },
+          "mainContainsTester": false
+        }
       }
     }
   },

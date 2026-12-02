@@ -221,11 +221,18 @@ def main():
                                    for v in samples] for side,samples in reached["sides"].items()},
                 "qualification":"matching plain and traced return values with original class and JAR identity",
                 "remaining":limitation})
-    result["tika"]["packagingReassessment"] = {"sourceGeneration":"packaging-generation.json", "review": link(packaging_dir / "review.md"),
+    result["tika"]["packagingReassessment"] = {"sourceGeneration":"packaging-generation.json",
+        "assistance":"This follow-up used the earlier Tika review and pinned POM to design the archive consumer. The classifier ran in the isolated source view.",
+        "review": link(packaging_dir / "review.md"),
         "previousReview": link(tdir / "review.md"), "routing": link(packaging_dir / "routing.json"),
         "admission": link(packaging_dir / "admission.json"),
         "firstStop": link(packaging_dir / packaged_review["firstPublicationStop"]["receipt"]),
         "inspection": packaged_test}
+    if packaged_test.get("receipt"):
+        measurements = load(packaging_dir / packaged_test["receipt"])
+        result["tika"]["packagingReassessment"]["observed"] = {
+            side: {k: row[k] for k in ("testArchive", "testArchiveSha256", "classSha256", "methods", "mainContainsTester")}
+            for side, row in measurements["sides"].items()}
     inspections = totals["additionalInspections"]
     inspection_attempts = {a["job"]:a for item in inspections for a in item["attempts"]}
     costs["bytecodeInspectionAttempts"] = len(inspection_attempts)
