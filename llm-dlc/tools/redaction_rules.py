@@ -17,7 +17,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, NamedTuple
 
-REDACTION_POLICY = 8           # bump when redaction changes the bytes it produces (5: Codex account identifiers and usage; 6: Codex encrypted reasoning; 7: the same quoted in text; 8: signed-URL credentials)
+# Bump when redaction changes the bytes it produces (5: Codex account identifiers and usage; 6: Codex encrypted
+# reasoning; 7: the same quoted in text; 8: signed-URL credentials; 9: preserve whole markers in those parameters).
+REDACTION_POLICY = 9
 REDACT_KEYS = {"organizationUuid", "accountUuid", "userID",  # account identifiers Claude Code records,
                "creator_user_id", "creator_account_id", "chatgpt_user_id", "chatgpt_account_id"}  # and Codex
 # Account usage Codex records with its token counts (plan, credit balance, how much of each limit is used):
@@ -77,9 +79,11 @@ SECRET_PATTERNS = [
     # Azure SAS, CloudFront. A storage host that a repository redirects a download to hands them out (VF-088:
     # repo.spring.io's redirect to its S3 store), short-lived and anonymous, but a credential all the same. The
     # parameter's name is kept, so a reader still sees which kind of URL it was; written plainly, as JSON writes
-    # `&` (\u0026), as HTML does (&amp;), and percent-encoded inside another URL.
-    ("signed-url", r"(?i)((?:[?&]|&amp;|\\u0026|%26|%3F)(?:X-Amz-(?:Credential|Signature|Security-Token)|X-Goog-(?:Credential|Signature)"
-                   r"|GoogleAccessId|AWSAccessKeyId|Signature|sig|Key-Pair-Id|Policy)(?:=|%3D))([^&\s\"'\\#<>]{8,})",
+    # `&` (\u0026), as HTML does (&amp;), and percent-encoded inside another URL. Earlier rules can already
+    # have redacted the whole value. A marker is complete only at the same delimiters that end a raw value.
+    ("signed-url", r"((?i:(?:[?&]|&amp;|\\u0026|%26|%3F)(?:X-Amz-(?:Credential|Signature|Security-Token)|X-Goog-(?:Credential|Signature)"
+                   r"|GoogleAccessId|AWSAccessKeyId|Signature|sig|Key-Pair-Id|Policy)(?:=|%3D)))"
+                   r"(?!\[REDACTED:[a-z][a-z0-9]*(?:-[a-z0-9]+)*\](?:[&\s\"'\\#<>]|\Z))([^&\s\"'\\#<>]{8,})",
      r"\1[REDACTED:signed-url]"),
     # Account identifiers inside strings (a transcript or ~/.claude.json echoed by a tool),
     # where the structural rule in _scrub cannot see the key.
@@ -404,14 +408,10 @@ class Rules:
         def found(kind, rx):
             return lambda s, out: out.extend([(kind, m.group(0)) for m in rx.finditer(s)])
 
-        def hinted(kind, rx, replacement):
+        def hinted(kind, rx):
             def find(s, out):
                 if self._may_match(kind, s):
-                    for match in rx.finditer(s):
-                        # The signed-URL rule keeps the parameter name. Its own exact output still matches the
-                        # pattern; a different value, including a marker with extra bytes, still needs redaction.
-                        if kind != "signed-url" or match.group() != match.expand(replacement):
-                            out.append((kind, match.group()))
+                    out.extend((kind, match.group()) for match in rx.finditer(s))
             return find
 
         def emails(s, out):
@@ -431,8 +431,8 @@ class Rules:
             return lambda t: rx.sub(rep, t) if self._may_match(kind, t) else t
 
         leaks = [(gate(rx), _min_width(rx), found(kind, rx)) for kind, rx, _ in self.literals]
-        leaks += [(gate(rx), _min_width(rx), (lambda s, out: None) if kind in UNAUDITED_KINDS else hinted(kind, rx, rep))
-                  for kind, rx, rep in self.secret_res]  # one entry per rule, in order: tests pair them
+        leaks += [(gate(rx), _min_width(rx), (lambda s, out: None) if kind in UNAUDITED_KINDS else hinted(kind, rx))
+                  for kind, rx, _ in self.secret_res]  # one entry per rule, in order: tests pair them
         leaks += [(gate(EMAIL_RE), _min_width(EMAIL_RE), emails), (gate(WIN_USER_RE), _min_width(WIN_USER_RE), win_users)]
         steps = [(gate(rx), _min_width(rx), literal(rx, rep)) for _kind, rx, rep in self.literals]
         steps += [(gate(rx), _min_width(rx), secret(kind, rx, rep)) for kind, rx, rep in self.secret_res]
@@ -574,6 +574,6 @@ RULES_STAMP = f"{{RULES_HASH}}@{{RULES_GENERATED}}"
 
 _STAMP_MARK = "# --- " + "stamp"
 # --- stamp: written by `sync.py stamp`; the hash covers everything above this line.
-RULES_HASH = "cdc97be1257a7b2418f4e311efd35f4d729ff124aa59236bf9abbb9091b5fe48"
-RULES_GENERATED = "2026-11-29T18:37:12+00:00"
+RULES_HASH = "55ae3d28d9314a0a954868d515897dd61ba4e4a7852272f1fefb57ae7520c199"
+RULES_GENERATED = "2026-12-02T09:33:54+00:00"
 RULES_STAMP = f"{RULES_HASH}@{RULES_GENERATED}"

@@ -1377,6 +1377,19 @@ class CommitChecks(unittest.TestCase):
         clean = r.string("https://example.invalid/?sig=" + value)
         self.assertIn("signed-url", r.leak_hits(clean + value))
         self.assertIn("signed-url", r.leak_hits(clean + "&sig=" + value))
+        marker = "[REDACTED:env-secret]"
+        for prefix in ("?X-Amz-Security-Token=", "&X-Amz-Credential=", r"\u0026X-Goog-Signature=",
+                       "&amp;Signature=", "%3FX-Amz-Signature%3D", "%26Key-Pair-Id%3D", "?sig="):
+            for end in ("", "&next=1", " ", "\n", '"', "'", "\\", "#fragment", "<", ">"):
+                with self.subTest(prefix=prefix, end=end):
+                    marked = prefix + marker + end
+                    self.assertEqual(r.string(marked), marked)
+                    self.assertNotIn("signed-url", r.leak_hits(marked))
+                    extra = prefix + marker + value + end
+                    self.assertEqual(r.string(extra), prefix + "[REDACTED:signed-url]" + end)
+                    self.assertIn("signed-url", r.leak_hits(extra))
+        for malformed in ("[redacted:env-secret]", "[REDACTED:]", "[REDACTED:env-secret", "[REDACTED:env--secret]"):
+            self.assertIn("signed-url", r.leak_hits("?sig=" + malformed))
         self.assertIn("X-Amz-Algorithm=AWS4-HMAC-SHA256", r.string(f"https://b.example.invalid/x?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature={value}"))
         for plain in ("https://repo.spring.io/milestone/org/x/1/x-1.jar", "the Signature=short", "?policy=a", "a signature of 0123456789abcdef"):
             self.assertEqual(r.string(plain), plain)
