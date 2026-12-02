@@ -29,7 +29,7 @@ def refusal(pair, req, handover):
 
 def main():
     spec = load(HERE/"control-request.json")
-    if digest(Path(__file__).read_bytes()) != spec["workerSha256"]:
+    if digest((HERE/"control-request.json").read_bytes()) != sys.argv[1] or digest(Path(__file__).read_bytes()) != spec["workerSha256"]:
         raise ValueError("the control worker differs from its registered source")
     study = case("8921")
     req = load(study/"assessments/routing-1/observation-request.json")
@@ -38,8 +38,14 @@ def main():
     another = load(ordinary/"handoff.json")
     other_request = load(ordinary/"assessments/routing-1/observation-request.json")
     original = load(study/"comparison.json")
-    presented = {**handoff,"jdk":another["jdk"],"lock":other_request["originalLock"],"lockSha256":another["lockSha256"]}
+    ordinary_lock = load(ROOT/other_request["originalLock"])
+    other_jdk = next(t for t in ordinary_lock["entries"] if t.get("release",{}).get("JAVA_RUNTIME_VERSION") == spec["wrongJdk"]["presented"])
+    presented = {**handoff,"jdk":{"id":other_jdk["id"],"path":other_jdk["path"],"treeSha256":other_jdk["tree"]["sha256"]},
+                 "lock":other_request["originalLock"],"lockSha256":another["lockSha256"]}
     wrong_jdk = refusal(original,req,presented)
+    wrong_jdk.update(requested=spec["wrongJdk"]["requested"],presented=other_jdk["release"]["JAVA_RUNTIME_VERSION"])
+    if wrong_jdk["presented"] not in wrong_jdk["firstOperation"]:
+        raise ValueError("the refusal did not measure the registered JDK substitution")
     files = load(case("8919")/"public/inputs.json")["files"]["parent"]
     artifact = next(a for a in files if a["sha256"] == spec["wrongFlavor"]["sha256"])
     jar = Path(artifact["source"]).expanduser()

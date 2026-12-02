@@ -75,7 +75,18 @@ def register(pair):
 
 
 if __name__ == "__main__":
-    rows = [register(p) for p in load(HERE/"pins.json") if p["url"].rsplit("/",1)[1] in CASES]
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--only",choices=sorted(CASES),help="refresh one receipt, keeping the other committed job registrations")
+    args = parser.parse_args()
+    existing_path = HERE/"observations.manifest.json"
+    existing = {r["row"]:r for r in load(existing_path)["rows"]} if args.only else {}
+    rows = []
+    for pair in load(HERE/"pins.json"):
+        number = pair["url"].rsplit("/",1)[1]
+        if number in CASES:
+            row = pair["url"].split("/")[4]+"-"+number
+            rows.append(existing[row] if args.only and number != args.only else register(pair))
     write(HERE/"observations.manifest.json",{"schema":"itl-job-batch/v1","batch":"pr-intake-routing-observations",
         "created":"2026-12-02T21:05:00+00:00","title":"Measure admitted finite histories on the original projects",
         "template":{},"rows":rows})

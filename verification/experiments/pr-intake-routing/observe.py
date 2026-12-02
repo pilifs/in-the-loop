@@ -32,12 +32,19 @@ def trace(work, cache, runtime, jdk, public, side, spec, classes, agent, args):
                       + "".join("changed\t"+m+"\n" for m in targets)
                       + "".join("prefix\t"+m+"\n" for m in sorted({m.split("#")[0] for m in targets})))
     command = [str(jdk/"bin/java"), "-Xmx192m", "-cp", classpath, "RoutingMain", *args]
-    plain = subprocess.check_output(command, cwd=folder, text=True, timeout=30).strip()
-    traced = subprocess.check_output([command[0], "-agentpath:"+str(agent)+"="+str(config),
-                                      "-Xlog:class+load=info:file="+str(folder/"%p.loads"), *command[1:]],
-                                     cwd=folder, text=True, timeout=30).strip()
+    values = {}
+    diagnostics = {}
+    for mode in ("plain","instrumented"):
+        options = (["-agentpath:"+str(agent)+"="+str(config),
+                    "-Xlog:class+load=info:file="+str(folder/"%p.loads")] if mode == "instrumented" else [])
+        output = folder/(mode+".return")
+        run = subprocess.run([command[0],"-Drouting.return="+str(output),*options,*command[1:]],cwd=folder,
+                             capture_output=True,timeout=30,check=True)
+        values[mode] = output.read_text()
+        diagnostics[mode] = {"stdoutSha256":digest(run.stdout),"stderrSha256":digest(run.stderr)}
+    plain, traced = values["plain"],values["instrumented"]
     if traced != plain:
-        raise ValueError("the traced and plain JVM caller returned different values")
+        raise ValueError(f"instrumented and plain public return values differ: {values!r}")
     events, = list(folder.glob("*.events"))
     feature = int(runtime_jdk.feature(runtime_jdk.release(jdk)["JAVA_VERSION"]))
     evidence = public_histories.read_fork(events, graph, classes, "registered public caller", spec["revisions"][side],
@@ -57,7 +64,7 @@ def trace(work, cache, runtime, jdk, public, side, spec, classes, agent, args):
             raise ValueError("method-entry bytes or code source differ from the pinned artifact")
         hits.append({"method":top["member"], "callerBci":stack[1]["bci"], "caller":stack[1]["member"],
                      "classSha256":identity["classSha256"], "provider":identity["originalProvider"]})
-    return {"args":args, "plain":plain, "instrumented":traced, "eventSha256":evidence["rawSha256"],
+    return {"args":args, "plain":plain, "instrumented":traced, "processDiagnostics":diagnostics, "eventSha256":evidence["rawSha256"],
             "originsSha256":evidence["loadOriginsSha256"], "classBytesSha256":evidence["classBytesSha256"], "entries":hits}
 
 
@@ -103,7 +110,7 @@ def main(directory, expected):
                 stage = "bind actual method entry to loaded original bytes and compare the uninstrumented result"
                 runner = work/"RoutingMain.java"
                 runner.write_text("public class RoutingMain { public static void main(String[] args) throws Exception {"
-                                  "System.out.println(PublicCaller.observe(args)); } }")
+                                  "java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty(\"routing.return\")), PublicCaller.observe(args)); } }")
                 classes = work/"caller-classes"; classes.mkdir()
                 cp = os.pathsep.join(str(cache / f) for f in runtime["deployments"]["pins"]["classpath"]["fix"])
                 public_comparison.compile_java(jdk,cp,classes,[runner,*sorted((public/"caller").rglob("*.java"))])
