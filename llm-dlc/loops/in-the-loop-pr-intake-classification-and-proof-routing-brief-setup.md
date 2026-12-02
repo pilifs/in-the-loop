@@ -28,3 +28,12 @@ and the Tika case are in `request.json` only, so don't run it again.
 
 - 2026-12-02, stage 1: the pin job `20261201-170000-java-pr-intake-2026-pin-c331d241` (batch
   `java-pr-intake-2026-11-30-pin`) submitted.
+- 2026-12-02, stage 1 settled: the pin passed. Tika's mirror was cloned, both pins are in it and verified
+  (GitHub's key, with the batch's keys), and the lock was composed with 28 entries and no problems.
+- 2026-12-02, stage 2: Tika's diff, read from the mirror, is seven files: the bundled registry
+  `tika-mimetypes.xml` (tika-core), `OPCPackageDetector` (microsoft parser module), `ZipParser` (pkg parser
+  module), the three tests that cover them (one in tika-core, two in the standard integration tests on the fixture
+  `test3mf.3mf`) and `CHANGES.txt`. Its one task, `landed-tests` at `tests-run`, runs a script of its own
+  (`verification/setups/java-pr-intake-2026-11-30/tika_task.sh`, J27). The task's job
+  `20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38` (batch `java-pr-intake-2026-11-30`, readiness
+  operation `d9ee518881df`) was submitted. The batch's other 18 rows are the jobs already there.

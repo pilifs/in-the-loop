@@ -7,7 +7,7 @@
   "lock": {
     "path": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
     "state": "pinned",
-    "entries": 25
+    "entries": 28
   },
   "resolveFrom": [
     "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
@@ -230,6 +230,17 @@
       "level": "builds",
       "missing": "The two independent Gradle builds gave different whole-archive digests. Re-open the original bytes already sealed in the offline runtime receipt, so the collector and the caller identify identical archives.",
       "askedBy": "Java intake Proof Workflow"
+    },
+    {
+      "case": "tika-3543",
+      "source": "tika",
+      "pullRequest": "https://github.com/apache/tika/pull/3543",
+      "revisions": {
+        "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799",
+        "parent": "339693b6cf22ddcc868294d0f597b946c967b67c"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
     }
   ],
   "ready": [
@@ -417,8 +428,8 @@
       "operation": "verification/readiness/e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24444-caller-r-9d2f6e57",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf.json",
       "starts": {
@@ -461,8 +472,8 @@
       "operation": "verification/readiness/4e5d337b839e603e8fa644dc1452292a4c9e032cd785b98ac009003cda620385.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24444-retained-b0de2580",
-        "state": "unschedulable",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/4e5d337b839e603e8fa644dc1452292a4c9e032cd785b98ac009003cda620385.json",
       "starts": {
@@ -757,8 +768,8 @@
       "operation": "verification/readiness/763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24425-caller-r-f738bc80",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380.json",
       "starts": {
@@ -801,8 +812,8 @@
       "operation": "verification/readiness/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24425-retained-6b77278d",
-        "state": "unschedulable",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json",
       "starts": {
@@ -937,8 +948,8 @@
       "operation": "verification/readiness/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-guava-8921-observati-7e96001d",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/e8f19222180ef96f4034dc774a83983cb99b7d642b190cfbcc3e1b9b79edc25e.json",
       "starts": {
@@ -1043,8 +1054,8 @@
       "operation": "verification/readiness/a5083d70d0620e62518ce3355e1c5b506db8f312497e191b87b4ba5c1a826b39.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-guava-8919-caller-ru-259e369c",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/a5083d70d0620e62518ce3355e1c5b506db8f312497e191b87b4ba5c1a826b39.json",
       "starts": {
@@ -1134,8 +1145,8 @@
       "operation": "verification/readiness/8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24438-workflow-c65b17b0",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0.json",
       "starts": {
@@ -1220,8 +1231,8 @@
       "operation": "verification/readiness/c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24440-caller-r-ac065c92",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397.json",
       "starts": {
@@ -1264,8 +1275,8 @@
       "operation": "verification/readiness/c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d.json",
       "job": {
         "id": "20261201-170000-java-pr-intake-2026-kafka-24440-retained-46586a59",
-        "state": "unschedulable",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d.json",
       "starts": {
@@ -1301,7 +1312,23 @@
       "bundle": "357d730a80c96dd6e48c66673dfccc81c866e1cc3133282b85bc2ac9c551ca6e"
     }
   ],
-  "withheld": [],
+  "withheld": [
+    {
+      "case": "tika-3543",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790",
+      "operation": "verification/readiness/d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790.json",
+      "job": {
+        "id": "20261201-170000-java-pr-intake-2026-tika-3543-landed-tes-4459dd38",
+        "state": "uncommitted",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "not resolved yet"
+    }
+  ],
   "judgments": [
     {
       "by": "the setup agent (Claude Opus 5.5)",
@@ -1460,6 +1487,75 @@
       "why": "Independent Gradle packaging changed the whole-archive digests. Each case retains the first differing inventories. The retained-runtime task authenticates the ordered classpath and every JAR, and the campaign compares all entries of the primary offline modules against the upstream offline test builds.",
       "at": "2026-12-01T18:32:28+00:00",
       "n": 19
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5)",
+      "what": "Set up the PR intake classification and proof routing brief in this request rather than a new one: its ten replayed pairs are this batch's ten cases, and Tika #3543 is added to it as an eleventh case (tika-3543)",
+      "why": "The brief replays the exact before/landed pairs of the 30 November intake; every one of this request's 18 tasks still plans to an operation whose receipt exists, while a new batch would change each operation's identity (its batch and lock file) and rebuild all ten cases; one request then gives one record for the whole replay",
+      "rely": "may",
+      "at": "2026-12-02T19:33:26+00:00",
+      "n": 20
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5)",
+      "what": "Pin both sides of Tika's landed pair as the brief names them (parent 339693b6cf22, fix 5992a150a7fe), cloned by the pin job from github.com/apache/tika into a new bare mirror, and ask for its build task in a second stage, from the diff the mirror then holds",
+      "why": "This machine holds no Tika mirror, and the modules and tests to name (the packaged MIME registry in tika-core, the detector/parser module, the 3MF fixture) can only be read from the pinned trees; github.com/apache is a source the machine allows",
+      "case": "tika-3543",
+      "rely": "may",
+      "at": "2026-12-02T19:33:26+00:00",
+      "n": 21
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5)",
+      "what": "No new task for the exact-environment gate: the observation-jdk task (Temurin 17.0.10+7, receipt e8f19222180e) is the toolchain the lookup observation is scoped to; landed-tests (Surefire on 17.0.21+9, Maven on 25.0.5+8) qualifies the upstream-test and compile roles only",
+      "why": "The brief asks that the exact observation JDK be carried into setup and that javac 25 and the 17.0.21+9 tests not qualify a prediction scoped to 17.0.10+7; both receipts exist, each for its own role, and the JBMC checker run is domain work",
+      "case": "guava-8921",
+      "rely": "may",
+      "at": "2026-12-02T19:33:27+00:00",
+      "n": 22
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5)",
+      "what": "The expected qualification failures need no new task: the wrong observation JDK is jdk-17 (Temurin 17.0.21+9, pinned by this lock) beside guava-8921's observation-jdk, and a wrong-flavor Guava is the JRE flavor this batch already built at the Android cases' commits (guava-8919's parent 16a9447a is guava-8920's fix; guava-8922's parent 616f95b5 is guava-8882's fix; guava-8921's fix 9d7e29c2 is guava-8882's parent)",
+      "why": "Each control presents an input already prepared and receipted for another role; no JRE build of guava-8920's parent cdb3863e exists, so a wrong-flavor control on guava-8920 is on its fix side only unless the domain agent asks for one with setup.py add",
+      "rely": "may",
+      "at": "2026-12-02T19:33:27+00:00",
+      "n": 23
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5)",
+      "what": "No new build for the concurrency escalation of q1, q4, q5 and q6: the caller-runtime (763046d809b5) and retained-runtime (95f045433dab) receipts hold the original Kafka classes and their runtime classpath at both pins, and the monitor-history explorer (examples/tools/targets/monitor_histories.py) and TLC (~/tools/tla2tools.jar) are on this machine",
+      "why": "The brief's gates, schedules and bounded models run on the original classes those receipts already prepared; what a harness or a model needs beyond them is the domain agent's design, asked for with setup.py add if it reaches something unprepared",
+      "case": "kafka-24425",
+      "rely": "may",
+      "at": "2026-12-02T19:33:27+00:00",
+      "n": 24
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5)",
+      "what": "Example 343 (synchronized-map reservations) is not a case of this request: its split and whole-monitor variants are in the repository and run by its own tools",
+      "why": "Nothing of it comes from outside the checkout, so there is nothing to pin or resolve",
+      "rely": "may",
+      "at": "2026-12-02T19:33:27+00:00",
+      "n": 25
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5)",
+      "what": "kafka-24438's source-only disposition and its configuration checks use the existing workflow-documents task (the two pinned workflow blobs and snakeyaml 2.5, receipt 8bb7049457df); no upstream build is asked",
+      "why": "The brief's setup rule for a source-only disposition is the two pinned blobs and their hashes, with a parser for a configuration check; both are already prepared",
+      "case": "kafka-24438",
+      "rely": "may",
+      "at": "2026-12-02T19:33:27+00:00",
+      "n": 26
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5)",
+      "what": "tika-3543's one task, landed-tests at tests-run, by a script of its own (tika_task.sh; case_task.sh is left as the ten cases' receipts ran it): at each pin, Maven 3.10.0 (requested by the pin's .mvn/wrapper, resolved to this machine's tree of the same version, pinned in the lock; the wrapper's own download is not used) on Temurin 17.0.21+9 (compatible, not exact: the pin's maven.compiler.release is 17 and nothing in the POMs asks for a vendor or patch), -pl tika-core, tika-parser-microsoft-module, tika-parser-pkg-module and tika-parsers-standard-integration-tests -am, package and dependency:copy-dependencies (runtime), running the three test classes the landing changed. Quality gates (checkstyle, spotless, rat, forbiddenapis, enforcer) are skipped. It keeps the tika-core, microsoft, pkg and zip-commons jars and the two changed parser modules' runtime dependencies, and records whether the packaged tika-mimetypes.xml is the pin's blob and the fixture test3mf.3mf's blob id (the same at both pins, f7d0cf5a).",
+      "why": "The brief asks for the bundled registry as packaged (the former 3MF name, the ZIP supertype) and, separately, detection or parser metadata on the project's 3MF fixture. The changed tests exercise exactly these: MimeTypesReaderTest on the packaged registry; TestContainerAwareDetector and ZipParserTest on test3mf.3mf, through the integration-tests module, which needs the standard parser package and so -am. The kept jars and runtime let a domain agent observe the registry and the detector/parser paths apart, on its own inputs, without another build. The diff (7 files: the registry, OPCPackageDetector, ZipParser, the three tests, CHANGES.txt) was read from the pinned mirror. Nothing in the reactor downloads outside Maven, and there are no third-party snapshots, so the door's sources (this machine's mirror, then Central) should be enough.",
+      "case": "tika-3543",
+      "rely": "may",
+      "at": "2026-12-02T20:08:41+00:00",
+      "n": 27
     }
   ],
   "rely": {
@@ -1489,6 +1585,8 @@
       "revision `8cdab7aace97151927a14ad99899979bf418cb02` of kafka: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6` of lucene: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `a20960887bdb3fd760e04e7d60da5ce18251ae9a` of lucene: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `5992a150a7fe4f7ee7c04420c70fa4d379095799` of tika: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `339693b6cf22ddcc868294d0f597b946c967b67c` of tika: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "Pin both sides each case compares, the parent and the landed commit, and not the submitted head or the reported target tip (the setup agent (Claude Opus 5.5): Every claim of the brief is a before-and-after (or both-pins) observation of the landed pair; the brief records the submitted head and target tip separately and compares no claim on them)",
       "Fetch the 13 revisions not in this machine's mirrors from each project's own GitHub repository in the pin job, and set the batch up in two stages (pins, then tasks) (the setup agent (Claude Opus 5.5): The mirrors are the only local source and lacked all but Lucene's parent; github.com/apache and github.com/google are on the machine's allowed list, and the pin job holds every revision to its id. Each task's build (the Gradle wrapper versions, Kafka's two lines, Guava's toolchains, the test layouts) could only be read from the pinned trees)",
       "One task a buildable case, landed-tests at tests-run: the jars and the test classes at the fix and at the parent; in the job that consumes it, the fix's changed tests laid over the parent where the landing changed a test beside production code (kafka-24425, kafka-24440, guava-8882) (the setup agent (Claude Opus 5.5): The brief's claims compare public observations at both pins; a domain agent needs both sides built and a test runner shown to work on each. A transplant where the landing changed only tests (kafka-24444) would rebuild the fix itself, and where it changed none there is nothing to lay over)",
@@ -1499,10 +1597,19 @@
       "kafka-24444: kafka-24444's parent step records the failures of the parent's own LeaderElectionCommandTest instead of failing on them (CASE_PARENT_FAILURES=allowed); the fix step still fails on any failure (the setup agent (Claude Opus 5.5): The landing scopes an intermittently failing integration test (the PR attributes it to unsynchronized internal partitions after a restart); a failure of the parent's copy is the defect, not a broken setup. The parent step still requires the build, the tools jar and tests that ran)",
       "JDKs: Kafka's two lines (3.9 with Gradle 8.10.2, trunk with Gradle 9.9.3) on Temurin 17.0.21+9; Lucene on 25.0.5+8 with 17, 21 and 25 as Gradle's toolchains; Guava's Maven on 25.0.5+8 with Surefire on 25 (17 for guava-8921) (the setup agent (Claude Opus 5.5): Kafka 3.9's Gradle 8.10.2 runs on JDK 17 and its build applies spotless only on 11 or 17; trunk's non-client modules need 17 and its CI matrix is 17 and 25, so one JDK serves both lines. Lucene's build needs 25 (as the project-depth setup found). Guava builds with a recent JDK (see the toolchain call))",
       "Stop setup at tests-run for the nine buildable cases: each case's jars build and its named test classes run offline at both pins from the prepared bundle, and no further task is asked for (the setup agent (Claude Opus 5.5): All nine receipts are ready at tests-run, with no unlisted source fetched. Every step that runs a pin's tests ran them with none failing; at the parent the counts are guava-8919 323,709, guava-8882 9,267, guava-8920 8,081, kafka-24440 135, kafka-24425 69, guava-8921 40, kafka-24444 21, guava-8922 12, lucene-16982 11. The brief's claims are new public observations (a recording Admin, a SecurityManager count, a faulty map, synthetic histories) that a domain agent writes and runs on these bundles; deciding them is domain work, not setup. kafka-24438 needs no build (J4).)",
-      "guava-8882: Record guava-8882's transplant as distinguishing evidence: the landed Android ImmutableMapTest run on the parent fails exactly one test, testBuildKeepingLastShrinksHashTable (9,270 run, 1 failure), and passes in full at the fix (the setup agent (Claude Opus 5.5): The transplant step reports the failure without failing the job, which is what J3 set it up to do. The failing test is the landed regression of keep-last compaction, not the brief's first-duplicate diagnostic, so it says the parent and landed builders differ in the table they build, not which duplicate they name.)"
+      "guava-8882: Record guava-8882's transplant as distinguishing evidence: the landed Android ImmutableMapTest run on the parent fails exactly one test, testBuildKeepingLastShrinksHashTable (9,270 run, 1 failure), and passes in full at the fix (the setup agent (Claude Opus 5.5): The transplant step reports the failure without failing the job, which is what J3 set it up to do. The failing test is the landed regression of keep-last compaction, not the brief's first-duplicate diagnostic, so it says the parent and landed builders differ in the table they build, not which duplicate they name.)",
+      "Set up the PR intake classification and proof routing brief in this request rather than a new one: its ten replayed pairs are this batch's ten cases, and Tika #3543 is added to it as an eleventh case (tika-3543) (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): The brief replays the exact before/landed pairs of the 30 November intake; every one of this request's 18 tasks still plans to an operation whose receipt exists, while a new batch would change each operation's identity (its batch and lock file) and rebuild all ten cases; one request then gives one record for the whole replay)",
+      "tika-3543: Pin both sides of Tika's landed pair as the brief names them (parent 339693b6cf22, fix 5992a150a7fe), cloned by the pin job from github.com/apache/tika into a new bare mirror, and ask for its build task in a second stage, from the diff the mirror then holds (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): This machine holds no Tika mirror, and the modules and tests to name (the packaged MIME registry in tika-core, the detector/parser module, the 3MF fixture) can only be read from the pinned trees; github.com/apache is a source the machine allows)",
+      "guava-8921: No new task for the exact-environment gate: the observation-jdk task (Temurin 17.0.10+7, receipt e8f19222180e) is the toolchain the lookup observation is scoped to; landed-tests (Surefire on 17.0.21+9, Maven on 25.0.5+8) qualifies the upstream-test and compile roles only (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): The brief asks that the exact observation JDK be carried into setup and that javac 25 and the 17.0.21+9 tests not qualify a prediction scoped to 17.0.10+7; both receipts exist, each for its own role, and the JBMC checker run is domain work)",
+      "The expected qualification failures need no new task: the wrong observation JDK is jdk-17 (Temurin 17.0.21+9, pinned by this lock) beside guava-8921's observation-jdk, and a wrong-flavor Guava is the JRE flavor this batch already built at the Android cases' commits (guava-8919's parent 16a9447a is guava-8920's fix; guava-8922's parent 616f95b5 is guava-8882's fix; guava-8921's fix 9d7e29c2 is guava-8882's parent) (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): Each control presents an input already prepared and receipted for another role; no JRE build of guava-8920's parent cdb3863e exists, so a wrong-flavor control on guava-8920 is on its fix side only unless the domain agent asks for one with setup.py add)",
+      "kafka-24425: No new build for the concurrency escalation of q1, q4, q5 and q6: the caller-runtime (763046d809b5) and retained-runtime (95f045433dab) receipts hold the original Kafka classes and their runtime classpath at both pins, and the monitor-history explorer (examples/tools/targets/monitor_histories.py) and TLC (~/tools/tla2tools.jar) are on this machine (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): The brief's gates, schedules and bounded models run on the original classes those receipts already prepared; what a harness or a model needs beyond them is the domain agent's design, asked for with setup.py add if it reaches something unprepared)",
+      "Example 343 (synchronized-map reservations) is not a case of this request: its split and whole-monitor variants are in the repository and run by its own tools (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): Nothing of it comes from outside the checkout, so there is nothing to pin or resolve)",
+      "kafka-24438: kafka-24438's source-only disposition and its configuration checks use the existing workflow-documents task (the two pinned workflow blobs and snakeyaml 2.5, receipt 8bb7049457df); no upstream build is asked (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): The brief's setup rule for a source-only disposition is the two pinned blobs and their hashes, with a parser for a configuration check; both are already prepared)",
+      "tika-3543: tika-3543's one task, landed-tests at tests-run, by a script of its own (tika_task.sh; case_task.sh is left as the ten cases' receipts ran it): at each pin, Maven 3.10.0 (requested by the pin's .mvn/wrapper, resolved to this machine's tree of the same version, pinned in the lock; the wrapper's own download is not used) on Temurin 17.0.21+9 (compatible, not exact: the pin's maven.compiler.release is 17 and nothing in the POMs asks for a vendor or patch), -pl tika-core, tika-parser-microsoft-module, tika-parser-pkg-module and tika-parsers-standard-integration-tests -am, package and dependency:copy-dependencies (runtime), running the three test classes the landing changed. Quality gates (checkstyle, spotless, rat, forbiddenapis, enforcer) are skipped. It keeps the tika-core, microsoft, pkg and zip-commons jars and the two changed parser modules' runtime dependencies, and records whether the packaged tika-mimetypes.xml is the pin's blob and the fixture test3mf.3mf's blob id (the same at both pins, f7d0cf5a). (the setup agent of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md (Claude Opus 5.5): The brief asks for the bundled registry as packaged (the former 3MF name, the ZIP supertype) and, separately, detection or parser metadata on the project's 3MF fixture. The changed tests exercise exactly these: MimeTypesReaderTest on the packaged registry; TestContainerAwareDetector and ZipParserTest on test3mf.3mf, through the integration-tests module, which needs the standard parser package and so -am. The kept jars and runtime let a domain agent observe the registry and the detector/parser paths apart, on its own inputs, without another build. The diff (7 files: the registry, OPCPackageDetector, ZipParser, the three tests, CHANGES.txt) was read from the pinned mirror. Nothing in the reactor downloads outside Maven, and there are no third-party snapshots, so the door's sources (this machine's mirror, then Central) should be enough.)"
     ],
     "mayNot": [
       "guava-8921 observation-jdk: this resolution fetched from https://github.com/adoptium/ (1 request(s), first https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not",
+      "tika-3543 landed-tests: no readiness yet (not resolved yet).",
       "revision `a6615d4a795f1e5c4525bce20c871e9e86a17c88` of kafka is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `72E522CC9FCBBAC9`).",
       "revision `369c3f82fa110b7bd70470bfc495dab005d05ce8` of guava is pinned by its id alone: its signature is missing.",
       "revision `616f95b51edc6814c33d2d9e465049bd605f9327` of guava is pinned by its id alone: its signature is missing.",
