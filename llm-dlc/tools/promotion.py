@@ -416,14 +416,36 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
                         if c["commit"] in bound else {"basis": "inferred", "from": "the commit's message and tree, read at inventory time"}})
         for sid, digest in row["trailers"]:
             snapshots.setdefault((sid, digest), []).append(c["commit"])
+    # A session's subagents have logs of their own, which no trace line names: the session's manifest lists them
+    # (`subagents[].log`), and they are published with it, as `sync.py upload` and so the earlier writer always
+    # published them. Until 2026-12-02 this inventory was of the trace lines alone, and a promotion by this writer
+    # would have left them unpublished. Expected here: those of every session the range carries a trace line of,
+    # and any other the tree's manifests list that is on record nowhere as public or withdrawn (a subagent that
+    # ended after its session's last commit, written down by a later commit of someone else's).
+    listed = git(s, "ls-tree", "--name-only", manifests_at or head, s.TRACES.relative_to(s.REPO).as_posix() + "/")
+    every = promote.manifests_at(s, manifests_at or head, sorted({Path(line).name for line in listed.stdout.decode().splitlines()} | sessions))
+    last_of = {sid: c["commit"] for c in reversed(commits) for sid, _ in rows[c["commit"]]["trailers"]}  # the newest commit of each session
+    subagent = {}
+    for sid, m in sorted(every.items()):
+        for sub in m.get("subagents") or []:
+            sha = (sub.get("log") or {}).get("sha256") if isinstance(sub, dict) else None
+            if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha) or (sid, qualified(sha)) in snapshots:
+                continue
+            info, fact = (m.get("logs") or {}).get(sha) or {}, published.get((sid, qualified(sha)))
+            settled = info.get("url") or info.get("withdrawn") or (fact and fact["disposition"] in ("public", "withdrawn"))
+            if sid in sessions or not settled:
+                subagent[sid, qualified(sha)] = [last_of.get(sid, head)]
+    manifests = {**every, **manifests}
     traces = []
-    for (sid, digest), named_by in snapshots.items():
+    for (sid, digest), named_by in [*snapshots.items(), *subagent.items()]:
         sha = digest.split(":", 1)[1]
         info = ((manifests.get(sid) or {}).get("logs") or {}).get(sha)
         fact = published.get((sid, digest))
-        row = {"kind": "trace-snapshot", "session": sid, "digest": digest, "commits": len(named_by), "first_commit": named_by[-1],
-               "binding": "listed" if info is not None else ("no manifest of its session in the tree" if sid not in manifests
-                                                               else "its session's manifest does not list it")}
+        of_subagent = (sid, digest) in subagent
+        row = {"kind": "subagent-log" if of_subagent else "trace-snapshot", "session": sid, "digest": digest,
+               "commits": 0 if of_subagent else len(named_by), "first_commit": named_by[-1],
+               "binding": "listed" if info is not None or of_subagent else ("no manifest of its session in the tree" if sid not in manifests
+                                                                              else "its session's manifest does not list it")}
         # A withdrawal on record anywhere stands over a publication: this machine may hold the fact of an upload
         # that another machine's withdrawal, landed in the tree, came after.
         if fact and fact["disposition"] == "withdrawn":
@@ -447,8 +469,9 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
                                                                "it when it was uploaded, and no receipt of that was kept"})
         else:
             row.update(disposition="pending", bytes=OPEN, evidence=None)
-            open_items.append(f"trace {sid}/{sha}: " + ("named by a commit and published nowhere on record" if info is not None else
-                                                         f"the binding is missing ({row['binding']})"))
+            open_items.append(f"trace {sid}/{sha}: " + ("a subagent's log its session's manifest lists, published nowhere on record" if of_subagent
+                                                         else "named by a commit and published nowhere on record" if info is not None
+                                                         else f"the binding is missing ({row['binding']})"))
         traces.append(row)
     legacy = [{"kind": "legacy-trailer", "session": sid, "commit": c["commit"]} for c in rows.values() for sid in c["legacy_trailers"]]
     orig = promote.originals(s, commits, head) if archive else {"jobs": 0, "by_kind": {}, "occurrences": [], "unverified": [], "gaps": [], "note": "not asked"}
@@ -465,7 +488,8 @@ def inventory(s, base: str, head: str, manifests_at: str | None = None, archive:
     open_items += [f"decision {d}" for d in decisions]
     doc = {
         "schema": INVENTORY_SCHEMA, "repository": repository(s), "base": base, "frozen": head, "tree": tree, "built_at": utc(),
-        "expected": {"commits": len(commits), "merges": sum(c["merge"] for c in commits), "trace_snapshots": len(traces),
+        "expected": {"commits": len(commits), "merges": sum(c["merge"] for c in commits), "trace_snapshots": len(snapshots),
+                     "subagent_logs": len(subagent),
                      "trailers": sum(len(r["trailers"]) for r in rows.values()), "legacy_trailers": len(legacy),
                      "jobs": len({j for r in rows.values() for j in r["jobs"]}), "sessions": len(sessions)},
         "held": {"traces": _count(traces, "disposition"), "trace_bytes": _count(traces, "bytes"), "originals": _count(originals, "bytes"),
@@ -743,6 +767,8 @@ def public_receipt(s, state: dict, doc: dict, gate_doc: dict, occurrence: str) -
         "expected": doc["expected"],
         "held": {"trace_logs": doc["held"]["traces"], "originals": doc["held"]["originals"], "job_gaps": doc["held"]["job_gaps"]},
         "withdrawn": sorted(f"{t['session']}/{t['digest']}" for t in traces if t["disposition"] == "withdrawn"),
+        # No trace line names a subagent's log: a clone knows from here which ones this promotion accounts for as public.
+        "subagent_logs": sorted(f"{t['session']}/{t['digest']}" for t in traces if t["kind"] == "subagent-log" and t["disposition"] == "public"),
         "unlisted": sum(1 for t in traces if t["binding"] != "listed"),
         "inventory": {"schema": doc["schema"], "digest": doc["digest"], "occurrence": occurrence,
                       "read": f"python3 llm-dlc/tools/artifacts.py fetch {occurrence} --to DIR" if occurrence else None},
@@ -789,7 +815,7 @@ def receipt_problems(s, receipt: dict, message: str) -> list[str]:
     problems = []
     # The withdrawn logs are listed one by one, since a clone knows them from nowhere else, and a range with many of
     # them must still be promotable: the bound on a small public record is on everything else the message says.
-    fixed = len(tag_message({**receipt, "withdrawn": []}).encode())
+    fixed = len(tag_message({**receipt, "withdrawn": [], "subagent_logs": []}).encode())  # the subagents' logs likewise: listed one by one
     if fixed > RECEIPT_MAX:
         problems.append(f"the tag's message is {fixed:,} bytes apart from its withdrawn logs, over the {RECEIPT_MAX:,} a public receipt may be")
     if len(message.encode()) > TAG_MAX:
@@ -922,6 +948,8 @@ def unblocked_cut(doc: dict, missing: set[tuple[str, str]]) -> tuple[str, int] |
             or any(o.get("job") not in in_range_jobs and o.get("session") not in in_range_sessions for o in waiting)):
         return None
     jobs, sessions = {o["job"] for o in waiting if o.get("job")}, {o["session"] for o in waiting if o.get("session")}
+    # A subagent's log that is nowhere holds up every commit that carries a trace line of its session: none names it.
+    sessions |= {t["session"] for t in doc["members"].get("traces", []) if t.get("kind") == "subagent-log" and (t["session"], t["digest"]) in missing}
     owing = {c for c, m in commits.items() if set(m["jobs"]) & jobs or set(m["legacy_trailers"]) & sessions
              or any(sid in sessions or (sid, digest) in missing for sid, digest in m["trailers"])}
     if not owing:
@@ -994,6 +1022,9 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
     if unlisted:
         extra.append(f"{unlisted} snapshot(s) are named by a commit and listed by no manifest of their session in this tree: they are found "
                      "by their digest, and the receipt counts them.")
+    if doc["expected"].get("subagent_logs"):
+        extra.append(f"{doc['expected']['subagent_logs']} of the logs are subagents' logs, which their sessions' manifests list and no trace line "
+                     "names: each is published with its session, as `sync.py upload` always published them, and the receipt lists them.")
     if marks:
         extra.append(f"{len(marks)} log(s) still to publish are marked withdrawn in a session's manifest in a workspace of this machine, and by "
                      "no commit of the range: the promotion records each as withdrawn and does not publish it.")
@@ -1377,8 +1408,10 @@ def released(s) -> dict[tuple[str, str], dict]:
             base, commit = row["receipt"].get("base"), row["commit"]
             if not (base and have(s, base) and have(s, commit) and is_ancestor(s, base, commit)):
                 continue  # a clone that does not reach the range, or a receipt whose range is none: nothing is said of it
-            trailers = sorted({(sid, digest) for c in commit_rows(s, frozen_range(s, base, commit)) for sid, digest in c["trailers"]})
-            entry = index[row["object"]] = {"tag": row["tag"], "traces": [list(pair) for pair in trailers]}
+            trailers = {(sid, digest) for c in commit_rows(s, frozen_range(s, base, commit)) for sid, digest in c["trailers"]}
+            # And the subagents' logs the receipt lists as public: no trace line names one.
+            listed = {tuple(item.split("/", 1)) for item in row["receipt"].get("subagent_logs") or [] if isinstance(item, str) and "/sha256:" in item}
+            entry = index[row["object"]] = {"tag": row["tag"], "traces": [list(pair) for pair in sorted(trailers | listed)]}
             changed = True
         withdrawn = set(row["receipt"].get("withdrawn") or [])
         for sid, digest in entry["traces"]:
@@ -1614,7 +1647,7 @@ def compare(new: dict, old: dict) -> dict:
     jobs_old = {j for c in old["commits"] for j in c["jobs"]}
     out["jobs"] = {"same": len(jobs_new & jobs_old), "only_new": sorted(jobs_new - jobs_old), "only_old": sorted(jobs_old - jobs_new)}
     by_session: dict[str, list[dict]] = {}
-    for t in new["members"]["traces"]:
+    for t in (t for t in new["members"]["traces"] if t["kind"] != "subagent-log"):  # an earlier inventory was of trace lines alone
         by_session.setdefault(t["session"], []).append(t)
     matched, ambiguous, unmatched, differs = set(), [], [], []
     for disposition in ("public", "withdrawn"):
@@ -1629,7 +1662,8 @@ def compare(new: dict, old: dict) -> dict:
                 matched.add((sid, found[0]["digest"]))
                 if found[0]["disposition"] != disposition:
                     differs.append(f"{sid}/{found[0]['digest']}: {disposition} then, {found[0]['disposition']} now")
-    extra = sorted(f"{t['session']}/{t['digest']}" for t in new["members"]["traces"] if (t["session"], t["digest"]) not in matched)
+    extra = sorted(f"{t['session']}/{t['digest']}" for t in new["members"]["traces"]
+                   if t["kind"] != "subagent-log" and (t["session"], t["digest"]) not in matched)
     out["traces"] = {"same": len(matched), "only_new": extra, "only_old": sorted(unmatched), "ambiguous_prefixes": sorted(ambiguous),
                      "disposition_differs": differs}
     occ_new = {o["occurrence"]: o for o in new["members"]["originals"]}

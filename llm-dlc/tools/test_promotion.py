@@ -442,6 +442,48 @@ class Writer(Promotion):
         self.assertEqual(promotion.pilot(sync)["cuts"]["promoted"], 1)
 
     @cost("tool")
+    def test_a_sessions_subagent_logs_are_published_with_it_though_no_trace_line_names_them(self):
+        """Found on 2026-12-02 from a rehearsal that named no log with an undecided finding though `check` warned of
+        one: the log was a subagent's. A session's manifest lists its subagents' logs and no trace line names them;
+        `sync.py upload`, and so the earlier writer, published them, and this writer's expected set was the trace
+        lines alone. Of 63 subagent logs in the tree that day, 58 were public and 5 would have been left out."""
+        sub_bytes = b'{"a subagent": "said this, made up"}\n'
+        sub = hashlib.sha256(sub_bytes).hexdigest()
+        self.traced("First slice", {"lib/b.txt": "two\n"})
+        sync.log_path(SESSION, sub).write_bytes(gzip.compress(sub_bytes, mtime=0))
+        manifest = {"schema": sync.SCHEMA, "session_id": SESSION, "subagents": [{"log": {"sha256": sub}}],
+                    "logs": {LOG: {"bytes": len(LOG_BYTES), "url": None}, sub: {"bytes": len(sub_bytes), "url": None}}}
+        self.commit("Its subagent, written down by a later commit", {f"llm-dlc/traces/{SESSION}/manifest.json": json.dumps(manifest)})
+        self.covered = PASSED
+        head = self.checkpointed()
+        doc = promotion.inventory(sync, self.remote_ref("main"), head)
+        self.assertEqual((doc["expected"]["trace_snapshots"], doc["expected"]["subagent_logs"]), (1, 1))
+        self.assertIn(f"trace {SESSION}/{sub}: a subagent's log its session's manifest lists, published nowhere on record", doc["open"])
+        status, out, err = self.run_release("--rev", head, "--dry-run")
+        self.assertIn("1 of the logs are subagents' logs", out)
+        self.assertIn("2 to upload", out)
+        status, out, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err + out)
+        self.assertEqual(sorted(self.puts), sorted(f"raw-traces/{SESSION}/{name}.jsonl.gz" for name in (LOG, sub)))
+        receipt = promotion.read_receipt(self.remote_tag(head)[1])
+        self.assertEqual((receipt["expected"]["trace_snapshots"], receipt["expected"]["subagent_logs"], receipt["subagent_logs"], receipt["held"]["trace_logs"]),
+                         (1, 1, [f"{SESSION}/{Q(sub)}"], {"public": 2}))
+        self.assertEqual(sync.load_manifest(SESSION)["logs"][sub]["url"], sync.log_url(SESSION, sub))
+        # A reader with nothing but Git has it from the tag: the receipt lists the subagents' logs it accounts for.
+        (promotion.facts_dir(sync) / "publications.jsonl").unlink()
+        promotion._PUBLISHED.clear()
+        self.assertEqual(promotion.released(sync)[SESSION, sub]["disposition"], "public")
+        # One that is nowhere blocks like any log, and is said to be a subagent's.
+        other = "cd" * 32
+        manifest["subagents"].append({"log": {"sha256": other}})
+        manifest["logs"][other] = {"url": None}
+        self.commit("Another subagent, whose log is nowhere", {f"llm-dlc/traces/{SESSION}/manifest.json": json.dumps(manifest)})
+        later = self.checkpointed()
+        status, out, _ = self.run_release("--rev", later, "--dry-run")
+        self.assertIn("1 missing", out)
+        self.assertIn("1 thing(s) above would block", out)
+
+    @cost("tool")
     def test_a_warmed_cut_from_a_clean_checkout_uploads_scans_adopts_and_commits_nothing(self):
         base = self.remote_ref("main")
         head = self.ready()

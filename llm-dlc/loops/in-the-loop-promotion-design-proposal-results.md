@@ -27,6 +27,7 @@ user's (decision 1 of the brief).
 | Second cycle: a rendered view says which promotion it knew of | done for the overview | `sync.promotion_watermark` |
 | Third cycle: three independent reviews of what the run added beside the writer (the detection store; the checkpoint, sealing and adoption; the transfer budget and the rehearsal's isolation) | done: 40 defects reported, about a third of them older than the run; 28 fixed in full and 4 in part, with tests; 8 left, each with its reason | *What three more reviews found*, [VF-101](../../verification/findings.md) |
 | Third cycle: the remote is asked whether it takes `main` and the tag in one update, before anything is published | done; `origin` announces it | `promotion.one_update`, in the dry run and the promotion |
+| Third cycle: a session's subagent logs are published with it | done: found from a rehearsal's output, not by a review; the writer's expected set had been the trace lines alone | `promotion.inventory` (`subagent-log` members), the receipt's `subagent_logs` |
 | Third cycle: the facts sealed in the archive are read back | done: `sync.py release facts`, and `--restore` for a machine that lost its own | `promotion.restore_facts` |
 
 **What is the user's now.** The first promotion with the new writer: `python3 llm-dlc/tools/sync.py release rehearse
@@ -216,6 +217,18 @@ found because the run's changes sat on them. What mattered most, and what it is 
 Also from these reviews: the dry run's view now names the logs to publish that held a finding nobody had decided
 on when last read (published with a warning, as before), and counts as blocking those the rules would still
 change, which until then surfaced only while the promotion was publishing.
+
+**The writer would not have published subagent logs.** This came from checking the fixes, not from a review. The
+final rehearsal of the live cut named no log with an undecided finding, though the commit's own check warned of
+one. The log was a subagent's. A session's manifest lists its subagents' logs and no trace line names them;
+`sync.py upload`, and so the earlier writer, published them with the session, and the new writer's expected set
+was the trace lines alone. Both shadow comparisons agreed because the earlier inventory left them out too while
+its upload step published them. Of 63 subagent logs in the tree, 58 are public and 5, this session's, would have
+stayed unpublished after the first promotion with the new writer. The inventory now expects them (those of every
+session the range carries a trace line of, and any other that is on record nowhere as public or withdrawn), the
+promotion publishes them, the receipt lists them, and a clone reads them from the tag. On the real `develop` the
+dry run counts 7 of them in the live cut, all public already; the inventory reads every manifest in the commit's
+tree for it, which made that dry run 9.2 s where it was 7.6 s.
 
 What was not fixed is in [VF-101](../../verification/findings.md), each with what would trigger it: which
 commit's redaction decisions a promotion reads (it reads the asking checkout's, a design question for the user);
