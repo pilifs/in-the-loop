@@ -37,6 +37,35 @@ def baseline(root, pair, revision):
                       "planSha256": digest(plan), "reviewSha256": digest(report)}
 
 
+def recover_inputs(root, pair, revision):
+    """Restore missing collector inputs for explicitly selected evidence on another repository line."""
+    import immutable
+    case, old, plan, _, _ = baseline(root, pair, revision)
+    batch = plan.get("verificationBatch", {"name":old["entry"] + "-proof"})
+    batch_path = within(root / "verification/batches", batch["name"] + ".json").relative_to(root)
+    listing = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-r", "-z", revision, "--",
+                                       case.as_posix(), batch_path.as_posix()])
+    restored = []
+    for entry in listing.split(b"\0"):
+        if not entry:
+            continue
+        header, name = entry.split(b"\t", 1)
+        path = Path(os.fsdecode(name))
+        if path != batch_path:
+            rel = path.relative_to(case)
+            if rel.parts[0] not in ("public", "plan.json", "handoff.json", "caller-target.json", "routing.json",
+                                    "routing-before.json", "routing-correction.json"):
+                continue
+        target = within(root, path)
+        if target.exists():
+            continue
+        if header.split()[:2] != [b"100644", b"blob"]:
+            raise project_pr.Problem(f"inspect the original input's file type before restoring {path}")
+        if immutable.publish(target, original_bytes(root, revision, path)):
+            restored.append(str(path))
+    return restored
+
+
 def subject_for(routing):
     subjects = routing["rows"]
     runtime = [r for r in subjects if r["subject"] == "shipped-runtime"]
@@ -55,12 +84,21 @@ def population(claim):
 
 
 def register(root, pair, decision, revision):
-    _, _, saved, _, identity = baseline(root, pair, revision)
+    prior_dir, old, saved, _, identity = baseline(root, pair, revision)
     if decision["decision"] == "scope":
         plan = project_routing.source_plan(pair, decision)
     else:
-        subject = subject_for(decision)
-        claims = [{**q, "subjectId": subject["id"] if subject else None} for q in saved["claims"]]
+        if old.get("routingSha256"):
+            prior = json.loads(original_bytes(root, revision, prior_dir / "routing.json"))
+            if project_routing.digest(prior) != old["routingSha256"]:
+                raise project_pr.Problem("the original plan's pinned routing digest differs")
+            rows = {r["id"]: r for r in decision["rows"]}
+            retained = {r["id"] for r in prior["rows"] if rows.get(r["id"]) == r}
+            claims = [{**q, "subjectId": q["subjectId"] if q.get("subjectId") in retained else None}
+                      for q in saved["claims"]]
+        else:
+            subject = subject_for(decision)
+            claims = [{**q, "subjectId": subject["id"] if subject else None} for q in saved["claims"]]
         plan = {"schema": "project-review-plan/v1", "url": pair["url"], "revisions": decision["revisions"],
                 "assessment": pair["assessment"], "routingSha256": pair["routingSha256"],
                 "summary": saved["summary"], "claims": claims, "questions": saved.get("questions", []),
@@ -140,8 +178,24 @@ def collect(root, pair, plan, routing, view):
             (k,v.get("receiptSha256")) for k,v in known.items()}:
         raise project_pr.Problem("the reopened proof attempts differ from the requested original history")
     chosen = subject_for(routing)
-    subject = chosen["subject"] if chosen else "unknown"
-    questions = [question_result(q, subject, origin, directory) for q in reopened["claims"]]
+    subjects = {r["id"]: r["subject"] for r in routing["rows"]}
+    registered = {q["id"]: q.get("subjectId") for q in plan["claims"]}
+    prior_qualified = {}
+    if old.get("routingSha256"):
+        prior_routing = project_routing.checked(origin, old)
+        prior_qualified = {q["id"]: q for q in live_summary(reopened, prior_routing)["qualifiedQuestions"]}
+    questions = []
+    for claim in reopened["claims"]:
+        subject = subjects.get(registered.get(claim["id"]), "unknown") if prior_qualified else (
+            chosen["subject"] if chosen else "unknown")
+        q = question_result(claim, subject, origin, directory)
+        if prior_qualified:
+            q["population"] = prior_qualified[q["id"]]["population"]
+            if subject == "unknown":
+                q.update(verdict="open", firstOperation="Requalify the question against its changed subject or evidence method.")
+            else:
+                q["verdict"] = prior_qualified[q["id"]]["verdict"]
+        questions.append(q)
     source_only = routing["decision"] == "scope"
     if source_only:
         handover = project_routing.source_handoff(directory, pair)

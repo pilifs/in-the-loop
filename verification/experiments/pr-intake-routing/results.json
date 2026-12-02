@@ -4350,6 +4350,15 @@
         "operationalStops": null,
         "wallSeconds": 183.1
       }
+    ],
+    "bytecodeInspectionAttempts": 2,
+    "bytecodeInspectionWallSeconds": 2.0,
+    "heldOutPackagingAttempts": [
+      {
+        "job": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+        "state": "uncommitted",
+        "firstBlocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      }
     ]
   },
   "kafkaOpen": {
@@ -4600,7 +4609,44 @@
         "wallSeconds": 183.1,
         "evidence": "runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/execution.json"
       }
-    ]
+    ],
+    "packagingReassessment": {
+      "sourceGeneration": "packaging-generation.json",
+      "review": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/review.md",
+      "previousReview": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/review.md",
+      "routing": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/routing.json",
+      "admission": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/admission.json",
+      "firstStop": "../../projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/first-publication-stop.json",
+      "inspection": {
+        "id": "published-registry-test",
+        "method": "packaged test oracle",
+        "statement": "A downstream JVM can discover the new annotated 3MF registry test in the landed tika-core tests JAR. The parent test archive lacks that method.",
+        "domain": "A fresh JVM on each prepared revision loads MimeTypesReaderTest from the attached tests JAR and inspects the two named zero-argument methods. The main artifact is independently checked for absence of that tester.",
+        "basis": "The pinned module binds the Maven test-jar goal. Only the landed test source declares the new 3MF test. Both pins declare the comment test.",
+        "falsifier": "The changed method has the same presence at both pins, is unannotated at the fix, a class comes from another archive, or the independent comment test differs.",
+        "sides": [
+          "parent",
+          "fix"
+        ],
+        "control": {
+          "entry": "testReadComment",
+          "statement": "The independent existing testReadComment method is present with its Jupiter Test annotation in the same attached artifact on both pins."
+        },
+        "parentQuestions": [
+          "registry"
+        ],
+        "limitation": "This consumer observes test membership and annotations on locally built original archives. ZipParser metadata, service discovery and installation in an external artifact repository remain unmeasured.",
+        "status": "open",
+        "registration": "bytecode-question.json",
+        "attempts": [
+          {
+            "job": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+            "state": "uncommitted",
+            "firstBlocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          }
+        ]
+      }
+    }
   },
   "controls": {
     "attempts": [

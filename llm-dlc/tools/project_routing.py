@@ -67,6 +67,12 @@ def mirror_for(pair):
     return None
 
 
+def maven_test_input(path):
+    parts = PurePosixPath(path).parts
+    return any(parts[i:i+3] in (("src", "test", "java"), ("src", "test", "resources"))
+               for i in range(len(parts) - 2))
+
+
 def tree_packet(pair, mirror):
     """Only source objects at the two named commits enter this packet. No project review or history input."""
     revisions = {side: project_pr.sha(pair[key], key) for side, key in (("parent", "before"), ("fix", "after"))}
@@ -106,7 +112,7 @@ def tree_packet(pair, mirror):
             if mode not in ("100644", "100755"):
                 continue
             item["text"] = read(oid)
-            if not path.endswith(".java"):
+            if not path.endswith(".java") and not maven_test_input(path):
                 continue
             for directory in PurePosixPath(path).parents:
                 manifest = str(directory / "pom.xml")
@@ -124,14 +130,46 @@ def tree_packet(pair, mirror):
     return packet
 
 
-def pom_artifact(manifest):
+def test_archives(pom):
+    """A direct test-jar execution nominates an archive. Conditional or filtered output needs its inventory."""
+    archives = set()
+    uncertain = False
+    direct = pom.findall("{*}build/{*}plugins/{*}plugin")
+    optional = pom.findall("{*}build/{*}pluginManagement/{*}plugins/{*}plugin")
+    for profile in pom.findall("{*}profiles/{*}profile/{*}build"):
+        optional.extend(profile.findall("{*}plugins/{*}plugin"))
+        optional.extend(profile.findall("{*}pluginManagement/{*}plugins/{*}plugin"))
+    for plugin in direct + optional:
+        if (plugin.findtext("{*}artifactId") != "maven-jar-plugin"
+                or plugin.findtext("{*}groupId", "org.apache.maven.plugins") != "org.apache.maven.plugins"):
+            continue
+        for execution in plugin.findall("{*}executions/{*}execution"):
+            if "test-jar" not in [g.text for g in execution.findall("{*}goals/{*}goal")]:
+                continue
+            options = {tag.tag.rsplit("}", 1)[-1]: (tag.text or "").strip() for node in (plugin, execution)
+                       for tag in node.findall("{*}configuration/*")}
+            if options.get("attach") == "false" or options.get("skip") == "true" or execution.findtext("{*}phase") == "none":
+                continue
+            classifier = options.get("classifier", "tests")
+            if (plugin not in direct or options.get("attach", "true") != "true" or options.get("skip", "false") != "false"
+                    or not re.fullmatch(r"[A-Za-z0-9_.-]+", classifier)
+                    or options.keys() & {"includes", "excludes", "testClassesDirectory"}):
+                uncertain = True
+            else:
+                archives.add(classifier)
+    if uncertain or len(archives) > 1:
+        return {"testArchiveUnresolved": True}
+    return {"testArchive": archives.pop()} if archives else {}
+
+
+def pom_artifact(manifest, test_input=False):
     if manifest and manifest.get("text"):
         try:
             node = ET.fromstring(manifest["text"])
             artifact = node.findtext("{*}artifactId")
             if artifact:
                 return {"id": artifact, "type": node.findtext("{*}packaging") or "jar",
-                        "path": manifest["path"], "blob": manifest["blob"]}
+                        "path": manifest["path"], "blob": manifest["blob"], **(test_archives(node) if test_input else {})}
         except ET.ParseError:
             pass
     return None
@@ -145,6 +183,11 @@ def subject(item, both_comments, packaging):
         return "unresolved", "Resolve the changed link, file mode or submodule in its deployed context."
     if item.get("text") is None:
         return "unresolved", "Inspect the complete binary or oversized blob and its packaging."
+    if maven_test_input(item["path"]) and item.get("pom"):
+        if not packaging or packaging.get("testArchiveUnresolved"):
+            return "unresolved", "Inspect the effective Maven test packaging and the artifact member inventory for this file."
+        if packaging.get("testArchive"):
+            return "published-test-tooling", "The declaring POM binds the test-jar goal to package test classes and resources."
     if any(parts[i:i+2] in (["src", "test"], ["src", "testfixtures"], ["src", "integrationtest"])
            for i in range(len(parts)-1)) or any(p.endswith("-tests") for p in parts[:-1]):
         return "repository-test", "The changed file is an upstream test source or fixture."
@@ -183,7 +226,8 @@ def classify(packet, *, audit=False):
         for side, item in (("parent", old), ("fix", new)):
             if not item:
                 continue
-            pom = pom_artifact(packet["packaging"].get(item.get("pom")))
+            manifest = packet["packaging"].get(item.get("pom"))
+            pom = pom_artifact(manifest, maven_test_input(item["path"]))
             kind, why = subject(item, comments, pom)
             # Preserve both consumers when a rename crosses source sets or a module's packaging changes.
             if old and new and old["mode"] != new["mode"]:
@@ -191,6 +235,8 @@ def classify(packet, *, audit=False):
             if old and new and old["path"] != new["path"] and kind in ("documentation", "repository-test"):
                 kind, why = "unresolved", "Check consumers of the moved path before concluding source-only scope."
             key = (kind, pom["id"] if pom else "")
+            if pom and pom.get("testArchive") and kind == "published-test-tooling":
+                key += (pom["testArchive"],)
             if key not in rows:
                 consumer, method, route, need = SUBJECTS[kind]
                 if audit and route == "scope":
@@ -200,6 +246,11 @@ def classify(packet, *, audit=False):
                              "method": method, "decision": route, "minimumInput": need, "rationale": [], "files": []}
             row = rows[key]
             path = PurePosixPath(item["path"])
+            if pom and pom.get("testArchive") and kind == "published-test-tooling":
+                row.update(consumer="downstream consumers of the attached test JAR",
+                           minimumInput=f"the {pom['id']}:{pom['testArchive']} test JAR, its member inventory and a consumer")
+            if manifest and not pom:
+                row["packagingToInspect"] = {k: manifest[k] for k in ("path", "blob")}
             if kind == "ci-build" and (path.name == "pom.xml" or path.name.endswith((".gradle", ".gradle.kts"))):
                 row.update(method="artifact-check", decision="build-proof",
                            minimumInput="resolved build configuration and packaged artifact for each changed module")

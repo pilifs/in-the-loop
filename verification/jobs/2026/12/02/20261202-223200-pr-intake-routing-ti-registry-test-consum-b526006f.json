@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+  "title": "Observe the 3MF test and an unchanged test in both attached tika-core archives",
+  "description": "A downstream JVM can discover the new annotated 3MF registry test in the landed tika-core tests JAR. The parent test archive lacks that method. A fresh JVM on each prepared revision loads MimeTypesReaderTest from the attached tests JAR and inspects the two named zero-argument methods. The main artifact is independently checked for absence of that tester.",
+  "purpose": "test",
+  "workload": "generic",
+  "case": "pr-tika-3543-848d974e547f",
+  "batch": {
+    "id": "pr-intake-routing-tika-test-archive",
+    "row": "registry-test-consumer",
+    "work": "b526006f72cc8d6a7f649b31cd33edd8aeecb9958f23c90ce6bcf3f95cf7e750"
+  },
+  "submitted": {
+    "at": "2026-12-02T22:32:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "4G",
+    "duration": "3m",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Build the prepared core module and inspect the public test artifact",
+      "phase": "other",
+      "run": "python3 verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/inspect_archive.py"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/inspections"
+  ]
+}

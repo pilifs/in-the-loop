@@ -12,6 +12,7 @@ MAX_BYTES = 4 * 1024 * 1024
 
 
 def inventory(pair, get):
+    from project_routing import maven_test_input
     repository = "/".join(project_pr.identity(pair["url"])[:2])
     revs = {"parent":pair["before"], "fix":pair["after"]}
     result = {"url":pair["url"],"revisions":revs,"trees":{},"files":[],"packaging":{}}
@@ -63,6 +64,8 @@ def inventory(pair, get):
         moves = []
         for p in sorted(removed.copy()):
             dest = [q for q in added if new[q]["sha"] == old[p]["sha"]]
+            if dest and (len(dest) != 1 or sum(old[q]["sha"] == old[p]["sha"] for q in removed) != 1):
+                raise project_pr.Problem("resolve ambiguous same-blob renames against the complete local tree difference")
             if len(dest) == 1:
                 moves.append((p,dest[0],"R100"))
                 removed.remove(p)
@@ -81,7 +84,7 @@ def inventory(pair, get):
                 if e["mode"] not in ("100644","100755"):
                     continue
                 item["text"]=blob(e)
-                if path.endswith(".java"):
+                if path.endswith(".java") or maven_test_input(path):
                     for directory in PurePosixPath(path).parents:
                         manifest=str(directory/"pom.xml")
                         if manifest in trees[side]:

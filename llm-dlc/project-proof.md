@@ -42,6 +42,8 @@ Project-specific hints can live in `hints.md` beside their source review. Later 
 
 New submissions record the complete tree difference in `routing.json`. Each subject identifies the consumer, evidence method, smallest required input and both sides' Git blobs. Documentation and changes confined to repository tests can complete at intake with zero behavioral claims. The source handoff reopens both pinned trees before publication. Missing trees or ambiguous packaging leave an explicit prerequisite. A Java conformance audit is a separate assessment.
 
+For a standard Maven test source or resource, intake checks the module POM for an attached test JAR. A direct `test-jar` execution names the archive and its downstream consumer for a focused check. Profile-dependent or filtered output needs an effective build configuration and artifact member inventory before scope can be concluded. [Maven JAR Plugin test-jar goal](https://maven.apache.org/plugins/maven-jar-plugin/test-jar-mojo.html)
+
 ```sh
 python3 llm-dlc/tools/brief_queue.py prove URL --reassess KEY --revision LANDED_SHA
 python3 llm-dlc/tools/brief_queue.py prove URL --reassess AUDIT_KEY --revision LANDED_SHA --audit

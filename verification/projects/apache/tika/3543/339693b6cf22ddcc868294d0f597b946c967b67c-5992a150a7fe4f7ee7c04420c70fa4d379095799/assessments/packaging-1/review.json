@@ -1,0 +1,498 @@
+{
+  "schema": "project-pr-review/v1",
+  "state": "reported",
+  "workflow": "Proof Workflow",
+  "kind": "landed",
+  "summary": "Tika's packaged 3MF name, ZIP subtype and detector result on its original fixture",
+  "url": "https://github.com/apache/tika/pull/3543",
+  "revisions": {
+    "parent": "339693b6cf22ddcc868294d0f597b946c967b67c",
+    "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799"
+  },
+  "compare": "https://github.com/apache/tika/compare/339693b6cf22ddcc868294d0f597b946c967b67c...5992a150a7fe4f7ee7c04420c70fa4d379095799",
+  "assessment": "packaging-1",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/tika/pull/3543",
+    "revisions": {
+      "parent": "339693b6cf22ddcc868294d0f597b946c967b67c",
+      "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799"
+    },
+    "trees": {
+      "parent": "20ed5376ddf881ccdb11feb1c957c29a8d0055ff",
+      "fix": "21432b99a987ff0aea04caf75894a184f2c8f07a"
+    },
+    "changedFiles": 7,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed document is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "CHANGES.txt",
+            "blob": "dc08815664cb1e157d0760d0ce21d0462c5bc3be",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "CHANGES.txt",
+            "blob": "e3ce13d60cde97592982330642974ef9a33536d4",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-0dc5bf881f19",
+        "subject": "shipped-resource",
+        "consumer": "consumers of the packaged resource",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "packaged resource and its reader",
+        "rationale": [
+          "The main source set packages this resource for application consumers."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml",
+            "blob": "984eaf40e52fb2f3c2dcc46e17885edc6509b160",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml",
+            "blob": "d271b21db96bc02d5b1a09246d98a9fe90cec9ba",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-resource mean for consumers of the packaged resource?"
+      },
+      {
+        "id": "subject-1618813c7f8b",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the tika-core:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java",
+            "blob": "cecd419e7d75c1adb7039e867985ec0d30e2a829",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "tika-core",
+              "type": "bundle",
+              "path": "tika-core/pom.xml",
+              "blob": "ea6c22db6a3c844ad7fdf7549734f446dc9cd472",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "tika-core/src/test/java/org/apache/tika/mime/MimeTypesReaderTest.java",
+            "blob": "6dd4d5d624f9cfbc8051898039363a693225fc3c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "tika-core",
+              "type": "bundle",
+              "path": "tika-core/pom.xml",
+              "blob": "ea6c22db6a3c844ad7fdf7549734f446dc9cd472",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      },
+      {
+        "id": "subject-f741e1ac8baa",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/java/org/apache/tika/detect/TestContainerAwareDetector.java",
+            "blob": "261928697945aa1954669bba2c61f898a458b5e2",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "tika-parsers-standard-integration-tests",
+              "type": "jar",
+              "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/pom.xml",
+              "blob": "15a0b0e02ed1b67c4d5560fb8cfd19dbf61c9703"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/java/org/apache/tika/detect/TestContainerAwareDetector.java",
+            "blob": "3ceb055d2d31e8ab719ab84aec8c8ae03ae69551",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "tika-parsers-standard-integration-tests",
+              "type": "jar",
+              "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/pom.xml",
+              "blob": "15a0b0e02ed1b67c4d5560fb8cfd19dbf61c9703"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/java/org/apache/tika/parser/pkg/ZipParserTest.java",
+            "blob": "9752ae8d2b4aaf109eb840b13d48d82f21e72fad",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "tika-parsers-standard-integration-tests",
+              "type": "jar",
+              "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/pom.xml",
+              "blob": "15a0b0e02ed1b67c4d5560fb8cfd19dbf61c9703"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/java/org/apache/tika/parser/pkg/ZipParserTest.java",
+            "blob": "7f0f0917a4f1fe138c914ffea48722164b2c27e5",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "tika-parsers-standard-integration-tests",
+              "type": "jar",
+              "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/pom.xml",
+              "blob": "15a0b0e02ed1b67c4d5560fb8cfd19dbf61c9703"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-34ebb0fce401",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module/src/main/java/org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector.java",
+            "blob": "1e60fed20876a652434869ae1e0c11a12f8e72c7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "tika-parser-microsoft-module",
+              "type": "jar",
+              "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module/pom.xml",
+              "blob": "635793037dd0a4051db64966a147debba13f7084"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module/src/main/java/org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector.java",
+            "blob": "dd335f76284097e8043c21135904678529001705",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "tika-parser-microsoft-module",
+              "type": "jar",
+              "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-microsoft-module/pom.xml",
+              "blob": "635793037dd0a4051db64966a147debba13f7084"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-e1ddb6a3633c",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pkg-module/src/main/java/org/apache/tika/parser/pkg/ZipParser.java",
+            "blob": "c0a97b8fd35e0ba1bb39eaa4ae61c9912fc4d0f9",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "tika-parser-pkg-module",
+              "type": "jar",
+              "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pkg-module/pom.xml",
+              "blob": "0bda2124ff7ec950968df38459e97ec6e309377c"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pkg-module/src/main/java/org/apache/tika/parser/pkg/ZipParser.java",
+            "blob": "87604f5cae9239e1c9f45a8704b748c8d460f78e",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "tika-parser-pkg-module",
+              "type": "jar",
+              "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pkg-module/pom.xml",
+              "blob": "0bda2124ff7ec950968df38459e97ec6e309377c"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "reuse": {
+    "commit": "56010b5ded8a0a1531f3b3bdf0ace37b2c22f144",
+    "case": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799",
+    "planSha256": "97f05af5681a2c48feabd0c3934b7a579ad79dcdf959f03190cd32dc34b7dd58",
+    "reviewSha256": "6e05dd1b2da50f89655e3f194c2919a161de61cb53f8be5a8546b10faeabd82b"
+  },
+  "previousReport": "../../review.md",
+  "primaryOutcome": "established",
+  "changedExecutableMethods": {
+    "count": null,
+    "basis": "unknown",
+    "evidence": "../../review.json"
+  },
+  "claims": [
+    {
+      "id": "registry",
+      "domain": "the previous registered name passed to the packaged registry",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Resolve the former 3MF name and read the resolved type's supertype.",
+      "basis": "The old registry declares its own type with the ZIP parent. The new registry declares model/3mf and the original name as its alias.",
+      "falsifier": "A different returned type, ZIP parent, original registry digest or fixture reading.",
+      "control": "control",
+      "subject": "shipped-resource",
+      "evidenceClass": "packaged resource check",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|application/zip|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+        },
+        "fix": {
+          "return": "model/3mf|application/zip|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json",
+          "observed": {
+            "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|application/zip|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json",
+          "observed": {
+            "return": "model/3mf|application/zip|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "detector",
+      "domain": "one direct OPCPackageDetector invocation on the unchanged upstream 3MF fixture",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Read the media type returned by the project's container detector.",
+      "basis": "The project's 3MF file carries a 3D-model relationship. The public detector owns the container classification.",
+      "falsifier": "A different returned type, ZIP parent, original registry digest or fixture reading.",
+      "control": "control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+        },
+        "fix": {
+          "return": "model/3mf|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json",
+          "observed": {
+            "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json",
+          "observed": {
+            "return": "model/3mf|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "control",
+      "domain": "the same packaged registry and same fixture",
+      "role": "Control",
+      "population": "new",
+      "statement": "Resolve application/zip and independently check that the fixture contains a 3D model part.",
+      "basis": "ZIP type registration and the fixture's model member are independent of the renamed media type.",
+      "falsifier": "A different returned type, ZIP parent, original registry digest or fixture reading.",
+      "control": "control",
+      "subject": "shipped-resource",
+      "evidenceClass": "packaged resource check",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "application/zip|true|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+        },
+        "fix": {
+          "return": "application/zip|true|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json",
+          "observed": {
+            "return": "application/zip|true|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json",
+          "observed": {
+            "return": "application/zip|true|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "priorQuestions": [],
+  "attempts": [],
+  "priorAttempts": [
+    {
+      "job": "20261202-204738-pr-tika-3543-5accb43-review-3814dfd2",
+      "status": "passed",
+      "receiptSha256": "3f6e3c380991b68ccaf0023e9d89131c48ac69efb09bbb5109220029c1b11e7d",
+      "firstBlocker": "java.lang.NoClassDefFoundError during the original caller and its control"
+    },
+    {
+      "job": "20261202-204738-pr-tika-3543-5accb43-review-dcbdb3fa",
+      "status": "failed",
+      "receiptSha256": "4ed99579d5efd0ada5998338b0b8a13319c2710f9d655c1f2750ac63b9a1080f",
+      "firstBlocker": "step 1 (Check registered project claims) exited 1, expected 0"
+    },
+    {
+      "job": "20261202-204738-pr-tika-3543-5accb43-review-9eebe503",
+      "status": "passed",
+      "receiptSha256": "571280581c53b1732e9ee6a2fd23c51816f60b635f5fd871e1b001c02270ea37",
+      "firstBlocker": null
+    }
+  ],
+  "setup": null,
+  "questions": [],
+  "limitation": "Only the registered inputs and evidence classes were reviewed.",
+  "metrics": {
+    "priorAttempts": 3,
+    "priorFailed": 1,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "formalProductSides": {},
+    "pairedProductProofs": 0,
+    "maintainerQuestions": 0
+  },
+  "bytecodeInspection": {
+    "id": "published-registry-test",
+    "method": "packaged test oracle",
+    "statement": "A downstream JVM can discover the new annotated 3MF registry test in the landed tika-core tests JAR. The parent test archive lacks that method.",
+    "domain": "A fresh JVM on each prepared revision loads MimeTypesReaderTest from the attached tests JAR and inspects the two named zero-argument methods. The main artifact is independently checked for absence of that tester.",
+    "basis": "The pinned module binds the Maven test-jar goal. Only the landed test source declares the new 3MF test. Both pins declare the comment test.",
+    "falsifier": "The changed method has the same presence at both pins, is unannotated at the fix, a class comes from another archive, or the independent comment test differs.",
+    "sides": [
+      "parent",
+      "fix"
+    ],
+    "control": {
+      "entry": "testReadComment",
+      "statement": "The independent existing testReadComment method is present with its Jupiter Test annotation in the same attached artifact on both pins."
+    },
+    "parentQuestions": [
+      "registry"
+    ],
+    "limitation": "This consumer observes test membership and annotations on locally built original archives. ZipParser metadata, service discovery and installation in an external artifact repository remain unmeasured.",
+    "status": "open",
+    "registration": "bytecode-question.json",
+    "attempts": [
+      {
+        "job": "20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f",
+        "state": "uncommitted",
+        "firstBlocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      }
+    ]
+  },
+  "planSha256": "63796dd39c1becf7187e8096d08c75543b80c2013935bd6ef4848e28d976e517",
+  "firstPublicationStop": {
+    "receipt": "first-publication-stop.json",
+    "sha256": "375fed3d7afbba31e0f945761a47b7d03ef3fe466cbb9420c11f48aa542f5b25",
+    "reason": "[Errno 2] No such file or directory: '/home/filip/code/in-the-loop/verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/plan.json'"
+  }
+}

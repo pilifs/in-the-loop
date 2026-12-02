@@ -99,6 +99,80 @@ class Routes(unittest.TestCase):
         self.assertEqual(routing.classify(inventory(PAIR,get))["decision"],"scope")
         tables["git/trees/"+"2"*40+"?recursive=1"]["truncated"] = True
         self.assertFalse(routing.classify(inventory(PAIR,get))["complete"])
+        old_tree = tables["git/trees/" + "1"*40 + "?recursive=1"]
+        new_tree = tables["git/trees/" + "2"*40 + "?recursive=1"]
+        blob, = old_tree["tree"]
+        old_tree["tree"] = [dict(blob, path=p) for p in ("a/README.md", "b/README.md")]
+        new_tree.update(truncated=False, tree=[dict(blob, path="c/README.md")])
+        self.assertIn("ambiguous same-blob renames", inventory(PAIR, get)["unknown"])
+
+    def test_attached_test_classes_and_resources_take_the_artifact_route(self):
+        import base64
+        import hashlib
+        from project_remote_source import inventory
+        tables = {}
+        def entry(path, data):
+            raw = data.encode()
+            oid = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+            tables["git/blobs/" + oid] = {"sha":oid, "encoding":"base64", "content":base64.b64encode(raw).decode()}
+            return {"path":path, "sha":oid, "type":"blob", "mode":"100644", "size":len(raw)}
+
+        plugin = ("<plugins><plugin><artifactId>maven-jar-plugin</artifactId><executions><execution>"
+                  "<goals><goal>test-jar</goal></goals>OPTIONS</execution></executions></plugin></plugins>")
+        def route(build):
+            pom = entry("module/pom.xml", '<project xmlns="http://maven.apache.org/POM/4.0.0">'
+                        '<artifactId>example-testkit</artifactId>' + build + '</project>')
+            for side, rev, tree in (("parent", PAIR["before"], "1"*40), ("fix", PAIR["after"], "2"*40)):
+                tables["git/commits/" + rev] = {"sha":rev, "tree":{"sha":tree}}
+                files = [pom, entry("module/src/test/java/Fixture.java", "class F" + side + " {}"),
+                         entry("module/src/test/resources/fixture.txt", side)]
+                tables["git/trees/" + tree + "?recursive=1"] = {"sha":tree, "truncated":False, "tree":files}
+            return routing.classify(inventory(PAIR, lambda p: tables[p.removeprefix("example/library/")]))
+
+        active = "<build>" + plugin + "</build>"
+        answer = route(active.replace("OPTIONS", "<configuration><classifier>fixtures</classifier></configuration>"))
+        self.assertEqual(answer["decision"], "focused")
+        subject, = answer["rows"]
+        self.assertEqual(subject["subject"], "published-test-tooling")
+        self.assertEqual({f["module"]["testArchive"] for f in subject["files"]}, {"fixtures"})
+        self.assertEqual({f["path"].split("/")[-1] for f in subject["files"]}, {"Fixture.java", "fixture.txt"})
+        self.assertIn("example-testkit:fixtures", subject["minimumInput"])
+        for condition in ("<profiles><profile>" + active + "</profile></profiles>",
+                          active.replace("OPTIONS", "<configuration><includes><include>p/**</include></includes></configuration>")):
+            candidate = route(condition.replace("OPTIONS", ""))
+            self.assertEqual(candidate["decision"], "open")
+            self.assertIn("effective Maven test packaging", candidate["firstBlocker"])
+        detached = active.replace("OPTIONS", "<configuration><attach>false</attach></configuration>")
+        self.assertEqual(route(detached)["decision"], "scope")
+
+        import project_assessment
+        prior = route(active.replace("OPTIONS", ""))
+        old_subject = prior["rows"][0]
+        saved = {"summary":"a test artifact", "claims":[{"id":"test-member", "subjectId":old_subject["id"]}]}
+        old = {**PAIR, "entry":"old", "routingSha256":routing.digest(prior)}
+        case = project_pr.folder(old)
+        selected = {**PAIR, "assessment":"new", "routingSha256":"new decision"}
+        archived = (case, old, saved, {}, {"commit":"1"*40})
+        with patch.object(project_assessment, "baseline", return_value=archived), \
+                patch.object(project_assessment, "original_bytes", return_value=json.dumps(prior).encode()):
+            retained = project_assessment.register(Path.cwd(), selected, prior, "1"*40)
+            self.assertEqual(retained["claims"][0]["subjectId"], old_subject["id"])
+            altered = {**prior, "rows":[{**old_subject, "method":"controlled-schedule"}]}
+            self.assertIsNone(project_assessment.register(Path.cwd(), selected, altered, "1"*40)["claims"][0]["subjectId"])
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        names = [case / n for n in ("plan.json", "public/comparison.json", "review.md", "runs/old.json")]
+        names.append(Path("verification/batches/old-proof.json"))
+        (root / case).mkdir(parents=True)
+        (root / names[0]).write_bytes(b"existing plan")
+        listing = b"".join(b"100644 blob " + b"1"*40 + b"\t" + str(p).encode() + b"\0" for p in names)
+        with patch.object(project_assessment, "baseline", return_value=archived), \
+                patch.object(project_assessment.subprocess, "check_output", return_value=listing), \
+                patch.object(project_assessment, "original_bytes", return_value=b"sealed input"):
+            self.assertEqual(project_assessment.recover_inputs(root, selected, "1"*40), [str(names[1]), str(names[4])])
+            self.assertEqual(project_assessment.recover_inputs(root, selected, "1"*40), [])
+        self.assertEqual((root / names[0]).read_bytes(), b"existing plan")
+        self.assertFalse((root / names[2]).exists())
 
     def test_source_submission_retry_audit_and_original_lookup(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))

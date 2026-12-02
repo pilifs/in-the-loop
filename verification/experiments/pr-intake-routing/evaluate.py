@@ -15,7 +15,7 @@ import project_pr
 import project_review
 from project_evidence import JobOutput, digest, handoff, job_setup, load, write
 import project_environment
-from project_routing import checked
+from project_routing import checked, digest as routing_digest
 
 
 def link(path):
@@ -116,6 +116,21 @@ def main():
     tr = project_review.publish(ROOT,tika,view)
     if checked(tdir,tika)!=frozen["positions"][-1]["routing"]:
         raise ValueError("cold per-PR Tika admission differs from the source-only author packet")
+    packaging = project_pr.lookup(ROOT, ti["url"], ti["after"], "packaging-1")
+    packaging_dir = ROOT / project_pr.folder(packaging)
+    packaged_review = project_review.publish(ROOT, packaging, view)
+    packaged_test = packaged_review["bytecodeInspection"]
+    second = load(HERE / "packaging-generation.json")
+    if (not second["author"]["isolated"] or len(second["positions"]) != len(frozen["positions"])
+            or any((a["position"], a["url"], a["revisions"]) != (b["position"], b["url"], b["revisions"])
+                   or b["routingSha256"] != routing_digest(b["routing"])
+                   for a, b in zip(frozen["positions"], second["positions"]))
+            or [p["routingSha256"] for p in frozen["positions"][:-1]] != [p["routingSha256"] for p in second["positions"][:-1]]
+            or second["positions"][-1]["routing"] != checked(packaging_dir, packaging)):
+        raise ValueError("the packaging reassessment lost an input, changed an original routing decision or selected different Tika bytes")
+    if (packaged_review["revisions"] != tr["revisions"] or len(packaged_review["claims"]) != 3
+            or any(q["verdict"] != "established" or q["subject"] == "unknown" for q in packaged_review["claims"])):
+        raise ValueError("the new Tika packaging assessment lost the original registry, detector or control")
     controls = artifact("pr-intake-routing-controls","admission",view)
     positive = artifact("pr-intake-routing-controls","whole-monitor",view)
     negative = ROOT/"examples/343-synchronized-map-reservations/records/monitor-histories/reservations-split/result.json"
@@ -206,7 +221,16 @@ def main():
                                    for v in samples] for side,samples in reached["sides"].items()},
                 "qualification":"matching plain and traced return values with original class and JAR identity",
                 "remaining":limitation})
+    result["tika"]["packagingReassessment"] = {"sourceGeneration":"packaging-generation.json", "review": link(packaging_dir / "review.md"),
+        "previousReview": link(tdir / "review.md"), "routing": link(packaging_dir / "routing.json"),
+        "admission": link(packaging_dir / "admission.json"),
+        "firstStop": link(packaging_dir / packaged_review["firstPublicationStop"]["receipt"]),
+        "inspection": packaged_test}
     inspections = totals["additionalInspections"]
+    inspection_attempts = {a["job"]:a for item in inspections for a in item["attempts"]}
+    costs["bytecodeInspectionAttempts"] = len(inspection_attempts)
+    costs["bytecodeInspectionWallSeconds"] = sum(a.get("wallSeconds") or 0 for a in inspection_attempts.values())
+    costs["heldOutPackagingAttempts"] = packaged_test["attempts"]
     for check in inspections:
         if not check.get("receipt"):
             continue
@@ -228,6 +252,7 @@ def main():
         if (len(active)!=7 or sum(r["freshMatched"] for r in active) != 36
                 or any(r["attempts"][-1].get("status")!="passed" or r["freshMatched"] != r["freshMeasurements"] for r in active)
                 or right_jdk.get("presented") != "17.0.21+9" or not positive["latest"] or tr.get("primaryOutcome")!="covered"
+                or packaged_test["status"] != "established"
                 or {r["id"]:r["status"] for r in inspections} != {"landed-word-read-guard":"established",
                                                                   "disconnect-monitor-admission":"unsupported"}):
             raise SystemExit("The current measurement jobs or registered controls still require attention.")
@@ -246,7 +271,8 @@ def render(data):
         return os.path.relpath((HERE/path).resolve(),repo)
     costs = data["operatingCost"]
     lines=["# PR intake classification and evidence routing","","## Product behavior","",
-           "The watcher classifies the original Git trees before admitting work. An explained source disposition can publish with zero behavioral claims. A new assessment keeps the prior plan, its controls and its attempts. Admission checks the role-specific JDK and artifact identity. Reviews distinguish finite public results, test-oracle evidence, configuration evidence and strict side proofs.","",
+           "The watcher classifies the original Git trees before admitting work. An explained source disposition can publish with zero behavioral claims. A module that attaches a Maven test JAR can route its test classes and resources to a focused consumer check. Admission checks the role-specific JDK and artifact identity.","",
+           "A reassessment can recover a missing caller or plan from the selected commit and requalify each claim on its own subject. A blocked input keeps its first stop while the other positions proceed. The review distinguishes finite observations, artifact checks, method eligibility and strict proofs on each side.","",
            "## Original ten comparisons","",f"All ten original input positions are accounted for. The classifier ran without the checkout or network. The subsequent reassessment explicitly reused the November plans after freezing the decisions. {costs['sourceCompletions']} source dispositions finished without an upstream build or proof job.","",
            "| PR | Changed subjects | Primary outcome | Fresh matching histories |","|---|---|---|---:|"]
     for r in data["originals"]:
@@ -292,12 +318,21 @@ def render(data):
               f"[Tika review]({href(t['review'])})","",
               "Tika’s former 3MF name resolves to itself on the parent and to model/3mf on the landed revision. Both resolved types have application/zip as their supertype. "
               "Direct OPC container detection returned the corresponding name on both pins. The first caller lacked commons-secure-xml; its receipt and the corrected classpath are retained.","",
+              ("Tika’s core POM also attaches a test JAR. A separate downstream JVM found the annotated 3MF test only in the landed test archive. "
+               "It found the unchanged comment test on both revisions. The archive consumer checked the defining JAR and the separate main artifact. "
+               if t["packagingReassessment"]["inspection"]["status"] == "established" else
+               "A separate assessment follows the test JAR attached by Tika’s core POM. ") +
+              f"[Packaging reassessment]({href(t['packagingReassessment']['review'])})", "",
               "The wrong-flavor control uses the original JRE artifact on the Android case’s landed revision. Its public call returns [1], and admission rejects the artifact digest. "
               "The exact-runtime control records the specific JDK substitution in its receipt. Kafka q6 has no original generation-bound lease readback to supply.","",
               "Example 343 has its own calibration population. The split-monitor refutation reuses the prior witnessed result. The whole-monitor job checks the original two-thread bound.","",
-              "## Reproduce","","The following commands freeze source decisions, submit the ten pinned reassessments, and reconstruct the receipt-backed index.","",
+              "## Reproduce","",f"The first classification used classifier commit `{data['classifierCommit'][:12]}`. "
+              "The packaging generation keeps the same eleven pairs and records Tika’s attached test artifact under a new assessment. "
+              "The result index reopens the collector receipts for both generations.","",
               "```sh","python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated",
               "python3 llm-dlc/tools/brief_queue.py prove llm-dlc/loops/java-pr-intake-2026-11-30.md --reassess routing-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b",
+              "python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated --output verification/experiments/pr-intake-routing/packaging-generation.json",
+              "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess packaging-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json --reuse-from 56010b5ded8a0a1531f3b3bdf0ace37b2c22f144",
               "python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled","```","",
               f"[Ordered pins]({href('pins.json')}) · [Frozen decisions]({href('generation.json')}) · [Supplemental job registration]({href('register.py')}) · [Crosswalk, costs and receipts]({href('results.json')})",""]
     page.write_text("\n".join(lines))

@@ -743,6 +743,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     if reuse_from:
                         import project_assessment
                         plan = project_assessment.register(root, record, routing, reuse_from)
+                        completed_files.extend(project_assessment.recover_inputs(root, record, reuse_from))
                     else:
                         plan = project_routing.source_plan(record, routing)
                     immutable.publish(path.parent / "plan.json", immutable.encoded(plan))

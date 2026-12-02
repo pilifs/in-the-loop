@@ -232,6 +232,23 @@ def attach_inspection(root, pair, review, view):
                     or any(not m.get("instructions") or not m.get("cases") or not re.fullmatch("[0-9a-f]{64}", m.get("classSha256", ""))
                            for m in methods)):
                 raise project_pr.Problem("the bounded class-file receipt lacks a registered method or independent control")
+        elif request["method"] == "packaged test oracle":
+            checks = data.get("sides", {})
+            subject = next((r for r in review["routing"]["rows"] if r["id"] == request["subjectId"]), {})
+            if (subject.get("subject") != "published-test-tooling" or data.get("status") != "established"
+                    or set(checks) != {"parent", "fix"} or data.get("consumerSha256") != request["consumerSha256"]
+                    or digest(original_bytes(root, receipt["sourceCommit"], registration.with_name("ArchiveConsumer.java").relative_to(root)))
+                       != request["consumerSha256"]):
+                raise project_pr.Problem("the test archive observation lacks its registered subject, consumer or both sides")
+            for side, sample in checks.items():
+                blobs = {ref["path"]: ref["blob"] for ref in subject["files"] if ref["side"] == side}
+                blobs.update({ref["module"]["path"]: ref["module"]["blob"] for ref in subject["files"] if ref["side"] == side})
+                if (sample.get("revision") != request["revisions"][side] or sample.get("sourceBlobs") != request["sourceBlobs"][side]
+                        or sample["sourceBlobs"] != blobs or sample.get("methods") != request["expected"][side]
+                        or sample.get("mainContainsTester") is not False
+                        or sample.get("member") != request["testClass"].replace(".", "/") + ".class"
+                        or not all(re.fullmatch("[0-9a-f]{64}", sample.get(k, "")) for k in ("classSha256", "testArchiveSha256", "mainJarSha256"))):
+                    raise project_pr.Problem(f"{side}: the packaged tester or unchanged control differs from its registered artifact")
         else:
             raise project_pr.Problem("unknown class-file inspection method")
         import immutable

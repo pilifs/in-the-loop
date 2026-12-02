@@ -2,7 +2,9 @@
 
 ## Product behavior
 
-The watcher classifies the original Git trees before admitting work. An explained source disposition can publish with zero behavioral claims. A new assessment keeps the prior plan, its controls and its attempts. Admission checks the role-specific JDK and artifact identity. Reviews distinguish finite public results, test-oracle evidence, configuration evidence and strict side proofs.
+The watcher classifies the original Git trees before admitting work. An explained source disposition can publish with zero behavioral claims. A module that attaches a Maven test JAR can route its test classes and resources to a focused consumer check. Admission checks the role-specific JDK and artifact identity.
+
+A reassessment can recover a missing caller or plan from the selected commit and requalify each claim on its own subject. A blocked input keeps its first stop while the other positions proceed. The review distinguishes finite observations, artifact checks, method eligibility and strict proofs on each side.
 
 ## Original ten comparisons
 
@@ -53,17 +55,21 @@ Tika #3543 has primary status **covered**. Its registered caller separately read
 
 Tika’s former 3MF name resolves to itself on the parent and to model/3mf on the landed revision. Both resolved types have application/zip as their supertype. Direct OPC container detection returned the corresponding name on both pins. The first caller lacked commons-secure-xml; its receipt and the corrected classpath are retained.
 
+A separate assessment follows the test JAR attached by Tika’s core POM. [Packaging reassessment](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/packaging-1/review.md)
+
 The wrong-flavor control uses the original JRE artifact on the Android case’s landed revision. Its public call returns [1], and admission rejects the artifact digest. The exact-runtime control records the specific JDK substitution in its receipt. Kafka q6 has no original generation-bound lease readback to supply.
 
 Example 343 has its own calibration population. The split-monitor refutation reuses the prior witnessed result. The whole-monitor job checks the original two-thread bound.
 
 ## Reproduce
 
-The following commands freeze source decisions, submit the ten pinned reassessments, and reconstruct the receipt-backed index.
+The first classification used classifier commit `ac1291e5dc4f`. The packaging generation keeps the same eleven pairs and records Tika’s attached test artifact under a new assessment. The result index reopens the collector receipts for both generations.
 
 ```sh
 python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated
 python3 llm-dlc/tools/brief_queue.py prove llm-dlc/loops/java-pr-intake-2026-11-30.md --reassess routing-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b
+python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated --output verification/experiments/pr-intake-routing/packaging-generation.json
+python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess packaging-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json --reuse-from 56010b5ded8a0a1531f3b3bdf0ace37b2c22f144
 python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled
 ```
 
