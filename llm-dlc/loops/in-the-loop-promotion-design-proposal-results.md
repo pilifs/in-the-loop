@@ -21,11 +21,17 @@ user's (decision 1 of the brief).
 | Increment 3: the new writer, against a stand-in remote and storage | done and tested there; no real promotion made | `promotion.py` (`sync.py release --rev REV`), `test_promotion.py` |
 | Increment 3: readers of both writers' records, and rendering from recorded facts | done | `promotion.latest`, `published_urls`, `sync.with_publications`, `sync.py release show`, `release render` |
 | Specification (Promotions), `ARCHITECTURE.md`, `CLAUDE.md`, operating notes for the new meaning of `main` | done, in the commit of the writer | |
+| Second cycle: the writer rehearsed on the repository's own commits, from a clean clone, against stand-ins | done: the 817 commits of the last promotion and the live cut, nothing real written | `rehearsal.py` (`sync.py release rehearse`), `test_rehearsal.py`, *The rehearsals* below |
+| Second cycle: an independent review of the writer | done: eleven defects, each fixed and a test | *What an independent review of the writer found* |
+| Second cycle: an older cut that owes nothing is offered when a later one is blocked | done | `promotion.unblocked_cut`, in the review view |
+| Second cycle: a rendered view says which promotion it knew of | done for the overview | `sync.promotion_watermark` |
 
-**What is the user's now.** The first promotion with the new writer (`python3 llm-dlc/tools/sync.py release --rev REV`,
-after its `--dry-run`); the three redaction changes of [VF-100](../../verification/findings.md); a ruleset on the
-remote that forbids updating or deleting `promotion-alpha/*`; and the made-up records a test left in the archive
-(*What went wrong on the way*).
+**What is the user's now.** The first promotion with the new writer: `python3 llm-dlc/tools/sync.py release rehearse
+--rev REV` first, then `release --rev REV --dry-run`, then `release --rev REV`. It is also what shows whether the
+real remote takes `main` and the tag in one update, which no rehearsal can. Then: a ruleset on the remote that
+forbids updating or deleting `promotion-alpha/*`; the three redaction changes of
+[VF-100](../../verification/findings.md); and the made-up records a test left in the archive (*What went wrong on
+the way*).
 
 ## What was decided on the way, and why
 
@@ -111,6 +117,8 @@ changes. `promotion.decision_lag` reads from them how long a sealed log waited f
   archive the caller named, and `test_performance.py` switches capture off itself.
 - **The first sealing queued every published log** (above, under the decisions): 2,178 logs, about 8 GB as
   stored, which the budgeted uploader has since worked off.
+- **The made-up records show in a measure.** The two logs of the made-up session counted as sealed and "not judged
+  yet" in the seal-to-decision figure, for good. The measure now counts logs of clients' sessions only.
 
 ## What an independent review of the writer found
 
@@ -165,23 +173,67 @@ against a bare repository on disk, a folder for the CDN and a folder for the pri
 | The earlier writer afterwards | `sync.py promote` still promotes on top of a commit the new writer made `main`, and sends nothing again for a log the new writer published. `release show` reads each record from where its writer left it. |
 | Rollback | No test: it is an ordinary commit that reverts, checkpointed and promoted. The writer has nothing to undo: it made no commit and merged nothing. |
 
-On the real repository only the read-only parts ran. The dry run of the live cut (`472c73da` → `d718adf6`, 5
-commits, 8 trace lines naming 6 snapshots) took 8 s, wrote nothing, and listed no blocker: 6 logs to publish, every
-original verified, no default run covering the tree yet. `sync.py release show` reads the record of the real `main`
-from the earlier writer's summary in its tree (promotion `20261202T095850Z`, 816 commits).
+On the real repository and its real remote only the read-only parts ran. The dry run of the live cut (`472c73da` →
+`d718adf6`, 5 commits, 8 trace lines naming 6 snapshots) takes 7 s, writes nothing, and lists no blocker: 6 logs to
+publish, every original verified, no default run covering the tree yet. `sync.py release show` reads the record of
+the real `main` from the earlier writer's summary in its tree (promotion `20261202T095850Z`, 816 commits).
 
-**Against the earlier writer.** No promotion was made with the new one, so there is no measured cut on the real
-remote to set beside these. What the earlier writer's two receipts record, apart from the test run:
+### The rehearsals
+
+`python3 llm-dlc/tools/sync.py release rehearse --rev REV [--base REV]` runs the whole promotion on the repository's
+own commits with a stand-in for everything it writes to: a bare repository for the remote, a clean clone of it on
+the commit the asking checkout is on (no log, no cache, no other workspace), a state folder with a copy of this
+machine's facts, decision records and detection store, a copy of the archive's journal with a folder for its store,
+and a folder for the CDN. That clone's own `sync.py release` runs to its end, and the rehearsal then checks from
+outside the writer what the stand-ins hold. Two were run on 2026-12-02 with the finished code:
+
+| Rehearsed cut | Commits | Logs to publish | Published / read by the scanner | Adopted, rewritten, committed, merged back | Eligible cut to `main` | Of which |
+| --- | --- | --- | --- | --- | --- | --- |
+| `692c455f` → `472c73da`: what the earlier writer promoted that morning, with its record commit | 817 (49 merges, 2,400 trace lines, 1,088 snapshots, 710 jobs) | 0: 1,064 public and 24 withdrawn on record | 0 / 0 | 0, 0, 0, 0 | 11.0 s | the review view and the range's listing 8 s, inventory 1.0 s, originals 0.8 s (6,904 verified, 10 recorded as absent), sealing the inventory 0.5 s, the push 0.6 s. Covered by a real passed default run (112 of 112) |
+| `472c73da` → this line's tip: the live cut | 16 | 17 | 17 / 0 | 0, 0, 0, 0 | 12.6 s | publishing 3.1 s, the view with the lookup of a covering run (none yet) 8 s, the rest under 2 s. Every log came to the clean clone from the stand-in archive by its digest |
+
+For each: the stand-in's `main` is the commit itself, its tag is on the commit and carries the receipt, its
+`develop` was not written, every log in the stand-in CDN holds the content of its name, and this repository has no
+tag of it. The real remote was read before and after: `main` at `472c73da`, `develop` at `d718adf6`, no
+`promotion-alpha/` tag. This is the brief's acceptance case for increment 3, a warmed cut from a clean checkout
+with trusted receipts present and zero workspace adoptions, manifest rewrites, historical log-body uploads or
+rescans, and return merges, on the real commits and against stand-ins.
+
+What the rehearsals found, each fixed before the numbers above:
+
+- The first rehearsal of the 817 commits took 43 s. Thirty-two of them were the range being listed five times
+  (the listing counts every changed line of every commit, 7 s) and the covering run being looked up twice. Each is
+  asked once now.
+- The first rehearsal of the live cut read 10 of its 16 logs with the scanner again. Their results were in this
+  checkout's `scan-cache.json` from before there was a detection store; `check` answers from that file first and
+  so never gave them to the store, and a promotion from another checkout would not have found them. A checkout's
+  cache now gives the store what it answers from its own file. The next rehearsal read none.
+- The clean clone was more lenient than the repository about redaction decisions: jj took the stand-in's default
+  branch for `trunk()`, so every decision on `develop` counted as published. Found by removing the seeded decision
+  record and seeing the rehearsal still pass; the clone now takes the repository's `trunk()` and immutable
+  settings, and blocks where the promotion would.
+
+What a rehearsal does not show: time on the network. Its puts and reads go to folders. The real promotion of the
+live cut adds, for each log to publish, one CDN read that finds nothing, one put (p50 0.3 s, p95 2.2 s in the
+pilot) and one read back of the log, two writes at a time; and for the promotion itself one sealed object, three
+or four reads of the remote and one push. And whether the real remote takes the two refs in one update is seen
+only by promoting: a remote that does not announce atomic updates makes `git push --atomic` fail before anything
+is sent, `main` stays, and the command says so; one that took them apart is sent the tag alone by the same command
+(tested).
+
+**Against the earlier writer.** No promotion was made with the new one on the real remote. What the earlier
+writer's two receipts record, apart from the test run:
 
 | Promotion | Commits | Build (adopt, sync, check, upload, record commit) | Scan | Pushes and return merge | Wall clock, start to end |
 | --- | --- | --- | --- | --- | --- |
 | `20261127T164334Z` | 612 | 1,863 s | 6 s | 14 s | 2 h 25 min |
 | `20261202T095850Z` | 816 | 1,106 s | 5 s | 12 s | 1 h 24 min |
 
-For a warmed cut the new writer has no build step. Its parts, measured on the same 816-commit range without
-promoting: the inventory in 3.5 s (built twice), one sealed object of about 2 MB, and one push. That is an estimate
-from parts, tens of seconds, and not a run; the first real promotion gives the number
-(`sync.py release pilot`, *eligible cut to main*).
+The same range, rehearsed with the new writer from a clean clone: 11 s from the command to `main` on the stand-in,
+against 1,123 s of build, scan and pushes, and no test run in either figure. The input is the same commits; the
+difference in conditions is that the earlier promotion uploaded what was still to publish (it is in the 1,106 s)
+and the rehearsal found those logs already public, which is what "warmed" means, and that the rehearsal's remote
+and store are folders. The live cut, with 17 logs still to publish, took 12.6 s plus the network time above.
 
 ## The pilot
 
@@ -196,10 +248,10 @@ day the budget went in:
 | Peak in flight | 4 requests, 2 writes: the budget, never more |
 | Put latency | p50 0.3 s, p95 2.2 s; wait for a slot p95 3.2 s |
 | Retries by cause | 42 puts failed in transport (39 connection resets, 3 TLS errors) of 5,051, under 1%; each was asked of the store first and retried with backoff. 804 objects needed a second attempt, 28 a third or more, the most seven. None reached the ceiling |
-| Seal to verified custody | p50 3 s, p95 2,974 s over 13,343 objects: the p95 is the backlog waiting its turn behind two writes |
+| Seal to verified custody | p50 2 s, p95 2,733 s over 24,143 objects by the end of the day (p50 3 s, p95 2,974 s over 13,343 when first read): the p95 is the backlog waiting its turn behind two writes |
 | Pending bytes by age | 0: nothing waits |
-| Seal to redaction decision | Three stages of one day. The seven logs sealed before decisions were recorded show the age of the feature (p50 4,343 s), not a lag. The two commits made next recorded the decision in the check at the end of `sync.py commit`: 211 s and 212 s after the seal, which is the length of a commit on this repository's 599 sessions, and over the one-minute target. A log is now judged as it is sealed (`sync.judge_sealed`: the same scan, kept in the detection store for the check that follows): the first commit made that way sealed its log at 14:52:03 and judged it in the same second. One log is not a distribution; `sync.py release pilot` gives it as commits accumulate, and its figure over the whole day (1 of 9 within a minute) is these three stages together |
-| Eligible cut to `main` | none measured: no promotion was made |
+| Seal to redaction decision | Three stages of one day. The seven logs sealed before decisions were recorded show the age of the feature (p50 4,343 s), not a lag. The two commits made next recorded the decision in the check at the end of `sync.py commit`: 211 s and 212 s after the seal, which is the length of a commit on this repository's 599 sessions, and over the one-minute target. A log is now judged as it is sealed (`sync.judge_sealed`: the same scan, kept in the detection store for the check that follows): the first commit made that way sealed its log at 14:52:03 and judged it in the same second. By the end of the day six logs had been sealed that way, each judged 0 or 1 s after its seal: six of six inside the one-minute target, on a healthy host and with small logs. `sync.py release pilot` gives the figure as commits accumulate; over the whole day it reads 6 of 14 within a minute, which is these three stages together |
+| Eligible cut to `main` | none on the real remote: no promotion was made. Rehearsed on stand-ins, apart from tests: 11.0 s for the 817 commits of the last promotion (warmed), 12.6 s for the live cut with 17 logs to publish (*The rehearsals*). `sync.py release pilot` lists the rehearsed cuts apart from the promoted ones |
 | Interventions by hand | 0. No case reached `transfers.py attention` |
 
 Before the budget, the same backlog with eight workers of one caller had 22 connection resets and 2 HTTP 500s in
@@ -213,15 +265,17 @@ read with that slack.
 ceiling, no public name served with other bytes, no intervention by hand. The cases that would need judgment are
 data (`transfers.py attention --json`: kind, subject, since when, what would settle it), they show in
 `pipeline.py status`, and a run's watcher is told once per set, so an agent could take the surface over without a
-change. What would change the answer: attention cases that recur faster than a watcher's cycle, or a second host
-writing to the same account, which nothing coordinates yet.
+change. By the end of the day the figures were 11,099 requests, 43 failed in transport and retried, and still no
+case and no intervention; and the two rehearsed promotions needed none, which is as far as "interventions per
+release" can be read before a release is made. What would change the answer: attention cases that recur faster
+than a watcher's cycle, or a second host writing to the same account, which nothing coordinates yet.
 
 ## Not built
 
 - **A real promotion with the new writer.** It is the user's (decision 1). Until it is made the earlier writer
   stays, and nothing here retires it.
-- **A rehearsal command** that would run the new writer on the real cut against a stand-in remote. The tests use a
-  made-up repository; the real repository saw the dry run and the inventory only.
+- **The atomic update against the real remote.** Tested against a bare repository on disk and rehearsed there on
+  the real commits; whether the real remote takes `main` and the tag in one update is shown by the first promotion.
 - **Protection of the release tags and of the writer.** The tag is made and pushed by whoever runs the command.
   Forbidding its update or deletion is a ruleset on the remote, the user's to add. A writer identity apart from the
   candidate, and a test receipt that a promoted change cannot write for itself, are not built: the default run's
@@ -229,10 +283,11 @@ writing to the same account, which nothing coordinates yet.
 - **Publication before a promotion.** A log becomes public when a person promotes the commit that names it, as
   before; the bytes are staged privately when the commit is made. Publishing earlier under a policy is VF-100's
   second item.
-- **A written backfill, and a watermark on the pages.** No binding was written for commits checkpointed before
-  2026-12-02: the inventory infers a missing binding from the commit itself and marks it `inferred` (all five of the
-  live cut's). And a rendered page does not yet say which promotion it was rendered for: the summary files that
-  `release render` writes do, the session table and the overview do not.
+- **A written backfill.** No binding was written for commits checkpointed before 2026-12-02: the inventory infers
+  a missing binding from the commit itself and marks it `inferred` (all of the live cut's). The overview now says
+  which promotion was on record when it was rendered; the session table in `llm-dlc/README.md` does not.
+- **Making a log with an undecided finding wait.** A log `check` leaves for a person to judge is published with a
+  warning, as the earlier writer published it. That is the fourth item of VF-100.
 - **Segment reuse for redacted logs.** Each commit's snapshot is sealed whole. Appending one turn still stores, and
   at a promotion publishes, every earlier turn again.
 - **Pausing producers under disk pressure.** `transfers.py attention` reports a spool within twice its reserve; the
