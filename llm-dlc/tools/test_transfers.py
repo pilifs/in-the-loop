@@ -182,5 +182,77 @@ class Attention(Case):
         self.assertEqual(json.loads(json.dumps(status))["waiting"]["retryable_error"]["objects"], 2)
 
 
+class Reviewed(Case):
+    """What an independent review of the budget found (2026-12-02)."""
+
+    def test_a_read_that_fails_before_its_body_is_closed_gives_its_slot_back(self):
+        """The body of a read holds a request slot until it is closed. When the file it was to be kept in could not be
+        made, nothing closed it: four such reads, and every transfer on the host waited for good."""
+        store = artifacts.store_for("ordinary", "writer")
+        data = b"made up\n" * 100
+        digest = artifacts.hashlib.sha256(data).hexdigest()
+        key = artifacts.object_key(digest, "identity")
+        (self.dir / "object").write_bytes(data)
+        store.put_if_absent(key, self.dir / "object", digest)
+        (self.dir / "a-file").write_text("not a folder\n")
+        budget = transfers.Budget()
+        for _ in range(6):  # more than there are slots: the seventh request below would wait for ever
+            with self.assertRaises(OSError):
+                artifacts.read_verified(store, key, digest, "identity", len(data), to=self.dir / "a-file" / "under-it" / "object")
+        self.assertEqual(budget.in_flight(), {"requests": 0, "writes": 0})
+        self.assertEqual(artifacts.read_verified(store, key, digest, "identity", len(data), to=self.dir / "kept" / "object"), "ok")
+
+    def test_what_the_caller_made_of_an_answer_is_what_is_measured_when_it_then_raises(self):
+        budget = transfers.Budget()
+        with self.assertRaises(RuntimeError):
+            with budget.admit("r2:made-up", "PUT", write=True, size=10) as slot:
+                slot.record["outcome"] = transfers.classify(status=403)  # as sync.R2Client names it, before it raises
+                raise RuntimeError("R2 PUT made-up/key: HTTP 403 AccessDenied")
+        self.assertEqual([r["outcome"] for r in transfers.records(1)], ["unauthorized"])  # was `retryable`: a failure to try again
+
+    def test_no_answer_about_the_journal_is_a_case_and_two_uploads_noting_at_once_lose_neither(self):
+        artifacts.Archive().close()
+        self.assertEqual(transfers.attention(), [])
+        with mock.patch.object(artifacts, "Archive", side_effect=artifacts.sqlite3.DatabaseError("made up: file is not a database")):
+            cases = transfers.attention()
+        self.assertEqual([(c["id"], c["kind"]) for c in cases], [("journal:unread", "journal")])  # was: 0 case(s) need judgment
+        self.assertIn("is not known", cases[0]["detail"])
+        threads = [threading.Thread(target=transfers.note_public, args=(f"session/{n:02d}", "other bytes")) for n in range(24)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(sorted(c["subject"] for c in transfers.attention() if c["kind"] == "public"), [f"log session/{n:02d}" for n in range(24)])
+
+    def test_a_purge_is_admitted_and_measured_like_any_other_request(self):
+        import io
+        import sync
+        answer = lambda *args, **kwargs: io.BytesIO(b'{"success": true, "result": []}')
+        with mock.patch.object(sync.urllib.request, "urlopen", answer):
+            self.assertTrue(sync.cloudflare("POST", "/zones/made-up/purge_cache", "made-up", {"files": ["https://example.invalid/x"]})["success"])
+        self.assertEqual([(r["endpoint"], r["method"], r["outcome"]) for r in transfers.records(1)], [("cloudflare", "POST", "ok")])
+
+    def test_a_folder_stands_in_for_the_store_only_of_an_archive_named_with_it(self):
+        """ITL_ORIGINALS_STORE=dir: left in a shell beside this machine's own journal: its uploader put the sealed
+        objects in the folder and recorded each as verified in the store."""
+        self.assertIsNotNone(artifacts.store_for("ordinary"))
+        with mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_HOME")
+            with self.assertRaisesRegex(artifacts.Unavailable, "this machine's own"):
+                artifacts.store_for("ordinary", "writer")
+        with mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(Path.home() / ".local/share/in-the-loop/originals")}):
+            with self.assertRaisesRegex(artifacts.Unavailable, "this machine's own"):
+                artifacts.store_for("ordinary")
+
+    def test_a_status_that_cannot_ask_for_the_cases_says_so_as_a_case(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "jobs"))
+        import pipeline
+        failed = pipeline.subprocess.CompletedProcess([], 1, "", "Traceback: made up")
+        with mock.patch.object(pipeline.subprocess, "run", return_value=failed):
+            cases = pipeline.transfer_cases()
+        self.assertEqual([(c["id"], c["kind"]) for c in cases], [("attention:unasked", "unknown")])
+        self.assertIn("exit 1", cases[0]["detail"])
+
+
 if __name__ == "__main__":
     unittest.main()

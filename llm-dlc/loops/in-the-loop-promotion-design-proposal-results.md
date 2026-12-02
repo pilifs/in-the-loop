@@ -25,13 +25,18 @@ user's (decision 1 of the brief).
 | Second cycle: two independent reviews of the writer, the second of the fixes to the first | done: eleven defects and then eight smaller ones, each fixed and a test | *What an independent review of the writer found* |
 | Second cycle: an older cut that owes nothing is offered when a later one is blocked | done | `promotion.unblocked_cut`, in the review view |
 | Second cycle: a rendered view says which promotion it knew of | done for the overview | `sync.promotion_watermark` |
+| Third cycle: three independent reviews of what the run added beside the writer (the detection store; the checkpoint, sealing and adoption; the transfer budget and the rehearsal's isolation) | done: 40 defects reported, about a third of them older than the run; 28 fixed in full and 4 in part, with tests; 8 left, each with its reason | *What three more reviews found*, [VF-101](../../verification/findings.md) |
+| Third cycle: the remote is asked whether it takes `main` and the tag in one update, before anything is published | done; `origin` announces it | `promotion.one_update`, in the dry run and the promotion |
+| Third cycle: the facts sealed in the archive are read back | done: `sync.py release facts`, and `--restore` for a machine that lost its own | `promotion.restore_facts` |
 
 **What is the user's now.** The first promotion with the new writer: `python3 llm-dlc/tools/sync.py release rehearse
---rev REV` first, then `release --rev REV --dry-run`, then `release --rev REV`. It is also what shows whether the
-real remote takes `main` and the tag in one update, which no rehearsal can. Then: a ruleset on the remote that
-forbids updating or deleting `promotion-alpha/*`; the three redaction changes of
-[VF-100](../../verification/findings.md); and the made-up records a test left in the archive (*What went wrong on
-the way*).
+--rev REV` first, then `release --rev REV --dry-run`, then `release --rev REV`. The remote announces that it takes
+`main` and the tag in one update (the dry run asked it on 2026-12-02); that it does is shown by that promotion.
+Then: a ruleset on the remote that forbids updating or deleting `promotion-alpha/*`; the three redaction changes of
+[VF-100](../../verification/findings.md); which commit's redaction decisions a promotion reads, and the rest of
+[VF-101](../../verification/findings.md); the allow-list proposal `ebd90916` (an alphabet a reviewer's scratch
+script used, flagged as a long token in this session's log); and the made-up records a test left in the archive
+(*What went wrong on the way*).
 
 ## What was decided on the way, and why
 
@@ -123,6 +128,17 @@ changes. `promotion.decision_lag` reads from them how long a sealed log waited f
   was committed after its own test file alone had been run, and left `test_workspaces.py` failing for one commit
   (its made-up session is not a UUID): the next run of the changed tests caught it.
 
+- **A fix that was taken back.** A reviewer found that the fallback uploader (`wrangler`, used only where no R2 token is
+  configured) writes over an object where the S3 path only creates. Asking the CDN first and refusing made an
+  existing test fail: it relies on the replacement to mend a put the CDN then served wrongly. The change was
+  removed and the finding left for a person (VF-101).
+- **A reviewer's scratch script tripped the redaction check.** An alphabet of 57 letters and digits it passed to
+  `random.choice`, to build made-up tokens, is in this session's log and is flagged as a long token. It is proposed
+  for the allow list (`ebd90916`), for the user to approve.
+- **Seen on the way, and not this run's:** `~/.config/jj/repos/` holds 8,870 folders, one for every scratch repository
+  a test or a rehearsal gave a `--repo` setting (jj keeps those outside the repository). A rehearsal now removes
+  its own; the tests' are untouched.
+
 ## What an independent review of the writer found
 
 Before the second cycle built anything, a reviewer with no part in writing the writer read `promotion.py` and what it
@@ -172,6 +188,41 @@ smaller defects. Each is fixed and a test:
 The unnamed tag object is also held under a ref of its own until the remote has it, so that no `git gc` between a
 try and its retry prunes it.
 
+## What three more reviews found
+
+The two reviews above read the writer. The third cycle had three more reviewers, again with the code, the contract
+and no account of what the author thought, read everything else the run had added that decides what is published
+or pushed. Each reproduced what it found in scratch repositories, and nothing of theirs touched the checkout, the
+remote or the real storage. They reported 40 defects. About a third were in the code before this run and were
+found because the run's changes sat on them. What mattered most, and what it is now:
+
+| Where | Finding | Now |
+| --- | --- | --- |
+| Rehearsal | The folder that stands in for the CDN was taken by any command whose state folder was not `~/.local/state`, with no rehearsal named: the variables of a kept rehearsal, left in a shell, made a real `sync.py upload` record a log as public that was in a folder, and a real `release` promote with its logs there | Taken only as its rehearsal sets it, all of it (the rehearsal named, and its own marked folder holding the stand-in and the state folder), and refused any other way; `upload` refuses under it; the writer refuses a checkout that is not its rehearsal's clone |
+| Rehearsal | In a rehearsal kept with `--keep`, only the remote of the clone was a stand-in: `sync.py release` run there from an ordinary shell reached the real CDN and wrote this machine's state folder, and the writer's own message said "the same command continues it" | The clone is marked, and no `sync.py` command runs in it outside its rehearsal; the message says to ask again with `release rehearse` |
+| Archive | `ITL_ORIGINALS_STORE=dir:` beside this machine's own journal had the uploader put sealed objects in a folder and record them as verified in the store | Taken only with an archive named beside it |
+| Checkpoint | A conflicted commit was pushed when jj could not answer which commits hold a conflict (a commit git held and jj had not imported): no answer read as none. Older than the run | Refused when jj cannot answer, and read from the paths jj writes a conflicted commit with |
+| Checkpoint | Only `%B` of a commit was read: text after a NUL in a message, and a credential in an author's name, went out unread. Older than the run | The commit object is read whole, header and message |
+| Checkpoint | A gzip blob with a wrong check sum was scanned in its compressed form alone, though `zcat` prints all of it; an unread gzip was "carried" by any other unread gzip at its path. Older than the run | Read up to the byte that is wrong; unread content is carried only by the very same bytes |
+| Checkpoint | A blob git gave half of (git killed mid-answer) was judged clean, pushed, and its verdict kept for every later checkpoint | The checkpoint stops; nothing is judged or kept from a part |
+| Checkpoint | A push whose outcome could not be learned had its intent removed, and an interrupted checkpoint was finished only if the very same commit was asked for again: a push that landed had no receipt, no bindings, and a commit jj still counted as rewritable | The intent stays, and the next checkpoint finishes it whichever commit it names; one checkpoint at a time on a machine; a dry run finishes nothing |
+| Sealing | A log the rules in use refuse was sealed into the class any agent reads, and uploaded, before it was judged; one log that could not be sealed ended the sealing of every log after it, at each commit | Judged first, and a refused log is not sealed there; an unsealable log is passed over |
+| Adoption | A manifest key that was a path (`../../other-session/logs/...`) had that sound log set aside as damaged; a broken deflate stream stopped the command, and a landing with it; no answer from jj read as "every trace line is bound" | A key that is no digest touches no file; a damaged file is set aside, an unreadable one left; no answer is said |
+| Detection store | A command that had loaded the rules, and saw the rule files edited under it, filed what the old rules found under the new rules' key, for every later command and workspace | Results are kept under the rules the process loaded; every cache keyed by the redactor's fingerprint likewise |
+| Detection store | `LLM_TRACES_FULL=1` was not honoured by `release`, `checkpoint` or the judging of a sealed log; `forget --scope git-blob` dropped nothing and said it had; a key file that could not be read once was replaced, orphaning every result; equal-length host names or addresses gave the literal set two versions | Each fixed |
+| Budget | A read that failed before its body was closed kept its request slot for the life of the process: four of them stopped every transfer on the host | The body is closed whatever fails |
+| Budget | A journal that could not be opened, and a status that could not ask, read as "0 cases"; a 403 was measured as a failure to retry; a purge and a wrangler delete took no slot | Each is a case, or measured as it ended, or admitted |
+
+Also from these reviews: the dry run's view now names the logs to publish that held a finding nobody had decided
+on when last read (published with a warning, as before), and counts as blocking those the rules would still
+change, which until then surfaced only while the promotion was publishing.
+
+What was not fixed is in [VF-101](../../verification/findings.md), each with what would trigger it: which
+commit's redaction decisions a promotion reads (it reads the asking checkout's, a design question for the user);
+the spool's uploader under a backlog (it sleeps while holding its place, `settle` uploads the whole backlog before
+it answers); the cases `attention` cannot see; the wrangler fallback, which writes over an object where the S3
+path only creates (an existing test relies on it, so a change made here was taken back); and smaller ones.
+
 ## The new writer
 
 `python3 llm-dlc/tools/sync.py release --rev REV` moves `origin`'s `main` forward to exactly `REV` and creates the
@@ -219,6 +270,13 @@ Both were run once more on the code as the cycle left it, after the second revie
 running beside them on the same machine: 12.3 s for the 817 commits, and 15.7 s for the live cut, by then 18
 commits with 19 logs to publish, none read by the scanner. The tests chosen from all of the cycle's commits passed
 on that code, 44 of 44 files.
+
+The third cycle rehearsed both again after its first change to the writer (the question to the remote, asked of the
+stand-in in a rehearsal): 11.0 s for the 817 commits, and 12.5 s for the live cut, by then 21 commits with 22 logs to
+publish and none read by the scanner. The dry run of the live cut against the real remote (7.6 s) says in its view
+that `origin` takes `main` and the tag in one update. The public upload path, which no real request had gone through
+since the budget went in, was exercised read-only: one log read through the CDN and two signed requests to the
+public bucket (a HEAD of an object and of a name that is not there), each admitted and measured, each as expected.
 
 For each: the stand-in's `main` is the commit itself, its tag is on the commit and carries the receipt, its
 `develop` was not written, every log in the stand-in CDN holds the content of its name, and this repository has no
@@ -303,7 +361,8 @@ than a watcher's cycle, or a second host writing to the same account, which noth
 - **A real promotion with the new writer.** It is the user's (decision 1). Until it is made the earlier writer
   stays, and nothing here retires it.
 - **The atomic update against the real remote.** Tested against a bare repository on disk and rehearsed there on
-  the real commits; whether the real remote takes `main` and the tag in one update is shown by the first promotion.
+  the real commits. The real remote was asked and announces that it takes several refs in one update; that it does
+  is shown by the first promotion.
 - **Protection of the release tags and of the writer.** The tag is made and pushed by whoever runs the command.
   Forbidding its update or deletion is a ruleset on the remote, the user's to add. A writer identity apart from the
   candidate, and a test receipt that a promoted change cannot write for itself, are not built: the default run's
@@ -321,6 +380,8 @@ than a watcher's cycle, or a second host writing to the same account, which noth
 - **Pausing producers under disk pressure.** `transfers.py attention` reports a spool within twice its reserve; the
   runner does not hold admissions on it (VF-097 item 1 is the same gap for the runner's own disk).
 - **A budget across hosts.** Nothing coordinates two hosts writing to one account.
-- **Facts restored from the archive.** Each batch of bindings, publications and decisions is sealed as an ordinary
-  occurrence, and a clone reads publications from the release tags; rebuilding a machine's `facts/` folder from
-  the archive is not a command yet.
+- **Facts from another machine, taken by the writer itself.** `sync.py release facts --restore` reads the sealed
+  batches back for a machine that lost its own or takes over, by hand. A promotion does not ask the archive on its
+  own for a withdrawal recorded on another machine: one host makes the promotions today.
+- **What [VF-101](../../verification/findings.md) lists**: the eight review findings left, among them the
+  uploader's behaviour under a backlog and which commit's decisions a promotion reads.

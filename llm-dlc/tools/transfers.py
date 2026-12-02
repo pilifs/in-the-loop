@@ -164,8 +164,8 @@ class Admitted:
     def __exit__(self, kind, error, trace) -> None:
         if error is None:
             self.done(self.record.get("outcome") or "ok")
-        else:
-            self.done(classify(error), detail=f"{kind.__name__}: {error}")
+        else:  # what the caller made of the answer stands: a 403 it named is not measured as a failure to be retried
+            self.done(self.record.get("outcome") or classify(error), detail=f"{kind.__name__}: {error}")
 
 
 class Budget:
@@ -327,14 +327,17 @@ def report(days: float = 7, root: Path | None = None) -> dict:
     return out
 
 
-def _archive():
-    """The archive's journal on this machine, or None when it has none or capture is off."""
+def _archive(must: bool = False):
+    """The archive's journal on this machine, or None when it has none or capture is off. A journal that is there
+    and could not be opened is None too, unless the caller `must` know: then the error is its own."""
     try:
         import artifacts
         if artifacts.off() or not (artifacts.home() / "journal.sqlite").exists():
             return None
         return artifacts.Archive()
     except Exception:
+        if must:
+            raise
         return None
 
 
@@ -388,10 +391,16 @@ def attention() -> list[dict]:
     within twice its reserve of full, so producers are close to being refused), public (the CDN serves other bytes
     under a log's name). Empty when nothing needs anyone."""
     out = []
-    archive = _archive()
+    tool = "python3 llm-dlc/tools/artifacts.py"
+    try:
+        archive = _archive(must=True)
+    except Exception as e:  # no answer is not "none": what waits and what failed is then not known, and that is a case
+        archive = None
+        out.append({"id": "journal:unread", "kind": "journal", "subject": "the private archive's journal on this machine", "since": None,
+                    "detail": f"it could not be opened ({type(e).__name__}: {str(e)[:200]}): what waits, and what failed, is not known",
+                    "settle": [f"{tool} status   # says what is wrong with it"]})
     if archive is not None:
         try:
-            tool = "python3 llm-dlc/tools/artifacts.py"
             for r in archive.db.execute("SELECT * FROM objects WHERE state='integrity_failure' ORDER BY sealed_at LIMIT 50"):
                 out.append({"id": f"integrity:{r['digest'][:16]}", "kind": "integrity", "subject": f"object {r['digest']} ({r['access']})",
                             "since": r["sealed_at"], "detail": r["last_error"],
@@ -428,20 +437,25 @@ def attention() -> list[dict]:
 def note_public(key: str, detail: str | None) -> None:
     """Record (or with no detail, clear) a published log the CDN serves other bytes for: a case for a person."""
     path = home() / "public-attention.json"
-    try:
-        doc = json.loads(path.read_text())
-    except (OSError, ValueError):
-        doc = {}
-    if detail is None:
-        if key not in doc:
-            return
-        doc.pop(key)
-    else:
-        doc[key] = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "detail": detail[:300]}
+    if detail is None and not path.exists():
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f".{path.name}.{os.getpid()}")
-    tmp.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
-    os.replace(tmp, path)
+    with open(path.with_name("public-attention.lock"), "w") as lock:  # two uploads at once: each reads what the other wrote
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            doc = json.loads(path.read_text())
+        except (OSError, ValueError):
+            doc = {}
+        if detail is None:
+            if key not in doc:
+                return
+            doc.pop(key)
+        else:
+            doc[key] = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "detail": detail[:300]}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}")
+        tmp.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+        os.replace(tmp, path)
 
 
 def status() -> dict:

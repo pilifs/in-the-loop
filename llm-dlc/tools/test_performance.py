@@ -2233,7 +2233,11 @@ class Uploads(unittest.TestCase):
         record = sync.UploadRecord()
         bad = sync.log_url("s1", logs["clean"][1])
         self.serve_garbage.add(bad)
+        # A case raised when the CDN served other bytes under a log's name is over once it serves the log, which the
+        # uploader finds before it puts anything: the case used to stay for good.
+        sync.transfers.note_public(f"s1/{logs['remote']}", "the CDN served other bytes under this log's name")
         self.run_upload(sync.cmd_upload)
+        self.assertNotIn(f"log s1/{logs['remote']}", [c["subject"] for c in sync.transfers.attention()])
         record = sync.UploadRecord()
         self.assertEqual(record.state("s1", logs["clean"][1]), "attempted")  # put, never served
         self.assertEqual(record.state("s1", logs["clean"][0]), "verified")

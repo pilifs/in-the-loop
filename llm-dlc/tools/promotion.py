@@ -240,6 +240,8 @@ def decision_lag(s, days: float = 7) -> dict | None:
     recent = [key for key, at in sealed.items() if at and parse(at) >= since]
     states: dict[str, int] = {}
     for key in recent:
+        if key in public:
+            continue  # published since: nothing of it waits now (it stayed in the tally under its last state)
         state = latest[key]["state"] if key in latest else "not judged yet"
         states[state] = states.get(state, 0) + 1
     return {"sealed": len(recent), "decided": len(took), "seal_to_decision_seconds_p50": pick(0.5),
@@ -635,7 +637,9 @@ def publish_pending(s, state: dict, doc: dict, folder: Path) -> dict:
         raise Blocked(f"{len(missing)} log(s) of the frozen commits cannot be published:\n  " + "\n  ".join(missing[:50]))
     redact = s.Redactor()
     # The caches of the state folder as it is now (a test points it elsewhere), with the machine's detection store.
-    scans, checks = s.ScanCache(redact, s.STATE / s.SCAN_CACHE.name), s.CheckCache(redact, s.STATE / s.CHECK_CACHE.name)
+    full = s.full_audit([])  # `LLM_TRACES_FULL=1`: nothing kept is trusted, here as in `check` and `upload`, and every log is read
+    scans, checks = (s.ScanCache(redact, s.STATE / s.SCAN_CACHE.name, trusted=not full),
+                     s.CheckCache(redact, s.STATE / s.CHECK_CACHE.name, trusted=not full))
     jobs, puts = s.upload_jobs()
     uploader = s.Uploader(redact, scans, checks, s.UploadRecord(s.STATE / s.UPLOADS.name), puts, where=lambda sid, sha: paths[sid, sha])
     before, facts, failed = s.perf.counters.get("scan texts", 0), [], []
@@ -963,7 +967,7 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
     commits = promote.frozen(s, state["base"], state["commit"])
     plan = {"public": [], "withdrawn": [], "upload": [], "missing": []}
     locations = promote.WorkspaceLogs(s)
-    marks, nowhere = withheld_here(s, doc, locations), set()
+    marks, nowhere, going = withheld_here(s, doc, locations), set(), []
     for t in doc["members"]["traces"]:
         sha = t["digest"].split(":", 1)[1]
         name = f"{t['session']}/{sha[:12]}"
@@ -972,6 +976,7 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
             continue
         if log_at_hand(s, t["session"], sha, folder, locations):
             plan["upload"].append(name)
+            going.append((t["session"], t["digest"], name))
         else:
             nowhere.add((t["session"], t["digest"]))
             plan["missing"].append(f"{name}: commit {t['first_commit'][:12]} points at it, it is published nowhere on record, and its bytes are in no "
@@ -1000,11 +1005,24 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
     if doc.get("archive_note"):
         extra.append(f"BLOCKS: what the private archive holds of this range cannot be established here ({doc['archive_note']}). A promotion "
                      "is made on a machine that has the archive's journal.")
+    # What was made of each log to publish when it was last read (the facts `check` and the sealing record): said
+    # here, before anything goes out. The promotion reads each again under the rules and decisions in force then.
+    made = {(r["session"], r["digest"]): r["state"] for r in _read(s, "decisions.jsonl") if r.get("schema") == DECISION_SCHEMA}
+    undecided = [name for sid, digest, name in going if made.get((sid, digest)) == "needs-a-person"]
+    refused = [name for sid, digest, name in going if made.get((sid, digest)) == "refused"]
+    if undecided:
+        extra.append(f"{len(undecided)} log(s) to publish hold a finding nobody has decided on, as last read (`sync.py review` lists the "
+                     "findings): each is published with a warning, as it always was. Decide them first if one should not go out: "
+                     + ", ".join(undecided[:20]) + (f", and {len(undecided) - 20} more" if len(undecided) > 20 else "") + ".")
+    if refused:
+        extra.append(f"BLOCKS: {len(refused)} log(s) to publish hold what the rules in use would still change, as last read: "
+                     + ", ".join(refused[:20]) + (f", and {len(refused) - 20} more" if len(refused) > 20 else "")
+                     + ". The promotion publishes none of them: withdraw each, or commit a log redacted under the rules in use.")
     extra.append(f"The record is the tag `{tag_name(state['commit'])}` on the commit: no commit is made on top, and `{DEVELOP}` is not touched.")
     decisions = [o for o in doc["open"] if o.startswith("decision ")]
     stale = [o for o in doc["open"] if "taken off the CDN" in o]
     return view + "\n".join(extra) + "\n", (len(plan["missing"]) + len(orig["unverified"]) + len(decisions) + len(stale)
-                                             + bool(doc.get("archive_note")))
+                                             + bool(doc.get("archive_note")) + len(refused))
 
 
 def usage() -> int:
@@ -1052,7 +1070,7 @@ def _release(s, rev: str, dry: bool, skipped: str | None) -> int:
     def no(why: str) -> int:
         print(f"not promoted: {why}", file=sys.stderr)
         return 1
-    if os.environ.get("ITL_REHEARSAL"):
+    if os.environ.get("ITL_REHEARSAL") or os.environ.get("LLM_TRACES_CDN"):
         import rehearsal
         if why := rehearsal.out_of_bounds(s):
             return no(why)
@@ -1168,7 +1186,9 @@ def _asked(s, target: dict, there: dict, dry: bool, skipped: str | None, started
         except RuntimeError:
             where = None
         print(f"not promoted: {e}\n{REMOTE}/{MAIN} is at {(where or 'a commit that could not be read')[:12]}. The promotion {state['id']} "
-              f"is kept as it stands ({path}); the same command continues it", file=sys.stderr)
+              f"is kept as it stands ({path}); " + ("it was a rehearsal's: ask again with `sync.py release rehearse`, from the "
+                                                       "repository, never with this command in the rehearsal's checkout"
+                                                       if os.environ.get("ITL_REHEARSAL") else "the same command continues it"), file=sys.stderr)
         return 1
     except Exception as e:  # a fault of the tools, not a refusal: the record still says where it stopped and why
         state["last_failure"] = {"at": utc(), "stage": state.get("stage"), "reason": f"the command failed: {type(e).__name__}: {e}"[:500]}

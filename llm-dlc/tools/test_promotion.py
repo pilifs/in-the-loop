@@ -379,6 +379,17 @@ class Writer(Promotion):
         self.assertEqual((sync._decided_path().read_bytes(), len(sync._in_order())), (decided, 1))
         self.assertIn("dry run: nothing was published, tagged or pushed. 0 thing(s) above would block", out)
         self.assertEqual((self.remote_ref("main"), self.puts, self.remote_tag(head)[0]), (base, [], None))
+        # What was last made of a log to publish is said in the view, before anything goes out: a finding nobody decided
+        # on (published with a warning, as before) and what the rules would still change (which blocks).
+        promotion.record_decisions(sync, {(SESSION, LOG): "needs-a-person"}, "made-up-rules")
+        out = self.run_release("--rev", "@-", "--dry-run")[1]
+        self.assertIn(f"1 log(s) to publish hold a finding nobody has decided on, as last read", out)
+        self.assertIn("0 thing(s) above would block", out)
+        promotion.record_decisions(sync, {(SESSION, LOG): "refused"}, "made-up-rules")
+        out = self.run_release("--rev", "@-", "--dry-run")[1]
+        self.assertIn(f"BLOCKS: 1 log(s) to publish hold what the rules in use would still change, as last read: {SESSION}/{LOG[:12]}", out)
+        self.assertIn("1 thing(s) above would block", out)
+        promotion.record_decisions(sync, {(SESSION, LOG): "eligible"}, "made-up-rules")
         status, out, err = self.run_release("--rev", "@-")
         self.assertEqual(status, 0, err + out)
         # `main` is the commit of develop, not a commit on top of it, and develop is where it was.

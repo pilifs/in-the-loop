@@ -35,6 +35,8 @@ The module is given sync.py's own module object (`s`), since sync.py runs as __m
 """
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import hashlib
 import json
 import re
@@ -59,6 +61,7 @@ SUMMARY_MAX, CATALOG_MAX = 64 << 10, 256 << 10
 # refused, since nothing read it. 512 MiB since 2026-11-23: the JBMC fast-follow's packaged-JBMC rows archive opens
 # to 267 MiB of JSON (50-64 MiB per file), which is read in full in a few seconds within the watcher's memory cap.
 OPENED_MAX = 512 << 20
+OPENED_STEP = 1 << 16  # compressed bytes opened at a time: a member that breaks off loses nothing before its last step
 UNREAD = "compressed-beyond-scan"
 # Paths that hold raw payloads or private records and are never committed on purpose: each is gitignored, so one
 # among the outgoing objects was forced in or came from a broken ignore file.
@@ -157,6 +160,10 @@ def path_problems(path: str) -> list[str]:
     problems = [f"is {why}" for pattern, why in RAW_PATHS if pattern.search(path) and not ENV_EXAMPLES.search(path)]
     if (bad := unsafe_name(path)):
         problems.append(f"has {bad}")
+    if path.startswith(".jjconflict-") or path == "JJ-CONFLICT-README":
+        # How jj writes a commit with an unresolved conflict for git. Read from the paths themselves, whatever jj
+        # answers when it is asked for conflicts: it knows nothing of a commit it has not imported.
+        problems.append("is part of an unresolved conflict, as jj writes one into a git commit")
     return problems
 
 
@@ -171,11 +178,12 @@ class Verdicts:
         import detections  # llm-dlc/tools/detections.py
         self.s, self.redact = s, redact
         self.scope = f"git-blob/{POLICY}/{OPENED_MAX}"  # an unread blob is read again when the room grows
-        self.store = detections.Detections.beside(redact, s.STATE)
+        # A full audit (`LLM_TRACES_FULL=1`) reads nothing kept, here as in `check`: every blob is read again.
+        self.store = detections.Detections.beside(redact, s.STATE, trusted=not s.full_audit([]))
         self.entries: dict[str, dict] = {}
 
     def load(self, oids: list[str]) -> None:
-        self.entries |= {oid: e["found"] for oid, e in self.store.many(oids, self.scope).items() if "found" in e}
+        self.entries |= {oid: e["found"] for oid, e in self.store.many(oids, self.scope).items() if isinstance(e.get("found"), dict)}
 
     def keep(self, rows: dict[str, dict]) -> None:
         self.entries |= rows
@@ -214,23 +222,40 @@ def refused_kinds(s, redact, found: dict[str, dict[str, int]], strict: bool) -> 
 def opened(data: bytes) -> bytes | None:
     """The bytes to scan for a blob: itself, or for a gzip blob what it opens to (every member, and whatever follows
     the last). None when that is more than OPENED_MAX. A blob that only begins like gzip is scanned as it is, after
-    whatever of it did open."""
+    whatever of it did open: a member that breaks off (a wrong check sum, a damaged block) gives what it held up to
+    the byte that is wrong, as `zcat` prints it. Until 2026-12-02 such a member gave nothing, and a file whose last
+    byte was wrong was scanned in its compressed form alone."""
     if data[:2] != b"\x1f\x8b":
         return data
     parts, rest, room = [], data, OPENED_MAX
-    try:
-        while rest[:2] == b"\x1f\x8b":
-            stream = zlib.decompressobj(16 + zlib.MAX_WBITS)
-            part = stream.decompress(rest, room + 1)
-            room -= len(part)
-            if room < 0 or stream.unconsumed_tail:
+    while rest[:2] == b"\x1f\x8b":
+        stream, got, at, broken = zlib.decompressobj(16 + zlib.MAX_WBITS), [], 0, False
+        while at < len(rest) and not stream.eof:
+            before, piece = stream.copy(), rest[at:at + OPENED_STEP]
+            try:
+                out = stream.decompress(piece, room + 1)
+            except zlib.error:
+                # Again from where the last whole step ended, a byte at a time, up to the one that is wrong.
+                stream, held, broken = before, [], True
+                try:
+                    for i in range(len(piece)):
+                        held.append(stream.decompress(piece[i:i + 1]))
+                except zlib.error:
+                    pass
+                out = b"".join(held)
+            room -= len(out)
+            if room < 0 or (not broken and stream.unconsumed_tail):
                 return None
-            parts.append(part)
-            if not stream.eof:
-                return b"\n".join(parts)  # cut short: what there is of it
-            rest = stream.unused_data
-    except zlib.error:
-        return b"\n".join([*parts, data])
+            got.append(out)
+            if broken:
+                break
+            at += len(piece)
+        parts.append(b"".join(got))
+        if broken:
+            return b"\n".join([*parts, data])
+        if not stream.eof:
+            return b"\n".join(parts)  # cut short: what there is of it
+        rest = stream.unused_data + rest[at:]
     return b"\n".join([*parts, rest])
 
 
@@ -248,10 +273,13 @@ def content_kinds(s, redact, data: bytes, strict: bool) -> dict[str, int]:
 
 
 def findings(s, redact, data: bytes, strict: bool) -> set[tuple[str, str]]:
-    """The (kind, value) pairs the content is refused for. Values stay in this process."""
+    """The (kind, value) pairs the content is refused for. Values stay in this process. Content that was not read is
+    one pair of its own, by its bytes: only the very same unread content at a base carries it (until 2026-12-02 any
+    unread content at the same path did)."""
+    raw = data
     data = opened(data)
     if data is None:
-        return {(UNREAD, hashlib.sha256(b"").hexdigest())}
+        return {(UNREAD, hashlib.sha256(raw).hexdigest())}
     hits = redact.leak_hits(data.decode(errors="replace"))
     return {(kind, value) for kind, found in hits.items() if not strict or kind in STRICT_KINDS for value in found}
 
@@ -285,6 +313,9 @@ def outgoing(s, target: str, bases: list[str]) -> tuple[list[str], list[tuple[st
     commits = r.stdout.decode().split()
     listed = git(s, "rev-list", "--objects", target, "--not", *exclude, timeout=600)
     sized = git(s, "cat-file", "--batch-check=%(objecttype) %(objectname) %(objectsize) %(rest)", data=listed.stdout, timeout=600)
+    for r in (listed, sized):  # a list cut short would be scanned as the whole
+        if r.returncode:
+            raise RuntimeError(f"git could not list what the push would expose: {r.stderr.decode(errors='replace').strip()[:300]}")
     blobs = []
     for line in sized.stdout.decode(errors="surrogateescape").splitlines():
         kind, oid, size, *path = line.split(" ", 3)
@@ -293,22 +324,36 @@ def outgoing(s, target: str, bases: list[str]) -> tuple[list[str], list[tuple[st
     return commits, blobs
 
 
-def messages(s, commits: list[str]):
-    """(commit, message) of every commit named, read a page at a time: the 5,000 a single call was once cut to left
-    the messages of a longer range unread, and their trailers uncounted."""
+def commit_objects(s, commits: list[str]):
+    """(commit, header, message) of every commit named, from the objects themselves, a page at a time: the lines
+    before the first empty one (tree, parents, author, committer, whatever else was written there) and all that
+    follows it. What a push publishes is the object. `git log --format=%B`, which this read until 2026-12-02, gives
+    a message up to its first NUL and nothing of the header, so text after a NUL, and a credential in an author's
+    name, went out unread. The 5,000 commits a single call was once cut to left a longer range's messages unread."""
     for at in range(0, len(commits), PAGE):
         page = commits[at:at + PAGE]
-        log = git(s, "log", "--no-walk=unsorted", "--format=%H%x00%B%x00%x01", "--stdin", data="\n".join(page).encode() + b"\n", timeout=600)
-        if log.returncode:
-            raise RuntimeError(f"git log: {log.stderr.decode(errors='replace').strip()[:300]}")
-        seen = 0
-        for entry in log.stdout.decode(errors="replace").split("\x01"):
-            sha, _, message = entry.strip("\n").partition("\0")
-            if sha:
-                seen += 1
-                yield sha, message.rstrip("\0")
-        if seen != len(page):
-            raise RuntimeError(f"git log gave {seen} of the {len(page)} commit messages asked for")
+        r = git(s, "cat-file", "--batch", data="".join(c + "\n" for c in page).encode(), timeout=600)
+        if r.returncode:
+            raise RuntimeError(f"git cat-file: {r.stderr.decode(errors='replace').strip()[:300]}")
+        out, pos = r.stdout, 0
+        for sha in page:
+            end = out.find(b"\n", pos)
+            head = out[pos:end].split() if end >= 0 else []
+            if len(head) != 3 or head[1] != b"commit" or head[0].decode() != sha:
+                raise RuntimeError(f"git gave no commit for {sha[:12]}: the commits a push would expose were not read whole")
+            size = int(head[2])
+            body = out[end + 1:end + 1 + size]
+            if len(body) != size:
+                raise RuntimeError(f"git gave {len(body):,} of the {size:,} bytes of commit {sha[:12]}")
+            pos = end + 1 + size + 1
+            header, _, message = body.partition(b"\n\n")
+            yield sha, header.decode(errors="replace"), message.decode(errors="replace")
+
+
+def messages(s, commits: list[str]):
+    """(commit, message) of every commit named: the whole message, as the object holds it."""
+    for sha, _, message in commit_objects(s, commits):
+        yield sha, message
 
 
 def placements(s, target: str, bases: list[str]) -> list[tuple[str, str]]:
@@ -391,16 +436,24 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
                     proc.stdin.write(oid.encode() + b"\n")
                 proc.stdin.close()
             threading.Thread(target=feed, daemon=True).start()
-            fresh = {}
+            fresh, cut = {}, None
             for oid, size in todo:
                 header = proc.stdout.readline().split()
-                data = proc.stdout.read(int(header[2]))
-                proc.stdout.read(1)
+                whole = len(header) == 3 and header[0].decode() == oid and header[1] == b"blob"
+                data = proc.stdout.read(int(header[2])) if whole else b""
+                if not whole or len(data) != int(header[2]) or proc.stdout.read(1) != b"\n":
+                    cut = oid
+                    break
                 fresh[oid] = detect(s, redact, data)
                 stats["scanned_blobs"] += 1
                 stats["scanned_bytes"] += size
             proc.stdout.close()
-            proc.wait()
+            ended = proc.wait()
+        if cut or ended:
+            # git died, or gave less than the blob: what was read of it is not the blob, and "nothing found" in a
+            # part of it used to be kept as the blob's verdict for every later checkpoint.
+            raise RuntimeError(f"git ended (exit {ended}) before {'blob ' + cut[:12] if cut else 'the last blob'} was read whole: "
+                               "nothing of this reading is kept")
         verdicts.keep(fresh)
         flagged += [(oid, path, strict) for oid, path, strict in waiting if verdicts.verdict(oid, strict)]
     for oid, path, strict in flagged:
@@ -411,7 +464,11 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
             if refused is not None:
                 refused.append((oid, path, strict, problems[-1]))
     if commits:
-        for sha, message in messages(s, commits):
+        for sha, header, message in commit_objects(s, commits):
+            if any(ord(c) < 32 and c != "\n" for c in header):
+                problems.append(f"commit {sha[:12]}: has a control character in its header")
+            if found := content_kinds(s, redact, header.encode(), strict=True):
+                problems.append(f"commit {sha[:12]}: its header (author, committer or another field) holds {_kinds(found)}")
             if not message.strip():
                 problems.append(f"commit {sha[:12]}: has no message")
             elif message.startswith("wip: another session's files"):
@@ -422,6 +479,11 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
                 problems.append(f"commit {sha[:12]}: its message holds {_kinds(found)}")
         exclude = " | ".join(f"::{b}" for b in bases if b) or "none()"
         conflicted = jq(s, "log", "--no-graph", "-r", f"(::{target} ~ ({exclude})) & conflicts()", "-T", 'change_id.short(12) ++ "\\n"')
+        if conflicted.returncode:
+            # No answer is not "none": jj fails on a commit git holds and jj was never told of (`main` moved by
+            # another machine and fetched with git), and that read as no conflict.
+            problems.append(f"jj could not say which outgoing commits hold a conflict ({conflicted.stderr.strip()[:200]}): tell it "
+                            f"what git holds (`jj git import`, or `jj git fetch --remote {REMOTE}`) and ask again")
         for change in conflicted.stdout.split():
             problems.append(f"change {change}: holds an unresolved conflict")
     return problems, stats
@@ -473,9 +535,10 @@ def ensure_immutable(s) -> None:
         jq(s, "config", "set", "--repo", name, wanted)
 
 
-def push(s, sha: str, branch: str, expected: str | None) -> tuple[bool, str]:
+def push(s, sha: str, branch: str, expected: str | None) -> tuple[bool | None, str]:
     """Push exactly SHA to the remote's branch, forward only, and only if the branch is where `expected` says (None:
-    not there yet). A push whose answer is lost or refused is settled by reading the remote."""
+    not there yet). A push whose answer is lost or refused is settled by reading the remote: True when it holds the
+    commit, False when it does not, None when it could not be read either, and nothing is known."""
     lease = f"--force-with-lease=refs/heads/{branch}:{expected or ''}"  # with a forward-only target this forces nothing
     try:
         r = git(s, "push", "--no-follow-tags", "--no-verify", lease, REMOTE, f"{sha}:refs/heads/{branch}", timeout=600)
@@ -484,8 +547,8 @@ def push(s, sha: str, branch: str, expected: str | None) -> tuple[bool, str]:
         r, said = None, "git push did not answer in time"
     try:
         there = remote_ref(s, branch)
-    except RuntimeError as e:
-        return False, f"{said or 'git push failed'}; and the remote could not be read to see what it holds: {e}"
+    except RuntimeError as e:  # None: it is not known whether the remote took it
+        return None, f"{said or 'git push failed'}; and the remote could not be read to see what it holds: {e}"
     if there == sha:
         return True, "pushed" if r is not None and r.returncode == 0 else "the push's answer was lost or an error, and the remote holds the commit"
     return False, f"the remote's {branch} is at {(there or 'nothing')[:12]}, not {sha[:12]}: {said[-300:] or 'git push failed'}"
@@ -545,7 +608,15 @@ def cmd_checkpoint(s, args: list[str]) -> int:
     real = s.jj
     s.jj = lambda *a: real(*a) if "--ignore-working-copy" in a else real("--ignore-working-copy", *a)
     try:
-        return _checkpoint(s, args)
+        if "--dry-run" in args or "--bootstrap" in args:
+            return _checkpoint(s, args)
+        # One checkpoint at a time on this machine, from before the remote is read: a second one of the same commit
+        # used to find the first one's intent, between the remote's answer and its receipt, and write a receipt too.
+        folder = s.STATE / "checkpoints"
+        folder.mkdir(parents=True, exist_ok=True)
+        with open(folder / "lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            return _checkpoint(s, args)
     finally:
         s.jj = real
 
@@ -570,10 +641,10 @@ def _checkpoint(s, args: list[str]) -> int:
     if develop is None:
         print(f"not checkpointed: {REMOTE} has no {DEVELOP} yet. Create it where {MAIN} is with `sync.py checkpoint --bootstrap`", file=sys.stderr)
         return 1
+    finished = finish_interrupted(s, develop, dry)
     if develop == sha:
-        if finish_interrupted(s, sha):
-            return 0
-        print(f"{DEVELOP} is already at {sha[:12]} ({target['change'][:12]}): nothing to push")
+        if sha not in finished:
+            print(f"{DEVELOP} is already at {sha[:12]} ({target['change'][:12]}): nothing to push")
         return 0
     if not have(s, develop):
         print(f"not checkpointed: {REMOTE}'s {DEVELOP} is at {develop[:12]}, which this repository does not have: someone else "
@@ -586,8 +657,14 @@ def _checkpoint(s, args: list[str]) -> int:
     bases = [develop, main if main and have(s, main) else None]
     t = time.perf_counter()
     redact = s.Redactor()
-    commits, blobs = outgoing(s, sha, bases)
-    problems, stats = scan(s, redact, commits, blobs, sha, bases)
+    try:
+        commits, blobs = outgoing(s, sha, bases)
+        problems, stats = scan(s, redact, commits, blobs, sha, bases)
+    except RuntimeError as e:  # what the push would expose could not be read whole: nothing is judged from a part
+        print(f"not checkpointed: {e}; nothing left this machine", file=sys.stderr)
+        return 1
+    if target["conflict"] and not any(p.endswith("holds an unresolved conflict") for p in problems):
+        problems.append(f"change {target['change'][:12]}: holds an unresolved conflict")  # the revision itself, whatever the range's query said
     problems += s.decision_problems(sha)
     timing["scan"] = time.perf_counter() - t
     if problems:
@@ -616,6 +693,13 @@ def _checkpoint(s, args: list[str]) -> int:
     t = time.perf_counter()
     done, how = push(s, sha, DEVELOP, develop)
     timing["push"] = time.perf_counter() - t
+    if done is None:
+        # The remote may hold the commit: what the receipt would say stays, and the next checkpoint finishes from it
+        # if it does. Until 2026-12-02 it was removed here, and a push that had landed then had no receipt, no
+        # bindings, and a commit jj still counted as one it may rewrite.
+        print(f"not known whether {REMOTE} took the push: {how}\nWhat this checkpoint would record is kept ({intent}): the "
+              "same command finishes it if the remote holds the commit, and pushes again if it does not", file=sys.stderr)
+        return 1
     if not done:
         intent.unlink(missing_ok=True)
         print(f"not checkpointed: {how}", file=sys.stderr)
@@ -675,29 +759,47 @@ def intent_path(s, sha: str) -> Path:
     return s.STATE / "checkpoints" / f"{sha}.intent.json"
 
 
-def finish_interrupted(s, sha: str) -> bool:
-    """The remote's `develop` is at SHA, and a checkpoint of it here wrote what its receipt would say and never the
-    receipt: it was killed after the remote took the push. Do what it had left, once: tell jj, keep the commit
-    immutable, write the receipt and seal it. Whether there was such a checkpoint to finish."""
-    intent = intent_path(s, sha)
-    try:
-        receipt = json.loads(intent.read_text())
-    except (OSError, ValueError):
-        return False
-    if receipt.get("after") != sha or receipt_path(s, sha).exists():
+def finish_interrupted(s, develop: str, dry: bool = False) -> list[str]:
+    """Every checkpoint begun on this machine that wrote what its receipt would say and never the receipt, and whose
+    commit the remote's `develop` now holds (it is at that commit, or at a later one of its line): the command was
+    killed after the remote took the push, or could not learn whether it had. Do what each had left, once: tell jj,
+    keep the commit immutable, bind its commits, write the receipt and seal it. Whichever commit is asked for next
+    finishes them (until 2026-12-02 only a checkpoint of the very same commit did, and a watcher's next is of a
+    later one). A dry run finishes nothing and says what waits. An intent whose commit the remote does not hold is
+    left: its push did not go out, and a later checkpoint of the commit writes over it. Returns the commits finished."""
+    finished = []
+    for intent in sorted((s.STATE / "checkpoints").glob("*.intent.json")):
+        sha = intent.name.removesuffix(".intent.json")
+        try:
+            receipt = json.loads(intent.read_text())
+        except (OSError, ValueError):
+            continue
+        if receipt.get("after") != sha or receipt_path(s, sha).exists():
+            if not dry:
+                intent.unlink(missing_ok=True)
+            continue
+        if not have(s, sha) or not have(s, develop) or not (sha == develop or is_ancestor(s, sha, develop)):
+            continue
+        if dry:
+            print(f"note: a checkpoint of {sha[:12]} ended before its receipt was written, and {REMOTE}/{DEVELOP} holds the commit: "
+                  "the next checkpoint that is not a dry run writes the receipt")
+            continue
+        jq(s, "git", "import")
+        ensure_immutable(s)
+        receipt["pushed"] = ("a checkpoint of this commit ended before its receipt was written, and the remote holds the commit: "
+                             "this receipt was written by a later command, and nothing was pushed again")
+        receipt["acknowledged"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        try:  # from the bases this repository has: the remote's `main` may have been at a commit never fetched here
+            bases = [b if b and have(s, b) else None for b in (receipt.get("before"), receipt.get("main"))]
+            receipt["bindings"] = bind(s, outgoing(s, sha, bases)[0], sha)
+        except RuntimeError as e:
+            receipt["bindings"] = {"recorded": 0, "note": f"not recorded ({str(e)[:160]}): the release inventory infers them from the commits"}
+        save_receipt(s, receipt)
         intent.unlink(missing_ok=True)
-        return False
-    jq(s, "git", "import")
-    ensure_immutable(s)
-    receipt["pushed"] = ("the push went out and the command ended before its receipt was written: the remote holds the "
-                         "commit, and this receipt was written by the next command")
-    receipt["acknowledged"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    receipt["bindings"] = bind(s, outgoing(s, sha, [receipt.get("before"), receipt.get("main")])[0], sha)
-    save_receipt(s, receipt)
-    intent.unlink(missing_ok=True)
-    print(f"checkpoint: {REMOTE}/{DEVELOP} is at {sha[:12]}, pushed by a command that ended before its receipt: the "
-          f"receipt is written now, nothing was pushed again\n  receipt: {receipt_path(s, sha)}")
-    return True
+        finished.append(sha)
+        print(f"checkpoint: {REMOTE}/{DEVELOP} holds {sha[:12]}, and a checkpoint of it here ended before its receipt: the "
+              f"receipt is written now, nothing was pushed again\n  receipt: {receipt_path(s, sha)}")
+    return finished
 
 
 def save_receipt(s, receipt: dict) -> None:

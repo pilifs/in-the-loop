@@ -95,9 +95,12 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     `--keep` leaves the stand-ins to look at, and they are then yours to remove. `--base REV` rehearses a range
     that was already promoted. It runs the tools as committed (`@-`), never what is uncommitted, and no default
     run. A rehearsal that is blocked is telling you what the promotion would say.
-  - `LLM_TRACES_CDN=dir:PATH` is the rehearsal's, not a switch for ordinary use: `sync.py` takes it only with
-    `XDG_STATE_HOME` pointing somewhere else too, and refuses to run with it beside the machine's own state
-    folder. Don't set it by hand to "try an upload": what was recorded would say a log is public.
+  - `LLM_TRACES_CDN=dir:PATH` is the rehearsal's, not a switch for ordinary use: `sync.py` takes it only as
+    a rehearsal sets it (with `ITL_REHEARSAL` naming the rehearsal whose own folder holds the stand-in and the
+    state folder) and refuses it any other way. Don't set it, or `ITL_ORIGINALS_STORE=dir:`, by hand to "try an
+    upload", and don't export a rehearsal's variables into a shell: what was recorded would say a log is public,
+    or an original verified. A rehearsal kept with `--keep` is for looking at: no `sync.py` command runs in its
+    checkout, and a rehearsal that stopped is asked again from the repository with `release rehearse`.
   - Read the dry run before a promotion is asked for. A log it lists as missing is in no workspace, not in the
     archive's spool and not verified in the store: the session's owner seals it again (`sync.py sync SID` where
     its transcript is, then a commit), or a person withdraws it. Don't copy a log between workspaces by hand:

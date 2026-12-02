@@ -2978,17 +2978,22 @@ def transfer_cases():
     """The cases of the host's transfer scheduler that need judgment (llm-dlc/tools/transfers.py attention): an
     integrity failure, a credential a store refuses, a transfer still failing at its ceiling, a spool near its
     reserve, a published log served as other bytes. No agent runs the scheduler (the user, 2026-12-02): what it
-    cannot settle itself is shown here, where the watcher of a run looks. [] when there is none, when the tool is
-    not in this checkout, or when it cannot be asked: a status that cannot read it still prints the queue."""
+    cannot settle itself is shown here, where the watcher of a run looks. [] when there is none or when the tool is
+    not in this checkout. When it cannot be asked, that is itself a case (`unknown`): no answer used to read as none."""
     tool = ROOT / "llm-dlc" / "tools" / "transfers.py"
     if not tool.exists():
         return []
+    unasked = lambda why: [{"id": "attention:unasked", "kind": "unknown", "subject": "llm-dlc/tools/transfers.py attention", "since": None,
+                            "detail": f"it could not be asked ({why}): whether a transfer needs judgment is not known",
+                            "settle": ["python3 llm-dlc/tools/transfers.py attention   # run by hand, it says why"]}]
     try:
         r = subprocess.run([sys.executable, str(tool), "attention", "--json"], capture_output=True, text=True, timeout=60)
-        cases = json.loads(r.stdout) if r.returncode == 0 else []
-        return cases if isinstance(cases, list) else []
-    except Exception:  # noqa: BLE001
-        return []
+        if r.returncode:
+            return unasked(f"exit {r.returncode}: {r.stderr.strip()[-200:]}")
+        cases = json.loads(r.stdout)
+        return cases if isinstance(cases, list) else unasked("its answer is not a list of cases")
+    except Exception as e:  # noqa: BLE001  no answer is not "no case"; the queue is still printed
+        return unasked(f"{type(e).__name__}: {str(e)[:200]}")
 
 
 def cmd_status(args):

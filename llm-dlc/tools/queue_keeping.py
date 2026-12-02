@@ -221,9 +221,13 @@ def transfer_cases(run: Run) -> dict | None:
     try:
         r = subprocess.run([sys.executable, str(tool), "attention", "--json", "--kick"], cwd=run.root, capture_output=True, text=True,
                            stdin=subprocess.DEVNULL, timeout=120)
-        cases = json.loads(r.stdout) if r.returncode == 0 else []
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return None
+        if r.returncode:
+            raise ValueError(f"exit {r.returncode}: {r.stderr.strip()[-200:]}")
+        cases = json.loads(r.stdout)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:  # no answer is not "no case": the watcher is told, once
+        cases = [{"id": "attention:unasked", "kind": "unknown", "subject": "llm-dlc/tools/transfers.py attention", "since": None,
+                  "detail": f"it could not be asked ({type(e).__name__}: {str(e)[:200]}): whether a transfer needs judgment is not known",
+                  "settle": ["python3 llm-dlc/tools/transfers.py attention   # run by hand, it says why"]}]
     ids = sorted(c["id"] for c in cases)
     if ids == (run.read().get("transfersSaid") or []):
         return None

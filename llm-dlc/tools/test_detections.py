@@ -4,7 +4,12 @@ anyone decided about it. Every literal, address and value here is made up.
 Run: python3 llm-dlc/tools/test_detections.py"""
 from __future__ import annotations
 
+import contextlib
+import io
+import json
+import os
 import re
+import sqlite3
 import stat
 import tempfile
 import unittest
@@ -165,6 +170,133 @@ class Store(unittest.TestCase):
         elsewhere = Path(self.tmp.name) / "another-machine"
         self.assertNotEqual(literals, detections.versions(MadeUp(), elsewhere)[1])
         self.assertEqual(stat.S_IMODE((self.state / detections.KEY).stat().st_mode), 0o600)
+
+    def test_a_result_is_kept_under_the_rules_that_made_it_though_the_files_changed_while_the_command_ran(self):
+        """What an independent review found (2026-12-02): the rule files were read again whenever a cache was opened,
+        so a command that had loaded the rules, and then saw them edited under it, filed what the old rules found as
+        found by the new ones, for every later command and every workspace."""
+        redact = MadeUp()
+        before = (detections.versions(redact, self.state), redact.fingerprint())
+        self.assertEqual(before[1], redactor.Redactor.fingerprint(redact))  # while the files are what was loaded: one value
+        self.assertFalse(detections.rules_changed())
+        edited = []
+        for source in redactor.FINGERPRINTED:  # the same files with a rule added, as another session's edit would leave them
+            copy = Path(self.tmp.name) / source.name
+            copy.write_bytes(source.read_bytes() + b"\n# a rule added while a command was running\n")
+            edited.append(copy)
+        log = (LINE * 2).encode()
+        with mock.patch.object(redactor, "FINGERPRINTED", tuple(edited)):
+            self.assertTrue(detections.rules_changed())
+            self.assertNotEqual(redactor.Redactor.fingerprint(redact), before[1])  # what a cache opened now used to be keyed by
+            self.assertEqual((detections.versions(redact, self.state), redact.fingerprint()), before)
+            self.scans(redact).hits("s1", sync.sha256(log), log)  # scanned by the rules in memory, kept under their key
+            # A command started after the edit has loaded the new rules: it finds nothing of the old ones' results.
+            with mock.patch.object(detections, "LOADED", tuple(p.read_bytes() for p in edited)):
+                later = MadeUp()
+                self.assertNotEqual(detections.versions(later, self.state)[0], before[0][0])
+                seen = self.counted(later)
+                self.scans(later).hits("s1", sync.sha256(log), log)
+                self.assertEqual(seen, [LINE * 2])
+        with mock.patch.object(detections, "LOADED", None):  # rules that could not be read: no store, never a guessed key
+            self.assertIsNone(detections.Detections.beside(redact, self.state).path)
+
+    def test_a_key_that_could_not_be_read_is_left_alone_and_one_that_is_no_key_is_replaced(self):
+        key = self.state / detections.KEY
+        first = detections.host_key(self.state)
+        self.assertEqual((len(first), detections.host_key(self.state)), (32, first))
+        real = Path.read_text
+
+        def unreadable(path, *args, **kwargs):
+            if path == key:
+                raise PermissionError(13, "made up: not just now")
+            return real(path, *args, **kwargs)
+        with mock.patch.object(Path, "read_text", unreadable):
+            with self.assertRaises(OSError):
+                detections.host_key(self.state)
+            # The store is off for this command: nothing is found, nothing is kept, and the key is the one it was.
+            off = detections.Detections.beside(MadeUp(), self.state)
+            self.assertIsNone(off.path)
+        self.assertEqual(detections.host_key(self.state), first)
+        for junk in ("", "ab\n", "not hex at all\n"):  # an empty or cut-short file is no key: a zero-length one used to be taken
+            key.write_text(junk)
+            made = detections.host_key(self.state)
+            self.assertEqual((len(made), detections.host_key(self.state)), (32, made))
+            self.assertNotEqual(made, first)
+
+    def test_a_damaged_row_is_no_result_and_a_class_is_dropped_by_its_name(self):
+        log = (LINE * 3).encode()
+        sha = sync.sha256(log)
+        redact = MadeUp()
+        scans = self.scans(redact)
+        found = scans.hits("s1", sha, log)
+        store = scans.store
+        db = sqlite3.connect(store.path)
+        for damage in ("null", "[1]", json.dumps({"review": {}}), "{cut"):  # not an object, not a scan's result, not JSON
+            db.execute("UPDATE detections SET found=? WHERE digest=?", (damage, sha))
+            db.commit()
+            again = MadeUp()
+            seen = self.counted(again)
+            fresh = self.scans(again)
+            fresh.entries.clear()
+            self.assertEqual((fresh.hits("s1", sha, log)["review"], seen), (found["review"], [LINE * 3]))  # read again, and replaced
+            self.assertEqual(store.get(sha, detections.TRACE_LOG)["review"], found["review"])
+        db.close()
+        # The specification names the classes `trace-log`, `trace-file` and a checkpoint's `git-blob`; the last is
+        # kept as `git-blob/POLICY/LIMIT`, and `forget --scope git-blob` dropped nothing and said it had.
+        store.put("a" * 40, "git-blob/4/536870912", {"found": {}})
+        store.put("b" * 40, "git-blob/5/536870912", {"found": {}})
+        store.put("c" * 40, "git-blobs-of-another-kind", {"found": {}})
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(sync, "Redactor", lambda: redact), mock.patch.object(sync, "STATE", self.state), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(detections.main(["forget", "--scope", "git-blub"]), 1)
+            self.assertIn("nothing is kept under 'git-blub'", err.getvalue())
+            self.assertIn("git-blob/4/536870912", err.getvalue())
+            self.assertEqual(detections.main(["forget", "--scope", "git-blob"]), 0)
+        self.assertIn("dropped 2 result(s)", out.getvalue())
+        self.assertEqual(sorted(store.status()["scopes"]), ["git-blobs-of-another-kind", detections.TRACE_LOG])
+        # A store that cannot be changed is said, not counted as nothing to drop.
+        (self.state / "folder").mkdir()
+        self.assertIsNone(detections.Detections(self.state / "folder", "rules-1", "literals-1").forget())
+
+    def test_a_store_several_commands_make_at_once_is_given_up_by_none(self):
+        """Setting the journal mode of a new store takes a lock sqlite does not wait for: a command that met it did
+        without the store for its whole run, scanning everything and keeping nothing."""
+        path = self.state / detections.NAME
+        real, calls = sqlite3.connect, []
+
+        class Busy:
+            def __init__(self, db):
+                self.db = db
+
+            def execute(self, sql, *args):
+                if sql.startswith("PRAGMA journal_mode") and len(calls) < 3:
+                    calls.append(sql)
+                    raise sqlite3.OperationalError("database is locked")
+                return self.db.execute(sql, *args)
+
+            def __getattr__(self, name):
+                return getattr(self.db, name)
+        with mock.patch.object(detections.sqlite3, "connect", lambda *a, **k: Busy(real(*a, **k))), \
+                mock.patch.object(detections.time, "sleep", lambda seconds: None):
+            store = detections.Detections(path, "rules-1", "literals-1")
+            store.put("d" * 64, detections.TRACE_LOG, {"leaks": {}, "review": {}}, 1)
+            self.assertEqual((len(calls), store.failed, store.count()), (3, 0, 1))
+
+    def test_this_machines_literals_come_in_one_order_whatever_the_process(self):
+        """Host names and addresses were taken from sets, and two of one length kept the set's order, which differs
+        from one process to the next: the literal set's version then had two values, and about half of all commands
+        found none of the others' results."""
+        names = {"host" + c for c in "qwertyuiopasdf"}
+        mails = {c + "x@example.org" for c in "zyxwvutsrqpon"}
+        with mock.patch.object(sync, "_hostnames", lambda: set(names)), \
+                mock.patch.object(sync, "_cmd", lambda *a: sorted(mails)[len(a[0]) % 2] if a[-1] == "user.email" else ""), \
+                mock.patch.object(Path, "home", lambda: Path(self.tmp.name) / "home"):
+            pairs = sync.personal_literals()[0]
+        hosts = [p[0] for p in pairs if p[3] == "hostname"]
+        self.assertEqual(hosts, sorted(hosts))
+        emails = [p[0] for p in pairs if p[3] == "email" and "@" in p[0]]
+        self.assertEqual(emails, sorted(emails))
 
 
 if __name__ == "__main__":

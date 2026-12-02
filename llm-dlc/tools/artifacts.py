@@ -516,6 +516,14 @@ def store_for(access: str, role: str = "reader"):
     bucket = BUCKETS[access]
     where = os.environ.get("ITL_ORIGINALS_STORE", "")
     if where.startswith("dir:"):
+        # A folder stands in for the store only of an archive that was named with it. With this machine's own journal
+        # an uploader would put its sealed objects in the folder and record each as verified in the store, with a
+        # receipt that names the real bucket: a promotion would count them, and their local copies become releasable.
+        named = os.environ.get("ITL_ORIGINALS_HOME")
+        if not named or Path(named).resolve() == (Path.home() / ".local/share/in-the-loop/originals").resolve():
+            raise Unavailable("ITL_ORIGINALS_STORE names a folder that stands in for the store, and the archive is this machine's own "
+                              "(ITL_ORIGINALS_HOME names no other): what it sealed would be recorded as verified in the store. "
+                              "Nothing was read or sent")
         return Budgeted(DirStore(Path(where[4:]), bucket, readonly=role != "writer"))
     credential = CREDENTIALS / CREDENTIAL_FILES["writer" if role == "writer" else access]
     if not credential.exists():
@@ -534,11 +542,15 @@ def read_verified(store, key: str, digest: str, encoding: str, raw_bytes: int | 
     h, n = hashlib.sha256(), 0
     unpack = zlib.decompressobj(wbits=31) if encoding == "gzip" else None
     tmp = to.with_name(f".{to.name}.{secrets.token_hex(4)}") if to else None
-    if tmp:
-        tmp.parent.mkdir(parents=True, exist_ok=True)
-    out = open(tmp, "wb") if tmp else None
+    out = None
     try:
+        # The body holds one of the host's request slots until it is closed: it is closed whatever fails after this,
+        # the making of the file it is kept in included. A cache folder that could not be written left the slot taken
+        # for the life of the process, and four such reads stopped every transfer on the host.
         with contextlib.closing(r):
+            if tmp:
+                tmp.parent.mkdir(parents=True, exist_ok=True)
+                out = open(tmp, "wb")
             while True:
                 try:
                     data = r.read(READ)

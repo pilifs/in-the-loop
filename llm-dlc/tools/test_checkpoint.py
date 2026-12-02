@@ -473,6 +473,168 @@ class Checkpoint(Sandbox):
         self.assertIn("no person is recorded as having", out)
 
 
+class Reviewed(Sandbox):
+    """What an independent review of the checkpoint found (2026-12-02), most of it older than the run that asked."""
+
+    @cost("tool")
+    def test_a_conflict_is_refused_though_jj_cannot_say_which_commits_hold_one(self):
+        self.bootstrapped()
+        base = self.jj("log", "--no-graph", "-r", "@-", "-T", "change_id").strip()
+        self.commit("one side", {"lib/a.txt": "left\n"})
+        left = self.jj("log", "--no-graph", "-r", "@-", "-T", "change_id").strip()
+        self.jj("rebase", "-r", "@", "-d", base)
+        (self.root / "lib/a.txt").write_text("right\n")
+        self.jj("describe", "-m", "other side")
+        right = self.jj("log", "--no-graph", "-r", "@", "-T", "change_id").strip()
+        self.jj("rebase", "-s", left, "-d", right)
+        self.jj("new", left, "-m", "on top of the conflict")
+        (self.root / "lib/z.txt").write_text("later\n")
+        self.jj("new")
+        real = sync.jj
+
+        def no_answer(*args):  # as for a commit git holds and jj was never told of: exit 1, and nothing on stdout
+            if any("conflicts()" in a for a in args):
+                return subprocess.CompletedProcess(args, 1, "", "Error: Revision `0123` doesn't exist")
+            return real(*args)
+        with mock.patch.object(sync, "jj", no_answer):
+            status, out, _ = self.run_checkpoint("--rev", "@-")  # the revision asked for is not itself the conflicted one
+        self.assertEqual((status, self.remote_ref()), (1, self.remote_ref("main")))
+        self.assertIn("jj could not say which outgoing commits hold a conflict", out)
+        self.assertIn("is part of an unresolved conflict, as jj writes one into a git commit", out)  # read from the paths
+
+    @cost("tool")
+    def test_a_commits_header_and_what_follows_a_nul_in_its_message_are_read(self):
+        develop = self.bootstrapped()
+        with mock.patch.dict(os.environ, {"JJ_USER": f"Made Up {TOKEN}"}):
+            self.commit("An ordinary message", {"lib/b.txt": "two\n"})
+        status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, develop))
+        self.assertIn("its header (author, committer or another field) holds github-token", out)
+        self.assertNotIn(TOKEN, out + err)
+        self.jj("abandon", "@-")
+        self.commit("To be given a message with a NUL", {"lib/c.txt": "three\n"})
+        r = subprocess.run(["jj", "--quiet", "describe", "-r", "@-", "--stdin"], cwd=self.root, capture_output=True,
+                           input=f"Deploy\n\nwith\0 {TOKEN}\n".encode())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        head = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
+        raw = subprocess.run(["git", "-C", str(self.root), "cat-file", "commit", head], capture_output=True).stdout
+        self.assertIn(b"\0 " + TOKEN.encode(), raw)  # the object a push would publish holds both
+        status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, develop))
+        self.assertIn("its message holds github-token", out)
+        self.assertIn("has a control character in its message", out)
+        self.assertNotIn(TOKEN, out + err)
+
+    @cost("tool")
+    def test_a_blob_git_gave_less_of_than_it_holds_is_not_judged_and_no_verdict_of_it_is_kept(self):
+        develop = self.bootstrapped()
+        self.commit("A file with a credential in its second half", {"lib/long.txt": "padding\n" * 4000 + f"export GH_TOKEN={TOKEN}\n"})
+        real = subprocess.Popen
+
+        class Cut:
+            """git's own answer, cut half way through the blob, from a git that then died."""
+
+            def __init__(self, proc):
+                self.proc, self.stdin, self.out = proc, proc.stdin, None
+
+            @property
+            def stdout(self):
+                if self.out is None:
+                    whole = self.proc.stdout.read()
+                    self.out = io.BytesIO(whole[:len(whole) // 2])
+                return self.out
+
+            def wait(self):
+                self.proc.wait()
+                return 137
+
+        def dying(cmd, **kw):
+            proc = real(cmd, **kw)
+            return Cut(proc) if "--batch" in cmd and "stderr" not in kw else proc
+        with mock.patch.object(subprocess, "Popen", dying):
+            status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, develop))
+        self.assertIn("was read whole", err)
+        # Until 2026-12-02 the half that was read was found clean, pushed, and kept as the blob's verdict for good.
+        status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, develop))
+        self.assertIn("lib/long.txt: holds github-token ×1", out)
+
+    @cost("tool")
+    def test_a_checkpoint_whose_outcome_is_not_known_is_finished_by_the_next_whichever_commit_it_names(self):
+        develop, main = self.bootstrapped(), self.remote_ref("main")
+        first = self.commit("first", {"lib/b.txt": "two\n"})
+        # The remote takes the push, the answer is lost, and it cannot be read either: one outage.
+        with mock.patch.object(checkpoint, "remote_ref", side_effect=[develop, main, RuntimeError("cannot read origin: made up")]):
+            status, _, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, first))
+        self.assertIn("not known whether origin took the push", err)
+        intent = checkpoint.intent_path(sync, first)
+        self.assertTrue(intent.exists())  # until 2026-12-02 it was removed here, and the push that landed had no receipt
+        # A dry run finishes nothing, and says what waits.
+        status, out, _ = self.run_checkpoint("--rev", "@-", "--dry-run")
+        self.assertEqual((status, intent.exists(), checkpoint.receipt_path(sync, first).exists()), (0, True, False))
+        self.assertIn("ended before its receipt was written", out)
+        # The remote's `main` was at a commit this repository never fetched when the checkpoint ran: it is finished all the same.
+        doc = json.loads(intent.read_text())
+        intent.write_text(json.dumps({**doc, "main": "0" * 40}))
+        # The next checkpoint is of a later commit, as a watcher's is: it writes the first one's receipt, and its own.
+        second = self.commit("second", {"lib/c.txt": "three\n"})
+        status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (0, second), err)
+        receipt = json.loads(checkpoint.receipt_path(sync, first).read_text())
+        self.assertEqual((receipt["after"], receipt["before"], intent.exists()), (first, develop, False))
+        self.assertIn("nothing was pushed again", receipt["pushed"])
+        self.assertEqual(json.loads(checkpoint.receipt_path(sync, second).read_text())["before"], first)
+
+    @cost("tool")
+    def test_a_full_audit_reads_every_blob_again_at_a_checkpoint_too(self):
+        self.bootstrapped()
+        self.commit("first", {"lib/b.txt": "two\n", "lib/c.txt": "three\n"})
+        scan = lambda: json.loads((out := self.run_checkpoint("--rev", "@-", "--dry-run")[1])[:out.rindex("}") + 1])["scan"]
+        first, again = scan(), scan()
+        self.assertEqual((first["scanned_blobs"], again["scanned_blobs"], again["kept_verdicts"]), (first["blobs"], 0, first["blobs"]))
+        with mock.patch.dict(os.environ, {"LLM_TRACES_FULL": "1"}):  # the switch `check` and `upload` honour was passed over here
+            audited = scan()
+        self.assertEqual((audited["scanned_blobs"], audited["kept_verdicts"]), (first["blobs"], 0))
+
+    @cost("tool")
+    def test_content_that_was_not_read_is_carried_only_by_the_very_same_content(self):
+        import gzip
+        self.bootstrapped()
+        with mock.patch.object(checkpoint, "OPENED_MAX", 50_000):
+            held = self.commit("A file that opens to more than is read", {"lib/large.gz": gzip.compress(b"0" * 100_000)})
+            subprocess.run(["git", "-C", str(self.root), "push", "-q", "origin", f"{held}:refs/heads/develop"], check=True, capture_output=True)
+            self.commit("Another, in its place", {"lib/large.gz": gzip.compress(b"1" * 100_000 + TOKEN.encode())})
+            status, out, _ = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, held))
+        self.assertIn("lib/large.gz: holds compressed-beyond-scan ×1", out)
+
+
+class Opened(unittest.TestCase):
+    def test_a_gzip_that_breaks_off_gives_what_it_held_up_to_the_byte_that_is_wrong(self):
+        import gzip
+        text = os.urandom(150_000).hex().encode() + b"\nexport GH_TOKEN=" + TOKEN.encode() + b"\n"
+        whole = gzip.compress(text)
+        self.assertGreater(len(whole), 2 * checkpoint.OPENED_STEP)  # opened in several steps
+        self.assertEqual(checkpoint.opened(whole), text + b"\n")
+        self.assertEqual(checkpoint.opened(whole + gzip.compress(b"second") + b"tail"), text + b"\nsecond\ntail")
+        wrong = bytearray(whole)
+        wrong[-6] ^= 0xFF  # its check sum: `zcat` prints every byte and then complains
+        got = checkpoint.opened(bytes(wrong))
+        self.assertTrue(got.startswith(text))  # until 2026-12-02: the compressed bytes alone, with nothing of the text
+        self.assertTrue(got.endswith(bytes(wrong)))
+        damaged = bytearray(whole)
+        damaged[len(whole) // 2] ^= 0xFF  # a block in the middle
+        got = checkpoint.opened(bytes(damaged))
+        self.assertEqual(got[:len(text) // 4], text[:len(text) // 4])
+        self.assertEqual(checkpoint.opened(whole[:len(whole) // 2])[:1000], text[:1000])  # cut short: what there is of it
+        with mock.patch.object(checkpoint, "OPENED_MAX", len(text) - 1):
+            self.assertIsNone(checkpoint.opened(whole))
+            self.assertIsNone(checkpoint.opened(bytes(wrong)))
+        self.assertEqual(checkpoint.opened(b"not gzip"), b"not gzip")
+
+
 class Names(unittest.TestCase):
     def test_unsafe_names(self):
         for path in ("a/../b", "a//b", ".git/config", "a/.GIT/x", "a\\b", "a\x07b", "a/b ", "x" * 300):

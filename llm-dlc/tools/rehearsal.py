@@ -117,6 +117,7 @@ def stand_ins(s, root: Path, base: str, develop: str, tools: str) -> tuple[Path,
             _run(["git", "--git-dir", remote, "update-ref", f"refs/tags/{row['tag']}", row["object"]])
     _run(["git", "clone", "-q", "--shared", "--no-checkout", "--origin", REMOTE, remote, checkout])
     _run(["git", "-C", checkout, "checkout", "-q", "--detach", tools])
+    (checkout / ".git" / s.REHEARSAL_CHECKOUT).write_text(root.name + "\n")  # no command runs here outside this rehearsal (sync.main)
     _run([s.JJ, "git", "init", "--colocate"], cwd=checkout)
     # What counts as published is read through these two (sync.DECISIONS_PUBLISHED): the clone takes this
     # repository's, not what jj would work out for a fresh clone from the stand-in's default branch.
@@ -189,6 +190,23 @@ def environment(root: Path, ident: str) -> dict:
     return env
 
 
+def forget_repo_config(s, checkout: Path) -> None:
+    """Remove what jj keeps of the clone outside it: `jj config set --repo` writes under the user's own configuration
+    folder (`~/.config/jj/repos/ID/`), one folder a clone, and each rehearsal left one behind for a checkout that no
+    longer exists. Only a folder jj names for this clone, under that place, and never this repository's own."""
+    try:
+        if not (checkout / ".jj").is_dir():
+            return
+        ask = lambda cwd: Path(subprocess.run([s.JJ, "--ignore-working-copy", "config", "path", "--repo"], cwd=cwd, capture_output=True,
+                                              text=True, timeout=60).stdout.strip() or "/")
+        mine, own = ask(checkout), ask(s.REPO)
+        repos = Path.home() / ".config" / "jj" / "repos"
+        if mine.name == "config.toml" and mine.parent.parent == repos and mine != own and checkout.resolve() not in mine.resolve().parents:
+            shutil.rmtree(mine.parent, ignore_errors=True)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def out_of_bounds(s) -> str | None:
     """Why a writer started as a rehearsal (ITL_REHEARSAL) may not run where it is, or None. Its remote must be a
     folder on this machine, and its CDN and its private store stand-ins: the rehearsal sets all three, and the
@@ -197,10 +215,14 @@ def out_of_bounds(s) -> str | None:
     if not all(u and Path(u).is_dir() for u in urls):
         return f"a rehearsal's {REMOTE} is a folder on this machine, and this checkout's is not: nothing was done"
     try:
-        if s.cdn_folder() is None:
+        cdn = s.cdn_folder()
+        if cdn is None:
             return "a rehearsal has a folder for its CDN (LLM_TRACES_CDN), and none is set: nothing was done"
     except RuntimeError as e:
         return str(e)
+    if cdn.resolve().parent not in s.REPO.resolve().parents:
+        # The variables of a rehearsal, set where they do not belong: this checkout would be promoted to its own remote.
+        return "a rehearsal's writer runs in the clean clone its rehearsal made, and this checkout is not that clone: nothing was done"
     if not os.environ.get("ITL_ORIGINALS_STORE", "").startswith("dir:") or not os.environ.get("ITL_ORIGINALS_HOME"):
         return "a rehearsal has a private archive of its own (ITL_ORIGINALS_HOME, ITL_ORIGINALS_STORE=dir:...), and none is set: nothing was done"
     return None
@@ -308,6 +330,7 @@ def _rehearse(s, rev: str, base_rev: str | None, keep: bool) -> int:
               "result": "not run", "kept": str(root) if keep else None}
     try:
         root.mkdir(mode=0o700)
+        (root / s.REHEARSAL_MARK).write_text(ident + "\n")  # what makes its folders stand-ins a command will take (sync.cdn_folder)
     except OSError as e:
         return no(f"{root} could not be made: {e}")
     try:
@@ -352,6 +375,10 @@ def _rehearse(s, rev: str, base_rev: str | None, keep: bool) -> int:
             print(f"  work: {work.get('published', 0)} log(s) published to the stand-in, {work.get('scans', 0)} read by the scanner, 0 adopted "
                   "into a workspace, 0 manifest(s) rewritten, 0 commit(s) made, 0 merged back")
             print("  checked from outside the writer: " + "; ".join(checks))
+            if not on_develop:
+                # Said with the result, not only among the stand-ins: the stand-in's `develop` was put on the commit.
+                print(f"  not promotable yet: {head[:12]} is not on {REMOTE}'s {DEVELOP}, and `sync.py release` refuses it until a "
+                      "checkpoint has put it there. The checkpoint's own refusals were not rehearsed")
         else:
             failed = [name for name, ok in checks.items() if not ok]
             print(f"rehearsal blocked (the writer's exit was {code}): " + (record["reason"] or "see its output above")
@@ -364,4 +391,5 @@ def _rehearse(s, rev: str, base_rev: str | None, keep: bool) -> int:
             print(f"  record: {records(s) / f'{ident}.json'}" + (f"; the rehearsal's folder is kept: {root}" if keep else ""))
         finally:
             if not keep:
+                forget_repo_config(s, root / "checkout")
                 shutil.rmtree(root, ignore_errors=True)

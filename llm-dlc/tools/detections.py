@@ -32,6 +32,7 @@ import os
 import sqlite3
 import sys
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -47,12 +48,49 @@ def utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _read_sources() -> tuple[bytes, ...] | None:
+    try:
+        return tuple(source.read_bytes() for source in redactor.FINGERPRINTED)
+    except OSError:
+        return None
+
+
+# The rules and the code that applies them, as this process took them in: read when this module is imported, which
+# is when the rules are. A command scans by these to its end, whatever the files hold by then (another session in
+# the same working copy adds a rule, a jj operation updates the checkout while a commit's check runs for minutes),
+# so its results are kept under these and no others. Until 2026-12-02 the files were read again each time a cache
+# was opened, and a scan by the old rules was then filed as one by the new.
+LOADED = _read_sources()
+
+
+def rules_changed() -> bool:
+    """Whether the rules or the redactor on disk are no longer the ones this process loaded."""
+    return LOADED is None or _read_sources() != LOADED
+
+
+def loaded_fingerprint(redact) -> str:
+    """Redactor.fingerprint for the rules this process loaded: the same value for as long as the files are what
+    they were when it began, and still that value once they have changed under it."""
+    if LOADED is None:
+        raise OSError("the redaction rules could not be read when this process began")
+    h = hashlib.sha256(f"{redactor.CACHE_VERSION}\0{sys.version}\0".encode())
+    for data in LOADED:
+        h.update(data + b"\0")
+    h.update(json.dumps(redact.inputs, ensure_ascii=False).encode())
+    return h.hexdigest()
+
+
 def host_key(folder: Path) -> bytes:
-    """The key the literal set's version is hashed under: random, made once, readable by this user alone."""
+    """The key the literal set's version is hashed under: random, made once, readable by this user alone. A file
+    that holds no key (empty, cut short, not hex) is replaced: what was kept under it is not found again, and is
+    scanned again. A file that is there and could not be read just now is left as it is and the error is the
+    caller's: the store is then off for this command, and nothing kept under the key is lost to a slip."""
     path = Path(folder) / KEY
     try:
-        return bytes.fromhex(path.read_text().strip())
-    except (OSError, ValueError):
+        key = bytes.fromhex(path.read_text().strip())
+        if len(key) >= 16:
+            return key
+    except (FileNotFoundError, ValueError):
         pass
     key = os.urandom(32)
     try:
@@ -69,9 +107,11 @@ def versions(redact, folder: Path) -> tuple[str, str]:
     inputs = getattr(redact, "inputs", None)
     if inputs is None:
         return redact.fingerprint(), ""
+    if LOADED is None:
+        raise OSError("the redaction rules could not be read when this process began")
     h = hashlib.sha256(f"{redactor.CACHE_VERSION}\0{sys.version}\0".encode())
-    for source in redactor.FINGERPRINTED:
-        h.update(source.read_bytes() + b"\0")
+    for data in LOADED:  # the rules this process scans by, not what the files hold now
+        h.update(data + b"\0")
     literals = hmac.new(host_key(folder), json.dumps(inputs, ensure_ascii=False).encode(), hashlib.sha256).hexdigest()
     return h.hexdigest(), literals
 
@@ -81,7 +121,7 @@ class Detections:
 
     def __init__(self, path: Path | None, scanner: str, literals: str, trusted: bool = True) -> None:
         self.path, self.scanner, self.literals, self.trusted = path, scanner, literals, trusted
-        self.hits = self.misses = self.written = 0
+        self.hits = self.misses = self.written = self.failed = 0
         self._lock = threading.Lock()
         self._ready, self._broken = False, path is None
 
@@ -110,7 +150,16 @@ class Detections:
             db = sqlite3.connect(self.path, timeout=30, isolation_level=None)
             try:
                 if not self._ready:
-                    db.execute("PRAGMA journal_mode=WAL")
+                    for attempt in range(100):
+                        try:
+                            db.execute("PRAGMA journal_mode=WAL")
+                            break
+                        except sqlite3.OperationalError as e:
+                            # Several commands making the store at once: the mode is set under a lock sqlite does
+                            # not wait for, and a command that met it used to do without the store for its whole run.
+                            if "locked" not in str(e) or attempt == 99:
+                                raise
+                            time.sleep(0.05)
                     db.execute("""CREATE TABLE IF NOT EXISTS detections(
                         digest TEXT NOT NULL, scope TEXT NOT NULL, scanner TEXT NOT NULL, literals TEXT NOT NULL,
                         bytes INTEGER, session TEXT, found TEXT NOT NULL, at TEXT NOT NULL,
@@ -132,6 +181,7 @@ class Detections:
         with self._lock:
             db = self._connect()
             if db is None:
+                self.failed += 1
                 return []
             try:
                 if many is not None:
@@ -141,6 +191,7 @@ class Detections:
                     return []
                 return db.execute(sql, values).fetchall()
             except sqlite3.Error:
+                self.failed += 1
                 return []
             finally:
                 db.close()
@@ -163,9 +214,11 @@ class Detections:
                 if sizes is not None and sizes.get(digest) is not None and sizes[digest] != size:
                     continue
                 try:
-                    out[digest] = {"session": session, "bytes": size, **json.loads(found)}
+                    kept = json.loads(found)
                 except ValueError:
                     continue
+                if isinstance(kept, dict):  # a row that holds anything else was not scanned: it is read again and replaced
+                    out[digest] = {"session": session, "bytes": size, **kept}
         self.hits += len(out)
         self.misses += len(digests) - len(out)
         return out
@@ -189,9 +242,11 @@ class Detections:
         for digest, size, found in self._run("SELECT digest, bytes, found FROM detections WHERE session=? AND scope=? AND scanner=? "
                                              "AND literals=?", (session, scope, self.scanner, self.literals)):
             try:
-                out[digest] = {"session": session, "bytes": size, **json.loads(found)}
+                kept = json.loads(found)
             except ValueError:
                 continue
+            if isinstance(kept, dict):
+                out[digest] = {"session": session, "bytes": size, **kept}
         return out
 
     def put(self, digest: str, scope: str, found: dict, size: int | None = None, session: str | None = None) -> None:
@@ -206,15 +261,19 @@ class Detections:
                         for digest, found, size, session in rows])
         self.written += len(rows)
 
-    def forget(self, scope: str | None = None) -> int:
+    def forget(self, scope: str | None = None) -> int | None:
         """Drop every result of one exposure class, or of all of them when it is not known which a change touched:
-        each is then scanned again when it is next asked for."""
+        each is then scanned again when it is next asked for. A class is named whole (`git-blob/4/536870912`) or by
+        its name alone (`git-blob`, whatever policy and limit it was read under). None when the store could not be
+        opened or changed: nothing is known to have been dropped."""
+        failed = self.failed
         before = self.count()
         if scope is None:
             self._run("DELETE FROM detections")
         else:
-            self._run("DELETE FROM detections WHERE scope=?", (scope,))
-        return before - self.count()
+            self._run("DELETE FROM detections WHERE scope=? OR substr(scope, 1, ?)=?", (scope, len(scope) + 1, scope + "/"))
+        after = self.count()
+        return None if self.failed != failed else before - after
 
     def count(self, current: bool = False) -> int:
         rows = self._run("SELECT COUNT(*) FROM detections" + (" WHERE scanner=? AND literals=?" if current else ""),
@@ -245,7 +304,15 @@ def main(argv: list[str]) -> int:
         print(json.dumps(store.status(), indent=1))
         return 0
     if argv[:1] == ["forget"] and (len(argv) == 1 or (len(argv) == 3 and argv[1] == "--scope")):
-        dropped = store.forget(argv[2] if len(argv) == 3 else None)
+        scope = argv[2] if len(argv) == 3 else None
+        dropped = store.forget(scope)
+        if dropped is None:
+            print(f"the store ({store.path}) could not be opened or changed: nothing is known to have been dropped", file=sys.stderr)
+            return 1
+        if not dropped and scope is not None:
+            print(f"nothing is kept under {scope!r}, and nothing was dropped. The classes kept: "
+                  f"{', '.join(store.status()['scopes']) or 'none'}", file=sys.stderr)
+            return 1
         print(f"dropped {dropped:,} result(s): each is scanned again when it is next asked for")
         return 0
     print(__doc__.strip().splitlines()[-1], file=sys.stderr)

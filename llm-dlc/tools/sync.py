@@ -381,7 +381,7 @@ def personal_literals() -> tuple[list[tuple[str, str, int, str]], str]:
     pairs: list[tuple[str, str, int, str]] = []
     home, user = str(Path.home()), os.environ.get("USER") or Path.home().name
     pairs += [(home, "~", 0, "home"), (re.sub(r"[^A-Za-z0-9]", "-", home), "-home-user", 0, "home")]
-    pairs += [(h, "host", re.I, "hostname") for h in _hostnames()]
+    pairs += [(h, "host", re.I, "hostname") for h in sorted(_hostnames())]  # sorted: two names of one length kept a set's order,
     emails = {_cmd("git", "config", "--get", "user.email"), _cmd(JJ, "config", "get", "user.email")}
     try:
         config = json.loads((Path.home() / ".claude.json").read_text())
@@ -392,6 +392,7 @@ def personal_literals() -> tuple[list[tuple[str, str, int, str]], str]:
     except (OSError, ValueError):
         pass
     emails = {e.lower() for e in emails if e and not e.lower().endswith("@users.noreply.github.com")}
+    emails = sorted(emails)                                                 # which differs from one process to the next
     pairs += [(e, "user@example.com", re.I, "email") for e in emails]
     pairs += [(e.split("@")[0], "user", re.I, "email") for e in emails if len(e.split("@")[0]) >= 4]
     env = read_env(LANGFUSE_ENV)
@@ -444,6 +445,14 @@ class Redactor(redactor.Redactor):
         reviewed = {fid: e for fid, e in load_reviewed().items() if fid not in open_.get(REVIEWED.name, {})}
         allowed = {fid: e for fid, e in allowed_ids().items() if fid not in open_.get(ALLOWLIST.name, {})}
         super().__init__(personal_literals(), reviewed | allowed)
+
+    def fingerprint(self) -> str:
+        """Of the rules this process loaded (detections.LOADED), not of what the files hold when a cache is opened:
+        every cache keyed by it, and the detection store, then file a result under the rules that made it."""
+        try:
+            return detections.loaded_fingerprint(self)
+        except OSError:
+            return super().fingerprint()
 
 
 # --------------------------------------------------------------------------- transcripts
@@ -759,13 +768,16 @@ class ScanCache(redactor.ScanCache):
         scope = detections.TRACE_LOG if sid is not None else TRACE_FILE
         n = size if size is not None else None if callable(data) else len(data)
         known = self.entries.get(sha)
+        # A row that does not hold what a scan of a log keeps is no result: the log is read again and the row replaced.
+        whole = lambda e: isinstance(e.get("leaks"), dict) and isinstance(e.get("review"), dict) and isinstance(e.get("bytes"), int)
         if known is None or (n is not None and known["bytes"] != n):
-            if (entry := self.store.get(sha, scope, n)) is not None:
+            if (entry := self.store.get(sha, scope, n)) is not None and whole(entry):
                 self.entries[sha] = entry
                 perf.count("detection store hits")
             elif sid is not None:  # the session's earlier logs, wherever they were scanned: this one goes on from the longest
                 for digest, earlier in self.store.of_session(sid, scope).items():
-                    self.entries.setdefault(digest, earlier)
+                    if whole(earlier):
+                        self.entries.setdefault(digest, earlier)
         before = self.entries.get(sha)
         entry = super().hits(sid, sha, data, size)
         if entry is not before:
@@ -1088,8 +1100,10 @@ COMMIT_TEMPLATE = ('change_id ++ "\\t" ++ commit_id ++ "\\t" ++ immutable ++ "\\
                    'json(description) ++ "\\n"')
 
 
-def jj_commits(revset: str) -> list[dict]:
+def jj_commits(revset: str, must: bool = False) -> list[dict]:
     r = jj("log", "--no-graph", "-r", revset, "-T", COMMIT_TEMPLATE)
+    if must and r.returncode:
+        raise RuntimeError(f"jj: {r.stderr.strip()[:300]}")
     out = []
     for line in r.stdout.splitlines():
         cid, commit, immutable, desc = line.split("\t", 3)
@@ -2012,10 +2026,14 @@ def log_url(sid: str, sha: str) -> str:
 
 def cdn_folder() -> Path | None:
     """The folder that stands in for the CDN and its bucket (LLM_TRACES_CDN=dir:PATH), as a rehearsal of a promotion
-    sets it (rehearsal.py); None for the real ones. It is taken only together with a state folder that is not this
-    machine's own (XDG_STATE_HOME names another): what a command then records of a log, a publication fact or an
-    upload, is never read as said of the CDN. Set beside the machine's own state folder, or to anything but a
-    folder, it is refused and never passed over: whoever set it meant that nothing be published."""
+    sets it (rehearsal.py); None for the real ones. It is taken only as a rehearsal sets it, all of it: the
+    rehearsal names itself (ITL_REHEARSAL), the folder is in the folder that rehearsal made and marked, and the
+    state folder is in there too, so that what a command then records of a log, a publication fact or an upload,
+    is never read as said of the CDN. Set any other way (beside the machine's own state folder, beside any state
+    folder that is not the rehearsal's, with no rehearsal named, or to anything but a folder) it is refused and
+    never passed over: whoever set it meant that nothing be published. Until 2026-12-02 any state folder but
+    `~/.local/state` was enough, and the variables of a kept rehearsal left in a shell made `sync.py upload`
+    record a log as public that was in a folder."""
     where = os.environ.get("LLM_TRACES_CDN", "")
     if not where:
         return None
@@ -2023,8 +2041,29 @@ def cdn_folder() -> Path | None:
         raise RuntimeError("LLM_TRACES_CDN must be dir:PATH, a folder that stands in for the CDN; nothing was sent anywhere")
     if STATE.resolve() == (Path.home() / ".local" / "state" / "llm-traces").resolve():
         raise RuntimeError("LLM_TRACES_CDN names a stand-in for the CDN, and the state folder is this machine's own: what was recorded "
-                           "there would be read as published. Set XDG_STATE_HOME to a folder of the rehearsal's; nothing was sent anywhere")
-    return Path(where[4:])
+                           "there would be read as published; nothing was sent anywhere")
+    folder, named = Path(where[4:]), os.environ.get("ITL_REHEARSAL", "")
+    root = folder.resolve().parent
+    if not named or root.name != named or not (root / REHEARSAL_MARK).is_file() or root not in STATE.resolve().parents:
+        raise RuntimeError("LLM_TRACES_CDN names a stand-in for the CDN, and this is not the rehearsal it belongs to (ITL_REHEARSAL names "
+                           "a rehearsal, whose own folder holds the stand-in and the state folder): what was recorded would be read as "
+                           "published. Nothing was sent anywhere")
+    return folder
+
+
+REHEARSAL_MARK = "rehearsal"                 # a file in the folder a rehearsal made, which holds its stand-ins
+REHEARSAL_CHECKOUT = "in-the-loop-rehearsal"  # a file in the .git of a rehearsal's clean clone, naming the rehearsal
+
+
+def rehearsal_checkout() -> str | None:
+    """The rehearsal this checkout is the clean clone of, or None. Such a clone knows no remote but a folder, and
+    everything else it would write to is a stand-in only in the environment its rehearsal gave the writer: kept
+    with `--keep` and entered from an ordinary shell, a command there would reach the real CDN, this machine's
+    state folder and its archive."""
+    try:
+        return (REPO / ".git" / REHEARSAL_CHECKOUT).read_text().strip() or None
+    except OSError:
+        return None
 
 
 def real_cdn(what: str) -> None:
@@ -2296,6 +2335,7 @@ class Uploader:
             raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: it is on record as withdrawn on this machine")
         url = log_url(sid, sha)
         if remote_matches(url, sha):
+            transfers.note_public(f"{sid}/{sha}", None)  # a case raised when it served other bytes is over
             self.record.mark(sid, sha, "verified")
             return url
         path = self.where(sid, sha)
@@ -2339,6 +2379,11 @@ def upload_log(sid: str, sha: str, redact: Redactor) -> str:
 def cmd_upload(include_at: bool = False, full: bool = False) -> int:
     """Upload every log a commit points at (and subagent logs), then record the URLs: each in its
     manifest as soon as the CDN serves it, so an interrupted push keeps what it verified."""
+    try:
+        real_cdn("sync.py upload")  # a rehearsal publishes through its writer alone: an upload here would write URLs into manifests
+    except RuntimeError as e:
+        print(f"not uploaded: {e}", file=sys.stderr)
+        return 1
     failed, redact = 0, Redactor()
     full = full or full_audit([])
     # @'s log can still be replaced; upload it only when @ is about to be frozen (include_at).
@@ -2414,11 +2459,13 @@ def cloudflare(method: str, path: str, token: str, body: dict | None = None) -> 
                                  data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     perf.count("network requests Cloudflare API")
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        return json.load(e)
+    with transfers.budget().admit("cloudflare", method, write=method != "GET") as slot:  # a purge is a request like any other
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            slot.record["outcome"] = transfers.classify(status=e.code)
+            return json.load(e)
 
 
 def purge_url(url: str) -> None:
@@ -2482,10 +2529,11 @@ def cmd_unpublish(args: list[str]) -> int:
             print(f"ERROR {e}", file=sys.stderr)
             return 1
     else:
-        r = subprocess.run([NODE, str(WRANGLER), "r2", "object", "delete",
-                            f"{CDN_BUCKET}/raw-traces/{sid}/{sha}.jsonl.gz", "--remote"],
-                           cwd=CDN_DIR, capture_output=True, text=True, timeout=300,
-                           env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
+        with transfers.budget().admit("wrangler", "DELETE", write=True):
+            r = subprocess.run([NODE, str(WRANGLER), "r2", "object", "delete",
+                                f"{CDN_BUCKET}/raw-traces/{sid}/{sha}.jsonl.gz", "--remote"],
+                               cwd=CDN_DIR, capture_output=True, text=True, timeout=300,
+                               env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
         if r.returncode != 0:
             print(f"ERROR wrangler r2 object delete failed:\n{r.stdout}{r.stderr}", file=sys.stderr)
             return 1
@@ -3151,18 +3199,23 @@ def seal_transcripts(transcripts: list[Path]) -> None:
         log(traceback.format_exc())
 
 
-def judge_sealed(sid: str, logs: list[tuple[str, Path]], redact: Redactor) -> None:
-    """What the rules and the decisions in force make of each log just sealed, recorded at once as a fact
+def judge_sealed(sid: str, logs: list[tuple[str, Path]], redact: Redactor) -> dict[tuple[str, str], str]:
+    """What the rules and the decisions in force make of each log about to be sealed, recorded at once as a fact
     (promotion.record_decisions): `eligible`, `needs-a-person` or `refused`. It is the reading `check` makes at the
     end of the commit, made when the log is sealed, so a log's first decision is seconds after its sealing and not
     the length of the commit behind it (211 s on this repository's 599 sessions, on 2026-12-02). What it finds goes
     into the detection store, where that check and every later reader find it: the log is scanned once. It decides
-    nothing and authorizes nothing, and counts no finding as left out for the commit's notes."""
+    nothing and authorizes nothing, and counts no finding as left out for the commit's notes. A log that cannot be
+    read, or does not hold the content of its name, is not judged. Returns what was made of each."""
     import promotion  # llm-dlc/tools/promotion.py
-    scans, skipped, decided = ScanCache(redact, STATE / SCAN_CACHE.name), redact.skipped.copy(), {}
+    scans = ScanCache(redact, STATE / SCAN_CACHE.name, trusted=not full_audit([]))
+    skipped, decided = redact.skipped.copy(), {}
     try:
         for sha, path in logs:
-            data = decompress(path.read_bytes())
+            try:
+                data = decompress(path.read_bytes())
+            except (OSError, EOFError, gzip.BadGzipFile, zlib.error):
+                continue
             if sha256(data) != sha:
                 continue
             found = scans.hits(sid, sha, data)
@@ -3170,6 +3223,7 @@ def judge_sealed(sid: str, logs: list[tuple[str, Path]], redact: Redactor) -> No
     finally:
         redact.skipped = skipped
     promotion.record_decisions(sys.modules[__name__], decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
+    return decided
 
 
 def seal_logs(sid: str, m: dict, transcript: Path, redact: Redactor | None = None) -> int:
@@ -3185,7 +3239,13 @@ def seal_logs(sid: str, m: dict, transcript: Path, redact: Redactor | None = Non
     whose transcript is in a client's own session store, as seal_transcripts takes only such a transcript: a
     test's made-up session is none of the archive's (until 2026-12-02 this had no such condition, and a test file
     run by hand, outside the runner that switches capture off, sealed two made-up logs into this machine's
-    archive). Nothing here fails a sync: an error goes to the hook log. Returns how many were sealed."""
+    archive). A log is judged before it is sealed (judge_sealed), and one the rules in use would still change is
+    not sealed: the ordinary class is read by any agent and kept in a store of its own, and a log that holds what
+    the rules remove (one redacted under earlier rules) is a withdrawal's to keep, in the restricted class. Until
+    2026-12-02 it was sealed and uploaded first and judged afterwards. A log that cannot be sealed (its file is
+    damaged) is passed over and the session's others are sealed: one such log used to end the sealing of all that
+    came after it, at every commit. Nothing here fails a sync: an error goes to the hook log. Returns how many
+    were sealed."""
     try:
         import artifacts
         if artifacts.off() or not artifacts.transcript_key(transcript):
@@ -3195,23 +3255,31 @@ def seal_logs(sid: str, m: dict, transcript: Path, redact: Redactor | None = Non
         todo = [(sha, path) for sha, path in todo if path.exists()]
         if not todo:
             return 0
-        sealed, fresh, archive = 0, [], artifacts.Archive()
+        sealed, refused, archive = 0, 0, artifacts.Archive()
         try:
-            for sha, path in todo:
-                if archive.db.execute("SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone():
+            fresh = [(sha, path) for sha, path in todo if not archive.db.execute(
+                "SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone()]
+            made = {}
+            if fresh and redact is not None:
+                with perf.phase("judge sealed logs"):
+                    made = judge_sealed(sid, fresh, redact)
+            for sha, path in fresh:
+                if made.get((sid, sha)) == "refused":
+                    refused += 1
                     continue
-                archive.seal_log(path, sha, f"llm-dlc/traces/{sid}/logs/{sha}.jsonl.gz", session=sid,
-                                 notes={"stage": "sealed when a commit named it", "workspace": REPO.name})
+                try:
+                    archive.seal_log(path, sha, f"llm-dlc/traces/{sid}/logs/{sha}.jsonl.gz", session=sid,
+                                     notes={"stage": "sealed when a commit named it", "workspace": REPO.name})
+                except Exception:
+                    log(traceback.format_exc())
+                    continue
                 sealed += 1
-                fresh.append((sha, path))
         finally:
             archive.close()
         perf.count("trace logs sealed", sealed)
+        perf.count("trace logs not sealed: the rules in use would still change them", refused)
         if sealed:
             artifacts.kick()
-        if fresh and redact is not None:
-            with perf.phase("judge sealed logs"):
-                judge_sealed(sid, fresh, redact)
         return sealed
     except Exception:
         log(traceback.format_exc())
@@ -4929,9 +4997,14 @@ def stored_digest(checks: "CheckCache", path: Path) -> str | None:
         return entry["sha256"]
     try:
         stored = checks.snapshot(path)
-    except (OSError, EOFError, gzip.BadGzipFile):
+    except (EOFError, gzip.BadGzipFile, zlib.error):
         return "unreadable"
+    except OSError:  # there, and not to be read just now (a permission, a device): nothing is known of what it holds
+        return CANNOT_READ
     return stored[0] if stored else None
+
+
+CANNOT_READ = "cannot be read"
 
 
 def adoption(remote: bool = True) -> dict:
@@ -4972,14 +5045,20 @@ def adoption(remote: bool = True) -> dict:
     for sid, m in manifests.items():
         for sha, info in (m.get("logs") or {}).items():
             row, dest = {"session": sid, "sha256": sha}, log_path(sid, sha)
-            if info.get("withdrawn"):
+            if not re.fullmatch(r"[0-9a-f]{64}", str(sha)):
+                # A name that is not a digest names no log, and as a path it could lead to any file: a manifest merged
+                # from another line with `../../other-session/logs/...` for a key had that sound log set aside as damaged.
+                row["state"], row["invalid"] = "missing", True
+            elif info.get("withdrawn"):
                 row["state"] = "withdrawn"
             else:
                 actual = stored_digest(checks, dest)
                 if actual == sha:
                     row["state"] = "present"
                 else:
-                    if actual is not None:  # here, and not the log of its name
+                    if actual == CANNOT_READ:  # left where it is: a sound log is not set aside for a slip in reading it
+                        row["unreadable"] = str(dest.relative_to(REPO))
+                    elif actual is not None:  # here, and not the log of its name
                         aside = dest.with_name(dest.name + ".damaged")
                         os.replace(dest, aside)
                         row["damaged"] = str(aside.relative_to(REPO))
@@ -5004,7 +5083,11 @@ def adoption(remote: bool = True) -> dict:
         checks.entries = LocalCache(checks.path, checks.fingerprint).entries | checks.entries
         checks.save(keep=set(checks.entries))
     if has_jj():
-        unlisted = [(c, sid, sha) for c in jj_commits(f'(::@ ~ {LOGS_PUBLISHED}) & description(substring:"{TRAILER}:")')
+        try:
+            listed = jj_commits(f'(::@ ~ {LOGS_PUBLISHED}) & description(substring:"{TRAILER}:")', must=True)
+        except RuntimeError as e:  # no answer is not "none": a trace line with no binding would go unsaid
+            listed, out["unknown"] = [], f"the commits not yet published could not be listed ({e}): which of their trace lines have no binding here is not known"
+        unlisted = [(c, sid, sha) for c in listed
                     for sid, sha in TRAILER_RE.findall(c["description"])
                     if sha and sha not in (manifests.get(sid, {}).get("logs") or {})]
         if unlisted:
@@ -5046,7 +5129,12 @@ def adoption_problems(result: dict) -> list[str]:
     """What an adoption leaves for someone to act on, one line each, naming the exact item and where to look."""
     problems = [f"{r['session']}: log {r['sha256']} has no verified copy here, in the private archive or in any workspace of "
                 "this machine: the bytes are missing" + (f" (a damaged file was set aside as {r['damaged']})" if r.get("damaged") else "")
-                for r in result["logs"] if r["state"] == "missing"]
+                + (f" (a file is at {r['unreadable']} and could not be read: it was left as it is)" if r.get("unreadable") else "")
+                for r in result["logs"] if r["state"] == "missing" and not r.get("invalid")]
+    problems += [f"{r['session']}: its manifest names a log {r['sha256']!r}, which is not a SHA-256: it names no log, and no file was touched for it"
+                 for r in result["logs"] if r.get("invalid")]
+    if result.get("unknown"):
+        problems.append(result["unknown"])
     for u in result["unbound"]:
         owner = (f"the manifest in {', '.join(u['listed_in'])} lists it: land that line" if u["listed_in"] else
                  "no workspace's manifest lists it: the session that made the commit syncs it (`sync.py sync SESSION`) and commits")
@@ -5075,13 +5163,15 @@ def cmd_adopt_logs(args: list[str]) -> int:
         for r in result["logs"]:
             if r["state"] == "adopted":
                 print(f"{r['session']}: log {r['sha256'][:12]}, from {r['from']}" + (f" (a damaged file was set aside as {r['damaged']})" if r.get("damaged") else ""))
+            elif r.get("damaged") and r["state"] != "missing":  # a published log's copy here: said, since nothing else says it
+                print(f"{r['session']}: log {r['sha256'][:12]} is {r['state']}, and a damaged file here was set aside as {r['damaged']}")
         c = result["counts"]
         print(f"{c['present']} log(s) stored and sound, {c['adopted']} taken, {c['public']} published and not stored here, "
               f"{c['withdrawn']} withdrawn, {c['missing']} missing; {len(result['unbound'])} trace line(s) with no binding here")
         for p in problems:
             print("MISSING", p, file=sys.stderr)
     pending = [u for u in result["unbound"] if u["listed_in"]]
-    return 1 if any(r["state"] == "missing" for r in result["logs"]) or len(pending) != len(result["unbound"]) else 0
+    return 1 if any(r["state"] == "missing" for r in result["logs"]) or len(pending) != len(result["unbound"]) or result.get("unknown") else 0
 
 
 def cmd_regenerate(args: list[str]) -> int:
@@ -5341,6 +5431,10 @@ def runtime_made(desc: str) -> bool:
 
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
+    if cmd not in ("", "hook", "hook-commit", "perf") and (mine := rehearsal_checkout()) and os.environ.get("ITL_REHEARSAL") != mine:
+        print(f"sync.py: this checkout is the clean clone of the rehearsal {mine}, kept to be looked at. No command runs in it outside "
+              "that rehearsal: its remote is a stand-in, and everything else it would write to is real", file=sys.stderr)
+        return 2
     for sig in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, _terminated)
     try:

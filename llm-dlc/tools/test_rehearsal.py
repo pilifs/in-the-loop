@@ -36,7 +36,9 @@ class StandInCdn(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)
-        for p in (mock.patch.object(sync, "STATE", self.base / "state"), NO_NETWORK,
+        self.ident = "20261202T000000Z-" + "0" * 12
+        self.root = self.base / self.ident  # as a rehearsal makes it: its stand-ins and its state folder in one folder, marked
+        for p in (mock.patch.object(sync, "STATE", self.root / "state" / "llm-traces"), NO_NETWORK,
                   mock.patch.dict(os.environ, {"ITL_TRANSFERS_HOME": str(self.base / "transfers")})):
             p.start()
             self.addCleanup(p.stop)
@@ -44,15 +46,18 @@ class StandInCdn(unittest.TestCase):
         self.log.write_bytes(gzip.compress(LOG_BYTES, mtime=0))
         self.key, self.url = f"raw-traces/{SESSION}/{LOG}.jsonl.gz", sync.log_url(SESSION, LOG)
 
-    def stood_in(self, where=None):
-        return mock.patch.dict(os.environ, {"LLM_TRACES_CDN": where or f"dir:{self.base / 'cdn'}"})
+    def stood_in(self, where=None, named=True, marked=True):
+        self.root.mkdir(exist_ok=True)
+        mark = self.root / sync.REHEARSAL_MARK
+        mark.write_text(self.ident + "\n") if marked else mark.unlink(missing_ok=True)
+        return mock.patch.dict(os.environ, {"LLM_TRACES_CDN": where or f"dir:{self.root / 'cdn'}", **({"ITL_REHEARSAL": self.ident} if named else {})})
 
     def test_a_folder_takes_every_put_and_read_and_nothing_reaches_the_real_cdn(self):
         with mock.patch.dict(os.environ):
             os.environ.pop("LLM_TRACES_CDN", None)
             self.assertIsNone(sync.cdn_folder())
         with self.stood_in():
-            self.assertEqual((sync.cdn_folder(), sync.served(self.url, LOG)), (self.base / "cdn", "absent"))
+            self.assertEqual((sync.cdn_folder(), sync.served(self.url, LOG)), (self.root / "cdn", "absent"))
             sync.put_log(self.key, self.log)
             self.assertEqual((sync.served(self.url, LOG), sync.served(self.url, "0" * 64)), ("ok", "mismatch"))
             # As the bucket does: an object is created where there is none, and one that is there is never written over.
@@ -60,7 +65,7 @@ class StandInCdn(unittest.TestCase):
             other.write_bytes(gzip.compress(b"other bytes\n", mtime=0))
             sync.put_log(self.key, other)
             self.assertEqual(sync.served(self.url, LOG), "ok")
-            self.assertEqual([p.name for p in (self.base / "cdn" / "raw-traces" / SESSION).iterdir()], [f"{LOG}.jsonl.gz"])
+            self.assertEqual([p.name for p in (self.root / "cdn" / "raw-traces" / SESSION).iterdir()], [f"{LOG}.jsonl.gz"])
             # The real CDN, its bucket and its provider are refused by name, before any request is made.
             client = sync.R2Client("0" * 32, "made-up-id", "made-up-" + "value")
             for reach in (lambda: client.put(sync.CDN_BUCKET, self.key, self.log), lambda: client.delete(sync.CDN_BUCKET, self.key),
@@ -83,7 +88,46 @@ class StandInCdn(unittest.TestCase):
                 sync.served(self.url, LOG)  # nor is the real CDN asked in its place
         with self.stood_in("somewhere"), self.assertRaisesRegex(RuntimeError, "must be dir:PATH"):
             sync.put_log(self.key, self.log)
-        self.assertFalse((self.base / "cdn").exists())
+        # What an independent review found (2026-12-02): any state folder but the machine's default was enough, with no
+        # rehearsal named, so the variables of a kept rehearsal left in a shell made a real upload "publish" to a folder
+        # and record the log as public. The folder is taken only as its rehearsal sets it, all of it.
+        elsewhere = mock.patch.object(sync, "STATE", self.base / "another-state" / "llm-traces")
+        for wrong in (self.stood_in(named=False), self.stood_in(marked=False), contextlib.ExitStack()):
+            with wrong:
+                if isinstance(wrong, contextlib.ExitStack):
+                    wrong.enter_context(self.stood_in())
+                    wrong.enter_context(elsewhere)
+                with self.assertRaisesRegex(RuntimeError, "not the rehearsal it belongs to"):
+                    sync.put_log(self.key, self.log)
+                with self.assertRaisesRegex(RuntimeError, "Nothing was sent anywhere"):
+                    sync.served(self.url, LOG)
+        # Only a rehearsal's writer publishes to the stand-in: an upload there would write URLs into the manifests.
+        err = io.StringIO()
+        with self.stood_in(), contextlib.redirect_stderr(err), mock.patch.object(sync, "Redactor", side_effect=AssertionError("it went on")):
+            self.assertEqual(sync.cmd_upload(), 1)
+        self.assertIn("a folder stands in for the CDN", err.getvalue())
+
+    def test_no_command_runs_in_a_rehearsals_kept_checkout_outside_that_rehearsal(self):
+        """A kept rehearsal's clean clone has a stand-in for its remote alone: the CDN, the state folder and the archive
+        are stand-ins only in the environment its rehearsal gave the writer. Entered from an ordinary shell, `sync.py
+        release` there reached the real CDN and wrote this machine's state folder."""
+        clone = self.root / "checkout"
+        (clone / ".git").mkdir(parents=True)
+        (clone / ".git" / sync.REHEARSAL_CHECKOUT).write_text(self.ident + "\n")
+        ran = []
+        with mock.patch.object(sync, "REPO", clone), mock.patch.object(sync, "run", lambda cmd, args: ran.append(cmd) or 0), \
+                mock.patch.object(sync, "save_perf", lambda cmd: None):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual([sync.main([cmd]) for cmd in ("release", "checkpoint", "upload", "commit", "check")], [2] * 5)
+            self.assertIn(f"the clean clone of the rehearsal {self.ident}", err.getvalue())
+            with mock.patch.dict(os.environ, {"ITL_REHEARSAL": "another-rehearsal"}), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(sync.main(["release"]), 2)
+            self.assertEqual(ran, [])
+            with mock.patch.dict(os.environ, {"ITL_REHEARSAL": self.ident}):  # the writer its rehearsal started
+                self.assertEqual(sync.main(["perf"]), 0)
+            self.assertEqual(ran, ["perf"])
+        self.assertFalse((self.root / "cdn").exists())
 
 
 class Rehearsal(Promotion):
@@ -241,11 +285,25 @@ class Rehearsal(Promotion):
         self.assertFalse(rehearsal.records(sync).exists())
 
     @cost("tool")
+    def test_a_commit_that_is_not_on_develop_is_rehearsed_and_said_not_to_be_promotable_yet(self):
+        self.traced("A slice", {"lib/b.txt": "two\n"})
+        self.checkpointed()
+        self.tools()  # a commit that is not checkpointed: it is what is rehearsed here
+        status, out, err = self.rehearse("--rev", "@-")
+        self.assertEqual(status, 0, err + out)
+        # With the result, not only among the stand-ins: the promotion itself refuses this commit until it is on develop.
+        self.assertIn("not promotable yet", out)
+        self.assertFalse(self.record()["stand_ins"]["commit_is_on_the_remote_develop"])
+
+    @cost("tool")
     def test_a_writer_started_as_a_rehearsal_refuses_a_remote_that_is_not_a_folder_or_storage_that_is_real(self):
         base = self.remote_ref("main")
         self.traced("A slice", {"lib/b.txt": "two\n"})
         head = self.checkpointed()
-        stand_ins = {"ITL_REHEARSAL": "made-up", "LLM_TRACES_CDN": f"dir:{Path(self.tmp.name) / 'cdn'}"}
+        # As a rehearsal sets them: it names itself, and one folder it made and marked holds its CDN, its state and its clone.
+        made = Path(self.tmp.name)
+        (made / sync.REHEARSAL_MARK).write_text(made.name + "\n")
+        stand_ins = {"ITL_REHEARSAL": made.name, "LLM_TRACES_CDN": f"dir:{made / 'cdn'}"}
 
         def release():
             err = io.StringIO()
@@ -260,7 +318,19 @@ class Rehearsal(Promotion):
                 self.assertIn("a rehearsal has a folder for its CDN", release()[1])
             with mock.patch.dict(os.environ, {"ITL_ORIGINALS_STORE": ""}):
                 self.assertIn("a rehearsal has a private archive of its own", release()[1])
-        self.assertEqual(self.remote_ref("main"), base)
+            # The variables of a rehearsal set where they do not belong (a kept one's, left in a shell): this checkout is
+            # not that rehearsal's clone, and is not promoted to its own remote with its logs in a folder.
+            other = made / "20261202T000000Z-000000000000"
+            (other / "state").mkdir(parents=True)
+            (other / sync.REHEARSAL_MARK).write_text(other.name + "\n")
+            with mock.patch.dict(os.environ, {"ITL_REHEARSAL": other.name, "LLM_TRACES_CDN": f"dir:{other / 'cdn'}"}), \
+                    mock.patch.object(sync, "STATE", other / "state" / "llm-traces"):
+                self.assertIn("this checkout is not that clone", release()[1])
+        # And the stand-in for the CDN alone, with no rehearsal named, is the writer's to refuse before anything else.
+        with mock.patch.dict(os.environ, {"LLM_TRACES_CDN": stand_ins["LLM_TRACES_CDN"]}), mock.patch.object(promotion, "push", side_effect=AssertionError("pushed")):
+            os.environ.pop("ITL_REHEARSAL", None)
+            self.assertIn("not the rehearsal it belongs to", release()[1])
+        self.assertEqual((self.remote_ref("main"), self.puts if hasattr(self, "puts") else []), (base, []))
 
 
 if __name__ == "__main__":

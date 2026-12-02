@@ -10,6 +10,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -213,6 +214,84 @@ class Workspaces(unittest.TestCase):
             code = sync.cmd_adopt_logs(["--json", *args])
         return code, json.loads(out.getvalue()), err.getvalue()
 
+    def test_a_log_the_rules_refuse_is_not_sealed_for_any_agent_to_read_and_one_bad_log_stops_no_other(self):
+        """What an independent review found (2026-12-02): a log was sealed into the ordinary class, and uploaded, before
+        it was judged; and one log that could not be sealed ended the sealing of every log after it, at each commit."""
+        import artifacts
+        import gzip
+        import hashlib
+        import promotion
+        token = "gh" + "p_" + "Qr7" * 12
+        sound, leaking = b'{"made": "up"}\n' * 50, b'{"made": "up"}\n{"env": "GH_TOKEN=' + token.encode() + b'"}\n'
+        with self.at(self.a), mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            first = self.stored_log("session-b", b'{"an older": "snapshot"}\n')
+            sync.log_path("session-b", first).write_bytes(gzip.compress(b"damaged on disk: not the log of its name\n"))
+            m = sync.load_manifest("session-b")
+            for data in (leaking, sound):
+                sha = hashlib.sha256(data).hexdigest()
+                m["logs"][sha] = {"url": None}
+                sync.log_path("session-b", sha).write_bytes(gzip.compress(data, mtime=0))
+            own = Path.home() / ".claude" / "projects" / "made-up-project" / "session.jsonl"
+            redact = sync.Redactor()
+            self.assertEqual(sync.seal_logs("session-b", m, own, redact), 1)
+            archive = artifacts.Archive()
+            try:
+                held = [(r["kind"], r["access"], r["logical"].rsplit("/", 1)[-1].split(".")[0]) for r in archive.rows() if r["kind"] == "trace-log"]
+            finally:
+                archive.close()
+            self.assertEqual(held, [("trace-log", "ordinary", hashlib.sha256(sound).hexdigest())])
+            made = {r["digest"].split(":")[1]: r["state"] for r in promotion._read(sync, "decisions.jsonl")}
+            self.assertEqual(made, {hashlib.sha256(leaking).hexdigest(): "refused", hashlib.sha256(sound).hexdigest(): "eligible"})
+            self.assertEqual(sync.seal_logs("session-b", m, own, redact), 0)  # and nothing is sealed of them at the next commit either
+
+    def test_a_manifest_key_that_is_no_digest_touches_no_file_and_a_log_that_cannot_be_read_is_left_where_it_is(self):
+        import gzip
+        with self.at(self.a):
+            (self.a / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")
+            kept = self.stored_log("session-x", b'{"a sound": "log"}\n')
+            other = self.stored_log("session-y", b'{"another": "log"}\n')
+            m = sync.load_manifest("session-y")
+            m["logs"][f"../../session-x/logs/{kept}"] = {"url": None}  # as a manifest merged from another line could hold
+            sync.manifest_path("session-y").write_text(json.dumps(m, indent=2) + "\n")
+            code, result, err = self.adopt("--local")
+            self.assertEqual(code, 1)
+            self.assertTrue(sync.log_path("session-x", kept).exists())  # until 2026-12-02: set aside as `.damaged`
+            self.assertEqual((result["counts"]["damaged"], result["counts"]["present"]), (0, 2))
+            self.assertIn("which is not a SHA-256", " ".join(result["problems"]))
+            del m["logs"][f"../../session-x/logs/{kept}"]
+            sync.manifest_path("session-y").write_text(json.dumps(m, indent=2) + "\n")
+            # A deflate stream that breaks off is a damaged file like any other (it used to stop the command, and a
+            # landing with it); a file that is there and cannot be read just now is left as it is.
+            path = sync.log_path("session-y", other)
+            sound = path.read_bytes()
+            path.write_bytes(sound[:12] + b"\xff" * 30)
+            code, result, _ = self.adopt("--local")
+            self.assertEqual((code, result["counts"]["damaged"], path.exists()), (1, 1, False))
+            path.with_name(path.name + ".damaged").unlink()
+            path.write_bytes(sound)
+            real = sync.CheckCache.snapshot
+
+            def denied(checks, p, *args, **kwargs):
+                if p == path:
+                    raise PermissionError(13, "made up: not just now")
+                return real(checks, p, *args, **kwargs)
+            with mock.patch.object(sync.CheckCache, "snapshot", denied):
+                code, result, _ = self.adopt("--local")
+            self.assertEqual((code, result["counts"]["damaged"], path.read_bytes()), (1, 0, sound))
+            self.assertIn("could not be read: it was left as it is", " ".join(result["problems"]))
+            # No answer from jj about the commits is said, and is not "every trace line is bound".
+            real_jj = sync.jj
+
+            def no_answer(*args):
+                if "log" in args and any(sync.TRAILER in a for a in args):
+                    return subprocess.CompletedProcess(args, 1, "", "Error: made up")
+                return real_jj(*args)
+            with mock.patch.object(sync, "jj", no_answer):
+                code, result, _ = self.adopt("--local")
+            self.assertEqual(code, 1)
+            self.assertIn("could not be listed", result["unknown"])
+
     def test_a_log_sealed_at_its_commit_is_found_by_its_digest_after_its_workspace_is_deleted(self):
         import artifacts
         import gzip
@@ -244,6 +323,11 @@ class Workspaces(unittest.TestCase):
             judged = [(r["session"], r["digest"], r["state"]) for r in promotion._read(sync, "decisions.jsonl")]
             self.assertEqual(judged, [("session-b", f"sha256:{sha}", "eligible")])
             self.assertEqual(promotion.decision_lag(sync)["within_a_minute"], 1.0)
+            self.assertEqual(promotion.decision_lag(sync)["now"], {"eligible": 1})
+            as_it_was = sync.manifest_path("session-b").read_text()
+            sync.manifest_path("session-b").write_text(json.dumps({**mine, "logs": {sha: {"url": sync.log_url("session-b", sha)}}}, indent=2) + "\n")
+            self.assertEqual(promotion.decision_lag(sync)["now"], {})  # published since: nothing of it waits (it stayed in the tally)
+            sync.manifest_path("session-b").write_text(as_it_was)
             later = sync.Redactor()
             with mock.patch.object(later, "raw_hits", side_effect=AssertionError("scanned again")):
                 sync.ScanCache(later, sync.STATE / sync.SCAN_CACHE.name).hits("session-b", sha, data)
