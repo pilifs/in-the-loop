@@ -1,0 +1,266 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6",
+  "title": "Observe kafka-24425 on the original deployments after source routing",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2.3s, peak 266.0 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/02/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6.json",
+    "sha256": "dfced1a6b7770e749c1b0c21dfd2bc72a2b9be9b938fa2c2bf382aa96a53ab25",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6",
+      "title": "Observe kafka-24425 on the original deployments after source routing",
+      "description": "Read the original share-session cache from a second thread inside a genuine departure callback and again after it returns.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "case": "pr-kafka-24425-e4bbcbe228b0",
+      "batch": {
+        "id": "pr-kafka-24425-e4bbcbe228b0-genuine-leave",
+        "row": "kafka-24425",
+        "work": "9ed275f67375551dc469267522b1be0727a8b8a8d4765ba4c3b8af3bdefc77ba"
+      },
+      "submitted": {
+        "at": "2026-12-02T23:03:29+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261201-170000-java-pr-intake-2026-kafka-24425-retained-6b77278d"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "2m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Replay the registered caller and verify method origins",
+          "phase": "other",
+          "run": "python3 verification/experiments/pr-intake-routing/observe.py verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave 6b80f36ff5510e3534e421117a49016cb4f5c568adcb7cf966b54dbac58f6b1f"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/runs"
+      ]
+    }
+  },
+  "sourceCommit": "b3f92be224210ca3b2cc4af9c198d280b874c016",
+  "startedAt": "2026-12-02T23:13:10+00:00",
+  "finishedAt": "2026-12-02T23:13:23+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 499612,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 278929408,
+    "wallSeconds": 2.3,
+    "cpuSeconds": 3.6,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Replay the registered caller and verify method origins",
+      "run": "python3 verification/experiments/pr-intake-routing/observe.py verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave 6b80f36ff5510e3534e421117a49016cb4f5c568adcb7cf966b54dbac58f6b1f",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 2.286,
+      "cpuSeconds": 3.593,
+      "cpuThrottledSeconds": 0.198,
+      "peakMemoryBytes": 278929408,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-replay-the-registered-caller-a.log",
+        "lines": 6,
+        "bytes": 965,
+        "sha256": "2afd725befabe629e9ad03e5d30eca339aee5be13c6470d4e717a6cb70863bb0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent genuine-leave-last {'return': 'before=same:departing/-/1/1/2|leave=no-connection-argument|reader=same:departing/-/1/1/2|leave-return|empty=-/-/0/null/0|after=-/-/0/null/0'}",
+        "pins parent genuine-leave-with-peer {'return': 'before=same:departing/same:peer/2/2/5|leave=no-connection-argument|reader=same:departing/same:peer/2/2/5|leave-return|after=-/same:peer/1/1/3'}",
+        "pins parent genuine-leave-control {'return': 'before=same:departing/same:peer/2/2/5|after=same:departing/same:peer/2/2/5'}",
+        "pins fix genuine-leave-last {'return': 'before=same:departing/-/1/1/2|leave=departing|reader=same:departing/-/1/1/2|leave-return|empty=-/-/0/null/0|after=-/-/0/null/0'}",
+        "pins fix genuine-leave-with-peer {'return': 'before=same:departing/same:peer/2/2/5|leave=departing|reader=same:departing/same:peer/2/2/5|leave-return|after=-/same:peer/1/1/3'}",
+        "pins fix genuine-leave-control {'return': 'before=same:departing/same:peer/2/2/5|after=same:departing/same:peer/2/2/5'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/measurement.json",
+      "change": "added",
+      "bytes": 12957,
+      "sha256": "3d31f8293e91a55b0a43b2bfbe2896f8a50550b77a5e242ff164a4f668afa6c1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json",
+      "change": "added",
+      "bytes": 2515,
+      "sha256": "dee0affed33f78818432801fa47c244e6f8d317b0fb9c6c6680eca3612d90d47",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-02T23:14:17+00:00",
+    "applied": [
+      "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/measurement.json",
+      "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "df5a786528196470f8e57e8f108efceed00169aac4b45f7aae47668f4add48a5"
+  },
+  "attempt": {
+    "id": "20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6.001.84c8a1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/001-84c8a1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.5,
+  "declared": [
+    {
+      "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2
+      },
+      "producer": "20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6.001.84c8a1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 581.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 2.3
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261202T231323Z-4517251d5d5e3281",
+      "outputs": "20261202T231323Z-47473117291a27a1",
+      "diff": "20261202T231323Z-4925684a63383f89"
+    }
+  }
+}

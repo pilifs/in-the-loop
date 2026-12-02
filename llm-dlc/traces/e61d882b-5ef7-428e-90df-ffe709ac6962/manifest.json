@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-02T22:30:58.835Z",
-  "duration_seconds": 1331595,
+  "ended": "2026-12-02T23:11:33.951Z",
+  "duration_seconds": 1334030,
   "stats": {
-    "turns": 464,
-    "api_calls": 4974,
-    "tool_calls": 4362,
+    "turns": 465,
+    "api_calls": 4979,
+    "tool_calls": 4365,
     "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111353,
-      "output_tokens": 3084765,
-      "cache_read_input_tokens": 1706009583,
-      "cache_creation_input_tokens": 9741692
+      "input_tokens": 111367,
+      "output_tokens": 3089894,
+      "cache_read_input_tokens": 1707624751,
+      "cache_creation_input_tokens": 9747203
     }
   },
   "tools": {
-    "Bash": 3880,
+    "Bash": 3883,
     "SendMessage": 170,
     "Edit": 92,
     "Read": 69,
@@ -358,24 +358,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-02T22:30:58.835Z",
-      "turns": 12,
-      "api_calls": 190,
+      "ended": "2026-12-02T23:11:33.951Z",
+      "turns": 13,
+      "api_calls": 195,
       "usage": {
-        "input_tokens": 450,
-        "output_tokens": 127856,
-        "cache_read_input_tokens": 38756525,
-        "cache_creation_input_tokens": 292903
+        "input_tokens": 464,
+        "output_tokens": 132985,
+        "cache_read_input_tokens": 40371693,
+        "cache_creation_input_tokens": 298414
       },
-      "peak_context_tokens": 320764
+      "peak_context_tokens": 326275
     }
   ],
   "log": {
-    "sha256": "05c97526f805f63149f9e03bdbd1a99747f4793414ba8da1d44d7e8f62620993",
-    "bytes": 85049811,
-    "lines": 41443,
-    "gzip_bytes": 14185875,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/05c97526f805f63149f9e03bdbd1a99747f4793414ba8da1d44d7e8f62620993.jsonl.gz"
+    "sha256": "b4b3c4c3a9f4b52ca9bbd43d541253777a2fb6aa34c2625af103af622ae07250",
+    "bytes": 85129503,
+    "lines": 41486,
+    "gzip_bytes": 14199028,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/b4b3c4c3a9f4b52ca9bbd43d541253777a2fb6aa34c2625af103af622ae07250.jsonl.gz"
   },
   "subagents": [
     {
@@ -21952,6 +21952,30 @@
       "summary": "Record the revision pairs and input order of a project submission",
       "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
       "log_sha256": "05c97526f805f63149f9e03bdbd1a99747f4793414ba8da1d44d7e8f62620993"
+    },
+    {
+      "change_id": "lzmsrpnttlxlylsxswvokzszupkmmsmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261202-223200-pr-intake-routing-ti-registry-test-consum-b526006f: passed: 1 passed step(s) in 58.5s, peak 2.2 GiB (estimated 3m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "b4b3c4c3a9f4b52ca9bbd43d541253777a2fb6aa34c2625af103af622ae07250"
+    },
+    {
+      "change_id": "ywyxkpnwnlpmnuzxmoxzlzyksrrltyon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "b4b3c4c3a9f4b52ca9bbd43d541253777a2fb6aa34c2625af103af622ae07250"
+    },
+    {
+      "change_id": "qkozryxlxmzsuwlullzurlyoytrzqyml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6: passed: 1 passed step(s) in 2.3s, peak 266.0 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e: passed: 1 passed step(s) in 5.1s, peak 181.7 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "b4b3c4c3a9f4b52ca9bbd43d541253777a2fb6aa34c2625af103af622ae07250"
     }
   ],
   "logs": {
@@ -24276,6 +24300,12 @@
       "lines": 31773,
       "gzip_bytes": 10745292,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/b3568955fd45669fa3d9deecba87cd4f9a9d30573f35244fe18bd5643f0673e8.jsonl.gz"
+    },
+    "b4b3c4c3a9f4b52ca9bbd43d541253777a2fb6aa34c2625af103af622ae07250": {
+      "bytes": 85129503,
+      "lines": 41486,
+      "gzip_bytes": 14199028,
+      "url": null
     },
     "b50f0f901e456a69155ee0d16991be68454f0d64b31c91648d018c501b47583f": {
       "bytes": 75386925,
