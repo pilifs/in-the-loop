@@ -70,6 +70,9 @@ llm-dlc/
                                     (a commit's binding at its checkpoint, a log's publication, what `check` made of a
                                     log) and custody receipts; `release show`, `pilot`, `render`, and `sync.py promote
                                     --inventory`, which compares it with a promotion already made; test_promotion.py tests it
+  tools/rehearsal.py                `sync.py release rehearse --rev REV`: the same writer on this repository's own commits,
+                                    from a clean clone, with a bare repository for the remote and folders for the CDN and
+                                    the private store; nothing real is written; test_rehearsal.py tests it
   tools/transfers.py                the host's one transfer budget: admits every request of the trace and artifact tools
                                     (four in flight, two writes), measures each, names how it ended, and lists the cases
                                     that need judgment (`status`, `attention`, `report`); test_transfers.py tests it
@@ -199,6 +202,7 @@ A checkpoint is a planning snapshot of the code for someone on another machine. 
 **Move `main` only when the user asks.** That is a promotion: it publishes the logs, and a person should read them first; see *Redaction* in [`specification.md`](specification.md#redaction).
 ```bash
 python3 llm-dlc/tools/sync.py release --rev REV --dry-run   # the review view: source changes, test receipt, decisions, evidence; nothing changes
+python3 llm-dlc/tools/sync.py release rehearse --rev REV    # the whole promotion on stand-ins (a bare repository, folders for the CDN and the archive); nothing real changes
 python3 llm-dlc/tools/sync.py release --rev REV             # main becomes that commit of develop itself, and an alpha tag on it carries the record
 python3 llm-dlc/tools/sync.py release show                  # the record of the promotion that made main what it is
 python3 llm-dlc/tools/sync.py release render                # afterwards, in a workspace on develop: the pages, as an ordinary change to commit

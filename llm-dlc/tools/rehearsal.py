@@ -1,0 +1,350 @@
+"""A rehearsal of a promotion: the release writer on this repository's own commits, with a stand-in for everything
+it writes to.
+
+`python3 llm-dlc/tools/sync.py release rehearse --rev REV [--base REV] [--keep]` makes, in a folder of its own under
+~/.cache/in-the-loop/rehearsals:
+
+  a remote           a bare repository whose `main` is the base (where the real remote's `main` is, unless --base
+                     names an earlier commit) and whose `develop` holds REV. It borrows this repository's objects
+                     and copies none.
+  a clean checkout   a fresh clone of that remote and of nothing else, on the commit this checkout is on, so the
+                     tools that run are the ones committed here. It has no log, no cache and no other workspace:
+                     what the writer needs it must find by digest.
+  a state folder     with a copy of this machine's recorded facts, of its record of whose the redaction decisions
+                     are, and of its detection store: the receipts a promotion trusts.
+  a private archive  a copy of this machine's journal over an empty spool, and a store that is a folder, seeded
+                     with the logs the commits name that are not public yet, each from where the promotion would
+                     take it (the report says where).
+  a CDN              an empty folder (sync.cdn_folder).
+
+Then that checkout's own `sync.py release --rev REV` runs there, to its end: logs published, originals accounted
+for, the inventory sealed, the tag made, `main` and the tag pushed in one atomic update, the remote read back. What
+the stand-in remote, CDN and store hold afterwards is checked from outside the writer, and so is that this
+repository has no tag of it.
+
+It differs from the promotion it rehearses in what it says itself: it runs no default run (where no passed run
+covers the tree the promotion would make one first, and the rehearsal's receipt says the tests were skipped), and a
+log that only another workspace of this machine holds is handed to it through the stand-in store, since a clone
+has no other workspace.
+
+Nothing real is written, by the way it is built and not by care taken on the way: the clone knows no remote but
+the folder, its state folder, archive and transfer log are the rehearsal's own, and with a folder standing in for
+the CDN sync.py refuses every request to the real one. The one thing left outside the rehearsal's folder is a small
+record in this machine's state folder (`rehearsals/`), which `sync.py release pilot` reads. The folder itself is
+removed afterwards unless --keep.
+
+The module is given sync.py's own module object (`s`), as promotion.py is.
+"""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+import urllib.parse
+from datetime import datetime, timezone
+from pathlib import Path
+
+import checkpoint
+import promote
+import promotion
+from checkpoint import DEVELOP, MAIN, REMOTE, git, have, is_ancestor, jq
+
+SCHEMA = "itl-release-rehearsal/v1"
+REHEARSED = "promoted on the stand-ins"
+SKIPPED = "a rehearsal against stand-ins, which runs no default run"
+FACTS = ("bindings.jsonl", "publications.jsonl", "decisions.jsonl")
+# Which redaction decisions a person, or the watcher a person delegated to, is recorded as having taken on this
+# machine (sync.unrecorded_decisions, delegation.py): without them every decision not yet on `main` would look
+# like nobody's, and the rehearsal would be blocked where the promotion is not.
+DECIDED = ("person-decisions.json", "delegation.json", "watcher-decisions.jsonl", "escalations.jsonl")
+ROOM = 6 << 30  # a clean checkout of this repository is about 2.5 GB
+
+
+def home() -> Path:
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop" / "rehearsals"
+
+
+def records(s) -> Path:
+    return s.STATE / "rehearsals"
+
+
+def copy_sqlite(source: Path, dest: Path) -> bool:
+    """A consistent copy of an SQLite file others may be writing, readable by this user alone. Whether there was one."""
+    if not source.exists():
+        return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    os.close(os.open(dest, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600))
+    src = sqlite3.connect(f"file:{urllib.parse.quote(str(source))}?mode=ro", uri=True, timeout=60)
+    try:
+        dst = sqlite3.connect(dest)
+        try:
+            src.backup(dst)
+        finally:
+            dst.close()
+    finally:
+        src.close()
+    return True
+
+
+def _run(argv: list, cwd: Path | None = None, timeout: float = 900) -> str:
+    r = subprocess.run([str(a) for a in argv], cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    if r.returncode:
+        raise RuntimeError(f"`{' '.join(str(a) for a in argv[:4])} ...` failed: {(r.stderr or r.stdout).strip()[:300]}")
+    return r.stdout.strip()
+
+
+def stand_ins(s, root: Path, base: str, develop: str, tools: str) -> tuple[Path, Path]:
+    """(the bare remote, the clean checkout). The remote borrows this repository's objects; the checkout is a clone of
+    the remote alone, on the tools' commit, and knows no other remote: that is checked before anything runs in it."""
+    common = Path(git(s, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.decode().strip())
+    if not (common / "objects").is_dir():
+        raise RuntimeError(f"this repository's object store was not found ({common})")
+    remote, checkout = root / "remote.git", root / "checkout"
+    _run(["git", "init", "-q", "--bare", remote])
+    (remote / "objects" / "info" / "alternates").write_text(f"{common / 'objects'}\n")
+    for name, sha in ((MAIN, base), (DEVELOP, develop)):
+        _run(["git", "--git-dir", remote, "update-ref", f"refs/heads/{name}", sha])
+    _run(["git", "--git-dir", remote, "symbolic-ref", "HEAD", f"refs/heads/{MAIN}"])
+    for row in promotion.release_tags(s):  # the records of the promotions before the base, as a clone of the remote has them
+        if row["commit"] == base or is_ancestor(s, row["commit"], base):
+            _run(["git", "--git-dir", remote, "update-ref", f"refs/tags/{row['tag']}", row["object"]])
+    _run(["git", "clone", "-q", "--shared", "--no-checkout", "--origin", REMOTE, remote, checkout])
+    _run(["git", "-C", checkout, "checkout", "-q", "--detach", tools])
+    _run([s.JJ, "git", "init", "--colocate"], cwd=checkout)
+    # What counts as published is read through these two (sync.DECISIONS_PUBLISHED): the clone takes this
+    # repository's, not what jj would work out for a fresh clone from the stand-in's default branch.
+    for name in ('revset-aliases."trunk()"', 'revset-aliases."immutable_heads()"'):
+        if value := jq(s, "config", "get", name).stdout.strip():
+            _run([s.JJ, "--ignore-working-copy", "config", "set", "--repo", name, value], cwd=checkout)
+    urls = {_run(["git", "-C", checkout, "remote", "get-url", *flag, REMOTE]) for flag in ((), ("--push",))}
+    if _run(["git", "-C", checkout, "remote"]).split() != [REMOTE] or {Path(u).resolve() for u in urls} != {remote.resolve()}:
+        raise RuntimeError(f"the rehearsal's checkout would reach something other than its stand-in remote ({', '.join(sorted(urls))}): "
+                           "nothing was run in it")
+    return remote, checkout
+
+
+def seed(s, root: Path, base: str, head: str) -> dict:
+    """What a promotion trusts, copied: this machine's facts, its record of whose decisions the redaction decisions
+    are, its detection store, its archive's journal. And each log still to publish, put into the stand-in store
+    from where the promotion would take it."""
+    import artifacts
+    import detections
+    state = root / "state" / "llm-traces"
+    (state / "facts").mkdir(parents=True, mode=0o700)
+    seeded = {"facts": 0, "decided": 0, "detections": False, "journal": False, "logs": {}, "missing": []}
+    for kind, source, names in (("facts", promotion.facts_dir(s), FACTS), ("decided", s.STATE, DECIDED)):
+        for name in names:
+            dest = state / ("facts" if kind == "facts" else "") / name
+            try:
+                os.close(os.open(dest, os.O_CREAT | os.O_WRONLY, 0o600))
+                shutil.copyfile(source / name, dest)
+                seeded[kind] += 1
+            except FileNotFoundError:
+                dest.unlink(missing_ok=True)
+    if (s.STATE / detections.KEY).exists():
+        os.close(os.open(state / detections.KEY, os.O_CREAT | os.O_WRONLY, 0o600))
+        shutil.copyfile(s.STATE / detections.KEY, state / detections.KEY)
+        seeded["detections"] = copy_sqlite(s.STATE / detections.NAME, state / detections.NAME)
+    if not artifacts.off():
+        seeded["journal"] = copy_sqlite(artifacts.home() / "journal.sqlite", root / "originals" / "journal.sqlite")
+    doc = promotion.inventory(s, base, head, archive=False, test=None)
+    locations, bucket = promote.WorkspaceLogs(s), root / "store" / artifacts.BUCKETS["ordinary"]
+    pending = [(t["session"], t["digest"].split(":", 1)[1]) for t in doc["members"]["traces"] if t["disposition"] == "pending"]
+    for sid, sha in pending:
+        path, where = promotion.log_source(s, sid, sha, root / "seed", locations)
+        if path is None:
+            seeded["missing"].append(f"{sid}/{sha}")
+            continue
+        dest = bucket / artifacts.object_key(sha, "gzip")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, dest)
+        seeded["logs"][where.split(" (")[0]] = seeded["logs"].get(where.split(" (")[0], 0) + 1
+    seeded.update(expected=doc["expected"], pending=len(pending), traces=doc["held"]["traces"])
+    return seeded
+
+
+def environment(root: Path, ident: str) -> dict:
+    """The environment of the writer in the clean checkout: every place it writes to is the rehearsal's."""
+    env = {k: v for k, v in os.environ.items() if k not in ("ITL_ORIGINALS_OFF", "ITL_PROMOTE_WORKSPACE")}
+    env.update(XDG_STATE_HOME=str(root / "state"), ITL_ORIGINALS_HOME=str(root / "originals"), ITL_ORIGINALS_STORE=f"dir:{root / 'store'}",
+               ITL_ORIGINALS_CACHE=str(root / "originals-cache"), ITL_ORIGINALS_UPLOAD="manual", ITL_TRANSFERS_HOME=str(root / "transfers"),
+               LLM_TRACES_CDN=f"dir:{root / 'cdn'}", ITL_REHEARSAL=ident)
+    return env
+
+
+def out_of_bounds(s) -> str | None:
+    """Why a writer started as a rehearsal (ITL_REHEARSAL) may not run where it is, or None. Its remote must be a
+    folder on this machine, and its CDN and its private store stand-ins: the rehearsal sets all three, and the
+    writer does not take its word for it."""
+    urls = {git(s, "remote", "get-url", *flag, REMOTE).stdout.decode().strip() for flag in ((), ("--push",))}
+    if not all(u and Path(u).is_dir() for u in urls):
+        return f"a rehearsal's {REMOTE} is a folder on this machine, and this checkout's is not: nothing was done"
+    try:
+        if s.cdn_folder() is None:
+            return "a rehearsal has a folder for its CDN (LLM_TRACES_CDN), and none is set: nothing was done"
+    except RuntimeError as e:
+        return str(e)
+    if not os.environ.get("ITL_ORIGINALS_STORE", "").startswith("dir:") or not os.environ.get("ITL_ORIGINALS_HOME"):
+        return "a rehearsal has a private archive of its own (ITL_ORIGINALS_HOME, ITL_ORIGINALS_STORE=dir:...), and none is set: nothing was done"
+    return None
+
+
+def run_writer(s, checkout: Path, head: str, env: dict, log: Path) -> int:
+    """That checkout's own `sync.py release --rev HEAD`, to its end, its output shown as it comes and kept."""
+    argv = [sys.executable, str(checkout / "llm-dlc" / "tools" / "sync.py"), "release", "--rev", head, "--skip-tests", SKIPPED]
+    with open(log, "wb") as out:
+        proc = subprocess.Popen(argv, cwd=checkout, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        for line in proc.stdout:
+            out.write(line)
+            sys.stdout.buffer.write(b"  | " + line)
+            sys.stdout.buffer.flush()
+        return proc.wait()
+
+
+def observe(s, root: Path, remote: Path, base: str, head: str, develop: str, tag_before: str) -> tuple[dict, dict | None, dict | None]:
+    """(what was checked from outside the writer, the receipt the stand-in's tag carries, the writer's own state)."""
+    at = lambda ref: subprocess.run(["git", "--git-dir", str(remote), "rev-parse", "-q", "--verify", ref], capture_output=True, text=True).stdout.strip()
+    tag = promotion.tag_name(head)
+    message = subprocess.run(["git", "--git-dir", str(remote), "cat-file", "tag", f"refs/tags/{tag}"], capture_output=True, text=True).stdout
+    receipt = promotion.read_receipt(message)
+    state = promotion._load(root / "state" / "llm-traces" / "releases" / f"{base[:12]}-{head[:12]}.json")
+    served, wrong = 0, 0
+    for path in sorted((root / "cdn").rglob("*.jsonl.gz")):
+        try:
+            ok = hashlib.sha256(gzip.decompress(path.read_bytes())).hexdigest() == path.name.split(".", 1)[0]
+        except (OSError, EOFError, gzip.BadGzipFile):
+            ok = False
+        served, wrong = served + ok, wrong + (not ok)
+    published = ((state or {}).get("work") or {}).get("published", 0)
+    here = git(s, "rev-parse", "-q", "--verify", f"refs/tags/{tag}").stdout.decode().strip()
+    checks = {
+        f"the stand-in's {MAIN} is the commit itself": at(f"refs/heads/{MAIN}") == head,
+        "its tag is on the commit and carries the receipt of this promotion": at(f"refs/tags/{tag}^{{commit}}") == head and bool(receipt)
+        and (receipt.get("commit"), receipt.get("base")) == (head, base),
+        f"its {DEVELOP} was not written": at(f"refs/heads/{DEVELOP}") == develop,
+        "each log in the stand-in CDN holds the content of its name, and there is one for each the writer published":
+            wrong == 0 and served == published,
+        "this repository has no tag of the rehearsal": here == tag_before,
+    }
+    return checks, receipt, state
+
+
+def cmd_rehearse(s, args: list[str]) -> int:
+    keep = "--keep" in args
+    args = [a for a in args if a != "--keep"]
+    options = dict(zip(args[::2], args[1::2]))
+    if len(args) % 2 or "--rev" not in options or set(options) - {"--rev", "--base"}:
+        print("usage: sync.py release rehearse --rev REV [--base REV] [--keep]", file=sys.stderr)
+        return 2
+    real = s.jj  # no working copy is read, as in the promotion it rehearses
+    s.jj = lambda *a: real(*a) if "--ignore-working-copy" in a else real("--ignore-working-copy", *a)
+    try:
+        return _rehearse(s, options["--rev"], options.get("--base"), keep)
+    finally:
+        s.jj = real
+
+
+def _rehearse(s, rev: str, base_rev: str | None, keep: bool) -> int:
+    started = time.perf_counter()
+
+    def no(why: str) -> int:
+        print(f"not rehearsed: {why}", file=sys.stderr)
+        return 1
+    try:
+        head = checkpoint.resolve(s, rev)["commit"]
+        given = checkpoint.resolve(s, base_rev)["commit"] if base_rev else None
+    except ValueError as e:
+        return no(str(e))
+    parents = jq(s, "log", "--no-graph", "-r", "@-", "-T", 'commit_id ++ "\n"').stdout.split()
+    if len(parents) != 1:
+        return no(f"this checkout's working copy has {len(parents)} parents: the rehearsal runs the tools of the one commit a checkout is on")
+    tools = parents[0]
+    if git(s, "cat-file", "-e", f"{tools}:llm-dlc/tools/rehearsal.py").returncode:
+        return no(f"the commit this checkout is on ({tools[:12]}) has no rehearsal: it runs the tools as committed, in a clean clone")
+    try:
+        real_main, real_develop, asked = checkpoint.remote_ref(s, MAIN), checkpoint.remote_ref(s, DEVELOP), "asked of it now"
+    except RuntimeError:
+        local = lambda name: git(s, "rev-parse", "-q", "--verify", f"refs/remotes/{REMOTE}/{name}").stdout.decode().strip() or None
+        real_main, real_develop, asked = local(MAIN), local(DEVELOP), "as this repository last fetched them: it could not be read"
+    base = given or real_main
+    if base is None:
+        return no(f"{REMOTE} has no {MAIN} to rehearse from: name a base with --base")
+    if not have(s, base):
+        return no(f"this repository does not have {base[:12]}: fetch first (`jj git fetch --remote {REMOTE}`)")
+    if base == head or not is_ancestor(s, base, head):
+        return no(f"{base[:12]} is not an earlier commit of {head[:12]}'s line: there is nothing between them to promote. --base names an "
+                  "earlier one")
+    on_develop = bool(real_develop and have(s, real_develop) and (head == real_develop or is_ancestor(s, head, real_develop)))
+    develop = real_develop if on_develop else head
+    where = home()
+    if s.REPO.resolve() in (where.resolve(), *where.resolve().parents):
+        return no(f"{where} is inside this checkout: a rehearsal's folder is never there")
+    where.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if shutil.disk_usage(where).free < ROOM:
+        return no(f"{where} has under {ROOM >> 30} GB free: a clean checkout does not fit")
+    ident = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{head[:12]}"
+    root = where / ident
+    tag_before = git(s, "rev-parse", "-q", "--verify", f"refs/tags/{promotion.tag_name(head)}").stdout.decode().strip()
+    record = {"schema": SCHEMA, "id": ident, "at": promotion.utc(), "repository": promotion.repository(s), "base": base, "commit": head,
+              "stand_ins": {"develop": develop, "commit_is_on_the_remote_develop": on_develop, "tools": tools,
+                            "remote_main": real_main, "remote_develop": real_develop, "remote_read": asked},
+              "result": "not run", "kept": str(root) if keep else None}
+    try:
+        root.mkdir(mode=0o700)
+    except OSError as e:
+        return no(f"{root} could not be made: {e}")
+    try:
+        print(f"rehearsing the promotion of {head[:12]} on stand-ins in {root}: nothing here writes to {REMOTE}, the CDN, the private "
+              "archive or a workspace", flush=True)
+        try:
+            remote, checkout = stand_ins(s, root, base, develop, tools)
+            seeded = seed(s, root, base, head)
+        except (RuntimeError, OSError, sqlite3.Error, subprocess.TimeoutExpired) as e:
+            record["result"] = f"not run: {e}"[:500]
+            return no(str(e))
+        record["seeded"], record["expected"] = {k: seeded[k] for k in ("facts", "decided", "detections", "journal", "logs", "missing", "pending")}, seeded["expected"]
+        print(f"  remote: a bare repository, {MAIN} at {base[:12]} ({'as --base names it' if given else f'where {REMOTE} has it, {asked}'}), "
+              f"{DEVELOP} at {develop[:12]}"
+              + ("" if on_develop else f" ({head[:12]} is not on {REMOTE}'s {DEVELOP}: the promotion itself wants it checkpointed first)"))
+        print(f"  checkout: a clean clone on {tools[:12]}, the commit this checkout is on; what is uncommitted here is not rehearsed")
+        print(f"  seeded: {seeded['facts']} file(s) of recorded facts, {seeded['decided']} of recorded decisions, {'the' if seeded['detections'] else 'no'} detection store, "
+              f"{'the' if seeded['journal'] else 'no'} journal of the private archive; {seeded['pending']} log(s) to publish"
+              + (": " + ", ".join(f"{n} from {src}" for src, n in sorted(seeded["logs"].items())) if seeded["logs"] else "")
+              + (f"; {len(seeded['missing'])} found nowhere" if seeded["missing"] else ""), flush=True)
+        prepared = time.perf_counter()
+        code = run_writer(s, checkout, head, environment(root, ident), root / "output.log")
+        ended = time.perf_counter()
+        checks, receipt, state = observe(s, root, remote, base, head, develop, tag_before)
+        done = code == 0 and all(checks.values()) and (state or {}).get("stage") == "promoted"
+        timing = dict((state or {}).get("timing_seconds") or {})
+        timing.update(writer=round(ended - prepared, 2), stand_ins_and_seeding=round(prepared - started, 2))
+        record.update(result=REHEARSED if done else "blocked", exit=code, checks=checks, receipt=receipt, timing_seconds=timing,
+                      work=(state or {}).get("work"), stage=(state or {}).get("stage"),
+                      reason=((state or {}).get("last_failure") or {}).get("reason") if not done else None)
+        if done:
+            work = record["work"] or {}
+            print(f"rehearsed: the stand-in's {MAIN} went {base[:12]} -> {head[:12]} ({seeded['expected']['commits']} commit(s)) with the tag "
+                  f"{promotion.tag_name(head)}, in {timing.get('eligible_cut_to_main', timing['writer']):.1f} s apart from tests "
+                  f"({timing['writer']:.1f} s for the whole command, {timing['stand_ins_and_seeding']:.1f} s to make the stand-ins)")
+            print(f"  work: {work.get('published', 0)} log(s) published to the stand-in, {work.get('scans', 0)} read by the scanner, 0 adopted "
+                  "into a workspace, 0 manifest(s) rewritten, 0 commit(s) made, 0 merged back")
+            print("  checked from outside the writer: " + "; ".join(checks))
+        else:
+            failed = [name for name, ok in checks.items() if not ok]
+            print(f"rehearsal blocked (the writer's exit was {code}): " + (record["reason"] or "see its output above")
+                  + ("\n  not as a finished promotion leaves it: " + "; ".join(failed) if code == 0 and failed else ""), file=sys.stderr)
+        return 0 if done else 1
+    finally:
+        try:
+            records(s).mkdir(parents=True, exist_ok=True)
+            s.atomic_write(records(s) / f"{ident}.json", json.dumps(record, indent=1, sort_keys=True) + "\n")
+            print(f"  record: {records(s) / f'{ident}.json'}" + (f"; the rehearsal's folder is kept: {root}" if keep else ""))
+        finally:
+            if not keep:
+                shutil.rmtree(root, ignore_errors=True)

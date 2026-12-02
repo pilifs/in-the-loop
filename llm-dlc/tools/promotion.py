@@ -727,7 +727,8 @@ def review(s, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, 
 
 
 def usage() -> int:
-    print("usage: sync.py release --rev REV [--dry-run]\n       sync.py release show [REV] [--json]\n"
+    print("usage: sync.py release --rev REV [--dry-run]\n       sync.py release rehearse --rev REV [--base REV] [--keep]\n"
+          "       sync.py release show [REV] [--json]\n"
           "       sync.py release pilot [--days N] [--json]\n       sync.py release render", file=sys.stderr)
     return 2
 
@@ -739,6 +740,9 @@ def cmd_release(s, args: list[str]) -> int:
         return cmd_pilot(s, args[1:])
     if args[:1] == ["render"]:
         return cmd_render(s, args[1:])
+    if args[:1] == ["rehearse"]:
+        import rehearsal  # llm-dlc/tools/rehearsal.py: this writer on stand-ins for everything it writes to
+        return rehearsal.cmd_rehearse(s, args[1:])
     args, skipped = s.without_skip_tests(args)
     for i, a in enumerate(args):
         revision = i > 0 and args[i - 1] == "--rev"
@@ -764,6 +768,10 @@ def _release(s, rev: str, dry: bool, skipped: str | None) -> int:
     def no(why: str) -> int:
         print(f"not promoted: {why}", file=sys.stderr)
         return 1
+    if os.environ.get("ITL_REHEARSAL"):
+        import rehearsal
+        if why := rehearsal.out_of_bounds(s):
+            return no(why)
     try:
         target = checkpoint.resolve(s, rev)
         head = target["commit"]
@@ -1088,7 +1096,11 @@ def pilot(s, days: float = 7) -> dict:
     took = sorted(d["timing_seconds"]["eligible_cut_to_main"] for d in done if "eligible_cut_to_main" in (d.get("timing_seconds") or {}))
     pick = lambda q: took[min(len(took) - 1, int(q * len(took)))] if took else None
     interventions = transfers.interventions(days)
+    rehearsed = [d for p in sorted((s.STATE / "rehearsals").glob("*.json")) if (d := _load(p)) and d.get("result") == "promoted on the stand-ins"]
     return {"days": days, "custody": transfers.custody(days), "redaction": decision_lag(s, days), "transfers": transfers.report(days),
+            "rehearsals": [{"id": d["id"], "commits": (d.get("expected") or {}).get("commits"), "published": (d.get("work") or {}).get("published"),
+                            "scans": (d.get("work") or {}).get("scans"),
+                            "eligible_cut_to_main_seconds": (d.get("timing_seconds") or {}).get("eligible_cut_to_main")} for d in rehearsed],
             "cuts": {"promoted": len(done), "open": len(cuts) - len(done), "eligible_cut_to_main_seconds_p50": pick(0.5),
                      "eligible_cut_to_main_seconds_p95": pick(0.95),
                      "work": [{"id": d["id"], **(d.get("work") or {}), "gate_seconds": (d.get("timing_seconds") or {}).get("gate"),
@@ -1116,6 +1128,9 @@ def cmd_pilot(s, args: list[str]) -> int:
           f"{r.get('decided', 0):,} of {r.get('sealed', 0):,} sealed log(s); within a minute: {r.get('within_a_minute')}; now {r.get('now')}")
     print(f"  eligible cut to main: p50 {cuts['eligible_cut_to_main_seconds_p50']} s, p95 {cuts['eligible_cut_to_main_seconds_p95']} s over "
           f"{cuts['promoted']} promotion(s) of this writer ({cuts['open']} not finished), apart from the time a test run took")
+    for r in doc["rehearsals"]:
+        print(f"  rehearsed on stand-ins, {r['id']}: {r['commits']} commit(s), {r['published']} log(s) published, {r['scans']} read by the "
+              f"scanner, eligible cut to main {r['eligible_cut_to_main_seconds']} s")
     print(f"  interventions by hand: {doc['interventions']['count']} ({doc['interventions']['per_promotion']} a promotion); "
           f"{doc['interventions']['attention_now']} case(s) need judgment now")
     print("  requests, retries by cause and the peak in flight: python3 llm-dlc/tools/transfers.py report")

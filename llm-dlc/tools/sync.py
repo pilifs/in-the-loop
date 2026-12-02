@@ -87,6 +87,11 @@ Commands:
                                 prints the record of the promotion that made REV `main`, whichever writer made
                                 it; `pilot` the measurements; `render` brings a checkout's pages up to what is
                                 on record, as an ordinary change. --skip-tests REASON is the user's alone
+  sync.py release rehearse --rev REV [--base REV] [--keep]
+                                the whole promotion of REV on stand-ins it makes (rehearsal.py): a bare
+                                repository for the remote, a clean clone on this checkout's commit, folders for
+                                the CDN and the private store, a copy of this machine's facts. Nothing real is
+                                written; what the stand-ins hold afterwards is checked and reported
   sync.py promote --inventory (--rev REV [--base REV] | --of PROMOTION) [--json]
                                 the release inventory of a range (promotion.py): what Git says a promotion of REV
                                 must account for (commits, trace lines, jobs) and what holds each (a recorded
@@ -1955,7 +1960,39 @@ def log_url(sid: str, sha: str) -> str:
     return f"{CDN_BASE}/raw-traces/{sid}/{sha}.jsonl.gz"
 
 
+def cdn_folder() -> Path | None:
+    """The folder that stands in for the CDN and its bucket (LLM_TRACES_CDN=dir:PATH), as a rehearsal of a promotion
+    sets it (rehearsal.py); None for the real ones. It is taken only together with a state folder that is not this
+    machine's own (XDG_STATE_HOME names another): what a command then records of a log, a publication fact or an
+    upload, is never read as said of the CDN. Set beside the machine's own state folder, or to anything but a
+    folder, it is refused and never passed over: whoever set it meant that nothing be published."""
+    where = os.environ.get("LLM_TRACES_CDN", "")
+    if not where:
+        return None
+    if not where.startswith("dir:") or not where[4:]:
+        raise RuntimeError("LLM_TRACES_CDN must be dir:PATH, a folder that stands in for the CDN; nothing was sent anywhere")
+    if STATE.resolve() == (Path.home() / ".local" / "state" / "llm-traces").resolve():
+        raise RuntimeError("LLM_TRACES_CDN names a stand-in for the CDN, and the state folder is this machine's own: what was recorded "
+                           "there would be read as published. Set XDG_STATE_HOME to a folder of the rehearsal's; nothing was sent anywhere")
+    return Path(where[4:])
+
+
+def real_cdn(what: str) -> None:
+    """Refuse a request to the real CDN, its bucket or its provider while a folder stands in for them."""
+    if cdn_folder() is not None:
+        raise RuntimeError(f"{what}: a folder stands in for the CDN (LLM_TRACES_CDN), and nothing of a rehearsal reaches the real one")
+
+
+class NotInStandIn(FileNotFoundError):
+    """The folder that stands in for the CDN has no object under a log's name."""
+
+
 def fetch_log(url: str) -> bytes:
+    if (folder := cdn_folder()) is not None:
+        try:
+            return gzip.decompress((folder / url.removeprefix(CDN_BASE + "/")).read_bytes())
+        except FileNotFoundError:
+            raise NotInStandIn(f"the stand-in for the CDN has nothing at {url}") from None
     perf.count("network requests CDN")
     req = urllib.request.Request(url, headers={"User-Agent": "llm-traces-sync"})
     with transfers.budget().admit("cdn", "GET") as slot:  # a CDN check is a request like any other: admitted, measured
@@ -1977,6 +2014,8 @@ def served(url: str, sha: str) -> str:
         return "ok" if hashlib.sha256(fetch_log(url)).hexdigest() == sha else "mismatch"
     except urllib.error.HTTPError as e:
         return transfers.classify(e, status=e.code)
+    except NotInStandIn:
+        return "absent"
     except (EOFError, gzip.BadGzipFile, zlib.error):
         return "mismatch"
     except OSError:
@@ -2079,6 +2118,7 @@ class R2Client:
     def request(self, method: str, bucket: str, key: str, body: bytes = b"", headers: dict[str, str] | None = None,
                 timeout: float = 300) -> int:
         """The response status; raises RuntimeError for any other than 2xx (404 too, except for HEAD)."""
+        real_cdn(f"R2 {method}")
         path = "/" + urllib.parse.quote(f"{bucket}/{key}", safe="/-_.~")
         signed = self.signed_headers(method, path, headers or {}, hashlib.sha256(body).hexdigest(),
                                      datetime.now(timezone.utc))
@@ -2115,7 +2155,21 @@ class R2Client:
 
 def put_log(key: str, path: Path) -> None:
     """Put a log in R2 at key ("raw-traces/SESSION/SHA.jsonl.gz" in CDN_BUCKET): through the S3 API
-    with an R2 token, through wrangler otherwise. Raises RuntimeError if it fails."""
+    with an R2 token, through wrangler otherwise. Raises RuntimeError if it fails. In a rehearsal the bucket is a
+    folder (cdn_folder), which like the bucket creates an object only where there is none."""
+    if (folder := cdn_folder()) is not None:
+        dest = folder / key
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_name(f".{dest.name}.{os.getpid()}.{threading.get_ident()}")
+        shutil.copyfile(path, tmp)
+        try:
+            os.link(tmp, dest)
+        except FileExistsError:
+            pass
+        finally:
+            os.unlink(tmp)
+        perf.count("stand-in CDN puts")
+        return
     if R2Client.configured():
         perf.count("r2 puts")
         R2Client.from_file().put(CDN_BUCKET, key, path)
@@ -2128,6 +2182,7 @@ def put_log(key: str, path: Path) -> None:
 
 
 def wrangler_put(key: str, path: Path) -> subprocess.CompletedProcess:
+    real_cdn("wrangler r2 object put")
     perf.count("subprocess wrangler r2 put")
     with transfers.budget().admit("wrangler", "PUT", write=True, size=path.stat().st_size) as slot:
         r = subprocess.run([NODE, str(WRANGLER), "r2", "object", "put", key, "--remote",
@@ -2286,6 +2341,7 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
 
 
 def cloudflare(method: str, path: str, token: str, body: dict | None = None) -> dict:
+    real_cdn("the Cloudflare API")
     req = urllib.request.Request(f"https://api.cloudflare.com/client/v4{path}", method=method,
                                  data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
@@ -2339,6 +2395,11 @@ def cmd_unpublish(args: list[str]) -> int:
         print("usage: sync.py unpublish SESSION_ID SHA256 [--reason TEXT]", file=sys.stderr)
         return 2
     sid, sha = args
+    try:
+        real_cdn("unpublish")  # a withdrawal is of the real CDN: there is nothing of it to rehearse
+    except RuntimeError as e:
+        print(f"ERROR {e}", file=sys.stderr)
+        return 1
     if reason:
         try:
             occurrence = withdrawal_occurrence(sid, sha)

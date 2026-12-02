@@ -86,7 +86,18 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   it; it makes no commit and merges nothing back ([`specification.md`](specification.md#promotions)). It is the
   user's to ask for, like every promotion, and it is on trial: its tags are `promotion-alpha/<commit>`. What an
   agent may run without asking is what changes nothing: `sync.py release --rev REV --dry-run` (the review view
-  and what would block), `release show [REV]`, `release pilot`, and `promote --inventory`. Rules of practice:
+  and what would block), `release rehearse --rev REV` (the whole promotion on stand-ins), `release show [REV]`,
+  `release pilot`, and `promote --inventory`. Rules of practice:
+  - Rehearse a cut before the first promotions with this writer, and after a change to it: `sync.py release
+    rehearse --rev REV` promotes `REV` on a bare repository, a folder for the CDN and a folder for the private
+    store, from a clean clone on the commit your checkout is on, and says what it published, scanned and took
+    from where. It needs about 3 GB under `~/.cache/in-the-loop/rehearsals/` for a minute and removes it;
+    `--keep` leaves the stand-ins to look at, and they are then yours to remove. `--base REV` rehearses a range
+    that was already promoted. It runs the tools as committed (`@-`), never what is uncommitted, and no default
+    run. A rehearsal that is blocked is telling you what the promotion would say.
+  - `LLM_TRACES_CDN=dir:PATH` is the rehearsal's, not a switch for ordinary use: `sync.py` takes it only with
+    `XDG_STATE_HOME` pointing somewhere else too, and refuses to run with it beside the machine's own state
+    folder. Don't set it by hand to "try an upload": what was recorded would say a log is public.
   - Read the dry run before a promotion is asked for. A log it lists as missing is in no workspace, not in the
     archive's spool and not verified in the store: the session's owner seals it again (`sync.py sync SID` where
     its transcript is, then a commit), or a person withdraws it. Don't copy a log between workspaces by hand:
