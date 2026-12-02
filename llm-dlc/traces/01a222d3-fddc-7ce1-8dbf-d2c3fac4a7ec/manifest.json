@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-02T09:46:30.139Z",
-  "duration_seconds": 324040,
+  "ended": "2026-12-02T11:07:10.468Z",
+  "duration_seconds": 328880,
   "stats": {
-    "turns": 34,
-    "api_calls": 891,
-    "tool_calls": 1670,
+    "turns": 36,
+    "api_calls": 933,
+    "tool_calls": 1744,
     "tool_errors": 36,
     "compactions": 2,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 2652684,
-      "output_tokens": 338741,
-      "cache_read_input_tokens": 260961664,
+      "input_tokens": 2711262,
+      "output_tokens": 345206,
+      "cache_read_input_tokens": 264604672,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 793,
-    "exec": 790,
-    "wait": 63,
+    "Bash": 827,
+    "exec": 824,
+    "wait": 69,
     "apply_patch": 21,
     "send_message_to_user_async": 3
   },
@@ -87,24 +87,24 @@
     {
       "index": 2,
       "started": "2026-12-02T09:35:09.689Z",
-      "ended": "2026-12-02T09:46:30.139Z",
-      "turns": 0,
-      "api_calls": 29,
+      "ended": "2026-12-02T11:07:10.468Z",
+      "turns": 2,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 29217,
-        "output_tokens": 2572,
-        "cache_read_input_tokens": 1102208,
+        "input_tokens": 87795,
+        "output_tokens": 9037,
+        "cache_read_input_tokens": 4745216,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 43262
+      "peak_context_tokens": 105434
     }
   ],
   "log": {
-    "sha256": "487e4653871679f3539eea5ad6b5e1446c98d6e140558026376373e2453b2a78",
-    "bytes": 12404452,
-    "lines": 6339,
-    "gzip_bytes": 2289820,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/487e4653871679f3539eea5ad6b5e1446c98d6e140558026376373e2453b2a78.jsonl.gz"
+    "sha256": "b4fe23411541e8dbcff497ccd713beadf84f367b109d366a04c85324d5219ee9",
+    "bytes": 13018144,
+    "lines": 6598,
+    "gzip_bytes": 2403925,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b4fe23411541e8dbcff497ccd713beadf84f367b109d366a04c85324d5219ee9.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1446,8 +1446,8 @@
     },
     {
       "change_id": "wzywvsstwkroszsvzsuwpxrtsvspwxpk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "138558f870c4faf82a36366d1ed0e4a2f2abd0b6",
+      "immutable": true,
       "summary": "Preserve fully redacted signed-URL parameters",
       "body": "Policy 9 recognizes a complete redaction marker as the whole value of a signed query parameter. The scanner and the redactor use the same boundary, so trailing value bytes still trigger both. This lets the uploader read historical logs already scrubbed by the environment-secret rule.\n\nBoth affected historical logs matched their recorded digests and had zero leak hits under policy 9. All 16 selected suites passed. The full stamp completed and proposed one auth-header finding for human review.",
       "log_sha256": "de533805b10faa4e1f686b67bc905192b4c7d71f931b166e1c6b6ee6fa664fe5"
@@ -1512,12 +1512,6 @@
       "bytes": 5796762,
       "lines": 2834,
       "gzip_bytes": 1064014,
-      "url": null
-    },
-    "487e4653871679f3539eea5ad6b5e1446c98d6e140558026376373e2453b2a78": {
-      "bytes": 12404452,
-      "lines": 6339,
-      "gzip_bytes": 2289820,
       "url": null
     },
     "49a9a13ae61567c47bea4ece81d617a140f9c3945e5e764a59e67fcb1a32df3f": {
@@ -1686,6 +1680,12 @@
       "bytes": 10539609,
       "lines": 5291,
       "gzip_bytes": 1941557,
+      "url": null
+    },
+    "b4fe23411541e8dbcff497ccd713beadf84f367b109d366a04c85324d5219ee9": {
+      "bytes": 13018144,
+      "lines": 6598,
+      "gzip_bytes": 2403925,
       "url": null
     },
     "b8dc5a24526ee71d35952ec8fea4a5c9d423b291e19b0e2351ce82970d5ab03c": {
