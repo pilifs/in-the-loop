@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-02T11:49:01.183Z",
-  "duration_seconds": 1293078,
+  "ended": "2026-12-02T11:58:42.866Z",
+  "duration_seconds": 1293659,
   "stats": {
-    "turns": 458,
-    "api_calls": 4838,
-    "tool_calls": 4251,
+    "turns": 459,
+    "api_calls": 4850,
+    "tool_calls": 4262,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111019,
-      "output_tokens": 2995221,
-      "cache_read_input_tokens": 1673470954,
-      "cache_creation_input_tokens": 9577335
+      "input_tokens": 111047,
+      "output_tokens": 3005951,
+      "cache_read_input_tokens": 1675430110,
+      "cache_creation_input_tokens": 9595787
     }
   },
   "tools": {
-    "Bash": 3777,
-    "SendMessage": 168,
+    "Bash": 3786,
+    "SendMessage": 169,
     "Edit": 92,
     "Read": 69,
-    "Write": 50,
+    "Write": 51,
     "ToolSearch": 30,
     "CronCreate": 11,
     "AskUserQuestion": 10,
@@ -52,6 +52,7 @@
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/chrome-for-testing.apparmor",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/mcp_smoke.py",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/spring-setup-watch.md",
+    "llm-dlc/loops/domain-prompt-aspirational-product.md",
     "llm-dlc/loops/domain-prompt-promotion-design.md",
     "llm-dlc/loops/guided-java-pr-calibration-10-brief.md",
     "llm-dlc/loops/verification-intake-fast-follow-10-brief.md",
@@ -355,24 +356,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-02T11:49:01.183Z",
-      "turns": 6,
-      "api_calls": 54,
+      "ended": "2026-12-02T11:58:42.866Z",
+      "turns": 7,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 38312,
-        "cache_read_input_tokens": 6217896,
-        "cache_creation_input_tokens": 128546
+        "input_tokens": 144,
+        "output_tokens": 49042,
+        "cache_read_input_tokens": 8177052,
+        "cache_creation_input_tokens": 146998
       },
-      "peak_context_tokens": 155908
+      "peak_context_tokens": 174360
     }
   ],
   "log": {
-    "sha256": "51eb841e94db9d4a3d949f40e9ceb7996ad5b48b93542db1735c6b402c00fc1f",
-    "bytes": 83388348,
-    "lines": 40372,
-    "gzip_bytes": 13949757,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/51eb841e94db9d4a3d949f40e9ceb7996ad5b48b93542db1735c6b402c00fc1f.jsonl.gz"
+    "sha256": "75e8ad510fa1a980bf786673a33b4254fb2063a8c9f8d74cc4701802c7c689b5",
+    "bytes": 83554402,
+    "lines": 40471,
+    "gzip_bytes": 13974058,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/75e8ad510fa1a980bf786673a33b4254fb2063a8c9f8d74cc4701802c7c689b5.jsonl.gz"
   },
   "subagents": [
     {
@@ -21592,11 +21593,19 @@
     },
     {
       "change_id": "uvlmkmwmquwyuzqtwlvqrvvykzxuxwuu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9f8d47196ba419590c07a3c03d852bc62c79d68b",
+      "immutable": true,
       "summary": "Record the user's decisions in the promotion design proposal (in-the-loop-promotion-design)",
       "body": "The user decided the proposal's open questions before its run (2026-12-02): all three increments, with an alpha release tag and the new writer tested against stand-ins only; main becomes the selected develop commit now, documents updated with the code; the redaction detection cache is built while the policy changes are only proposed as a finding; one shared transfer budget for the host; and no agent runs the scheduler, with the exceptions reaching the watcher. Added as a section after the proposal's decision request, identically in the analysis copy the run's prompt names and in llm-dlc/loops/; verified with diff that the two copies match.",
       "log_sha256": "51eb841e94db9d4a3d949f40e9ceb7996ad5b48b93542db1735c6b402c00fc1f"
+    },
+    {
+      "change_id": "mymptmqwsomxylssyqrpwmurvxysrppr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add the domain prompt template aspirational-product for the queued briefs",
+      "body": "The user's texts of 2026-12-02 for the four briefs queued after in-the-loop-promotion-design (entries 44 to 47): the default aspirational texts without the sentence about the last few runs having gone well, which the user wants kept for briefs that prove pull requests but not for product briefs, where it suggests that fewer changes may be needed. The default template is unchanged; each queued entry takes the new one with prompt=aspirational-product. Verified by rendering both texts with single_run.setup_texts for entry 44's brief.",
+      "log_sha256": "75e8ad510fa1a980bf786673a33b4254fb2063a8c9f8d74cc4701802c7c689b5"
     }
   ],
   "logs": {
@@ -23039,6 +23048,12 @@
       "lines": 13265,
       "gzip_bytes": 5650284,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/756c8728968487285876f725aec08f62de5be3aebcf6f3f8d5c8b2a9f4b9f50c.jsonl.gz"
+    },
+    "75e8ad510fa1a980bf786673a33b4254fb2063a8c9f8d74cc4701802c7c689b5": {
+      "bytes": 83554402,
+      "lines": 40471,
+      "gzip_bytes": 13974058,
+      "url": null
     },
     "75f22066743df7688bc26e2274b89ad802783a16ff3111dede7b2f4b1a08a8f0": {
       "bytes": 47769426,
