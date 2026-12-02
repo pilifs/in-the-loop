@@ -541,9 +541,96 @@
     "maintainerQuestions": 0,
     "freshMeasurements": 5
   },
+  "linkedCallers": [
+    {
+      "registration": "callers/bootstrap-lookup/public/comparison.json",
+      "request": "callers/bootstrap-lookup/observation-request.json",
+      "scope": "Identify the caught bootstrap lookup exception at Guava’s original getJla call on the exact observation JDK.",
+      "attempts": [
+        {
+          "job": "20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e",
+          "state": "recorded-elsewhere",
+          "status": "passed",
+          "sourceCommit": "b3f92be224210ca3b2cc4af9c198d280b874c016",
+          "receiptSha256": "b5af66bbfcca29f3f711f1a8a0aaf0ced22f4cf4490064b500d613df015bfdfb",
+          "wallSeconds": 5.1,
+          "evidence": "callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/measurement.json"
+        }
+      ],
+      "questions": [
+        {
+          "id": "bootstrap-lookup-outcome",
+          "role": "Narrower obligation",
+          "subjectId": "subject-ea87e2cf6048",
+          "parentQuestions": [
+            "q1",
+            "bounded-chains"
+          ],
+          "domain": "Stock Temurin 17.0.10+7, ordinary bootstrap image, fresh platform-parented Guava loader, two successive public calls on one exception chain. Repeat the values in a second fresh loader with JDK Flight Recorder active.",
+          "statement": "The parent records the missing sun.misc.SharedSecrets during getRootCause. Landed records it during the first lazyStackTraceIsLazy instead. Each returns the identical terminal object and then false, both with and without the recorder.",
+          "basis": "The pinned implementations call Class.forName with initializing disabled and a null loader. The runtime image and actual bootstrap lookup have an independent positive and negative control.",
+          "falsifier": "The named exception is missing, comes from a different method or call, occurs twice, or the public values differ from either registered execution.",
+          "evidenceClass": "finite original JVM",
+          "control": "bootstrap-image-control",
+          "expected": {
+            "parent": {
+              "return": "root=true|lazy=false|root=true@com.google.common.base.Throwables#getJla|lazy=false@"
+            },
+            "fix": {
+              "return": "root=true|lazy=false|root=true@|lazy=false@com.google.common.base.Throwables$JlaHolder#getJla"
+            }
+          },
+          "limitation": "The evidence identifies the reflective failure on one runtime. The strict bounded identity claim still requires the checker to justify the initialization semantics.",
+          "observed": {
+            "parent": {
+              "return": "root=true|lazy=false|root=true@com.google.common.base.Throwables#getJla|lazy=false@"
+            },
+            "fix": {
+              "return": "root=true|lazy=false|root=true@|lazy=false@com.google.common.base.Throwables$JlaHolder#getJla"
+            }
+          },
+          "receipt": "callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json",
+          "verdict": "established",
+          "firstOperation": null
+        },
+        {
+          "id": "bootstrap-image-control",
+          "role": "Control",
+          "subjectId": "subject-ea87e2cf6048",
+          "parentQuestions": [],
+          "domain": "Fresh original JVM on each pin, using its boot module image and explicit null loader.",
+          "statement": "The bootstrap loader defines String, and only java.base contains that resource. No system module contains the legacy class. Direct lookup raises ClassNotFoundException and its recorded stack identifies the control.",
+          "basis": "The installed image and a direct JDK caller provide independent evidence of presence, absence, the selected loader and the recorder’s ability to see a caught exception.",
+          "falsifier": "Either class originates elsewhere, image and live lookup disagree, or the caught exception cannot be attributed to the direct control.",
+          "evidenceClass": "finite original JVM",
+          "control": "bootstrap-image-control",
+          "expected": {
+            "parent": {
+              "return": "bootstrapString=true|legacy=ClassNotFoundException|modules=[java.base]/[]@PublicCaller#bootstrapControl"
+            },
+            "fix": {
+              "return": "bootstrapString=true|legacy=ClassNotFoundException|modules=[java.base]/[]@PublicCaller#bootstrapControl"
+            }
+          },
+          "limitation": "This control establishes the lookup only for the image and startup settings registered here.",
+          "observed": {
+            "parent": {
+              "return": "bootstrapString=true|legacy=ClassNotFoundException|modules=[java.base]/[]@PublicCaller#bootstrapControl"
+            },
+            "fix": {
+              "return": "bootstrapString=true|legacy=ClassNotFoundException|modules=[java.base]/[]@PublicCaller#bootstrapControl"
+            }
+          },
+          "receipt": "callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json",
+          "verdict": "established",
+          "firstOperation": null
+        }
+      ]
+    }
+  ],
   "planSha256": "7f10a65eac5a8305444967b95c509bcb4dfad288029913b0bd85464ed8152d9b",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "069bfbc93026b8966de4c351d15f43af07635e7f4556faeea02cf40ac261c336"
+    "sha256": "81869bc6f95409b28db43e37f4113bbff9d5132ae04a53a5991e5bc2c51d882a"
   }
 }

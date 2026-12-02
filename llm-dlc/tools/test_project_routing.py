@@ -35,7 +35,7 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 class Routes(unittest.TestCase):
     def test_linked_caller_registers_a_distinct_control_and_parent_on_its_pinned_subject(self):
-        from project_observations import linked_questions
+        from project_observations import linked_questions, linked_verdicts
         plan = {"claims": [{"id": "owner", "subjectId": "runtime"}]}
         route = {"rows": [{"id": "runtime", "decision": "build-proof"}]}
         row = {"id": "snapshot", "role": "Narrower obligation", "subjectId": "runtime", "parentQuestions": ["owner"],
@@ -46,6 +46,20 @@ class Routes(unittest.TestCase):
         comparison = {"schema": "public-comparison/v1", "source": URL,
                       "revisions": {"parent": PAIR["before"], "fix": PAIR["after"]}, "questions": [row, control]}
         self.assertEqual(set(linked_questions(comparison, PAIR, plan, route)), {"snapshot", "quiet"})
+        questions = linked_questions(comparison, PAIR, plan, route)
+        outcomes = {(ident, side): {"return": "present"} for ident in questions for side in ("parent", "fix")}
+        def verdict(changes):
+            actual = {k: v for k, v in {**outcomes, **changes}.items() if v is not None}
+            return linked_verdicts(questions, actual, receipt="observations.json")[0]
+        self.assertEqual(verdict({})["verdict"], "established")
+        self.assertEqual(verdict({("snapshot", "fix"): {"return": "absent"}})["verdict"], "refuted")
+        for changes, reason in (({("snapshot", "parent"): None}, "side"), ({("quiet", "fix"): None}, "control"),
+                                ({("quiet", "fix"): {"return": "changed"}}, "control"),
+                                ({("snapshot", "parent"): {"throws": "java.lang.LinkageError"}}, "exception")):
+            observed = verdict(changes)
+            self.assertEqual(observed["verdict"], "open")
+            self.assertIn(reason, observed["firstOperation"])
+            self.assertEqual(observed["parentQuestions"], ["owner"])
         for change in ({"id": "owner"}, {"parentQuestions": []}, {"parentQuestions": ["missing"]},
                        {"args": ["idle"]}, {"expected": {"fix": {"return": "present"}}},
                        {"subjectId": "other"}, {"control": "snapshot"}):

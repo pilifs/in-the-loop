@@ -238,6 +238,16 @@ def main():
     costs["bytecodeInspectionAttempts"] = len(inspection_attempts)
     costs["bytecodeInspectionWallSeconds"] = sum(a.get("wallSeconds") or 0 for a in inspection_attempts.values())
     costs["heldOutPackagingAttempts"] = packaged_test["attempts"]
+    linked_trials = totals.get("linkedCallerAttempts", [])
+    costs["linkedCallerAttempts"] = len(linked_trials)
+    costs["linkedCallerWallSeconds"] = sum(a.get("wallSeconds") or 0 for a in linked_trials)
+    costs["linkedCallerStates"] = dict(Counter(a.get("status", a["state"]) for a in linked_trials))
+    result["linkedCallerEvidence"] = [{
+        "id": q["id"], "case": q["case"], "originalQuestions": q["parentQuestions"],
+        "before": link(ROOT / q["case"] / "plan.json"), "registration": link(ROOT / q["case"] / q["registration"]),
+        "receipt": link(ROOT / q["case"] / q["receipt"]) if q["receipt"] else None,
+        "population": q["role"], "verdict": q["verdict"], "values": q["observed"], "firstOperation": q["firstOperation"]
+    } for q in totals.get("linkedCallerQuestions", [])]
     for check in inspections:
         if not check.get("receipt"):
             continue
@@ -263,6 +273,12 @@ def main():
                 or {r["id"]:r["status"] for r in inspections} != {"landed-word-read-guard":"established",
                                                                   "disconnect-monitor-admission":"unsupported"}):
             raise SystemExit("The current measurement jobs or registered controls still require attention.")
+        expected = {"genuine-leave-last", "genuine-leave-with-peer", "genuine-leave-control",
+                    "bootstrap-lookup-outcome", "bootstrap-image-control"}
+        if ({q["id"] for q in result["linkedCallerEvidence"]} != expected
+                or any(q["verdict"] not in ("established", "refuted") or not q["receipt"] or
+                       set(q["values"]) != {"parent", "fix"} for q in result["linkedCallerEvidence"])):
+            raise SystemExit("The linked original-JVM questions or controls remain open.")
     write(HERE/"results.json",result)
     render(result)
     print(json.dumps({"originals":len(members),"historical":totals["populations"],"fresh":costs["freshCallerStates"],
@@ -287,7 +303,7 @@ def render(data):
         lines.append(f"| [{repo_name} #{number}]({href(r['review'])}) | {', '.join(r['subjects'])} | {r['primary']} | {r['freshMatched']} |")
     lines += ["", "Seventeen of the 43 established original predictions concern the repository test, documented contract, published test library or CI configuration. The remaining 26 concern finite product behavior.", "", "Of 47 original questions, 43 were established on their registered finite histories and four remain open. Of six additional questions, five were established and one remains open. Each of the ten general obligations stays open. The strict product-proof count is one landed side, zero parent sides and zero paired proofs.","",
               f"The seven caller jobs matched {sum(r['freshMatched'] for r in data['originals'])} registered histories, including their unchanged controls. Across {costs['freshCallerAttempts']} attempts, {costs['freshCallerStates'].get('failed',0)} failed. Their summed measured execution time was {costs['freshCallerWallSeconds']:.1f} seconds. The original 18 attempts include five historical failures.","",
-              "Kafka #24425 retains four open questions about ownership, accounting and notification. The original JVM evidence covers completed operations. The concurrency capability objective remains incomplete.",""]
+              "Kafka #24425 retains four open questions about replacement ownership, intermediate partition accounting during replacement, exceptional notification and generation-bound record ownership. The original recorder covered completed operations. The concurrent replacement objective remains incomplete.",""]
     for check in data["accounting"]["additionalInspections"]:
         if not check.get("receipt"):
             continue
@@ -320,6 +336,19 @@ def render(data):
               "The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.","",
               "Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. "
               "The retained strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The parent still stops at the three-argument Class.forName in Throwables.getJla.",""]
+    lines += ["## New observations inside the original calls", "",
+              "Each child ran on the same two deployments as its wider question. Its registration identifies the inputs, expected values, falsifier and independent control.", ""]
+    for q in data["accounting"].get("linkedCallerQuestions", []):
+        parent_ids = ", ".join(q["parentQuestions"]) or "independent control"
+        lines += [f"**{q['id']} · {q['verdict']}** ({parent_ids}). {q['statement']}" if q["verdict"] == "established"
+                  else f"**{q['id']} · {q['verdict']}** ({parent_ids}). Registered prediction · {q['statement']}", ""]
+        if q["receipt"]:
+            lines += [f"[Both original JVM observations]({os.path.relpath(ROOT / q['case'] / q['receipt'], repo)})", ""]
+        if q["firstOperation"]:
+            lines += [f"First stop — {q['firstOperation']}.", ""]
+    lines += [f"The linked callers used {costs['linkedCallerAttempts']} job attempts and "
+              f"{costs['linkedCallerWallSeconds']:.1f} seconds of measured execution time. "
+              "These observations have their own question and control counts in the result index.", ""]
     t=data["tika"]
     lines += ["## Held-out mixed change and controls","",f"Tika #3543 has primary status **{t['primary']}**. Its registered caller separately reads the packaged MIME registry, calls OPCPackageDetector on the original 3MF fixture, and checks an independent ZIP control. ZipParser metadata is still open. "
               f"[Tika review]({href(t['review'])})","",

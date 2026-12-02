@@ -689,7 +689,8 @@ def publish_current(root, pair, view):
         prior = load(directory / "review.json") if (directory / "review.json").is_file() else {}
         if prior.get("planSha256") == review["planSha256"] and prior.get("assessment") == review["assessment"]:
             def attempts(report):
-                return report.get("attempts", []) + report.get("bytecodeInspection", {}).get("attempts", [])
+                return (report.get("attempts", []) + report.get("bytecodeInspection", {}).get("attempts", [])
+                        + [a for group in report.get("linkedCallers", []) for a in group["attempts"]])
             current = {a["job"]: a.get("receiptSha256") for a in attempts(review)}
             if any(a.get("receiptSha256") and current.get(a["job"]) != a["receiptSha256"] for a in attempts(prior)):
                 raise Problem("the collector view predates a published receipt for this assessment")

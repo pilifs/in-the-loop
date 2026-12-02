@@ -1,0 +1,51 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "faaf64fdcae601858c91b9d2a61b3dda5a7a93057f51902b33551928b8a0b41d",
+  "runtimeSha256": "887cc849c7f683adf865af4024d42a061da7bdbdf0d9ff260f3461479737e14a",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "03728042132988326cac0f06f4c1631d7c2010fc9ca57d264b945d93ad302e0e"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "f9fee90d1273c87b59c0473286d5774a8b94c0c5b458e4125529a21a11d232d9",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "bootstrap-lookup-outcome",
+          "outcome": {
+            "return": "root=true|lazy=false|root=true@com.google.common.base.Throwables#getJla|lazy=false@"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "bootstrap-image-control",
+          "outcome": {
+            "return": "bootstrapString=true|legacy=ClassNotFoundException|modules=[java.base]/[]@PublicCaller#bootstrapControl"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "bootstrap-lookup-outcome",
+          "outcome": {
+            "return": "root=true|lazy=false|root=true@|lazy=false@com.google.common.base.Throwables$JlaHolder#getJla"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "bootstrap-image-control",
+          "outcome": {
+            "return": "bootstrapString=true|legacy=ClassNotFoundException|modules=[java.base]/[]@PublicCaller#bootstrapControl"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

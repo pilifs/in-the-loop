@@ -8,6 +8,27 @@ Defer the legacy stack-trace lookup until its public API is used
 |---|---|---|
 | shipped-runtime | callers of the shipped API | original-jvm |
 
+Identify the caught bootstrap lookup exception at Guava’s original getJla call on the exact observation JDK.
+
+| Linked question | Scope | Original JVM verdict |
+|---|---|---|
+| bootstrap-lookup-outcome | q1, bounded-chains | [established](callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json) |
+| bootstrap-image-control | independent control | [established](callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json) |
+
+**bootstrap-lookup-outcome** · The parent records the missing sun.misc.SharedSecrets during getRootCause. Landed records it during the first lazyStackTraceIsLazy instead. Each returns the identical terminal object and then false, both with and without the recorder.
+
+Stock Temurin 17.0.10+7, ordinary bootstrap image, fresh platform-parented Guava loader, two successive public calls on one exception chain. Repeat the values in a second fresh loader with JDK Flight Recorder active.
+
+The evidence identifies the reflective failure on one runtime. The strict bounded identity claim still requires the checker to justify the initialization semantics.
+
+**bootstrap-image-control** · The bootstrap loader defines String, and only java.base contains that resource. No system module contains the legacy class. Direct lookup raises ClassNotFoundException and its recorded stack identifies the control.
+
+Fresh original JVM on each pin, using its boot module image and explicit null loader.
+
+This control establishes the lookup only for the image and startup settings registered here.
+
+[Registered predictions and controls](callers/bootstrap-lookup/public/comparison.json) · [Environment and inputs](callers/bootstrap-lookup/observation-request.json)
+
 Both return R by identity then false. Parent lookup counts per call are [1,0]. Landed counts are [0,1].
 
 - parent · `{"return": "root=true@1|lazy=false@0"}`. [Original observation](../../runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/observations.json)

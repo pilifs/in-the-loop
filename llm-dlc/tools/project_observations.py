@@ -64,13 +64,62 @@ def assess_measurement(question, registered, answers, receipt, job):
         question["firstOperation"] = f"{ident}: {status} in the new JVM observation ({job})"
 
 
+def linked_verdicts(questions, outcomes, *, receipt=None, blocker=None):
+    from targets import public_comparison
+    sides = ("parent", "fix")
+    records = []
+    for ident, q in questions.items():
+        control = questions[q["control"]]
+        measured = {s: outcomes[(ident, s)] for s in sides if (ident, s) in outcomes}
+        check = {s: outcomes[(control["id"], s)] for s in sides if (control["id"], s) in outcomes}
+        verdict = "open"
+        reason = blocker
+        if not reason:
+            if len(measured) != len(sides):
+                reason = "missing an original side observation"
+            elif len(check) != len(sides):
+                reason = "missing an original control observation"
+            elif q is not control and any(not public_comparison.agrees(control["expected"][s], check[s]) for s in sides):
+                reason = "the independent control did not match on both revisions"
+            else:
+                mismatches = [s for s in sides if not public_comparison.agrees(q["expected"][s], measured[s])]
+                unexpected = [s for s in mismatches if "throws" in measured[s]
+                              and measured[s]["throws"] != q["expected"][s].get("throws")]
+                if unexpected:
+                    reason = "attribute the unexpected exception on " + ", ".join(unexpected)
+                else:
+                    verdict = "refuted" if mismatches else "established"
+        records.append({"id": ident, "role": q["role"], "subjectId": q["subjectId"], "parentQuestions": q["parentQuestions"],
+                        "domain": q["domain"], "statement": q["prediction"], "basis": q["basis"], "falsifier": q["refutation"],
+                        "evidenceClass": "finite original JVM", "control": q["control"], "expected": q["expected"],
+                        "limitation": q["limitation"], "observed": measured, "receipt": receipt,
+                        "verdict": verdict, "firstOperation": reason})
+    return records
+
+
 def attach(root, pair, review, view):
     directory = root / project_pr.folder(pair)
-    links = directory/"observation-batch.json"
+    attach_registration(root, pair, review, view, directory)
+    seen = {q["id"] for q in review["claims"] + review.get("priorQuestions", [])}
+    for link in sorted(directory.glob("callers/*/observation-batch.json")):
+        child = within(directory, link.parent.relative_to(directory))
+        project_pr.assessment_key(child.name)
+        group = attach_registration(root, pair, review, view, child)
+        ids = {q["id"] for q in group["questions"]}
+        if ids & seen:
+            raise project_pr.Problem("a linked observation reuses an existing question ID in this assessment")
+        seen.update(ids)
+        review.setdefault("linkedCallers", []).append(group)
+
+
+def attach_registration(root, pair, review, view, record_dir):
+    directory = root / project_pr.folder(pair)
+    linked = record_dir != directory
+    links = record_dir/"observation-batch.json"
     if not links.is_file():
         return
     selection = load(links)
-    request_path = directory/"observation-request.json"
+    request_path = record_dir/"observation-request.json"
     request = load(request_path)
     seal = digest(request_path.read_bytes())
     if (request["url"] != pair["url"] or request["revisions"] != review["revisions"]
@@ -81,9 +130,25 @@ def attach(root, pair, review, view):
     handoff = load(original/"handoff.json")
     handoff["lock"] = request["originalLock"]
     environments = qualify(root,pair,request,handoff)
-    comparison = load(original/"public/comparison.json")
+    public = (record_dir if linked else original) / "public"
+    comparison = load(public/"comparison.json")
     runtime = load(original/"public/runtime.json")
-    batch = load(within(root/"verification/batches",selection["batch"]+".json"))
+    if linked:
+        if (request.get("caller") != record_dir.relative_to(root).as_posix() or request.get("assessment") != pair["assessment"]
+                or request.get("methods") or request["inputs"].get(str((public/"comparison.json").relative_to(root)))
+                != digest((public/"comparison.json").read_bytes())):
+            raise project_pr.Problem("the linked observation selects a different caller or assessment")
+        questions = linked_questions(comparison, pair, load(directory/"plan.json"), review["routing"])
+        group = {"registration": (public/"comparison.json").relative_to(directory).as_posix(),
+                 "request": request_path.relative_to(directory).as_posix(), "scope": request["scope"], "attempts": []}
+        group["questions"] = linked_verdicts(questions, {}, blocker="awaiting the registered caller and control")
+    elif request.get("caller"):
+        raise project_pr.Problem("the original observation cannot select a different caller")
+    batch_file = within(root/"verification/batches",selection["batch"]+".json")
+    if linked and not batch_file.is_file():
+        group["questions"] = linked_verdicts(questions, {}, blocker="awaiting submission of the registered job batch")
+        return group
+    batch = load(batch_file)
     batch_row = batch["rows"][selection["row"]]
     history = batch_row["history"]
     jobs = {j["id"]:j for j in view["jobs"]}
@@ -95,32 +160,34 @@ def attach(root, pair, review, view):
         seen.add(job)
         entry = jobs.get(job,{})
         attempt = {"job":job,"state":entry.get("state","unknown")}
-        review["attempts"].append(attempt)
+        (group if linked else review)["attempts"].append(attempt)
         if not entry.get("result") or entry["result"].get("where") in ("staged","staged-elsewhere"):
             attempt["firstBlocker"] = "awaiting the committed collector receipt"
             continue
         source = JobOutput(root,job,entry["result"])
         r = source.receipt
-        if r["job"]["spec"].get("case") != pair["entry"]:
+        spec = r["job"]["spec"]
+        if (spec.get("case") != pair["entry"] or spec.get("batch", {}).get("id") != selection["batch"]
+                or spec["batch"].get("row") != selection["row"]):
             raise project_pr.Problem("a previous generation cannot publish into this assessment")
         attempt.update(status=r["status"],sourceCommit=r["sourceCommit"],receiptSha256=digest(source.raw),
                        wallSeconds=(r.get("usage") or {}).get("wallSeconds"))
         # Only the registered job source can authorize an observation. A retry may have a previous registration.
         from project_assessment import original_bytes, primary_outcome
         committed = original_bytes(root,r["sourceCommit"],request_path.relative_to(root))
-        prefix = (project_pr.folder(pair)/"runs"/job).as_posix()+"/"
+        prefix = (record_dir.relative_to(root)/"runs"/job).as_posix()+"/"
         for name in source.outputs:
             if not name.startswith(prefix):
                 continue
-            target = within(directory/"runs"/job,name[len(prefix):])
+            target = within(record_dir/"runs"/job,name[len(prefix):])
             data = source.output(name)
             if target.exists() and target.read_bytes() != data:
                 raise project_pr.Problem("retained project observation differs from the collector")
             target.parent.mkdir(parents=True,exist_ok=True)
             if not target.exists():
                 target.write_bytes(data)
-        output = directory/"runs"/job
-        raw = load(output/"measurement.json") if (output/"measurement.json").is_file() else {}
+        output = record_dir/"runs"/job
+        raw = json.loads(source.output(prefix+"measurement.json")) if prefix+"measurement.json" in source.outputs else {}
         if digest(committed) != seal:
             attempt["previousRegistration"] = True
         if r["status"] != "passed" or r.get("fulfillment",{}).get("state") != "fulfilled" or not raw:
@@ -131,30 +198,43 @@ def attach(root, pair, review, view):
         for name, expected in request["inputs"].items():
             if digest(original_bytes(root,r["sourceCommit"],within(root,name).relative_to(root))) != expected:
                 raise project_pr.Problem("the supplemental worker source or registered inputs differ at its job revision")
-        observed = load(output/"observations.json")
+        observed_bytes = source.output(prefix+"observations.json")
+        observed = json.loads(observed_bytes)
         if (raw.get("job") != job or raw.get("revisions") != request["revisions"] or raw["registrationSha256"] != seal
                 or raw.get("url") != pair["url"] or raw["environments"] != environments
-                or raw["originalJars"] != runtime["sha256"] or digest((output/"observations.json").read_bytes()) != raw["observationsSha256"]
-                or observed["comparisonSha256"] != digest((original/"public/comparison.json").read_bytes())
+                or raw["originalJars"] != runtime["sha256"] or digest(observed_bytes) != raw["observationsSha256"]
+                or observed["comparisonSha256"] != digest((public/"comparison.json").read_bytes())
                 or observed["runtimeSha256"] != digest((original/"public/runtime.json").read_bytes())):
             raise project_pr.Problem("the finite measurement differs from its original caller, role or deployment")
         for name, value in observed["inputs"].items():
-            if digest(within(original/"public",name).read_bytes()) != value:
+            if digest(within(public,name).read_bytes()) != value:
                 raise project_pr.Problem("original caller or fixture no longer matches its observation")
         attempt["evidence"] = (output/"measurement.json").relative_to(directory).as_posix()
         if job != batch_row["current"]:
             continue
         from targets import public_comparison
         questions = {q["id"]:q for q in comparison["questions"]}
-        answers = {}
+        outcomes = {}
+        if set(observed["deployments"]) != set(runtime["deployments"]):
+            raise project_pr.Problem("the measurement omits or adds a registered deployment")
         for deployment in observed["deployments"].values():
             for row in deployment["observations"]:
                 key = row["id"],row["side"]
-                if key in answers:
-                    raise project_pr.Problem("ambiguous duplicate measurement for the same side and question")
-                expected = questions[key[0]]["expected"][key[1]]
-                answers[key] = public_comparison.agrees(expected,row["outcome"])
+                if key in outcomes or key[0] not in questions or key[1] not in ("parent", "fix"):
+                    raise project_pr.Problem("unknown or duplicate measurement for the same side and question")
+                outcomes[key] = row["outcome"]
         href = (output/"observations.json").relative_to(directory).as_posix()
+        if linked:
+            inputs = {str(p.relative_to(public)): digest(p.read_bytes()) for subdir in ("caller", "adapters", "fixtures")
+                      for p in (public / subdir).rglob("*") if p.is_file()}
+            if (not inputs or observed.get("inputs") != inputs
+                    or any(request["inputs"].get(str((public / n).relative_to(root))) != sha for n, sha in inputs.items())
+                    or observed.get("launcherSha256") != request["inputs"].get(str(public_comparison.upgrade_replay.LAUNCHER.relative_to(public_comparison.EXAMPLES.parent)))):
+                raise project_pr.Problem("the linked caller, launcher or fixture set differs from the sealed registration")
+            group["questions"] = linked_verdicts(questions, outcomes, receipt=href)
+            continue
+        answers = {(ident, side): public_comparison.agrees(questions[ident]["expected"][side], actual)
+                   for (ident, side), actual in outcomes.items()}
         for q in review["claims"]:
             ident = q["id"]
             if ident not in questions:
@@ -177,6 +257,11 @@ def attach(root, pair, review, view):
                             raise project_pr.Problem("implementation reach lacks its registered method or original provider")
             review["implementationReach"] = {"receipt":(output/"measurement.json").relative_to(directory).as_posix(),
                                              "sides":raw["methodEntries"]}
+    if linked:
+        current = next((a for a in group["attempts"] if a["job"] == batch_row["current"]), {})
+        if current.get("firstBlocker"):
+            group["questions"] = linked_verdicts(questions, {}, blocker=current["firstBlocker"])
+        return group
     review["metrics"]["freshMeasurements"] = sum("freshObservation" in q for q in review["claims"])
 
 

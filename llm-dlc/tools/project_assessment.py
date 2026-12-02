@@ -253,6 +253,23 @@ def render(review):
         if inspection.get("receipt"):
             links += f" · [Class-file result]({inspection['receipt']})"
         lines += ["", links]
+    for caller in review.get("linkedCallers", []):
+        lines.extend(["", caller["scope"], "", "| Linked question | Scope | Original JVM verdict |",
+                      "|---|---|---|"])
+        for q in caller["questions"]:
+            scope = ", ".join(q["parentQuestions"]) or "independent control"
+            label = f"[{q['verdict']}]({q['receipt']})" if q["receipt"] else q["verdict"]
+            lines.append(f"| {q['id']} | {scope} | {label} |")
+        for q in caller["questions"]:
+            lines += ["", f"**{q['id']}** · {q['statement']}" if q["verdict"] == "established"
+                      else f"**{q['id']} · registered prediction.** {q['statement']}", "", q["domain"]]
+            if q["firstOperation"]:
+                lines.append(f"First stop — {q['firstOperation']}.")
+            lines += ["", q["limitation"]]
+        lines += ["", f"[Registered predictions and controls]({caller['registration']}) · [Environment and inputs]({caller['request']})"]
+        for attempt in caller["attempts"]:
+            if attempt.get("firstBlocker"):
+                lines += ["", f"Job `{attempt['job']}` · {attempt['firstBlocker']}."]
     if stop := review.get("firstPublicationStop"):
         lines += ["", f"An earlier delivery stopped here. {stop['reason']} [First stop]({stop['receipt']})"]
     if primary := next((q for q in review["claims"] if q["role"].lower()=="intent"),None):
@@ -339,6 +356,7 @@ def rollup(root, members):
     """One disposition per submission position, and one qualified question per pair, generation and domain."""
     positions, questions, previous, jobs = [], {}, {}, {}
     inspections, inspection_jobs = {}, {}
+    linked, linked_jobs = {}, {}
     selected_generations = {}
     for index, member in enumerate(members, 1):
         if member["position"] != index:
@@ -358,6 +376,13 @@ def rollup(root, members):
         for attempt in report.get("attempts", []):
             jobs[attempt["job"]] = attempt.get("status",attempt.get("state","unknown"))
         order = (pair.get("submittedAt",""), member["case"])
+        for caller in report.get("linkedCallers", []):
+            for attempt in caller["attempts"]:
+                linked_jobs[attempt["job"]] = attempt
+            for q in caller["questions"]:
+                key = (pair["url"], pair["before"], pair["after"], q["id"], q["domain"], project_routing.digest(q["expected"]))
+                if key not in linked or order >= linked[key][0]:
+                    linked[key] = (order, {"case": member["case"], "registration": caller["registration"], **q})
         if inspection := report.get("bytecodeInspection"):
             key = (pair["url"], pair["before"], pair["after"], inspection["id"], inspection["domain"], tuple(inspection["sides"]))
             if key not in inspections or order >= inspections[key][0]:
@@ -388,7 +413,13 @@ def rollup(root, members):
                 formal[side] += 1
         if q["pairedFormal"]:
             formal["paired"] += 1
-    return {"schema":"project-routing-rollup/v1","received":len(members),"positions":positions,
+    linked_summary = {}
+    if linked:
+        rows = [q for _, q in linked.values()]
+        linked_summary = {"linkedCallerQuestions": rows, "linkedCallerAttempts": list(linked_jobs.values()),
+                          "linkedCallerVerdicts": {role: dict(Counter(q["verdict"] for q in rows if q["role"] == role))
+                                                   for role in ("Narrower obligation", "Control")}}
+    return {"schema":"project-routing-rollup/v1", **linked_summary, "received":len(members),"positions":positions,
             "classified":sum(row["route"] not in ("unknown","open") for row in positions),
             "scopedOutOfRuntimeProof":sum(bool(row["subjects"]) and all(s in ("documentation","ci-build","repository-test",
             "published-test-tooling") for s in row["subjects"]) for row in positions),

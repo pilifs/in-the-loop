@@ -20,6 +20,34 @@ Independent control — The original cache size method accepts zero arguments, r
 
 [Registered question](bytecode-question.json) · [Class-file result](inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json)
 
+Read the original share-session cache from a second thread inside a genuine departure callback and again after it returns.
+
+| Linked question | Scope | Original JVM verdict |
+|---|---|---|
+| genuine-leave-last | q1, q4 | [established](callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json) |
+| genuine-leave-with-peer | q1, q4 | [established](callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json) |
+| genuine-leave-control | independent control | [established](callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json) |
+
+**genuine-leave-last** · A reader inside the leave callback sees the departing session and both partitions. The empty callback and the final read see an empty cache. Only the landed listener receives the departing connection ID.
+
+Two threads, one genuine disconnect, one member with two partitions, one registered listener and no concurrent writes. Each side starts a fresh JVM.
+
+An ordinary departure cannot establish replacement ownership, partition accounting across a replacement, or generation-specific leases.
+
+**genuine-leave-with-peer** · A reader inside the leave callback sees both original session objects and all five partitions. After the departure the peer still owns its three partitions and no empty event occurred.
+
+Two threads, one genuine disconnect, two distinct pre-existing group members with two and three disjoint partitions and no concurrent writes.
+
+The surviving session belongs to a distinct member. Replacement of the departing member and overlapping writes remain open.
+
+**genuine-leave-control** · An unregistered connection emits no notifications. Both original sessions, their connection IDs, the two members and all five partitions remain visible after the call.
+
+The same two-member cache, a fresh JVM on each pin and a disconnect for a connection that owns neither session.
+
+This control checks the readback and the quiet path for an unknown connection.
+
+[Registered predictions and controls](callers/genuine-leave/public/comparison.json) · [Environment and inputs](callers/genuine-leave/observation-request.json)
+
 **Registered prediction (open).** The parent loses the replacement ownership and reports an empty group. Landed retains the new owner, one member and five partitions.
 
 

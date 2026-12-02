@@ -54,6 +54,15 @@ A key names one assessment under the exact comparison. Redelivery reopens its ex
 
 If a list member lacks its original comparison or reuse evidence, its review records the first missing input and the other positions proceed. A later delivery can resume it. Completed source reviews use the saved handoff on redelivery. An older collector view leaves the last published evidence in place.
 
+When a historical claim remains open, a reassessment can publish a narrower caller on its original JVM deployment. Under the assessment's `callers/NAME/public/`, put the new caller and its `comparison.json`. Give every child a new ID, its original `parentQuestions`, the routed `subjectId`, a domain, a falsifier, both side predictions and a distinct control history. The control declares the same expected observation on both revisions. The caller's request binds its sources and fixtures to the existing setup lock, JDK and ordered original artifacts. The review reports its actual values on both revisions and counts children and controls separately from the historical questions.
+
+The routing study registers these callers and submits one manifest per independently repeatable comparison. Run the commands with `CASE_CALLER` set to the named caller folder inside the assessment.
+
+```sh
+python3 verification/experiments/pr-intake-routing/register.py --linked-caller "$CASE_CALLER"
+python3 jobs/pipeline.py submit --manifest "$CASE_CALLER/jobs.manifest.json"
+```
+
 The aggregate brief author supplies an ordered JSON array of `url`, `before` and `after` to
 `python3 llm-dlc/tools/brief_queue.py classify PINS --output ROUTING`.
 `--isolated` runs the classifier with only that input's pinned changes, their packaging metadata,

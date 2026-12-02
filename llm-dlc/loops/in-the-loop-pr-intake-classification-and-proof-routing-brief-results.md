@@ -29,7 +29,7 @@ Of 47 original questions, 43 were established on their registered finite histori
 
 The seven caller jobs matched 36 registered histories, including their unchanged controls. Across 8 attempts, 1 failed. Their summed measured execution time was 33.0 seconds. The original 18 attempts include five historical failures.
 
-Kafka #24425 retains four open questions about ownership, accounting and notification. The original JVM evidence covers completed operations. The concurrency capability objective remains incomplete.
+Kafka #24425 retains four open questions about replacement ownership, intermediate partition accounting during replacement, exceptional notification and generation-bound record ownership. The original recorder covered completed operations. The concurrent replacement objective remains incomplete.
 
 Guava #8922 now has a landed class-file result for both endian-specific fallback readers. On each, 108 short tails took the range-error branch and 45 complete words took the branch containing the native read. The check enumerated array lengths 0–16 and positions from zero through the array length. Public dispatch to the fallback remains open. [Original class files and branch counts](../../verification/projects/google/guava/8922/616f95b51edc6814c33d2d9e465049bd605f9327-369c3f82fa110b7bd70470bfc495dab005d05ce8/assessments/routing-1/inspections/20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11/result.json)
 
@@ -48,6 +48,32 @@ The monitor explorer checked the original disconnect callback on both Kafka revi
 The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.
 
 Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. The retained strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The parent still stops at the three-argument Class.forName in Throwables.getJla.
+
+## New observations inside the original calls
+
+Each child ran on the same two deployments as its wider question. Its registration identifies the inputs, expected values, falsifier and independent control.
+
+**genuine-leave-last · established** (q1, q4). A reader inside the leave callback sees the departing session and both partitions. The empty callback and the final read see an empty cache. Only the landed listener receives the departing connection ID.
+
+[Both original JVM observations](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json)
+
+**genuine-leave-with-peer · established** (q1, q4). A reader inside the leave callback sees both original session objects and all five partitions. After the departure the peer still owns its three partitions and no empty event occurred.
+
+[Both original JVM observations](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json)
+
+**genuine-leave-control · established** (independent control). An unregistered connection emits no notifications. Both original sessions, their connection IDs, the two members and all five partitions remain visible after the call.
+
+[Both original JVM observations](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json)
+
+**bootstrap-lookup-outcome · established** (q1, bounded-chains). The parent records the missing sun.misc.SharedSecrets during getRootCause. Landed records it during the first lazyStackTraceIsLazy instead. Each returns the identical terminal object and then false, both with and without the recorder.
+
+[Both original JVM observations](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json)
+
+**bootstrap-image-control · established** (independent control). The bootstrap loader defines String, and only java.base contains that resource. No system module contains the legacy class. Direct lookup raises ClassNotFoundException and its recorded stack identifies the control.
+
+[Both original JVM observations](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json)
+
+The linked callers used 2 job attempts and 7.4 seconds of measured execution time. These observations have their own question and control counts in the result index.
 
 ## Held-out mixed change and controls
 
