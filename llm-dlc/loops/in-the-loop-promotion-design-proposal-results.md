@@ -29,13 +29,17 @@ user's (decision 1 of the brief).
 | Third cycle: the remote is asked whether it takes `main` and the tag in one update, before anything is published | done; `origin` announces it | `promotion.one_update`, in the dry run and the promotion |
 | Third cycle: a session's subagent logs are published with it | done: found from a rehearsal's output, not by a review; the writer's expected set had been the trace lines alone | `promotion.inventory` (`subagent-log` members), the receipt's `subagent_logs` |
 | Third cycle: the facts sealed in the archive are read back | done: `sync.py release facts`, and `--restore` for a machine that lost its own | `promotion.restore_facts` |
+| Fourth cycle: what the third cycle's reviews had left open and the brief itself asks for (VF-101 items 1, 2, 3, 5 and 7) | done: a promotion publishes under the decisions the promoted commit holds; the private uploader keeps its place, a caller's deadline and its lease honest under a backlog; three more kinds of case reach the watcher | *The fourth cycle*; `sync.Redactor(at=)`, `artifacts.Archive.drain`, `settle`, `_renew`, `transfers.attention` |
+| Fourth cycle: two independent reviews of the third cycle's changes, read from a frozen copy | done: 17 defects reported, 12 of them reproduced; 15 fixed with tests, 2 left with three smaller notes | *The fourth cycle*, [VF-101](../../verification/findings.md) item 11 |
+| Fourth cycle: a session's current log is published with it, and the expected set is a function of Git alone | done: found by a reviewer; 3 such logs on this line, 1 on `develop`'s tip, would have been left unpublished | `promotion.inventory` (`session-log` members), `changed_manifests` |
 
 **What is the user's now.** The first promotion with the new writer: `python3 llm-dlc/tools/sync.py release rehearse
 --rev REV` first, then `release --rev REV --dry-run`, then `release --rev REV`. The remote announces that it takes
 `main` and the tag in one update (the dry run asked it on 2026-12-02); that it does is shown by that promotion.
 Then: a ruleset on the remote that forbids updating or deleting `promotion-alpha/*`; the three redaction changes of
-[VF-100](../../verification/findings.md); which commit's redaction decisions a promotion reads, and the rest of
-[VF-101](../../verification/findings.md); the allow-list proposal `ebd90916` (an alphabet a reviewer's scratch
+[VF-100](../../verification/findings.md); what is left of [VF-101](../../verification/findings.md) (its first item, whose
+redaction decisions a promotion reads, the run settled in its fourth cycle in the way the earlier writer did it, and
+the user can reverse that); the allow-list proposal `ebd90916` (an alphabet a reviewer's scratch
 script used, flagged as a long token in this session's log); and the made-up records a test left in the archive
 (*What went wrong on the way*).
 
@@ -67,6 +71,16 @@ script used, flagged as a long token in this session's log); and the made-up rec
 - **A large request leaves one slot of each kind to small ones.** With two writes, one large object at a time is
   in flight and a receipt never waits behind it. This halves the bulk rate at the pilot's settings, on purpose:
   it is what "a fair share for custody and small receipts" costs with locks and no queue to reorder.
+
+- **A promotion publishes under the redaction decisions the promoted commit holds** (fourth cycle). The third
+  cycle's review found that the new writer read the allow list and the reviewed findings from the working copy of
+  whichever checkout it was asked from, and the run left the choice to the user. No answer came, and leaving it
+  meant leaving a behaviour nobody had chosen: the earlier writer read them from its candidate workspace, on the
+  promoted commit. The run took that reading. It cannot waive more than the earlier writer did, it makes the
+  tagged commit hold the decisions its logs were published under, and it makes "reads no working copy" true. What
+  it costs: a decision taken after the commit counts only once it is committed, checkpointed and that commit is
+  promoted, which the dry run says in so many words. The other readings (`develop`'s tip, or both) are one
+  argument away, and VF-101 says where.
 
 ## The inventory in shadow
 
@@ -239,6 +253,74 @@ the spool's uploader under a backlog (it sleeps while holding its place, `settle
 it answers); the cases `attention` cannot see; the wrangler fallback, which writes over an object where the S3
 path only creates (an existing test relies on it, so a change made here was taken back); and smaller ones.
 
+## The fourth cycle
+
+**What was left open, and built.** Five items of VF-101 were things the brief itself asks for, or that the run
+could settle without a decision:
+
+- *Whose decisions a promotion reads* (above). A test shows a decision that is only in the asking checkout waiving
+  nothing, and one in the promoted commit applying when the asking checkout has lost it.
+- *The private uploader under a backlog.* The brief: "a promotion can give its outstanding receipt IDs priority and
+  wait for them", and "lease only as work starts". A staying uploader slept up to 300 s holding the uploader's
+  place; a promotion that waited for three occurrences uploaded every object that was due before it answered
+  (reproduced by the reviewer: a 2 s deadline returned after 13 s and 120 unrelated occurrences); a lease ran from
+  the claim, so a wait for a slot longer than the lease had two workers send one object; four large reads took
+  every slot. Each is fixed: the place is given back for each sleep and one process stays, a settling caller works
+  what it asked for and starts nothing after its deadline, the lease's clock starts when the put is admitted and a
+  claim lost in the wait sends nothing, and a read says its size.
+- *Cases the watcher could not see.* A receipt still failing an hour after its objects were verified (nothing
+  retried it until the next seal; the staying uploader now does, every five minutes), eight attempts on one object
+  that each ended with their worker, and a slot one process has held for an hour.
+- *The host's own budget* is set in `budget.json` alone, and *a rehearsal removes what a killed one left*.
+
+**What two more reviews found.** As after the second cycle, the changes of the third were read by reviewers with no
+part in them and no account of what the author thought: one the writer and the rehearsal, one the checkpoint,
+sealing, the detection store and the budget, each from a frozen copy of the code while the work above went on.
+They reported 17 defects and reproduced 12 in scratch repositories. Fifteen are fixed, each with a test:
+
+| Where | Finding | Now |
+| --- | --- | --- |
+| Writer | A session's current log, which its manifest names and no trace line does, was never published, though the earlier writer published it: every other machine's `check` then reports a log that is neither stored nor uploaded. The third cycle had found the same gap for subagents' logs and not looked for this one | Expected, of kind `session-log`, and published with its session |
+| Writer | A subagent's log of a session with no trace line in the range was published and then left out of the sealed inventory and the receipt: whether it was a member was asked of a fact the promotion itself wrote. Reproduced: three logs published, a receipt of two | The expected set is a function of Git alone: the trace lines' snapshots, and the subagents' and current logs listed by the manifests of the range's sessions (those a trace line names, and those whose manifest the range changed) |
+| Writer | A withdrawal recorded only in an earlier promotion's tag, or in a fact since lost, did not keep a later promotion from publishing the log | The inventory reads the tags' withdrawn lists, for logs no trace line names too |
+| Writer | `release facts --restore` skipped batches this machine had sealed and the store had not verified, wrote what it found when a batch was unreadable, and exited 0: a log could read as public without the take-down that followed | It adds everything the archive holds or nothing, and says which |
+| Writer and `sync.py` | A kept rehearsal's state folder, left set alone in a shell, was taken by a real promotion: it read the rehearsal's records of logs as public, found nothing to publish and moved `main` (reproduced on stand-ins). Every other command read the same records, and a session's next sync would have written those addresses into its manifest | A rehearsal's state folder is used by that rehearsal's clone alone: every command elsewhere refuses, a hook does nothing, and the writer asks for the name, the state folder and the clone together |
+| Writer | One manifest that is no JSON object, of any session in the tree, ended every dry run and promotion with a traceback | Named, and a blocker for a session of the range |
+| Writer | The dry run took the last line recorded of a log, whichever rules wrote it; the earlier cut it offered could itself be blocked; its wording said a commit "names" a log only a manifest lists | It reads what was recorded under the rules in use; no cut is offered for a log no commit names; the wording follows the kind |
+| Checkpoint | The verdicts kept from the earlier reading (a damaged gzip scanned in its compressed form) were still answers: the policy version had not changed. Reproduced: a made-up token in such a file, judged clean before, was pushed | Version 5 |
+| Checkpoint | A file placed among the trace files that git failed to size was judged by its path alone, and pushed. Older than the run | No answer stops the checkpoint |
+| Checkpoint | After a push whose answer was lost, the published commit stayed one jj would rewrite, also after the receipt was written later: git moves its view of the remote only on an answer | The view is set to what the remote was seen to hold |
+| Checkpoint | An outage that pushed nothing left a record that a later checkpoint turned into a receipt of a push that never happened; a push given up on as unanswered was called failed | Dropped when a later push publishes the commit; unknown, not failed |
+| Checkpoint | A gzip member after zero padding was not opened, though the repository's own reader opens it. Older than the run | Opened |
+| Checkpoint | The new lock between checkpoints waited without a word and without bound | It says that it waits, and gives up after 15 minutes |
+| Sealing | A log that could not be judged at that moment could still be sealed where any agent reads | Only a judged log is sealed |
+
+Left, in VF-101 item 11: facts restored from several machines are ordered by each machine's own clock; the remote
+is asked about the atomic update with prompts switched off, which misleads someone who types HTTPS credentials;
+and three notes (a checkpoint still applies the asking checkout's decisions, the machine's own archive is known by
+its default path, the session table of `llm-dlc/README.md` carries no watermark).
+
+One addition came from reading the brief again: "a submitted source change must not be able to mint its own green
+receipt". That is not built (*Not built*), and cannot be while the commit's own runner makes the default run. What
+the person deciding can be given is the fact: the dry run now names the tools that judge a promotion when the range
+being promoted changes one. For the 817 commits it names five (the test runner, its record, the cost tiers, the
+checkpoint and the redaction rules).
+
+**Verified.** The tests chosen from each of the cycle's three changes passed before its commit: 40 of 41 files and
+then the forty-first after its stand-in for jj was given jj's own words, 40 of 40, and 42 of 42. The cycle added 13
+tests and extended 9 (the commit of the reviews' fixes says 12 new and 6 extended, where it added 7 and extended 8:
+the second miscount of this kind in the run); reverting a fix made its test fail for the six fixes this was tried on. Both cuts were
+rehearsed on the last commit of code:
+
+| Rehearsed cut | Commits | Logs accounted for | To publish, published / read by the scanner | Eligible cut to `main` |
+| --- | --- | --- | --- | --- |
+| `692c455f` → `472c73da` | 817 | 1,633: the 1,088 snapshots, 55 subagents' logs and 490 current logs; 1,609 public and 24 withdrawn | 0, 0 / 0 | 11.3 s |
+| `472c73da` → this line's tip | 27 | 527: 489 public | 38, 38 / 0 | 13.5 s |
+
+The dry run of `develop`'s tip against the real remote (5 commits) now counts 7 logs to upload where the third
+cycle's counted 6: the seventh is a session's current log. The real remote was read afterwards: `main` at
+`472c73da`, `develop` at `d718adf6`, no `promotion-alpha/` tag; no rehearsal left a folder, a ref or a state file.
+
 ## The new writer
 
 `python3 llm-dlc/tools/sync.py release --rev REV` moves `origin`'s `main` forward to exactly `REV` and creates the
@@ -376,8 +458,9 @@ ceiling, no public name served with other bytes, no intervention by hand. The ca
 data (`transfers.py attention --json`: kind, subject, since when, what would settle it), they show in
 `pipeline.py status`, and a run's watcher is told once per set, so an agent could take the surface over without a
 change. By the end of the day the figures were 11,099 requests, 43 failed in transport and retried, and still no
-case and no intervention (11,490 requests after the third cycle, the same 43, seal to verified custody p50 2 s and
-p95 2,733 s over 23,977 objects, nothing pending); and the two rehearsed promotions needed none, which is as far as "interventions per
+case and no intervention (11,636 requests after the fourth cycle, the same 43, seal to verified custody p50 2 s and
+p95 2,733 s over 23,937 objects, nothing pending; 41 logs sealed that day, 33 of them judged within a minute of
+their seal, the other 8 from before a log was judged as it is sealed); and the two rehearsed promotions needed none, which is as far as "interventions per
 release" can be read before a release is made. What would change the answer: attention cases that recur faster
 than a watcher's cycle, or a second host writing to the same account, which nothing coordinates yet.
 
@@ -408,5 +491,9 @@ than a watcher's cycle, or a second host writing to the same account, which noth
 - **Facts from another machine, taken by the writer itself.** `sync.py release facts --restore` reads the sealed
   batches back for a machine that lost its own or takes over, by hand. A promotion does not ask the archive on its
   own for a withdrawal recorded on another machine: one host makes the promotions today.
-- **What [VF-101](../../verification/findings.md) lists**: the eight review findings left, among them the
-  uploader's behaviour under a backlog and which commit's decisions a promotion reads.
+- **What [VF-101](../../verification/findings.md) lists**: what is left of the third cycle's review findings after
+  the fourth (the wrangler fallback, what a checkpoint does not open, the detection store's rows, a log that stays
+  in the ordinary class, the canary's requests outside the budget) and the two the fourth cycle's reviews left.
+- **A watermark in the session table of `llm-dlc/README.md`.** The overview says which promotion it was rendered
+  at; the table does not, since `check` compares it with what the manifests give, and a clone that has not fetched
+  would render another row.

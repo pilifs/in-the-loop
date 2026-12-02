@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T19:12:38.695Z",
-  "duration_seconds": 25628,
+  "ended": "2026-12-02T19:19:31.935Z",
+  "duration_seconds": 26041,
   "stats": {
-    "turns": 20,
-    "api_calls": 760,
-    "tool_calls": 812,
+    "turns": 21,
+    "api_calls": 767,
+    "tool_calls": 819,
     "tool_errors": 8,
     "compactions": 4,
     "peak_context_tokens": 566922,
     "usage": {
-      "input_tokens": 1534,
-      "output_tokens": 1212788,
-      "cache_read_input_tokens": 252267417,
-      "cache_creation_input_tokens": 2566537
+      "input_tokens": 1550,
+      "output_tokens": 1222565,
+      "cache_read_input_tokens": 255565987,
+      "cache_creation_input_tokens": 2582509
     }
   },
   "tools": {
-    "Bash": 674,
+    "Bash": 680,
     "Read": 85,
-    "Write": 25,
+    "Write": 26,
     "Edit": 16,
     "Agent": 7,
     "ToolSearch": 3,
@@ -56,6 +56,7 @@
     "llm-dlc/tools/transfers.py",
     "verification/findings.md",
     "~/.cache/in-the-loop/promotion-design/patch_c4_decisions2.py",
+    "~/.cache/in-the-loop/promotion-design/patch_c4_results.py",
     "~/.cache/in-the-loop/promotion-design/patch_c4_review_a.py",
     "~/.cache/in-the-loop/promotion-design/patch_c4_review_b.py",
     "~/.cache/in-the-loop/promotion-design/patch_c4_review_docs.py",
@@ -133,24 +134,24 @@
     {
       "index": 4,
       "started": "2026-12-02T18:24:10.905Z",
-      "ended": "2026-12-02T19:12:38.695Z",
-      "turns": 5,
-      "api_calls": 131,
+      "ended": "2026-12-02T19:19:31.935Z",
+      "turns": 6,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 266,
-        "output_tokens": 200446,
-        "cache_read_input_tokens": 34535641,
-        "cache_creation_input_tokens": 451072
+        "input_tokens": 282,
+        "output_tokens": 210223,
+        "cache_read_input_tokens": 37834211,
+        "cache_creation_input_tokens": 467044
       },
-      "peak_context_tokens": 466310
+      "peak_context_tokens": 482282
     }
   ],
   "log": {
-    "sha256": "310d763fa0f00ac8fe2d30d16223a1da7d8fe658aa8e65216b58f987ce5fe15d",
-    "bytes": 20726018,
-    "lines": 7745,
-    "gzip_bytes": 3508853,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/310d763fa0f00ac8fe2d30d16223a1da7d8fe658aa8e65216b58f987ce5fe15d.jsonl.gz"
+    "sha256": "cd8b27d158eb2dcf839f280c1c6a4a0660a8ef2419b756037e9c96fe4b17fc25",
+    "bytes": 20883218,
+    "lines": 7811,
+    "gzip_bytes": 3527677,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/cd8b27d158eb2dcf839f280c1c6a4a0660a8ef2419b756037e9c96fe4b17fc25.jsonl.gz"
   },
   "subagents": [
     {
@@ -519,6 +520,14 @@
       "summary": "Close what two more reviews found in the third cycle's changes",
       "body": "Two reviewers with no part in the code read the third cycle's changes, from a frozen copy: one the promotion writer and the rehearsal, one the checkpoint, sealing, the detection store and the budget. They reported 17 defects, 12 of them reproduced; 15 are fixed here with tests and 2 are recorded in VF-101 (item 11) with three smaller notes.\n\nThe writer. A session's current log, which its manifest names and no trace line does, was never published by this writer, though the earlier one published it (3 such logs on this line). A subagent's log of a session with no trace line in the range was published and then left out of the sealed inventory and the receipt, because whether it was a member was asked of a fact the promotion itself wrote. The expected set is now a function of Git alone: the snapshots the trace lines name, and the subagents' and current logs listed by the manifests of the range's sessions, which are those a trace line names and those whose manifest the range changed (kinds subagent-log and session-log; the receipt lists the public ones whose address the tree does not give). A withdrawal recorded in an earlier promotion's tag now keeps a log from being published on a machine that has lost the fact, and a tag's withdrawn list is read for logs no trace line names. A manifest that is no JSON object is named and blocks, where it ended every dry run with a traceback. The dry run reads what was made of a log under the rules in use here and no other, offers no earlier cut for a missing log no commit names, and names the tools that judge a promotion when the range changes one. release facts --restore adds everything the archive holds or nothing. A rehearsal's state folder is used by that rehearsal's clone alone: left set elsewhere, every sync.py command refuses and a real promotion no longer reads the rehearsal's records of logs as public.\n\nThe checkpoint. The policy version is 5, so verdicts kept from the earlier reading of a damaged gzip are answers no more. A file placed among the trace files that git could not size stops the checkpoint instead of being judged by its path. After a push whose answer was lost, the repository's view of the remote's develop is set to the commit the remote was seen to hold, so jj counts it immutable. What a push that never left meant to record is dropped when a later push publishes its commit, where a later command wrote a receipt of a push that never happened; a push given up on as unanswered is unknown, not failed. A gzip member after zero padding is opened. The lock between checkpoints says that it waits and gives up after 15 minutes. A log that could not be judged is not sealed. Also: the host's own transfer budget is set in budget.json alone, and a rehearsal removes what a killed one left.\n\nVerified: 12 new tests and 6 extended across test_promotion.py, test_checkpoint.py, test_rehearsal.py, test_workspaces.py and test_transfers.py; reverting three of the checkpoint fixes makes their tests fail. The tests chosen from the change passed, 42 of 42 files, and the four files touched by one later tightening passed again.",
       "log_sha256": "310d763fa0f00ac8fe2d30d16223a1da7d8fe658aa8e65216b58f987ce5fe15d"
+    },
+    {
+      "change_id": "xlukqrqqszspwyxpzlktyrooqntoyssy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the fourth cycle of the promotion design in its results",
+      "body": "The results page gains the fourth cycle: what was left open after the third and is now built (a promotion publishes under the promoted commit's redaction decisions, with the reason the run took that reading; the private uploader under a backlog; three more kinds of case for the watcher), what two more independent reviews found in the third cycle's changes (17 defects, 15 fixed with tests, 2 left in VF-101), and the rehearsals on the last commit of code: the 817 commits of the last promotion in 11.3 s with 1,633 logs accounted for, and this line's 27 commits with 38 logs to publish in 13.5 s and none read by the scanner. The remote was read afterwards and is where it was; nothing was pushed, tagged or promoted.\n\nA correction: the previous commit's message says 12 new tests and 6 extended. It added 7 and extended 8; the cycle as a whole added 13 and extended 9. No test was run for this commit: it changes one page.",
+      "log_sha256": "cd8b27d158eb2dcf839f280c1c6a4a0660a8ef2419b756037e9c96fe4b17fc25"
     }
   ],
   "logs": {
@@ -658,6 +667,12 @@
       "bytes": 14567465,
       "lines": 5353,
       "gzip_bytes": 2540539,
+      "url": null
+    },
+    "cd8b27d158eb2dcf839f280c1c6a4a0660a8ef2419b756037e9c96fe4b17fc25": {
+      "bytes": 20883218,
+      "lines": 7811,
+      "gzip_bytes": 3527677,
       "url": null
     },
     "cfadbdce19114ab6b400fce58ebd0366111a3546b676401b4e3fa485f38d91a1": {
