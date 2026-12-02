@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-02T21:53:16.638Z",
-  "duration_seconds": 747746,
+  "ended": "2026-12-02T22:12:35.221Z",
+  "duration_seconds": 748904,
   "stats": {
-    "turns": 62,
-    "api_calls": 10147,
-    "tool_calls": 24483,
-    "tool_errors": 513,
-    "compactions": 42,
+    "turns": 63,
+    "api_calls": 10232,
+    "tool_calls": 24711,
+    "tool_errors": 520,
+    "compactions": 43,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 13607416,
-      "output_tokens": 6027981,
-      "cache_read_input_tokens": 2811729664,
+      "input_tokens": 13780618,
+      "output_tokens": 6062829,
+      "cache_read_input_tokens": 2827583232,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 13216,
-    "exec": 9697,
-    "apply_patch": 1273,
-    "wait": 131,
+    "Bash": 13350,
+    "exec": 9777,
+    "apply_patch": 1284,
+    "wait": 134,
     "sleep": 119,
     "send_message": 35,
     "send_message_to_user_async": 8,
@@ -186,6 +186,7 @@
     "examples/tools/targets/java/RuntimeHelperBytes.java",
     "examples/tools/targets/java/UpgradeClassLookup.java",
     "examples/tools/targets/java/UpgradeTrace.java",
+    "examples/tools/targets/monitor_histories.py",
     "examples/tools/targets/observer_actions.py",
     "examples/tools/targets/observer_fields.py",
     "examples/tools/targets/observer_generation.py",
@@ -444,6 +445,7 @@
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_project_pr.py",
+    "llm-dlc/tools/test_project_routing.py",
     "llm-dlc/tools/test_proof_line.py",
     "llm-dlc/tools/trace_publication.py",
     "llm-dlc/tools/watch.py",
@@ -474,6 +476,7 @@
     "verification/experiments/java-pr-intake-2026-11-30/recover.py",
     "verification/experiments/java-pr-project-depth/audit.py",
     "verification/experiments/java-pr-project-depth/source_runtime.py",
+    "verification/experiments/pr-intake-routing/inspect_bytecode.py",
     "verification/experiments/proof-assembly-line/replay.py",
     "verification/findings.md",
     "verification/generated-observers/campaign.py",
@@ -1465,24 +1468,38 @@
     {
       "index": 42,
       "started": "2026-12-01T20:07:57.666Z",
-      "ended": "2026-12-02T21:53:16.638Z",
+      "ended": "2026-12-02T21:56:59.419Z",
       "turns": 2,
-      "api_calls": 272,
+      "api_calls": 280,
       "usage": {
-        "input_tokens": 368448,
-        "output_tokens": 171839,
-        "cache_read_input_tokens": 80738688,
+        "input_tokens": 369731,
+        "output_tokens": 177894,
+        "cache_read_input_tokens": 84299648,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 443426
+      "peak_context_tokens": 446805
+    },
+    {
+      "index": 43,
+      "started": "2026-12-02T21:56:59.426Z",
+      "ended": "2026-12-02T22:12:35.221Z",
+      "turns": 1,
+      "api_calls": 77,
+      "usage": {
+        "input_tokens": 171919,
+        "output_tokens": 28793,
+        "cache_read_input_tokens": 12292608,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 208670
     }
   ],
   "log": {
-    "sha256": "c1f06db71b96a6ee7a38e779e1a6c7e2f9e99420fd3ee6e89d69b1b85c57e9f6",
-    "bytes": 165067464,
-    "lines": 79744,
-    "gzip_bytes": 29991069,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/c1f06db71b96a6ee7a38e779e1a6c7e2f9e99420fd3ee6e89d69b1b85c57e9f6.jsonl.gz"
+    "sha256": "f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558",
+    "bytes": 167216779,
+    "lines": 80402,
+    "gzip_bytes": 30457922,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6160,6 +6177,22 @@
       "summary": "Publish qualified routing evidence and the remaining obligations",
       "body": "The watcher froze decisions for all ten original PRs and cold-admitted Tika separately. Aggregate setup enforces its routed cases, partial role readiness admits independent work, and publication rejects stale collector snapshots. The crosswalk preserves all 47 original, six supplementary and ten general obligations. Two source dispositions used no upstream build or proof job.\n\nSeven current caller jobs matched 36 finite histories. Independent method-entry observations bound the positive Android factory and the actual FarmHash VarHandle reader to their original class and JAR bytes. Tika verified the packaged 3MF alias, ZIP parent and original detector result. The wrong observation JDK and a passing wrong-flavor control were refused. The whole-monitor calibration passed. Kafka’s four overlap and notification questions, the alternate Guava guard, and the paired root-cause proof remain open.\n\nAll 92 affected Python suites passed. Reopening all collector receipts reproduced 24 report and rollup files byte for byte. The 30 original plans and reviews remained identical to the reference commit, and all 131 distinct local evidence links resolved. The classifier was isolated from the checkout. The subsequent behavioral assessment explicitly reused the baseline plans.",
       "log_sha256": "c1f06db71b96a6ee7a38e779e1a6c7e2f9e99420fd3ee6e89d69b1b85c57e9f6"
+    },
+    {
+      "change_id": "vuoqnrznpwvwsyvsvurmslwwkwplkqxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558"
+    },
+    {
+      "change_id": "nlnymznzsxotrpuqzzwqqxwtymuppqtt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Guava guards and Kafka monitor admission (verification pending)",
+      "body": "Register a landed class-file question for both Guava fallback readers and a method-eligibility question for both original Kafka callbacks. Each question fixes its domain, independent control, falsifier, toolchain, artifact digests and open parent obligations before measurement. The monitor explorer and its admission probe now share the same receiver test.\n\nAll 76 affected test suites passed. Jobs 20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11 and 20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2 inspect the original prepared archives.",
+      "log_sha256": "f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558"
     }
   ],
   "logs": {
@@ -7752,6 +7785,12 @@
       "lines": 56617,
       "gzip_bytes": 21031323,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/f721db987097517b4979f5114c3b03d77fcb51600ecfaa69392078a6d6830641.jsonl.gz"
+    },
+    "f74b59954bce2962fdc0c22065fd75e8711112eeb08d36d88bb257819fa70558": {
+      "bytes": 167216779,
+      "lines": 80402,
+      "gzip_bytes": 30457922,
+      "url": null
     },
     "f74db1da5a52e88b57a8d60442d29310844bc71e3b328bafa79bc54ee2ceda91": {
       "bytes": 85829082,

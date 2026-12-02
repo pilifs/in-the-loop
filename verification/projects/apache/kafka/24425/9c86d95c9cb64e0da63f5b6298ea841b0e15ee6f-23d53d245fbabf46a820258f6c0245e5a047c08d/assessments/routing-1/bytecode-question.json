@@ -1,0 +1,54 @@
+{
+  "schema": "project-bytecode-question/v1",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "assessment": "routing-1",
+  "routingSha256": "484b528fcf95215d38c74f82419eb92daaee6f0b7149975912d1b7913c42f6c2",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "batch": "pr-intake-routing-bytecode",
+  "row": "disconnect-monitor-admission",
+  "setupTask": "retained-runtime",
+  "readiness": "95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7",
+  "jdkReleaseSha256": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc",
+  "originalLock": "verification/experiments/pr-intake-routing/locks/a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e.json",
+  "artifacts": {
+    "parent": {
+      "path": "parent/kafka-server-4.5.0-SNAPSHOT.jar",
+      "sha256": "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b"
+    },
+    "fix": {
+      "path": "fix/kafka-server-4.5.0-SNAPSHOT.jar",
+      "sha256": "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31"
+    }
+  },
+  "id": "disconnect-monitor-admission",
+  "method": "monitor eligibility",
+  "sides": [
+    "parent",
+    "fix"
+  ],
+  "parentQuestions": [
+    "q1",
+    "q4",
+    "q5",
+    "q6"
+  ],
+  "statement": "Determine whether the existing two-thread monitor explorer accepts the implemented disconnect callback on each original server artifact.",
+  "domain": "Admission of the compiled callback to the existing counter and synchronized-map models. Proposed bounds are two platform threads, one call each, and sequential consistency. Eligibility is checked before any schedule is generated.",
+  "classes": [
+    "org/apache/kafka/server/share/session/ShareSessionCache$ClientConnectionDisconnectListener"
+  ],
+  "entry": "onDisconnect",
+  "descriptor": "(Ljava/lang/String;)V",
+  "basis": "The original compiled method and receiver must satisfy the same entry gate used by the monitor explorer.",
+  "falsifier": "The registered callback passes an existing entry gate, or the positive control on the same classpath fails. A missing provider or class file leaves eligibility unresolved.",
+  "control": {
+    "statement": "The original cache size method accepts zero arguments, returns int and passes the counter receiver and entry gate on each revision.",
+    "class": "org/apache/kafka/server/share/session/ShareSessionCache",
+    "entry": "size",
+    "descriptor": "()I"
+  },
+  "limitation": "The callback history, partition accounting, exceptional completion and generation-bound ownership remain open."
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "project-bytecode-question/v1",
+  "url": "https://github.com/google/guava/pull/8922",
+  "assessment": "routing-1",
+  "routingSha256": "8840504cf0905b1f9822269db81bf0bc363bf5b8db77e4986f752ce302c3eb0d",
+  "revisions": {
+    "parent": "616f95b51edc6814c33d2d9e465049bd605f9327",
+    "fix": "369c3f82fa110b7bd70470bfc495dab005d05ce8"
+  },
+  "batch": "pr-intake-routing-bytecode",
+  "row": "landed-word-read-guard",
+  "setupTask": "landed-tests",
+  "readiness": "b6ffa2002dca8a96370f578ef59a2d25269d5e45ccbb7073dc64a8f8473e178f",
+  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+  "originalLock": "verification/experiments/pr-intake-routing/locks/a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e.json",
+  "artifacts": {
+    "parent": {
+      "path": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+    },
+    "fix": {
+      "path": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "f92f13fd936beef1eb2ae480723b517ae84ebbcd74063f8625a4ba7a6d57947a"
+    }
+  },
+  "id": "landed-word-read-guard",
+  "method": "bounded class-file inspection",
+  "sides": [
+    "fix"
+  ],
+  "parentQuestions": [
+    "general"
+  ],
+  "statement": "In each landed endian-specific word reader, a short tail takes the range-error branch and a full word takes the branch containing the native read site.",
+  "domain": "Conditional on entering either compiled JRE fallback reader with a non-null byte array of length 0 through 16 and a starting position from zero through its length. Inspect control flow up to the range-error or native-read block.",
+  "lengthMin": 0,
+  "lengthMax": 16,
+  "classes": [
+    "com/google/common/hash/LittleEndianByteArray$UnsafeByteArray$1",
+    "com/google/common/hash/LittleEndianByteArray$UnsafeByteArray$2"
+  ],
+  "entry": "getLongLittleEndian",
+  "descriptor": "([BI)J",
+  "basis": "A word occupies eight consecutive bytes. The remaining byte count independently predicts which branch each length and start must select.",
+  "falsifier": "A short tail selects the native-read block or a full word selects the bounds-error block. Unrecognized bytecode or ambiguous provenance leaves the question open.",
+  "control": {
+    "statement": "The VarHandle reader delegates to the same VarHandle.get method on both pins, independently of either fallback guard.",
+    "class": "com/google/common/hash/LittleEndianByteArray$VarHandleLittleEndianBytes$1"
+  },
+  "limitation": "Public dispatch to the guarded fallback, JVM initialization and the behavior of the native operation remain open. The earlier valid-input JVM observations cover the selected VarHandle reader."
+}

@@ -251,6 +251,18 @@ def source_key(plan, spec):
     )
 
 
+def receiver_problem(data, name, descriptor, model):
+    """The first entry or receiver condition that prevents starting this monitor model."""
+    if not data or (name, descriptor) not in runtime_jar.methods(data):
+        return "the original receiver does not declare the selected method"
+    expected = {"counter": "()I", "synchronized-map": "(Ljava/lang/String;Ljava/lang/String;)Z"}[model]
+    if descriptor != expected:
+        return f"{model} requires entry descriptor {expected}, found {descriptor}"
+    if runtime_jar.super_class(data) != "java/lang/Object" or runtime_jar.interfaces(data):
+        return f"{model} requires a direct Object receiver without implemented interfaces"
+    return None
+
+
 def run(folder, example, target, spec):
     start = time.monotonic()
     plan = route.resolve(folder, example, target, spec["bindingTask"])
@@ -268,14 +280,9 @@ def run(folder, example, target, spec):
         owner, name, desc = runtime_jar.parse_target(spec["entry"])
         data = runtime_jar.read_class(jar, owner.replace(".", "/"))
         is_map = spec.get("model") == "synchronized-map"
-        expected_desc = "(Ljava/lang/String;Ljava/lang/String;)Z" if is_map else "()I"
-        if (
-            not data
-            or desc != expected_desc
-            or runtime_jar.super_class(data) != "java/lang/Object"
-            or runtime_jar.interfaces(data)
-        ):
-            raise ValueError("unsupported receiver layout or entry")
+        stop = receiver_problem(data, name, desc, "synchronized-map" if is_map else "counter")
+        if stop:
+            raise ValueError(f"unsupported receiver layout or entry: {stop}")
         (feat,) = plan.artifacts[0]["jdks"]
         jdk = Path(runtime_jdk.home(feat))
         file = work / (owner.split(".")[-1] + ".class")
