@@ -215,6 +215,11 @@ outside the writer what the stand-ins hold. Two were run on 2026-12-02 with the 
 | `692c455f` → `472c73da`: what the earlier writer promoted that morning, with its record commit | 817 (49 merges, 2,400 trace lines, 1,088 snapshots, 710 jobs) | 0: 1,064 public and 24 withdrawn on record | 0 / 0 | 0, 0, 0, 0 | 11.0 s | the review view and the range's listing 8 s, inventory 1.0 s, originals 0.8 s (6,904 verified, 10 recorded as absent), sealing the inventory 0.5 s, the push 0.6 s. Covered by a real passed default run (112 of 112) |
 | `472c73da` → this line's tip: the live cut | 16 | 17 | 17 / 0 | 0, 0, 0, 0 | 12.6 s | publishing 3.1 s, the view with the lookup of a covering run (none yet) 8 s, the rest under 2 s. Every log came to the clean clone from the stand-in archive by its digest |
 
+Both were run once more on the code as the cycle left it, after the second review's fixes and with the test suite
+running beside them on the same machine: 12.3 s for the 817 commits, and 15.7 s for the live cut, by then 18
+commits with 19 logs to publish, none read by the scanner. The tests chosen from all of the cycle's commits passed
+on that code, 44 of 44 files.
+
 For each: the stand-in's `main` is the commit itself, its tag is on the commit and carries the receipt, its
 `develop` was not written, every log in the stand-in CDN holds the content of its name, and this repository has no
 tag of it. The real remote was read before and after: `main` at `472c73da`, `develop` at `d718adf6`, no

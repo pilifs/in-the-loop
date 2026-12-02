@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T16:42:39.135Z",
-  "duration_seconds": 16628,
+  "ended": "2026-12-02T16:51:40.360Z",
+  "duration_seconds": 17169,
   "stats": {
     "turns": 8,
-    "api_calls": 480,
-    "tool_calls": 501,
+    "api_calls": 483,
+    "tool_calls": 505,
     "tool_errors": 3,
     "compactions": 2,
-    "peak_context_tokens": 563031,
+    "peak_context_tokens": 563827,
     "usage": {
-      "input_tokens": 964,
-      "output_tokens": 738192,
-      "cache_read_input_tokens": 165710436,
-      "cache_creation_input_tokens": 1564618
+      "input_tokens": 970,
+      "output_tokens": 741142,
+      "cache_read_input_tokens": 167392645,
+      "cache_creation_input_tokens": 1569638
     }
   },
   "tools": {
-    "Bash": 436,
+    "Bash": 440,
     "Read": 42,
     "Write": 15,
     "Agent": 2,
@@ -87,24 +87,24 @@
     {
       "index": 2,
       "started": "2026-12-02T14:59:27.557Z",
-      "ended": "2026-12-02T16:42:39.135Z",
+      "ended": "2026-12-02T16:51:40.360Z",
       "turns": 4,
-      "api_calls": 181,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 362,
-        "output_tokens": 292635,
-        "cache_read_input_tokens": 68345897,
-        "cache_creation_input_tokens": 546968
+        "input_tokens": 368,
+        "output_tokens": 295585,
+        "cache_read_input_tokens": 70028106,
+        "cache_creation_input_tokens": 551988
       },
-      "peak_context_tokens": 558807
+      "peak_context_tokens": 563827
     }
   ],
   "log": {
-    "sha256": "f6fb2071490d161c1693d6cff83879570820500d0fc9cd8da09e6d64b70c9b96",
-    "bytes": 12643255,
-    "lines": 4583,
-    "gzip_bytes": 2157232,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/f6fb2071490d161c1693d6cff83879570820500d0fc9cd8da09e6d64b70c9b96.jsonl.gz"
+    "sha256": "8df29c4f9bab73659481b65eea8663d52e45c53639920e898cf79f8a85aaba6f",
+    "bytes": 12699612,
+    "lines": 4619,
+    "gzip_bytes": 2163155,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/8df29c4f9bab73659481b65eea8663d52e45c53639920e898cf79f8a85aaba6f.jsonl.gz"
   },
   "subagents": [
     {
@@ -266,6 +266,14 @@
       "summary": "Close what a second review found in the fixes to the promotion writer",
       "body": "A second reviewer, with the contract and the diff and no account of the author's view, walked every combination of local state, remote main and remote tag through the rewritten command. It found no way to move main wrongly or to acknowledge a promotion that did not happen, the tag made by git mktag sound, and eight smaller defects, each now fixed and a test. (1) A log withheld while its upload was under way still went out, and a take-down with no reason after a withdrawal made the log publishable again: the uploader asks again just before each put, a withdrawal stands over whatever is recorded after it, and a promotion that finds a log withdrawn during its upload says so. (2) The earlier cut offered for a blocked one could be a commit of a line merged in from before the base, which release refuses, or could still owe an original no commit accounts for: the cut holds the base, and none is offered when an open original cannot be placed. (3) A push given up as unanswered that landed afterwards was never acknowledged: a state whose tag object is the remote's tag is this promotion's. (4) After a lost answer this repository's view of the remote's main stayed at the base and its own tag was not read as a record: the acknowledgment sets it to what was observed. (5) Every check, dry run and rehearsal rewrote the record of a person's redaction decisions to cache that the files were in order, with no lock, so a decision recorded in between was lost: the cache is a file of its own. (6) A fact appended after a line a kill cut short was dropped with the fragment. (7) The dry run counted a log taken off the CDN as a blocker and the promotion published it again: it blocks, since a promotion does not put back what a person took down. (8) A withdrawn mark from before facts were recorded stayed a mark when the log was withheld again.\n\nAlso: the unnamed tag object is held under refs/in-the-loop/release-tags/ until the remote has it, so no git gc between a try and its retry prunes it. And a regression of the previous commit is fixed: the seal-to-decision measure had been narrowed to sessions whose id is a UUID after only test_promotion.py was rerun, which left test_workspaces.py failing (its made-up session is not one). The measure now counts a sealed log when it was judged or is a log of a session the checkout has.\n\nVerified by test_promotion.py (28 tests: two new, and the tag, earlier-cut and dry-run tests extended), test_performance.py (the uploader refuses at the put), test_delegation.py, test_review.py, test_rehearsal.py and test_costs.py run --changed: 36 of 37 files passed, the one failure being test_workspaces.py on the regression above, which passes after its fix (20 tests) together with test_promotion.py again.",
       "log_sha256": "f6fb2071490d161c1693d6cff83879570820500d0fc9cd8da09e6d64b70c9b96"
+    },
+    {
+      "change_id": "uolwpukwykurmmmqstntrypnolwuzusr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the final rehearsals and test run of the promotion design's second cycle",
+      "body": "The results page now gives the last figures of the cycle, taken on the code as it stands after the second review's fixes: both rehearsals on the repository's own commits pass again (the 817 commits of the last promotion in 12.3 s, the live cut of 18 commits and 19 logs to publish in 15.7 s with no log read by the scanner, measured with the test suite running beside them), and the tests chosen from all of the cycle's commits pass, 44 of 44 files (test_costs.py run --changed --from the cycle's first commit). The remote's main and develop are where they were, and no tag was made.",
+      "log_sha256": "8df29c4f9bab73659481b65eea8663d52e45c53639920e898cf79f8a85aaba6f"
     }
   ],
   "logs": {
@@ -309,6 +317,12 @@
       "bytes": 8215904,
       "lines": 2737,
       "gzip_bytes": 1457326,
+      "url": null
+    },
+    "8df29c4f9bab73659481b65eea8663d52e45c53639920e898cf79f8a85aaba6f": {
+      "bytes": 12699612,
+      "lines": 4619,
+      "gzip_bytes": 2163155,
       "url": null
     },
     "9386a653067dfa68947b82bb6470319c40395036d5aededc681cf38140c93138": {
