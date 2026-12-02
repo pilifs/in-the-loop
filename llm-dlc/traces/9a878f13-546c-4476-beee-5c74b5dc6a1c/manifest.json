@@ -12,24 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-02T19:30:22.161Z",
-  "ended": "2026-12-02T19:33:40.739Z",
-  "duration_seconds": 199,
+  "ended": "2026-12-02T20:04:16.389Z",
+  "duration_seconds": 2034,
   "stats": {
-    "turns": 1,
-    "api_calls": 22,
-    "tool_calls": 23,
+    "turns": 6,
+    "api_calls": 35,
+    "tool_calls": 35,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 120311,
+    "compactions": 1,
+    "peak_context_tokens": 123728,
     "usage": {
-      "input_tokens": 44,
-      "output_tokens": 18589,
-      "cache_read_input_tokens": 1841763,
-      "cache_creation_input_tokens": 108588
+      "input_tokens": 72,
+      "output_tokens": 24561,
+      "cache_read_input_tokens": 2762517,
+      "cache_creation_input_tokens": 172082
     }
   },
   "tools": {
-    "Bash": 22,
+    "Bash": 32,
+    "Read": 2,
     "Write": 1
   },
   "files_touched": [
@@ -39,34 +40,56 @@
     {
       "index": 0,
       "started": "2026-12-02T19:30:22.161Z",
-      "ended": "2026-12-02T19:33:40.739Z",
+      "ended": "2026-12-02T19:35:51.922Z",
       "turns": 1,
-      "api_calls": 22,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 18589,
-        "cache_read_input_tokens": 1841763,
-        "cache_creation_input_tokens": 108588
+        "input_tokens": 50,
+        "output_tokens": 20173,
+        "cache_read_input_tokens": 2207858,
+        "cache_creation_input_tokens": 112005
       },
-      "peak_context_tokens": 120311
+      "peak_context_tokens": 123728
+    },
+    {
+      "index": 1,
+      "started": "2026-12-02T19:36:47.002Z",
+      "ended": "2026-12-02T20:04:16.389Z",
+      "turns": 5,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 4388,
+        "cache_read_input_tokens": 554659,
+        "cache_creation_input_tokens": 60077
+      },
+      "peak_context_tokens": 73841
     }
   ],
   "log": {
-    "sha256": "4b6c73a295fcf662f2125e4bc898b018d1be96fe1b2ee4a33fd5c731119003db",
-    "bytes": 923140,
-    "lines": 195,
-    "gzip_bytes": 194448,
-    "path": "llm-dlc/traces/9a878f13-546c-4476-beee-5c74b5dc6a1c/logs/4b6c73a295fcf662f2125e4bc898b018d1be96fe1b2ee4a33fd5c731119003db.jsonl.gz"
+    "sha256": "e62d771aa563daf5d2fc63282addc80571bba26e7fc4145f5abcc84e0b24dc58",
+    "bytes": 1674345,
+    "lines": 363,
+    "gzip_bytes": 397149,
+    "path": "llm-dlc/traces/9a878f13-546c-4476-beee-5c74b5dc6a1c/logs/e62d771aa563daf5d2fc63282addc80571bba26e7fc4145f5abcc84e0b24dc58.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "sxqvtzzlrtoxszkpnzmonzsnuzxlluzl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "07880cc6bea3f12905e4ad62d55d081bcff505e8",
+      "immutable": true,
       "summary": "Pin Tika #3543 beside the ten replayed intake pairs for the classification brief (verification pending)",
       "body": "The setup phase of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md uses the request of the 30 November intake, whose ten pairs the brief replays and whose 18 task receipts still match, and adds Tika #3543 at the landed pair 339693b6 -> 5992a150 as an eleventh case. Pin job 20261201-170000-java-pr-intake-2026-pin-c331d241 (batch java-pr-intake-2026-11-30-pin) clones github.com/apache/tika into a new mirror and re-pins the batch. Judgments J20-J26 record what is reused and why; checked with setup.py check, which plans all 18 existing tasks to existing receipts.",
       "log_sha256": "4b6c73a295fcf662f2125e4bc898b018d1be96fe1b2ee4a33fd5c731119003db"
+    },
+    {
+      "change_id": "mxvpusmnulyzoqzzttuotvsqszylntrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the intake input lock with Tika #3543 pinned beside the ten replayed pairs",
+      "body": "The pin job 20261201-170000-java-pr-intake-2026-pin-c331d241 passed: it cloned github.com/apache/tika into a new bare mirror and found both sides of Tika #3543 (parent 339693b6, fix 5992a150), each signed by GitHub's key and verified with the batch's keys. setup.py lock composed the lock from that result: 28 entries, no problems. Tika's build and test task follows once its diff has been read from the mirror.",
+      "log_sha256": "e62d771aa563daf5d2fc63282addc80571bba26e7fc4145f5abcc84e0b24dc58"
     }
   ],
   "logs": {
@@ -74,6 +97,12 @@
       "bytes": 923140,
       "lines": 195,
       "gzip_bytes": 194448,
+      "url": null
+    },
+    "e62d771aa563daf5d2fc63282addc80571bba26e7fc4145f5abcc84e0b24dc58": {
+      "bytes": 1674345,
+      "lines": 363,
+      "gzip_bytes": 397149,
       "url": null
     }
   },
