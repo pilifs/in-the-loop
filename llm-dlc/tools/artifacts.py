@@ -113,6 +113,8 @@ GZIP_LEVEL = 6           # as the trace logs: same input, same bytes (mtime=0)
 RESERVE = 2 << 30        # free disk a capture leaves alone, so the machine's other work is not starved
 LEASE_SECONDS = 900
 STAY_SECONDS = 6 * 3600  # how long an uploader started on demand stays for work that is waiting out a retry
+STAY_POLL = 60.0         # the longest it sleeps between looks at what is due: the place is free meanwhile
+RECEIPT_RETRY = 300.0    # how often it tries again a receipt that failed after its objects were verified
 
 
 def home() -> Path:
@@ -251,6 +253,11 @@ class StoreError(Exception):
         self.status, self.retry_after, self.uncertain = status, retry_after, uncertain
 
 
+class LeaseLost(Exception):
+    """An object's lease was no longer its worker's when the budget admitted the request: another worker has the
+    object, and nothing was sent."""
+
+
 def _transfers():
     import transfers  # llm-dlc/tools/transfers.py: the host's one transfer budget, and its measurements
     return transfers
@@ -268,14 +275,23 @@ class Budgeted:
     def __getattr__(self, name):
         return getattr(self.store, name)
 
-    def put_if_absent(self, key: str, path: Path, digest: str | None = None, attempt: int = 1) -> bool:
+    def put_if_absent(self, key: str, path: Path, digest: str | None = None, attempt: int = 1, admitted=None) -> bool:
+        """`admitted` is asked once the slot is held and before a byte moves: the caller starts its lease's clock
+        there, and when it answers no (the lease ran out during the wait, and the object is another worker's) the
+        put is not sent (LeaseLost)."""
         with _transfers().budget().admit(self.endpoint, "PUT", write=True, size=os.path.getsize(path), attempt=attempt) as slot:
+            if admitted is not None and not admitted():
+                slot.record["outcome"] = "not sent"
+                raise LeaseLost(key)
             made = self.store.put_if_absent(key, path, digest)
             slot.record["outcome"] = "ok" if made else "exists"
             return made
 
-    def open(self, key: str):
-        slot = _transfers().budget().admit(self.endpoint, "GET")
+    def open(self, key: str, size: int | None = None):
+        """`size`, when the caller knows about how much it will read: a read over the budget's large size leaves a
+        slot to the small requests, as a large write does (until 2026-12-02 only a write could be large, and four
+        reads of large objects took every slot while a receipt waited)."""
+        slot = _transfers().budget().admit(self.endpoint, "GET", size=size)
         try:
             body = self.store.open(key)
         except BaseException as e:
@@ -532,11 +548,12 @@ def store_for(access: str, role: str = "reader"):
     return Budgeted(R2Store(credential, bucket))
 
 
-def read_verified(store, key: str, digest: str, encoding: str, raw_bytes: int | None, to: Path | None = None) -> str:
+def read_verified(store, key: str, digest: str, encoding: str, raw_bytes: int | None, to: Path | None = None, size: int | None = None) -> str:
     """Read an object back from the store and compare the original bytes it decodes to with their name and length:
     "ok", "absent", or "mismatch". The bytes are the store's own, read with a credential; a size or an ETag is not
-    asked. With `to`, the stored bytes are kept there once they are shown to match."""
-    r = store.open(key)
+    asked. With `to`, the stored bytes are kept there once they are shown to match. `size` (else the original
+    length) tells the budget how large the read is."""
+    r = store.open(key, size=size if size is not None else raw_bytes) if isinstance(store, Budgeted) else store.open(key)
     if r is None:
         return "absent"
     h, n = hashlib.sha256(), 0
@@ -1099,21 +1116,36 @@ class Archive:
 
     DUE = "state IN ('locally_sealed','transferring','retryable_error') AND next_try<=? AND lease_until<=?"
 
-    def _claim(self, small_first: bool = False) -> sqlite3.Row | None:
+    def _claim(self, small_first: bool = False, prioritized: bool = False) -> sqlite3.Row | None:
         """Take one object that is due, as its work starts: the attempt and the lease are committed before any byte
         moves, and the lease carries a generation, which the worker must still hold when it records the outcome
         (_settle_object). Prioritized objects first; then the oldest, or with `small_first` the smallest, which is
-        how receipts-sized objects keep moving while large ones are in flight. None when nothing is due."""
+        how receipts-sized objects keep moving while large ones are in flight. With `prioritized`, only an object
+        a caller asked for (prioritize): a caller that settles its own occurrences works those and leaves the
+        backlog to the uploader. None when nothing is due."""
         at = time.time()
         order = "priority DESC, stored_bytes, sealed_at" if small_first else "priority DESC, sealed_at"
+        due = self.DUE + (" AND priority>0" if prioritized else "")
         with self.transaction():
-            r = self.db.execute(f"SELECT access, digest, encoding FROM objects WHERE {self.DUE} ORDER BY {order} LIMIT 1", (at, at)).fetchone()
+            r = self.db.execute(f"SELECT access, digest, encoding FROM objects WHERE {due} ORDER BY {order} LIMIT 1", (at, at)).fetchone()
             if r is None:
                 return None
             key = (r["access"], r["digest"], r["encoding"])
             self.db.execute("UPDATE objects SET state='transferring', attempts=attempts+1, lease_owner=?, lease_until=?, "
                             "lease_gen=lease_gen+1 WHERE access=? AND digest=? AND encoding=?", (self.worker, at + LEASE_SECONDS, *key))
             return self.db.execute("SELECT * FROM objects WHERE access=? AND digest=? AND encoding=?", key).fetchone()
+
+    def _renew(self, r) -> bool:
+        """Start the lease's clock again, as the budget admits a request of this attempt: the lease then covers the
+        transfer, not the wait for a slot before it (until 2026-12-02 it ran from the claim, and a wait longer
+        than the lease had a second worker send the same object). False when the lease is no longer this
+        attempt's: the object is another worker's, and the caller sends nothing. A row that was never claimed
+        holds no lease to lose."""
+        if not (r["lease_owner"] and "lease_gen" in r.keys()):
+            return True
+        with self.transaction():
+            return self.db.execute("UPDATE objects SET lease_until=? WHERE access=? AND digest=? AND encoding=? AND lease_gen=? AND lease_owner=?",
+                                   (time.time() + LEASE_SECONDS, r["access"], r["digest"], r["encoding"], r["lease_gen"], r["lease_owner"])).rowcount == 1
 
     def _lease(self, limit: int) -> list[sqlite3.Row]:
         """Up to `limit` due objects, each claimed. An upload claims one at a time, as a worker is free for it."""
@@ -1145,8 +1177,12 @@ class Archive:
     def settle(self, occurrences, timeout: float = 1800) -> dict:
         """Bring these occurrences to a final state and say what is left: {"pending": [(id, state)], "errors": [...]}.
         They are prioritized, and the spool's one uploader works them under the host's budget: this process, when
-        no uploader is at work (it takes that place for as long as it has something to do), and otherwise the one
-        that is, which this waits for. No second pool is ever started."""
+        no uploader is at work (it takes that place for as long as it has something of theirs to do), and otherwise
+        the one that is, which this waits for. No second pool is ever started. In that place this process works
+        what was asked for and nothing else: the intents, objects and receipts of these occurrences (and of any
+        other a caller prioritized), not the backlog behind them, and it starts no object after `timeout`. Until
+        2026-12-02 it made whole passes, so a promotion that asked for three occurrences uploaded every object
+        that was due before it answered, and looked at its deadline only between passes."""
         ids = list(dict.fromkeys(occurrences))
         final, errors, deadline = ("remote_verified", "missing_input", "integrity_failure"), [], time.time() + timeout
 
@@ -1155,7 +1191,7 @@ class Archive:
             return [(i, s) for i, s in states.items() if s not in final]
         self.prioritize(ids)
         while (left := pending()) and time.time() < deadline:
-            done = self.drain()
+            done = self.drain(only=ids, deadline=deadline)
             if done is None:  # another uploader is at work on this spool, and reads the same priorities
                 time.sleep(1.0)
                 continue
@@ -1193,7 +1229,8 @@ class Archive:
         again: on a retry the store is asked first, and when a put goes out and no answer comes back, what the
         store then holds decides, in the same attempt."""
         key, path = object_key(r["digest"], r["encoding"]), self.object_path(r["access"], r["digest"], r["encoding"])
-        store, check = budgeted(store), lambda: read_verified(store, key, r["digest"], r["encoding"], r["raw_bytes"])
+        store = budgeted(store)
+        check = lambda: read_verified(store, key, r["digest"], r["encoding"], r["raw_bytes"], size=r["stored_bytes"])
         try:
             if not path.exists():
                 self._settle_object(r, "integrity_failure", "the sealed file is gone from the spool")
@@ -1201,7 +1238,7 @@ class Archive:
             seen = check() if r["attempts"] > 1 else "absent"
             if seen == "absent":
                 try:
-                    store.put_if_absent(key, path, r["stored_sha256"], attempt=r["attempts"])
+                    store.put_if_absent(key, path, r["stored_sha256"], attempt=r["attempts"], admitted=lambda: self._renew(r))
                 except StoreError as e:
                     if not e.uncertain:
                         raise
@@ -1216,6 +1253,10 @@ class Archive:
         except StoreError as e:
             self._settle_object(r, "retryable_error", str(e), e.retry_after)
             return "retryable_error"
+        except LeaseLost:
+            with self.transaction():
+                self.event(r["digest"], "lease lost", "the lease ran out while the put waited for a slot, and another worker has the object: nothing was sent")
+            return "lease_lost"
         if seen == "ok":
             return "remote_verified" if self._settle_object(r, "remote_verified") else "lease_lost"
         if seen == "absent":
@@ -1294,14 +1335,18 @@ class Archive:
                 with contextlib.suppress(sqlite3.Error):
                     archive.close()
 
-    def upload(self, limit: int = 1000, stores: dict | None = None, workers: int | None = None) -> dict:
+    def upload(self, limit: int = 1000, stores: dict | None = None, workers: int | None = None, only=None,
+               deadline: float | None = None) -> dict:
         """One pass: an intent for each new occurrence (so that it is discoverable while pending, whatever happens to
         this pass), then objects, then a receipt for each occurrence whose every object is verified. Safe to run
         from several workers at once and to kill at any point. Every request is admitted by the host's transfer
         budget (transfers.py), so `workers` only says how many threads wait for a slot: by default as many as the
-        budget has requests, and never more."""
+        budget has requests, and never more. With `only`, occurrence ids, the pass is a caller's that waits for
+        its own (settle): intents and receipts of those alone, and only objects someone prioritized. No object is
+        started after `deadline`."""
         import threading
         stores, guard = dict(stores or {}), threading.Lock()
+        mine = None if only is None else set(only)
         allowed = _transfers().budget().settings["requests"]
         workers = max(1, min(workers or allowed, allowed))
 
@@ -1314,6 +1359,8 @@ class Archive:
         done = {"objects": {}, "receipts": 0, "intents": 0, "errors": []}
 
         def intend(archive, row):
+            if deadline is not None and time.time() >= deadline:
+                return ""  # not tried: the caller's time is up, and a later pass writes it
             try:
                 doc = json.loads(row["record"])
                 archive._put_json(store(row["access"]), f"intents/{id_date(row['id'])}/{row['id']}.json", doc, read_back=False)
@@ -1327,6 +1374,7 @@ class Archive:
                 return str(e)
         new = self.db.execute("SELECT * FROM occurrences WHERE state NOT IN ('remote_verified','expected') AND id NOT IN "
                               "(SELECT subject FROM events WHERE event IN ('intent written','gap recorded remotely'))").fetchall()
+        new = [row for row in new if mine is None or row["id"] in mine]
         for error in self._fan(new, intend, workers):
             done["intents"] += error is None
             if error and error not in done["errors"]:
@@ -1339,17 +1387,31 @@ class Archive:
             reached. The first lane takes the smallest first, so small objects are not kept behind large ones."""
             outcomes = []
             while True:
+                if deadline is not None and time.time() >= deadline:
+                    return outcomes
                 with guard:
                     if left[0] <= 0:
                         return outcomes
                     left[0] -= 1
-                r = archive._claim(small_first=lane == 0)
+                r = archive._claim(small_first=lane == 0, prioritized=mine is not None)
                 if r is None:
                     return outcomes
                 try:
                     outcomes.append(archive.upload_object(r, store(r["access"])))
                 except Unavailable as e:
                     archive._settle_object(r, "retryable_error", str(e))
+                    outcomes.append("retryable_error")
+                except Exception as e:
+                    # Not a store's own failure (a full disk, a journal that would not answer, a defect): the attempt
+                    # ends as one that failed, with what happened, so that it waits out a backoff and, still failing
+                    # at the ceiling, is a case (transfers.py attention). Until 2026-12-02 it ended the lane and left
+                    # the object `transferring`, taken again at each lease's end by attempts nobody counted.
+                    said = f"{type(e).__name__}: {e}"[:300]
+                    with contextlib.suppress(Exception):
+                        archive._settle_object(r, "retryable_error", said)
+                    with guard:
+                        if said not in done["errors"]:
+                            done["errors"].append(said)
                     outcomes.append("retryable_error")
         for outcomes in self._fan(list(range(workers)), put, workers):
             for outcome in outcomes:
@@ -1358,6 +1420,8 @@ class Archive:
         def settle(archive, row):
             """One occurrence, from its objects' states: (receipts written, intents written, error)."""
             db = archive.db
+            if deadline is not None and time.time() >= deadline:
+                return 0, None
             if row["status"] == "missing":  # a gap: its record goes to the store, and there are no bytes to verify
                 if db.execute("SELECT 1 FROM events WHERE subject=? AND event='gap recorded remotely'", (row["id"],)).fetchone():
                     return 0, None
@@ -1395,43 +1459,79 @@ class Archive:
                     archive.event(row["id"], new, error)
             return receipts, error
         rows = self.db.execute("SELECT * FROM occurrences WHERE state NOT IN ('remote_verified','expected')").fetchall()
+        rows = [row for row in rows if mine is None or row["id"] in mine]
         for receipts, error in self._fan(rows, settle, workers):
             done["receipts"] += receipts
             if error and error not in done["errors"]:
                 done["errors"].append(error)
         return done
 
-    def drain(self, workers: int | None = None, stay: bool = False) -> dict | None:
+    def drain(self, workers: int | None = None, stay: bool = False, only=None, deadline: float | None = None) -> dict | None:
         """Upload until a pass finds nothing it can do now, as the one uploader of this spool: None when another
         process holds that place already. What failed waits out its backoff: for the next drain, or, with `stay`,
         for this one, which then sleeps until the next transfer is due and goes on, for as long as something is
         waiting and at most STAY_SECONDS. That is the host's transfer service: started when something is sealed
-        (kick), gone when nothing is owed."""
+        (kick), gone when nothing is owed. The place is held while passes are made and given back for each sleep:
+        a log sealed meanwhile is sent by the uploader its seal starts, and a caller that settles its own
+        occurrences takes the place instead of waiting for a sleeper to wake (until 2026-12-02 a staying uploader
+        slept up to 300 s with the place held). One process at a time stays (`stayer.lock`); a second one asked to
+        stay works what is due and leaves. `only` and `deadline` are a settling caller's (upload)."""
         import fcntl
-        with open(self.root / "uploader.lock", "a") as lock:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                return None
-            total = {"objects": {}, "receipts": 0, "intents": 0, "errors": [], "passes": 0}
-            until = time.time() + STAY_SECONDS
+        total = {"objects": {}, "receipts": 0, "intents": 0, "errors": [], "passes": 0}
+        until, first, staying = time.time() + STAY_SECONDS, True, None
+        try:
+            if stay:
+                staying = open(self.root / "stayer.lock", "a")
+                try:
+                    fcntl.flock(staying, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    stay = False  # another process waits out the retries: this one works what is due and leaves
             while True:
-                done = self.upload(workers=workers)
-                total["passes"] += 1
-                for k, v in done["objects"].items():
-                    total["objects"][k] = total["objects"].get(k, 0) + v
-                total["receipts"] += done["receipts"]
-                total["intents"] += done["intents"]
-                total["errors"] = (total["errors"] + [e for e in done["errors"] if e not in total["errors"]])[:10]
-                if (done["objects"] or done["receipts"] or done["intents"]) and not done["errors"]:
-                    continue
+                with open(self.root / "uploader.lock", "a") as lock:
+                    try:
+                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        if first:
+                            return None
+                        # Another uploader took the place while this one slept, and works the same journal.
+                    else:
+                        self._passes(total, workers, only, deadline)
+                first = False
                 if not stay:
                     return total
                 waiting = self.db.execute("SELECT MIN(MAX(next_try, lease_until)) FROM objects WHERE state IN "
                                           "('locally_sealed','transferring','retryable_error')").fetchone()[0]
+                if waiting is None and self.receipts_waiting():
+                    waiting = time.time() + RECEIPT_RETRY  # a receipt that failed has no clock of its own: tried again at this pace
                 if waiting is None or time.time() >= until:
                     return total
-                time.sleep(max(1.0, min(waiting - time.time(), 300.0)))
+                time.sleep(max(1.0, min(waiting - time.time(), STAY_POLL)))
+        finally:
+            if staying is not None:
+                staying.close()
+
+    def _passes(self, total: dict, workers: int | None, only, deadline: float | None) -> None:
+        """Passes until one finds nothing it can do now, one fails, or the deadline has come; summed into `total`."""
+        while True:
+            done = self.upload(workers=workers, only=only, deadline=deadline)
+            total["passes"] += 1
+            for k, v in done["objects"].items():
+                total["objects"][k] = total["objects"].get(k, 0) + v
+            total["receipts"] += done["receipts"]
+            total["intents"] += done["intents"]
+            total["errors"] = (total["errors"] + [e for e in done["errors"] if e not in total["errors"]])[:10]
+            if (done["objects"] or done["receipts"] or done["intents"]) and not done["errors"] and (deadline is None or time.time() < deadline):
+                continue
+            return
+
+    def receipts_waiting(self) -> list[sqlite3.Row]:
+        """The occurrences whose every object is verified in the store and whose receipt, the last thing written,
+        failed: nothing of theirs is due as an object, so only a pass's last step tries them again."""
+        return self.db.execute(
+            "SELECT c.id, c.last_error, (SELECT MAX(o.verified_at) FROM needs n JOIN objects o ON o.digest=n.digest AND o.encoding=n.encoding "
+            "AND o.access=c.access WHERE n.occurrence=c.id) AS verified_at FROM occurrences c WHERE c.state='retryable_error' AND NOT EXISTS "
+            "(SELECT 1 FROM needs n JOIN objects o ON o.digest=n.digest AND o.encoding=n.encoding AND o.access=c.access "
+            "WHERE n.occurrence=c.id AND o.state!='remote_verified')").fetchall()
 
     # ----- what custody looks like
 

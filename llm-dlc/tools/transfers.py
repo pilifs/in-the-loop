@@ -67,6 +67,8 @@ REQUESTS, WRITES = 4, 2          # the pilot's budget for this host: requests in
 LARGE_BYTES = 1 << 20            # a request over this leaves one slot of each kind to the small ones
 BACKOFF_BASE, BACKOFF_CEILING = 30.0, 3600.0   # seconds: the first retry's wait, and the most any retry waits
 ATTEMPTS_CEILING = 8             # a transfer still failing after this many attempts is a case for judgment
+SLOT_HELD_LONG = 3600.0          # seconds a slot may be held before it is a case: no request is meant to take an hour
+RECEIPT_LATE = 3600.0            # seconds a receipt may keep failing after its objects were verified before it is one
 EARLIER_SLACK_MS = 5.0         # peak(): a measurement of 2026-12-02 ended this much after its slot was given back, at most
 OUTCOMES = ("ok", "absent", "exists", "retryable", "throttled", "unauthorized", "mismatch")
 
@@ -184,10 +186,44 @@ class Budget:
             fd = os.open(self.root / "slots" / f"{kind}-{i}.lock", os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
             try:
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return fd
             except BlockingIOError:
                 os.close(fd)
+                continue
+            try:  # who holds it and since when, for whoever asks why a slot never comes free (attention)
+                os.ftruncate(fd, 0)
+                os.pwrite(fd, f"{os.getpid()} {time.time():.0f}\n".encode(), 0)
+            except OSError:
+                pass
+            return fd
         return None
+
+    def held_long(self, longer_than: float = 0.0) -> list[dict]:
+        """The slots some process has held for more than that many seconds: {slot, pid, seconds}. A slot is a file
+        lock, which the kernel gives back when its holder dies; one whose holder is stopped, or hangs in a request
+        with no timeout, is held for good, and nothing else shows it."""
+        out = []
+        for path in sorted((self.root / "slots").glob("*.lock")):
+            for _ in range(2):  # twice: a status that counts the slots holds each for a moment, with an earlier holder's line in it
+                fd = os.open(path, os.O_RDWR | os.O_CLOEXEC)
+                try:
+                    try:
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        line = None
+                    except BlockingIOError:
+                        line = os.pread(fd, 64, 0).decode(errors="replace").split()
+                finally:
+                    os.close(fd)
+                if line is None:
+                    break
+                time.sleep(0.05)
+            else:
+                try:
+                    pid, since = int(line[0]), float(line[1])
+                except (IndexError, ValueError):
+                    continue
+                if time.time() - since > longer_than:
+                    out.append({"slot": path.stem, "pid": pid, "seconds": round(time.time() - since)})
+        return out
 
     def admit(self, endpoint: str, method: str, *, write: bool = False, size: int | None = None, attempt: int = 1,
               queue: str | None = None, wait: float | None = None) -> Admitted:
@@ -387,9 +423,11 @@ def interventions(days: float = 3650, root: Path | None = None) -> list[dict]:
 def attention() -> list[dict]:
     """The cases a transfer cannot settle itself, as data: {id, kind, subject, since, detail, settle}. `kind` is one
     of: integrity (the store holds other bytes under an object's name, or a sealed file is gone), authorization
-    (the store refuses the credential), stuck (still failing after ATTEMPTS_CEILING attempts), disk (the spool is
-    within twice its reserve of full, so producers are close to being refused), public (the CDN serves other bytes
-    under a log's name). Empty when nothing needs anyone."""
+    (the store refuses the credential), stuck (still failing after ATTEMPTS_CEILING attempts, or as many attempts
+    of which none recorded how it ended), receipt (an occurrence whose objects are verified and whose receipt has
+    kept failing for RECEIPT_LATE), slot (a process has held one of the host's slots for SLOT_HELD_LONG), disk (the
+    spool is within twice its reserve of full, so producers are close to being refused), public (the CDN serves
+    other bytes under a log's name), journal (it could not be opened). Empty when nothing needs anyone."""
     out = []
     tool = "python3 llm-dlc/tools/artifacts.py"
     try:
@@ -415,6 +453,23 @@ def attention() -> list[dict]:
                     out.append({"id": f"stuck:{r['digest'][:16]}", "kind": "stuck", "subject": f"object {r['digest']} ({r['access']})",
                                 "since": r["sealed_at"], "detail": f"{r['attempts']} attempts; the last: {error}",
                                 "settle": [f"python3 llm-dlc/tools/transfers.py retry {r['digest']} --reason TEXT   # once its cause is gone"]})
+            # Attempts that never recorded an end: a worker killed each time (out of memory on one large object, say)
+            # leaves the object `transferring`, and each lease's end starts another.
+            for r in archive.db.execute("SELECT * FROM objects WHERE state='transferring' AND attempts>=? ORDER BY sealed_at LIMIT 50", (ATTEMPTS_CEILING,)):
+                out.append({"id": f"stuck:{r['digest'][:16]}", "kind": "stuck", "subject": f"object {r['digest']} ({r['access']})",
+                            "since": r["sealed_at"], "detail": f"{r['attempts']} attempts, and none recorded how it ended: its worker died or was "
+                                                               f"killed each time ({r['stored_bytes']:,} stored bytes)",
+                            "settle": [f"{tool} upload --limit 1   # watch one attempt", f"{tool} list --digest {r['digest']}   # whose it is"]})
+            late = datetime.now(timezone.utc) - timedelta(seconds=RECEIPT_LATE)
+            for r in archive.receipts_waiting()[:50]:
+                try:
+                    verified = datetime.strptime(r["verified_at"] or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                except ValueError:
+                    continue
+                if verified < late:
+                    out.append({"id": f"receipt:{r['id'][-16:]}", "kind": "receipt", "subject": f"occurrence {r['id']}", "since": r["verified_at"],
+                                "detail": f"every object is verified in the store, and its receipt is not written: {r['last_error']}",
+                                "settle": [f"{tool} upload   # one pass tries it again", f"{tool} canary   # whether the store takes a small put"]})
             status = archive.status()
             free, reserve = status["disk"]["free_bytes"], status["disk"]["reserve_bytes"]
             if reserve and free < 2 * reserve:
@@ -423,6 +478,16 @@ def attention() -> list[dict]:
                             "settle": [f"{tool} status", f"{tool} upload --drain   # what is verified can be released by its producer"]})
         finally:
             archive.close()
+    try:
+        held = budget().held_long(SLOT_HELD_LONG)
+    except OSError:
+        held = []
+    for h in held:
+        out.append({"id": f"slot:{h['slot']}", "kind": "slot", "subject": f"transfer slot {h['slot']}", "since": None,
+                    "detail": f"process {h['pid']} has held it for {h['seconds'] // 60} min: every other transfer on this host has one slot "
+                              "fewer until it ends",
+                    "settle": [f"ps -o pid,stat,etime,args -p {h['pid']}   # stopped (T), or hung in a request",
+                               "ending that process gives the slot back; it is the user's or the watcher's to end"]})
     try:
         public = json.loads((home() / "public-attention.json").read_text())
     except (OSError, ValueError):

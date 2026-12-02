@@ -510,6 +510,160 @@ class Uploads(Case):
                 left = self.archive.settle([theirs["id"]], timeout=1.5)
         self.assertEqual([state for _, state in left["pending"]], ["retryable_error"])
 
+    def test_a_caller_that_settles_its_own_leaves_the_backlog_alone_and_keeps_to_its_deadline(self):
+        backlog = [self.archive.capture(self.tree(f"b{n}", {"log": os.urandom(30_000)}), "job-logs", f"b{n}/logs", job=f"b{n}", attempt=1)
+                   for n in range(6)]
+        mine = self.one()
+        left = self.archive.settle([mine["id"]])
+        self.assertEqual((left["pending"], self.state(mine["id"])), ([], "remote_verified"))
+        # Nothing of the backlog was started: no object tried, no intent written. It is the uploader's, in its own time.
+        count = lambda sql: self.archive.db.execute(sql).fetchone()[0]
+        self.assertEqual(count("SELECT COUNT(*) FROM objects WHERE attempts>0"), 3)  # the caller's part, pack and inventory
+        self.assertEqual(count("SELECT COUNT(*) FROM events WHERE event='intent written'"), 1)
+        self.assertNotIn("remote_verified", {self.state(b["id"]) for b in backlog})
+        # No request is started after the caller's deadline, whatever is still to do for it.
+        real = DirStore.put_if_absent
+
+        def slow(store, key, path, digest=None):
+            time.sleep(0.3)
+            return real(store, key, path, digest)
+        with mock.patch.object(DirStore, "put_if_absent", slow):
+            started = time.monotonic()
+            left = self.archive.settle([b["id"] for b in backlog], timeout=0.5)
+            took = time.monotonic() - started
+        self.assertTrue(left["pending"])
+        self.assertLess(took, 3.0)  # 6 intents, 12 objects and 6 receipts at 0.3 s, two writes at a time, are over 3.5 s
+        self.assertEqual(self.archive.settle([b["id"] for b in backlog])["pending"], [])  # and with time, it finishes them
+
+    def test_a_staying_uploader_gives_its_place_back_while_it_sleeps_and_one_process_stays(self):
+        import fcntl
+        import threading
+        self.one()
+        self.stores["ordinary"].faults["put"] = True  # the store is down: what was tried waits out a backoff
+        ended = []
+
+        def stayer():
+            archive = Archive()
+            try:
+                ended.append(archive.drain(stay=True))
+            finally:
+                archive.close()
+        with mock.patch.object(artifacts, "store_for", lambda access, role="reader": self.stores[access]), \
+                mock.patch.object(artifacts, "STAY_POLL", 0.3), mock.patch.object(artifacts, "STAY_SECONDS", 2.5):
+            th = threading.Thread(target=stayer)
+            th.start()
+            try:
+                free, staying = False, False
+                for _ in range(100):  # until it has made its pass and sleeps
+                    time.sleep(0.05)
+                    with open(self.archive.root / "stayer.lock", "a") as s, open(self.archive.root / "uploader.lock", "a") as u:
+                        try:
+                            fcntl.flock(s, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        except BlockingIOError:
+                            staying = True
+                        try:
+                            fcntl.flock(u, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                            free = staying and self.archive.db.execute("SELECT COUNT(*) FROM objects WHERE attempts>0").fetchone()[0] > 0
+                        except BlockingIOError:
+                            pass
+                    if free:
+                        break
+                self.assertTrue(free, "the uploader's place was held through its sleep")
+                # A second uploader asked to stay takes the place, works what is due and leaves: it does not sleep too.
+                self.stores["ordinary"].faults.clear()
+                self.archive.db.execute("UPDATE objects SET next_try=0")
+                other = Archive()
+                started = time.monotonic()
+                done = other.drain(stay=True)
+                other.close()
+                self.assertEqual((done["objects"], done["receipts"]), ({"remote_verified": 3}, 1))
+                self.assertLess(time.monotonic() - started, 2.0)
+            finally:
+                th.join(15)
+        self.assertFalse(th.is_alive())
+        self.assertEqual(len(ended), 1)  # with nothing left waiting, the one that stayed ended at its next look
+
+    def test_a_lease_runs_from_the_puts_admission_and_a_claim_lost_in_the_wait_sends_nothing(self):
+        import threading
+        import transfers
+        self.one()
+        rows = self.archive._lease(10)
+        lost, kept = rows[0], rows[1]
+        key = lambda r: self.dir / "store" / artifacts.BUCKETS["ordinary"] / artifacts.object_key(r["digest"], r["encoding"])
+        budget = transfers.budget()
+        held = [budget.admit("made-up", "PUT", write=True) for _ in range(budget.settings["writes"])]  # every write slot is taken
+        result = []
+
+        def worker():
+            archive = Archive()
+            try:
+                result.append(archive.upload_object(lost, self.stores["ordinary"]))
+            finally:
+                archive.close()
+        th = threading.Thread(target=worker)
+        th.start()
+        try:
+            time.sleep(0.3)
+            self.assertEqual(result, [])  # waiting for a slot
+            other = Archive()  # the lease runs out during the wait, and another worker takes the object
+            other.db.execute("UPDATE objects SET lease_until=0 WHERE digest=?", (lost["digest"],))
+            taken = other._claim()
+            self.assertEqual((taken["digest"], taken["lease_gen"]), (lost["digest"], lost["lease_gen"] + 1))
+        finally:
+            for slot in held:
+                slot.done()
+            th.join(15)
+        self.assertEqual(result, ["lease_lost"])
+        self.assertFalse(key(lost).exists())  # admitted at last, it sent nothing: the object is the other worker's to send
+        self.assertEqual(other.upload_object(taken, self.stores["ordinary"]), "remote_verified")
+        other.close()
+        # A lease nobody took meanwhile is the worker's still, and its clock starts as the put is admitted.
+        self.archive.db.execute("UPDATE objects SET lease_until=? WHERE digest=?", (time.time() - 5, kept["digest"]))
+        real, left = DirStore.put_if_absent, []
+
+        def put(store, k, path, digest=None):
+            seen = Archive()
+            try:
+                left.append(seen.db.execute("SELECT lease_until FROM objects WHERE digest=?", (kept["digest"],)).fetchone()[0] - time.time())
+            finally:
+                seen.close()
+            return real(store, k, path, digest)
+        with mock.patch.object(DirStore, "put_if_absent", put):
+            self.assertEqual(self.archive.upload_object(kept, self.stores["ordinary"]), "remote_verified")
+        self.assertGreater(left[0], artifacts.LEASE_SECONDS - 60)
+
+    def test_a_read_back_tells_the_budget_its_size_and_an_attempt_that_ends_in_no_stores_error_is_one_that_failed(self):
+        import transfers
+        record = self.one()
+        real_admit, asked = transfers.Budget.admit, []
+
+        def admit(budget, endpoint, method, **kwargs):
+            asked.append((method, kwargs.get("size")))
+            return real_admit(budget, endpoint, method, **kwargs)
+        part = self.archive.db.execute("SELECT * FROM objects WHERE role='part'").fetchone()
+        real_upload = Archive.upload_object
+
+        def upload_object(archive, r, store):
+            if r["digest"] == part["digest"] and r["attempts"] == 1:
+                raise RuntimeError("made up: no store said this")
+            return real_upload(archive, r, store)
+        with mock.patch.object(transfers.Budget, "admit", admit), mock.patch.object(Archive, "upload_object", upload_object):
+            done = self.upload()
+        # The pass went on with the other objects, and the attempt is recorded as failed, with what happened: it waits
+        # out a backoff and is counted, where it used to stay `transferring` until its lease ran out.
+        self.assertEqual(done["objects"], {"remote_verified": 2, "retryable_error": 1})
+        self.assertEqual(done["errors"], ["RuntimeError: made up: no store said this"])
+        row = self.archive.db.execute("SELECT state, last_error, next_try FROM objects WHERE digest=?", (part["digest"],)).fetchone()
+        self.assertEqual((row["state"], row["last_error"]), ("retryable_error", "RuntimeError: made up: no store said this"))
+        self.assertGreater(row["next_try"], time.time())
+        self.archive.db.execute("UPDATE objects SET next_try=0")
+        with mock.patch.object(transfers.Budget, "admit", admit):
+            self.upload()
+        self.assertEqual(self.state(record["id"]), "remote_verified")
+        reads = [size for method, size in asked if method == "GET" and size is not None]  # a receipt's read-back is small, and says nothing
+        self.assertGreaterEqual(len(reads), 3)  # each object's read-back says how much it will read
+        self.assertTrue(any(size > transfers.LARGE_BYTES for size in reads))  # the 2 MiB part: a large read, and admitted as one
+
     def test_every_request_is_admitted_by_the_hosts_budget_however_many_ask(self):
         import threading
         import transfers

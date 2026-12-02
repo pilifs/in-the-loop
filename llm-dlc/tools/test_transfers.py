@@ -182,6 +182,45 @@ class Attention(Case):
         self.assertEqual(json.loads(json.dumps(status))["waiting"]["retryable_error"]["objects"], 2)
 
 
+    def test_a_receipt_that_keeps_failing_attempts_nobody_ended_and_a_slot_held_long_are_cases(self):
+        self.archive = artifacts.Archive()
+        self.addCleanup(self.archive.close)
+        late, killed = self.sealed("a"), self.sealed("b", b"b\n" * 9)
+        store = artifacts.DirStore(self.dir / "store", artifacts.BUCKETS["ordinary"])
+        store.faults["put"] = lambda key: key.startswith("occurrences/")  # the objects go up; the receipt, the last thing written, does not
+        done = self.archive.upload(stores={"ordinary": store})
+        self.assertEqual((done["objects"], done["receipts"]), ({"remote_verified": 4}, 0))
+        self.assertEqual(sorted(r["id"] for r in self.archive.receipts_waiting()), sorted([late["id"], killed["id"]]))
+        self.assertEqual(transfers.attention(), [])  # tried again by the next pass: not yet anyone's case
+        with mock.patch.object(transfers, "RECEIPT_LATE", -1.0):
+            cases = transfers.attention()
+        self.assertEqual(sorted((c["kind"], c["subject"]) for c in cases), sorted(("receipt", f"occurrence {r['id']}") for r in (late, killed)))
+        self.assertTrue(all(c["settle"] and c["since"] and "its receipt is not written" in c["detail"] for c in cases))
+        store.faults.clear()
+        self.assertEqual(self.archive.upload(stores={"ordinary": store})["receipts"], 2)
+        self.assertEqual(self.archive.receipts_waiting(), [])
+        # An object whose every attempt ended with its worker (killed, out of memory) is taken again at each lease's end:
+        # at the ceiling that is a case, though no attempt recorded a failure.
+        fresh = self.sealed("c", b"c\n" * 9)
+        digest = self.archive.db.execute("SELECT digest FROM needs WHERE occurrence=? ORDER BY digest", (fresh["id"],)).fetchall()[0][0]
+        self.archive.db.execute("UPDATE objects SET state='transferring', attempts=? WHERE digest=?", (transfers.ATTEMPTS_CEILING, digest))
+        cases = transfers.attention()
+        self.assertEqual([(c["kind"], c["subject"].split()[1]) for c in cases], [("stuck", digest)])
+        self.assertIn("none recorded how it ended", cases[0]["detail"])
+        self.archive.db.execute("UPDATE objects SET attempts=1 WHERE digest=?", (digest,))
+        # A slot is given back when its holder dies. One held by a process that is stopped, or hangs, is held for good:
+        # it says who holds it and since when.
+        slot = transfers.budget().admit("made-up", "GET")
+        self.assertEqual(transfers.attention(), [])
+        with mock.patch.object(transfers, "SLOT_HELD_LONG", -1.0):
+            cases = transfers.attention()
+        self.assertEqual([c["kind"] for c in cases], ["slot"])
+        self.assertIn(f"process {os.getpid()} has held it", cases[0]["detail"])
+        slot.done()
+        with mock.patch.object(transfers, "SLOT_HELD_LONG", -1.0):
+            self.assertEqual(transfers.attention(), [])
+
+
 class Reviewed(Case):
     """What an independent review of the budget found (2026-12-02)."""
 
