@@ -658,11 +658,11 @@ def bootstrap(s) -> int:
 
 def bind(s, commits: list[str], tip: str) -> dict:
     """Record, for each commit this checkpoint published, the trace lines it carries and the jobs whose results it
-    added (release.py): the commit now exists for others and will not change, so this is when its binding is a
+    added (promotion.py): the commit now exists for others and will not change, so this is when its binding is a
     fact. It never stops a checkpoint: what could not be recorded is said in the receipt."""
     try:
-        import release  # llm-dlc/tools/release.py
-        return {"recorded": release.record_bindings(s, commits, tip)}
+        import promotion  # llm-dlc/tools/promotion.py
+        return {"recorded": promotion.record_bindings(s, commits, tip)}
     except Exception as e:
         return {"recorded": 0, "note": f"not recorded ({type(e).__name__}): the release inventory infers them from the commits"}
 

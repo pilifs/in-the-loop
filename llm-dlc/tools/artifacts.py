@@ -99,7 +99,7 @@ ORDINARY_KINDS = frozenset({
     "job-logs", "job-outputs", "job-diff", "job-result", "job-workdir", "job-run", "example-records",
     "selector-cases", "trace-log", "decisions", "checkpoint-receipt", "promotion-receipt", "promotion-inventory",
     "promotion-gate", "canary",
-    # The release inventory's records (release.py): commit ids, session ids, digests, URLs and counts, nothing a log holds.
+    # The release inventory's records (promotion.py): commit ids, session ids, digests, URLs and counts, nothing a log holds.
     "release-facts", "release-inventory", "release-receipt",
 })
 RESTRICTED_KINDS = frozenset({"session-transcript", "run-record", "watcher-record", "canary-restricted"})

@@ -67,6 +67,7 @@ REQUESTS, WRITES = 4, 2          # the pilot's budget for this host: requests in
 LARGE_BYTES = 1 << 20            # a request over this leaves one slot of each kind to the small ones
 BACKOFF_BASE, BACKOFF_CEILING = 30.0, 3600.0   # seconds: the first retry's wait, and the most any retry waits
 ATTEMPTS_CEILING = 8             # a transfer still failing after this many attempts is a case for judgment
+EARLIER_SLACK_MS = 5.0         # peak(): a measurement of 2026-12-02 ended this much after its slot was given back, at most
 OUTCOMES = ("ok", "absent", "exists", "retryable", "throttled", "unauthorized", "mismatch")
 
 
@@ -142,10 +143,15 @@ class Admitted:
     def done(self, outcome: str = "ok", size: int | None = None, detail: str | None = None) -> None:
         if self.fds is None:
             return
+        # How long the slot was held, taken before it is given back and cut, never rounded up: the next request is
+        # admitted after this moment, so no two that shared a slot overlap in the measurements. Until 2026-12-02 the
+        # time was taken after the slot was given back, and the report counted a third write in flight for the
+        # millisecond or two between (5 moments of 5,065 writes on the first day; the locks never admitted one).
+        held = int((time.monotonic() - self.began) * 10000) / 10
         for fd in self.fds:
             os.close(fd)  # closing the file gives the slot back
         self.fds = None
-        self.record.update(ms=round((time.monotonic() - self.began) * 1000, 1), outcome=outcome)
+        self.record.update(ms=held, held_ms=held, outcome=outcome)
         if size is not None:
             self.record["bytes"] = size
         if detail:
@@ -275,7 +281,9 @@ def percentile(values: list[float], p: float) -> float | None:
 
 
 def peak(rows: list[dict], only_writes: bool = False) -> int:
-    """The most requests (or writes) that were in flight at one moment, from each one's start and duration."""
+    """The most requests (or writes) that held a slot at one moment, from each one's start and the time it held its
+    slot (`held_ms`). A line from before that was measured ends EARLIER_SLACK sooner than it says: its time was
+    taken after its slot had been given back."""
     events = []
     for r in rows:
         if only_writes and not r.get("write"):
@@ -284,7 +292,8 @@ def peak(rows: list[dict], only_writes: bool = False) -> int:
             start = datetime.strptime(r["at"], "%Y-%m-%dT%H:%M:%S.%fZ").timestamp()
         except (KeyError, ValueError):
             continue
-        events += [(start, 1), (start + (r.get("ms") or 0) / 1000, -1)]
+        held = r["held_ms"] if "held_ms" in r else max(0.0, (r.get("ms") or 0) - EARLIER_SLACK_MS)
+        events += [(start, 1), (start + held / 1000, -1)]
     most = now = 0
     for _, step in sorted(events, key=lambda e: (e[0], e[1])):
         now += step

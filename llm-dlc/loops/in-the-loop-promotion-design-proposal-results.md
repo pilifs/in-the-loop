@@ -15,11 +15,17 @@ user's (decision 1 of the brief).
 | Increment 1: a log found by its digest whatever became of its workspace | done | `artifacts.Archive.seal_log`, `log_from_archive`, `sync.seal_logs`, `xnpoptut` |
 | Increment 1 and decision 4: one transfer budget, public and private | done | `transfers.py`, `artifacts.py` (`Budgeted`, `_claim`, `settle`), `sync.py` (`served`, `R2Client.put`) |
 | Decision 5: no agent runs it; cases reach the watcher | done | `transfers.py attention`, `jobs/pipeline.py status`, `queue_keeping.transfer_cases` |
-| Increment 2: the release inventory beside today's receipt, in shadow | done: built, dual-written, and compared with both landed promotions and the live cut | `release.py`, `sync.py promote --inventory`, bindings from `checkpoint.py`, publications from `sync.py upload` |
-| Decision 3: the detection cache keyed by digest | done: one store for the machine, behind the scan cache and in place of a checkpoint's verdict file; what `check` made of each unpublished log is a fact with its time | `detections.py`, `sync.ScanCache`, `checkpoint.Verdicts`, `release.record_decisions` |
+| Increment 2: the release inventory beside today's receipt, in shadow | done: built, dual-written, and compared with both landed promotions and the live cut | `promotion.py`, `sync.py promote --inventory`, bindings from `checkpoint.py`, publications from `sync.py upload` |
+| Decision 3: the detection cache keyed by digest | done: one store for the machine, behind the scan cache and in place of a checkpoint's verdict file; what `check` made of each unpublished log is a fact with its time | `detections.py`, `sync.ScanCache`, `checkpoint.Verdicts`, `promotion.record_decisions` |
 | Decision 3: redaction items 2 to 4 written up as a finding | done, with what the allow list shows; not built | [VF-100](../../verification/findings.md) |
-| Increment 3: the new writer, against a stand-in remote and storage | not started | |
-| Specification (Promotions), `ARCHITECTURE.md`, `CLAUDE.md`, operating notes for the new meaning of `main` | not started; the parts above are documented where they landed | |
+| Increment 3: the new writer, against a stand-in remote and storage | done and tested there; no real promotion made | `promotion.py` (`sync.py release --rev REV`), `test_promotion.py` |
+| Increment 3: readers of both writers' records, and rendering from recorded facts | done | `promotion.latest`, `published_urls`, `sync.with_publications`, `sync.py release show`, `release render` |
+| Specification (Promotions), `ARCHITECTURE.md`, `CLAUDE.md`, operating notes for the new meaning of `main` | done, in the commit of the writer | |
+
+**What is the user's now.** The first promotion with the new writer (`python3 llm-dlc/tools/sync.py release --rev REV`,
+after its `--dry-run`); the three redaction changes of [VF-100](../../verification/findings.md); a ruleset on the
+remote that forbids updating or deleting `promotion-alpha/*`; and the made-up records a test left in the archive
+(*What went wrong on the way*).
 
 ## What was decided on the way, and why
 
@@ -88,7 +94,7 @@ bytes are read:
   the decisions in force when it happens.
 
 `check` now records what it made of each log that is not public yet (`eligible`, `needs-a-person`, `refused`) as a
-fact with its time, once, and again only when the state changes. `release.decision_lag` reads from them how long a
+fact with its time, once, and again only when the state changes. `promotion.decision_lag` reads from them how long a
 sealed log waited for its first decision.
 
 ## What went wrong on the way
@@ -106,17 +112,103 @@ sealed log waited for its first decision.
 - **The first sealing queued every published log** (above, under the decisions): 2,178 logs, about 8 GB as
   stored, which the budgeted uploader has since worked off.
 
+## The new writer
+
+`python3 llm-dlc/tools/sync.py release --rev REV` moves `origin`'s `main` forward to exactly `REV` and creates the
+annotated tag `promotion-alpha/<commit>` on it, in one atomic push with a lease on each ref. The tag's message says
+in words that it is an alpha release tag and carries the receipt (`itl-release-receipt/v1`). It was run only
+against a bare repository on disk, a folder for the CDN and a folder for the private store (`test_promotion.py`,
+14 tests of the writer). What each acceptance case of the brief came to there:
+
+| Case | What the test shows |
+| --- | --- |
+| A warmed cut from a clean checkout | Asked from a fresh workspace with none of the range's files, with the producer's copies deleted: 0 logs uploaded, 0 scanned, 0 adopted into a workspace, 0 manifests rewritten, 0 commits made, 0 merges, no promotions' workspace made. `main` is the commit of `develop` itself. |
+| A cut whose logs are still to publish | Each log goes out once from the bytes at hand, and from the archive by its digest when its workspace is gone (store only, spool removed), with no scan when `check` had read it under the same rules. The manifest on disk is unchanged, and every reader of it sees the URL on record. |
+| A change of rules with an upload queued | A log judged eligible under the earlier literal set is read again under the new one and refused; nothing reaches the CDN, no publication is recorded, `main` stays. |
+| A withdrawn fixture | Listed in the receipt by session and digest, never uploaded, given no address by any reader, from the facts and from the tag alone. |
+| Killed after the remote took the update | The next command writes the acknowledgment from what the remote holds: the same promotion id, no second push, no second tag. |
+| A remote that took `main` without the tag | The same command sends the tag alone. |
+| A competing promotion | A push prepared against the earlier `main` changes neither ref (both or neither). The command, run again, works the range out from where `main` is and promotes the rest; the other promotion's commits are not lost. |
+| Another machine's promotion of the same commit | Its tag is the record and is left as it is; this promotion marks itself superseded and never writes that its own push went out. |
+| A newer `develop` commit | `develop` is not written: it is where its own checkpoints left it. A commit that is not on `develop`, and a line `main` is not an ancestor of, are refused. |
+| The gate | No covering run: the default run is made on the commit's tree, a failure leaves `main`, and a log published before the failure is not published again. `--skip-tests REASON` is in the tag's message in words. |
+| A receipt that may not be public | One holding a made-up credential, or over 64 KiB, is refused before any tag exists, here or on the remote. |
+| The earlier writer afterwards | `sync.py promote` still promotes on top of a commit the new writer made `main`, and sends nothing again for a log the new writer published. `release show` reads each record from where its writer left it. |
+| Rollback | No test: it is an ordinary commit that reverts, checkpointed and promoted. The writer has nothing to undo: it made no commit and merged nothing. |
+
+On the real repository only the read-only parts ran. The dry run of the live cut (`472c73da` → `d718adf6`, 5
+commits, 8 trace lines naming 6 snapshots) took 8 s, wrote nothing, and listed no blocker: 6 logs to publish, every
+original verified, no default run covering the tree yet. `sync.py release show` reads the record of the real `main`
+from the earlier writer's summary in its tree (promotion `20261202T095850Z`, 816 commits).
+
+**Against the earlier writer.** No promotion was made with the new one, so there is no measured cut on the real
+remote to set beside these. What the earlier writer's two receipts record, apart from the test run:
+
+| Promotion | Commits | Build (adopt, sync, check, upload, record commit) | Scan | Pushes and return merge | Wall clock, start to end |
+| --- | --- | --- | --- | --- | --- |
+| `20261127T164334Z` | 612 | 1,863 s | 6 s | 14 s | 2 h 25 min |
+| `20261202T095850Z` | 816 | 1,106 s | 5 s | 12 s | 1 h 24 min |
+
+For a warmed cut the new writer has no build step. Its parts, measured on the same 816-commit range without
+promoting: the inventory in 3.5 s (built twice), one sealed object of about 2 MB, and one push. That is an estimate
+from parts, tens of seconds, and not a run; the first real promotion gives the number
+(`sync.py release pilot`, *eligible cut to main*).
+
 ## The pilot
 
-Settings: four requests in flight, two writes among them, for this host (`transfers.py status`).
+Settings: four requests in flight, two writes among them, for this host (`transfers.py status`). The first workload
+was the backlog the first sealing queued, 2,178 published logs, together with the day's captures. Read with
+`python3 llm-dlc/tools/transfers.py report` and `python3 llm-dlc/tools/sync.py release pilot` on 2026-12-02, the
+day the budget went in:
 
-Measurements are read with `python3 llm-dlc/tools/transfers.py report`; the numbers of the first workload go here
-when it has run.
+| Measure | Value |
+| --- | --- |
+| Requests | 10,964: 5,879 reads of the ordinary store (7.5 GB; 874 answered that there was no such object), 5,051 puts (8.6 GB), 8 listings, 26 to the restricted store |
+| Peak in flight | 4 requests, 2 writes: the budget, never more |
+| Put latency | p50 0.3 s, p95 2.2 s; wait for a slot p95 3.2 s |
+| Retries by cause | 42 puts failed in transport (39 connection resets, 3 TLS errors) of 5,051, under 1%; each was asked of the store first and retried with backoff. 804 objects needed a second attempt, 28 a third or more, the most seven. None reached the ceiling |
+| Seal to verified custody | p50 3 s, p95 2,974 s over 13,343 objects: the p95 is the backlog waiting its turn behind two writes |
+| Pending bytes by age | 0: nothing waits |
+| Seal to redaction decision | 7 logs, p50 4,343 s: all seven were sealed before decisions were recorded (the recording came about 70 minutes later in this run), so this is the age of the feature, not a lag. A commit made since seals and judges in one command; the number to watch is the next days' |
+| Eligible cut to `main` | none measured: no promotion was made |
+| Interventions by hand | 0. No case reached `transfers.py attention` |
+
+Before the budget, the same backlog with eight workers of one caller had 22 connection resets and 2 HTTP 500s in
+its first minutes. One correction came out of reading the report: it showed a peak of 3 writes at 5 moments. The
+locks had not admitted a third. A request's time was taken a millisecond or two after its slot was given back, so
+the next one's line overlapped it. The time is now taken before the slot is released, and the lines of that day are
+read with that slack.
+
+**Is a dedicated custody agent warranted?** Not on this evidence. In the pilot's first workload, 13,343 objects and
+8.6 GB, nothing needed judgment: no integrity failure, no authorization failure, nothing stuck at the retry
+ceiling, no public name served with other bytes, no intervention by hand. The cases that would need judgment are
+data (`transfers.py attention --json`: kind, subject, since when, what would settle it), they show in
+`pipeline.py status`, and a run's watcher is told once per set, so an agent could take the surface over without a
+change. What would change the answer: attention cases that recur faster than a watcher's cycle, or a second host
+writing to the same account, which nothing coordinates yet.
 
 ## Not built
 
-- **Segment reuse for redacted logs.** Each commit's snapshot is sealed whole. Appending one turn still stores,
-  and at a promotion publishes, every earlier turn again.
+- **A real promotion with the new writer.** It is the user's (decision 1). Until it is made the earlier writer
+  stays, and nothing here retires it.
+- **A rehearsal command** that would run the new writer on the real cut against a stand-in remote. The tests use a
+  made-up repository; the real repository saw the dry run and the inventory only.
+- **Protection of the release tags and of the writer.** The tag is made and pushed by whoever runs the command.
+  Forbidding its update or deletion is a ruleset on the remote, the user's to add. A writer identity apart from the
+  candidate, and a test receipt that a promoted change cannot write for itself, are not built: the default run's
+  record is a file of this user's, and the commit's own runner writes it.
+- **Publication before a promotion.** A log becomes public when a person promotes the commit that names it, as
+  before; the bytes are staged privately when the commit is made. Publishing earlier under a policy is VF-100's
+  second item.
+- **A written backfill, and a watermark on the pages.** No binding was written for commits checkpointed before
+  2026-12-02: the inventory infers a missing binding from the commit itself and marks it `inferred` (all five of the
+  live cut's). And a rendered page does not yet say which promotion it was rendered for: the summary files that
+  `release render` writes do, the session table and the overview do not.
+- **Segment reuse for redacted logs.** Each commit's snapshot is sealed whole. Appending one turn still stores, and
+  at a promotion publishes, every earlier turn again.
 - **Pausing producers under disk pressure.** `transfers.py attention` reports a spool within twice its reserve; the
   runner does not hold admissions on it (VF-097 item 1 is the same gap for the runner's own disk).
 - **A budget across hosts.** Nothing coordinates two hosts writing to one account.
+- **Facts restored from the archive.** Each batch of bindings, publications and decisions is sealed as an ordinary
+  occurrence, and a clone reads publications from the release tags; rebuilding a machine's `facts/` folder from
+  the archive is not a command yet.

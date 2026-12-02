@@ -76,8 +76,19 @@ Commands:
                                 log and waits for nothing; it refuses if what the push would expose holds a
                                 conflict, a raw payload, a credential or an undecided redaction decision
                                 (checkpoint.py). --bootstrap creates `develop` where origin's `main` is
+  sync.py release --rev REV [--dry-run]
+                                move origin's `main` forward to exactly that commit of `develop`, and record the
+                                promotion in an annotated alpha tag on it (`promotion-alpha/<commit>`), in one
+                                atomic update that only goes through if `main` is where it was (promotion.py).
+                                Nothing is committed on top and nothing merged back: the logs the commits name
+                                are published from the bytes already sealed, the originals and the default run
+                                are accounted for as `promote` does, and a small receipt in the tag names the
+                                inventory. It reads no working copy and changes no workspace. `show [REV]`
+                                prints the record of the promotion that made REV `main`, whichever writer made
+                                it; `pilot` the measurements; `render` brings a checkout's pages up to what is
+                                on record, as an ordinary change. --skip-tests REASON is the user's alone
   sync.py promote --inventory (--rev REV [--base REV] | --of PROMOTION) [--json]
-                                the release inventory of a range (release.py): what Git says a promotion of REV
+                                the release inventory of a range (promotion.py): what Git says a promotion of REV
                                 must account for (commits, trace lines, jobs) and what holds each (a recorded
                                 publication or binding, a custody receipt, or what an older record only claims);
                                 --of compares it with what a promotion already made recorded. Changes nothing
@@ -726,10 +737,11 @@ class ScanCache(redactor.ScanCache):
     when asked."""
 
     def __init__(self, redact: Redactor, path: Path | None = ..., trusted: bool = True) -> None:
-        shared = path is ...
-        super().__init__(redact, SCAN_CACHE if shared else path, trusted)  # read now: tests point it elsewhere
+        path = SCAN_CACHE if path is ... else path  # read now: tests point it elsewhere
+        super().__init__(redact, path, trusted)
         self.decided: dict[tuple[str, str], str] = {}  # (session, log) -> what `check` made of a log not yet public
-        self.store = detections.Detections.beside(redact, SCAN_CACHE.parent, trusted) if shared else None
+        # The machine's store is beside the cache file; a cache kept in memory only (path None) has none.
+        self.store = detections.Detections.beside(redact, path.parent, trusted) if path is not None else None
 
     def hits(self, sid: str | None, sha: str, data, size: int | None = None) -> dict:
         if self.store is None:
@@ -764,7 +776,26 @@ def manifest_path(sid: str) -> Path:
 
 def load_manifest(sid: str) -> dict:
     path = manifest_path(sid)
-    return json.loads(path.read_text()) if path.exists() else {}
+    return with_publications(sid, json.loads(path.read_text())) if path.exists() else {}
+
+
+def with_publications(sid: str, m: dict) -> dict:
+    """A session's manifest as read, with the URL of each log that is on record as public and whose manifest does not
+    say so yet. A promotion used to write the URL into the manifest in a commit of its own; one that moves `main` to
+    the commit itself writes none, and a log's publication is a recorded fact and a release tag in Git (promotion.py,
+    published_urls). Every reader of a manifest then sees one answer, whichever writer published the log, and the
+    session's next sync, or `sync.py release render`, writes it down. A withdrawn log is never given a URL."""
+    logs = m.get("logs")
+    if isinstance(logs, dict) and any(isinstance(i, dict) and not i.get("url") and not i.get("withdrawn") for i in logs.values()):
+        try:
+            import promotion  # llm-dlc/tools/promotion.py
+            urls = promotion.published_urls(sys.modules[__name__])
+        except Exception:
+            return m
+        for sha, info in logs.items():
+            if isinstance(info, dict) and not info.get("url") and not info.get("withdrawn") and (url := urls.get((sid, sha))):
+                info["url"] = url
+    return m
 
 
 def save_manifest(sid: str, m: dict) -> None:
@@ -772,7 +803,7 @@ def save_manifest(sid: str, m: dict) -> None:
 
 
 def all_manifests() -> dict[str, dict]:
-    return {p.parent.name: json.loads(p.read_text()) for p in sorted(TRACES.glob("*/manifest.json"))}
+    return {p.parent.name: with_publications(p.parent.name, json.loads(p.read_text())) for p in sorted(TRACES.glob("*/manifest.json"))}
 
 
 def transcript_anywhere(sid: str) -> Path | None:
@@ -2214,13 +2245,13 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
               + ", ".join(interrupted))
     jobs, puts = upload_jobs()
     uploader = Uploader(redact, ScanCache(redact, trusted=not full), CheckCache(redact, trusted=not full), record, puts)
-    import release  # llm-dlc/tools/release.py: each publication is a fact, recorded when it is verified
+    import promotion  # llm-dlc/tools/promotion.py: each publication is a fact, recorded when it is verified
     facts = []
 
     def served(sid: str, sha: str, url: str) -> None:
         manifests[sid]["logs"].setdefault(sha, {})["url"] = url
         save_manifest(sid, manifests[sid])
-        facts.append(release.record_publication(sys.modules[__name__], sid, sha, "public", url=url,
+        facts.append(promotion.record_publication(sys.modules[__name__], sid, sha, "public", url=url,
                                                 verified_how="read back through the CDN and hashed"))
         perf.count("logs uploaded or found on the CDN")
         print(f"uploaded {url}")
@@ -2247,7 +2278,7 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
                 if not done.cancelled() and done.exception() is None:
                     served(sid, sha, done.result())
     save_previewed(uploader.scans, uploader.checks)  # adds to what check keeps; drops nothing
-    release.seal_publications(sys.modules[__name__], facts)  # the copy of those facts that survives this machine
+    promotion.seal_publications(sys.modules[__name__], facts)  # the copy of those facts that survives this machine
     for sid, m in manifests.items():
         if m.get("schema") == SCHEMA:
             save_manifest(sid, m)
@@ -2341,8 +2372,8 @@ def cmd_unpublish(args: list[str]) -> int:
     if reason:
         entry["withdrawn"] = reason
         entry["withheldOccurrence"] = occurrence
-        import release  # the withdrawal is a later fact about the same log: the latest stands
-        release.seal_publications(sys.modules[__name__], [release.record_publication(
+        import promotion  # the withdrawal is a later fact about the same log: the latest stands
+        promotion.seal_publications(sys.modules[__name__], [promotion.record_publication(
             sys.modules[__name__], sid, sha, "withdrawn", reason=reason, occurrence=occurrence)])
     save_manifest(sid, m)
     print(f"unpublished {url}" + (f" and withdrew it: {reason}" if reason else ""))
@@ -5045,9 +5076,9 @@ def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed
         found_errors, found_warnings, found_notes, left_out = check_sessions(manifests, redact, remote, scans, checks, rendered)
     scans.save()
     checks.save()
-    try:  # what was made of each log not yet public, as a fact with its time (release.py): it authorizes nothing
-        import release
-        release.record_decisions(sys.modules[__name__], scans.decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
+    try:  # what was made of each log not yet public, as a fact with its time (promotion.py): it authorizes nothing
+        import promotion
+        promotion.record_decisions(sys.modules[__name__], scans.decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
     except Exception as e:
         log(f"redaction decisions not recorded: {type(e).__name__}: {e}")
     errors += found_errors
@@ -5169,10 +5200,13 @@ def run(cmd: str, args: list[str]) -> int:
         return checkpoint.cmd_checkpoint(sys.modules[__name__], args)
     elif cmd == "promote":
         if args[:1] == ["--inventory"]:
-            import release  # llm-dlc/tools/release.py: what a promotion is expected to account for, read-only
-            return release.cmd_inventory(sys.modules[__name__], args[1:])
+            import promotion  # llm-dlc/tools/promotion.py: what a promotion is expected to account for, read-only
+            return promotion.cmd_inventory(sys.modules[__name__], args[1:])
         import promote  # llm-dlc/tools/promote.py
         return promote.cmd_promote(sys.modules[__name__], args)
+    elif cmd == "release":
+        import promotion  # llm-dlc/tools/promotion.py: `main` moves forward to the commit itself, and a tag carries the record
+        return promotion.cmd_release(sys.modules[__name__], args)
     elif cmd == "trace":
         return cmd_trace(args)
     elif cmd == "events":

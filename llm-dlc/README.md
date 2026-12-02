@@ -63,10 +63,13 @@ llm-dlc/
   tools/detections.py               the machine's detection store: what a scan found, by the content's digest, the exposure,
                                     the rules and the literals, apart from any decision; the scan cache and a checkpoint
                                     read through it (`status`, `forget`); test_detections.py tests it
-  tools/release.py                  the release inventory: what a promotion of a commit must account for, from Git, and
-                                    what holds each member, from recorded facts (a commit's binding at its checkpoint, a
-                                    log's publication at its upload) and custody receipts; `sync.py promote --inventory`,
-                                    which also compares it with a promotion already made; test_release.py tests it
+  tools/promotion.py                  promotions since 2026-12-02: `sync.py release --rev REV` moves `main` forward to the
+                                    commit of `develop` itself and records it in an alpha tag on the commit, in one atomic
+                                    update (no commit on top, nothing merged back); the release inventory it seals: what a
+                                    promotion must account for, from Git, and what holds each member, from recorded facts
+                                    (a commit's binding at its checkpoint, a log's publication, what `check` made of a
+                                    log) and custody receipts; `release show`, `pilot`, `render`, and `sync.py promote
+                                    --inventory`, which compares it with a promotion already made; test_promotion.py tests it
   tools/transfers.py                the host's one transfer budget: admits every request of the trace and artifact tools
                                     (four in flight, two writes), measures each, names how it ended, and lists the cases
                                     that need judgment (`status`, `attention`, `report`); test_transfers.py tests it
@@ -195,8 +198,17 @@ A checkpoint is a planning snapshot of the code for someone on another machine. 
 
 **Move `main` only when the user asks.** That is a promotion: it publishes the logs, and a person should read them first; see *Redaction* in [`specification.md`](specification.md#redaction).
 ```bash
-python3 llm-dlc/tools/sync.py promote --rev REV --dry-run   # the review view: source changes, test receipt, decisions, evidence; nothing changes
-python3 llm-dlc/tools/sync.py promote --rev REV             # a commit of develop becomes main, with its logs uploaded and its evidence accounted for
+python3 llm-dlc/tools/sync.py release --rev REV --dry-run   # the review view: source changes, test receipt, decisions, evidence; nothing changes
+python3 llm-dlc/tools/sync.py release --rev REV             # main becomes that commit of develop itself, and an alpha tag on it carries the record
+python3 llm-dlc/tools/sync.py release show                  # the record of the promotion that made main what it is
+python3 llm-dlc/tools/sync.py release render                # afterwards, in a workspace on develop: the pages, as an ordinary change to commit
+```
+Since 2026-12-02 `main` is a commit of `develop` itself. `release` takes a commit that is already on `develop` and reads no working copy, so it runs from any workspace while `develop` goes on. The logs the frozen commits name are published from the bytes sealed when the commits were made, found by their digests; their originals must be verified in the private archive or be recorded gaps; a passed default run must cover the commit's tree, and is run in the promotions' workspace when none does; the inventory of all of it is sealed in the archive; and then `main` moves forward to the commit and the tag `promotion-alpha/<commit>` is created, together or not at all, only if `main` is still where the promotion found it. No commit is made on top and nothing is merged back. A promotion that stops leaves `main` where it was and is continued by the same command. The writer is on trial, which is what *alpha* in the tag's name says; [`specification.md`](specification.md#promotions) has the contract.
+
+Until the user has made the first promotion with it, the earlier writer stays:
+```bash
+python3 llm-dlc/tools/sync.py promote --rev REV --dry-run
+python3 llm-dlc/tools/sync.py promote --rev REV             # a record commit on top of a commit of develop becomes main, and is merged back
 ```
 `promote` takes a commit that is already on `develop` and works in a candidate workspace of its own, so it runs from any workspace, whatever is uncommitted there, while `develop` goes on. The commits between `main` and `REV` are frozen; their logs are uploaded; their originals must be verified in the private archive or be recorded gaps; the record is one commit on top (the URLs, the index, and a small summary under `llm-dlc/artifacts/`); a passed default run must cover that tree, and is run in the candidate when none does; and `main` moves only if it is still where the promotion found it. A promotion that stops (a failing test, a log nobody stores, a store that does not answer) leaves `main` where it was, says why, and continues from there when the same command is run again. [`specification.md`](specification.md#promotions) has the contract.
 

@@ -12,26 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T14:06:01.245Z",
-  "duration_seconds": 7230,
+  "ended": "2026-12-02T14:42:11.835Z",
+  "duration_seconds": 9401,
   "stats": {
-    "turns": 2,
-    "api_calls": 217,
-    "tool_calls": 228,
-    "tool_errors": 2,
+    "turns": 3,
+    "api_calls": 288,
+    "tool_calls": 298,
+    "tool_errors": 3,
     "compactions": 1,
     "peak_context_tokens": 563031,
     "usage": {
-      "input_tokens": 434,
-      "output_tokens": 327562,
-      "cache_read_input_tokens": 63758023,
-      "cache_creation_input_tokens": 839601
+      "input_tokens": 578,
+      "output_tokens": 433468,
+      "cache_read_input_tokens": 92137007,
+      "cache_creation_input_tokens": 1002770
     }
   },
   "tools": {
-    "Bash": 199,
-    "Read": 24,
-    "Write": 5
+    "Bash": 267,
+    "Read": 25,
+    "Write": 5,
+    "ToolSearch": 1
   },
   "files_touched": [
     "llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md",
@@ -58,24 +59,24 @@
     {
       "index": 1,
       "started": "2026-12-02T13:39:34.350Z",
-      "ended": "2026-12-02T14:06:01.245Z",
-      "turns": 1,
-      "api_calls": 92,
+      "ended": "2026-12-02T14:42:11.835Z",
+      "turns": 2,
+      "api_calls": 163,
       "usage": {
-        "input_tokens": 184,
-        "output_tokens": 116355,
-        "cache_read_input_tokens": 17157870,
-        "cache_creation_input_tokens": 288409
+        "input_tokens": 328,
+        "output_tokens": 222261,
+        "cache_read_input_tokens": 45536854,
+        "cache_creation_input_tokens": 451578
       },
-      "peak_context_tokens": 303687
+      "peak_context_tokens": 466856
     }
   ],
   "log": {
-    "sha256": "019919c79e0c4c08c063d1d6a56aac7db9ab460fe6b9d5c36f4629023a59c603",
-    "bytes": 6706499,
-    "lines": 2048,
-    "gzip_bytes": 1259124,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/019919c79e0c4c08c063d1d6a56aac7db9ab460fe6b9d5c36f4629023a59c603.jsonl.gz"
+    "sha256": "cfadbdce19114ab6b400fce58ebd0366111a3546b676401b4e3fa485f38d91a1",
+    "bytes": 8100549,
+    "lines": 2671,
+    "gzip_bytes": 1444283,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/cfadbdce19114ab6b400fce58ebd0366111a3546b676401b4e3fa485f38d91a1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -118,6 +119,14 @@
       "summary": "Keep what a scan found by its content's digest, apart from any decision",
       "body": "Decision 3 of the promotion design (llm-dlc/loops/in-the-loop-promotion-design-proposal.md), item 1 of its redaction list: the detection cache, which changes no decision. llm-dlc/tools/detections.py is one store for the machine (SQLite in the state folder, mode 0600), keyed by the digest of what was scanned, the exposure it was scanned for, the scanner (rules, redactor.py, Python) and the version of the machine's literals, which is a keyed hash that says nothing of them. An entry holds finding ids, masked values and counts, never a value and never a decision: the reviewed findings and the allow list are applied when an answer is read. sync.ScanCache reads through it, so a log another workspace scanned, or this checkout's cache dropped, is not scanned again, and a longer log is scanned on from the longest earlier one the store holds. A checkpoint's verdict file is replaced by it: the decisions were part of that file's key, and each approval emptied it. check now records what it made of each log not yet public (eligible, needs-a-person, refused) as a fact with its time, and release.decision_lag measures seal to first decision from them.\n\nVerified: test_detections.py (4 tests: found by digest, scope, rules and literals and nothing less; scanned once whichever checkout asks; a decision and its withdrawal applied with no scan; a rule or literal change finds nothing stale; no value in the store), a new test in test_checkpoint.py (an acceptance and its withdrawal change one blob's answer and read none; a rule change reads all), one in test_release.py for the decision facts. On this line's four commits a checkpoint dry run read 511 blobs the first time and 0 the second. The tests of every changed file passed (test_costs.py run --changed: 36 of 36).\n\nAlso closes a hole this run opened: seal_logs and the release facts sealed into the machine's private archive whatever session they were given, so a test file run by hand, outside the runner that switches capture off, sealed two made-up trace logs and 24 batches of made-up publication facts there. A session's logs are now sealed only when its transcript is a client's own, facts only from the machine's own state folder or into an archive the caller named, and test_performance.py switches capture off itself. The made-up records are listed in the results page for the user: an agent deletes nothing in the archive.",
       "log_sha256": "019919c79e0c4c08c063d1d6a56aac7db9ab460fe6b9d5c36f4629023a59c603"
+    },
+    {
+      "change_id": "rwsqtzwzlqywnypsqvkytspqxpnqzuvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move main to the commit of develop itself, with an alpha tag as its record",
+      "body": "Increment 3 of the promotion design (llm-dlc/loops/in-the-loop-promotion-design-proposal.md) and the user's decision of 2026-12-02 that main becomes the selected develop commit. python3 llm-dlc/tools/sync.py release --rev REV moves origin's main forward to exactly REV, a commit already on develop, and creates the annotated tag promotion-alpha/<commit> on it, in one atomic push with a lease on each ref: main moves only if it is where the promotion found it, the tag is made only if the remote has none of that name, and develop is not written. Nothing is committed on top and nothing merged back. It reads no working copy and changes no workspace: the logs the frozen commits name are published from the bytes already sealed (this checkout, the archive by digest, another workspace as recovery), read under the rules and decisions in force from the detection store, through the host's transfer budget, each recorded as a fact; originals are settled as before; a passed default run must cover the commit's own tree (run in the promotions' workspace when none does; --skip-tests is the user's and is written into the tag); the closed inventory is sealed and verified in the store before main moves. The tag's message says it is an alpha release tag and carries a small public receipt, scanned before the tag exists. A lost answer, a command killed after the remote took the update, a remote that took main without the tag, a competing promotion and another machine's promotion of the same commit are each settled by reading the remote. The module is promotion.py (renamed from release.py, a name the register of retired tools holds); it also keeps the release inventory and its facts.\n\nReaders: sync.py release show prints the record of the promotion that made a commit main, from the tag or from the earlier writer's summary in the tree; every reader of a manifest sees a log's URL from the manifest, a publication fact or a release tag (sync.with_publications); sync.py release render writes the pages from what is on record as an ordinary change; release pilot prints the trial's measurements. The earlier writer, sync.py promote, and its readers keep working until the user has made the first promotion with this one. llm-dlc/specification.md (Promotions), ARCHITECTURE.md, CLAUDE.md, the operating notes and the README say so. No real promotion was made: main was not moved and no tag was pushed.\n\nVerified against a stand-in bare remote, a folder CDN and a folder store only: test_promotion.py, 14 tests of the writer (a warmed cut from a clean checkout with 0 uploads, scans, adoptions, manifest rewrites, commits and merges; logs published once, from the archive by digest when the workspace is gone; a rule change before the upload refused; a withdrawn log; killed after the push; main without the tag; a competing promotion; a newer develop commit; the gate and a skip; a receipt holding a made-up credential; the earlier writer afterwards; rendering). On the real repository only the dry run of the live cut ran (5 commits, 6 logs to publish, no blocker, 8 s, nothing written) and release show, which reads the real main's record. Also: a transfer's time is now taken before its slot is released, since the report had counted a third write in flight for the millisecond between. The tests of every changed file pass (test_costs.py run --changed: 44 of 45, then test_performance.py, 117 tests, after its upload tests were given a clean record of publications between runs).",
+      "log_sha256": "cfadbdce19114ab6b400fce58ebd0366111a3546b676401b4e3fa485f38d91a1"
     }
   ],
   "logs": {
@@ -143,6 +152,12 @@
       "bytes": 2569370,
       "lines": 472,
       "gzip_bytes": 614291,
+      "url": null
+    },
+    "cfadbdce19114ab6b400fce58ebd0366111a3546b676401b4e3fa485f38d91a1": {
+      "bytes": 8100549,
+      "lines": 2671,
+      "gzip_bytes": 1444283,
       "url": null
     },
     "fd1565be0fd3552be37e6ec8f6ca711b299406e6fc4166d329e185ff063dcdaf": {

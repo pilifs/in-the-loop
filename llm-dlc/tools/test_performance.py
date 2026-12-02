@@ -25,7 +25,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
+import detections
 import measure
+import promotion
 import redaction_rules
 import redactor
 import sync
@@ -1903,8 +1905,15 @@ class Uploads(unittest.TestCase):
                         mock.patch.object(sync, "wrangler_put", self.put)]
         for p in self.patches:
             p.start()
-        for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.UPLOADS):
+        self.fresh_machine()
+
+    def fresh_machine(self):
+        """A machine that has uploaded and scanned nothing: no cache, no upload record, no publication on record (a
+        later run's manifests would read it as already public) and an empty detection store."""
+        for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.UPLOADS, *sync.STATE.glob(detections.NAME + "*")):
             f.unlink(missing_ok=True)
+        shutil.rmtree(sync.STATE / "facts", ignore_errors=True)
+        promotion._PUBLISHED.clear()
 
     def tearDown(self):
         for p in reversed(self.patches):
@@ -2009,8 +2018,7 @@ class Uploads(unittest.TestCase):
             shutil.rmtree(sync.TRACES)
             shutil.copytree(saved, sync.TRACES)
             self.cdn = dict(cdn)
-            for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.UPLOADS):
-                f.unlink(missing_ok=True)
+            self.fresh_machine()
             self.assertEqual(self.outcome(sync.cmd_upload, LLM_TRACES_UPLOAD_JOBS=jobs, LLM_TRACES_PUT_JOBS=puts),
                              expected, (jobs, puts))
 
@@ -2067,8 +2075,7 @@ class Uploads(unittest.TestCase):
         shutil.rmtree(sync.TRACES)
         shutil.copytree(saved, sync.TRACES)
         self.cdn = dict(cdn)
-        for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.UPLOADS):
-            f.unlink(missing_ok=True)
+        self.fresh_machine()
         with contextlib.ExitStack() as stack:
             for p in self.made_up_r2():
                 stack.enter_context(p)
@@ -2179,6 +2186,8 @@ class Uploads(unittest.TestCase):
         self.assertNotIn("url", sync.load_manifest("s1")["logs"][logs["leaked"]])
         for full, scans_expected in (("", 0), ("1", 7)):  # the same uploads again, from the caches, then without
             self.cdn.clear()
+            shutil.rmtree(sync.STATE / "facts", ignore_errors=True)  # as on a machine that has no record of publishing them:
+            promotion._PUBLISHED.clear()                             # a manifest read would otherwise give each its URL back
             for sid in ("s1", "s2"):
                 m = sync.load_manifest(sid)
                 sync.save_manifest(sid, {**m, "logs": {sha: i if sha == logs["done"] else {} for sha, i in m["logs"].items()}})

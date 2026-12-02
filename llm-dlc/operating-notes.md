@@ -23,7 +23,7 @@ that day, a session that was compacted, or a client's own memory may still hold 
 - **Gone, with nothing to call in their place** (each has an entry in `retired.md`): `brief_run.py` and
   `run-streams.sh` (a brief's streams, their inboxes, the integration line, the helpers), `watch.py` and
   `prove-loop.sh` (the proof loop over examples), `verification-loop.sh`, `feature-loop.sh` under any name but
-  `single-agent`, and the plugin with `mode.py`, `release.py` and runtime mode. `python3 llm-dlc/tools/retired.py
+  `single-agent`, and the plugin with `mode.py`, `promotion.py` and runtime mode. `python3 llm-dlc/tools/retired.py
   list` prints every name.
 - **Moved:** what `watch.py preflight NNN` said is `python3 examples/tools/preflight.py NNN`, and its
   `startup-facts` and `public-observation` are `python3 examples/tools/observe.py` (the proof-loop entry of
@@ -82,14 +82,43 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
 - Once a commit is on `develop` it is immutable for jj (the repository's `immutable_heads()` names
   `develop@origin`): `sync.py commit` no longer stamps it, and `jj describe` on it is refused. Don't work round
   that with `--ignore-immutable`: others have fetched the commit.
-- `sync.py promote --rev REV` builds in the jj workspace `promote` (the folder `REPO-promote`), which is for
+- `sync.py release --rev REV` (since 2026-12-02) moves `main` forward to the commit of `develop` itself and tags
+  it; it makes no commit and merges nothing back ([`specification.md`](specification.md#promotions)). It is the
+  user's to ask for, like every promotion, and it is on trial: its tags are `promotion-alpha/<commit>`. What an
+  agent may run without asking is what changes nothing: `sync.py release --rev REV --dry-run` (the review view
+  and what would block), `release show [REV]`, `release pilot`, and `promote --inventory`. Rules of practice:
+  - Read the dry run before a promotion is asked for. A log it lists as missing is in no workspace, not in the
+    archive's spool and not verified in the store: the session's owner seals it again (`sync.py sync SID` where
+    its transcript is, then a commit), or a person withdraws it. Don't copy a log between workspaces by hand:
+    `adopt-logs` and the archive find it by its digest.
+  - A promotion that stopped is continued by the same command, and so is one that was killed: what it published
+    and verified are facts and are not done again, and a push the remote took is finished from what the remote
+    holds. Its state is in `~/.local/state/llm-traces/releases/`; nothing there is edited by hand, and neither
+    is anything in `facts/` beside it.
+  - When `main` moved meanwhile because someone else promoted, run the same command again: it works the range
+    out from where `main` is. When `main` holds a commit the line does not, merge `main` into the line by an
+    ordinary merge, checkpoint the merge and promote that. Never force `main`, never move or delete a
+    `promotion-alpha/` tag, and take a promotion back with a commit that reverts, promoted like any other.
+  - After a promotion, the pages in the tree are behind until someone renders them: `sync.py release render`
+    in a workspace on `develop`, committed like any change. Nothing waits on it.
+  - The default run for the gate is made in the jj workspace `promote` (below) when no passed run covers the
+    commit's tree. To have the gate reuse a run, run the default run on that commit, with nothing uncommitted,
+    before asking.
+- `sync.py promote --rev REV`, the earlier writer, stays until the user has made the first promotion with the
+  one above. It builds in the jj workspace `promote` (the folder `REPO-promote`), which is for
   promotions only: don't work there, and don't remove it (it is moved, not remade, at each promotion; its first
   checkout takes a minute, and a default run there builds `lib/target` anew). To have the gate reuse a run
   instead of running one, run the default run on the commit to be promoted, with nothing uncommitted, before
   asking: a pass of that tree covers the record on top of it. A promotion that stopped is continued by the same
   command; its state is in `~/.local/state/llm-traces/promotions/`, and nothing there is edited by hand.
-- When `main` moved under a promotion (someone else promoted), merge `main` into the line by an ordinary merge,
-  checkpoint the merge and promote that. Never force `main` or `develop`.
+- When `main` moved under a promotion of the earlier writer (someone else promoted), merge `main` into the line
+  by an ordinary merge, checkpoint the merge and promote that. Never force `main` or `develop`.
+- A test file run by hand (`python3 llm-dlc/tools/test_x.py`) does not have the runner's environment, which
+  switches the private archive off and gives the transfer budget a folder of its own
+  (`lib/tools/test_costs.py`). A test that can reach a sealing path sets `ITL_ORIGINALS_OFF=1`, or names an
+  archive of its own with `ITL_ORIGINALS_HOME`, itself: on 2026-12-02 one that did not sealed made-up logs and
+  facts into this machine's archive, where no agent may delete them. New code that seals takes the same care at
+  its source: only a client's own session, only the machine's own state folder.
 - Redaction decisions are a person's unless `python3 llm-dlc/tools/sync.py delegate status` says a person
   delegated them to a run's watcher. A watcher that wants that asks (`sync.py delegate request --run NAME`) and
   tells the user the code; it never sets it up for itself, and a worker never decides. `sync.py delegate off`

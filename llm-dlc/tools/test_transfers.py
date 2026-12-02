@@ -76,6 +76,19 @@ class TheBudget(Case):
         self.assertEqual((doc["requests"], doc["peak_requests_in_flight"], doc["peak_writes_in_flight"]), (40, 4, 2))
         self.assertEqual(transfers.Budget().in_flight(), {"requests": 0, "writes": 0})
 
+    def test_the_peak_is_of_slots_held_and_an_earlier_line_is_read_with_the_slack_it_was_measured_with(self):
+        at = lambda ms: f"2026-12-02T13:34:21.{ms:03d}000Z"
+        # Three writes as the first day's lines have them: the third was admitted when the first gave its slot back,
+        # and the first's time was taken a moment after that.
+        earlier = [{"at": at(0), "ms": 371.3, "write": True}, {"at": at(313), "ms": 293.8, "write": True}, {"at": at(371), "ms": 282.3, "write": True}]
+        self.assertEqual(transfers.peak(earlier, only_writes=True), 2)
+        exact = [{**r, "held_ms": r["ms"]} for r in earlier]  # a line that measured its slot is taken at its word
+        self.assertEqual(transfers.peak(exact, only_writes=True), 3)
+        with transfers.Budget().admit("made-up", "PUT", write=True, size=1) as admitted:
+            time.sleep(0.01)
+        self.assertEqual(admitted.record["ms"], admitted.record["held_ms"])
+        self.assertGreaterEqual(admitted.record["held_ms"], 10)
+
     def test_a_large_request_leaves_a_slot_of_each_kind_to_the_small_ones(self):
         budget, large = transfers.Budget(), 2 << 20
         held = [budget.admit("made-up", "PUT", write=True, size=large)]

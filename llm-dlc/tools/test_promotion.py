@@ -1,0 +1,647 @@
+#!/usr/bin/env python3
+"""Tests for promotion.py: the release inventory as a function of the frozen Git range and the recorded facts, on a real
+jj repository with a bare git remote and a private archive on disk (test_promote's fixture). Every value is made up.
+Run: python3 llm-dlc/tools/test_promotion.py"""
+from __future__ import annotations
+
+import contextlib
+import gzip
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import artifacts
+import promote
+import redactor
+import promotion
+import sync
+from test_promote import LOG, LOG_BYTES, PASSED, SESSION, Promotion, paths
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+Q = promotion.qualified
+
+
+class Inventory(Promotion):
+    def later_log(self, text: bytes) -> str:
+        return hashlib.sha256(text).hexdigest()
+
+    def manifest(self, logs: dict) -> str:
+        return json.dumps({"schema": sync.SCHEMA, "session_id": SESSION, "logs": logs})
+
+    def checkpointed(self, rev="@-"):
+        """A checkpoint, and the archive's uploader after it, as on a machine at work: the checkpoint's receipt is an
+        original of the commit, and is verified in the store before anyone asks."""
+        import artifacts
+        head = super().checkpointed(rev)
+        archive = artifacts.Archive()
+        try:
+            archive.upload()
+        finally:
+            archive.close()
+        return head
+
+    def archive_rows(self) -> list[dict]:
+        import artifacts
+        archive = artifacts.Archive()
+        try:
+            return archive.rows()
+        finally:
+            archive.close()
+
+    def run_inventory(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            status = promotion.cmd_inventory(sync, list(args))
+        return status, out.getvalue(), err.getvalue()
+
+    @cost("tool")
+    def test_the_expected_set_is_the_frozen_range_and_a_later_append_by_the_same_session_changes_nothing(self):
+        base = self.remote_ref("main")
+        self.traced("First slice", {"lib/b.txt": "two\n", "verification/results/20261121-000000-made-up/result.json": "{}\n"})
+        head = self.checkpointed()
+        self.covered = PASSED
+        doc = promotion.inventory(sync, base, head)
+        e = doc["expected"]
+        self.assertEqual((doc["schema"], doc["base"], doc["frozen"]), ("itl-release-inventory/v2", base, head))
+        self.assertEqual((e["commits"], e["trailers"], e["trace_snapshots"], e["jobs"], e["sessions"]), (2, 1, 1, 1, 1))
+        trace = doc["members"]["traces"][0]
+        self.assertEqual((trace["digest"], trace["disposition"], trace["bytes"], trace["binding"]), (Q(LOG), "pending", "open", "listed"))
+        self.assertEqual([m["jobs"] for m in doc["members"]["commits"]], [["20261121-000000-made-up"], []])
+        self.assertEqual({m["binding"]["basis"] for m in doc["members"]["commits"]}, {"recorded"})  # the checkpoint bound them
+        self.assertEqual((doc["closed"], doc["open"]), (False, [f"trace {SESSION}/{LOG}: named by a commit and published nowhere on record"]))
+        self.assertEqual(doc["members"]["job_gaps"][0]["bytes"], "recorded-absent")  # a job with no original is a disclosed gap, not silence
+        # The same session goes on: a later commit names a longer log, and its manifest in the later tree says so.
+        longer = self.later_log(b'{"made": "up"}\n{"and": "more"}\n')
+        self.commit(f"Second slice\n\nLLM-Trace: {SESSION} sha256:{longer}", {
+            "lib/c.txt": "three\n", f"llm-dlc/traces/{SESSION}/manifest.json": self.manifest({LOG: {"url": None}, longer: {"url": None}})})
+        facts = lambda: [r["logical"] for r in self.archive_rows() if r["kind"] == "release-facts"]
+        self.assertEqual(facts(), [])  # the first checkpoint found no archive on this machine, and a fact starts none
+        later = self.checkpointed()
+        self.assertEqual(facts(), [f"facts/bindings/{later}.json"])  # with one at work, the durable copy is an ordinary occurrence
+        again = promotion.inventory(sync, base, head)
+        self.assertEqual((again["digest"], again["members"]), (doc["digest"], doc["members"]))  # the frozen set is what it was
+        wider = promotion.inventory(sync, base, later)
+        self.assertEqual((wider["expected"]["commits"], wider["expected"]["trace_snapshots"]), (3, 2))
+        self.assertNotEqual(wider["digest"], doc["digest"])
+        status, out, _ = self.run_inventory("--rev", head, "--json")
+        self.assertEqual((status, json.loads(out)["inventory"]["digest"]), (0, doc["digest"]))
+
+    @cost("tool")
+    def test_a_publication_is_a_recorded_fact_and_a_later_withdrawal_stands_over_it(self):
+        base = self.remote_ref("main")
+        self.traced("A slice", {"lib/b.txt": "two\n"})
+        head = self.checkpointed()
+        self.covered = PASSED
+        url = sync.log_url(SESSION, LOG)
+        promotion.record_publication(sync, SESSION, LOG, "public", url=url, verified_how="read back through the CDN and hashed")
+        doc = promotion.inventory(sync, base, head)
+        trace = doc["members"]["traces"][0]
+        self.assertEqual((trace["disposition"], trace["bytes"], trace["url"], trace["evidence"]["basis"]), ("public", "verified", url, "recorded"))
+        self.assertEqual((doc["open"], doc["closed"], doc["held"]["trace_bytes"]), ([], True, {"verified": 1}))
+        # Withdrawn afterwards: the earlier fact is not rewritten, and it no longer authorizes anything.
+        promotion.record_publication(sync, SESSION, LOG, "withdrawn", reason="a redaction miss", occurrence="20261202T000000Z-made-up")
+        doc = promotion.inventory(sync, base, head)
+        trace = doc["members"]["traces"][0]
+        self.assertEqual((trace["disposition"], trace["bytes"], trace["evidence"]["occurrence"]), ("withdrawn", "recorded-absent", "20261202T000000Z-made-up"))
+        self.assertNotIn("url", trace)
+        self.assertEqual(len(promotion._read(sync, "publications.jsonl")), 2)
+        # What only an older record claims is said to be inferred, and from what.
+        (promotion.facts_dir(sync) / "publications.jsonl").unlink()
+        self.commit("The earlier writer's record", {f"llm-dlc/traces/{SESSION}/manifest.json": self.manifest({LOG: {"url": url}})})
+        record = self.checkpointed()
+        trace = promotion.inventory(sync, base, head, manifests_at=record)["members"]["traces"][0]
+        self.assertEqual((trace["disposition"], trace["bytes"], trace["evidence"]["basis"]), ("public", "claimed", "inferred"))
+
+    @cost("tool")
+    def test_what_was_made_of_a_log_is_a_fact_with_its_time_written_again_only_when_it_changes(self):
+        import artifacts
+        self.traced("A slice", {"lib/b.txt": "two\n"})
+        self.assertIsNone(promotion.decision_lag(sync))  # no archive on this machine yet: nothing is sealed
+        archive = artifacts.Archive()
+        try:
+            archive.seal_log(sync.log_path(SESSION, LOG), LOG, f"llm-dlc/traces/{SESSION}/logs/{LOG}.jsonl.gz", session=SESSION)
+        finally:
+            archive.close()
+        self.assertEqual(promotion.decision_lag(sync)["now"], {"not judged yet": 1})
+        record = lambda state, scanner="rules-1": promotion.record_decisions(sync, {(SESSION, LOG): state}, scanner)
+        self.assertEqual((record("needs-a-person"), record("needs-a-person")), (1, 0))  # the same answer is not a new fact
+        self.assertEqual((record("eligible"), record("eligible", "rules-2")), (1, 1))   # a decision arrived; the rules changed
+        rows = promotion._read(sync, "decisions.jsonl")
+        self.assertEqual([(r["state"], r["scanner"], r["digest"]) for r in rows],
+                         [("needs-a-person", "rules-1", Q(LOG)), ("eligible", "rules-1", Q(LOG)), ("eligible", "rules-2", Q(LOG))])
+        lag = promotion.decision_lag(sync)
+        self.assertEqual((lag["sealed"], lag["decided"], lag["within_a_minute"], lag["now"]), (1, 1, 1.0, {"eligible": 1}))
+        self.assertLessEqual(lag["seal_to_decision_seconds_p95"], 60)
+
+    @cost("tool")
+    def test_beside_an_earlier_inventory_every_difference_is_named_and_a_short_hash_is_never_guessed(self):
+        base = self.remote_ref("main")
+        twin = LOG[:12] + hashlib.sha256(b"twin").hexdigest()[12:]  # another log of the session that begins with the same 12 digits
+        url = lambda sha: sync.log_url(SESSION, sha)
+        self.commit(f"A slice\n\nLLM-Trace: {SESSION} sha256:{LOG}\nLLM-Trace: {SESSION} sha256:{twin}\nLLM-Trace: {SESSION}", {
+            "lib/b.txt": "two\n", "verification/results/20261121-000000-made-up/result.json": "{}\n",
+            f"llm-dlc/traces/{SESSION}/manifest.json": self.manifest({LOG: {"url": url(LOG)}, twin: {"url": url(twin)}})})
+        head = self.checkpointed()
+        doc = promotion.inventory(sync, base, head)
+        self.assertEqual((doc["expected"]["trailers"], doc["expected"]["legacy_trailers"]), (2, 1))
+        self.assertEqual(doc["members"]["legacy_trailers"], [{"kind": "legacy-trailer", "session": SESSION, "commit": head}])
+        commits = [{"commit": m["commit"], "jobs": m["jobs"]} for m in doc["members"]["commits"]]
+        old = {"schema": promote.INVENTORY_SCHEMA, "promotion": "20261121T000000Z-made-up", "commits": commits,
+               "trace_logs": {"public": [f"{SESSION}/{LOG[:12]}"], "withdrawn": [f"{SESSION}/{'0' * 12}"]},
+               "originals": {"occurrences": [], "gaps": ["20261121-000000-made-up", "20261120-000000-another"]}}
+        shadow = promotion.compare(doc, old)
+        self.assertEqual((shadow["commits"], shadow["jobs"]["same"]), ({"same": 2, "only_new": [], "only_old": []}, 1))
+        self.assertEqual(shadow["traces"]["ambiguous_prefixes"], [f"{SESSION}/{LOG[:12]}"])  # two full digests begin so: neither is taken
+        self.assertEqual(shadow["traces"]["only_old"], [f"{SESSION}/{'0' * 12}"])
+        self.assertEqual(sorted(shadow["traces"]["only_new"]), sorted(f"{SESSION}/{Q(sha)}" for sha in (LOG, twin)))
+        self.assertEqual((shadow["job_gaps"]["same"], shadow["job_gaps"]["only_old"]), (1, ["20261120-000000-another"]))
+        self.assertEqual(shadow["unaccounted"], 5)
+        # With whole hashes there is nothing to guess, and the same members are the same.
+        exact = {**old, "trace_logs": {"public": [f"{SESSION}/{LOG}", f"{SESSION}/{twin}"], "withdrawn": []},
+                 "originals": {"occurrences": [], "gaps": ["20261121-000000-made-up"]}}
+        self.assertEqual(promotion.compare(doc, exact)["unaccounted"], 0)
+        text = promotion.summary(doc, shadow)
+        self.assertIn("5 difference(s) not accounted for", text)
+        self.assertIn("1 trace line(s) from before logs were named by their hash", text)
+
+
+class Writer(Promotion):
+    """`sync.py release`: `main` moves forward to the commit itself and a tag carries the record. The remote is a bare
+    repository on disk, the CDN a folder, the private store a folder; none of the old writer's steps may run."""
+
+    def setUp(self):
+        super().setUp()
+        base = Path(self.tmp.name)
+        self.cdn, self.puts, self.default_runs = base / "cdn", [], 0
+        os.environ["ITL_TRANSFERS_HOME"] = str(base / "transfers")
+        self.real_build, self.real_forward = promote.build, promote.forward
+        never = lambda what: mock.Mock(side_effect=AssertionError(f"the release {what}"))
+        mine = [mock.patch.object(sync, "put_log", self.put), mock.patch.object(sync, "served", self.served),
+                mock.patch.object(promotion, "run_default", self.fake_run),
+                # What the earlier writer did and this one must never do: each would raise here.
+                mock.patch.object(sync, "adopt_logs", never("adopted logs into a workspace")),
+                mock.patch.object(sync, "save_manifest", never("rewrote a manifest")),
+                mock.patch.object(sync, "cmd_sync", never("synced sessions")),
+                mock.patch.object(sync, "cmd_upload", never("ran the manifests' upload")),
+                mock.patch.object(sync, "cmd_check", never("ran the trace check of a workspace")),
+                mock.patch.object(promote, "build", never("built a record commit")),
+                mock.patch.object(promote, "forward", never("merged a record back into develop"))]
+        for m in mine:
+            m.start()
+            self.addCleanup(m.stop)
+
+    # ----- stand-ins for the CDN and the default run
+
+    def put(self, key, path):
+        """Create-if-absent, as the bucket does: a name is never written over."""
+        self.puts.append(key)
+        dest = self.cdn / key
+        if not dest.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, dest)
+
+    def served(self, url, sha):
+        path = self.cdn / url.removeprefix(sync.CDN_BASE + "/")
+        if not path.exists():
+            return "absent"
+        return "ok" if hashlib.sha256(gzip.decompress(path.read_bytes())).hexdigest() == sha else "mismatch"
+
+    def fake_run(self, s, head, log):
+        self.default_runs += 1
+        if self.suite_passes:
+            self.covered = PASSED
+        return 0 if self.suite_passes else 1
+
+    # ----- helpers
+
+    def no_log_is_scanned(self):
+        """The redactor, refusing to read a log's content: the receipt in the tag's message is new text and is read."""
+        real = redactor.Redactor.raw_hits
+
+        def raw_hits(redact, text):
+            if LOG_BYTES.decode().strip() in text:
+                raise AssertionError("the release scanned a log")
+            return real(redact, text)
+        return mock.patch.object(redactor.Redactor, "raw_hits", raw_hits)
+
+    def run_release(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            status = promotion.cmd_release(sync, list(args))
+        return status, out.getvalue(), err.getvalue()
+
+    def git(self, *args, repo=None):
+        return subprocess.run(["git", "-C", str(repo or self.root), *args], capture_output=True, text=True).stdout.strip()
+
+    def remote_tag(self, commit):
+        """(the commit the remote's release tag points at, its message), or (None, None) when it has none."""
+        name = f"refs/tags/{promotion.tag_name(commit)}"
+        peeled = self.git("rev-parse", "-q", "--verify", f"{name}^{{commit}}", repo=self.remote)
+        return (peeled, self.git("cat-file", "tag", name, repo=self.remote)) if peeled else (None, None)
+
+    def state_of(self, base, head):
+        return json.loads(promotion.state_path(sync, base, head).read_text())
+
+    def ready(self, *commits, stored=True):
+        """A traced slice and whatever follows, checkpointed, with a passed run on record."""
+        self.traced("First slice", {"lib/b.txt": "two\n"}, stored=stored)
+        for n, message in enumerate(commits):
+            self.commit(message, {f"lib/more-{n}.txt": f"{message}\n"})
+        self.covered = PASSED
+        return self.checkpointed()
+
+    def sealed(self, drop_spool=False):
+        """The log as a commit of a real session leaves it: sealed in the private archive under its digest, and
+        verified in the store."""
+        archive = artifacts.Archive()
+        try:
+            archive.seal_log(sync.log_path(SESSION, LOG), LOG, f"llm-dlc/traces/{SESSION}/logs/{LOG}.jsonl.gz", session=SESSION)
+            archive.upload()
+        finally:
+            archive.close()
+        if drop_spool:
+            (artifacts.home() / "spool" / "ordinary" / LOG[:2] / f"{LOG}.gz").unlink()
+
+    # ----- the promotion itself
+
+    @cost("tool")
+    def test_main_becomes_the_commit_itself_and_an_alpha_tag_on_it_carries_the_record(self):
+        base = self.remote_ref("main")
+        head = self.ready("Second slice")
+        (self.root / "lib/a.txt").write_text("someone is half way through this\n")  # the asking workspace is dirty
+        manifest = sync.manifest_path(SESSION).read_bytes()
+        status, out, err = self.run_release("--rev", "@-", "--dry-run")
+        self.assertEqual(status, 0, err)
+        self.assertIn("dry run: nothing was published, tagged or pushed. 0 thing(s) above would block", out)
+        self.assertEqual((self.remote_ref("main"), self.puts, self.remote_tag(head)[0]), (base, [], None))
+        status, out, err = self.run_release("--rev", "@-")
+        self.assertEqual(status, 0, err + out)
+        # `main` is the commit of develop, not a commit on top of it, and develop is where it was.
+        self.assertEqual((self.remote_ref("main"), self.remote_ref("develop")), (head, head))
+        self.assertEqual(self.git("rev-list", "--count", f"{base}..{head}"), "3")
+        self.assertEqual((self.root / "lib/a.txt").read_text(), "someone is half way through this\n")
+        # The tag is on the commit, says that it is an alpha tag in its name and its message, and carries the receipt.
+        commit, message = self.remote_tag(head)
+        self.assertEqual(commit, head)
+        self.assertTrue(promotion.tag_name(head).startswith("promotion-alpha/"))
+        self.assertIn("Alpha promotion of", message)
+        self.assertIn("An alpha release tag", message)
+        receipt = promotion.read_receipt(message)
+        state = self.state_of(base, head)
+        self.assertEqual((receipt["schema"], receipt["stage"], receipt["base"], receipt["commit"], receipt["tree"]),
+                         ("itl-release-receipt/v1", "alpha", base, head, self.git("rev-parse", f"{head}^{{tree}}")))
+        self.assertEqual((receipt["expected"]["commits"], receipt["expected"]["trace_snapshots"], receipt["held"]["trace_logs"], receipt["withdrawn"]),
+                         (3, 1, {"public": 1}, []))
+        self.assertEqual((receipt["test"]["covering_run"]["tree"], receipt["test"]["skipped"]), (PASSED["tree"], None))
+        self.assertEqual(promotion.receipt_problems(sync, receipt, promotion.tag_message(receipt)), [])
+        # The whole inventory is in the private archive, verified before `main` moved; a reader with nothing but the
+        # store restores it, and its digest is the one the tag names.
+        reader = artifacts.Reader(cache=Path(self.tmp.name) / "elsewhere")
+        kinds = {d["kind"]: d for d in reader.find(remote_only=True, run=state["id"])}
+        self.assertEqual(kinds["release-inventory"]["custody"]["state"], "remote_verified")
+        reader.fetch(receipt["inventory"]["occurrence"], Path(self.tmp.name) / "restored")
+        restored = json.loads((Path(self.tmp.name) / "restored" / f"releases/{state['id']}/inventory.json").read_text())
+        self.assertEqual((restored["digest"], restored["closed"], restored["open"]), (receipt["inventory"]["digest"], True, []))
+        # The log went out from the bytes at hand, once, and its publication is a fact. No workspace was changed:
+        # the manifest on disk is as it was, and every reader of it now sees the URL on record.
+        key = f"raw-traces/{SESSION}/{LOG}.jsonl.gz"
+        self.assertEqual((self.puts, state["work"]["published"], state["work"]["from"]), ([key], 1, {"this checkout": 1}))
+        self.assertEqual({k: state["work"][k] for k in ("workspace_adoptions", "manifest_rewrites", "return_merges", "commits_made")},
+                         {"workspace_adoptions": 0, "manifest_rewrites": 0, "return_merges": 0, "commits_made": 0})
+        self.assertEqual(sync.manifest_path(SESSION).read_bytes(), manifest)
+        self.assertEqual(sync.load_manifest(SESSION)["logs"][LOG]["url"], sync.log_url(SESSION, LOG))
+        self.assertEqual((state["stage"], state["main"]["after"], state["main"]["observed"], self.default_runs), ("promoted", head, head, 0))
+        self.assertIn("eligible_cut_to_main", state["timing_seconds"])
+        self.assertIn("0 adopted into a workspace, 0 manifest(s) rewritten, 0 commit(s) made, 0 merged back", out)
+        # Asked again, there is nothing to do, and nothing is pushed.
+        with mock.patch.object(promotion, "push", side_effect=AssertionError("pushed again")):
+            status, out, _ = self.run_release("--rev", head)
+        self.assertEqual(status, 0)
+        self.assertIn("nothing to promote", out)
+        self.assertIn(promotion.tag_name(head), out)
+        # Whoever asks which promotion made this commit `main` is answered from the tag.
+        found = promotion.latest(sync, head)
+        self.assertEqual((found["by"], found["record"]["id"]), ("release tag", state["id"]))
+        self.assertEqual(promotion.pilot(sync)["cuts"]["promoted"], 1)
+
+    @cost("tool")
+    def test_a_warmed_cut_from_a_clean_checkout_uploads_scans_adopts_and_commits_nothing(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        self.sealed()
+        # Everything a promotion needs is on record before anyone promotes: the log is public and its publication
+        # a fact (an earlier release that stopped before its push left exactly this), and a run covers the tree.
+        self.put(f"raw-traces/{SESSION}/{LOG}.jsonl.gz", sync.log_path(SESSION, LOG))
+        promotion.record_publication(sync, SESSION, LOG, "public", url=sync.log_url(SESSION, LOG), verified_how="read back through the CDN and hashed")
+        self.puts.clear()
+        clean = Path(self.tmp.name) / "clean"
+        self.jj("workspace", "add", "--name", "clean", "-r", base, str(clean))  # a checkout with none of the range's files
+        shutil.rmtree(self.root / "llm-dlc" / "traces")  # and the producer's copies are gone
+        with contextlib.ExitStack() as stack:
+            for name, value in paths(clean).items():
+                stack.enter_context(mock.patch.object(sync, name, value))
+            stack.enter_context(self.no_log_is_scanned())
+            stack.enter_context(mock.patch.object(promote, "candidate_workspace", side_effect=AssertionError("the release made a workspace")))
+            status, out, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err + out)
+        state = self.state_of(base, head)
+        self.assertEqual((self.remote_ref("main"), self.remote_ref("develop"), self.remote_tag(head)[0]), (head, head, head))
+        self.assertEqual((self.puts, state["work"]["to_publish"], state["work"]["published"], state["work"]["scans"]), ([], 0, 0, 0))
+        self.assertEqual(promotion.read_receipt(self.remote_tag(head)[1])["held"]["trace_logs"], {"public": 1})
+        self.assertEqual(self.git("rev-list", "--count", f"{base}..{self.remote_ref('main')}", repo=self.remote), "2")
+        self.assertEqual(self.git("status", "--porcelain", repo=clean), "")  # the checkout it was asked from holds no change
+
+    @cost("tool")
+    def test_a_log_whose_workspace_is_gone_is_published_from_the_archive_by_its_digest_with_no_scan(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        self.sealed(drop_spool=True)
+        # `check` read the log when its commit was made, in the workspace that is now gone.
+        scans = sync.ScanCache(sync.Redactor(), sync.STATE / sync.SCAN_CACHE.name)
+        scans.hits(SESSION, LOG, LOG_BYTES)
+        shutil.rmtree(self.root / "llm-dlc" / "traces" / SESSION / "logs")
+        with self.no_log_is_scanned():
+            status, out, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err + out)
+        state = self.state_of(base, head)
+        self.assertEqual((state["work"]["published"], state["work"]["scans"], state["work"]["from"]), (1, 0, {"the private archive": 1}))
+        self.assertEqual((self.remote_ref("main"), self.served(sync.log_url(SESSION, LOG), LOG)), (head, "ok"))
+        self.assertFalse(sync.log_path(SESSION, LOG).exists())  # found by its digest, and put in no workspace
+
+    @cost("tool")
+    def test_a_log_that_is_nowhere_blocks_with_the_item_and_its_owner_named_and_main_stays(self):
+        base = self.remote_ref("main")
+        head = self.ready(stored=False)
+        status, out, _ = self.run_release("--rev", head, "--dry-run")
+        self.assertEqual(status, 0)
+        self.assertIn(f"MISSING {SESSION}/{LOG[:12]}: commit {head[:12]} points at it", out)
+        self.assertIn("1 thing(s) above would block", out)
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual(status, 1)
+        self.assertIn(f"trace {SESSION}/{LOG}: commit {head[:12]} names it", err)
+        self.assertIn(f"Whoever ran session {SESSION[:8]} seals it again", err)
+        self.assertIn(f"origin/main is at {base[:12]}", err)
+        self.assertEqual((self.remote_ref("main"), self.remote_tag(head)[0], self.puts), (base, None, []))
+        self.assertEqual(self.state_of(base, head)["last_failure"]["stage"], "frozen")
+
+    @cost("tool")
+    def test_a_log_passed_under_earlier_rules_is_read_again_when_they_change_and_a_leak_is_never_published(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        scans = sync.ScanCache(sync.Redactor(), sync.STATE / sync.SCAN_CACHE.name)
+        self.assertEqual(sync.Redactor().cached_leaks(scans.hits(SESSION, LOG, LOG_BYTES)), [])  # judged eligible, and kept
+        scans.save()
+        literals = sync.personal_literals()
+
+        class Wider(sync.Redactor):  # this machine's literal set gains a name the log holds, with the upload still to come
+            def __init__(self):
+                redactor.Redactor.__init__(self, ([*literals[0], ("made", "host", re.I, "hostname")], literals[1]), {})
+        with mock.patch.object(sync, "Redactor", Wider):
+            status, _, err = self.run_release("--rev", head)
+        self.assertEqual(status, 1)
+        self.assertIn("refusing to upload", err)
+        self.assertIn("hostname", err)
+        self.assertEqual((self.puts, self.remote_ref("main"), self.remote_tag(head)[0]), ([], base, None))
+        self.assertEqual(promotion.publications(sync), {})  # nothing is on record as published
+
+    @cost("tool")
+    def test_a_withdrawn_log_is_listed_in_the_receipt_and_given_no_address(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        promotion.record_publication(sync, SESSION, LOG, "public", url=sync.log_url(SESSION, LOG), verified_how="read back through the CDN and hashed")
+        promotion.record_publication(sync, SESSION, LOG, "withdrawn", reason="a redaction miss", occurrence="20261202T000000Z-made-up")
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err)
+        receipt = promotion.read_receipt(self.remote_tag(head)[1])
+        self.assertEqual((receipt["held"]["trace_logs"], receipt["withdrawn"], self.puts), ({"withdrawn": 1}, [f"{SESSION}/sha256:{LOG}"], []))
+        self.assertIsNone(sync.load_manifest(SESSION)["logs"][LOG].get("url"))
+        # A clone with nothing but Git reads the same from the tag.
+        (promotion.facts_dir(sync) / "publications.jsonl").unlink()
+        promotion._PUBLISHED.clear()
+        self.assertEqual(promotion.released(sync)[SESSION, LOG]["disposition"], "withdrawn")
+        self.assertIsNone(sync.load_manifest(SESSION)["logs"][LOG].get("url"))
+
+    # ----- the test gate
+
+    @cost("tool")
+    def test_the_gate_is_the_tree_main_will_be_run_when_no_run_covers_it_and_a_skip_is_written_into_the_tag(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        self.covered, self.suite_passes = None, False
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.default_runs, self.remote_ref("main"), self.remote_tag(head)[0]), (1, 1, base, None))
+        self.assertIn("the default run did not pass", err)
+        self.assertEqual(self.puts, [f"raw-traces/{SESSION}/{LOG}.jsonl.gz"])  # published once: it is a fact, and stands
+        self.suite_passes = True
+        status, out, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.default_runs, self.remote_ref("main")), (0, 2, head), err)
+        receipt = promotion.read_receipt(self.remote_tag(head)[1])
+        self.assertEqual((receipt["test"]["ran_here"], receipt["test"]["skipped"], len(self.puts)), (True, None, 1))
+        self.assertEqual((self.state_of(base, head)["work"]["to_publish"], self.state_of(base, head)["work"]["published"]), (1, 1))  # over both tries
+        # The user's word that a promotion goes without a run is in the public record, in words.
+        self.commit("A later slice", {"lib/d.txt": "four\n"})
+        later = self.checkpointed()
+        self.covered = None
+        status, _, err = self.run_release("--rev", later, "--skip-tests", "the suite ran between cycles")
+        self.assertEqual((status, self.default_runs, self.remote_ref("main")), (0, 2, later), err)
+        message = self.remote_tag(later)[1]
+        self.assertIn("NOT covered by a default run, as asked: the suite ran between cycles", message)
+        self.assertEqual(promotion.read_receipt(message)["test"], {"passed": True, "covering_run": None, "ran_here": False, "skipped": "the suite ran between cycles"})
+        self.assertEqual(promotion.read_receipt(message)["base"], head)
+
+    # ----- what cannot be overwritten, and what a lost answer leaves
+
+    @cost("tool")
+    def test_killed_after_the_remote_took_the_update_the_next_command_finishes_from_the_remote_and_pushes_nothing(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        real = promotion.push
+
+        def killed(*args, **kwargs):
+            done = real(*args, **kwargs)  # the remote took both refs: the process dies before it can say so
+            raise KeyboardInterrupt(f"killed after the push ({done})")
+        with mock.patch.object(promotion, "push", killed):
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_release("--rev", head)
+        state = self.state_of(base, head)
+        self.assertEqual((self.remote_ref("main"), self.remote_tag(head)[0]), (head, head))
+        self.assertNotIn("main", state)  # nothing here records that the push went out
+        self.assertEqual(state["pushing"]["commit"], head)
+        with mock.patch.object(promotion, "push", side_effect=AssertionError("pushed again")), \
+                mock.patch.object(promotion, "make_tag", side_effect=AssertionError("tagged again")):
+            status, out, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err)
+        after = self.state_of(base, head)
+        self.assertEqual((after["id"], after["stage"], after["main"]["after"], after["main"]["observed"]), (state["id"], "promoted", head, head))
+        self.assertIn("ended before it was recorded", after["main"]["pushed"])
+        self.assertEqual(after["tag"], state["tag"])
+
+    @cost("tool")
+    def test_another_machines_promotion_of_the_same_commit_is_never_taken_for_this_one(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+
+        def beaten(s, head, base, tag, tag_object, main_too=True):  # another machine's update lands just before this one's
+            other = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=o", "-c", "user.email=o@example.com", "mktag"], capture_output=True,
+                                   input=f"object {head}\ntype commit\ntag {tag}\ntagger o <o@example.com> 0 +0000\n\nanother machine's record\n".encode())
+            theirs = other.stdout.decode().strip()
+            subprocess.run(["git", "-C", str(self.root), "push", "-q", "origin", f"{head}:refs/heads/main", f"{theirs}:refs/tags/{tag}"], check=True, capture_output=True)
+            raise KeyboardInterrupt("killed as its own push was refused")
+        with mock.patch.object(promotion, "push", beaten):
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_release("--rev", head)
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual(status, 1)
+        self.assertIn("is another promotion's record", err)
+        state = self.state_of(base, head)
+        self.assertEqual((state["stage"], "main" in state), ("superseded", False))  # and nothing here says its own push went out
+        self.assertIn("another machine's record", self.remote_tag(head)[1])  # theirs, untouched
+        status, out, _ = self.run_release("--rev", head)
+        self.assertEqual(status, 0)
+        self.assertIn("nothing to promote", out)
+
+    @cost("tool")
+    def test_a_remote_that_took_main_without_the_tag_is_sent_the_tag_alone(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+
+        def apart(s, head, base, tag, tag_object, main_too=True):  # a remote that does not take the two together
+            subprocess.run(["git", "-C", str(self.root), "push", "-q", "origin", f"{head}:refs/heads/main"], check=True, capture_output=True)
+            there = promotion.observed(s, tag)
+            return False, f"the remote's main is at {there['main'][:12]} and it has no tag {tag}: it took the two apart"
+        with mock.patch.object(promotion, "push", apart):
+            status, _, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.remote_ref("main"), self.remote_tag(head)[0]), (1, head, None))
+        self.assertIn("took the two apart", err)
+        status, _, err = self.run_release("--rev", head)
+        self.assertEqual((status, self.remote_tag(head)[0]), (0, head), err)
+        self.assertEqual(self.state_of(base, head)["stage"], "promoted")
+
+    @cost("tool")
+    def test_a_competing_promotion_and_a_newer_develop_commit_overwrite_nothing(self):
+        base = self.remote_ref("main")
+        self.traced("First slice", {"lib/b.txt": "two\n"})
+        first = self.checkpointed()
+        self.commit("Second slice", {"lib/c.txt": "three\n"})
+        head = self.checkpointed()
+        self.commit("Work that goes on", {"lib/d.txt": "four\n"})
+        newer = self.checkpointed()  # develop is past the commit being promoted
+        self.covered = PASSED
+        # Another promotion moves `main` (to an earlier commit of the same line) between this one's reading and its push.
+        tag = promotion.tag_name(head)
+        state = {"id": "20261202T000000Z-made-up", "base": base, "commit": head, "tree": self.git("rev-parse", f"{head}^{{tree}}")}
+        obj = promotion.make_tag(sync, tag, head, "a made-up record\n")
+        subprocess.run(["git", "-C", str(self.root), "push", "-q", "origin", f"{first}:refs/heads/main"], check=True, capture_output=True)
+        done, how = promotion.push(sync, head, base, tag, obj)
+        self.assertFalse(done)
+        self.assertIn("nothing was changed", how)
+        self.assertEqual((self.remote_ref("main"), self.remote_tag(head)[0], self.remote_ref("develop")), (first, None, newer))  # both or neither
+        # The command itself, started before the other promotion and continued after it, says so and changes nothing.
+        promotion.save(sync, promotion.state_path(sync, base, head), {"schema": promotion.STATE_SCHEMA, **state, "stage": "frozen", "started": "2026-12-02T00:00:00Z"})
+        status, out, err = self.run_release("--rev", head)
+        self.assertEqual(status, 0, err + out)
+        # It worked the range out again from where `main` was, and moved it forward from there: nothing the other
+        # promotion did is lost, and develop is where its own checkpoints left it.
+        receipt = promotion.read_receipt(self.remote_tag(head)[1])
+        self.assertEqual((receipt["base"], receipt["expected"]["commits"]), (first, 1))
+        self.assertEqual((self.remote_ref("main"), self.remote_ref("develop")), (head, newer))
+        self.assertEqual(self.state_of(first, head)["after"], {"release": "20261202T000000Z-made-up", "its_base": base})
+        # A commit that is not on develop, and one `main` is not behind, are refused before anything is read.
+        self.commit("Not checkpointed", {"lib/e.txt": "five\n"})
+        status, _, err = self.run_release("--rev", "@-")
+        self.assertEqual(status, 1)
+        self.assertIn("is not on origin's develop", err)
+        status, out, _ = self.run_release("--rev", first)
+        self.assertEqual(status, 0)
+        self.assertIn("already holds", out)
+        self.assertEqual((self.remote_ref("main"), self.remote_ref("develop")), (head, newer))
+        # A line that left `main` behind cannot be promoted over it: `main` is never forced.
+        self.jj("new", base, "-m", "A line of its own")
+        (self.root / "lib/z.txt").write_text("apart\n")
+        self.jj("new")
+        apart = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
+        with mock.patch.object(promotion, "observed", lambda s, tag: {"main": head, "develop": apart, "tag": None, "tag_commit": None}):
+            status, _, err = self.run_release("--rev", apart)
+        self.assertEqual(status, 1)
+        self.assertIn("is not an ancestor of", err)
+
+    # ----- the record, and the readers of both writers
+
+    @cost("tool")
+    def test_a_receipt_that_holds_a_credential_or_is_too_large_never_becomes_a_tag(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        token = "gh" + "p_" + "Vn3" * 12
+        real = promotion.public_receipt
+
+        def leaking(*args):
+            return {**real(*args), "note": f"pushed with {token}"}
+        with mock.patch.object(promotion, "public_receipt", leaking):
+            status, _, err = self.run_release("--rev", head)
+        self.assertEqual(status, 1)
+        self.assertIn("the release's receipt is not one that may be published", err)
+        self.assertIn("github-token", err)
+        self.assertNotIn(token, err)
+        self.assertEqual((self.remote_ref("main"), self.remote_tag(head)[0]), (base, None))
+        self.assertEqual(self.git("tag", "-l", "promotion-alpha/*"), "")  # not even here
+        big = {"schema": promotion.RECEIPT_SCHEMA, "withdrawn": ["x" * 100] * 1000}
+        self.assertIn("over the", promotion.receipt_problems(sync, big, json.dumps(big))[0])
+
+    @cost("tool")
+    def test_the_earlier_writer_still_promotes_after_this_one_and_each_record_is_read_from_where_it_is(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        self.assertEqual(self.run_release("--rev", head)[0], 0)
+        self.assertEqual(promotion.latest(sync, head)["by"], "release tag")
+        self.commit("A later slice", {"lib/d.txt": "four\n"})
+        later = self.checkpointed()
+        write = lambda sid, m: sync.write_if_changed(sync.manifest_path(sid), json.dumps(m, indent=2) + "\n")
+        with contextlib.ExitStack() as stack:  # the earlier writer's own steps run again: what this class forbids is lifted
+            for where, name, value in ((sync, "adopt_logs", lambda: []), (sync, "save_manifest", write), (sync, "cmd_sync", lambda *a, **k: None),
+                                       (sync, "cmd_check", lambda *a, **k: 0), (sync, "cmd_upload", self.fake_upload),
+                                       (promote, "build", self.real_build), (promote, "forward", self.real_forward)):
+                stack.enter_context(mock.patch.object(where, name, value))
+            status, out, err = self.run_promote("--rev", later)
+        self.assertEqual(status, 0, err + out)
+        main = self.remote_ref("main")
+        self.assertEqual(self.parents(main), [later])  # its record is a commit on top, as before
+        found = promotion.latest(sync, main)
+        self.assertEqual((found["by"], found["record"]["kind"]), ("summary in the tree", "promotion"))
+        # The log this writer published was public to the earlier one too: nothing of it was looked for or sent again.
+        self.assertEqual(json.loads(self.show(main, found["where"]))["source"]["commits"], 1)
+        self.assertEqual(self.puts, [f"raw-traces/{SESSION}/{LOG}.jsonl.gz"])
+
+    @cost("tool")
+    def test_rendering_is_an_ordinary_change_made_from_what_is_on_record(self):
+        base = self.remote_ref("main")
+        head = self.ready()
+        self.assertEqual(self.run_release("--rev", head)[0], 0)
+        self.assertIsNone(json.loads(sync.manifest_path(SESSION).read_text())["logs"][LOG]["url"])  # the promotion wrote no page
+        saved, synced = [], []
+        with mock.patch.object(sync, "save_manifest", lambda sid, m: (saved.append(sid), sync.manifest_path(sid).write_text(json.dumps(m, indent=2) + "\n"))), \
+                mock.patch.object(sync, "cmd_sync", lambda args: synced.append(args)):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(promotion.cmd_render(sync, []), 0)
+        self.assertEqual((saved, synced), ([SESSION], [[]]))
+        self.assertEqual(json.loads(sync.manifest_path(SESSION).read_text())["logs"][LOG]["url"], sync.log_url(SESSION, LOG))
+        ident = self.state_of(base, head)["id"]
+        summary = json.loads((self.root / f"llm-dlc/artifacts/{ident[:4]}/{ident[4:6]}/{ident[6:8]}/release-{ident}.json").read_text())
+        self.assertEqual((summary["kind"], summary["stage"], summary["source"]["frozen"], summary["source"]["tag"]),
+                         ("release", "alpha", head, promotion.tag_name(head)))
+        self.assertEqual(promote.summary_problems(summary, 1), [])
+        self.assertEqual((self.remote_ref("main"), self.remote_ref("develop")), (head, head))  # rendering moved nothing
+
+
+if __name__ == "__main__":
+    unittest.main()
