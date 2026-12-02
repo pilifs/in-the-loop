@@ -1,0 +1,18 @@
+pins parent q1 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}
+pins parent q2 {'return': '[C, A, B]|[C=4, A=3, A=1, B=2]'}
+pins parent q3 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}
+pins parent q4 {'return': '[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]'}
+pins fix q1 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}
+pins fix q2 {'return': '[C, A, B]|[C=4, A=3, A=1, B=2]'}
+pins fix q3 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}
+pins fix q4 {'return': '[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]'}
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/001-5c03ba/work/verification/experiments/pr-intake-routing/observe.py", line 123, in <module>
+    main(within(ROOT,sys.argv[1]),sys.argv[2])
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/001-5c03ba/work/verification/experiments/pr-intake-routing/observe.py", line 113, in main
+    result["methodEntries"] = {side:[trace(work,cache,runtime,jdk,public,side,request,classes,agent,args)
+                                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/001-5c03ba/work/verification/experiments/pr-intake-routing/observe.py", line 40, in trace
+    raise ValueError("the traced and plain JVM caller returned different values")
+ValueError: the traced and plain JVM caller returned different values

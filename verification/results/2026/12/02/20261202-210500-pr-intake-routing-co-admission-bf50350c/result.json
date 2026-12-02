@@ -1,0 +1,238 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261202-210500-pr-intake-routing-co-admission-bf50350c",
+  "title": "Reject a wrong observation JDK and Guava flavor, and retain the missing Kafka readback",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.8s, peak 81.5 MiB (estimated 1m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Present the registered original artifacts at admission) was held back 1.4s by its 1-CPU quota in 1.8s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/02/20261202-210500-pr-intake-routing-co-admission-bf50350c.json",
+    "sha256": "27e1be59fd66cef591f02732cd671b7af1efa9aeb37ee14a52ce9b09e77f2544",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261202-210500-pr-intake-routing-co-admission-bf50350c",
+      "title": "Reject a wrong observation JDK and Guava flavor, and retain the missing Kafka readback",
+      "description": "Run the passing public parity control on the original JRE artifact and check the admission refusals on the pinned pair.",
+      "purpose": "test",
+      "workload": "generic",
+      "case": "routing-admission-controls",
+      "batch": {
+        "id": "pr-intake-routing-controls",
+        "row": "admission",
+        "work": "bf50350cf6e0648c1dea1c918d9acf4bcee2cc4d993e547e959e1cf050dccab4"
+      },
+      "submitted": {
+        "at": "2026-12-02T21:05:00+00:00"
+      },
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "1m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Present the registered original artifacts at admission",
+          "phase": "other",
+          "run": "python3 verification/experiments/pr-intake-routing/controls.py"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/pr-intake-routing/controls"
+      ]
+    }
+  },
+  "sourceCommit": "30b53736def074c7837bcd1efea4e4f3eced456c",
+  "startedAt": "2026-12-02T21:14:47+00:00",
+  "finishedAt": "2026-12-02T21:15:45+00:00",
+  "wallSeconds": 58.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1900119,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 85442560,
+    "wallSeconds": 1.8,
+    "cpuSeconds": 1.7,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Present the registered original artifacts at admission",
+      "run": "python3 verification/experiments/pr-intake-routing/controls.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 1.833,
+      "cpuSeconds": 1.737,
+      "cpuThrottledSeconds": 1.372,
+      "peakMemoryBytes": 85442560,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-present-the-registered-origina.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/pr-intake-routing/controls/20261202-210500-pr-intake-routing-co-admission-bf50350c/result.json",
+      "change": "added",
+      "bytes": 1073,
+      "sha256": "d05e389f91fea517980c970c725f9d923ce303a5be94ba96da1a869f5338b6d9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-02T21:20:31+00:00",
+    "applied": [
+      "verification/experiments/pr-intake-routing/controls/20261202-210500-pr-intake-routing-co-admission-bf50350c/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "93da8166c54c732b748d73e8dd1890a38324145589af9a49cab9014de6f988b7"
+  },
+  "attempt": {
+    "id": "20261202-210500-pr-intake-routing-co-admission-bf50350c.001.31d540",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-210500-pr-intake-routing-co-admission-bf50350c/001-31d540",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 54.9,
+  "declared": [
+    {
+      "path": "verification/experiments/pr-intake-routing/controls",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261202-210500-pr-intake-routing-co-admission-bf50350c.001.31d540"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 587.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 58.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 54.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 1.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261202T211545Z-4546970de34c178e",
+      "outputs": "20261202T211545Z-5625102d2aa5e2a9",
+      "diff": "20261202T211545Z-6042592d1c1aff4a"
+    }
+  }
+}

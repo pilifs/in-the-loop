@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "993cdb3f73802d0d2a25c7671c654ba4c000fe1ffbc652f7122c63a32fe7b59b",
+  "runtimeSha256": "a0576cad252e40d610c5f6d6622a5fb4c3bc6733662fc7b668606df97f38271e",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "db03e5dd306532ea7e9ea3bd053b8f13af1f1c6f4989a876250d7e25f22263cf"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "7020dda8d6414d161b396675504022f0a1aa6121cf011a47e675f8ec241f0f03",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "[C, A, B]|[C=4, A=3, A=1, B=2]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "[A, B, C]|[A=1, A=3, B=2, C=4]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

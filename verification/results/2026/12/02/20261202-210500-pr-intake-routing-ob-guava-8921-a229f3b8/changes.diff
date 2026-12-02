@@ -1,0 +1,152 @@
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/measurement.json
+@@ -0,0 +1,46 @@
++{
++  "schema": "project-routing-observation/v1",
++  "job": "20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8",
++  "url": "https://github.com/google/guava/pull/8921",
++  "revisions": {
++    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
++  },
++  "registrationSha256": "1558c76fdba85ac1a621664da6044f91cd2034d6d529a5d2b0e68d8e528603cf",
++  "environments": {
++    "observation": {
++      "requested": {
++        "version": "17.0.10+7",
++        "vendor": "Eclipse Adoptium",
++        "match": "exact",
++        "treeSha256": "4341edc2ad03b8a97b1ba3e2d60fca1065cc9bc75b2db99c9a63afa68fe1d47d",
++        "task": "observation-runtime",
++        "artifacts": {
++          "parent": {
++            "guava-999.0.0-HEAD-jre-SNAPSHOT.jar": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
++          },
++          "fix": {
++            "guava-999.0.0-HEAD-jre-SNAPSHOT.jar": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++          }
++        }
++      },
++      "resolved": {
++        "version": "17.0.10+7",
++        "vendor": "Eclipse Adoptium",
++        "treeSha256": "4341edc2ad03b8a97b1ba3e2d60fca1065cc9bc75b2db99c9a63afa68fe1d47d"
++      },
++      "receiptKey": "e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513",
++      "jobReceiptSha256": "7e12d902f137881e7ca2fc449294c79ccbf2154414dd72080ad93eee1ef73416",
++      "revisions": {
++        "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++        "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
++      }
++    }
++  },
++  "observationsSha256": "455c660a1811c99f323dc902df3e27145490e81a8d274b8ca5a230e28a50a55b",
++  "originalJars": {
++    "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
++    "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
++  },
++  "freshBuilds": []
++}
+--- /dev/null
++++ b/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8921-a229f3b8/observations.json
+@@ -0,0 +1,100 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "bdfa420d1a290d1d12926fac471f52b477732339b77d967f3c7477632edb0886",
++  "runtimeSha256": "887cc849c7f683adf865af4024d42a061da7bdbdf0d9ff260f3461479737e14a",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "a30e67446353e9560474c51c397f315b72fe76f5164a4d0d6a60d1e3d1e8c395"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller$Counter.class": "8ab1a5fb26747884c023d537bed427301ca0eb9184b198ce90709df2beaa49d8",
++        "PublicCaller.class": "4d122d387455015609bbeccbb6760beac5e06ad17cf4ec892acc9b287da8061c",
++        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "root=true@1|lazy=false@0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "lazy=false@1|root=true@0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "same=true"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "A,B|B,A|A,B|UnsupportedOperationException"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q5",
++          "outcome": {
++            "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "root=true@0|lazy=false@1"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "lazy=false@1|root=true@0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "same=true"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "A,B|B,A|A,B|UnsupportedOperationException"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q5",
++          "outcome": {
++            "return": "0=true,1=true,2=true,3=true,4=true,5=true,6=true,7=true,8=true"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}

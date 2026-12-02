@@ -1,0 +1,377 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261202-204738-pr-tika-3543-5accb43-review-9eebe503",
+  "title": "Review https://github.com/apache/tika/pull/3543 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3m03s, peak 2.9 GiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) was held back 16m28s by its 3-CPU quota in 3m03s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/02/20261202-204738-pr-tika-3543-5accb43-review-9eebe503.json",
+    "sha256": "91a3e4b9baf515b0b00896c9b71fc2822c329464967002bd2c988a04d954b5d8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261202-204738-pr-tika-3543-5accb43-review-9eebe503",
+      "title": "Review https://github.com/apache/tika/pull/3543 on the pinned landed change",
+      "description": "Tika's packaged 3MF name, ZIP subtype and detector result on its original fixture",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-tika-3543-5accb438a674",
+      "batch": {
+        "id": "pr-tika-3543-5accb438a674-proof",
+        "row": "review",
+        "work": "9eebe503cecac8bc207f2e394ae1abf1facdc0abf0acae07475f9f6c6ff6114c"
+      },
+      "submitted": {
+        "at": "2026-12-02T20:47:38.927864+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799 06828bbe745b6ce86aa7b234e7c6e9dd9012bbdbbebe55699c40a992beaa0f78",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs"
+      ],
+      "supersedes": "20261202-204738-pr-tika-3543-5accb43-review-dcbdb3fa"
+    }
+  },
+  "sourceCommit": "30b53736def074c7837bcd1efea4e4f3eced456c",
+  "startedAt": "2026-12-02T21:14:47+00:00",
+  "finishedAt": "2026-12-02T21:18:57+00:00",
+  "wallSeconds": 250.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1900119,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3167477760,
+    "wallSeconds": 183.1,
+    "cpuSeconds": 406.6,
+    "memoryOfEstimate": 0.49,
+    "durationOfEstimate": 0.31
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799 06828bbe745b6ce86aa7b234e7c6e9dd9012bbdbbebe55699c40a992beaa0f78",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 183.136,
+      "cpuSeconds": 406.623,
+      "cpuThrottledSeconds": 988.069,
+      "peakMemoryBytes": 3167477760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 8541,
+        "bytes": 713543,
+        "sha256": "c75259147c0aa9e5b66b5fef392988a0e2f2e6bbdb79bd068df95069375c9a0f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Apache Tika OCR parser module ...................... SUCCESS [  0.361 s]",
+        "[INFO] Apache Tika mail parser module ..................... SUCCESS [  0.384 s]",
+        "[INFO] Apache Tika Microsoft parser module ................ SUCCESS [  2.992 s]",
+        "[INFO] Apache Tika cad parser module ...................... SUCCESS [  0.609 s]",
+        "[INFO] Apache Tika code parser module ..................... SUCCESS [  0.759 s]",
+        "[INFO] Apache Tika crypto parser module ................... SUCCESS [  0.304 s]",
+        "[INFO] Apache Tika digest commons ......................... SUCCESS [  0.186 s]",
+        "[INFO] Apache Tika font parser module ..................... SUCCESS [  0.223 s]",
+        "[INFO] Apache Tika miscellaneous office format parser module SUCCESS [  0.760 s]",
+        "[INFO] Apache Tika news parser module ..................... SUCCESS [  0.174 s]",
+        "[INFO] Apache Tika PDF parser module ...................... SUCCESS [  0.805 s]",
+        "[INFO] Apache Tika package parser module .................. SUCCESS [  2.788 s]",
+        "[INFO] Apache Tika WARC parser module ..................... SUCCESS [  0.227 s]",
+        "[INFO] Apache Tika standard parser package ................ SUCCESS [  0.313 s]",
+        "[INFO] Apache Tika juniversalchardet encoding detector .... SUCCESS [  0.088 s]",
+        "[INFO] Apache Tika ICU4J encoding detector (vendored) ..... SUCCESS [  0.216 s]",
+        "[INFO] Apache Tika handlers ............................... SUCCESS [  0.036 s]",
+        "[INFO] tika-handler-boilerpipe ............................ SUCCESS [  0.072 s]",
+        "[INFO] Apache Tika language detection ..................... SUCCESS [  0.039 s]",
+        "[INFO] Apache Tika langdetect (charsoup core — no Tika dependencies) SUCCESS [  0.290 s]",
+        "[INFO] Apache Tika langdetect test commons ................ SUCCESS [  0.083 s]",
+        "[INFO] Apache Tika OpenNLP langdetect ..................... SUCCESS [  0.592 s]",
+        "[INFO] Apache Tika Optimaize langdetect ................... SUCCESS [  0.135 s]",
+        "[INFO] Apache Tika langdetect (built-in charsoup) ......... SUCCESS [  0.496 s]",
+        "[INFO] Apache Tika standard parser integration tests ...... SUCCESS [ 23.552 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  57.923 s",
+        "[INFO] Finished at: 2026-12-02T21:18:50Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"tika-3543\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"ranByClass\": {\"MimeTypesReaderTest\": 19, \"TestContainerAwareDetector\": 33, \"ZipParserTest\": 15}, \"reports\": 5, \"revision\": \"339693b6cf22ddcc868294d0f597b946c967b67c\", \"skipped\": 5, \"step\": \"parent\", \"testClasses\": [\"Mi",
+        "5 jar(s) kept, 37 runtime jar(s); changed classes found: 6; registry: {'path': 'org/apache/tika/mime/tika-mimetypes.xml', 'pinBlob': '984eaf40e52fb2f3c2dcc46e17885edc6509b160', 'jar': 'tika-core-4.3.0-SNAPSHOT.jar', 'packagedBlob': '984eaf40e52fb2f3c2dcc46e17885edc6509b160', 'packagedSha256': '0ec6a",
+        "pins parent registry {'return': 'application/vnd.ms-package.3dmanufacturing-3dmodel+xml|application/zip|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86'}",
+        "pins parent detector {'return': 'application/vnd.ms-package.3dmanufacturing-3dmodel+xml|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86'}",
+        "pins parent control {'return': 'application/zip|true|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86'}",
+        "pins fix registry {'return': 'model/3mf|application/zip|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2'}",
+        "pins fix detector {'return': 'model/3mf|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2'}",
+        "pins fix control {'return': 'application/zip|true|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/execution.json",
+      "change": "added",
+      "bytes": 15298,
+      "sha256": "99ae9c2dd5a803343e0dafcf0d1c391f0354f1e63394f4f9658b4cc3b9054ce2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json",
+      "change": "added",
+      "bytes": 2439,
+      "sha256": "485f86bf56047d13013647352975468e0723d20f11a1e8e38b56f14809ecbe78",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/runtime.json",
+      "change": "added",
+      "bytes": 12930,
+      "sha256": "6338c9c13a0d1646e42c8113e498b7c3675a1ccda4c807adad160ddbb563ec1c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-02T21:20:31+00:00",
+    "applied": [
+      "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/execution.json",
+      "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json",
+      "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "3a00693d91b03c7047c53c9d8c89f607317d011416e15f111dcbfad2e42e7aba"
+  },
+  "attempt": {
+    "id": "20261202-204738-pr-tika-3543-5accb43-review-9eebe503.001.c4469b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/001-c4469b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d9ee518881dfa00a5a9ed7c90a76469fd1e5dccabc4dca12a0f1ae8358ba3790",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/001-c4469b/readiness/d9ee518881dfa00a",
+      "env": "JPI_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/001-c4469b/readiness/d9ee518881dfa00a/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/001-c4469b/readiness/d9ee518881dfa00a/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/001-c4469b/readiness/d9ee518881dfa00a/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "8c4319b534a622f668d362d63606e49eb0c4d08c7907a968259506be68e103f5",
+      "receiptAt": "2026-12-02T20:18:49+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/tika.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261202-201025-resolve-d9ee518881df-tika-3543-apache-ti",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 64.0,
+  "declared": [
+    {
+      "path": "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3,
+        "unchanged": 3
+      },
+      "producer": "20261202-204738-pr-tika-3543-5accb43-review-9eebe503.001.c4469b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1628.1,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 250.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 64.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 183.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 406.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 183.1
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261202T211857Z-98338667443797d6",
+      "outputs": "20261202T211858Z-026339ef8fb1f279",
+      "diff": "20261202T211858Z-058834c3cd7308a4"
+    }
+  }
+}

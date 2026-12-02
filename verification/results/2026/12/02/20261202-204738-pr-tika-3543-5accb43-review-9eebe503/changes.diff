@@ -1,0 +1,660 @@
+--- /dev/null
++++ b/verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/execution.json
+@@ -0,0 +1,399 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/apache/tika/pull/3543",
++  "revisions": {
++    "parent": "339693b6cf22ddcc868294d0f597b946c967b67c",
++    "fix": "5992a150a7fe4f7ee7c04420c70fa4d379095799"
++  },
++  "job": "20261202-204738-pr-tika-3543-5accb43-review-9eebe503",
++  "planSha256": "97f05af5681a2c48feabd0c3934b7a579ad79dcdf959f03190cd32dc34b7dd58",
++  "handoffSha256": "9606cbb7048bf5484e3d2afb92087c4ea6a492b222cd94ebb3f0fd6167a1ece6",
++  "rows": [
++    {
++      "claim": "registry",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|application/zip|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
++      }
++    },
++    {
++      "claim": "detector",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
++      }
++    },
++    {
++      "claim": "control",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "application/zip|true|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
++      }
++    },
++    {
++      "claim": "registry",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "model/3mf|application/zip|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
++      }
++    },
++    {
++      "claim": "detector",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "model/3mf|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
++      }
++    },
++    {
++      "claim": "control",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "application/zip|true|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
++      }
++    }
++  ],
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/tika-core-4.3.0-SNAPSHOT.jar",
++          "sha256": "76f6aeb8fd6be863ad372bf753291c53cf649988fdbdfcf55da9fa32d8c243ad"
++        },
++        {
++          "file": "fix/tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar",
++          "sha256": "f14bef9c646018b7fcfefee0eb25f72c0aea44549fc832866828596e8f9a8564"
++        },
++        {
++          "file": "fix/tika-parser-pkg-module-4.3.0-SNAPSHOT.jar",
++          "sha256": "1571aded99084b5bf54978b4fb8d19a374e9391c1426d8194f15f6c5a3f66541"
++        },
++        {
++          "file": "fix/tika-parser-zip-commons-4.3.0-SNAPSHOT.jar",
++          "sha256": "a422574f70724c1807bdc1ae3943b6855ad76feb3125ff83fab7d48ada3710dd"
++        },
++        {
++          "file": "fix/SparseBitSet-1.3.jar",
++          "sha256": "f76b85adb0c00721ae267b7cfde4da7f71d3121cc2160c9fc00c0c89f8c53c8a"
++        },
++        {
++          "file": "fix/apache-mime4j-core-0.8.15.jar",
++          "sha256": "2140f3cf7f311044d0e053e221863a62d5a0635d1ab1ce5af7d79a4e30637ce9"
++        },
++        {
++          "file": "fix/apache-mime4j-dom-0.8.15.jar",
++          "sha256": "2a71d7f42bb5b7022adfd8597a7db38cec46dd8fb25fe8839dea8d42aa6eeb7b"
++        },
++        {
++          "file": "fix/bcjmail-jdk18on-1.86.jar",
++          "sha256": "a6c26f418de462f7f3e575de7561fa5af1995c220f236515963b56f31c347acb"
++        },
++        {
++          "file": "fix/bcpkix-jdk18on-1.86.jar",
++          "sha256": "8d8b41a4b149bdae8d331f059a578870954d1e3ff29f8269a9eb3ee19a7e4ef7"
++        },
++        {
++          "file": "fix/bcprov-jdk18on-1.86.jar",
++          "sha256": "2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f"
++        },
++        {
++          "file": "fix/bcutil-jdk18on-1.86.jar",
++          "sha256": "1c268e15f785aafb1e4670d8d6e5f856f69475e96c162dadcd1ff9b350e9139f"
++        },
++        {
++          "file": "fix/commonmark-0.31.0.jar",
++          "sha256": "11d5996813f4d6525a134b906844d87112c6acb6fdd306ad5755ef5df9b26281"
++        },
++        {
++          "file": "fix/commonmark-ext-gfm-strikethrough-0.31.0.jar",
++          "sha256": "6236e6605072708d0a172a9c57802529ab71958e71c72a5e0f90a4fbf62aa9aa"
++        },
++        {
++          "file": "fix/commonmark-ext-gfm-tables-0.31.0.jar",
++          "sha256": "d2b3e19fc2a55ca1274ef067c583b85abf8635f6dccd1f935cd36ffe8a186706"
++        },
++        {
++          "file": "fix/commons-codec-1.23.0.jar",
++          "sha256": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b"
++        },
++        {
++          "file": "fix/commons-collections4-4.6.0.jar",
++          "sha256": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
++        },
++        {
++          "file": "fix/commons-compress-1.28.0.jar",
++          "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca"
++        },
++        {
++          "file": "fix/commons-csv-1.14.1.jar",
++          "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe"
++        },
++        {
++          "file": "fix/commons-io-2.22.0.jar",
++          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++        },
++        {
++          "file": "fix/commons-lang3-3.21.0.jar",
++          "sha256": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe"
++        },
++        {
++          "file": "fix/commons-logging-1.4.0.jar",
++          "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc"
++        },
++        {
++          "file": "fix/commons-math3-3.6.1.jar",
++          "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308"
++        },
++        {
++          "file": "fix/curvesapi-1.08.jar",
++          "sha256": "ad95b08b8bbf9d7d17e5e00814898fa23324f32bc5b62f1a37801e6a56ce0079"
++        },
++        {
++          "file": "fix/dec-0.1.2.jar",
++          "sha256": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52"
++        },
++        {
++          "file": "fix/jackcess-5.0.4.jar",
++          "sha256": "19a7494a56f439a57fda85c059b019b665802085cec5ae8186d1e028cc1bdfbc"
++        },
++        {
++          "file": "fix/jackcess-encrypt-5.0.2.jar",
++          "sha256": "6dbb05c767a15edd33fad0ca1d054767e71992748f2cba11d227bac00d4e648d"
++        },
++        {
++          "file": "fix/java-libpst-0.9.3.jar",
++          "sha256": "039cd61635ded94dba67f909d3b1763e13f9c23d02f9750eb6259af10e1dabdb"
++        },
++        {
++          "file": "fix/jsoup-1.23.2.jar",
++          "sha256": "e9d8c856856680427f096d156f02a414289985c930998fcb519ce5be39b42003"
++        },
++        {
++          "file": "fix/junrar-8.1.2.jar",
++          "sha256": "6f8204a7fa257af3fb127d0d71176bc5f55d9a572fc576d02d67bf79def19b15"
++        },
++        {
++          "file": "fix/log4j-api-2.26.1.jar",
++          "sha256": "f1810a4704ccce019d02bba029dc02a4f2ac0c997f647b465e7d409c1927f822"
++        },
++        {
++          "file": "fix/poi-6.0.0.jar",
++          "sha256": "4977f1ae04e1c77e42c81dd94cca008e0d81ff8d0daa8b85e2a0740c3c1da3cc"
++        },
++        {
++          "file": "fix/poi-ooxml-6.0.0.jar",
++          "sha256": "759d97d608ef03b8aa701f56fef0cf9c67fac49f7fa0de4be43c01ca97542c9c"
++        },
++        {
++          "file": "fix/poi-scratchpad-6.0.0.jar",
++          "sha256": "0fb2b1db4ae69f750ea97f3c4d103e35f544bc3a6ec4be2753281ec65ef4f8b5"
++        },
++        {
++          "file": "fix/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "fix/tika-parser-datauri-commons-4.3.0-SNAPSHOT.jar",
++          "sha256": "87f818a3fe605b0e0bb0d57c8a7ea524ebed6416794fc960f0b30d68b74b477c"
++        },
++        {
++          "file": "fix/tika-parser-html-module-4.3.0-SNAPSHOT.jar",
++          "sha256": "33a58db1c8cad2c3c1c5404b8560374cdedf1308ae767d582c180d4fd96cf9d9"
++        },
++        {
++          "file": "fix/tika-parser-text-module-4.3.0-SNAPSHOT.jar",
++          "sha256": "9eccc864f35bbcb0a0ed293ea1fb63fe35d6cbd74dfb183dc4a7e41387829187"
++        },
++        {
++          "file": "fix/tika-parser-xml-module-4.3.0-SNAPSHOT.jar",
++          "sha256": "67f6ab770e914025b06ce6e7d7bd1e4739fd87d7fb82ab24f4662f43a0eaed74"
++        },
++        {
++          "file": "fix/xmlbeans-5.4.1.jar",
++          "sha256": "b8fe946b41983e86496a7a68508af82a41daafd0e2a2cc8c9302c53fcbd9802c"
++        },
++        {
++          "file": "fix/xz-1.12.jar",
++          "sha256": "3e158a87bd73d8afb4b6e8239c013b7d049c48563f45860ce99cd2e448cf4a6b"
++        },
++        {
++          "file": "dependencies/commons-secure-xml-1.1.0.jar",
++          "sha256": "5fc54f0d153bb9c42379a434a05177e79bbfddec7791c383370da1f592789513"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/tika-core-4.3.0-SNAPSHOT.jar",
++          "sha256": "fbe6d4f8720e774ec5fb193e2ea091a94f5e3a78c16f8a0f132bfbcfe6a01004"
++        },
++        {
++          "file": "parent/tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar",
++          "sha256": "bb8da743b846ee682966840145b0507dbaed8b3c3b0eafab6852ffb15ba0600d"
++        },
++        {
++          "file": "parent/tika-parser-pkg-module-4.3.0-SNAPSHOT.jar",
++          "sha256": "ae8fcc263eadbcea067a27e42c045fd40ce15545b233fbde1be6aed86f6fd537"
++        },
++        {
++          "file": "parent/tika-parser-zip-commons-4.3.0-SNAPSHOT.jar",
++          "sha256": "a422574f70724c1807bdc1ae3943b6855ad76feb3125ff83fab7d48ada3710dd"
++        },
++        {
++          "file": "parent/SparseBitSet-1.3.jar",
++          "sha256": "f76b85adb0c00721ae267b7cfde4da7f71d3121cc2160c9fc00c0c89f8c53c8a"
++        },
++        {
++          "file": "parent/apache-mime4j-core-0.8.15.jar",
++          "sha256": "2140f3cf7f311044d0e053e221863a62d5a0635d1ab1ce5af7d79a4e30637ce9"
++        },
++        {
++          "file": "parent/apache-mime4j-dom-0.8.15.jar",
++          "sha256": "2a71d7f42bb5b7022adfd8597a7db38cec46dd8fb25fe8839dea8d42aa6eeb7b"
++        },
++        {
++          "file": "parent/bcjmail-jdk18on-1.86.jar",
++          "sha256": "a6c26f418de462f7f3e575de7561fa5af1995c220f236515963b56f31c347acb"
++        },
++        {
++          "file": "parent/bcpkix-jdk18on-1.86.jar",
++          "sha256": "8d8b41a4b149bdae8d331f059a578870954d1e3ff29f8269a9eb3ee19a7e4ef7"
++        },
++        {
++          "file": "parent/bcprov-jdk18on-1.86.jar",
++          "sha256": "2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f"
++        },
++        {
++          "file": "parent/bcutil-jdk18on-1.86.jar",
++          "sha256": "1c268e15f785aafb1e4670d8d6e5f856f69475e96c162dadcd1ff9b350e9139f"
++        },
++        {
++          "file": "parent/commonmark-0.31.0.jar",
++          "sha256": "11d5996813f4d6525a134b906844d87112c6acb6fdd306ad5755ef5df9b26281"
++        },
++        {
++          "file": "parent/commonmark-ext-gfm-strikethrough-0.31.0.jar",
++          "sha256": "6236e6605072708d0a172a9c57802529ab71958e71c72a5e0f90a4fbf62aa9aa"
++        },
++        {
++          "file": "parent/commonmark-ext-gfm-tables-0.31.0.jar",
++          "sha256": "d2b3e19fc2a55ca1274ef067c583b85abf8635f6dccd1f935cd36ffe8a186706"
++        },
++        {
++          "file": "parent/commons-codec-1.23.0.jar",
++          "sha256": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b"
++        },
++        {
++          "file": "parent/commons-collections4-4.6.0.jar",
++          "sha256": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
++        },
++        {
++          "file": "parent/commons-compress-1.28.0.jar",
++          "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca"
++        },
++        {
++          "file": "parent/commons-csv-1.14.1.jar",
++          "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe"
++        },
++        {
++          "file": "parent/commons-io-2.22.0.jar",
++          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
++        },
++        {
++          "file": "parent/commons-lang3-3.21.0.jar",
++          "sha256": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe"
++        },
++        {
++          "file": "parent/commons-logging-1.4.0.jar",
++          "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc"
++        },
++        {
++          "file": "parent/commons-math3-3.6.1.jar",
++          "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308"
++        },
++        {
++          "file": "parent/curvesapi-1.08.jar",
++          "sha256": "ad95b08b8bbf9d7d17e5e00814898fa23324f32bc5b62f1a37801e6a56ce0079"
++        },
++        {
++          "file": "parent/dec-0.1.2.jar",
++          "sha256": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52"
++        },
++        {
++          "file": "parent/jackcess-5.0.4.jar",
++          "sha256": "19a7494a56f439a57fda85c059b019b665802085cec5ae8186d1e028cc1bdfbc"
++        },
++        {
++          "file": "parent/jackcess-encrypt-5.0.2.jar",
++          "sha256": "6dbb05c767a15edd33fad0ca1d054767e71992748f2cba11d227bac00d4e648d"
++        },
++        {
++          "file": "parent/java-libpst-0.9.3.jar",
++          "sha256": "039cd61635ded94dba67f909d3b1763e13f9c23d02f9750eb6259af10e1dabdb"
++        },
++        {
++          "file": "parent/jsoup-1.23.2.jar",
++          "sha256": "e9d8c856856680427f096d156f02a414289985c930998fcb519ce5be39b42003"
++        },
++        {
++          "file": "parent/junrar-8.1.2.jar",
++          "sha256": "6f8204a7fa257af3fb127d0d71176bc5f55d9a572fc576d02d67bf79def19b15"
++        },
++        {
++          "file": "parent/log4j-api-2.26.1.jar",
++          "sha256": "f1810a4704ccce019d02bba029dc02a4f2ac0c997f647b465e7d409c1927f822"
++        },
++        {
++          "file": "parent/poi-6.0.0.jar",
++          "sha256": "4977f1ae04e1c77e42c81dd94cca008e0d81ff8d0daa8b85e2a0740c3c1da3cc"
++        },
++        {
++          "file": "parent/poi-ooxml-6.0.0.jar",
++          "sha256": "759d97d608ef03b8aa701f56fef0cf9c67fac49f7fa0de4be43c01ca97542c9c"
++        },
++        {
++          "file": "parent/poi-scratchpad-6.0.0.jar",
++          "sha256": "0fb2b1db4ae69f750ea97f3c4d103e35f544bc3a6ec4be2753281ec65ef4f8b5"
++        },
++        {
++          "file": "parent/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "parent/tika-parser-datauri-commons-4.3.0-SNAPSHOT.jar",
++          "sha256": "87f818a3fe605b0e0bb0d57c8a7ea524ebed6416794fc960f0b30d68b74b477c"
++        },
++        {
++          "file": "parent/tika-parser-html-module-4.3.0-SNAPSHOT.jar",
++          "sha256": "33a58db1c8cad2c3c1c5404b8560374cdedf1308ae767d582c180d4fd96cf9d9"
++        },
++        {
++          "file": "parent/tika-parser-text-module-4.3.0-SNAPSHOT.jar",
++          "sha256": "9eccc864f35bbcb0a0ed293ea1fb63fe35d6cbd74dfb183dc4a7e41387829187"
++        },
++        {
++          "file": "parent/tika-parser-xml-module-4.3.0-SNAPSHOT.jar",
++          "sha256": "67f6ab770e914025b06ce6e7d7bd1e4739fd87d7fb82ab24f4662f43a0eaed74"
++        },
++        {
++          "file": "parent/xmlbeans-5.4.1.jar",
++          "sha256": "b8fe946b41983e86496a7a68508af82a41daafd0e2a2cc8c9302c53fcbd9802c"
++        },
++        {
++          "file": "parent/xz-1.12.jar",
++          "sha256": "3e158a87bd73d8afb4b6e8239c013b7d049c48563f45860ce99cd2e448cf4a6b"
++        },
++        {
++          "file": "dependencies/commons-secure-xml-1.1.0.jar",
++          "sha256": "5fc54f0d153bb9c42379a434a05177e79bbfddec7791c383370da1f592789513"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "17.0.21"
++}
+--- /dev/null
++++ b/verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/observations.json
+@@ -0,0 +1,68 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "3800abd5363edfc81f859a7cd0af9b8401cc188b9b294938c2463126f8ec31cb",
++  "runtimeSha256": "6338c9c13a0d1646e42c8113e498b7c3675a1ccda4c807adad160ddbb563ec1c",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "93880cbbaa2895c70596c120e286addee83f65cca100881b996929e3b3733d9d",
++    "fixtures/test3mf.3mf": "f8b6827888cbf318c04355a65788148697ca23918a5cb53fb5ddfb7fde3ad030"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "75761916eacb5b0b59e86487eafb451b65b711b8b1434467eeb010d4c8f17379",
++        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "registry",
++          "outcome": {
++            "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|application/zip|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "detector",
++          "outcome": {
++            "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "control",
++          "outcome": {
++            "return": "application/zip|true|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "registry",
++          "outcome": {
++            "return": "model/3mf|application/zip|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "detector",
++          "outcome": {
++            "return": "model/3mf|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "control",
++          "outcome": {
++            "return": "application/zip|true|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/runs/20261202-204738-pr-tika-3543-5accb43-review-9eebe503/runtime.json
+@@ -0,0 +1,184 @@
++{
++  "cache": "prepared",
++  "jdk": "temurin17",
++  "jdkReleaseSha256": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc",
++  "sha256": {
++    "fix/tika-core-4.3.0-SNAPSHOT.jar": "76f6aeb8fd6be863ad372bf753291c53cf649988fdbdfcf55da9fa32d8c243ad",
++    "fix/tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar": "f14bef9c646018b7fcfefee0eb25f72c0aea44549fc832866828596e8f9a8564",
++    "fix/tika-parser-pkg-module-4.3.0-SNAPSHOT.jar": "1571aded99084b5bf54978b4fb8d19a374e9391c1426d8194f15f6c5a3f66541",
++    "fix/tika-parser-zip-commons-4.3.0-SNAPSHOT.jar": "a422574f70724c1807bdc1ae3943b6855ad76feb3125ff83fab7d48ada3710dd",
++    "fix/SparseBitSet-1.3.jar": "f76b85adb0c00721ae267b7cfde4da7f71d3121cc2160c9fc00c0c89f8c53c8a",
++    "fix/apache-mime4j-core-0.8.15.jar": "2140f3cf7f311044d0e053e221863a62d5a0635d1ab1ce5af7d79a4e30637ce9",
++    "fix/apache-mime4j-dom-0.8.15.jar": "2a71d7f42bb5b7022adfd8597a7db38cec46dd8fb25fe8839dea8d42aa6eeb7b",
++    "fix/bcjmail-jdk18on-1.86.jar": "a6c26f418de462f7f3e575de7561fa5af1995c220f236515963b56f31c347acb",
++    "fix/bcpkix-jdk18on-1.86.jar": "8d8b41a4b149bdae8d331f059a578870954d1e3ff29f8269a9eb3ee19a7e4ef7",
++    "fix/bcprov-jdk18on-1.86.jar": "2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f",
++    "fix/bcutil-jdk18on-1.86.jar": "1c268e15f785aafb1e4670d8d6e5f856f69475e96c162dadcd1ff9b350e9139f",
++    "fix/commonmark-0.31.0.jar": "11d5996813f4d6525a134b906844d87112c6acb6fdd306ad5755ef5df9b26281",
++    "fix/commonmark-ext-gfm-strikethrough-0.31.0.jar": "6236e6605072708d0a172a9c57802529ab71958e71c72a5e0f90a4fbf62aa9aa",
++    "fix/commonmark-ext-gfm-tables-0.31.0.jar": "d2b3e19fc2a55ca1274ef067c583b85abf8635f6dccd1f935cd36ffe8a186706",
++    "fix/commons-codec-1.23.0.jar": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b",
++    "fix/commons-collections4-4.6.0.jar": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3",
++    "fix/commons-compress-1.28.0.jar": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++    "fix/commons-csv-1.14.1.jar": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
++    "fix/commons-io-2.22.0.jar": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
++    "fix/commons-lang3-3.21.0.jar": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe",
++    "fix/commons-logging-1.4.0.jar": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
++    "fix/commons-math3-3.6.1.jar": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
++    "fix/curvesapi-1.08.jar": "ad95b08b8bbf9d7d17e5e00814898fa23324f32bc5b62f1a37801e6a56ce0079",
++    "fix/dec-0.1.2.jar": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52",
++    "fix/jackcess-5.0.4.jar": "19a7494a56f439a57fda85c059b019b665802085cec5ae8186d1e028cc1bdfbc",
++    "fix/jackcess-encrypt-5.0.2.jar": "6dbb05c767a15edd33fad0ca1d054767e71992748f2cba11d227bac00d4e648d",
++    "fix/java-libpst-0.9.3.jar": "039cd61635ded94dba67f909d3b1763e13f9c23d02f9750eb6259af10e1dabdb",
++    "fix/jsoup-1.23.2.jar": "e9d8c856856680427f096d156f02a414289985c930998fcb519ce5be39b42003",
++    "fix/junrar-8.1.2.jar": "6f8204a7fa257af3fb127d0d71176bc5f55d9a572fc576d02d67bf79def19b15",
++    "fix/log4j-api-2.26.1.jar": "f1810a4704ccce019d02bba029dc02a4f2ac0c997f647b465e7d409c1927f822",
++    "fix/poi-6.0.0.jar": "4977f1ae04e1c77e42c81dd94cca008e0d81ff8d0daa8b85e2a0740c3c1da3cc",
++    "fix/poi-ooxml-6.0.0.jar": "759d97d608ef03b8aa701f56fef0cf9c67fac49f7fa0de4be43c01ca97542c9c",
++    "fix/poi-scratchpad-6.0.0.jar": "0fb2b1db4ae69f750ea97f3c4d103e35f544bc3a6ec4be2753281ec65ef4f8b5",
++    "fix/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
++    "fix/tika-parser-datauri-commons-4.3.0-SNAPSHOT.jar": "87f818a3fe605b0e0bb0d57c8a7ea524ebed6416794fc960f0b30d68b74b477c",
++    "fix/tika-parser-html-module-4.3.0-SNAPSHOT.jar": "33a58db1c8cad2c3c1c5404b8560374cdedf1308ae767d582c180d4fd96cf9d9",
++    "fix/tika-parser-text-module-4.3.0-SNAPSHOT.jar": "9eccc864f35bbcb0a0ed293ea1fb63fe35d6cbd74dfb183dc4a7e41387829187",
++    "fix/tika-parser-xml-module-4.3.0-SNAPSHOT.jar": "67f6ab770e914025b06ce6e7d7bd1e4739fd87d7fb82ab24f4662f43a0eaed74",
++    "fix/xmlbeans-5.4.1.jar": "b8fe946b41983e86496a7a68508af82a41daafd0e2a2cc8c9302c53fcbd9802c",
++    "fix/xz-1.12.jar": "3e158a87bd73d8afb4b6e8239c013b7d049c48563f45860ce99cd2e448cf4a6b",
++    "parent/tika-core-4.3.0-SNAPSHOT.jar": "fbe6d4f8720e774ec5fb193e2ea091a94f5e3a78c16f8a0f132bfbcfe6a01004",
++    "parent/tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar": "bb8da743b846ee682966840145b0507dbaed8b3c3b0eafab6852ffb15ba0600d",
++    "parent/tika-parser-pkg-module-4.3.0-SNAPSHOT.jar": "ae8fcc263eadbcea067a27e42c045fd40ce15545b233fbde1be6aed86f6fd537",
++    "parent/tika-parser-zip-commons-4.3.0-SNAPSHOT.jar": "a422574f70724c1807bdc1ae3943b6855ad76feb3125ff83fab7d48ada3710dd",
++    "parent/SparseBitSet-1.3.jar": "f76b85adb0c00721ae267b7cfde4da7f71d3121cc2160c9fc00c0c89f8c53c8a",
++    "parent/apache-mime4j-core-0.8.15.jar": "2140f3cf7f311044d0e053e221863a62d5a0635d1ab1ce5af7d79a4e30637ce9",
++    "parent/apache-mime4j-dom-0.8.15.jar": "2a71d7f42bb5b7022adfd8597a7db38cec46dd8fb25fe8839dea8d42aa6eeb7b",
++    "parent/bcjmail-jdk18on-1.86.jar": "a6c26f418de462f7f3e575de7561fa5af1995c220f236515963b56f31c347acb",
++    "parent/bcpkix-jdk18on-1.86.jar": "8d8b41a4b149bdae8d331f059a578870954d1e3ff29f8269a9eb3ee19a7e4ef7",
++    "parent/bcprov-jdk18on-1.86.jar": "2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f",
++    "parent/bcutil-jdk18on-1.86.jar": "1c268e15f785aafb1e4670d8d6e5f856f69475e96c162dadcd1ff9b350e9139f",
++    "parent/commonmark-0.31.0.jar": "11d5996813f4d6525a134b906844d87112c6acb6fdd306ad5755ef5df9b26281",
++    "parent/commonmark-ext-gfm-strikethrough-0.31.0.jar": "6236e6605072708d0a172a9c57802529ab71958e71c72a5e0f90a4fbf62aa9aa",
++    "parent/commonmark-ext-gfm-tables-0.31.0.jar": "d2b3e19fc2a55ca1274ef067c583b85abf8635f6dccd1f935cd36ffe8a186706",
++    "parent/commons-codec-1.23.0.jar": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b",
++    "parent/commons-collections4-4.6.0.jar": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3",
++    "parent/commons-compress-1.28.0.jar": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
++    "parent/commons-csv-1.14.1.jar": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe",
++    "parent/commons-io-2.22.0.jar": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758",
++    "parent/commons-lang3-3.21.0.jar": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe",
++    "parent/commons-logging-1.4.0.jar": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
++    "parent/commons-math3-3.6.1.jar": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
++    "parent/curvesapi-1.08.jar": "ad95b08b8bbf9d7d17e5e00814898fa23324f32bc5b62f1a37801e6a56ce0079",
++    "parent/dec-0.1.2.jar": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52",
++    "parent/jackcess-5.0.4.jar": "19a7494a56f439a57fda85c059b019b665802085cec5ae8186d1e028cc1bdfbc",
++    "parent/jackcess-encrypt-5.0.2.jar": "6dbb05c767a15edd33fad0ca1d054767e71992748f2cba11d227bac00d4e648d",
++    "parent/java-libpst-0.9.3.jar": "039cd61635ded94dba67f909d3b1763e13f9c23d02f9750eb6259af10e1dabdb",
++    "parent/jsoup-1.23.2.jar": "e9d8c856856680427f096d156f02a414289985c930998fcb519ce5be39b42003",
++    "parent/junrar-8.1.2.jar": "6f8204a7fa257af3fb127d0d71176bc5f55d9a572fc576d02d67bf79def19b15",
++    "parent/log4j-api-2.26.1.jar": "f1810a4704ccce019d02bba029dc02a4f2ac0c997f647b465e7d409c1927f822",
++    "parent/poi-6.0.0.jar": "4977f1ae04e1c77e42c81dd94cca008e0d81ff8d0daa8b85e2a0740c3c1da3cc",
++    "parent/poi-ooxml-6.0.0.jar": "759d97d608ef03b8aa701f56fef0cf9c67fac49f7fa0de4be43c01ca97542c9c",
++    "parent/poi-scratchpad-6.0.0.jar": "0fb2b1db4ae69f750ea97f3c4d103e35f544bc3a6ec4be2753281ec65ef4f8b5",
++    "parent/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
++    "parent/tika-parser-datauri-commons-4.3.0-SNAPSHOT.jar": "87f818a3fe605b0e0bb0d57c8a7ea524ebed6416794fc960f0b30d68b74b477c",
++    "parent/tika-parser-html-module-4.3.0-SNAPSHOT.jar": "33a58db1c8cad2c3c1c5404b8560374cdedf1308ae767d582c180d4fd96cf9d9",
++    "parent/tika-parser-text-module-4.3.0-SNAPSHOT.jar": "9eccc864f35bbcb0a0ed293ea1fb63fe35d6cbd74dfb183dc4a7e41387829187",
++    "parent/tika-parser-xml-module-4.3.0-SNAPSHOT.jar": "67f6ab770e914025b06ce6e7d7bd1e4739fd87d7fb82ab24f4662f43a0eaed74",
++    "parent/xmlbeans-5.4.1.jar": "b8fe946b41983e86496a7a68508af82a41daafd0e2a2cc8c9302c53fcbd9802c",
++    "parent/xz-1.12.jar": "3e158a87bd73d8afb4b6e8239c013b7d049c48563f45860ce99cd2e448cf4a6b",
++    "dependencies/commons-secure-xml-1.1.0.jar": "5fc54f0d153bb9c42379a434a05177e79bbfddec7791c383370da1f592789513"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/tika-core-4.3.0-SNAPSHOT.jar",
++          "fix/tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar",
++          "fix/tika-parser-pkg-module-4.3.0-SNAPSHOT.jar",
++          "fix/tika-parser-zip-commons-4.3.0-SNAPSHOT.jar",
++          "fix/SparseBitSet-1.3.jar",
++          "fix/apache-mime4j-core-0.8.15.jar",
++          "fix/apache-mime4j-dom-0.8.15.jar",
++          "fix/bcjmail-jdk18on-1.86.jar",
++          "fix/bcpkix-jdk18on-1.86.jar",
++          "fix/bcprov-jdk18on-1.86.jar",
++          "fix/bcutil-jdk18on-1.86.jar",
++          "fix/commonmark-0.31.0.jar",
++          "fix/commonmark-ext-gfm-strikethrough-0.31.0.jar",
++          "fix/commonmark-ext-gfm-tables-0.31.0.jar",
++          "fix/commons-codec-1.23.0.jar",
++          "fix/commons-collections4-4.6.0.jar",
++          "fix/commons-compress-1.28.0.jar",
++          "fix/commons-csv-1.14.1.jar",
++          "fix/commons-io-2.22.0.jar",
++          "fix/commons-lang3-3.21.0.jar",
++          "fix/commons-logging-1.4.0.jar",
++          "fix/commons-math3-3.6.1.jar",
++          "fix/curvesapi-1.08.jar",
++          "fix/dec-0.1.2.jar",
++          "fix/jackcess-5.0.4.jar",
++          "fix/jackcess-encrypt-5.0.2.jar",
++          "fix/java-libpst-0.9.3.jar",
++          "fix/jsoup-1.23.2.jar",
++          "fix/junrar-8.1.2.jar",
++          "fix/log4j-api-2.26.1.jar",
++          "fix/poi-6.0.0.jar",
++          "fix/poi-ooxml-6.0.0.jar",
++          "fix/poi-scratchpad-6.0.0.jar",
++          "fix/slf4j-api-2.0.20.jar",
++          "fix/tika-parser-datauri-commons-4.3.0-SNAPSHOT.jar",
++          "fix/tika-parser-html-module-4.3.0-SNAPSHOT.jar",
++          "fix/tika-parser-text-module-4.3.0-SNAPSHOT.jar",
++          "fix/tika-parser-xml-module-4.3.0-SNAPSHOT.jar",
++          "fix/xmlbeans-5.4.1.jar",
++          "fix/xz-1.12.jar",
++          "dependencies/commons-secure-xml-1.1.0.jar"
++        ],
++        "parent": [
++          "parent/tika-core-4.3.0-SNAPSHOT.jar",
++          "parent/tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar",
++          "parent/tika-parser-pkg-module-4.3.0-SNAPSHOT.jar",
++          "parent/tika-parser-zip-commons-4.3.0-SNAPSHOT.jar",
++          "parent/SparseBitSet-1.3.jar",
++          "parent/apache-mime4j-core-0.8.15.jar",
++          "parent/apache-mime4j-dom-0.8.15.jar",
++          "parent/bcjmail-jdk18on-1.86.jar",
++          "parent/bcpkix-jdk18on-1.86.jar",
++          "parent/bcprov-jdk18on-1.86.jar",
++          "parent/bcutil-jdk18on-1.86.jar",
++          "parent/commonmark-0.31.0.jar",
++          "parent/commonmark-ext-gfm-strikethrough-0.31.0.jar",
++          "parent/commonmark-ext-gfm-tables-0.31.0.jar",
++          "parent/commons-codec-1.23.0.jar",
++          "parent/commons-collections4-4.6.0.jar",
++          "parent/commons-compress-1.28.0.jar",
++          "parent/commons-csv-1.14.1.jar",
++          "parent/commons-io-2.22.0.jar",
++          "parent/commons-lang3-3.21.0.jar",
++          "parent/commons-logging-1.4.0.jar",
++          "parent/commons-math3-3.6.1.jar",
++          "parent/curvesapi-1.08.jar",
++          "parent/dec-0.1.2.jar",
++          "parent/jackcess-5.0.4.jar",
++          "parent/jackcess-encrypt-5.0.2.jar",
++          "parent/java-libpst-0.9.3.jar",
++          "parent/jsoup-1.23.2.jar",
++          "parent/junrar-8.1.2.jar",
++          "parent/log4j-api-2.26.1.jar",
++          "parent/poi-6.0.0.jar",
++          "parent/poi-ooxml-6.0.0.jar",
++          "parent/poi-scratchpad-6.0.0.jar",
++          "parent/slf4j-api-2.0.20.jar",
++          "parent/tika-parser-datauri-commons-4.3.0-SNAPSHOT.jar",
++          "parent/tika-parser-html-module-4.3.0-SNAPSHOT.jar",
++          "parent/tika-parser-text-module-4.3.0-SNAPSHOT.jar",
++          "parent/tika-parser-xml-module-4.3.0-SNAPSHOT.jar",
++          "parent/xmlbeans-5.4.1.jar",
++          "parent/xz-1.12.jar",
++          "dependencies/commons-secure-xml-1.1.0.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.tika.mime.MimeTypes": 0,
++        "org.apache.tika.detect.microsoft.ooxml.OPCPackageDetector": 1
++      }
++    }
++  }
++}

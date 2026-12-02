@@ -1,0 +1,293 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f",
+  "title": "Observe guava-8920 on the original deployments after source routing",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 4.9s, peak 179.9 MiB (estimated 2m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [
+    "step 1 (Replay the registered caller and verify method origins) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/02/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f.json",
+    "sha256": "7225c1b225c2c45ddcaeeb3649b363e0d56e71a8c1470250b8fbfdc56ece079e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f",
+      "title": "Observe guava-8920 on the original deployments after source routing",
+      "description": "the original caller's frozen finite predictions with the registered independent control",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "case": "pr-guava-8920-32424dacb977",
+      "batch": {
+        "id": "pr-intake-routing-observations",
+        "row": "guava-8920",
+        "work": "7d58df0f2b82c32de2d71e7263d3e77d9be0e550ba23467a02d92965f60bce31"
+      },
+      "submitted": {
+        "at": "2026-12-02T21:05:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261201-170000-java-pr-intake-2026-guava-8920-landed-te-549f2466"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "2m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Replay the registered caller and verify method origins",
+          "phase": "other",
+          "run": "python3 verification/experiments/pr-intake-routing/observe.py verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1 886c134e454348649dd00dff1c4564ad7011138eb56d443c44fc6345546c3a04"
+        }
+      ],
+      "outputs": [
+        "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "30b53736def074c7837bcd1efea4e4f3eced456c",
+  "startedAt": "2026-12-02T21:14:47+00:00",
+  "finishedAt": "2026-12-02T21:15:48+00:00",
+  "wallSeconds": 61.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1900119,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 188682240,
+    "wallSeconds": 4.9,
+    "cpuSeconds": 6.6,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Replay the registered caller and verify method origins",
+      "run": "python3 verification/experiments/pr-intake-routing/observe.py verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1 886c134e454348649dd00dff1c4564ad7011138eb56d443c44fc6345546c3a04",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 4.852,
+      "cpuSeconds": 6.589,
+      "cpuThrottledSeconds": 0.322,
+      "peakMemoryBytes": 188682240,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-replay-the-registered-caller-a.log",
+        "lines": 18,
+        "bytes": 1646,
+        "sha256": "a812495db7cb74cb694a7fb49e240c6b1be22f8f79fb5497a2cce97b99c9930e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent q1 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}",
+        "pins parent q2 {'return': '[C, A, B]|[C=4, A=3, A=1, B=2]'}",
+        "pins parent q3 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}",
+        "pins parent q4 {'return': '[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]'}",
+        "pins fix q1 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}",
+        "pins fix q2 {'return': '[C, A, B]|[C=4, A=3, A=1, B=2]'}",
+        "pins fix q3 {'return': '[A, B, C]|[A=1, A=3, B=2, C=4]'}",
+        "pins fix q4 {'return': '[A=1, A=3, B=2, C=4]|[A=1, A=3, A=1, B=2, B=5, C=4]'}",
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/001-5c03ba/work/verification/experiments/pr-intake-routing/observe.py\", line 123, in <module>",
+        "    main(within(ROOT,sys.argv[1]),sys.argv[2])",
+        "    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/001-5c03ba/work/verification/experiments/pr-intake-routing/observe.py\", line 113, in main",
+        "    result[\"methodEntries\"] = {side:[trace(work,cache,runtime,jdk,public,side,request,classes,agent,args)",
+        "                                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/001-5c03ba/work/verification/experiments/pr-intake-routing/observe.py\", line 40, in trace",
+        "    raise ValueError(\"the traced and plain JVM caller returned different values\")",
+        "ValueError: the traced and plain JVM caller returned different values"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/measurement.json",
+      "change": "added",
+      "bytes": 2151,
+      "sha256": "60932ad19129d2210463c302890d0e174fa5435c10764e3db9f68aede961ddb4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/observations.json",
+      "change": "added",
+      "bytes": 2332,
+      "sha256": "19755a92b47e020f929b0f9c9285f07fd147f288774b6a24b9aee69d2d791891",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-02T21:20:31+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/measurement.json",
+      "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/observations.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "e661145a5138d41e7377d8b480042d43add4e7e9b4c79b0b20c45b76f72c7c82"
+  },
+  "attempt": {
+    "id": "20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f.001.5c03ba",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/001-5c03ba",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 55.6,
+  "declared": [
+    {
+      "path": "verification/projects/google/guava/8920/cdb3863e02e9e728848727b3c132f94f8c22cd26-16a9447acdc549fd23866bb1af2d2077f03c7e7b/assessments/routing-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2
+      },
+      "producer": "20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f.001.5c03ba"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Replay the registered caller and verify method origins",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 587.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 61.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 55.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 6.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 4.9
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261202T211548Z-59475803a7ab27fa",
+      "outputs": "20261202T211548Z-711797bda46b4064",
+      "diff": "20261202T211548Z-823503c5c08509d4",
+      "workdir": "20261202T211935Z-8347754930943b55"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261202-210500-pr-intake-routing-ob-guava-8920-7d58df0f/001-5c03ba/work"
+}

@@ -1,0 +1,153 @@
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/measurement.json
+@@ -0,0 +1,48 @@
++{
++  "schema": "project-routing-observation/v1",
++  "job": "20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c",
++  "url": "https://github.com/apache/kafka/pull/24438",
++  "revisions": {
++    "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++    "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
++  },
++  "registrationSha256": "4d55609ab8d10917d8791d328448d0248fe594fee2e61b8a3758d5cff5d71fc6",
++  "environments": {
++    "observation": {
++      "requested": {
++        "version": "17.0.21+9",
++        "vendor": "Eclipse Adoptium",
++        "match": "exact",
++        "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++        "task": "workflow-documents",
++        "artifacts": {
++          "parent": {
++            "kafka-workflow-documents.jar": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95"
++          },
++          "fix": {
++            "kafka-workflow-documents.jar": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b"
++          }
++        }
++      },
++      "resolved": {
++        "version": "17.0.21+9",
++        "vendor": "Eclipse Adoptium",
++        "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
++      },
++      "receiptKey": "8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0",
++      "jobReceiptSha256": "d9011c38bcf63a22a505eac18241138a1b9da5f8516b6d662d66bace4cf13906",
++      "revisions": {
++        "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
++        "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
++      }
++    }
++  },
++  "observationsSha256": "1588a707db47bfc56b3901216de590d1114f98d09b7cffb42494cf143d46c855",
++  "originalJars": {
++    "parent/kafka-workflow-documents.jar": "bea0cbb9a2804addb54a191773d3fa84b4debdeb72f3c24fef3386006c65ad95",
++    "parent/snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
++    "fix/kafka-workflow-documents.jar": "0b9253c2ee3ac64474d9799b4b85c4a518917a602f30b910b12264bf4e43cc6b",
++    "fix/snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++  },
++  "freshBuilds": []
++}
+--- /dev/null
++++ b/verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/assessments/routing-1/runs/20261202-210500-pr-intake-routing-ob-kafka-24438-6f80a23c/observations.json
+@@ -0,0 +1,99 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "8baba823f49d742f4d0db50dd18ad24922afeadfd068338d8cf0a557951fb8f5",
++  "runtimeSha256": "5c948aaeedc6eace45a047ba99a2626683ea5149d990f92bc107811786903232",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "de5b27510ff6e4bb60bbba4a97f7adf81b25114797847dc676d6bfc177020dc6"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "3c80a7efd6fd50cfd8e6446a6ee4d4efcf5896b165ef2316928ca64fdfd03d76",
++        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "q1",
++          "outcome": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q2",
++          "outcome": {
++            "return": "DEVELOCITY_ACCESS_KEY|17"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q3",
++          "outcome": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q4",
++          "outcome": {
++            "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "q5",
++          "outcome": {
++            "return": "pages=1|[build-scan-25-noflaky-nonew]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q1",
++          "outcome": {
++            "return": "absent|25"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q2",
++          "outcome": {
++            "return": "absent|17"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q3",
++          "outcome": {
++            "return": "DEVELOCITY_ACCESS_KEY|25"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q4",
++          "outcome": {
++            "return": "build-scan-25-noflaky-nonew|[build-scan-25-noflaky-nonew, build-scan-17-noflaky-nonew]|build-scan-25-noflaky-nonew@314|true|DEVELOCITY_ACCESS_KEY"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "q5",
++          "outcome": {
++            "return": "pages=1|[build-scan-25-noflaky-nonew]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
