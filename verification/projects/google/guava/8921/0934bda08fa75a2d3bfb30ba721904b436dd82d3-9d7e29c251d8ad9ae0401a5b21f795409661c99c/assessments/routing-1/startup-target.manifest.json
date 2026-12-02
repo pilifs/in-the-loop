@@ -1,0 +1,57 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-intake-routing-parent-startup",
+  "created": "2026-12-02T23:20:02+00:00",
+  "title": "Check Guava parent terminal identity with observed JVM initialization",
+  "template": {},
+  "rows": [
+    {
+      "row": "guava-8921",
+      "override": {
+        "title": "Check Guava parent terminal identity with observed JVM initialization",
+        "description": "Temurin 17.0.10+7, the original caller and parent JAR, one Exception terminal and zero through eight enclosing Exception objects. Native strict mode with unwind 32 and maximum array length 96. A fresh JVM captures the original Throwables initializer; a second capture in the target must match its class bytes and state digest.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-guava-8921-f690cc530249",
+        "labels": {
+          "capability": [
+            "bmc:native",
+            "public:jvm"
+          ]
+        },
+        "needs": [
+          {
+            "job": "20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e"
+          },
+          {
+            "job": "20261201-181000-java-pr-intake-2026-guava-8921-observati-ba093fcd"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "3m",
+          "timeout": "12m"
+        },
+        "steps": [
+          {
+            "name": "Capture original initialization and qualify the bounded target with its original oracle",
+            "phase": "proof",
+            "run": "python3 verification/experiments/pr-intake-routing/startup_target.py verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1 107b10007d54fc67cf07127d4999b0abff1f8c8274b20176b49121b35c9c92f4"
+          }
+        ],
+        "outputs": [
+          "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections"
+        ]
+      }
+    }
+  ]
+}
