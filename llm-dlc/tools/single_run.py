@@ -523,6 +523,75 @@ def last_result(path: str | None) -> dict | None:
     return None
 
 
+def closing_message(path: str | None) -> str | None:
+    """The agent's last message of its own in a turn's stream: what a cycle reports when the result event holds the
+    client's error and not the agent's words (a client error after a finished turn)."""
+    try:
+        lines = Path(path or "").read_text().splitlines()
+    except OSError:
+        return None
+    for line in reversed(lines):
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(e, dict) or e.get("type") != "assistant":
+            continue
+        content = (e.get("message") or {}).get("content")
+        texts = [b.get("text") or "" for b in content if isinstance(b, dict) and b.get("type") == "text"] if isinstance(content, list) else []
+        texts = [t for t in texts if t.strip() and not t.startswith("(the client reports:")]
+        if texts:
+            return "\n".join(texts).strip()
+    return None
+
+
+STOPPING_POINT = re.compile(r"^(#{2,4})[ \t]+Stopping point[ \t]*$", re.I | re.M)
+STOPPING_LIMIT = 2000
+
+
+def stopping_point(folder: Path, brief: str | None) -> dict | None:
+    """What the run's brief, or its results page, says its stopping point is: the text under a `Stopping point`
+    heading, to the next heading of that level or above. The results page is read first (`NAME-results.md` beside
+    the briefs, which the agent writes as it works), then the brief: the page is the later word. None when neither
+    says, which is what both runs of 2026-12-02 were: continued for four cycles each because "the cycle is done" is
+    not "the work is done", and a list of what is not built is never empty."""
+    if not brief:
+        return None
+    path = Path(brief).expanduser()
+    path = path if path.is_absolute() else folder / path
+    for page in (folder / "llm-dlc" / "loops" / f"{path.stem}-results.md", path):
+        try:
+            text = page.read_text()
+        except OSError:
+            continue
+        m = STOPPING_POINT.search(text)
+        if not m:
+            continue
+        rest = text[m.end():]
+        end = re.search(rf"^#{{1,{len(m.group(1))}}}[ \t]", rest, re.M)
+        said = rest[:end.start() if end else len(rest)].strip()
+        if said:
+            try:
+                shown = str(page.resolve().relative_to(folder.resolve()))
+            except ValueError:
+                shown = str(page)
+            return {"from": shown, "text": said[:STOPPING_LIMIT] + (" [...]" if len(said) > STOPPING_LIMIT else "")}
+    return None
+
+
+def waiting_behind(root: Path, name: str) -> list[str] | None:
+    """The briefs that wait on the queue behind this run, in order; None when the run is no queue entry's."""
+    try:
+        import brief_queue  # llm-dlc/tools/brief_queue.py, which imports this file: asked for when it is needed
+        entries = [e for e in brief_queue.read(root)["entries"] if e.get("state") != "removed"]
+    except Exception:
+        return None
+    for i, e in enumerate(entries):
+        if name in (e.get("runs") or {}).values():
+            return [later["name"] for later in entries[i + 1:] if later.get("state") == "queued"]
+    return None
+
+
 def uncommitted(folder: Path) -> list[str]:
     """The files the folder's working copy holds beyond its last commit, without the ones sync.py writes."""
     r = run_common.jj(folder, "diff", "-r", "@", "--name-only")
@@ -560,6 +629,10 @@ def assessment(run: Run, event: dict) -> dict:
             run.update(cycleCosts=costs)
     committed = run_common.commits(folder, event.get("before"))
     left = uncommitted(folder)
+    client_error = (event.get("clientError") or "").strip() or None
+    if client_error:  # the result event holds the client's error: the agent's own closing message is the report
+        report = (closing_message(event.get("turn")) or report).strip()
+    stops, behind = stopping_point(folder, data.get("brief")), waiting_behind(run.root, run.name)
     hint = ("Read the report against the outcome the run was given. `stop` when the outcome is reached, when what is "
             "left needs the user (a decision, credentials, a review), or when the cycle shows the agent going round "
             "the same failure. `continue` while the report shows work the agent can still do itself. ")
@@ -567,8 +640,26 @@ def assessment(run: Run, event: dict) -> dict:
              if not committed else "")
     if left:
         hint += " It left files uncommitted: another cycle finishes and commits them, a stop leaves them where they are."
+    if client_error:
+        hint += (" The client reported an error after this cycle's closing message. The cycle's commit stands and the report "
+                 "is the agent's own, so judge it as any cycle; a `continue` resumes the same session, and a client that is "
+                 "still failing stops the loop there, with nothing lost.")
+    if stops:
+        hint += (f" The run states its stopping point ({stops['from']}): judge the report against that, not against the "
+                 "agent's list of what is not built, which is never empty. `stop` when the stopping point is reached, "
+                 "even if the report names more it could do.")
+    else:
+        hint += (" Neither the brief nor its results page states a stopping point (a `Stopping point` section): "
+                 "\"the cycle is done\" is not \"the work is done\", so say in your answer what part of the outcome a "
+                 "further cycle would serve.")
+    if behind:
+        hint += (f" {len(behind)} brief(s) wait behind this run ({', '.join(behind[:6])}{', ...' if len(behind) > 6 else ''}). "
+                 "Weigh what another cycle here would find against starting them: findings past the stopping point go "
+                 "into the results page or a finding for a later brief, not into another cycle.")
     return {"cycle": event.get("cycle"), "turn": {k: result.get(k) for k in ("subtype", "num_turns", "duration_ms")},
             "cost": costs.get(key), "commits": committed, "uncommitted": left[:20],
+            **({"clientError": client_error} if client_error else {}),
+            "stoppingPoint": stops, **({"waitingBehind": behind} if behind is not None else {}),
             **watched_plan(folder, data),
             "report": report[:REPORT_LIMIT] + (f"\n[... {len(report) - REPORT_LIMIT} more characters, in the session's "
                                                 f"transcript: {run_common.transcript(folder, data['session'])}]"
@@ -1036,16 +1127,24 @@ def cmd_setup(run: Run, a: argparse.Namespace) -> int:
         return cmd_start(run, a)
     if not a.brief:
         raise Problem("a setup phase is for a brief: --brief FILE")
-    if texts:
-        raise Problem(f"a setup run's texts are {SETUP_TEMPLATE}'s: change the template, or `start` a run with texts of your own")
     try:
         template = (run.root / SETUP_TEMPLATE).read_text()
     except OSError:
         raise Problem(f"no {SETUP_TEMPLATE} in {run.root}: this checkout is on a line from before setup phases")
     brief = brief_named(run, a.brief, a.workspace)
     record = a.record or setup_record(brief)
-    a.prompt, cont = setup_texts(template, brief, record)
-    setattr(a, "continue", cont)
+    first, cont = setup_texts(template, brief, record)
+    # A text of the run's own takes the template's place, with the brief and the record filled in the same way
+    # (the queue gives an entry's `setupFirst` and `setupContinue` so; until 2026-12-03 a setup run's texts could
+    # only be the template's).
+    own = lambda text: template_texts(f"## First text\n\n{text}\n\n## Continue message\n\n-\n", {"brief": f"`{brief}`", "record": record})[0]
+    given = text_of(a.prompt, a.prompt_file, "--prompt"), text_of(getattr(a, "continue"), a.continue_file, "--continue")
+    if (given[0] and not ("{brief}" in given[0] and "{record}" in given[0])) or (given[1] and "{brief}" not in given[1]):
+        raise Problem(f"a setup run's texts are {SETUP_TEMPLATE}'s unless its own name the brief and where the record goes "
+                      "({brief} in each, and {record} in the first): a setup agent that is not told both writes no record")
+    a.prompt, a.prompt_file = own(given[0]) if given[0] else first, None
+    setattr(a, "continue", own(given[1]) if given[1] else cont)
+    a.continue_file = None
     a.client, a.model, a.effort = a.client or SETUP_CLIENT, a.model or SETUP_MODEL, a.effort or SETUP_EFFORT
     setup = {"brief":brief,"record":record}
     index = (run.root/brief).with_suffix(".routing.json")

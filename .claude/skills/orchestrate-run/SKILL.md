@@ -142,6 +142,20 @@ again, until it returns `ended`.
   - A cycle with no commit is yours to read: the outcome may be reached, the agent may have ended on a question,
     or it may be stuck. `continue` only when the report says why there is no commit and another cycle would end
     with one.
+  - **The stopping point.** `cycle.stoppingPoint` is what the run's brief, or its results page (the later word,
+    which the agent writes as it works), says under a `Stopping point` heading. Judge the report against that,
+    not against the agent's list of what is not built, which is never empty: "the cycle is done" is not "the work
+    is done", and both runs of 2026-12-02 were continued for four cycles on it while each round of reviews found
+    more (11, 8, 40, then 17 defects). When the stopping point is reached, answer `stop`, even if the report names
+    more the agent could do. When neither page states one (`stoppingPoint` is null), say in your answer what part
+    of the outcome a further cycle would serve. `cycle.waitingBehind` names the briefs queued behind the run:
+    weigh what another cycle here would find against starting them. Findings past the stopping point belong in
+    the results page or a finding for a later brief, not in another cycle.
+  - **A client error after the closing message** (`cycle.clientError`). The cycle committed and the agent wrote
+    its closing message, and then the client reported an error (a model at capacity, say). The loop records the
+    error and puts the cycle to you as any other, with the agent's own message as the report. Judge it the same
+    way. A `continue` resumes the same session, and if the client is still failing the loop stops there with
+    status 1 and nothing lost; don't start the session again for a cycle that had ended.
   - A run whose log has gone quiet may be held by a wait loop that can never end (VF-069): run
     `python3 llm-dlc/tools/single_run.py unhang NAME --dry-run`, and if it names one, the same without
     `--dry-run` ends it. Say so in your next report.
@@ -208,7 +222,8 @@ When the run has ended:
 
 - Read how it ended before anything else: the `ended` event's `status` and `note`, and the last line of the
   loop's record. Status 0 is an end by your `stop`, by a stop, or by the count of cycles. **Status 1 is not an
-  end of the work**: a turn or a compaction did not end well (the client hit a quota, was cut off, or failed), a
+  end of the work**: a turn or a compaction did not end well (the client hit a quota, was cut off, or failed
+  before the agent's closing message or with no commit made), a
   cycle made no commit and no verdict came, or the loop could not start; the record's last line says which, and
   that the session needs attention. Report that as what it is, with the line, and do not land or call the
   outcome reached on the strength of earlier cycles. `start NAME` continues the session once the cause is gone

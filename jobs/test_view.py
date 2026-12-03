@@ -37,6 +37,38 @@ class View(unittest.TestCase):
         return json.loads(proc.stdout), proc.returncode
 
 
+class AJobsSubmissionTime(View):
+    """An id is stable, so the time it begins with is when its request was first written: when the job was submitted
+    is said beside it (the pin job `20261201-170000-...` was submitted at 19:33Z on 2026-12-02)."""
+
+    def test_is_beside_its_id_in_the_view_the_status_and_the_report(self):
+        repo = self.repo()
+        today = repo.submit2("Submitted when its id says", "build", "--run", "true")
+        reused = repo.submit2("Made again from an earlier request", "build", "--run", "true")
+        # The same job submitted on a later day than its request was written: its id is the request's, and stays.
+        path, old = repo.job_path(reused), reused
+        made = f"{old[:4]}-{old[4:6]}-{old[6:8]}"
+        job = json.loads(path.read_text())
+        job["submitted"]["at"] = "2031-12-02T19:33:10+00:00"
+        path.write_text(json.dumps(job, indent=2) + "\n")
+        repo.commit("jobs")
+        view, _ = self.view(repo)
+        rows = {j["id"]: j for j in view["jobs"]}
+        self.assertEqual(rows[old]["submittedAt"], "2031-12-02T19:33:10+00:00")
+        self.assertEqual(rows[today]["submittedAt"], repo.job(today)["submitted"]["at"])
+        self.assertEqual(list(rows[old])[:2], ["id", "submittedAt"])  # beside the id
+        status = repo.pipeline("status", "--rev", "HEAD").stdout
+        self.assertIn(f"{old}  Made again from an earlier request  (submitted 2031-12-02 19:33Z, under an id of {made})", status)
+        self.assertNotIn("Submitted when its id says  (submitted", status)  # an id of the day it was submitted needs no note
+        repo.pipeline("run", "--rev", "HEAD")
+        repo.pipeline("collect")
+        report = repo.pipeline("report").stdout
+        self.assertIn(f"), submitted 2031-12-02 19:33Z, under an id of {made}\n", report)
+        self.assertRegex(report, rf"`{today}` Submitted when its id says: .*\), submitted \d{{4}}-\d\d-\d\d \d\d:\d\dZ?\n")
+        listed = {r["id"]: r["submittedAt"] for r in json.loads(repo.pipeline("report", "--format", "json").stdout)["results"]}
+        self.assertEqual(listed[old], "2031-12-02T19:33:10+00:00")
+
+
 class EveryJobHasOneStateAndItsReason(View):
     def test_from_a_file_nobody_committed_to_a_collected_result(self):
         repo = self.repo()

@@ -364,9 +364,13 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   with every change logged in the committed `loops/queue.jsonl`. A brief copied into the user's inbox
   (`~/code/scripts/analysis/queue/`) is added in file-name order; `brief_queue.py add` adds any other. Each brief
   takes the defaults of 2026-11-23 (Opus setup; Codex Astra at max effort, continuing the previous domain session
-  of the same client; the "aspirational" texts of
-  [`loops/domain-prompt-aspirational.md`](loops/domain-prompt-aspirational.md)) unless it
-  overrides them. `brief_queue.py next [--finished]` is the whole handover between two briefs: it lands, checkpoints
+  of the same client) and the two texts of its kind: the "aspirational" texts of
+  [`loops/domain-prompt-aspirational.md`](loops/domain-prompt-aspirational.md) for a brief that proves pull
+  requests, and [`loops/domain-prompt-aspirational-product.md`](loops/domain-prompt-aspirational-product.md) for a
+  product brief, unless it overrides them. `brief_queue.py set NAME first="..." continue="..."` gives a queued
+  brief texts of its own, checked as they are set. A brief states its stopping point under a `## Stopping point`
+  heading, which the watcher's verdict is weighed against, and does not tell its reader to queue it: `add` warns
+  of one that does. `brief_queue.py next [--finished]` is the whole handover between two briefs: it lands, checkpoints
   develop, clears failed jobs' work folders whose originals are archived, moves the workspace onto the line and
   starts the next run. It records each step, so it resumes after a failure. It never promotes `main` or runs the
   default tests, which stay the user's.

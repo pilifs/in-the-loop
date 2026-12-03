@@ -472,6 +472,70 @@ class SingleRunTest(unittest.TestCase):
         self.assertRegex(self.record("cut"), r"Stopped \S+ \S+: the turn of cycle 1 did not end well: the client ")
 
     @cost("tool")
+    def test_a_client_error_after_the_turns_closing_message_ends_the_cycle_as_a_cycle_does_for_the_watchers_verdict(self):
+        # 2026-12-03 00:59Z: a fourth cycle had committed and written its closing summary when Codex reported "Selected
+        # model is at capacity". The loop stopped as if the turn had failed, and the session was started again.
+        (self.root / "notes/brief.md").write_text("# The made-up thing\n\nIt should work.\n\n## Stopping point\n\nWhen the thing works on the two "
+                                                  "made-up inputs. Polish is not part of it.\n\n## After it\n\nNothing.\n")
+        queue = self.root / "llm-dlc/loop-summaries/queue.json"
+        queue.parent.mkdir(parents=True, exist_ok=True)
+        queue.write_text(json.dumps({"defaults": {}, "entries": [
+            {"name": "thing", "state": "domain", "runs": {"domain": "thing"}}, {"name": "next-brief", "state": "queued", "runs": {}},
+            {"name": "gone", "state": "removed", "runs": {}}, {"name": "one-more", "state": "queued", "runs": {}}]}))
+        self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--brief", "notes/brief.md",
+                   **self.codex(CODEX_STANDIN_MODES="late-error,idle"))
+        first = self.wait()
+        self.assertEqual((first["kind"], first["event"]["type"]), ("question", "run"))
+        cycle = first["cycle"]
+        self.assertIn("Selected model is at capacity", cycle["clientError"])
+        self.assertIn("the stand-in's report of turn 1 (late-error)", cycle["report"])  # the agent's words, not the client's error
+        self.assertEqual(len(cycle["commits"]), 1)
+        # What the verdict is weighed against: the brief's stopping point, and the briefs that wait behind the run.
+        self.assertEqual(cycle["stoppingPoint"], {"from": "notes/brief.md",
+                                                  "text": "When the thing works on the two made-up inputs. Polish is not part of it."})
+        self.assertEqual(cycle["waitingBehind"], ["next-brief", "one-more"])
+        for said in ("The client reported an error after this cycle's closing message", "The run states its stopping point (notes/brief.md)",
+                     "2 brief(s) wait behind this run (next-brief, one-more)"):
+            self.assertIn(said, cycle["hint"])
+        self.tool("answer", "thing", "stop", "--reason", "The stopping point is reached.")
+        ended = self.wait(kind="ended")
+        self.assertEqual(ended["event"]["status"], 0)
+        text = self.record()
+        self.assertIn("after the turn's closing message the client reported error_during_execution: Selected model is at capacity", text)
+        self.assertIn("Made-up work by the stand-in, turn 1", text)
+        self.assertIn("Ended ", text)
+        self.assertNotIn("Stopped ", text)
+        # An error that comes while the agent still has a call out is a turn that failed, commit or no commit.
+        self.start("--prompt", PROMPT, "--client", "codex", "--cycles", 1, name="cut",
+                   **self.codex(CODEX_STANDIN_MODES="cut-short", CODEX_STANDIN_STATE=str(self.tmp / "codex-cut")))
+        ended = self.wait("cut", kind="ended")
+        self.assertEqual(ended["event"]["status"], 1)
+        self.assertRegex(self.record("cut"), r"Stopped \S+ \S+: the turn of cycle 1 did not end well, after its commit \w+: the client reported "
+                                             r"error_during_execution: .*at capacity")
+
+    @cost("tool")
+    def test_a_stopping_point_is_read_from_the_results_page_then_the_brief_and_a_run_knows_what_waits_behind_it(self):
+        folder = self.tmp / "elsewhere"
+        (folder / "llm-dlc/loops").mkdir(parents=True)
+        (folder / "notes").mkdir()
+        brief = folder / "notes/a-brief.md"
+        brief.write_text("# A brief\n\nNo word of where it stops.\n")
+        self.assertIsNone(single_run.stopping_point(folder, "notes/a-brief.md"))
+        self.assertIsNone(single_run.stopping_point(folder, None))
+        brief.write_text("# A brief\n\n### stopping point\n\nThe six replays pass.\n\n#### Not part of it\n\nA seventh.\n\n### After\n\nMore.\n")
+        self.assertEqual(single_run.stopping_point(folder, "notes/a-brief.md"),
+                         {"from": "notes/a-brief.md", "text": "The six replays pass.\n\n#### Not part of it\n\nA seventh."})
+        # The results page is the later word, which the agent writes as it works.
+        (folder / "llm-dlc/loops/a-brief-results.md").write_text("# Results\n\n## Stopping point\n\nFive replays pass; the sixth needs the user.\n\n## Done\n")
+        self.assertEqual(single_run.stopping_point(folder, str(brief)),
+                         {"from": "llm-dlc/loops/a-brief-results.md", "text": "Five replays pass; the sixth needs the user."})
+        (folder / "llm-dlc/loop-summaries").mkdir()
+        (folder / "llm-dlc/loop-summaries/queue.json").write_text(json.dumps({"entries": [
+            {"name": "a", "state": "setup", "runs": {"setup": "a-setup"}}, {"name": "b", "state": "queued"}]}))
+        self.assertEqual((single_run.waiting_behind(folder, "a-setup"), single_run.waiting_behind(folder, "b"), single_run.waiting_behind(self.tmp, "a")),
+                         (["b"], None, None))
+
+    @cost("tool")
     def test_a_compaction_that_fails_is_not_a_normal_end_and_a_turn_that_ends_well_with_no_commit_still_is(self):
         self.start("--prompt", PROMPT, "--client", "codex", "--cycles", 1,
                    **self.codex(CODEX_STANDIN_MODES="commit", CODEX_STANDIN_COMPACT="fail"))
@@ -650,6 +714,15 @@ class SingleRunTest(unittest.TestCase):
         self.tool("notes", "prep")
         self.assertIn("- Now verified too.", (self.root / "notes/brief.md").read_text())
         self.assertNotIn("Everything is cached", (self.root / "notes/brief.md").read_text(), "replaced, not added again")
+        # A setup run may be given texts of its own (the queue gives an entry's so), filled in as the template's are.
+        with mock.patch.dict(os.environ, {"STANDIN_MODES": "commit"}):
+            own = json.loads(self.tool("setup", "prep-own", "--brief", self.root / "notes/brief.md", "--memory", "none", "--no-verification",
+                                       "--verdict-wait", 30, "--prompt", "Set up {brief} through jobs, and write {record}.",
+                                       "--cycles", 1)[1])
+        self.assertIn("notes/brief.md", own["continueMessage"])  # the template's, since none was given
+        self.wait("prep-own", kind="ended")
+        self.assertTrue(any(p.startswith("Set up `notes/brief.md` through jobs, and write llm-dlc/loops/brief-setup.md.") for p in self.prompts()),
+                        self.prompts())
 
     @cost("tool")
     def test_a_generation_phase_runs_the_brief_author_on_astra_at_ultra_compacting_at_600k(self):
