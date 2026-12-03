@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-170600-guided-java-pr-calib-pin-90085505",
+  "title": "Pin the inputs of the setup guided-java-pr-calibration-10",
+  "description": "The pin job of the setup request verification/setups/guided-java-pr-calibration-10/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "guided-java-pr-calibration-10"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "guided-java-pr-calibration-10-pin",
+    "row": "pin",
+    "work": "90085505da27391d592e52bd80b0e54463ba195f824cedcf7bb3f2ebd148d925"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T17:06:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/guided-java-pr-calibration-10/request.json --run --out verification/setups/guided-java-pr-calibration-10/pins.json --inputs bc6527b5b210f7793051fbaa5e1faa603e6bfd8032af3e86f53859ea4a80a530"
+    }
+  ],
+  "outputs": [
+    "verification/setups/guided-java-pr-calibration-10/pins.json"
+  ]
+}

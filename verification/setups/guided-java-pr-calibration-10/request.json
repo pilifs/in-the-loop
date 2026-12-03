@@ -1,0 +1,213 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "guided-java-pr-calibration-10",
+  "title": "Guided calibration: ten merged Java PRs from ten projects, both sides of each pinned, built where a claim needs a build, the landed tests run",
+  "created": "2026-12-03T17:06:00+00:00",
+  "askedBy": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+  "sources": [
+    {
+      "name": "commons-cli",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-cli.git",
+      "url": "https://github.com/apache/commons-cli.git"
+    },
+    {
+      "name": "commons-numbers",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+      "url": "https://github.com/apache/commons-numbers.git"
+    },
+    {
+      "name": "hop",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/hop.git",
+      "url": "https://github.com/apache/hop.git"
+    },
+    {
+      "name": "sqlite-jdbc",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/sqlite-jdbc.git",
+      "url": "https://github.com/xerial/sqlite-jdbc.git"
+    },
+    {
+      "name": "jackson-dataformats-binary",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-dataformats-binary.git",
+      "url": "https://github.com/FasterXML/jackson-dataformats-binary.git"
+    },
+    {
+      "name": "arrow-java",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/arrow-java.git",
+      "url": "https://github.com/apache/arrow-java.git"
+    },
+    {
+      "name": "grpc-java",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/grpc-java.git",
+      "url": "https://github.com/grpc/grpc-java.git"
+    },
+    {
+      "name": "incubator-xtable",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/incubator-xtable.git",
+      "url": "https://github.com/apache/incubator-xtable.git"
+    },
+    {
+      "name": "maven",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/maven.git",
+      "url": "https://github.com/apache/maven.git"
+    },
+    {
+      "name": "gradle",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/gradle.git",
+      "url": "https://github.com/gradle/gradle.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/",
+    "https://repo.gradle.org/gradle/libs-releases/"
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "GJC10_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "brief": "guided-java-pr-calibration-10"
+    }
+  },
+  "cases": [
+    {
+      "case": "commons-cli-453",
+      "source": "commons-cli",
+      "pullRequest": "https://github.com/apache/commons-cli/pull/453",
+      "revisions": {
+        "fix": "8d48071cf5c9b1050799ed4663fcfa9b7d342464",
+        "parent": "03b21f541501ef8c13cb3ad4a2aa96dd600d2b45"
+      }
+    },
+    {
+      "case": "commons-numbers-225",
+      "source": "commons-numbers",
+      "pullRequest": "https://github.com/apache/commons-numbers/pull/225",
+      "revisions": {
+        "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c",
+        "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "hop-9538",
+      "source": "hop",
+      "pullRequest": "https://github.com/apache/hop/pull/9538",
+      "revisions": {
+        "fix": "e4602eca94bec2a89788b90252ec2c0903402449",
+        "parent": "bd9aed9af4ed272216d198495b50122d58ced3b1"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "sqlite-jdbc-1486",
+      "source": "sqlite-jdbc",
+      "pullRequest": "https://github.com/xerial/sqlite-jdbc/pull/1486",
+      "revisions": {
+        "fix": "201218fa2e0aa974529bc9b283d9a33b54289f9f",
+        "parent": "77ea1b1a9b6238f3c7c64fc46e90af2f7206c286"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "jackson-dataformats-binary-905",
+      "source": "jackson-dataformats-binary",
+      "pullRequest": "https://github.com/FasterXML/jackson-dataformats-binary/pull/905",
+      "revisions": {
+        "fix": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+        "parent": "bf62063ba958ab87da720d80b207988b9d054572"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "arrow-java-1459",
+      "source": "arrow-java",
+      "pullRequest": "https://github.com/apache/arrow-java/pull/1459",
+      "revisions": {
+        "fix": "1c571606649af3065d3352a8499d7ab811ac9670",
+        "parent": "1ba29db6142f94329e3db8367b1e3fd4e48b6f30"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "grpc-java-13083",
+      "source": "grpc-java",
+      "pullRequest": "https://github.com/grpc/grpc-java/pull/13083",
+      "revisions": {
+        "fix": "b73115867acdc501984e037440702a01498cffaa",
+        "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "xtable-906",
+      "source": "incubator-xtable",
+      "pullRequest": "https://github.com/apache/incubator-xtable/pull/906",
+      "revisions": {
+        "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7",
+        "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "maven-12744",
+      "source": "maven",
+      "pullRequest": "https://github.com/apache/maven/pull/12744",
+      "revisions": {
+        "fix": "dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a",
+        "parent": "24d371b52b97387854771c9cfcd009474bce2086"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "gradle-39630",
+      "source": "gradle",
+      "pullRequest": "https://github.com/gradle/gradle/pull/39630",
+      "revisions": {
+        "fix": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "parent": "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      },
+      "template": "landed-tests"
+    }
+  ],
+  "tools": []
+}
