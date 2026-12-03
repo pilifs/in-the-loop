@@ -1,0 +1,12 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "apache/tika",
+  "note": "A landing in Tika's standard parsers builds a long chain: tika-core, the parser modules the change touches and, where it changed their tests, tika-parsers-standard-integration-tests, which depends on every standard parser module (-am builds them all). The setup of 2026-11-30 wrote Tika #3543's task by hand with these figures and it came ready so (readiness d9ee518881df: 948 files through the door, 166 of them from outside the machine's mirror). A landing in tika-core alone (#3473) ran at the template's default in the fast-follow setup; these figures are the larger case's.",
+  "tool": "maven",
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "90m"
+  },
+  "timeout": 7200
+}
