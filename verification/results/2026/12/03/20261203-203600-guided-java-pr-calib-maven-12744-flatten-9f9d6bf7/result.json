@@ -1,0 +1,276 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7",
+  "title": "Compare original Maven consumer POMs with flattening enabled",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 8.8s, peak 180.9 MiB (estimated 8m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7.json",
+    "sha256": "7cde11326fa75a5103c1692ee4d8ca09817ff6378fcdecee8f6bc3309419dac8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7",
+      "title": "Compare original Maven consumer POMs with flattening enabled",
+      "description": "With consumer POM flattening explicitly enabled, observe nonmatching profile retention versus removal, JDK-gated serialization and the Maven 3 dependency readback.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "original-jvm",
+          "source:provenance"
+        ]
+      },
+      "case": "pr-maven-12744-e0f732507136",
+      "batch": {
+        "id": "guided-java-pr-calibration-10-observers",
+        "row": "maven-12744-flatten",
+        "work": "9f9d6bf722abf4c25ca90f4c8fe5eed4b4eda3528e3647200701732b353a5f4a"
+      },
+      "submitted": {
+        "at": "2026-12-03T20:36:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "8m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Enable flattening only on each original producer and inspect its publication using Maven 3",
+          "phase": "other",
+          "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1 e61c1d973605e0a2184da65896c6f00661d4810def07a7e68bde42e9779c73cf"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements"
+      ]
+    }
+  },
+  "sourceCommit": "80245d2bfabb635d4acb28363161c49d57958b60",
+  "startedAt": "2026-12-03T20:57:30+00:00",
+  "finishedAt": "2026-12-03T20:57:50+00:00",
+  "wallSeconds": 20.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2344752,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "4e1f94225d1f2147ac13618834234e1dc08eaa00",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1920.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 480.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 189710336,
+    "wallSeconds": 8.8,
+    "cpuSeconds": 16.9,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Enable flattening only on each original producer and inspect its publication using Maven 3",
+      "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1 e61c1d973605e0a2184da65896c6f00661d4810def07a7e68bde42e9779c73cf",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1920.0,
+      "cancelled": false,
+      "wallSeconds": 8.821,
+      "cpuSeconds": 16.932,
+      "cpuThrottledSeconds": 2.525,
+      "peakMemoryBytes": 189710336,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-enable-flattening-only-on-each.log",
+        "lines": 1,
+        "bytes": 46,
+        "sha256": "a5370c83b8b7a8cb62e5f244215f1185ba54d8a61dffd3a6c17c29d71b8871a0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[('parent', 'observed'), ('fix', 'observed')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/result.json",
+      "change": "added",
+      "bytes": 34023,
+      "sha256": "f9e7fd9fc54b81694e6c84bcfc851bb6eacf7d87e43c8ae6811533e94649e032",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T20:58:19+00:00",
+    "applied": [
+      "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d1c4bde75a7ff9c9cf89e8fb6f64880060ea846d01c8a3108d79eaa3975af5ea",
+    "disk": {
+      "resultBytes": 61440,
+      "retainedBytes": 159744
+    }
+  },
+  "attempt": {
+    "id": "20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7.001.94bb50",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/001-94bb50",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.4,
+  "declared": [
+    {
+      "path": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7.001.94bb50"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1290.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 20.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 8.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 16.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 8.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T205750Z-809142c71c84f336",
+      "outputs": "20261203T205750Z-828013118c09f289",
+      "diff": "20261203T205750Z-843146cf80a4a76f"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 794782834688,
+    "peakBytes": 2716860416,
+    "endBytes": 2716860416,
+    "retainedBytes": 147456,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
