@@ -1,0 +1,336 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-104441-resolve-readiness-cace8dac3e38-micronaut",
+  "title": "Resolve readiness cace8dac3e38: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 5m23s, peak 4.8 GiB (estimated 45m00s, 12.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-104441-resolve-readiness-cace8dac3e38-micronaut.json",
+    "sha256": "da87698899f93757d527a7b375c5af1100b3c13a38fe2980de54382baeb611f2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-104441-resolve-readiness-cace8dac3e38-micronaut",
+      "title": "Resolve readiness cace8dac3e38: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-093000-verification-intake-micronaut-core-14581-b5265a90.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-093000-verification-intake-micronaut-core-14581-b5265a90"
+        ],
+        "paths": [
+          "verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "micronaut-core-14581",
+      "submitted": {
+        "at": "2026-12-03T10:44:41+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the verification-intake-fast-follow-10-setup run"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4.0,
+        "memory": "12G",
+        "duration": "45m",
+        "memoryLimit": "16G",
+        "disk": "8G",
+        "notes": "out of memory at its 9.0 GiB limit after 21m47s on 2026-12-03 (Micronaut Core #14581's Gradle resolution with the annotation-processor modules); 12G estimate and a 16G cap leave headroom"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json --receipt verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ],
+      "supersedes": "20261203-101753-resolve-cace8dac3e38-micronaut-core-1458"
+    }
+  },
+  "sourceCommit": "0789f59ebc37f9269960f6709c27261115c62c91",
+  "startedAt": "2026-12-03T10:46:03+00:00",
+  "finishedAt": "2026-12-03T10:51:37+00:00",
+  "wallSeconds": 334.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 915483,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 17179869184,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 12884901888,
+    "durationSeconds": 2700.0,
+    "notes": "out of memory at its 9.0 GiB limit after 21m47s on 2026-12-03 (Micronaut Core #14581's Gradle resolution with the annotation-processor modules); 12G estimate and a 16G cap leave headroom"
+  },
+  "usage": {
+    "peakMemoryBytes": 5161709568,
+    "wallSeconds": 323.2,
+    "cpuSeconds": 805.8,
+    "memoryOfEstimate": 0.4,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json --receipt verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 323.186,
+      "cpuSeconds": 805.817,
+      "cpuThrottledSeconds": 69.731,
+      "peakMemoryBytes": 5161709568,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 676,
+        "sha256": "bc46de7ffe9f9425c848529ade52839e896d1eb7f1252bf84627bcdc50e5f8b7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness cace8dac3e38: failed after 1 fetch run(s) and 1 round(s), 435 file(s) fetched; round 1 failed and asked for nothing a repository of the operation could still bring; withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: ses ran no test\", \"why\": "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "change": "added",
+      "bytes": 268851,
+      "sha256": "2aff7af97617c36fc50f4e69d2c44afb6d41b2230882e4a3c640785590bbe671",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T10:53:17+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "5a82580a5ec6c27b157533f862fe98c8644eb09aa34e19a5ab91a8d370d58964",
+    "disk": {
+      "resultBytes": 593920,
+      "retainedBytes": 606208
+    }
+  },
+  "attempt": {
+    "id": "20261203-104441-resolve-readiness-cace8dac3e38-micronaut.001.131cc8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-104441-resolve-readiness-cace8dac3e38-micronaut/001-131cc8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.5,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-104441-resolve-readiness-cace8dac3e38-micronaut.001.131cc8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 82.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 334.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 323.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 805.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 323.2
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 1 offline and named nothing it lacks: ses ran no test\", \"why\": \"ran-nothing\"}, \"profile\": []}, \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"io.micronaut.inject.configuration.ConfigurationMetadataSpec\", \"io.micronaut.inject.configuration.ConfigurationJsonSchemaSpec\"], \"reports\": 0, \"revision\": \"e63b92c178b05bc16a590bf53d94937ab1c5e91b\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} 0 jar(s) kept; changed classes found: 0",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 435,
+          "bytes": 312169204,
+          "seconds": 1.009,
+          "reused": 435,
+          "reusedBytes": 312169204,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 809,
+            "outside": 364
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/micronaut/build/shared/settings/io.micronaut.build.shared.settings.gradle.plugin/8.1.3/io.micronaut.build.shared.settings.gradle.plugin-8.1.3.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micronaut/build/shared/settings/io.micronaut.build.shared.settings.gradle.plugin/8.1.3/io.micronaut.build.shared.settings.gradle.plugin-8.1.3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/graalvm/buildtools/native/org.graalvm.buildtools.native.gradle.plugin/0.11.5/org.graalvm.buildtools.native.gradle.plugin-0.11.5.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/graalvm/buildtools/native/org.graalvm.buildtools.native.gradle.plugin/0.11.5/org.graalvm.buildtools.native.gradle.plugin-0.11.5.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.13/com.google.devtools.ksp.gradle.plugin-2.3.13.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.13/com.google.devtools.ksp.gradle.plugin-2.3.13.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T105137Z-76591624a19a95f8",
+      "outputs": "20261203T105137Z-7921080e16b31919",
+      "diff": "20261203T105137Z-815790c547d5a2ca",
+      "workdir": "20261203T105146Z-30910814173329c4"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-104441-resolve-readiness-cace8dac3e38-micronaut/001-131cc8/work",
+  "disk": {
+    "reservationBytes": 8589934592,
+    "freeAtStartBytes": 841336315904,
+    "peakBytes": 7203770368,
+    "endBytes": 6758764544,
+    "retainedBytes": 2648096768,
+    "samples": 23,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
