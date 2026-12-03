@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-03T08:01:38.600Z",
-  "duration_seconds": 1365835,
+  "ended": "2026-12-03T09:02:52.275Z",
+  "duration_seconds": 1369509,
   "stats": {
     "turns": 471,
-    "api_calls": 5078,
-    "tool_calls": 4448,
+    "api_calls": 5089,
+    "tool_calls": 4457,
     "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111615,
-      "output_tokens": 3159879,
-      "cache_read_input_tokens": 1747221364,
-      "cache_creation_input_tokens": 9881647
+      "input_tokens": 111643,
+      "output_tokens": 3165455,
+      "cache_read_input_tokens": 1752358817,
+      "cache_creation_input_tokens": 9893285
     }
   },
   "tools": {
-    "Bash": 3959,
-    "SendMessage": 171,
+    "Bash": 3967,
+    "SendMessage": 172,
     "Edit": 93,
     "Read": 69,
     "Write": 56,
@@ -361,24 +361,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-03T08:01:38.600Z",
+      "ended": "2026-12-03T09:02:52.275Z",
       "turns": 19,
-      "api_calls": 294,
+      "api_calls": 305,
       "usage": {
-        "input_tokens": 712,
-        "output_tokens": 202970,
-        "cache_read_input_tokens": 79968306,
-        "cache_creation_input_tokens": 432858
+        "input_tokens": 740,
+        "output_tokens": 208546,
+        "cache_read_input_tokens": 85105759,
+        "cache_creation_input_tokens": 444496
       },
-      "peak_context_tokens": 461751
+      "peak_context_tokens": 473389
     }
   ],
   "log": {
-    "sha256": "f83e40d6b70b3d73039c5b81a4014b749931c37eb05f496b7a44b799f6b3a3e9",
-    "bytes": 86522007,
-    "lines": 42295,
-    "gzip_bytes": 14398719,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f83e40d6b70b3d73039c5b81a4014b749931c37eb05f496b7a44b799f6b3a3e9.jsonl.gz"
+    "sha256": "6a2bbd3707579af0c54ed869799d09c4b74f943aa4908b83a95904e926e2408c",
+    "bytes": 86644633,
+    "lines": 42384,
+    "gzip_bytes": 14412743,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6a2bbd3707579af0c54ed869799d09c4b74f943aa4908b83a95904e926e2408c.jsonl.gz"
   },
   "subagents": [
     {
@@ -22507,6 +22507,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-075621-resolve-d30bd2ea0545-caffeine-1982-build: failed: 1 failed step(s) in 11m56s, peak 8.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-vf097-lessons run, which keeps the queue while the run is under way.",
       "log_sha256": "f83e40d6b70b3d73039c5b81a4014b749931c37eb05f496b7a44b799f6b3a3e9"
+    },
+    {
+      "change_id": "lxlnyxoouwnukqymyrrmoqztysvxpsmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261203-080659-vf-097-items-1-and-2-replayed-the-free-d: passed: 2 passed step(s) in 16.6s, peak 115.4 MiB (estimated 6m00s, 2.0 GiB) Collected by the watcher of the in-the-loop-vf097-lessons run, which keeps the queue while the run is under way.",
+      "log_sha256": "6a2bbd3707579af0c54ed869799d09c4b74f943aa4908b83a95904e926e2408c"
+    },
+    {
+      "change_id": "xmsxnnxqpklvuunyumrtvxlvxpvsnmuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on in-the-loop-vf097-lessons",
+      "body": "The watcher's verdicts on the single-agent run in-the-loop-vf097-lessons (llm-dlc/decisions/single-in-the-loop-vf097-lessons.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "6a2bbd3707579af0c54ed869799d09c4b74f943aa4908b83a95904e926e2408c"
     }
   ],
   "logs": {
@@ -23894,6 +23910,12 @@
       "bytes": 86003030,
       "lines": 41953,
       "gzip_bytes": 14331236,
+      "url": null
+    },
+    "6a2bbd3707579af0c54ed869799d09c4b74f943aa4908b83a95904e926e2408c": {
+      "bytes": 86644633,
+      "lines": 42384,
+      "gzip_bytes": 14412743,
       "url": null
     },
     "6a69550fc550a1a49e6a7b5d3507ed01d40b60c305051c731c40be2f1331d714": {
