@@ -1,0 +1,75 @@
+case=spring-framework-37593 step=fix revision=02ae0d4790499ae81c66020f1fbaa1a5855234c4 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-core; landed test classes at this pin: org.springframework.core.env.ProfilesTests
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-spring-framework-375-373dc9eb/001-8cb18d/work/verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/.build-spring-framework-37593-fix-bz7y31g8/gradle-dist-9.8.2/gradle-9.8.2/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-spring-framework-375-373dc9eb/001-8cb18d/readiness/f535b8b55aa08d9f/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-spring-framework-375-373dc9eb/001-8cb18d/work/verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/.build-spring-framework-37593-fix-bz7y31g8/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-spring-framework-375-373dc9eb/001-8cb18d/work/verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/.build-spring-framework-37593-fix-bz7y31g8/mavenlocal-empty --continue :spring-core:test --tests org.springframework.core.env.ProfilesTests :spring-core:jar
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:processTestResources
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-core:compileTestKotlin
+> Task :spring-core:compileTestJava
+> Task :spring-core:testClasses
+
+> Task :spring-core:test
+OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-spring-framework-375-373dc9eb/001-8cb18d/work/verification/setups/vf097-replays/out/spring-framework-37593/landed-tests/.build-spring-framework-37593-fix-bz7y31g8/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 6s
+24 actionable tasks: 24 executed
+build-exit=0
+{"buildExit": 0, "case": "spring-framework-37593", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.core.env.ProfilesTests"], "reports": 2, "revision": "02ae0d4790499ae81c66020f1fbaa1a5855234c4", "skipped": 0, "step": "fix", "tests": 49}
+binding control on spring-core-7.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/core/env/ProfilesParser$Context.class changed it is not bound
+3 jar(s) kept; changed classes found: 4
