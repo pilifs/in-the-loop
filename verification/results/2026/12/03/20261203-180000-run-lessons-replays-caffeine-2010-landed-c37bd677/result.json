@@ -1,0 +1,700 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677",
+  "title": "caffeine-2010: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 9m02s, peak 6.8 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [
+    "step 1 (fix) was held back 1m51s by its 4-CPU quota in 3m13s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 2 (parent) was held back 1m48s by its 4-CPU quota in 2m50s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 3 (transplant) was held back 1m50s by its 4-CPU quota in 2m58s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677.json",
+    "sha256": "b74f969d07352072ab3877570eb38b910e5fd526e1a38a4cf8357cdfa86d5d31",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677",
+      "title": "caffeine-2010: landed-tests on the prepared inputs",
+      "description": "A task of the setup run-lessons-replays (request verification/setups/run-lessons-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "run-lessons-replays"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "caffeine-2010",
+      "batch": {
+        "id": "run-lessons-replays",
+        "row": "caffeine-2010-landed-tests",
+        "work": "c37bd677345f68551a68c3e65f830552a26dec2456283a83191b750b46612e4d"
+      },
+      "submitted": {
+        "by": "the domain agent of the run in-the-loop-run-lessons-fast-follow (the acceptance replays of its brief, llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief.md)",
+        "at": "2026-12-03T18:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json fix verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json parent verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json transplant verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-fix.json",
+        "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-fix.json",
+        "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-parent.json",
+        "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-parent.json",
+        "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "840443caeb7f49f1d7c3fb7b404bb558eac33ec0",
+  "startedAt": "2026-12-03T16:18:36+00:00",
+  "finishedAt": "2026-12-03T16:27:55+00:00",
+  "wallSeconds": 559.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2053695,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 7338496000,
+    "wallSeconds": 542.9,
+    "cpuSeconds": 1485.3,
+    "memoryOfEstimate": 1.14,
+    "durationOfEstimate": 0.15
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json fix verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 193.68,
+      "cpuSeconds": 529.506,
+      "cpuThrottledSeconds": 111.383,
+      "peakMemoryBytes": 6952591360,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 91,
+        "bytes": 11368,
+        "sha256": "0c6af397c1cf1aea12bd76623d7ee093a5c1ff867f68d46ea23650c969e8b780",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :caffeine:generateNodes",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-fix-tko5c9f0/itl-prepar",
+        "",
+        "> Task :caffeine:compileJava",
+        "> Task :caffeine:processResources NO-SOURCE",
+        "> Task :caffeine:classes",
+        "",
+        "> Task :jcache:compileJava",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-fix-tko5c9f0/itl-prepar",
+        "",
+        "> Task :jcache:classes",
+        "> Task :caffeine:compileCodeGenJava",
+        "> Task :caffeine:processCodeGenResources NO-SOURCE",
+        "> Task :caffeine:codeGenClasses",
+        "> Task :caffeine:jar",
+        "> Task :caffeine:itlRuntimeClasspath",
+        "> Task :jcache:compileTestJava",
+        "> Task :jcache:jar",
+        "> Task :jcache:testClasses",
+        "",
+        "> Task :jcache:test",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-fix-tko5c9f0/itl-prepar",
+        "",
+        "> Task :jcache:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-fix-tko5c9f0/tr",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 3m 7s",
+        "28 actionable tasks: 28 executed",
+        "build-exit=0",
+        "prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar 2 time(s), and was answered with the pinned file",
+        "{\"buildExit\": 0, \"case\": \"caffeine-2010\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-temurin-26\", \"checkout\": \"each pin fetched by its id f",
+        "binding control on jcache-3.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/jcache/CacheProxy$1.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "com.github.benmanes.caffeine.jcache.CacheProxyTest"
+          ],
+          "executed": 103,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json parent verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 170.318,
+      "cpuSeconds": 463.566,
+      "cpuThrottledSeconds": 108.57,
+      "peakMemoryBytes": 7338496000,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 91,
+        "bytes": 11474,
+        "sha256": "72710611f7faaff68fa0ed2a231701d61973231db31a8481fd26535e8a2ebd1a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :caffeine:generateNodes",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-parent-debarth5/itl-pre",
+        "",
+        "> Task :caffeine:compileJava",
+        "> Task :caffeine:processResources NO-SOURCE",
+        "> Task :caffeine:classes",
+        "",
+        "> Task :jcache:compileJava",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-parent-debarth5/itl-pre",
+        "",
+        "> Task :jcache:classes",
+        "> Task :caffeine:compileCodeGenJava",
+        "> Task :caffeine:processCodeGenResources NO-SOURCE",
+        "> Task :caffeine:codeGenClasses",
+        "> Task :caffeine:jar",
+        "> Task :caffeine:itlRuntimeClasspath",
+        "> Task :jcache:compileTestJava",
+        "> Task :jcache:jar",
+        "> Task :jcache:testClasses",
+        "",
+        "> Task :jcache:test",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-parent-debarth5/itl-pre",
+        "",
+        "> Task :jcache:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-parent-debarth5",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 44s",
+        "28 actionable tasks: 28 executed",
+        "build-exit=0",
+        "prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar 2 time(s), and was answered with the pinned file",
+        "{\"buildExit\": 0, \"case\": \"caffeine-2010\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-temurin-26\", \"checkout\": \"each pin fetched by its id f",
+        "binding control on jcache-3.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/jcache/CacheProxy$1.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/caffeine-2010.json transplant verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 178.852,
+      "cpuSeconds": 492.218,
+      "cpuThrottledSeconds": 110.87,
+      "peakMemoryBytes": 7241048064,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 86,
+        "bytes": 10816,
+        "sha256": "7fe120bbbb6115d977c420be010f90df3299ffb77a6b41f7b63d5d432eae195b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :caffeine:processJavaPoetResources",
+        "> Task :caffeine:javaPoetClasses",
+        "",
+        "> Task :caffeine:generateLocalCaches",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-transplant-35b9n7xz/itl",
+        "",
+        "> Task :caffeine:generateNodes",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-transplant-35b9n7xz/itl",
+        "",
+        "> Task :caffeine:compileJava",
+        "> Task :caffeine:processResources NO-SOURCE",
+        "> Task :caffeine:classes",
+        "",
+        "> Task :jcache:compileJava",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-transplant-35b9n7xz/itl",
+        "",
+        "> Task :jcache:classes",
+        "> Task :caffeine:compileCodeGenJava",
+        "> Task :caffeine:processCodeGenResources NO-SOURCE",
+        "> Task :caffeine:codeGenClasses",
+        "> Task :caffeine:jar",
+        "> Task :jcache:compileTestJava",
+        "> Task :jcache:testClasses",
+        "",
+        "> Task :jcache:test",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-transplant-35b9n7xz/itl",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/work/verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/.build-caffeine-2010-transplant-35b9",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 53s",
+        "25 actionable tasks: 25 executed",
+        "build-exit=0",
+        "prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar 2 time(s), and was answered with the pinned file",
+        "{\"buildExit\": 0, \"case\": \"caffeine-2010\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-temurin-26\", \"checkout\": \"each pin fetched by its id f"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1672,
+      "sha256": "8f866ee195b9a800a78657a94c9b4bdbdb2a6f120f984a286f6fd1c24108f7f7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 111040,
+      "sha256": "52341ae21aa806d2fe051ee4cf1ded07fffa73ace28bd32c4d9263f4089f95d3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1720,
+      "sha256": "750164ae60262c8be2c276116c4ebf96ed57dbc851b497626635038d82481ece",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 111043,
+      "sha256": "3c291f9bd02dd53387a1f6c9092e56617d5b0dde788dbeaf590f30e66721adeb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1571,
+      "sha256": "458446d2d0ec6c3248275d2285d7f9498632e6990109fd9a5d1d029c3a3a8d15",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T16:28:59+00:00",
+    "applied": [
+      "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-fix.json",
+      "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-fix.json",
+      "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-parent.json",
+      "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-parent.json",
+      "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "b1d29193a70f4106c8625b70d4183b655ac2b9a4d5efbc6cdf3829b866ba01c2",
+    "disk": {
+      "resultBytes": 311296,
+      "retainedBytes": 29179904
+    }
+  },
+  "attempt": {
+    "id": "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677.001.997b8d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "ef2123d5ad537711616c269e41ecadfd7b2aad9ef4757c42e345d4dc114cb522",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/readiness/ef2123d5ad537711",
+      "env": "RLR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/readiness/ef2123d5ad537711/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/readiness/ef2123d5ad537711/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677/001-997b8d/readiness/ef2123d5ad537711/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "cee71366ad852cf7235bc5ef3de5e1837bbbde58c31bfa2d36240545f9fdff5f",
+      "receiptAt": "2026-12-03T16:18:15+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/caffeine.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-154444-resolve-ef2123d5ad53-caffeine-2010-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 15.0,
+  "declared": [
+    {
+      "path": "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677.001.997b8d"
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677.001.997b8d"
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677.001.997b8d"
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677.001.997b8d"
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/caffeine-2010/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677.001.997b8d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 559.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 542.9,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 1485.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 542.9
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T162755Z-34635561c3715267",
+      "outputs": "20261203T162755Z-3681429acb7edf56",
+      "diff": "20261203T162755Z-3937117d906f1b54"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 813958729728,
+    "peakBytes": 4954357760,
+    "endBytes": 2698383360,
+    "retainedBytes": 29147136,
+    "samples": 34,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
