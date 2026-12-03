@@ -1,0 +1,783 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2595",
+  "revisions": {
+    "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+    "fix": "444c5a5d9ebf958aa5e834841455bf74384b9297"
+  },
+  "trees": {
+    "parent": "fb4fce9815d16ce65bbd0be83cebcb584026c1c0",
+    "fix": "6203e842eeba600dc226ab32e0e99ed4a503e8fc"
+  },
+  "changedFiles": 28,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The changed document is read as project documentation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "CHANGES.md",
+          "blob": "6361c5fc7d33e46247e127cf59450a59ad425943",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "CHANGES.md",
+          "blob": "5f5e82227725b0ef7c67875ab6a49b7fab3c5006",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-f534c12bd008",
+      "subject": "ci-build",
+      "consumer": "build and CI users",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "build-proof",
+      "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+      "rationale": [
+        "The changed input is consumed by a workflow or build system."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "pom.xml",
+          "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "pom.xml",
+          "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to ci-build mean for build and CI users?"
+    },
+    {
+      "id": "subject-edc1f49c109d",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/internal/Normalizer.java",
+          "blob": "8d51f69d7f1a36e9e0ae48e76acf3da0a8686b5e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/internal/Normalizer.java",
+          "blob": "1961501eeb36b80c0305d0d3025166dbd9588246",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/internal/StringUtil.java",
+          "blob": "35d9bbb5fced1333f7e5b49e2bff73002ba4c6ca",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/internal/StringUtil.java",
+          "blob": "a6abbca025c2575dd546e2e71085ac2e158b565e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/nodes/Attribute.java",
+          "blob": "cbea82385b0f7fa52faa3e899ce4c5a6d69e8070",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/nodes/Attribute.java",
+          "blob": "510605445271faa4c03471a0d1b320563742330f",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/nodes/Attributes.java",
+          "blob": "acaf8ba78b8fd7e67928088546d6c9145d437773",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/nodes/Attributes.java",
+          "blob": "8f16280e25658fbfbe38ae69de43bcf2b75122be",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/nodes/Element.java",
+          "blob": "b91e8e608c88d10290eacc1f0da8fffd1cf19082",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/nodes/Element.java",
+          "blob": "6abc8fe154498f4042efcb664ff83c7d008c40fa",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/parser/CharacterReader.java",
+          "blob": "28378a357d2a7a82fdf15c83d4dc70c34eea3e2b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/parser/CharacterReader.java",
+          "blob": "f82afd2a38fcf709ab1c3236cbed1440455595a7",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+          "blob": "b3e204881b17721540e3265521bb9512b5d2fb8f",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+          "blob": "23125691cd718293a414ed134831b8ec30ad5624",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java",
+          "blob": "c3cfe33c77729a3190e7ea61d8bb7fa38fd15457",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java",
+          "blob": "09b27bfdc07e332198950c9260e7929ad57a9805",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/parser/ParseSettings.java",
+          "blob": "b31e5f8cce9d045faf907bae351bf44113bbdc36",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/parser/ParseSettings.java",
+          "blob": "3d7a05b500004827b07b8a02e305ba82af671c90",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/parser/Tag.java",
+          "blob": "aac1da4ed80dd4fcfe8c3f9c91661902fa0442b1",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/parser/Tag.java",
+          "blob": "76a7ee7c9eea6daa78444176fe9898ab6f647bfd",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/parser/TagSet.java",
+          "blob": "a55ef55d0a73bccdcb08fc49001987b80a3272ab",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/parser/TagSet.java",
+          "blob": "51d840d5335ee643cb8107424c8a61f89b5c0460",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/parser/Token.java",
+          "blob": "44e58638fd66b143c5db19a3cc5a81bff931cdea",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/parser/Token.java",
+          "blob": "4d197d816b9ea7561f43816c6094640f9fb14d57",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/parser/Tokeniser.java",
+          "blob": "91605a8903809ba084fa58a6b68b28ea8422d8fe",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/parser/Tokeniser.java",
+          "blob": "4765429f1e924869b65d7c65cf23d49b8958fb47",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/parser/XmlTreeBuilder.java",
+          "blob": "7b92c9e58184a2203fc4f22ba9f287b1d6ca8037",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/parser/XmlTreeBuilder.java",
+          "blob": "1f834b23be893f36257afacfdfba3e1cd270a649",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/safety/Safelist.java",
+          "blob": "13fb5abcde9e89021db9dbbd6c79a854e6ef565e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/safety/Safelist.java",
+          "blob": "b9387a8512001ad5d5021c55f9252771a527b407",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/select/Evaluator.java",
+          "blob": "f3b6a3534f80e7d57bd8d6f1070f229b5f5b7ed0",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/select/Evaluator.java",
+          "blob": "2335817338acabbce6d043473b803a5e1c58399e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/select/QueryParser.java",
+          "blob": "83b3223282effc9ab4b18a7f2eed705361e66dfc",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/select/QueryParser.java",
+          "blob": "3362bb9888349a2af84e0bc626624ac9d30ecb56",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-30f0e2072146",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The complete Java sources have identical code after lexing comments."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/jsoup/select/Selector.java",
+          "blob": "c28ea0e8538daad3abf187448bfca50c74c75ec6",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/jsoup/select/Selector.java",
+          "blob": "80ffc32d2f8267bb77da7c1c21f09d4372fb7ab2",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        }
+      ],
+      "changedDocumentation": [
+        "- <p>",
+        "- A selector is a chain of simple selectors, separated by combinators. Selectors are <b>case-insensitive</b> (including",
+        "- against elements, attributes, and attribute values).",
+        "- </p>",
+        "+ <p>A selector is a chain of simple selectors, separated by combinators.</p>",
+        "+ <p>Tag and attribute names are matched ASCII case-insensitively, so non-ASCII case variants remain distinct.",
+        "+ Attribute-value and case-insensitive text searches use Unicode case rules.</p>"
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-a9e6caae9c4f",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "src/test/java/org/jsoup/internal/NormalizerTest.java",
+          "blob": "fa927706b7f3c09b02a04e504a9e2a490c49b5c0",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "blob": "4cff32053214da101ef987cd1f0ac28adfe29653",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/jsoup/nodes/AttributeTest.java",
+          "blob": "399236da7e94e0eb5dd02fb6b17403c1520bdcd5",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/test/java/org/jsoup/nodes/AttributesTest.java",
+          "blob": "6e694470017d9baecc71127b3ee0d7409de3f6c8",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/jsoup/nodes/AttributesTest.java",
+          "blob": "e9ea883504413a384985042144fff18478d1abff",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/test/java/org/jsoup/parser/CharacterReaderTest.java",
+          "blob": "17c9dde00d00f2dd68f61f093f8201d4ea500ed7",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/jsoup/parser/CharacterReaderTest.java",
+          "blob": "3c7e549e0b47894912555527a9763dd9cf69ca16",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+          "blob": "2addc411dfe48c74dd41587993844a611832df78",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+          "blob": "dbc69fc1553bc32581420cc1c3082009c418d617",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/jsoup/parser/NameNormalizationTest.java",
+          "blob": "1a53959f4020cc0900096386a09a893b1c0062ed",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/test/java/org/jsoup/safety/SafelistTest.java",
+          "blob": "90b4fd61d22ef826382111cfe95be28198df1b9d",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/jsoup/safety/SafelistTest.java",
+          "blob": "125913e0fd6993ab98fe620b9e35a3885d80fdbc",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/test/java/org/jsoup/select/SelectorTest.java",
+          "blob": "7ca5de20ef78b412550ffb64637c0aa13d0a5790",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "f495fdba6ec6327f7ad1774c313e60e149ce95fc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/jsoup/select/SelectorTest.java",
+          "blob": "c20bcf5d058b109bcfde4072ab7ed617b83048da",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jsoup",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "7ade97ec5f41c71b8476470db82861d2c9404c4c"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
