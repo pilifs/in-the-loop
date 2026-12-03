@@ -1,0 +1,42 @@
+case=grpc-java-13083 step=parent revision=a74c3982e3d547ce6dc481d9f9e6489c1ce61810 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: core; landed test classes at this pin: io.grpc.internal.RetriableStreamTest
+profile setting project-names-grpc-folder: applied
+profile setting skip-codegen-and-android: applied
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-parent-bnc0a69c/gradle-dist-8.14.5/gradle-8.14.5/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/readiness/82e04fb3505e8362/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-parent-bnc0a69c/preload.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-parent-bnc0a69c/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-parent-bnc0a69c/mavenlocal-empty -PskipCodegen=true -PskipAndroid=true --continue :grpc-core:test --tests io.grpc.internal.RetriableStreamTest :grpc-core:jar :grpc-core:itlRuntimeClasspath
+
+Welcome to Gradle 8.14.5!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.5/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Could not resolve all artifacts for configuration 'classpath'.
+> Could not resolve com.android.tools:r8:8.1.44.
+  Required by:
+      unspecified:unspecified:unspecified
+   > Could not resolve com.android.tools:r8:8.1.44.
+      > Could not get resource 'https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.pom'.
+         > Could not GET 'https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.pom'.
+            > repo.maven.apache.org: Temporary failure in name resolution
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 4s
+build-exit=1
+{"buildExit": 1, "case": "grpc-java-13083", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "build-only", "said": "the parent's copies of the landed test classes ran no test", "why": "ran-nothing"}, "profile": [{"applied": true, "id": "project-names-grpc-folder"}, {"applied": true, "id": "skip-codegen-and-android"}], "runtime": {}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["io.grpc.internal.RetriableStreamTest"], "reports": 0, "revision": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810", "skipped": 0, "step": "parent", "tests": 0}
+0 jar(s) kept; changed classes found: 0

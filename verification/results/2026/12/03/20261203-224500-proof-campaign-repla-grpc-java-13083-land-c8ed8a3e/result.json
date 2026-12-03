@@ -1,0 +1,695 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e",
+  "title": "grpc-java-13083: landed-tests on the prepared inputs",
+  "status": "failed",
+  "summary": "failed: 2 failed, 1 passed step(s) in 17.0s, peak 708.5 MiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [
+    "step 1 (fix) exited 1, expected 0",
+    "step 2 (parent) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e.json",
+    "sha256": "d5e0a9f92ca4eaf147f7d3332224fc31eb35e55fd24a68b78e89ecae6fc6423c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e",
+      "title": "grpc-java-13083: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-campaign-replays (request verification/setups/proof-campaign-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-campaign-replays"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "grpc-java-13083",
+      "batch": {
+        "id": "proof-campaign-replays",
+        "row": "grpc-java-13083-landed-tests",
+        "work": "c8ed8a3eef7dd635e7ed04fd16be9decf59132c7a88568652689ad782544fe23"
+      },
+      "submitted": {
+        "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+        "at": "2026-12-03T22:45:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json fix verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json parent verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json transplant verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-fix.json",
+        "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-parent.json",
+        "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-36acd7f5"
+    }
+  },
+  "sourceCommit": "b029b2fb061d95f40da050784c991d84710afe7e",
+  "startedAt": "2026-12-03T23:40:55+00:00",
+  "finishedAt": "2026-12-03T23:41:24+00:00",
+  "wallSeconds": 29.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 757956,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "89bf1f6ef5aebfea50fadf39dacb883ec6dc6a0c",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 742948864,
+    "wallSeconds": 17.0,
+    "cpuSeconds": 40.2,
+    "memoryOfEstimate": 0.12,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json fix verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 5.815,
+      "cpuSeconds": 14.254,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 742948864,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 42,
+        "bytes": 4457,
+        "sha256": "087fd3bb6369ebc0eedc061c958a484c669e6e0f87cfb9f67062f4a0b12e45b9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "main modules: core; landed test classes at this pin: io.grpc.internal.RetriableStreamTest",
+        "profile setting project-names-grpc-folder: applied",
+        "profile setting skip-codegen-and-android: applied",
+        "build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-fix-s2pvlfcb/gradle-dist-8.14.5/gradle-8.14.5/bin/gra",
+        "",
+        "Welcome to Gradle 8.14.5!",
+        "",
+        "Here are the highlights of this release:",
+        " - Java 24 support",
+        " - GraalVM Native Image toolchain selection",
+        " - Enhancements to test reporting",
+        " - Build Authoring improvements",
+        "",
+        "For more details see https://docs.gradle.org/8.14.5/release-notes.html",
+        "",
+        "To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.",
+        "Daemon will be stopped at the end of the build ",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Could not resolve all artifacts for configuration 'classpath'.",
+        "> Could not resolve com.android.tools:r8:8.1.44.",
+        "  Required by:",
+        "      unspecified:unspecified:unspecified",
+        "   > Could not resolve com.android.tools:r8:8.1.44.",
+        "      > Could not get resource 'https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.pom'.",
+        "         > Could not GET 'https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.pom'.",
+        "            > repo.maven.apache.org: Temporary failure in name resolution",
+        "",
+        "* Try:",
+        "> Run with --stacktrace option to get the stack trace.",
+        "> Run with --info or --debug option to get more log output.",
+        "> Run with --scan to get full insights.",
+        "> Get more help at https://help.gradle.org.",
+        "",
+        "BUILD FAILED in 4s",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"grpc-java-13083\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's",
+        "0 jar(s) kept; changed classes found: 0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json parent verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 5.615,
+      "cpuSeconds": 12.989,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 742133760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 42,
+        "bytes": 4605,
+        "sha256": "6edaa899924aaff8968d6aedafc9d3dd5290cdad0286dcd9c5077c51497735fc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "main modules: core; landed test classes at this pin: io.grpc.internal.RetriableStreamTest",
+        "profile setting project-names-grpc-folder: applied",
+        "profile setting skip-codegen-and-android: applied",
+        "build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-parent-bnc0a69c/gradle-dist-8.14.5/gradle-8.14.5/bin/",
+        "",
+        "Welcome to Gradle 8.14.5!",
+        "",
+        "Here are the highlights of this release:",
+        " - Java 24 support",
+        " - GraalVM Native Image toolchain selection",
+        " - Enhancements to test reporting",
+        " - Build Authoring improvements",
+        "",
+        "For more details see https://docs.gradle.org/8.14.5/release-notes.html",
+        "",
+        "To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.",
+        "Daemon will be stopped at the end of the build ",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Could not resolve all artifacts for configuration 'classpath'.",
+        "> Could not resolve com.android.tools:r8:8.1.44.",
+        "  Required by:",
+        "      unspecified:unspecified:unspecified",
+        "   > Could not resolve com.android.tools:r8:8.1.44.",
+        "      > Could not get resource 'https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.pom'.",
+        "         > Could not GET 'https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.pom'.",
+        "            > repo.maven.apache.org: Temporary failure in name resolution",
+        "",
+        "* Try:",
+        "> Run with --stacktrace option to get the stack trace.",
+        "> Run with --info or --debug option to get more log output.",
+        "> Run with --scan to get full insights.",
+        "> Get more help at https://help.gradle.org.",
+        "",
+        "BUILD FAILED in 4s",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"grpc-java-13083\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's",
+        "0 jar(s) kept; changed classes found: 0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/grpc-java-13083.json transplant verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 5.609,
+      "cpuSeconds": 12.956,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 741392384,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 42,
+        "bytes": 4218,
+        "sha256": "fe710785e6f23b39deeb2aca921bb3ab77b55d6a174fc72f1db781a9d489d2c4",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS",
+        "main modules: core; landed test classes at this pin: io.grpc.internal.RetriableStreamTest",
+        "profile setting project-names-grpc-folder: applied",
+        "profile setting skip-codegen-and-android: applied",
+        "build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/work/verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/.build-grpc-java-13083-transplant-4mjubg34/gradle-dist-8.14.5/gradle-8.14.5/",
+        "",
+        "Welcome to Gradle 8.14.5!",
+        "",
+        "Here are the highlights of this release:",
+        " - Java 24 support",
+        " - GraalVM Native Image toolchain selection",
+        " - Enhancements to test reporting",
+        " - Build Authoring improvements",
+        "",
+        "For more details see https://docs.gradle.org/8.14.5/release-notes.html",
+        "",
+        "To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.",
+        "Daemon will be stopped at the end of the build ",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Could not resolve all artifacts for configuration 'classpath'.",
+        "> Could not resolve com.android.tools:r8:8.1.44.",
+        "  Required by:",
+        "      unspecified:unspecified:unspecified",
+        "   > Could not resolve com.android.tools:r8:8.1.44.",
+        "      > Could not get resource 'https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.pom'.",
+        "         > Could not GET 'https://repo.maven.apache.org/maven2/com/android/tools/r8/8.1.44/r8-8.1.44.pom'.",
+        "            > repo.maven.apache.org: Temporary failure in name resolution",
+        "",
+        "* Try:",
+        "> Run with --stacktrace option to get the stack trace.",
+        "> Run with --info or --debug option to get more log output.",
+        "> Run with --scan to get full insights.",
+        "> Get more help at https://help.gradle.org.",
+        "",
+        "BUILD FAILED in 4s",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"grpc-java-13083\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 790,
+      "sha256": "947270c0ad4931d59292e1a410517a7aad69986b99ff9797ab53e23545217039",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 230,
+      "sha256": "e37bff0e7003a3392fca4be3047670e1d22b164c77b7bed1539498be4824c326",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 923,
+      "sha256": "f8e82e4e67e5f05df648d24f9b40d74c19ad1a89717377ad89d91aa01cf0c6b8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 233,
+      "sha256": "930c8e2f98688da0312406ed227a4ed45c6788ddfa2bcd1fff703c7efe7ac780",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 811,
+      "sha256": "f5860d4d8265605a6d311447f286bceaa127de2457dcb4b7cb93e23a2f96e32c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T23:45:00+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-fix.json",
+      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-parent.json",
+      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-transplant.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "44eb4446678a6922ca9dcb11cc9240be08a079b6341da5bd4316cd57b058ef27",
+    "disk": {
+      "resultBytes": 114688,
+      "retainedBytes": 13701120
+    }
+  },
+  "attempt": {
+    "id": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e.001.c66840",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/readiness/82e04fb3505e8362",
+      "env": "PCR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/readiness/82e04fb3505e8362/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/readiness/82e04fb3505e8362/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/readiness/82e04fb3505e8362/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "646c48c0d920f448a10290f8d8aef86c9a403ec3f367af13c8738d3696f5653f",
+      "receiptAt": "2026-12-03T23:40:45+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/grpc-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-233346-resolve-82e04fb3505e-grpc-java-13083-bui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 11.7,
+  "declared": [
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e.001.c66840"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e.001.c66840"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e.001.c66840"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e.001.c66840"
+    },
+    {
+      "path": "verification/setups/proof-campaign-replays/out/grpc-java-13083/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e.001.c66840"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "fix",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "step",
+        "step": 2,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3355.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 29.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 17.0,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 40.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 17.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T234124Z-89503685ce5fc72c",
+      "outputs": "20261203T234124Z-917259a4ddbd5357",
+      "diff": "20261203T234124Z-943832ee84e64242",
+      "workdir": "20261203T234133Z-776001215f04166d"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-224500-proof-campaign-repla-grpc-java-13083-land-c8ed8a3e/001-c66840/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 789247483904,
+    "peakBytes": 2928517120,
+    "endBytes": 2737283072,
+    "retainedBytes": 2737283072,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
