@@ -1,0 +1,395 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be",
+  "title": "Review https://github.com/xerial/sqlite-jdbc/pull/1486 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 42.4s, peak 848.5 MiB (estimated 18m00s, 6.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be.json",
+    "sha256": "724adf0e966c2cd7f11dfcc223d863580a1d883660bd2640687fe91edcb9adfa",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be",
+      "title": "Review https://github.com/xerial/sqlite-jdbc/pull/1486 on the pinned landed change",
+      "description": "The two nonnegative null-stream binds persist SQL NULL on landed; the parent writes an empty blob at length zero and throws at length one.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-sqlite-jdbc-1486-59059ca861a3",
+      "batch": {
+        "id": "guided-java-pr-calibration-10-callers",
+        "row": "sqlite-jdbc-1486",
+        "work": "c44a79be048055de9bb66fefca8dadda6be15942cc4efd8c2944b89b59745238"
+      },
+      "submitted": {
+        "at": "2026-12-03T20:20:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "18m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f a904c5bb27098116988e27031eb25ecae3bac5006390ae501a375e90966614db",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs"
+      ]
+    }
+  },
+  "sourceCommit": "65d5c7feff281919ac5fbf2753c29811cd0c7bf3",
+  "startedAt": "2026-12-03T20:42:21+00:00",
+  "finishedAt": "2026-12-03T20:43:20+00:00",
+  "wallSeconds": 59.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2167743,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "46b20b945908e5b593151e55595c89918d97b7db",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 4320.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1080.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 889704448,
+    "wallSeconds": 42.4,
+    "cpuSeconds": 64.0,
+    "memoryOfEstimate": 0.14,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f a904c5bb27098116988e27031eb25ecae3bac5006390ae501a375e90966614db",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4320.0,
+      "cancelled": false,
+      "wallSeconds": 42.369,
+      "cpuSeconds": 63.979,
+      "cpuThrottledSeconds": 2.172,
+      "peakMemoryBytes": 889704448,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 230,
+        "bytes": 66690,
+        "sha256": "fc5b0b02c4ba2b405740322d14594899116454f18977242ede1ac05d345f0b39",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /tmp/project-proof-hg2uz1uy/build/.build-sqlite-jdbc-1486-parent-ezmk90n0/tree/target/sqlite-jdbc-3.53.4.1-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (without-natives) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /tmp/project-proof-hg2uz1uy/build/.build-sqlite-jdbc-1486-parent-ezmk90n0/tree/target/sqlite-jdbc-3.53.4.1-SNAPSHOT-without-natives.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-all) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /tmp/project-proof-hg2uz1uy/build/.build-sqlite-jdbc-1486-parent-ezmk90n0/tree/target/sqlite-jdbc-3.53.4.1-SNAPSHOT-natives-all.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-android) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /tmp/project-proof-hg2uz1uy/build/.build-sqlite-jdbc-1486-parent-ezmk90n0/tree/target/sqlite-jdbc-3.53.4.1-SNAPSHOT-natives-android.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-linux) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /tmp/project-proof-hg2uz1uy/build/.build-sqlite-jdbc-1486-parent-ezmk90n0/tree/target/sqlite-jdbc-3.53.4.1-SNAPSHOT-natives-linux.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-windows) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /tmp/project-proof-hg2uz1uy/build/.build-sqlite-jdbc-1486-parent-ezmk90n0/tree/target/sqlite-jdbc-3.53.4.1-SNAPSHOT-natives-windows.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-mac) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /tmp/project-proof-hg2uz1uy/build/.build-sqlite-jdbc-1486-parent-ezmk90n0/tree/target/sqlite-jdbc-3.53.4.1-SNAPSHOT-natives-mac.jar",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (natives-freebsd) @ sqlite-jdbc ---",
+        "[INFO] Building jar: /tmp/project-proof-hg2uz1uy/build/.build-sqlite-jdbc-1486-parent-ezmk90n0/tree/target/sqlite-jdbc-3.53.4.1-SNAPSHOT-natives-freebsd.jar",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ sqlite-jdbc ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-hg2uz1uy/build/.build-sqlite-jdbc-1486-parent-ezmk90n0/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  8.423 s",
+        "[INFO] Finished at: 2026-12-03T20:43:17Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"sqlite-jdbc-1486\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by it",
+        "binding control on sqlite-jdbc-3.53.4.1-SNAPSHOT-without-natives.jar: packed again it is bound at the level of its entries; with org/sqlite/jdbc3/JDBC3PreparedStatement.class changed it is not bound",
+        "8 jar(s) kept; changed classes found: 2",
+        "pins parent nulls {'return': 'bind=1:committed,2:bind-java.lang.NullPointerException,5:bind-java.sql.SQLException,3:committed,4:committed|rows=1:0:blob:0:,3:0:blob:0:,4:0:blob:2:1234|reader=3.46.1|native=3.53.4|driver=3.53.4.1-SNAPSHOT|platform=Linux/amd64|db=U1FMaXRlIGZvcm1hdCAzABAAAQEAQCAgAAAABAAA",
+        "pins parent nonnull {'return': 'bind=3:committed,4:committed|rows=3:0:blob:0:,4:0:blob:2:1234|reader=3.46.1|native=3.53.4|driver=3.53.4.1-SNAPSHOT|platform=Linux/amd64|db=U1FMaXRlIGZvcm1hdCAzABAAAQEAQCAgAAAAAwAAAAIAAAAAAAAAAAAAAAEAAAAEAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA",
+        "pins fix nulls {'return': 'bind=1:committed,2:committed,5:bind-java.sql.SQLException,3:committed,4:committed|rows=1:1:null:NULL:,2:1:null:NULL:,3:0:blob:0:,4:0:blob:2:1234|reader=3.46.1|native=3.53.4|driver=3.53.4.1-SNAPSHOT|platform=Linux/amd64|db=U1FMaXRlIGZvcm1hdCAzABAAAQEAQCAgAAAABQAAAAIAAAAAAAA",
+        "pins fix nonnull {'return': 'bind=3:committed,4:committed|rows=3:0:blob:0:,4:0:blob:2:1234|reader=3.46.1|native=3.53.4|driver=3.53.4.1-SNAPSHOT|platform=Linux/amd64|db=U1FMaXRlIGZvcm1hdCAzABAAAQEAQCAgAAAAAwAAAAIAAAAAAAAAAAAAAAEAAAAEAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAC6V"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/execution.json",
+      "change": "added",
+      "bytes": 47598,
+      "sha256": "9f510cb3442ab9d33db72a69df88a85280c1bea47a65d8ae66b98379a42637de",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/observations.json",
+      "change": "added",
+      "bytes": 45930,
+      "sha256": "b0dce83dc31950462cf310783fb8baf963d426da4774928e7f9e861b5c93b8b4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/runtime.json",
+      "change": "added",
+      "bytes": 924,
+      "sha256": "58175fd339e296a00e00b7a01e748a898d672ce87b45b5bfd9f463b2770de14b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T20:45:23+00:00",
+    "applied": [
+      "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/execution.json",
+      "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/observations.json",
+      "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "883ab895d091a510e2bedbf4c9a5e31532f7eafd13fc0d4f44e2a94eb5ee76f6",
+    "disk": {
+      "resultBytes": 196608,
+      "retainedBytes": 17911808
+    }
+  },
+  "attempt": {
+    "id": "20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be.001.79ae9b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/001-79ae9b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/001-79ae9b/readiness/9c0c35dfd65ae695",
+      "env": "GJC10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/001-79ae9b/readiness/9c0c35dfd65ae695/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/001-79ae9b/readiness/9c0c35dfd65ae695/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/001-79ae9b/readiness/9c0c35dfd65ae695/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "00b9ec2d8c4223b96eae63df64092eed1694bf7fdb4442e0f27498b0078fc62b",
+      "receiptAt": "2026-12-03T18:15:33+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/sqlite-jdbc.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-173555-resolve-9c0c35dfd65a-sqlite-jdbc-1486-bu",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 15.6,
+  "declared": [
+    {
+      "path": "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be.001.79ae9b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1341.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 59.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 42.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 64.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 42.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T204320Z-521896032711bd6d",
+      "outputs": "20261203T204320Z-58671917d370afaa",
+      "diff": "20261203T204320Z-605421500aa2ae54"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 788600815616,
+    "peakBytes": 2869125120,
+    "endBytes": 2733817856,
+    "retainedBytes": 17895424,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

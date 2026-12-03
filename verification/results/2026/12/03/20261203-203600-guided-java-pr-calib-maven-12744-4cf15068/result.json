@@ -1,0 +1,277 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-203600-guided-java-pr-calib-maven-12744-4cf15068",
+  "title": "Observe maven-12744 on its original prepared artifacts",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 9.7s, peak 176.4 MiB (estimated 8m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068.json",
+    "sha256": "8f7a1816501233b299537feaf465019a45525d1b2ccc23d291035812b78068a3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-203600-guided-java-pr-calib-maven-12744-4cf15068",
+      "title": "Observe maven-12744 on its original prepared artifacts",
+      "description": "Emit the non-POM project's consumer POM on both pins, parse it independently, then use a pinned Maven 3 consumer to resolve distinguishable local dependencies. One plain packaging match, one nonmatch and one packaging-plus-JDK match with local sentinel dependencies.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "original-jvm",
+          "source:provenance"
+        ]
+      },
+      "case": "pr-maven-12744-97b6a5ef03d4",
+      "batch": {
+        "id": "guided-java-pr-calibration-10-observers",
+        "row": "maven-12744",
+        "work": "4cf15068bd4e6243bad31b7000695c8ecadddf6da9620721874835ee5cf6ae98"
+      },
+      "submitted": {
+        "at": "2026-12-03T20:36:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "8m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Read both original deployments and their independent controls",
+          "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a 58ffeef6a53ea7cfdc0829df887ab97c50aec85dba01ebd502c190c252c34da0",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements"
+      ]
+    }
+  },
+  "sourceCommit": "153dd226647930921b071761f577a1c8dc31987e",
+  "startedAt": "2026-12-03T20:43:03+00:00",
+  "finishedAt": "2026-12-03T20:43:35+00:00",
+  "wallSeconds": 32.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2167743,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "46b20b945908e5b593151e55595c89918d97b7db",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1920.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 480.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 184971264,
+    "wallSeconds": 9.7,
+    "cpuSeconds": 18.1,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Read both original deployments and their independent controls",
+      "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a 58ffeef6a53ea7cfdc0829df887ab97c50aec85dba01ebd502c190c252c34da0",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1920.0,
+      "cancelled": false,
+      "wallSeconds": 9.672,
+      "cpuSeconds": 18.124,
+      "cpuThrottledSeconds": 2.631,
+      "peakMemoryBytes": 184971264,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-read-both-original-deployments.log",
+        "lines": 2,
+        "bytes": 170,
+        "sha256": "23e9b943ad45c71b9ab33df9c9e42c27c02333a409eec411bed28350bfd88451",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)",
+        "[('parent', 'observed'), ('fix', 'observed')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json",
+      "change": "added",
+      "bytes": 35036,
+      "sha256": "84294c2746769ad7335869d075835b02e81508f99280e161361ae13a0944366a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T20:45:23+00:00",
+    "applied": [
+      "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0380a59bf37b5cc18b81738712e9150ff9554f661b07eda5c76f3b0cd18d135d",
+    "disk": {
+      "resultBytes": 61440,
+      "retainedBytes": 151552
+    }
+  },
+  "attempt": {
+    "id": "20261203-203600-guided-java-pr-calib-maven-12744-4cf15068.001.ac9936",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/001-ac9936",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 21.4,
+  "declared": [
+    {
+      "path": "verification/projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-203600-guided-java-pr-calib-maven-12744-4cf15068.001.ac9936"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 423.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 32.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 9.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 18.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 9.7
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T204335Z-2441193f0d5cafea",
+      "outputs": "20261203T204335Z-2922526140979b4e",
+      "diff": "20261203T204335Z-3250057faf26d5f2"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 786787983360,
+    "peakBytes": 2715639808,
+    "endBytes": 2715639808,
+    "retainedBytes": 139264,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

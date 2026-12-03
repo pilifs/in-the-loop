@@ -1,0 +1,276 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43",
+  "title": "Observe arrow-java-1459 on its original prepared artifacts",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2.8s, peak 113.0 MiB (estimated 8m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43.json",
+    "sha256": "47a1c5748b9181cf06e8370f6231fbe965819c1204353e2201bf11b01f57f764",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43",
+      "title": "Observe arrow-java-1459 on its original prepared artifacts",
+      "description": "Read the recorded upstream binder tests at each pin and the named allocator/statement observations they assert. Recorded individual failed handoffs and a successful control in an isolated child allocator.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "original-jvm",
+          "source:provenance"
+        ]
+      },
+      "case": "pr-arrow-java-1459-3785d51e9992",
+      "batch": {
+        "id": "guided-java-pr-calibration-10-observers",
+        "row": "arrow-java-1459",
+        "work": "4be5ba4311fe4d989c1cd618e0ec5d83afc9bce734d97c9f17b18b179bffa4a3"
+      },
+      "submitted": {
+        "at": "2026-12-03T20:36:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "8m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Read both original deployments and their independent controls",
+          "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670 7b2330bc214d38df52e4a084ac16887cfc044c446dc7facd8c044d22d119897b",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/measurements"
+      ]
+    }
+  },
+  "sourceCommit": "153dd226647930921b071761f577a1c8dc31987e",
+  "startedAt": "2026-12-03T20:43:03+00:00",
+  "finishedAt": "2026-12-03T20:43:28+00:00",
+  "wallSeconds": 25.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2167743,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "46b20b945908e5b593151e55595c89918d97b7db",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1920.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 480.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 118476800,
+    "wallSeconds": 2.8,
+    "cpuSeconds": 5.1,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Read both original deployments and their independent controls",
+      "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670 7b2330bc214d38df52e4a084ac16887cfc044c446dc7facd8c044d22d119897b",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1920.0,
+      "cancelled": false,
+      "wallSeconds": 2.812,
+      "cpuSeconds": 5.058,
+      "cpuThrottledSeconds": 0.514,
+      "peakMemoryBytes": 118476800,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-read-both-original-deployments.log",
+        "lines": 1,
+        "bytes": 46,
+        "sha256": "a5370c83b8b7a8cb62e5f244215f1185ba54d8a61dffd3a6c17c29d71b8871a0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[('parent', 'observed'), ('fix', 'observed')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/measurements/20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43/result.json",
+      "change": "added",
+      "bytes": 25054,
+      "sha256": "e29ec14a8516cb4823d635b03c8a339d2d5e55a47b2c94da29840b5aad808adc",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T20:45:23+00:00",
+    "applied": [
+      "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/measurements/20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "bc9ea5f936b2ccbbe537750517868ffc6f1980421711543ae5a8b7345e882785",
+    "disk": {
+      "resultBytes": 53248,
+      "retainedBytes": 135168
+    }
+  },
+  "attempt": {
+    "id": "20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43.001.745927",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43/001-745927",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 21.5,
+  "declared": [
+    {
+      "path": "verification/projects/apache/arrow-java/1459/1ba29db6142f94329e3db8367b1e3fd4e48b6f30-1c571606649af3065d3352a8499d7ab811ac9670/measurements",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-203600-guided-java-pr-calib-arrow-java-1459-4be5ba43.001.745927"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 423.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 25.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 5.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 2.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T204328Z-37757441dc6c89c8",
+      "outputs": "20261203T204328Z-4076306747e4b48d",
+      "diff": "20261203T204328Z-43058154c6c16bdd"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 786788040704,
+    "peakBytes": 2715607040,
+    "endBytes": 2715607040,
+    "retainedBytes": 122880,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

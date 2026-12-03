@@ -1,0 +1,276 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-203600-guided-java-pr-calib-xtable-906-87e34054",
+  "title": "Observe xtable-906 on its original prepared artifacts",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.0s, peak 519.7 MiB (estimated 8m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-203600-guided-java-pr-calib-xtable-906-87e34054.json",
+    "sha256": "f883a562c166f7c94fb5520b054b0c1ccd1ba0a8d3fbe17fc5a864d55ab9e0fb",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-203600-guided-java-pr-calib-xtable-906-87e34054",
+      "title": "Observe xtable-906 on its original prepared artifacts",
+      "description": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites. The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "original-jvm",
+          "source:provenance"
+        ]
+      },
+      "case": "pr-incubator-xtabl-906-3d43e269b280",
+      "batch": {
+        "id": "guided-java-pr-calibration-10-observers",
+        "row": "xtable-906",
+        "work": "87e34054807f4d310122a040199c17659d80e064064de99b89319e1aea4e4ea4"
+      },
+      "submitted": {
+        "at": "2026-12-03T20:36:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "8m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Read both original deployments and their independent controls",
+          "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7 958bffc783831c4e261e43625419757f7d9ea6a2005611b07579d82a726a3928",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements"
+      ]
+    }
+  },
+  "sourceCommit": "153dd226647930921b071761f577a1c8dc31987e",
+  "startedAt": "2026-12-03T20:43:54+00:00",
+  "finishedAt": "2026-12-03T20:44:27+00:00",
+  "wallSeconds": 33.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2167743,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "46b20b945908e5b593151e55595c89918d97b7db",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1920.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 480.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 544948224,
+    "wallSeconds": 6.0,
+    "cpuSeconds": 7.2,
+    "memoryOfEstimate": 0.13,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Read both original deployments and their independent controls",
+      "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7 958bffc783831c4e261e43625419757f7d9ea6a2005611b07579d82a726a3928",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1920.0,
+      "cancelled": false,
+      "wallSeconds": 6.044,
+      "cpuSeconds": 7.203,
+      "cpuThrottledSeconds": 0.302,
+      "peakMemoryBytes": 544948224,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-read-both-original-deployments.log",
+        "lines": 1,
+        "bytes": 46,
+        "sha256": "a5370c83b8b7a8cb62e5f244215f1185ba54d8a61dffd3a6c17c29d71b8871a0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[('parent', 'observed'), ('fix', 'observed')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json",
+      "change": "added",
+      "bytes": 14766,
+      "sha256": "5473f19fab7fd232738dc34b06900bc5000def58dffb88efd673050b18840a17",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T20:45:23+00:00",
+    "applied": [
+      "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "824c83ec1bf12209f342b86e679fd5b92fc3a42ca9a89318dcae9ee569f69b63",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 110592
+    }
+  },
+  "attempt": {
+    "id": "20261203-203600-guided-java-pr-calib-xtable-906-87e34054.001.f79c22",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-203600-guided-java-pr-calib-xtable-906-87e34054/001-f79c22",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 26.6,
+  "declared": [
+    {
+      "path": "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/measurements",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-203600-guided-java-pr-calib-xtable-906-87e34054.001.f79c22"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 474.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 33.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 26.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 6.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T204427Z-050935cb1a4c8c1b",
+      "outputs": "20261203T204427Z-09579779577e94e2",
+      "diff": "20261203T204427Z-1289224e7f05a347"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 784256442368,
+    "peakBytes": 2715553792,
+    "endBytes": 2715553792,
+    "retainedBytes": 98304,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
