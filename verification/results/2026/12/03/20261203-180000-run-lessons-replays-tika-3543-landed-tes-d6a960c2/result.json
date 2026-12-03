@@ -1,0 +1,704 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2",
+  "title": "tika-3543: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 4m44s, peak 3.8 GiB (estimated 1h30m, 8.0 GiB); 5 output file(s) changed",
+  "attention": [
+    "step 1 (fix) was held back 2m05s by its 4-CPU quota in 1m38s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 2 (parent) was held back 2m34s by its 4-CPU quota in 1m34s: it would run faster with more CPUs (a JVM needs 2)",
+    "step 3 (transplant) was held back 1m39s by its 4-CPU quota in 1m31s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2.json",
+    "sha256": "cda526fcc6e2d490f1c6fd66f27705f5e91f7d3ee66669336453dfc1e937c800",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2",
+      "title": "tika-3543: landed-tests on the prepared inputs",
+      "description": "A task of the setup run-lessons-replays (request verification/setups/run-lessons-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "run-lessons-replays"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "tika-3543",
+      "batch": {
+        "id": "run-lessons-replays",
+        "row": "tika-3543-landed-tests",
+        "work": "d6a960c2e1004f6cab50dfd71ead2f4cf169eb696eb7676b6d38a9fb0a01206e"
+      },
+      "submitted": {
+        "by": "the domain agent of the run in-the-loop-run-lessons-fast-follow (the acceptance replays of its brief, llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief.md)",
+        "at": "2026-12-03T18:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json fix verification/setups/run-lessons-replays/out/tika-3543/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json parent verification/setups/run-lessons-replays/out/tika-3543/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json transplant verification/setups/run-lessons-replays/out/tika-3543/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-fix.json",
+        "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/artifacts-fix.json",
+        "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-parent.json",
+        "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/artifacts-parent.json",
+        "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "840443caeb7f49f1d7c3fb7b404bb558eac33ec0",
+  "startedAt": "2026-12-03T15:52:30+00:00",
+  "finishedAt": "2026-12-03T15:57:33+00:00",
+  "wallSeconds": 303.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2053695,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 4080046080,
+    "wallSeconds": 284.7,
+    "cpuSeconds": 622.9,
+    "memoryOfEstimate": 0.47,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json fix verification/setups/run-lessons-replays/out/tika-3543/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 98.447,
+      "cpuSeconds": 214.213,
+      "cpuThrottledSeconds": 125.91,
+      "peakMemoryBytes": 4080046080,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 4220,
+        "bytes": 442658,
+        "sha256": "09b6a3bafff8ccd3f09921d8b376c92a12b504829a68ab57c058b2d71faef621",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Apache Tika text parser module ..................... SUCCESS [  0.764 s]",
+        "[INFO] Apache Tika html parser module ..................... SUCCESS [  0.592 s]",
+        "[INFO] Apache Tika XML parser module ...................... SUCCESS [  0.389 s]",
+        "[INFO] Apache Tika XMP commons ............................ SUCCESS [  0.374 s]",
+        "[INFO] Apache Tika image parser module .................... SUCCESS [  1.251 s]",
+        "[INFO] Apache Tika OCR parser module ...................... SUCCESS [  0.681 s]",
+        "[INFO] Apache Tika mail parser module ..................... SUCCESS [  0.701 s]",
+        "[INFO] Apache Tika Microsoft parser module ................ SUCCESS [  5.131 s]",
+        "[INFO] Apache Tika cad parser module ...................... SUCCESS [  0.731 s]",
+        "[INFO] Apache Tika code parser module ..................... SUCCESS [  1.117 s]",
+        "[INFO] Apache Tika crypto parser module ................... SUCCESS [  0.405 s]",
+        "[INFO] Apache Tika digest commons ......................... SUCCESS [  0.297 s]",
+        "[INFO] Apache Tika font parser module ..................... SUCCESS [  0.590 s]",
+        "[INFO] Apache Tika miscellaneous office format parser module SUCCESS [  0.936 s]",
+        "[INFO] Apache Tika news parser module ..................... SUCCESS [  0.665 s]",
+        "[INFO] Apache Tika PDF parser module ...................... SUCCESS [  1.087 s]",
+        "[INFO] Apache Tika package parser module .................. SUCCESS [  3.951 s]",
+        "[INFO] Apache Tika WARC parser module ..................... SUCCESS [  0.364 s]",
+        "[INFO] Apache Tika standard parser package ................ SUCCESS [  0.388 s]",
+        "[INFO] Apache Tika juniversalchardet encoding detector .... SUCCESS [  0.253 s]",
+        "[INFO] Apache Tika ICU4J encoding detector (vendored) ..... SUCCESS [  0.257 s]",
+        "[INFO] Apache Tika handlers ............................... SUCCESS [  0.050 s]",
+        "[INFO] tika-handler-boilerpipe ............................ SUCCESS [  0.312 s]",
+        "[INFO] Apache Tika language detection ..................... SUCCESS [  0.066 s]",
+        "[INFO] Apache Tika langdetect (charsoup core — no Tika dependencies) SUCCESS [  0.444 s]",
+        "[INFO] Apache Tika langdetect test commons ................ SUCCESS [  0.178 s]",
+        "[INFO] Apache Tika OpenNLP langdetect ..................... SUCCESS [  1.176 s]",
+        "[INFO] Apache Tika Optimaize langdetect ................... SUCCESS [  0.434 s]",
+        "[INFO] Apache Tika langdetect (built-in charsoup) ......... SUCCESS [  1.240 s]",
+        "[INFO] Apache Tika standard parser integration tests ...... SUCCESS [ 16.910 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:26 min",
+        "[INFO] Finished at: 2026-12-03T15:54:24Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"tika-3543\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {",
+        "binding control on tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector$CloseShieldZipFileZipEntrySource.class changed it is not bound",
+        "7 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 5,
+          "suites": [
+            "org.apache.tika.detect.TestContainerAwareDetector",
+            "org.apache.tika.mime.MimeTypesReaderTest",
+            "org.apache.tika.parser.pkg.ZipParserTest",
+            "org.apache.tika.utils.XmlSecurityContractTest"
+          ],
+          "executed": 78,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 5,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json parent verification/setups/run-lessons-replays/out/tika-3543/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 94.544,
+      "cpuSeconds": 208.924,
+      "cpuThrottledSeconds": 154.873,
+      "peakMemoryBytes": 2513846272,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 4220,
+        "bytes": 444301,
+        "sha256": "614991ad45a5f51b7ae690013b77ed140da72ce0473aa62ea43cc68847cd2965",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Apache Tika text parser module ..................... SUCCESS [  0.709 s]",
+        "[INFO] Apache Tika html parser module ..................... SUCCESS [  0.520 s]",
+        "[INFO] Apache Tika XML parser module ...................... SUCCESS [  0.261 s]",
+        "[INFO] Apache Tika XMP commons ............................ SUCCESS [  0.293 s]",
+        "[INFO] Apache Tika image parser module .................... SUCCESS [  1.027 s]",
+        "[INFO] Apache Tika OCR parser module ...................... SUCCESS [  0.419 s]",
+        "[INFO] Apache Tika mail parser module ..................... SUCCESS [  0.747 s]",
+        "[INFO] Apache Tika Microsoft parser module ................ SUCCESS [  4.306 s]",
+        "[INFO] Apache Tika cad parser module ...................... SUCCESS [  0.728 s]",
+        "[INFO] Apache Tika code parser module ..................... SUCCESS [  0.898 s]",
+        "[INFO] Apache Tika crypto parser module ................... SUCCESS [  0.289 s]",
+        "[INFO] Apache Tika digest commons ......................... SUCCESS [  0.258 s]",
+        "[INFO] Apache Tika font parser module ..................... SUCCESS [  0.711 s]",
+        "[INFO] Apache Tika miscellaneous office format parser module SUCCESS [  0.798 s]",
+        "[INFO] Apache Tika news parser module ..................... SUCCESS [  0.556 s]",
+        "[INFO] Apache Tika PDF parser module ...................... SUCCESS [  1.102 s]",
+        "[INFO] Apache Tika package parser module .................. SUCCESS [  3.163 s]",
+        "[INFO] Apache Tika WARC parser module ..................... SUCCESS [  0.422 s]",
+        "[INFO] Apache Tika standard parser package ................ SUCCESS [  0.376 s]",
+        "[INFO] Apache Tika juniversalchardet encoding detector .... SUCCESS [  0.230 s]",
+        "[INFO] Apache Tika ICU4J encoding detector (vendored) ..... SUCCESS [  0.209 s]",
+        "[INFO] Apache Tika handlers ............................... SUCCESS [  0.051 s]",
+        "[INFO] tika-handler-boilerpipe ............................ SUCCESS [  0.233 s]",
+        "[INFO] Apache Tika language detection ..................... SUCCESS [  0.103 s]",
+        "[INFO] Apache Tika langdetect (charsoup core — no Tika dependencies) SUCCESS [  0.360 s]",
+        "[INFO] Apache Tika langdetect test commons ................ SUCCESS [  0.079 s]",
+        "[INFO] Apache Tika OpenNLP langdetect ..................... SUCCESS [  0.796 s]",
+        "[INFO] Apache Tika Optimaize langdetect ................... SUCCESS [  0.423 s]",
+        "[INFO] Apache Tika langdetect (built-in charsoup) ......... SUCCESS [  1.212 s]",
+        "[INFO] Apache Tika standard parser integration tests ...... SUCCESS [ 17.682 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:22 min",
+        "[INFO] Finished at: 2026-12-03T15:55:59Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"tika-3543\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {",
+        "binding control on tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector$CloseShieldZipFileZipEntrySource.class changed it is not bound",
+        "7 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays/cases/tika-3543.json transplant verification/setups/run-lessons-replays/out/tika-3543/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 91.669,
+      "cpuSeconds": 199.745,
+      "cpuThrottledSeconds": 99.783,
+      "peakMemoryBytes": 2659446784,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 4098,
+        "bytes": 426333,
+        "sha256": "2122e30e2a8d1a02b9b7622f0541c731dc400d83be55c69e509ec500a298b059",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Apache Tika ML charset encoding detector ........... SUCCESS [  0.398 s]",
+        "[INFO] Apache Tika ML junk detector — runtime and training tools SUCCESS [  0.427 s]",
+        "[INFO] Apache Tika text parser module ..................... SUCCESS [  0.592 s]",
+        "[INFO] Apache Tika html parser module ..................... SUCCESS [  0.504 s]",
+        "[INFO] Apache Tika XML parser module ...................... SUCCESS [  0.290 s]",
+        "[INFO] Apache Tika XMP commons ............................ SUCCESS [  0.303 s]",
+        "[INFO] Apache Tika image parser module .................... SUCCESS [  1.056 s]",
+        "[INFO] Apache Tika OCR parser module ...................... SUCCESS [  0.565 s]",
+        "[INFO] Apache Tika mail parser module ..................... SUCCESS [  0.621 s]",
+        "[INFO] Apache Tika Microsoft parser module ................ SUCCESS [  4.393 s]",
+        "[INFO] Apache Tika cad parser module ...................... SUCCESS [  0.566 s]",
+        "[INFO] Apache Tika code parser module ..................... SUCCESS [  0.978 s]",
+        "[INFO] Apache Tika crypto parser module ................... SUCCESS [  0.303 s]",
+        "[INFO] Apache Tika digest commons ......................... SUCCESS [  0.186 s]",
+        "[INFO] Apache Tika font parser module ..................... SUCCESS [  0.559 s]",
+        "[INFO] Apache Tika miscellaneous office format parser module SUCCESS [  0.821 s]",
+        "[INFO] Apache Tika news parser module ..................... SUCCESS [  0.622 s]",
+        "[INFO] Apache Tika PDF parser module ...................... SUCCESS [  0.962 s]",
+        "[INFO] Apache Tika package parser module .................. SUCCESS [  3.332 s]",
+        "[INFO] Apache Tika WARC parser module ..................... SUCCESS [  0.348 s]",
+        "[INFO] Apache Tika standard parser package ................ SUCCESS [  0.350 s]",
+        "[INFO] Apache Tika juniversalchardet encoding detector .... SUCCESS [  0.301 s]",
+        "[INFO] Apache Tika ICU4J encoding detector (vendored) ..... SUCCESS [  0.300 s]",
+        "[INFO] Apache Tika handlers ............................... SUCCESS [  0.040 s]",
+        "[INFO] tika-handler-boilerpipe ............................ SUCCESS [  0.208 s]",
+        "[INFO] Apache Tika language detection ..................... SUCCESS [  0.041 s]",
+        "[INFO] Apache Tika langdetect (charsoup core — no Tika dependencies) SUCCESS [  0.332 s]",
+        "[INFO] Apache Tika langdetect test commons ................ SUCCESS [  0.095 s]",
+        "[INFO] Apache Tika OpenNLP langdetect ..................... SUCCESS [  0.828 s]",
+        "[INFO] Apache Tika Optimaize langdetect ................... SUCCESS [  0.410 s]",
+        "[INFO] Apache Tika langdetect (built-in charsoup) ......... SUCCESS [  1.520 s]",
+        "[INFO] Apache Tika standard parser integration tests ...... SUCCESS [ 16.578 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:19 min",
+        "[INFO] Finished at: 2026-12-03T15:57:31Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"tika-3543\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1252,
+      "sha256": "1546d636c39c3f29d01bdeb7af16cba0ee2e237d14d546a6781664cbb0f759af",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 106000,
+      "sha256": "6edb93725f9a25d376a07cbc044fdeab9a48b42c83aa23cbf37731fbd87f9556",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1299,
+      "sha256": "886bbc8b6381cbe20c2b3bafa6cd675bb072dbcab5e571b738323c2b06dceae1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 106003,
+      "sha256": "f37eca45df8b9d34b699fc8c8a9eeab47ed60d0df8ab4770d671b3ceb9164047",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 930,
+      "sha256": "65ca08c47fa7716e94b115f08bcc2fd26b3ac4d5abb4192f41d18c1ff6ac1dc4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T16:07:20+00:00",
+    "applied": [
+      "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-fix.json",
+      "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/artifacts-fix.json",
+      "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-parent.json",
+      "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/artifacts-parent.json",
+      "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c2c6f282d8d08c3ccf1d1535633560f4d4a20615d49c081b2c253d7993c9e216",
+    "disk": {
+      "resultBytes": 1585152,
+      "retainedBytes": 26611712
+    }
+  },
+  "attempt": {
+    "id": "20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2.001.1e7dac",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2/001-1e7dac",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "470f5f21582eeaf01c7ecbd1ed30fc259dccfef42455f158279e1a58bfd6ca48",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2/001-1e7dac/readiness/470f5f21582eeaf0",
+      "env": "RLR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2/001-1e7dac/readiness/470f5f21582eeaf0/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2/001-1e7dac/readiness/470f5f21582eeaf0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2/001-1e7dac/readiness/470f5f21582eeaf0/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "9ddbd8dc5055a8076db15ead04f6d7f8f3b3be951d55762da8c535b518d32ada",
+      "receiptAt": "2026-12-03T15:52:13+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/tika.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-154444-resolve-470f5f21582e-tika-3543-build-the",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 15.9,
+  "declared": [
+    {
+      "path": "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2.001.1e7dac"
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2.001.1e7dac"
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2.001.1e7dac"
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2.001.1e7dac"
+    },
+    {
+      "path": "verification/setups/run-lessons-replays/out/tika-3543/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-180000-run-lessons-replays-tika-3543-landed-tes-d6a960c2.001.1e7dac"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 303.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 284.7,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 622.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 284.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T155733Z-4449627d8c355a7b",
+      "outputs": "20261203T155733Z-483748a5f5d9ea56",
+      "diff": "20261203T155733Z-5065034d3f3a4c7d"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 823065997312,
+    "peakBytes": 3806375936,
+    "endBytes": 2696462336,
+    "retainedBytes": 26578944,
+    "samples": 18,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
