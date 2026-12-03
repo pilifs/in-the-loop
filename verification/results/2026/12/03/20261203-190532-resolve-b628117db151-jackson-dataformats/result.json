@@ -1,0 +1,325 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-190532-resolve-b628117db151-jackson-dataformats",
+  "title": "Resolve readiness b628117db151: jackson-dataformats-binary-905: the changed module from its exact pinned sources, at the fix and at the parent (tools.jackson:jackson-base:3.4.0-SNAPSHOT has gone)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 28.1s, peak 463.3 MiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-190532-resolve-b628117db151-jackson-dataformats.json",
+    "sha256": "b6190dc47966621b32731f82a6c023986b93a96e504a6a77e540b32c0b2ec33b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-190532-resolve-b628117db151-jackson-dataformats",
+      "title": "Resolve readiness b628117db151: jackson-dataformats-binary-905: the changed module from its exact pinned sources, at the fix and at the parent (tools.jackson:jackson-base:3.4.0-SNAPSHOT has gone)",
+      "description": "Makes the operation in verification/readiness/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-jackson-dataformats-b59bac1c.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-170600-guided-java-pr-calib-jackson-dataformats-b59bac1c"
+        ],
+        "paths": [
+          "verification/readiness/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "jackson-dataformats-binary-905",
+      "submitted": {
+        "at": "2026-12-03T19:05:32+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "1a5bb94d2451ad29483a2ac95a2b7e868bb76a67"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json --receipt verification/readiness/receipts/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "1a5bb94d2451ad29483a2ac95a2b7e868bb76a67",
+  "startedAt": "2026-12-03T19:08:52+00:00",
+  "finishedAt": "2026-12-03T19:09:31+00:00",
+  "wallSeconds": 39.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 934525,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "018de676b1dce20ccc33f71ffbe56678e9f324da",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 485830656,
+    "wallSeconds": 28.1,
+    "cpuSeconds": 40.2,
+    "memoryOfEstimate": 0.11,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json --receipt verification/readiness/receipts/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 28.116,
+      "cpuSeconds": 40.225,
+      "cpuThrottledSeconds": 8.496,
+      "peakMemoryBytes": 485830656,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 529,
+        "sha256": "454375840a38108ea4b7e8dd6f488489feaab719e08e5a2a8e9f4f96fa1f36ea",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness b628117db151: failed after 1 fetch run(s) and 1 round(s), 228 file(s) fetched; round 1 failed and asked for nothing a repository of the operation could still bring; withheld at the consumer stage (undiagnosed): step source-fix exited 1 offline and named nothing it lacks: f, boolean state) "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json",
+      "change": "added",
+      "bytes": 130396,
+      "sha256": "81bbe6ec03c0190d070483d2d7a19cb16f643fed0d6c027ad25dbdd3c5790039",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T19:11:56+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "c584e1ea34d2fa1a346e3e4c6fd7f75c4b29c1aa980d332091f74327c4f2dc90",
+    "disk": {
+      "resultBytes": 307200,
+      "retainedBytes": 323584
+    }
+  },
+  "attempt": {
+    "id": "20261203-190532-resolve-b628117db151-jackson-dataformats.001.6d6d3a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-190532-resolve-b628117db151-jackson-dataformats/001-6d6d3a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.2,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-190532-resolve-b628117db151-jackson-dataformats.001.6d6d3a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 200.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 39.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 28.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 40.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 28.1
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step source-fix exited 1 offline and named nothing it lacks: f, boolean state) ^ symbol: class JsonParser location: class AvroParser 100 errors only showing the first 100 errors, of 2097 total; use -Xmaxerrs if you would like to see more build-exit=1 81 source file(s), 0 generated; changed classes found: 0",
+        "level": "builds",
+        "rounds": 1,
+        "fetch": {
+          "files": 228,
+          "bytes": 22741075,
+          "seconds": 0.27,
+          "reused": 228,
+          "reusedBytes": 22741075,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 359,
+            "outside": 131
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T190931Z-6343794620da6ad3",
+      "outputs": "20261203T190931Z-658426da4c7d43de",
+      "diff": "20261203T190931Z-679248aa37124d45",
+      "workdir": "20261203T190938Z-16802396afb0c7e2"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-190532-resolve-b628117db151-jackson-dataformats/001-6d6d3a/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 796159143936,
+    "peakBytes": 2845069312,
+    "endBytes": 2715738112,
+    "retainedBytes": 2709147648,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
