@@ -1,0 +1,70 @@
+case=caffeine-2010 step=fix revision=e3fad04bc635340ffc00b328449e88a0c6bdaa4b tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-11.0.33-10=11.0.33+10, jdk-25.0.5-8-LTS=25.0.5+8-LTS, jdk-temurin-26=26.0.2.1+1; the build runs on jdk-temurin-26
+main modules: jcache; landed test classes at this pin: com.github.benmanes.caffeine.jcache.CacheProxyTest
+profile setting this-case: applied
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db/001-75edc8/work/verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/.build-caffeine-2010-fix-npghi_bd/gradle-dist-9.7.1/gradle-9.7.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db/001-75edc8/readiness/24eb54c71d473a73/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db/001-75edc8/work/verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/.build-caffeine-2010-fix-npghi_bd/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem,/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db/001-75edc8/work/verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/.build-caffeine-2010-fix-npghi_bd/jdks/jdk-temurin-26.tar.gz/jdk-26.0.2.1+1 -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db/001-75edc8/work/verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/.build-caffeine-2010-fix-npghi_bd/mavenlocal-empty -Plint=false -x downloadCaffeine --continue :jcache:test --tests com.github.benmanes.caffeine.jcache.CacheProxyTest :jcache:jar
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :plugins:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:generateExternalPluginSpecBuilders
+> Task :plugins:extractPrecompiledScriptPluginPlugins
+> Task :plugins:generateScriptPluginAdapters
+> Task :plugins:pluginDescriptors
+> Task :plugins:processResources
+> Task :plugins:compilePluginsBlocks
+> Task :plugins:generatePrecompiledScriptPluginAccessors
+> Task :plugins:compileKotlin
+> Task :plugins:compileJava NO-SOURCE
+> Task :plugins:classes
+> Task :plugins:jar
+> Task :jcache:processResources
+> Task :jcache:compileTestResourcesJava NO-SOURCE
+> Task :jcache:processTestResourcesResources
+> Task :jcache:testResourcesClasses
+> Task :jcache:testResourcesJar
+> Task :jcache:processTestResources
+> Task :caffeine:compileJavaPoetJava
+> Task :caffeine:processJavaPoetResources
+> Task :caffeine:javaPoetClasses
+> Task :caffeine:generateLocalCaches
+> Task :caffeine:generateNodes
+> Task :caffeine:compileJava
+> Task :caffeine:processResources NO-SOURCE
+> Task :caffeine:classes
+> Task :jcache:compileJava
+> Task :jcache:classes
+> Task :caffeine:compileCodeGenJava
+> Task :caffeine:processCodeGenResources NO-SOURCE
+> Task :caffeine:codeGenClasses
+> Task :caffeine:jar
+> Task :jcache:compileTestJava
+> Task :jcache:jar
+> Task :jcache:testClasses
+> Task :jcache:test
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db/001-75edc8/work/verification/setups/verification-intake-fast-follow-10/out/caffeine-2010/landed-tests/.build-caffeine-2010-fix-npghi_bd/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m
+24 actionable tasks: 24 executed
+build-exit=0
+{"buildExit": 0, "case": "caffeine-2010", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-temurin-26", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}, "jdk-temurin-26": {"feature": 26, "implementor": "Eclipse Adoptium", "version": "26.0.2.1+1"}}, "profile": [{"applied": true, "id": "this-case"}]}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com.github.benmanes.caffeine.jcache.CacheProxyTest"], "reports": 1, "revision": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b", "skipped": 0, "step": "fix", "tests": 103}
+binding control on jcache-3.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/jcache/CacheProxy$1.class changed it is not bound
+2 jar(s) kept; changed classes found: 6
