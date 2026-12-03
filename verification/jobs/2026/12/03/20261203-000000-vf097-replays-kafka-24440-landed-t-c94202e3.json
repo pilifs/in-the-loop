@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3",
+  "title": "kafka-24440: landed-tests on the prepared inputs",
+  "description": "A task of the setup vf097-replays (request verification/setups/vf097-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "vf097-replays"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "kafka-24440",
+  "batch": {
+    "id": "vf097-replays",
+    "row": "kafka-24440-landed-tests",
+    "work": "c94202e3dcdc34f270ebd1077ecfe87aa896691f8e4c1dd1fa94b55726d201d8"
+  },
+  "submitted": {
+    "by": "the domain agent of the run in-the-loop-vf097-runner-and-setup-lessons (the acceptance replays of its brief)",
+    "at": "2026-12-03T00:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json fix verification/setups/vf097-replays/out/kafka-24440/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/vf097-replays/out/kafka-24440/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json parent verification/setups/vf097-replays/out/kafka-24440/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf097-replays/cases/kafka-24440.json transplant verification/setups/vf097-replays/out/kafka-24440/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/vf097-replays/out/kafka-24440/landed-tests/tests-fix.json",
+    "verification/setups/vf097-replays/out/kafka-24440/landed-tests/artifacts-fix.json",
+    "verification/setups/vf097-replays/out/kafka-24440/landed-tests/tests-parent.json",
+    "verification/setups/vf097-replays/out/kafka-24440/landed-tests/artifacts-parent.json",
+    "verification/setups/vf097-replays/out/kafka-24440/landed-tests/tests-transplant.json"
+  ]
+}
