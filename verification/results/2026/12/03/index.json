@@ -3,6 +3,72 @@
   "shard": "2026/12/03",
   "results": [
     {
+      "id": "20261203-233346-resolve-24c022caf3cd-jackson-dataformats",
+      "title": "Resolve readiness 24c022caf3cd: jackson-dataformats-binary-905: rebuild its unreleased inputs (jackson-bom, jackson-annotations, jackson-core, jackson-databind) from their own repositories",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 47.9s, peak 519.8 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) exited 1, expected 0",
+        "this resolution fetched from https://repo.gradle.org/gradle/ (3 request(s), first https://repo.gradle.org/gradle/libs-releases/com/fasterxml/jackson/jackson-parent/2.24-SNAPSHOT/maven-metadata.xml): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "jackson-dataformats-binary-905",
+      "links": {
+        "jobs": [
+          "20261203-224500-proof-campaign-repla-jackson-dataformats-5abc9eb9"
+        ],
+        "paths": [
+          "verification/readiness/24c022caf3cda59acbfe938e374dbf915406f35f2a76e32bd8082cfbedba749a.json"
+        ]
+      },
+      "sourceCommit": "b029b2fb061d95f40da050784c991d84710afe7e",
+      "finishedAt": "2026-12-03T23:35:37+00:00",
+      "wallSeconds": 47.9,
+      "peakMemoryBytes": 545054720,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 1800.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-233346-resolve-24c022caf3cd-jackson-dataformats/result.json"
+    },
+    {
+      "id": "20261203-231110-resolve-9abbf4cc3b3b-gradle-39630-build",
+      "title": "Resolve readiness 9abbf4cc3b3b: gradle-39630: build the jars, at the fix and at the parent (the task template)",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 20m29s, peak 10.0 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) exited 1, expected 0",
+        "this resolution fetched from https://repo.gradle.org/gradle/ (60 request(s), first https://repo.gradle.org/gradle/libs-releases/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.7.11/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.7.11.jar), https://services.gradle.org/distributions-snapshots/ (3 request(s), first https://services.gradle.org/distributions-snapshots/gradle-9.9.0-20261024023353+0000-bin.zip): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "gradle-39630",
+      "links": {
+        "jobs": [
+          "20261203-224500-proof-campaign-repla-gradle-39630-landed-e0b3f60b"
+        ],
+        "paths": [
+          "verification/readiness/9abbf4cc3b3b53b80b16306cb270e414c3b3056c80e69cde56583ff6ff729a7c.json"
+        ]
+      },
+      "sourceCommit": "d8627f5e90cdfb3af93e912920376c7c7efdb03a",
+      "finishedAt": "2026-12-03T23:35:00+00:00",
+      "wallSeconds": 1229.1,
+      "peakMemoryBytes": 10723037184,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 10737418240,
+        "durationSeconds": 5400.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-231110-resolve-9abbf4cc3b3b-gradle-39630-build/result.json"
+    },
+    {
       "id": "20261203-224500-proof-campaign-repla-pin-aab3164e",
       "title": "Pin the inputs of the setup proof-campaign-replays",
       "status": "passed",
