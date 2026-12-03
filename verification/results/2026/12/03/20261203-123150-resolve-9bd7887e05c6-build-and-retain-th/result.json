@@ -1,0 +1,328 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-123150-resolve-9bd7887e05c6-build-and-retain-th",
+  "title": "Resolve readiness 9bd7887e05c6: Build and retain the original Caffeine core and JCache modules together at both revisions.",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 9m28s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) was held back 6m33s by its 4-CPU quota in 9m28s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-123150-resolve-9bd7887e05c6-build-and-retain-th.json",
+    "sha256": "4f7687c6d720ff9944379314d52919bac4c77f1cc3473fef4c1df76cef04dc66",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-123150-resolve-9bd7887e05c6-build-and-retain-th",
+      "title": "Resolve readiness 9bd7887e05c6: Build and retain the original Caffeine core and JCache modules together at both revisions.",
+      "description": "Makes the operation in verification/readiness/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-093000-verification-intake-caffeine-2010-with-c-89f44352.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-093000-verification-intake-caffeine-2010-with-c-89f44352"
+        ],
+        "paths": [
+          "verification/readiness/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "caffeine-2010",
+      "submitted": {
+        "at": "2026-12-03T12:31:50+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the verification-intake-fast-follow-10 run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "b14ee8301df63d74875ed2790522d687f679cec4"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json --receipt verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "b14ee8301df63d74875ed2790522d687f679cec4",
+  "startedAt": "2026-12-03T12:33:41+00:00",
+  "finishedAt": "2026-12-03T12:43:33+00:00",
+  "wallSeconds": 592.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2495312,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 9663676416,
+    "wallSeconds": 568.3,
+    "cpuSeconds": 1458.3,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 0.16
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json --receipt verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 568.252,
+      "cpuSeconds": 1458.255,
+      "cpuThrottledSeconds": 393.244,
+      "peakMemoryBytes": 9663676416,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 18,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 151,
+        "sha256": "85606b6eda8bbf4a928bda5a7c3107a7ea9b1300778f73538d01bcece92d0bbc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 9bd7887e05c6: ready after 1 fetch run(s) and 1 round(s), 1081 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json",
+      "change": "added",
+      "bytes": 1650004,
+      "sha256": "37c0603d84f79418d1b2ff95d65ca283b8f309f479ca972244d1080f3ed0a143",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T12:44:32+00:00",
+    "applied": [
+      "verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f88e48edfff8e623a1b4f4f610ac8a485068a9e3a5a9151d4e3a160eec206858",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 1712128
+    }
+  },
+  "attempt": {
+    "id": "20261203-123150-resolve-9bd7887e05c6-build-and-retain-th.001.c77637",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-123150-resolve-9bd7887e05c6-build-and-retain-th/001-c77637",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 23.5,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-123150-resolve-9bd7887e05c6-build-and-retain-th.001.c77637"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 111.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 592.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 23.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 568.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1458.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 568.3
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 1081,
+          "bytes": 661437954,
+          "seconds": 3.042,
+          "reused": 1080,
+          "reusedBytes": 661435316,
+          "outside": {
+            "files": 1,
+            "bytes": 2638
+          },
+          "doorAsked": {
+            "questions": 2006,
+            "outside": 902
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/aggregation/com.gradleup.nmcp.aggregation.gradle.plugin/1.6.1/com.gradleup.nmcp.aggregation.gradle.plugin-1.6.1.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/aggregation/com.gradleup.nmcp.aggregation.gradle.plugin/1.6.1/com.gradleup.nmcp.aggregation.gradle.plugin-1.6.1.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.module",
+              "to": "https://repo.maven.apache.org/maven2/com/github/nbaztec/coveralls-jacoco-gradle-plugin/1.2.20/coveralls-jacoco-gradle-plugin-1.2.20.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradleup/nmcp/com.gradleup.nmcp.gradle.plugin/1.6.1/com.gradleup.nmcp.gradle.plugin-1.6.1.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/gradleup/nmcp/com.gradleup.nmcp.gradle.plugin/1.6.1/com.gradleup.nmcp.gradle.plugin-1.6.1.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/sourceforge/pmd/pmd/7.27.0/pmd-7.27.0.jar",
+              "to": "https://repo.maven.apache.org/maven2/net/sourceforge/pmd/pmd/7.27.0/pmd-7.27.0.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "c1e187f5f6f4e0e68eb87ca627a88b8807aa15467663e9842f51414c187461c0",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T124333Z-565830a249aef952",
+      "outputs": "20261203T124333Z-599764a6ea13fbef",
+      "diff": "20261203T124333Z-615418c0f00a3a21"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 817684369408,
+    "peakBytes": 7099154432,
+    "endBytes": 6197989376,
+    "retainedBytes": 1699840,
+    "samples": 28,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
