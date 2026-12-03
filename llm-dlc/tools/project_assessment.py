@@ -156,6 +156,20 @@ def question_result(claim, subject, old_dir, directory):
     evidence = evidence_class(subject) if any(s["receipt"] for s in sides.values()) or paired else "unmeasured"
     if formal and "formal obligation" in claim["role"].lower():
         evidence = "strict bounded bytecode with JVM controls"
+        if (not paired and set(formal) == {"parent", "fix"} and
+                all(claim["sides"][s].get("targetQualification") and f["status"] in ("established", "refuted")
+                    and f.get("receipt") for s, f in formal.items()) and
+                all(formal["parent"].get(k) and formal["parent"][k] == formal["fix"].get(k)
+                    for k in ("checkedEntry", "assert", "bounds", "jdk")) and
+                formal["parent"].get("assume") == formal["fix"].get("assume")):
+            relation = "same property on both revisions"
+            verdict = "refuted" if any(f["status"] == "refuted" for f in formal.values()) else "established"
+    def first_stop(row):
+        if target := row.get("targetQualification"):
+            return target.get("firstOperation")
+        return row.get("blocker") or row.get("checkerBlocker")
+    first_operation = paired.get("firstOperation") or next((reason for row in claim["sides"].values()
+                                                            if (reason := first_stop(row))), None)
     return {"id": claim["id"], "domain": claim["domain"], "role": claim["role"], "population": population(claim),
             "statement": claim["statement"], "basis": claim["basis"], "falsifier": claim.get("falsifier"),
             "control": claim.get("control"), "subject": subject, "evidenceClass": evidence, "expectedRelation":relation,
@@ -163,8 +177,7 @@ def question_result(claim, subject, old_dir, directory):
             "expected": claim.get("expected"), "sides": sides, "verdict": verdict,
             "pairedReceipt": link(paired["receipt"]) if paired.get("receipt") else None, "formal": formal,
             "pairedFormal": paired_formal(claim, formal),
-            "firstOperation": paired.get("firstOperation") or next((r.get("blocker") or r.get("checkerBlocker")
-                                    for r in claim["sides"].values() if r.get("blocker") or r.get("checkerBlocker")), None)}
+            "firstOperation": first_operation}
 
 
 def collect(root, pair, plan, routing, view):
@@ -206,6 +219,9 @@ def collect(root, pair, plan, routing, view):
         if prior_qualified:
             q["population"] = prior_qualified[q["id"]]["population"]
             q["verdict"] = prior_qualified[q["id"]]["verdict"]
+            for side, evidence in prior_qualified[q["id"]]["sides"].items():
+                if "finiteVerdict" in evidence:
+                    q["sides"][side]["finiteVerdict"] = evidence["finiteVerdict"]
         if q["id"] in stops:
             q["priorRoutingEvidence"] = {k: q[k] for k in ("verdict", "sides", "pairedReceipt", "formal", "pairedFormal")}
             q.update(verdict="open", evidenceClass="unmeasured", firstOperation=stops[q["id"]], pairedReceipt=None,
@@ -389,6 +405,31 @@ def paired_formal(claim, formal):
             and bool(left["checkedEntry"]) and bool(left["assert"]) and bool(left["bounds"]) and bool(left["jdk"]))
 
 
+def finite_return_verdicts(claim, control):
+    """Check each side's registered return prediction against its receipt and unchanged control."""
+    from targets import public_comparison
+    if (claim["id"] == control["id"] or control["expected"]["parent"] != control["expected"]["fix"]
+            or set(claim["sides"]) != {"parent", "fix"}):
+        return {}
+    verdicts = {}
+    for side, row in claim["sides"].items():
+        expected = claim["expected"][side]
+        observed = row.get("observation")
+        if (not isinstance(expected, dict) or set(expected) not in ({"return"}, {"contains"})
+                or not isinstance(observed, dict) or set(observed) != {"return"}
+                or row["kind"] != "finite original JVM" or not row.get("receipt")):
+            return {}
+        if "contains" in expected and (not isinstance(observed["return"], str)
+                or not isinstance(expected["contains"], list) or not expected["contains"]
+                or not all(isinstance(part, str) and part for part in expected["contains"])):
+            return {}
+        agrees = public_comparison.agrees(expected, observed)
+        if row["conclusion"] != ("matched" if agrees else "unexpected difference"):
+            return {}
+        verdicts[side] = "established" if agrees else "refuted"
+    return verdicts
+
+
 def live_summary(review, routing):
     def matched_on_both(claim):
         return (set(claim["sides"]) == {"parent", "fix"} and set(claim.get("expected") or {}) == {"parent", "fix"}
@@ -409,17 +450,11 @@ def live_summary(review, routing):
                 and (claim["id"] != control["id"] or claim["role"].lower() == "control") and matched_on_both(control)):
             if matched_on_both(claim):
                 record["verdict"] = "established"
-            elif (claim["id"] != control["id"] and control["expected"]["parent"] == control["expected"]["fix"]
-                  and isinstance(expected["parent"], dict) and expected["parent"] == expected["fix"]
-                  and set(expected["parent"]) == {"return"} and set(claim["sides"]) == {"parent", "fix"}
-                  and all(row["kind"] == "finite original JVM" and row.get("receipt") and
-                          isinstance(row.get("observation"), dict) and set(row["observation"]) == {"return"}
-                          for row in claim["sides"].values())):
-                matches = {s: row["observation"] == expected[s] for s, row in claim["sides"].items()}
-                if not all(matches.values()) and all(claim["sides"][s]["conclusion"] ==
-                        ("matched" if agreed else "unexpected difference") for s, agreed in matches.items()):
-                    for s, agreed in matches.items():
-                        record["sides"][s]["finiteVerdict"] = "established" if agreed else "refuted"
+            else:
+                verdicts = finite_return_verdicts(claim, control)
+                if "refuted" in verdicts.values():
+                    for side, verdict in verdicts.items():
+                        record["sides"][side]["finiteVerdict"] = verdict
                     record["verdict"] = "refuted"
         questions.append(record)
     outcome = primary_outcome(questions, covered="covered")

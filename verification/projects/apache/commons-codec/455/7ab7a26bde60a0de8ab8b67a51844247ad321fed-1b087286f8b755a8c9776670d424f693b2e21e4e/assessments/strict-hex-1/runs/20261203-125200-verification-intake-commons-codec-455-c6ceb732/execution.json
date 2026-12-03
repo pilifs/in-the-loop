@@ -1,0 +1,106 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/commons-codec/pull/455",
+  "revisions": {
+    "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+    "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
+  },
+  "job": "20261203-125200-verification-intake-commons-codec-455-c6ceb732",
+  "planSha256": "598c6ffc03f3adcbafe82383139d84771b29f7b30fc6d5f214d9fd5d06975b5f",
+  "handoffSha256": "7926b8abfd3c73033f39db369e6aa1700258bab75a844845e3d6620f2b70bd22",
+  "rows": [
+    {
+      "claim": "formal",
+      "side": "parent",
+      "task": "short-strict-parent",
+      "kind": "caller-target",
+      "execution": "20261203T141354Z-bbf41590",
+      "receipt": "receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json",
+      "callerSha256": "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+      "callerClasses": {
+        "PublicCaller.class": "a9dab2787962166259119c1f11d787c8c291b915ff9e7e324b0c38cb930a48ca"
+      }
+    },
+    {
+      "claim": "formal",
+      "side": "fix",
+      "task": "short-strict-fix",
+      "kind": "caller-target",
+      "execution": "20261203T141356Z-c17b1a6b",
+      "receipt": "receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json",
+      "callerSha256": "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+      "callerClasses": {
+        "PublicCaller.class": "a9dab2787962166259119c1f11d787c8c291b915ff9e7e324b0c38cb930a48ca"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "uniform",
+      "empty",
+      "control",
+      "formal"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-codec-1.23.1-SNAPSHOT.jar": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+            },
+            "fix": {
+              "commons-codec-1.23.1-SNAPSHOT.jar": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b",
+        "jobReceiptSha256": "7fdfcfd07ca7ff02c6182b7480d2b2619f196874a2587cca34a71914db564e30",
+        "revisions": {
+          "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+          "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-codec-1.23.1-SNAPSHOT.jar": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+            },
+            "fix": {
+              "commons-codec-1.23.1-SNAPSHOT.jar": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b",
+        "jobReceiptSha256": "7fdfcfd07ca7ff02c6182b7480d2b2619f196874a2587cca34a71914db564e30",
+        "revisions": {
+          "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+          "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "qualificationSha256": "d04878c9738c3e552540bcb409b25b548863a1acfde0a25f21db4527e16cd053"
+}

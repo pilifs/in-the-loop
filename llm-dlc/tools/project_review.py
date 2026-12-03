@@ -507,7 +507,16 @@ def render(review):
     if review.get("previousAssessment"):
         lines += [f"[Previous assessment]({review['previousAssessment']})", ""]
     if review.get("qualifiedQuestions"):
-        lines += [f"**Primary intent — {review['primaryOutcome']}.** {review['limitation']}", "",
+        scope = review["limitation"]
+        retries = [(side, result["targetQualification"]) for claim in review["claims"]
+                   for side, result in claim["sides"].items() if result.get("targetQualification", {}).get("previousBounds")]
+        if retries:
+            proof = retries[0][1]
+            scope = (f"The strict caller target used unwind {proof['bounds']['unwind']} after the earlier attempt "
+                     f"at {proof['previousBounds']['unwind']}. "
+                     + " · ".join(f"[{side} {p['status']}]({p['receipt']})" for side, p in retries)
+                     + " · [Original plan and scope](plan.json)")
+        lines += [f"**Primary intent — {review['primaryOutcome']}.** {scope}", "",
                   "| Subject | Registered method |", "|---|---|"]
         lines += [f"| {r['subject']} | {r['method']} |" for r in review["routing"]["rows"]]
         lines += ["", "[Pinned source and consumers](routing.json)", ""]
@@ -578,6 +587,10 @@ def render(review):
                 if proof := row.get("targetQualification"):
                     message += (f" The strict native target is **{proof['status']}** under `{proof['assume']}` "
                                 f"on {proof['jdk']}. [Qualified target receipt]({proof['receipt']})")
+                    if prior := proof.get("previousBounds"):
+                        message += (f" The retry used unwind {proof['bounds']['unwind']} and array bound "
+                                    f"{proof['bounds']['maxArrayLength']}. "
+                                    f"[Earlier attempt at unwind {prior['unwind']}]({proof['previousReceipt']})")
                     if proof.get("firstOperation"):
                         message += f" First unresolved operation — {proof['firstOperation']}."
                 else:

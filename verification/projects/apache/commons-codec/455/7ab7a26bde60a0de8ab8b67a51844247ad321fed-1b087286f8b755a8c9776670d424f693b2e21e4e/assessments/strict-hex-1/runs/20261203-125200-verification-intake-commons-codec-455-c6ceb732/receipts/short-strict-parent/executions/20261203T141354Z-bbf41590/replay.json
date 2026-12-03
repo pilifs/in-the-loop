@@ -1,0 +1,42 @@
+[
+  {
+    "claimKey": "33cbf8aaf5c654f6",
+    "entry": "PublicCaller#conforms(I)Z",
+    "inputs": [
+      {
+        "name": "index",
+        "type": "int",
+        "value": 0
+      }
+    ],
+    "observations": [
+      "result",
+      "exception"
+    ],
+    "by": "jvm",
+    "reproduced": true,
+    "sides": {
+      "parent": {
+        "entryClassSha256": "a9dab2787962166259119c1f11d787c8c291b915ff9e7e324b0c38cb930a48ca",
+        "classpath": [
+          "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+          "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+        ],
+        "program": "class CandidateReplay { public static void main(String[] args) {\nint index = 0;\nif (!(index >= 0 && index <= 65792)) { System.out.println(\"outside\"); return; }\nboolean result = false;\nThrowable failure = null;\ntry { result = PublicCaller.conforms(index); } catch (Throwable t) { failure = t; }\nSystem.out.println(\"admitted\");\nSystem.out.println(failure == null && (result));\nSystem.out.println(failure == null ? Boolean.toString(result) : \"null\");\nSystem.out.println(failure == null ? \"null\" : ((char)34 + failure.getClass().getName() + (char)34));\n} }\n",
+        "admitted": true,
+        "values": [
+          false,
+          null
+        ],
+        "satisfies": false
+      }
+    },
+    "jdkRelease": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    }
+  }
+]

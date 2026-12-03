@@ -75,6 +75,16 @@
           "evidence": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/execution.json",
           "receiptSha256": "a61a3d9a746694ba545bef942aaa6a94cb43730319eb57c3ea98a8c455035d3f",
           "firstStopReceipt": null
+        },
+        {
+          "job": "20261203-125200-verification-intake-commons-codec-455-c6ceb732",
+          "status": "passed",
+          "sourceCommit": "ef973d4b35d859c2e2951b8327756f12fccb12fb",
+          "wallSeconds": 47.5,
+          "blocker": null,
+          "evidence": "runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/execution.json",
+          "receiptSha256": "6c51e07b43f7cefc626104edcb700a0f8f4e8fa2927fe483ba0402792a6caf6c",
+          "firstStopReceipt": null
         }
       ],
       "claims": [
@@ -142,9 +152,35 @@
           "role": "Formal obligation",
           "domain": "Integer input index from 0 through 65,792 bijectively maps to the same arrays as uniform.",
           "control": "control",
-          "verdict": "open",
-          "method": "finite original JVM",
-          "firstOperation": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation",
+          "verdict": "refuted",
+          "method": "strict bounded bytecode with JVM controls",
+          "firstOperation": null,
+          "formal": {
+            "parent": {
+              "status": "refuted",
+              "bounds": {
+                "unwind": 96,
+                "maxArrayLength": 96
+              },
+              "assume": "index >= 0 && index <= 65792",
+              "assert": "result",
+              "checkedEntry": "PublicCaller#conforms(I)Z",
+              "jdk": "21.0.13+9-LTS",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json"
+            },
+            "fix": {
+              "status": "established",
+              "bounds": {
+                "unwind": 96,
+                "maxArrayLength": 96
+              },
+              "assume": "index >= 0 && index <= 65792",
+              "assert": "result",
+              "checkedEntry": "PublicCaller#conforms(I)Z",
+              "jdk": "21.0.13+9-LTS",
+              "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json"
+            }
+          },
           "sides": {
             "parent": {
               "outcome": "refuted by original JVM",
@@ -157,7 +193,7 @@
           }
         }
       ],
-      "remaining": "The strict candidate depends on the JVM assertion setting. Bind that setting to an independent replay of the candidate.",
+      "remaining": "Inputs of three or more bytes and caller-supplied printable sets are outside the proved domain.",
       "initialClaims": [
         "uniform",
         "empty",
@@ -199,8 +235,7 @@
       },
       "strictTarget": {
         "parent": {
-          "formalConclusion": "open",
-          "checkerBlocker": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation",
+          "formalConclusion": "refuted",
           "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json",
           "witnesses": [
             [
@@ -218,13 +253,86 @@
             [
               "65792"
             ]
-          ]
+          ],
+          "targetQualification": {
+            "status": "refuted",
+            "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json",
+            "job": "20261203-125200-verification-intake-commons-codec-455-c6ceb732",
+            "checkedEntry": "PublicCaller#conforms(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 96,
+              "maxArrayLength": 96
+            },
+            "assume": "index >= 0 && index <= 65792",
+            "assert": "result",
+            "upstreamCommit": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+            "upstreamJars": [
+              "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+            ],
+            "callerSha256": "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+            "jdk": "21.0.13+9-LTS",
+            "control": "control",
+            "observations": 5,
+            "jvmClassOrigins": {
+              "PublicCaller": "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+              "org.apache.commons.codec.net.QuotedPrintableCodec": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json",
+            "reason": "The original quoted-printable initializer sets indices 62 through 126 in a 65-iteration loop. The first strict receipt summarized that loop at unwind 32. A diagnostic on the landed caller reached a non-vacuous verification at unwind 96. Register that distinct proof budget for both sides and retain the first receipts.",
+            "counterexamples": [
+              [
+                {
+                  "name": "index",
+                  "type": "int",
+                  "value": 0
+                }
+              ]
+            ],
+            "witnessReplay": "checker JVM replay"
+          },
+          "previousCheckerBlocker": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation"
         },
         "fix": {
-          "formalConclusion": "open",
-          "checkerBlocker": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation",
+          "formalConclusion": "established",
           "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json",
-          "witnesses": []
+          "witnesses": [],
+          "targetQualification": {
+            "status": "established",
+            "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json",
+            "job": "20261203-125200-verification-intake-commons-codec-455-c6ceb732",
+            "checkedEntry": "PublicCaller#conforms(I)Z",
+            "engine": "native",
+            "bounds": {
+              "unwind": 96,
+              "maxArrayLength": 96
+            },
+            "assume": "index >= 0 && index <= 65792",
+            "assert": "result",
+            "upstreamCommit": "1b087286f8b755a8c9776670d424f693b2e21e4e",
+            "upstreamJars": [
+              "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+            ],
+            "callerSha256": "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+            "jdk": "21.0.13+9-LTS",
+            "control": "control",
+            "observations": 5,
+            "jvmClassOrigins": {
+              "PublicCaller": "3650247dcebbbf545831b586849b6238d50eae6a34fecb4a2834b0c4bec4e3a6",
+              "org.apache.commons.codec.net.QuotedPrintableCodec": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+            },
+            "previousBounds": {
+              "unwind": 32,
+              "maxArrayLength": 96
+            },
+            "previousReceipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json",
+            "reason": "The original quoted-printable initializer sets indices 62 through 126 in a 65-iteration loop. The first strict receipt summarized that loop at unwind 32. A diagnostic on the landed caller reached a non-vacuous verification at unwind 96. Register that distinct proof budget for both sides and retain the first receipts."
+          },
+          "previousCheckerBlocker": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation"
         }
       },
       "readbacks": {
@@ -673,17 +781,19 @@
           "role": "Intent",
           "domain": "The same Alpha and Zeta configurations are compiled in opposite discovery orders, with the same declaration bytes.",
           "control": "control",
-          "verdict": "open",
+          "verdict": "refuted",
           "method": "finite original JVM",
           "firstOperation": null,
           "sides": {
             "parent": {
               "outcome": "unexpected difference",
-              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json"
+              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json",
+              "finiteVerdict": "refuted"
             },
             "fix": {
               "outcome": "matched",
-              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json"
+              "receipt": "runs/20261203-125200-verification-intake-micronaut-core-14581-377dee78/observations.json",
+              "finiteVerdict": "established"
             }
           }
         },
@@ -2175,8 +2285,8 @@
       "preservation": 4,
       "general obligation": 3
     },
-    "attempts": 12,
-    "executionSeconds": 3128.0,
+    "attempts": 13,
+    "executionSeconds": 3175.5,
     "workflowOutcomes": {
       "refuted": 1,
       "covered": 6,

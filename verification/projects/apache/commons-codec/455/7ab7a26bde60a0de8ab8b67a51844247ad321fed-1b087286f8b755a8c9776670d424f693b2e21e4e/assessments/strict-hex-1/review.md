@@ -4,7 +4,7 @@ Strict quoted-printable output for every non-null array of at most two octets.
 
 [Previous assessment](../../review.md)
 
-**Primary intent — refuted.** Both checker attempts use the same original caller, selected JDK, input mapping and bounds. The finite oracle and first strict receipts stay in the prior assessment.
+**Primary intent — refuted.** The strict caller target used unwind 96 after the earlier attempt at 32. [parent refuted](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json) · [fix established](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json) · [Original plan and scope](plan.json)
 
 | Subject | Registered method |
 |---|---|
@@ -78,8 +78,8 @@ Falsifier — An in-domain outcome contrary to the registered statement.
 
 Independent control — control
 
-- **parent** · finite original JVM · refuted by original JVM. 5 direct predicate readbacks. Violating input(s) 0, 10, 62, 25121, 65792. The strict checker remains open at `a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation`. [Evidence](runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json)
-- **fix** · finite original JVM · matched on every replayed input. 5 direct predicate readbacks. The strict checker remains open at `a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation`. [Evidence](runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json)
+- **parent** · finite original JVM · refuted by original JVM. 5 direct predicate readbacks. Violating input(s) 0, 10, 62, 25121, 65792. The strict native target is **refuted** under `index >= 0 && index <= 65792` on 21.0.13+9-LTS. [Qualified target receipt](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-parent/20261203T141354Z-bbf41590/result.json) The retry used unwind 96 and array bound 96. [Earlier attempt at unwind 32](runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json) [Evidence](runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json)
+- **fix** · finite original JVM · matched on every replayed input. 5 direct predicate readbacks. The strict native target is **established** under `index >= 0 && index <= 65792` on 21.0.13+9-LTS. [Qualified target receipt](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/receipts/short-strict-fix/20261203T141356Z-c17b1a6b/result.json) The retry used unwind 96 and array bound 96. [Earlier attempt at unwind 32](runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json) [Evidence](runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json)
 
 ## Preservation and coverage
 
@@ -93,14 +93,16 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 0 maintainer question(s).
+2 job attempt(s). 0 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 24.7 minutes after submission.
 
 [`20261203-125200-verification-intake-commons-codec-455-79c68804` job specification](../../../../../../../jobs/2026/12/03/20261203-125200-verification-intake-commons-codec-455-79c68804.json)
 
-[Execution record and original classpath](runs/20261203-125200-verification-intake-commons-codec-455-79c68804/execution.json)
+[`20261203-125200-verification-intake-commons-codec-455-c6ceb732` job specification](../../../../../../../jobs/2026/12/03/20261203-125200-verification-intake-commons-codec-455-c6ceb732.json)
+
+[Execution record and original classpath](runs/20261203-125200-verification-intake-commons-codec-455-c6ceb732/execution.json)
 
 [Original obligations, independent controls and supporting receipts](evidence-notes.md)
 

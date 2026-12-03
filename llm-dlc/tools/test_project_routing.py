@@ -627,6 +627,22 @@ class Routes(unittest.TestCase):
         self.assertEqual([counterexample["qualifiedQuestions"][0]["sides"][s]["finiteVerdict"] for s in ("parent", "fix")],
                          ["refuted", "established"])
         self.assertEqual(counterexample["pairedProductProofs"], 0)
+        forecast = {**observed, "expected": {"parent": {"contains": ["before"]}, "fix": {"contains": ["1"]}}}
+        def qualify_forecast(registration, basis=control):
+            return project_assessment.live_summary({"claims": [registration, basis]}, decisions)["qualifiedQuestions"][0]
+        split = qualify_forecast(forecast)
+        self.assertEqual((split["expectedRelation"], split["verdict"]), ("predicted difference", "refuted"))
+        self.assertEqual([split["sides"][s]["finiteVerdict"] for s in ("parent", "fix")], ["refuted", "established"])
+        self.assertEqual(qualify_forecast(forecast, {**control, "expected": forecast["expected"]})["verdict"], "open")
+        for incomplete in ({"contains": []}, {"contains": "before"}, {"return": "before", "files": {}}, {"throws": "E"}):
+            self.assertEqual(qualify_forecast({**forecast, "expected": {**forecast["expected"], "parent": incomplete}})["verdict"], "open")
+        formal = {**finite, "role": "Formal obligation", "expected": None, "sides": {
+            s: {**side, "checkerBlocker": "old assertion setting", "targetQualification": {**proof, "status": status}}
+            for s, status in (("parent", "refuted"), ("fix", "established"))}}
+        finished = qualify_forecast(formal)
+        self.assertEqual((finished["verdict"], finished["firstOperation"]), ("refuted", None))
+        formal["sides"]["fix"]["targetQualification"].update(status="unresolved", firstOperation="new strict stop")
+        self.assertEqual(qualify_forecast(formal)["firstOperation"], "new strict stop")
         for missing_control in ({}, {"parent": side}, {"parent": side, "fix": {**side, "receipt": None}}):
             self.assertEqual(project_assessment.live_summary(
                 {"claims": [observed, {**control, "sides": missing_control}]}, decisions)["primaryOutcome"], "open")

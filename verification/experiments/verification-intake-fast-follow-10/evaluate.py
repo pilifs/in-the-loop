@@ -103,6 +103,12 @@ def variant_result(directory, claims, specification):
 
 def generated_files(directory, claims):
     """Preserve the exact compiler output and independently parse its names and types."""
+    def distinct_fields(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("a generated JSON object repeats a field name")
+        return fields
+
     measurements = {}
     for question in ("metadata", "schema"):
         sides = {}
@@ -122,7 +128,7 @@ def generated_files(directory, claims):
             job = claims[question]["sides"][side]["receipt"].split("/")[1]
             files = []
             for order, data in enumerate(raw, 1):
-                content = json.loads(data)
+                content = json.loads(data, object_pairs_hook=distinct_fields)
                 if question == "metadata":
                     properties = {p["name"]: p["type"] for p in content["properties"]}
                     if len(properties) != len(content["properties"]):
@@ -132,10 +138,15 @@ def generated_files(directory, claims):
                 path = directory / "generated" / job / f"{question}-{side}-{order}.json"
                 if path.exists() and path.read_bytes() != data:
                     raise ValueError("previously retained processor bytes differ")
+                files.append({"path": repo(path), "bytes": len(data), "sha256": digest(data), "properties": properties})
+            fields = ["{" + ", ".join(f"{k}={v}" for k, v in sorted(f["properties"].items())) + "}" for f in files]
+            if head != f"equal={str(equal).lower()}|left={fields[0]}|right={fields[1]}":
+                raise ValueError(f"the {side} JVM readback and the independently parsed {question} properties differ")
+            for entry, data in zip(files, raw, strict=True):
+                path = ROOT / entry["path"]
                 path.parent.mkdir(parents=True, exist_ok=True)
                 if not path.exists():
                     path.write_bytes(data)
-                files.append({"path": repo(path), "bytes": len(data), "sha256": digest(data), "properties": properties})
             sides[side] = {"equal": equal, "files": files, "control": bool(matched(claims, "control", side))}
         measurements[question] = sides
     return measurements
@@ -224,6 +235,7 @@ def make_row(member, pin, first, replay, rules, view, require_settled):
                                               "receiptSha256","firstStopReceipt")} for a in attempts],
            "claims": [{"id": q["id"], "role": q["role"], "domain": q["domain"], "control": q["control"],
                        "verdict": q["verdict"], "method": q["evidenceClass"], "firstOperation": q.get("firstOperation"),
+                       **({"formal": q["formal"]} if q["formal"] else {}),
                        "sides": {s: {k: x[k] for k in ("outcome", "receipt", "finiteVerdict") if k in x}
                                  for s, x in q["sides"].items()}}
                       for q in review.get("qualifiedQuestions", [])],
@@ -262,9 +274,18 @@ def make_row(member, pin, first, replay, rules, view, require_settled):
     if number == "455":
         row["uniformProperty"] = codec_result(claims, rules["codec"])
         strict = claims["formal"]["sides"]
-        row["strictTarget"] = {s: {k: side[k] for k in ("formalConclusion", "checkerBlocker", "receipt", "witnesses") if k in side}
-                               for s, side in strict.items()}
-        if "assertion setting" in str(strict["fix"].get("checkerBlocker", "")):
+        row["strictTarget"] = {}
+        for s, side in strict.items():
+            answer = {k: side[k] for k in ("formalConclusion", "receipt", "witnesses", "targetQualification") if k in side}
+            if blocker := side.get("checkerBlocker"):
+                answer["previousCheckerBlocker" if side.get("targetQualification") else "checkerBlocker"] = blocker
+            row["strictTarget"][s] = answer
+        if all(side.get("targetQualification", {}).get("status") in ("refuted", "established") for side in strict.values()):
+            row["remaining"] = "Inputs of three or more bytes and caller-supplied printable sets are outside the proved domain."
+        elif operation := next((s["targetQualification"]["firstOperation"] for s in strict.values()
+                                 if s.get("targetQualification", {}).get("firstOperation")), None):
+            row["remaining"] = operation
+        elif "assertion setting" in str(strict["fix"].get("checkerBlocker", "")):
             row["remaining"] = "The strict candidate depends on the JVM assertion setting. Bind that setting to an independent replay of the candidate."
     if number == "17610":
         row["upstream"] = upstream_timer(directory)
@@ -315,7 +336,14 @@ def finding(row):
     values = row["readbacks"]
     if number == "455":
         sides = row["uniformProperty"]["sides"]
-        return f"Parent {sides['parent']}. Landed {sides['fix']} over 65,793 inputs."
+        outcomes = f"Parent {sides['parent']}. Landed {sides['fix']} over 65,793 inputs."
+        target = row["strictTarget"]
+        for side, label in (("parent", "Parent"), ("fix", "Landed")):
+            check = target[side].get("targetQualification")
+            if check:
+                where = Path(row["review"]).parent / check["receipt"]
+                outcomes += f" {label} strict target {link(check['status'], where)} at unwind {check['bounds']['unwind']}."
+        return outcomes
     if number == "6307":
         return "Eight documentation and example files. Zero engine builds and zero behavioral claims."
     if number == "17610":
@@ -326,6 +354,9 @@ def finding(row):
             if all(sides[s].get("control") for s in ("parent", "fix")):
                 labels = ["identical" if sides[s]["equal"] else "different" for s in ("parent", "fix")]
                 outcomes.append(f"{key} bytes {labels[0]} on parent, {labels[1]} on landed")
+        forecast = next(q for q in row["claims"] if q["id"] == "metadata")["sides"]["parent"].get("finiteVerdict")
+        if forecast == "refuted":
+            outcomes.append("The parent metadata difference predicted for these two configurations was refuted")
         return (". ".join(outcomes) + ". The upstream three-configuration order test failed on parent and passed on landed."
                 if outcomes else row["workflowOutcome"])
     if row["workflowOutcome"] != "covered":
@@ -394,11 +425,22 @@ def render(index):
               "- The original source classifier matched all ten watcher decisions. Resolving Antora pages and partials against their pinned component descriptor changed two JUnit decisions. The executable #6322 route stayed admitted. The #6307 reassessment finished from source. Its parent is the same commit as the landed #6322 engine. " + link("Routing regression", "llm-dlc/tools/test_project_routing.py"),
               "- The project reader recovered Tika’s two original artifact inventories from the collector’s compressed patch and verified each digest. The Caffeine observation role selected JDK 25 from its own task receipt while its build used JDK 26. A second setup task retained the original core and JCache together. " + link("Collector regression", "llm-dlc/tools/test_project_pr.py"),
               "- Micronaut’s recovery routes the same compiled caller to the corrected processor path and to the original incomplete path. The evaluator can read a missing binary class through a wrapped JVM exception. A collector rejects a result assigned to a different registered deployment. " + link("Caller regression", "examples/tools/targets/test_upgrade_review.py"),
-              "- The strict checker can enter the original JDK uppercase conversion used by Codec. A returned value that falsifies a finite prediction can now refute that prediction when the independent control passes on both sides. The remaining strict refusal has its own receipt. " + link("JDK image regression", "lib/src/classpath.rs") + " · " + link("Finite qualification regression", "llm-dlc/tools/test_project_routing.py"),
+              "- Codec's first strict retry entered the original JDK uppercase conversion. A caller target can now retry the same predicate with a larger loop unwind limit and retain the original bound and receipt. Its independent JVM controls check the five registered inputs, actual caller and library bytes, lenient output and three-byte output. " + link("Target registration", Path(rows[0]["plan"]).parent / "caller-target.json") + " · " + link("Bound qualification", "llm-dlc/tools/project_caller_qualification.py"),
+              "- A concrete return value can refute the prediction frozen for its revision, including registered text fragments. The independent control must pass on both revisions. This distinguishes Micronaut's parent forecast from the landed reproducibility result. " + link("Qualification regression", "llm-dlc/tools/test_project_routing.py"),
               "", "The machine-readable index retains the original decisions, both revision IDs, actual toolchains, setup receipts, "
               "each claim’s method and sides, failed attempts and the first operation still open. " + link("Batch index", repo(HERE / "results.json")),
               "", "## Reproduce", "", f"Run `python3 {repo(HERE/'evaluate.py')} --require-settled` from the repository root. "
-              "The evaluator reopens the watcher’s submission, the exact per-project plans and the collector outputs.", ""]
+              "The evaluator reopens the watcher’s submission, the exact per-project plans and the collector outputs.", "",
+              "## Stopping point", ""]
+    states = counts["workflowOutcomes"]
+    lines += [f"The index accounts for {len(rows)} pinned PRs. The primary outcomes are "
+              + ", ".join(f"{n} {state}" for state, n in sorted(states.items())) + ". "
+              + f"All {counts['attempts']} recorded review jobs have collected receipts."
+              if all(a["status"] == "passed" for row in rows for a in row.get("previousAttempts", []) + row["attempts"])
+              else "The review still has an outstanding or unsuccessful execution.", "",
+              "Each per-PR review names the observed domain. Netty's parent cleanup reads after the failed assertion "
+              "and the invariant over all schedules remain open. The separate documentation-example audit, "
+              "general Gson complexity and broader Log4j core runtime behavior also remain open.", ""]
     return "\n".join(lines)
 
 
