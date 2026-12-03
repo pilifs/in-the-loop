@@ -1,0 +1,355 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-073133-resolve-c7b41a8b5fc9-spring-framework-37",
+  "title": "Resolve readiness c7b41a8b5fc9: spring-framework-37718: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 11m35s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-073133-resolve-c7b41a8b5fc9-spring-framework-37.json",
+    "sha256": "5c7c386f9eaf26474dafb74cd511d60ab7688dad3c78e312b8cbd85436079b3f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-073133-resolve-c7b41a8b5fc9-spring-framework-37",
+      "title": "Resolve readiness c7b41a8b5fc9: spring-framework-37718: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-000000-vf097-replays-spring-framework-377-457b452d.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-000000-vf097-replays-spring-framework-377-457b452d"
+        ],
+        "paths": [
+          "verification/readiness/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "spring-framework-37718",
+      "submitted": {
+        "at": "2026-12-03T07:31:33+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the in-the-loop-vf097-lessons run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "f319871b5af62354c7388dad818a1d008b4a9d14"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json --receipt verification/readiness/receipts/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "f319871b5af62354c7388dad818a1d008b4a9d14",
+  "startedAt": "2026-12-03T07:34:24+00:00",
+  "finishedAt": "2026-12-03T07:46:13+00:00",
+  "wallSeconds": 709.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1529147,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6364291072,
+    "wallSeconds": 695.8,
+    "cpuSeconds": 1620.5,
+    "memoryOfEstimate": 0.99,
+    "durationOfEstimate": 0.19
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json --receipt verification/readiness/receipts/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 695.829,
+      "cpuSeconds": 1620.487,
+      "cpuThrottledSeconds": 93.623,
+      "peakMemoryBytes": 6364291072,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 3,
+        "bytes": 453,
+        "sha256": "b4aa163d4d6fb9d9f941ae6f665459fe1c57d96c11d0973cdb6f2492149e769a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-073133-resolve-c7b41a8b5fc9-spring-framework-37/001-e5ceb4/work/jobs/archives.py:61: UserWarning: Overlapped entries: 'META-INF/gradle-plugins/com.gradle.develocity.properties' (possible zip bomb)",
+        "  with archive.open(info) as contents:",
+        "readiness c7b41a8b5fc9: ready after 1 fetch run(s) and 1 round(s), 815 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json",
+      "change": "added",
+      "bytes": 1031020,
+      "sha256": "6454d7977810a2bbc85a1984cdb74211379ee66449da303d7d12861dda6d3b97",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T07:46:30+00:00",
+    "applied": [
+      "verification/readiness/receipts/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "39ac57c051d4992693bb8a728a2be9d4f11ac02e21a699a670f6a8fd756b74f5"
+  },
+  "attempt": {
+    "id": "20261203-073133-resolve-c7b41a8b5fc9-spring-framework-37.001.e5ceb4",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-073133-resolve-c7b41a8b5fc9-spring-framework-37/001-e5ceb4",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.4,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-073133-resolve-c7b41a8b5fc9-spring-framework-37.001.e5ceb4"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 171.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 709.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 695.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1620.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 695.8
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "c7b41a8b5fc91bbecca0c4b5d45006d3ce63032b55b53397a30ef2b23636c073",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 815,
+          "bytes": 429488678,
+          "seconds": 11.478,
+          "reused": 804,
+          "reusedBytes": 429258863,
+          "outside": {
+            "files": 11,
+            "bytes": 229815
+          },
+          "doorAsked": {
+            "questions": 1261,
+            "outside": 437
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-bom/1.18.1-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-bom/1.18.1-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-bom/1.18.1-SNAPSHOT/micrometer-bom-1.18.1-20261125.220352-9.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-bom/1.18.1-SNAPSHOT/micrometer-bom-1.18.1-20261125.220352-9.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation-test/1.18.1-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation-test/1.18.1-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation-test/1.18.1-SNAPSHOT/micrometer-observation-test-1.18.1-20261125.220352-9.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation-test/1.18.1-SNAPSHOT/micrometer-observation-test-1.18.1-20261125.220352-9.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.18.1-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.18.1-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.18.1-SNAPSHOT/micrometer-observation-1.18.1-20261125.220352-9.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.18.1-SNAPSHOT/micrometer-observation-1.18.1-20261125.220352-9.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.18.1-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.18.1-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.18.1-SNAPSHOT/micrometer-commons-1.18.1-20261125.220352-9.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.18.1-SNAPSHOT/micrometer-commons-1.18.1-20261125.220352-9.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.18.1-SNAPSHOT/micrometer-observation-1.18.1-20261125.220352-9.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.18.1-SNAPSHOT/micrometer-observation-1.18.1-20261125.220352-9.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation-test/1.18.1-SNAPSHOT/micrometer-observation-test-1.18.1-20261125.220352-9.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation-test/1.18.1-SNAPSHOT/micrometer-observation-test-1.18.1-20261125.220352-9.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.18.1-SNAPSHOT/micrometer-commons-1.18.1-20261125.220352-9.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.18.1-SNAPSHOT/micrometer-commons-1.18.1-20261125.220352-9.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "72aa20bf714095695c9cf41d9b5efbea98b19a6e71e7ba095a3943698b9a531e",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T074613Z-05054644507fa677",
+      "outputs": "20261203T074613Z-0977211a4f221a97",
+      "diff": "20261203T074613Z-12092891747c9013"
+    }
+  }
+}
