@@ -1061,6 +1061,22 @@ class Withdrawals(Case):
         gz.write_bytes(gzip.compress(text, mtime=0))
         return digest, gz, self.archive.seal_log(gz, digest, f"llm-dlc/traces/{session}/logs/{digest}.jsonl.gz", session=session)["id"]
 
+    def test_a_store_that_fails_as_the_system_does_fails_one_record_and_not_the_pass(self):
+        """Seen in a replay on 2026-12-03: a store on disk that refused a folder raised PermissionError out of the
+        intent's put, and the uploader ended with a traceback where it handles a store's own errors."""
+        made = self.archive.capture(self.tree(), "job-outputs", "made-up/outputs", job="made-up", attempt=1)["id"]
+        real = DirStore.put_if_absent
+
+        def refuses(store, key, path, digest=None):
+            if key.startswith(("intents/", "occurrences/")):
+                raise PermissionError(13, "made up: the store's folder refuses")
+            return real(store, key, path, digest)
+        with mock.patch.object(DirStore, "put_if_absent", refuses):
+            done = self.upload()
+        self.assertEqual((done["intents"], done["receipts"], self.state(made)), (0, 0, "retryable_error"))
+        self.assertIn("made up: the store's folder refuses", " ".join(done["errors"]))
+        self.assertEqual((self.upload()["receipts"], self.state(made)), (1, "remote_verified"))
+
     def test_a_log_withdrawn_or_refused_by_the_rules_is_closed_to_readers_and_one_they_pass_again_is_opened(self):
         one, gz, held = self.log(b'{"a made-up": "log"}\n' * 40)
         self.upload()

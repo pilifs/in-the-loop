@@ -5424,6 +5424,50 @@ def cmd_adopt_logs(args: list[str]) -> int:
     return 1 if any(r["state"] == "missing" for r in result["logs"]) or len(pending) != len(result["unbound"]) or result.get("unknown") else 0
 
 
+def rendered_again(inputs: list[str]) -> tuple[list[str], list[str]]:
+    """The session files still in conflict after a merge (`inputs`, as jj lists them) less each summary.md and
+    metrics.json this renders again, and why any of those was left. The two are generated from a session's manifest
+    and its logs, and a commit writes them only for a session that has none yet (RENDERING): two lines that both met
+    a session after they parted (a session committing in a second workspace while the default checkout commits
+    beside it) each rendered them, from two snapshots, and the merge has both. Neither is the merged session's.
+    The manifest the merge holds is, once it is one text, and the pair is rendered from it and its current log as
+    a sync of the session would, the log taken as adopt-logs takes it when it is not stored here.
+
+    Nothing is rendered while anything else is in conflict under the traces (a manifest above all: that is read
+    here), and a session whose log has no verified copy keeps its conflict, with the reason: a summary of some
+    other log is not written in its place. Until 2026-12-03 such a pair stopped every landing of a line whose
+    session had also committed elsewhere, though its manifest had just been united."""
+    views: dict[str, list[str]] = {}
+    for p in inputs:
+        path = (REPO / p).resolve()
+        if path.parent.parent == TRACES and path.name in (summary_path("s").name, metrics_path("s").name):
+            views.setdefault(path.parent.name, []).append(p)
+    if not views or sum(map(len, views.values())) != len(inputs):
+        return inputs, []
+    def logs_of(m: dict) -> list[str]:
+        return [m["log"]["sha256"]] + [s["log"]["sha256"] for s in m.get("subagents", [])]
+    manifests = {sid: load_manifest(sid) for sid in views}
+    if any(not log_path(sid, sha).exists() for sid, m in manifests.items() if m.get("schema") == SCHEMA for sha in logs_of(m)):
+        for line in adopt_logs():
+            print(f"took {line}")
+    redact, left, reasons = Redactor(), list(inputs), []
+    for sid, paths in sorted(views.items()):
+        m = manifests[sid]
+        if m.get("schema") != SCHEMA:
+            reasons.append(f"  ({sid}: its manifest is not one this version renders from)")
+            continue
+        if missing := [sha for sha in logs_of(m) if not log_path(sid, sha).exists()]:
+            reasons.append(f"  ({sid}: its summary and metrics are rendered from log {', '.join(s[:12] for s in missing)}, which has no "
+                           f"verified copy here, in the private archive or in a workspace of this machine: python3 "
+                           f"llm-dlc/tools/sync.py adopt-logs says where it looked)")
+            continue
+        entries = log_entries(load_log(sid, m["log"]["sha256"]))
+        render_summary(sid, m, entries, m.get("workspace") or redact.string(str(REPO)))
+        write_if_changed(metrics_path(sid), session_metrics(sid, m, entries, redact))
+        left = [p for p in left if p not in paths]
+    return left, reasons
+
+
 def cmd_regenerate(args: list[str]) -> int:
     """After a merge: rewrite the files generated from the per-session files (index.json,
     traces/README.md, traces/metrics.json, traces/loops.json, traces/loops.md, and README.md's
@@ -5432,6 +5476,9 @@ def cmd_regenerate(args: list[str]) -> int:
     merge of them can still be wrong; every input (a session's manifest and metrics.json) is in a
     directory of its own, so it merges cleanly and regenerating is always the right resolution.
     The decision views (llm-dlc/decisions/*.md) are rewritten from their records the same way.
+    One session that both lines committed for is one session still: its manifest is the union of the two
+    (trace_publication.union), and its summary.md and metrics.json, which each line rendered from its own snapshot
+    when both met the session after they parted, are rendered again from that manifest (rendered_again).
     A conflict anywhere else is left for a person or an agent and listed, and so is one in
     README.md outside its index table: nothing is regenerated then if a session file conflicts,
     since its outputs would be read from conflict markers. A decision record in conflict keeps its
@@ -5448,9 +5495,10 @@ def cmd_regenerate(args: list[str]) -> int:
         write_if_changed(REPO / path, json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
         if path in inputs:
             inputs.remove(path)
+    inputs, reasons = rendered_again(inputs)
     if inputs:
         print("not regenerated: these session files are in conflict, and the generated files are read from them:",
-              *(f"  {p}" for p in inputs), sep="\n", file=sys.stderr)
+              *(f"  {p}" for p in inputs), *reasons, sep="\n", file=sys.stderr)
         return 1
     readme_conflicted = any((REPO / p).resolve() == CHANGES_README for p in conflicted)
     if readme_conflicted:

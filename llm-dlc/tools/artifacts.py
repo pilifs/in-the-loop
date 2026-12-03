@@ -1567,7 +1567,7 @@ class Archive:
                 with archive.transaction():
                     archive.event(row["id"], "intent written")
                 return None
-            except (StoreError, Unavailable) as e:
+            except (StoreError, Unavailable, OSError) as e:  # OSError: a full spool, a store on disk that refuses: a failure of this record, not the end of the pass
                 return str(e)
         new = self.db.execute("SELECT * FROM occurrences WHERE state NOT IN ('remote_verified','expected','withdrawn') AND id NOT IN "
                               "(SELECT subject FROM events WHERE event IN ('intent written','gap recorded remotely'))").fetchall()
@@ -1626,7 +1626,7 @@ class Archive:
                 receipt["custody"]["state"] = "missing_input"
                 try:
                     archive._finalize(store, row, receipt)
-                except (StoreError, Unavailable) as e:
+                except (StoreError, Unavailable, OSError) as e:
                     return 0, str(e)
                 with archive.transaction():
                     db.execute("UPDATE occurrences SET verified_at=?, record=? WHERE id=? AND state!='withdrawn'",
@@ -1644,7 +1644,7 @@ class Archive:
                 try:  # the receipt is the last thing written: a store that has it has everything it names
                     archive._finalize(store, row, receipt)
                     new, record, receipts = "remote_verified", json.dumps(receipt, sort_keys=True), 1
-                except (StoreError, Unavailable) as e:
+                except (StoreError, Unavailable, OSError) as e:
                     new, error = "retryable_error", str(e)
             elif "retryable_error" in states:
                 new = "retryable_error"
@@ -1833,7 +1833,7 @@ class Archive:
                 with self.transaction():
                     self.db.execute("UPDATE closures SET published_at=? WHERE n=?", (iso(), c["n"]))
                 written += 1
-        except (StoreError, Unavailable) as e:
+        except (StoreError, Unavailable, OSError) as e:
             return written, str(e)
         return written, None
 

@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T05:02:44.104Z",
-  "duration_seconds": 61033,
+  "ended": "2026-12-03T05:19:30.394Z",
+  "duration_seconds": 62039,
   "stats": {
-    "turns": 32,
-    "api_calls": 1091,
-    "tool_calls": 1169,
+    "turns": 36,
+    "api_calls": 1145,
+    "tool_calls": 1224,
     "tool_errors": 11,
-    "compactions": 6,
-    "peak_context_tokens": 566922,
+    "compactions": 7,
+    "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 2208,
-      "output_tokens": 1641969,
-      "cache_read_input_tokens": 368298803,
-      "cache_creation_input_tokens": 3772985
+      "input_tokens": 2322,
+      "output_tokens": 1682303,
+      "cache_read_input_tokens": 382242320,
+      "cache_creation_input_tokens": 3914413
     }
   },
   "tools": {
-    "Bash": 978,
-    "Read": 117,
-    "Write": 44,
-    "Edit": 18,
+    "Bash": 1027,
+    "Read": 118,
+    "Write": 47,
+    "Edit": 20,
     "Agent": 7,
     "ToolSearch": 3,
     "TaskStop": 2
@@ -55,6 +55,7 @@
     "llm-dlc/tools/test_rehearsal.py",
     "llm-dlc/tools/test_review.py",
     "llm-dlc/tools/test_single_run.py",
+    "llm-dlc/tools/test_workspaces.py",
     "llm-dlc/tools/transfers.py",
     "verification/findings.md",
     "~/.cache/in-the-loop/promotion-design/patch_c4_decisions2.py",
@@ -77,10 +78,12 @@
     "~/.cache/in-the-loop/workflow-integrity/commit-1.sh",
     "~/.cache/in-the-loop/workflow-integrity/commit-3.sh",
     "~/.cache/in-the-loop/workflow-integrity/commit-4.sh",
+    "~/.cache/in-the-loop/workflow-integrity/commit-5.sh",
     "~/.cache/in-the-loop/workflow-integrity/docs2.py",
     "~/.cache/in-the-loop/workflow-integrity/docs3.py",
     "~/.cache/in-the-loop/workflow-integrity/docs4.py",
     "~/.cache/in-the-loop/workflow-integrity/docs5.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_regen.py",
     "~/.cache/in-the-loop/workflow-integrity/patch_s3.py",
     "~/.cache/in-the-loop/workflow-integrity/patch_s4_loop.py",
     "~/.cache/in-the-loop/workflow-integrity/patch_s4_pipeline.py",
@@ -91,6 +94,7 @@
     "~/.cache/in-the-loop/workflow-integrity/replay-setup.sh",
     "~/.cache/in-the-loop/workflow-integrity/replay-steps.sh",
     "~/.cache/in-the-loop/workflow-integrity/replay-uploader.sh",
+    "~/.cache/in-the-loop/workflow-integrity/results-page.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/promotion-design-run.md"
   ],
   "context_windows": [
@@ -181,24 +185,38 @@
     {
       "index": 6,
       "started": "2026-12-03T03:56:01.923Z",
-      "ended": "2026-12-03T05:02:44.104Z",
-      "turns": 6,
-      "api_calls": 175,
+      "ended": "2026-12-03T05:05:55.911Z",
+      "turns": 8,
+      "api_calls": 194,
       "usage": {
-        "input_tokens": 360,
-        "output_tokens": 238004,
-        "cache_read_input_tokens": 61198680,
-        "cache_creation_input_tokens": 527140
+        "input_tokens": 402,
+        "output_tokens": 249958,
+        "cache_read_input_tokens": 71667016,
+        "cache_creation_input_tokens": 555233
       },
-      "peak_context_tokens": 538979
+      "peak_context_tokens": 567072
+    },
+    {
+      "index": 7,
+      "started": "2026-12-03T05:07:53.023Z",
+      "ended": "2026-12-03T05:19:30.394Z",
+      "turns": 2,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 28380,
+        "cache_read_input_tokens": 3475181,
+        "cache_creation_input_tokens": 113335
+      },
+      "peak_context_tokens": 128613
     }
   ],
   "log": {
-    "sha256": "7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12",
-    "bytes": 29463618,
-    "lines": 10898,
-    "gzip_bytes": 4968444,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12.jsonl.gz"
+    "sha256": "203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68",
+    "bytes": 30980508,
+    "lines": 11419,
+    "gzip_bytes": 5270737,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68.jsonl.gz"
   },
   "subagents": [
     {
@@ -615,6 +633,14 @@
       "summary": "Give a run its stopping point, and a queued brief the texts of its kind",
       "body": "Section 4 of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md: how a loop ends a cycle, what the watcher's verdict is weighed against, and how a queued brief gets its texts. Each item has a test that fails on the code before.\n\nA client error after a finished turn no longer stops the loop as a failed turn. When the cycle committed and the last thing in the turn is the agent's own closing message, feature-loop.sh records the client's error and puts the cycle to the watcher as any other (on 2026-12-03 a cycle that had committed and written its summary ended the loop when Codex reported a model at capacity, and the session was started again). The question carries the error, and the report is the agent's message, not the client's. An error that comes while a call is still out, or with no commit, is a failed turn as before.\n\nThe watcher's question now carries what the verdict is weighed against: the stopping point the run's brief or its results page states under a Stopping point heading (the results page first: it is the later word), and the briefs queued behind the run. The run skill says to judge a report against the stopping point and not against the agent's list of what is not built, and to weigh further cycles against the briefs that wait.\n\nbrief_queue.py set NAME first=... continue=... keeps a brief's two texts with its entry (setupFirst and setupContinue for its setup run), each checked when it is set: it names the brief, holds no placeholder that is not filled in, and a setup's first text says where the record goes. set NAME prompt=X now refuses a template that is not there. With nothing named, a brief gets the texts of its kind: the aspirational texts for a brief that proves pull requests (a list of them, the brief generated from one, a campaign that names them), and the aspirational-product texts, without the sentence about the last runs, for a product brief; add prints the kind it took the brief for. An entry that names its texts, and one queued before kinds were recorded, keep what they had. add warns of a brief whose text tells its reader to queue or start it.\n\npipeline.py view gives each job its submittedAt beside its id, status adds when a job was submitted to the line of one whose id is of another day, and report says it for every job: an id is stable, so a job made again from an earlier request keeps that request's date.\n\nVerified: test_brief_queue.py (class TextsAndKinds, three tests), test_single_run.py (the client error after a closing message, with two new modes of the Codex stand-in; the stopping point and what waits behind a run), jobs/test_view.py (the submission time). The tests chosen from the change (test_costs.py run --changed) passed in 93 of 96 files. Two of the three failures were this change's: the report's line for a passed job no longer ended as verification/test_pipeline.py reads it, and single_run.py setup took any text of its own where it used to refuse them. The line keeps its shape with the submission after it, and a setup run's own text must name the brief and the record; both files, test_brief_queue.py and jobs/test_view.py pass when run again. The third, jobs/test_script_inventory.py, fails on the line before this run (VF-097 item 8). The run skill's pages, llm-dlc/README.md, jobs/README.md, project-proof.md and ARCHITECTURE.md say the same.",
       "log_sha256": "7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12"
+    },
+    {
+      "change_id": "twtpxlyopxzwrqotrxqxzkykuvkqsztk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land a line whose session committed on both sides; the run's results",
+      "body": "The acceptance replays of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md, run in a throwaway repository with stand-ins for the remote, the archive, its store and the state folder, found three defects the tests of the four sections had not. Each is fixed here with a test that fails on the code before, and the results page records the six replays as they then went.\n\nA landing read jj's list of conflicts wrongly. jj 0.47 pads the path column only up to 35 characters, and landing.py expected at least two spaces after a path, so any longer path (every trace file's) made the landing fail with an unrecognized listing before anything was regenerated. landing.listed_conflicts reads a line as sync.py does, and a listing is unrecognized only when a line is not understood.\n\nA session's first commit on two lines left its summary.md and metrics.json in conflict. A commit writes the two only for a session that has none, so when a session committed in a second workspace while the default checkout committed for it too, both lines wrote them, from two snapshots. sync.py regenerate united the manifest (the first commit of this run) and then refused for the other two, and the landing was taken back. It now renders them again from the merged manifest and its current log, taking the log as adopt-logs takes it when it is not stored here. A session whose log has no verified copy keeps the two in conflict, and the refusal names the log: a summary of some other log is not written in its place.\n\nAn upload pass ended on the first error the system raised (a store folder that cannot be written): only the store's own errors were caught, and the uploader that stays died of it. Such an error now fails the one record, which backs off as any other.\n\nllm-dlc/loops/in-the-loop-workflow-integrity-brief-results.md is the run's results page: its stopping point (reached, with the withdrawal of the made-up archive records left to the user, as the brief has it), what was built for each item and the test that shows it, the six replays with their output, what is the user's to do, and what is left. The operating notes gain the rule that a run's results page states its stopping point, and what a landing does with one session's files from two lines; the specification and ARCHITECTURE.md say what regenerate renders.\n\nVerified: test_landing.py (class ConflictListing, two tests), test_workspaces.py (a session both lines rendered is rendered again from the united manifest, and not when its log has no copy), test_artifacts.py (a store that fails as the system does fails one record and not the pass). The second replay, which had failed twice, then passed: the landing merged, no conflict was left, the second workspace's log was taken with no adopt-logs by hand, and the check reported 0 errors. The tests chosen from the change passed, 89 of 89 files (test_costs.py run --changed); jobs/test_script_inventory.py, which fails on the line before this run (VF-097 item 8), was not among them this time and is unchanged.",
+      "log_sha256": "203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68"
     }
   ],
   "logs": {
@@ -640,6 +666,12 @@
       "bytes": 11646164,
       "lines": 4031,
       "gzip_bytes": 2044176,
+      "url": null
+    },
+    "203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68": {
+      "bytes": 30980508,
+      "lines": 11419,
+      "gzip_bytes": 5270737,
       "url": null
     },
     "2e351ee28c7fc9c12b4e3dc489a331db711bc486ccb427007f5359322432c632": {

@@ -806,6 +806,51 @@ class Workspaces(unittest.TestCase):
             self.assertEqual(m["logs"][ours], size(2))
             self.assertEqual(sync.check_trailers(sync.all_manifests())[0], [])
 
+    def test_a_session_both_lines_rendered_is_rendered_again_from_the_united_manifest(self):
+        # 2026-12-03, the replay of a landing: a session made its first commit in a second workspace while the default
+        # checkout committed for it too. Each wrote its summary.md and metrics.json, as a commit does for a session
+        # that has none, and the landing was taken back for those two though the manifest had been united.
+        sid, b = "00000000-0000-4000-8000-000000000789", self.base_dir / "b"
+        earlier, later = b'{"made": "up"}\n', b'{"made": "up"}\n{"and": "more"}\n'
+        with self.at(self.a):
+            self.run_jj("workspace", "add", "--name", "b", "-r", self.base, str(b))
+        lines = []
+        for root, data, ended, title in ((self.a, earlier, "2026-01-01T02:00:00Z", "As the default checkout met it"),
+                                         (b, later, "2026-01-01T03:00:00Z", "As its own workspace left it")):
+            with self.at(root):
+                (root / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")  # as the repository's: a log is stored, not committed
+                sha = self.stored_log(sid, data, title)
+                m = sync.load_manifest(sid)  # with what a summary is written from, as a sync records it
+                m.update(ended=ended, client={"tool": "made-up-client", "version": "1"}, log={"sha256": sha, "gzip_bytes": 1})
+                sync.manifest_path(sid).write_text(json.dumps(m, indent=2) + "\n")
+                lines.append(self.traced(title, sid, sha))
+        with self.at(b):
+            theirs = sync.log_path(sid, sha)
+        with self.at(self.a):
+            self.run_jj("new", *lines)
+            met = self.run_jj("resolve", "--list")
+            self.assertIn(f"{sid}/summary.md", met)  # the conflict as it was met
+            self.assertIn(f"{sid}/manifest.json", met)
+            # The later snapshot's log has no copy anywhere: its summary is not written from some other log.
+            theirs.rename(theirs.with_name("set-aside"))
+            code, _, err = self.regenerate()
+            self.assertEqual(code, 1)
+            self.assertIn(f"{sid}/summary.md", err)
+            self.assertIn(f"rendered from log {sha[:12]}, which has no verified copy", err)
+            self.assertIn("<<<<<<<", sync.summary_path(sid).read_text())
+            theirs.with_name("set-aside").rename(theirs)
+            code, out, err = self.regenerate()
+            self.assertEqual(code, 0, err)
+            self.assertIn(f"took {sid}: log {sha[:12]}", out)  # with no adopt-logs by hand
+            self.assertEqual(sync.conflicted_paths(), [])
+            m = sync.load_manifest(sid)
+            self.assertEqual((m["log"]["sha256"], m["title"]), (sha, "As its own workspace left it"))
+            summary = sync.summary_path(sid).read_text()
+            self.assertIn("As its own workspace left it", summary)
+            self.assertNotIn("<<<<<<<", summary)
+            entries = sync.log_entries(later)
+            self.assertEqual(sync.metrics_path(sid).read_text(), sync.session_metrics(sid, m, entries, sync.Redactor()))
+
     def test_a_conflicting_session_file_stops_it_before_anything_is_written(self):
         b = self.two_lines()
         for root, title in ((self.a, "A's title"), (b, "B's title")):

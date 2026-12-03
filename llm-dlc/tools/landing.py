@@ -37,6 +37,19 @@ from pathlib import Path
 from run_common import Problem, Run, head_change, jj, store, workspaces
 
 
+# A line of `jj resolve --list`: the path, then what the conflict is. jj pads the path to a column only up to 35
+# characters, so a longer path (every trace file's) is followed by one space. Until 2026-12-03 a path was read as
+# what stands before two or more spaces: a long path was passed over when a short one was listed beside it, and a
+# landing where only one session's trace files met (the same session committed on both lines) ended as an
+# "unrecognized jj conflict listing" before anything was regenerated.
+CONFLICT_LINE = re.compile(r"^(.+?)\s+\d+-sided conflict\b.*$", re.M)
+
+
+def listed_conflicts(listing: str) -> list[str]:
+    """The paths a `jj resolve --list` names."""
+    return [m[1] for m in CONFLICT_LINE.finditer(listing)]
+
+
 def conflicted(where: Path, revision=None) -> list[str]:
     """The files of the working copy that are in conflict."""
     r = jj(where, "resolve", "--list", *(["-r", revision] if revision else []), snapshot=True)
@@ -44,8 +57,8 @@ def conflicted(where: Path, revision=None) -> list[str]:
         if "No conflicts" in r.stderr:
             return []
         raise Problem(f"jj resolve --list: {r.stderr.strip()}")
-    paths = [m[1] for m in re.finditer(r"^(.*?)\s{2,}\S.*$", r.stdout, re.M)]
-    if r.stdout.strip() and not paths:
+    paths = listed_conflicts(r.stdout)
+    if len(paths) != len(r.stdout.strip().splitlines()):
         raise Problem(f"unrecognized jj conflict listing: {r.stdout.strip()}")
     return paths
 
@@ -350,7 +363,7 @@ def trial_merge(root: Path, a: str, b: str) -> list[str]:
         listed = jj(root, "resolve", "--list", "-r", made[0], snapshot=False)
         if listed.returncode != 0 and "No conflicts" not in listed.stderr:
             raise Problem(f"jj resolve --list: {listed.stderr.strip()}")
-        return [m[1] for m in re.finditer(r"^(.*?)\s{2,}\S.*$", listed.stdout, re.M)] if listed.returncode == 0 else []
+        return listed_conflicts(listed.stdout) if listed.returncode == 0 else []
     finally:
         for commit in made:
             jj(root, "abandon", commit, snapshot=False)

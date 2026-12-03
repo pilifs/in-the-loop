@@ -453,6 +453,10 @@ verdict against the CLI of the same build.
   lines' commits, every log still referred to). It leaves a manifest in conflict only when the sides really
   disagree about one log, and says which file: then `python3 llm-dlc/tools/sync.py sync SESSION` where the
   session's transcript is, never an edit by hand.
+- A session's `summary.md` and `metrics.json` conflict when both lines made the session's first commit, since
+  each then wrote the two. `regenerate` renders them again from the merged manifest and its current log, and takes
+  the log itself when it is not stored here. It leaves them in conflict only when that log has no verified copy on
+  the machine, and names the log: find the bytes (`sync.py adopt-logs` says where it looked), never take a side.
 - A session that commits from a workspace other than the one it was started in needs nothing special: `sync.py
   commit` includes the session that runs it wherever its transcript is. Don't name it with `sync.py sync SESSION`
   to get its trace line: a named sync renders every other session too.
@@ -500,8 +504,27 @@ merge that conflicts in real work and says in which files. Two ways on:
   A merge that does not come out clean is taken back (`jj abandon` the merge, with the working copy back on the
   line's last commit) and reported to the user.
 
+A session's manifest that both lines wrote is not such a conflict any more, nor are its summary and metrics when
+both lines rendered them: `sync.py regenerate` merges the first as a union and renders the other two from it, and
+the landing reads all three as settled. A landing that ends with "unrecognized jj conflict listing" on a line
+from before 2026-12-03 is the same case met by older code, which read `jj resolve --list` wrongly for paths over
+35 characters (every trace file's): land from a checkout that has the fix, or settle it by hand as above.
+
 **Why:** until 2026-11-27 this procedure was written only on the page of the proof run's watcher, which is retired
 ([`retired.md`](retired.md)), and two skills pointed there for it.
+
+## A run's results page says where the work stops
+
+The agent of a run keeps a `## Stopping point` section in its results page (`llm-dlc/loops/NAME-results.md`, NAME
+the brief's file name without `.md`): what is true when the work is done, in terms someone else can check, what is
+not part of it, and whether it is reached. The brief may state one too; the results page is the later word. The
+watcher's question after each cycle carries that text and the briefs that wait behind the run, and its verdict is
+weighed against both ([`.claude/skills/orchestrate-run/SKILL.md`](../.claude/skills/orchestrate-run/SKILL.md)).
+What the agent finds past the stopping point goes into the page or a finding, for a later brief.
+
+**Why:** both runs of 2026-12-02 were continued for four cycles because their agents reported "the cycle is done"
+and a list of what was not built, which is never empty, while each round of reviews found more (11, 8, 40, then 17
+defects) and two briefs waited behind them.
 
 ## A test of the trace tools writes nowhere in the checkout
 
