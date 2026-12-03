@@ -1,0 +1,289 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-073133-resolve-6ecf0433036a-kafka-24440-build-t",
+  "title": "Resolve readiness 6ecf0433036a: kafka-24440: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 10m10s, peak 8.0 GiB (estimated 1h30m, 8.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-073133-resolve-6ecf0433036a-kafka-24440-build-t.json",
+    "sha256": "5009fe240cb11954534451a8aeede504485eb1b1bd89b55c18fb5d1fbcb8582b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-073133-resolve-6ecf0433036a-kafka-24440-build-t",
+      "title": "Resolve readiness 6ecf0433036a: kafka-24440: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-000000-vf097-replays-kafka-24440-landed-t-c94202e3"
+        ],
+        "paths": [
+          "verification/readiness/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "kafka-24440",
+      "submitted": {
+        "at": "2026-12-03T07:31:33+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the in-the-loop-vf097-lessons run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "f319871b5af62354c7388dad818a1d008b4a9d14"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json --receipt verification/readiness/receipts/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "f319871b5af62354c7388dad818a1d008b4a9d14",
+  "startedAt": "2026-12-03T07:33:25+00:00",
+  "finishedAt": "2026-12-03T07:44:09+00:00",
+  "wallSeconds": 644.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1529147,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 8578686976,
+    "wallSeconds": 610.4,
+    "cpuSeconds": 1664.8,
+    "memoryOfEstimate": 1.0,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json --receipt verification/readiness/receipts/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 610.372,
+      "cpuSeconds": 1664.801,
+      "cpuThrottledSeconds": 254.931,
+      "peakMemoryBytes": 8578686976,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 3,
+        "bytes": 453,
+        "sha256": "f5d34ef5ff66040658c2f1b695368faf49eb26874af583148337c1db0b6e34ed",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-073133-resolve-6ecf0433036a-kafka-24440-build-t/001-1d2081/work/jobs/archives.py:61: UserWarning: Overlapped entries: 'META-INF/gradle-plugins/com.gradle.develocity.properties' (possible zip bomb)",
+        "  with archive.open(info) as contents:",
+        "readiness 6ecf0433036a: ready after 1 fetch run(s) and 1 round(s), 705 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json",
+      "change": "added",
+      "bytes": 878083,
+      "sha256": "09efe844460193a02d026bdb6f05453e6ac19e1897838d314e790e537db9f355",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T07:45:06+00:00",
+    "applied": [
+      "verification/readiness/receipts/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "58a5ac94a5a098f15d1b4bc2e8b3f4f0878e976bda8deaefa9144e1173b35c3d"
+  },
+  "attempt": {
+    "id": "20261203-073133-resolve-6ecf0433036a-kafka-24440-build-t.001.1d2081",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-073133-resolve-6ecf0433036a-kafka-24440-build-t/001-1d2081",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 33.1,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-073133-resolve-6ecf0433036a-kafka-24440-build-t.001.1d2081"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 112.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 644.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 33.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 610.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1664.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 610.4
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 705,
+          "bytes": 300718033,
+          "seconds": 1.938,
+          "reused": 705,
+          "reusedBytes": 300718033,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 1140,
+            "outside": 426
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": []
+        },
+        "reused": false,
+        "bundleDigest": "12a141ee7d11158399abd338ee7b25793310ed1cdd27a07841f8fe363747cbf4",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T074409Z-780771c8001d3a16",
+      "outputs": "20261203T074409Z-855010bdb56a95a3",
+      "diff": "20261203T074409Z-89259543144900ca"
+    }
+  }
+}
