@@ -1,0 +1,358 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-195006-resolve-2cbbd79524b6-grpc-java-13083-bui",
+  "title": "Resolve readiness 2cbbd79524b6: grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5m49s, peak 3.3 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "this resolution fetched from https://repo.gradle.org/gradle/ (9 request(s), first https://repo.gradle.org/gradle/libs-releases/com/google/osdetector/com.google.osdetector.gradle.plugin/1.7.3/com.google.osdetector.gradle.plugin-1.7.3.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-195006-resolve-2cbbd79524b6-grpc-java-13083-bui.json",
+    "sha256": "d559a7b9b37ba478317f031790e6b066389873e1ba0d91eaf2437fee92994e31",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-195006-resolve-2cbbd79524b6-grpc-java-13083-bui",
+      "title": "Resolve readiness 2cbbd79524b6: grpc-java-13083: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-ca7274c0"
+        ],
+        "paths": [
+          "verification/readiness/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "grpc-java-13083",
+      "submitted": {
+        "at": "2026-12-03T19:50:06+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "dc70300cd1b10872a275987d88c8ba2b0d5b2f97"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json --receipt verification/readiness/receipts/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "dc70300cd1b10872a275987d88c8ba2b0d5b2f97",
+  "startedAt": "2026-12-03T19:52:31+00:00",
+  "finishedAt": "2026-12-03T19:58:31+00:00",
+  "wallSeconds": 360.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1379742,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "af57018b16e8c5b7ba07e66ac6ac7fc62a098015",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3550867456,
+    "wallSeconds": 349.9,
+    "cpuSeconds": 684.6,
+    "memoryOfEstimate": 0.55,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json --receipt verification/readiness/receipts/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 349.95,
+      "cpuSeconds": 684.598,
+      "cpuThrottledSeconds": 25.105,
+      "peakMemoryBytes": 3550867456,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 150,
+        "sha256": "4aabdd9f5f7a70c584cc841340afc822822cba9b0e5aee8dcdd8e69d6d0fc6a7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 2cbbd79524b6: ready after 1 fetch run(s) and 1 round(s), 454 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json",
+      "change": "added",
+      "bytes": 816019,
+      "sha256": "76812359423cb18014c8ce92ef58491682b9a625545c94178570198a42762774",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T20:00:07+00:00",
+    "applied": [
+      "verification/readiness/receipts/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "01f533a50c971499c81547bebff77e2d006bc682ea72ef43e6cff77f5bd70b48",
+    "disk": {
+      "resultBytes": 860160,
+      "retainedBytes": 1712128
+    }
+  },
+  "attempt": {
+    "id": "20261203-195006-resolve-2cbbd79524b6-grpc-java-13083-bui.001.f6fccd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-195006-resolve-2cbbd79524b6-grpc-java-13083-bui/001-f6fccd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.7,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-195006-resolve-2cbbd79524b6-grpc-java-13083-bui.001.f6fccd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 145.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 360.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 349.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 684.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 349.9
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [
+      "this resolution fetched from https://repo.gradle.org/gradle/ (9 request(s), first https://repo.gradle.org/gradle/libs-releases/com/google/osdetector/com.google.osdetector.gradle.plugin/1.7.3/com.google.osdetector.gradle.plugin-1.7.3.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+    ],
+    "readiness": [
+      {
+        "key": "2cbbd79524b6b00e64c5e031c0cc11886d269427006772e92cabbbb2c61733c7",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 454,
+          "bytes": 215568999,
+          "seconds": 79.35,
+          "reused": 315,
+          "reusedBytes": 179396179,
+          "outside": {
+            "files": 137,
+            "bytes": 35742818
+          },
+          "doorAsked": {
+            "questions": 809,
+            "outside": 347
+          },
+          "unlistedMode": "warn",
+          "unlisted": [
+            {
+              "folder": "https://repo.gradle.org/gradle/",
+              "first": "https://repo.gradle.org/gradle/libs-releases/com/google/osdetector/com.google.osdetector.gradle.plugin/1.7.3/com.google.osdetector.gradle.plugin-1.7.3.jar",
+              "requests": 9
+            }
+          ],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/com/google/gradle/osdetector-gradle-plugin/1.7.3/osdetector-gradle-plugin-1.7.3.pom",
+              "to": "https://plugins-artifacts.gradle.org/gradle.plugin.com.google.gradle/osdetector-gradle-plugin/1.7.3/80da40f021b1aa18e4d16aaccd5d68fc9d223acf6a20401fb0d8fcb3527b1e2c/osdetector-gradle-plugin-1.7.3.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/google/cloud/tools/jib-gradle-plugin/3.5.4/jib-gradle-plugin-3.5.4.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.google.cloud.tools/jib-gradle-plugin/3.5.4/0e295c23f9bb05f2ff8a2d89c0f10397f77b2f4c03e845003a0c619d11ad6c3d/jib-gradle-plugin-3.5.4.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/google/cloud/tools/jib-gradle-plugin/3.5.4/jib-gradle-plugin-3.5.4.module",
+              "to": "https://plugins-artifacts.gradle.org/com.google.cloud.tools/jib-gradle-plugin/3.5.4/80b309b8feaab05a52f3111242792f5bae39492c6e32899bb5fe5a33a507a2d0/jib-gradle-plugin-3.5.4.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/com/google/gradle/osdetector-gradle-plugin/1.7.3/osdetector-gradle-plugin-1.7.3.jar",
+              "to": "https://plugins-artifacts.gradle.org/gradle.plugin.com.google.gradle/osdetector-gradle-plugin/1.7.3/6b4692f913a21b1fb603169ee78ba8f3e4ab2af9d762af9ca88b79126c1c0ad1/osdetector-gradle-plugin-1.7.3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/google/cloud/tools/jib-gradle-plugin/3.5.4/jib-gradle-plugin-3.5.4.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.google.cloud.tools/jib-gradle-plugin/3.5.4/96b3cb9bbf62bb70b5bda90fafb39568d76bb453ade1fbd2f0b5cdaf9b1cdc75/jib-gradle-plugin-3.5.4.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/org/kt3k/gradle/plugin/coveralls-gradle-plugin/2.12.2/coveralls-gradle-plugin-2.12.2.pom",
+              "to": "https://plugins-artifacts.gradle.org/gradle.plugin.org.kt3k.gradle.plugin/coveralls-gradle-plugin/2.12.2/20de52649465cb8fb6330eaa37e5e47bf6aadb05b3a35cfb52052dc3f309b344/coveralls-gradle-plugin-2.12.2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/gradle/plugin/org/kt3k/gradle/plugin/coveralls-gradle-plugin/2.12.2/coveralls-gradle-plugin-2.12.2.jar",
+              "to": "https://plugins-artifacts.gradle.org/gradle.plugin.org.kt3k.gradle.plugin/coveralls-gradle-plugin/2.12.2/55f28351fef0a03c9a3e2071f713c9f172c3e90ce5112099f69c17e9bf3c6ac0/coveralls-gradle-plugin-2.12.2.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "0360cc994b0110b53ce191ed5c836f8958d14aed5fd173950a7bd0f494870e52",
+        "warnings": [
+          "this resolution fetched from https://repo.gradle.org/gradle/ (9 request(s), first https://repo.gradle.org/gradle/libs-releases/com/google/osdetector/com.google.osdetector.gradle.plugin/1.7.3/com.google.osdetector.gradle.plugin-1.7.3.jar): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+        ]
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T195831Z-717957749ff8df37",
+      "outputs": "20261203T195831Z-7500163226000151",
+      "diff": "20261203T195831Z-7745673055f5007a"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 797908860928,
+    "peakBytes": 4050100224,
+    "endBytes": 3786063872,
+    "retainedBytes": 1695744,
+    "samples": 24,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
