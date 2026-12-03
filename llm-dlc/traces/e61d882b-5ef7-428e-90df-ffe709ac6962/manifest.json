@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-03T09:02:52.275Z",
-  "duration_seconds": 1369509,
+  "ended": "2026-12-03T09:25:32.917Z",
+  "duration_seconds": 1370869,
   "stats": {
     "turns": 471,
-    "api_calls": 5089,
-    "tool_calls": 4457,
+    "api_calls": 5092,
+    "tool_calls": 4459,
     "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111643,
-      "output_tokens": 3165455,
-      "cache_read_input_tokens": 1752358817,
-      "cache_creation_input_tokens": 9893285
+      "input_tokens": 111651,
+      "output_tokens": 3167092,
+      "cache_read_input_tokens": 1753782855,
+      "cache_creation_input_tokens": 9897407
     }
   },
   "tools": {
-    "Bash": 3967,
+    "Bash": 3969,
     "SendMessage": 172,
     "Edit": 93,
     "Read": 69,
@@ -361,24 +361,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-03T09:02:52.275Z",
+      "ended": "2026-12-03T09:25:32.917Z",
       "turns": 19,
-      "api_calls": 305,
+      "api_calls": 308,
       "usage": {
-        "input_tokens": 740,
-        "output_tokens": 208546,
-        "cache_read_input_tokens": 85105759,
-        "cache_creation_input_tokens": 444496
+        "input_tokens": 748,
+        "output_tokens": 210183,
+        "cache_read_input_tokens": 86529797,
+        "cache_creation_input_tokens": 448618
       },
-      "peak_context_tokens": 473389
+      "peak_context_tokens": 477511
     }
   ],
   "log": {
-    "sha256": "6a2bbd3707579af0c54ed869799d09c4b74f943aa4908b83a95904e926e2408c",
-    "bytes": 86644633,
-    "lines": 42384,
-    "gzip_bytes": 14412743,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6a2bbd3707579af0c54ed869799d09c4b74f943aa4908b83a95904e926e2408c.jsonl.gz"
+    "sha256": "e014403b683aa3d39a6650b647a4697ed34ca51dfd769c52e5e6b989a7dcc05f",
+    "bytes": 86681900,
+    "lines": 42408,
+    "gzip_bytes": 14418554,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e014403b683aa3d39a6650b647a4697ed34ca51dfd769c52e5e6b989a7dcc05f.jsonl.gz"
   },
   "subagents": [
     {
@@ -22643,6 +22643,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, and the briefs it finished.",
       "log_sha256": "6a2bbd3707579af0c54ed869799d09c4b74f943aa4908b83a95904e926e2408c"
+    },
+    {
+      "change_id": "tommlqusnznqxpovmyurpovzvpyzpnzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-093000-verification-intake-pin-701ed4c2: passed: 1 passed step(s) in 3.4s, peak 80.9 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "e014403b683aa3d39a6650b647a4697ed34ca51dfd769c52e5e6b989a7dcc05f"
     }
   ],
   "logs": {
@@ -25637,6 +25645,12 @@
       "lines": 30949,
       "gzip_bytes": 10598370,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e00977fa9554742798d16916559960de38dcda8567012ca9692fcfd67697c66e.jsonl.gz"
+    },
+    "e014403b683aa3d39a6650b647a4697ed34ca51dfd769c52e5e6b989a7dcc05f": {
+      "bytes": 86681900,
+      "lines": 42408,
+      "gzip_bytes": 14418554,
+      "url": null
     },
     "e05d1c3830a55f72949fc0029f7b333b11cc4c98a87c8f82a9e2b4a47edf0292": {
       "bytes": 25617733,

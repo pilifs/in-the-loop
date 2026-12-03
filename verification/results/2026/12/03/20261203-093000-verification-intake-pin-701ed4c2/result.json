@@ -1,0 +1,255 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-093000-verification-intake-pin-701ed4c2",
+  "title": "Pin the inputs of the setup verification-intake-fast-follow-10",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.4s, peak 80.9 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-093000-verification-intake-pin-701ed4c2.json",
+    "sha256": "66151b8f95067a66a123602ba198d3d619cbe2c796e4eb0123a9c16ffda06869",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-093000-verification-intake-pin-701ed4c2",
+      "title": "Pin the inputs of the setup verification-intake-fast-follow-10",
+      "description": "The pin job of the setup request verification/setups/verification-intake-fast-follow-10/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "verification-intake-fast-follow-10"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "verification-intake-fast-follow-10-pin",
+        "row": "pin",
+        "work": "701ed4c231bfd407dd5266dbafde05d9709eaeb97b55f4cdafdc0862e1dd822a"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T09:30:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/verification-intake-fast-follow-10/request.json --run --out verification/setups/verification-intake-fast-follow-10/pins.json --inputs 6d3cc39ac5fdd6d87aa935f66fa084cf5732ef25c729d087953436e9a121d6ab"
+        }
+      ],
+      "outputs": [
+        "verification/setups/verification-intake-fast-follow-10/pins.json"
+      ],
+      "supersedes": "20261203-093000-verification-intake-pin-65f803e5"
+    }
+  },
+  "sourceCommit": "45122a01250199eb2e54df943e3d770ad2965cf0",
+  "startedAt": "2026-12-03T09:25:04+00:00",
+  "finishedAt": "2026-12-03T09:25:17+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 63952,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 84840448,
+    "wallSeconds": 3.4,
+    "cpuSeconds": 1.9,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/verification-intake-fast-follow-10/request.json --run --out verification/setups/verification-intake-fast-follow-10/pins.json --inputs 6d3cc39ac5fdd6d87aa935f66fa084cf5732ef25c729d087953436e9a121d6ab",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 3.408,
+      "cpuSeconds": 1.894,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 84840448,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "fde2726fe0ccdd66c35dd303022cc87f7eb1d7cb98437daab7dcf9a3a770d0a8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 39 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/pins.json",
+      "change": "added",
+      "bytes": 23158,
+      "sha256": "c709f26abadcd931ddababa18c1a8482d585bff93d5a8263b3c607b925d6d478",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T09:26:08+00:00",
+    "applied": [
+      "verification/setups/verification-intake-fast-follow-10/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "249d82dade430df057cbc4ed536256b0e8d034650fd72b13d170f7f540702947",
+    "disk": {
+      "resultBytes": 45056,
+      "retainedBytes": 102400
+    }
+  },
+  "attempt": {
+    "id": "20261203-093000-verification-intake-pin-701ed4c2.001.c93bac",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-pin-701ed4c2/001-c93bac",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 9.8,
+  "declared": [
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-pin-701ed4c2.001.c93bac"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 3.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T092517Z-534849c8ad13b4ab",
+      "outputs": "20261203T092517Z-5546004c8dd7a8f2",
+      "diff": "20261203T092517Z-5696678a425f52ce"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 865159962624,
+    "peakBytes": 2625396736,
+    "endBytes": 2625396736,
+    "retainedBytes": 94208,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
