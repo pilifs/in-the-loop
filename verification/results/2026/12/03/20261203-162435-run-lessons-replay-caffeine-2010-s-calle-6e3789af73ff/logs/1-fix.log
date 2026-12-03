@@ -1,0 +1,91 @@
+case=caffeine-2010 step=fix revision=e3fad04bc635340ffc00b328449e88a0c6bdaa4b tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-11.0.33-10=11.0.33+10, jdk-25.0.5-8-LTS=25.0.5+8-LTS, jdk-temurin-26=26.0.2.1+1; the build runs on jdk-temurin-26
+main modules: jcache; landed test classes at this pin: com.github.benmanes.caffeine.jcache.CacheProxyTest
+profile setting error-prone-off-without-its-download: not applied (the step is given the prepared file caffeine-release-for-error-prone, and this is its alternative)
+prepared file caffeine-release-for-error-prone (9d9d2cfd681f, 1029147 bytes): answered on loopback for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/gradle-dist-9.7.1/gradle-9.7.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/readiness/ef2123d5ad537711/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/preload.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem,/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/jdks/jdk-temurin-26.tar.gz/jdk-26.0.2.1+1 -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/mavenlocal-empty --continue :jcache:test --tests com.github.benmanes.caffeine.jcache.CacheProxyTest :caffeine:jar :jcache:jar :caffeine:itlRuntimeClasspath :jcache:itlRuntimeClasspath
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/itl-prepared/itl-prepared.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/prepared.map
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :plugins:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:generateExternalPluginSpecBuilders
+> Task :plugins:extractPrecompiledScriptPluginPlugins
+> Task :plugins:generateScriptPluginAdapters
+> Task :plugins:pluginDescriptors
+> Task :plugins:processResources
+> Task :plugins:compilePluginsBlocks
+> Task :plugins:generatePrecompiledScriptPluginAccessors
+> Task :plugins:compileKotlin
+> Task :plugins:compileJava NO-SOURCE
+> Task :plugins:classes
+> Task :plugins:jar
+> Task :caffeine:downloadCaffeine
+> Task :jcache:downloadCaffeine
+> Task :jcache:processResources
+> Task :jcache:compileTestResourcesJava NO-SOURCE
+> Task :jcache:processTestResourcesResources
+> Task :jcache:testResourcesClasses
+> Task :jcache:testResourcesJar
+> Task :jcache:processTestResources
+
+> Task :caffeine:compileJavaPoetJava
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/itl-prepared/itl-prepared.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/prepared.map
+
+> Task :caffeine:processJavaPoetResources
+> Task :caffeine:javaPoetClasses
+
+> Task :caffeine:generateLocalCaches
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/itl-prepared/itl-prepared.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/prepared.map
+
+> Task :caffeine:generateNodes
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/itl-prepared/itl-prepared.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/prepared.map
+
+> Task :caffeine:compileJava
+> Task :caffeine:processResources NO-SOURCE
+> Task :caffeine:classes
+
+> Task :jcache:compileJava
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/itl-prepared/itl-prepared.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/prepared.map
+
+> Task :jcache:classes
+> Task :caffeine:compileCodeGenJava
+> Task :caffeine:processCodeGenResources NO-SOURCE
+> Task :caffeine:codeGenClasses
+> Task :caffeine:jar
+> Task :caffeine:itlRuntimeClasspath
+> Task :jcache:compileTestJava
+> Task :jcache:jar
+> Task :jcache:testClasses
+
+> Task :jcache:test
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/itl-prepared/itl-prepared.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/prepared.map
+
+> Task :jcache:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/001-35544b/work/verification/setups/run-lessons-replays/out/caffeine-2010/observation/.build-caffeine-2010-fix-0d4qbh9h/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 49s
+28 actionable tasks: 28 executed
+build-exit=0
+prepared file caffeine-release-for-error-prone: the build asked for https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar 2 time(s), and was answered with the pinned file
+{"buildExit": 0, "case": "caffeine-2010", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-temurin-26", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}, "jdk-temurin-26": {"feature": 26, "implementor": "Eclipse Adoptium", "version": "26.0.2.1+1"}}, "prepared": [{"bytes": 1029147, "from": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar", "id": "caffeine-release-for-error-prone", "opens": "https://repo1.maven.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar", "served": 2, "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"}], "profile": [{"applied": false, "id": "error-prone-off-without-its-download", "why": "the step is given the prepared file caffeine-release-for-error-prone, and this is its alternative"}], "runtime": {"caffeine": {"entries": 2, "siblings": []}, "jcache": {"entries": 11, "siblings": ["caffeine-3.3.0-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["com.github.benmanes.caffeine.jcache.CacheProxyTest"], "reports": 1, "revision": "e3fad04bc635340ffc00b328449e88a0c6bdaa4b", "skipped": 0, "step": "fix", "tests": 103}
+binding control on jcache-3.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/github/benmanes/caffeine/jcache/CacheProxy$1.class changed it is not bound
+3 jar(s) kept; changed classes found: 6

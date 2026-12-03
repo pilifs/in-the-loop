@@ -3,6 +3,40 @@
   "shard": "2026/12/03",
   "results": [
     {
+      "id": "20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff",
+      "title": "Run-lessons replay: Caffeine #2010's caller on its two runtime configurations, each class path from the receipt",
+      "status": "failed",
+      "summary": "failed: 2 passed, 1 failed, 1 skipped step(s) in 5m38s, peak 6.7 GiB (estimated 1h00m, 6.0 GiB); 6 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back 1m54s by its 4-CPU quota in 2m54s: it would run faster with more CPUs (a JVM needs 2)",
+        "step 2 (parent) was held back 1m51s by its 4-CPU quota in 2m43s: it would run faster with more CPUs (a JVM needs 2)",
+        "step 3 (the adapter over the sibling core at the same pin (the build's own runtime scope)) exited 1, expected 0"
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "caffeine-2010",
+      "links": {
+        "paths": [
+          "jobs/classpath.py",
+          "verification/setups/run-lessons-replays/classpaths/caffeine-2010-original-core.json",
+          "verification/setups/run-lessons-replays/classpaths/caffeine-2010-released-core.json",
+          "verification/setups/run-lessons-replays-callers/observe.sh"
+        ]
+      },
+      "sourceCommit": "1ce82dc2608c4ae46241e2bad743058ed5ffd6c3",
+      "finishedAt": "2026-12-03T16:31:39+00:00",
+      "wallSeconds": 338.9,
+      "peakMemoryBytes": 7225753600,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 3600.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff/result.json"
+    },
+    {
       "id": "20261203-180000-run-lessons-replays-caffeine-2010-landed-c37bd677",
       "title": "caffeine-2010: landed-tests on the prepared inputs",
       "status": "passed",
