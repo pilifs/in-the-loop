@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-03T00:57:27.463Z",
-  "duration_seconds": 758797,
+  "ended": "2026-12-03T01:22:00.888Z",
+  "duration_seconds": 760270,
   "stats": {
-    "turns": 65,
-    "api_calls": 10691,
-    "tool_calls": 25772,
-    "tool_errors": 534,
+    "turns": 66,
+    "api_calls": 10749,
+    "tool_calls": 25954,
+    "tool_errors": 536,
     "compactions": 45,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 14620433,
-      "output_tokens": 6280998,
-      "cache_read_input_tokens": 2937113984,
+      "input_tokens": 14751405,
+      "output_tokens": 6323671,
+      "cache_read_input_tokens": 2960084352,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 13864,
-    "exec": 10232,
-    "apply_patch": 1376,
+    "Bash": 13974,
+    "exec": 10289,
+    "apply_patch": 1391,
     "wait": 134,
     "sleep": 119,
     "send_message": 35,
@@ -379,6 +379,7 @@
     "lib/src/impact.rs",
     "lib/src/interp/mod.rs",
     "lib/src/interp/natives.rs",
+    "lib/src/jimage.rs",
     "lib/src/jvm_witness.rs",
     "lib/src/observed.rs",
     "lib/src/observed/LiveTableTrace.java",
@@ -438,6 +439,7 @@
     "llm-dlc/tools/landing.py",
     "llm-dlc/tools/project_assessment.py",
     "llm-dlc/tools/project_caller_qualification.py",
+    "llm-dlc/tools/project_cold_qualification.py",
     "llm-dlc/tools/project_environment.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_observations.py",
@@ -483,6 +485,7 @@
     "verification/experiments/java-pr-intake-2026-11-30/recover.py",
     "verification/experiments/java-pr-project-depth/audit.py",
     "verification/experiments/java-pr-project-depth/source_runtime.py",
+    "verification/experiments/pr-intake-routing/cold_target.py",
     "verification/experiments/pr-intake-routing/evaluate.py",
     "verification/experiments/pr-intake-routing/inspect_bytecode.py",
     "verification/experiments/pr-intake-routing/observe.py",
@@ -575,6 +578,7 @@
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/WorkflowDocuments.java",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py",
     "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/public/caller/PublicCaller.java",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/BootstrapControl.java",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/public/caller/PublicCaller.java",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/public/comparison.json",
     "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/evidence-notes.md",
@@ -1528,24 +1532,24 @@
     {
       "index": 45,
       "started": "2026-12-02T23:48:45.146Z",
-      "ended": "2026-12-03T00:57:27.463Z",
-      "turns": 1,
-      "api_calls": 102,
+      "ended": "2026-12-03T01:22:00.888Z",
+      "turns": 2,
+      "api_calls": 160,
       "usage": {
-        "input_tokens": 469934,
-        "output_tokens": 59988,
-        "cache_read_input_tokens": 21311616,
+        "input_tokens": 600906,
+        "output_tokens": 102661,
+        "cache_read_input_tokens": 44281984,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 287783
+      "peak_context_tokens": 457117
     }
   ],
   "log": {
-    "sha256": "7a7249ed091ea7efa2052285a89109895a3f7c49cba0761477dd948ece1a133b",
-    "bytes": 174580019,
-    "lines": 83896,
-    "gzip_bytes": 31852420,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/7a7249ed091ea7efa2052285a89109895a3f7c49cba0761477dd948ece1a133b.jsonl.gz"
+    "sha256": "e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab",
+    "bytes": 176227526,
+    "lines": 84417,
+    "gzip_bytes": 32206163,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6303,6 +6307,22 @@
       "summary": "Publish Tika parser metadata and index evidence by changed subject",
       "body": "On the original Tika #3543 fixture, the parent parser retained the former 3MF label and reduced model/3mf to application/zip. The landed parser retained model/3mf and reduced the former name to application/zip. With empty metadata both returned application/zip. The direct detector-to-parser path kept the detector’s version-specific label. All eight original JVM invocations delivered all three embedded names, agreed with the independent ZIP directory and recorded no container exception. Automatic service discovery, recursive child content and other archives remain open.\n\nJob 20261202-235838-pr-tika-3543-51f1643-review-b9c70d3e passed on the first attempt in 144.1 seconds. The collector sealed four output files. Its Java test job required the existing Tika setup on 17.0.21+9. The separate strict predicate deliberately requested 17.0.10+7 and remained withheld on both sides, with the actual reason and receipt visible in the review. The held-out measurements and that admission control stay outside the original ten.\n\nThe standard submission rollup now joins the published claim to its changed paths, method, side outcomes and receipts. It distinguishes same-kind runtime modules, attached test artifacts and unavailable bindings. A POM change sent for a build is excluded from the source and focused dispositions when counting PRs scoped out of runtime proof. Registering the same comparison twice keeps one set of conclusions and one test job.\n\nAll 78 affected Python suites and the cost lint passed. Two consecutive settled evaluations reproduced 28 publication files byte for byte. The audit checked 167 distinct local references, all four outputs against collector commit feef9a579a0a and 66 unchanged earlier plan and review files, including 30 verified directly at the November baseline.",
       "log_sha256": "7a7249ed091ea7efa2052285a89109895a3f7c49cba0761477dd948ece1a133b"
+    },
+    {
+      "change_id": "myvtlltzxyvrkqomtoswyyvokpzrvszy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab"
+    },
+    {
+      "change_id": "mpvqsuooqpqvoovntmtvxvnzskruutql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind cold bootstrap lookup misses to the JDK (verification pending)",
+      "body": "The strict native checker can follow a non-initializing lookup through the stock Linux Temurin 17.0.10+7 bootstrap loader. It checks the original Java wrapper, JNI library and VM, searches the complete module index for the concrete binary name, and sends a class-only exception through the real application handler on a miss. The proof statement identifies the lookup and clean launch, and the cache key for three-argument reflection includes the qualified image index.\n\nGuava #8921 now has an independent cold-start assessment through the regular watcher. Job 20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d reruns the unchanged parent and landed targets with their existing domain, original callers, exact JDK, nine JVM control inputs on each side and first receipts. Its separate controls check a missing application-only class, a present bootstrap class, initializing lookup and exception details. The first JVM observations and module index independently matched registration before submission.\n\nCargo check, the affected default Rust suite and all 41 selected Python test files passed. The JBMC process resource-limit test passed on automatic retry. The inventory lint passed, and repeated submission selected the same job. The registered proof job covers the new image-specific branch.",
+      "log_sha256": "e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab"
     }
   ],
   "logs": {
@@ -7799,6 +7819,12 @@
       "lines": 70970,
       "gzip_bytes": 26730068,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/e75f36938f04580b08a0a8f5dd4fec78dd617620fa42fa28f82c58f0b2c564c4.jsonl.gz"
+    },
+    "e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab": {
+      "bytes": 176227526,
+      "lines": 84417,
+      "gzip_bytes": 32206163,
+      "url": null
     },
     "e8c0d66133dd6e87f006a7ac8e590704add4deda321d35cdf689626b100c3933": {
       "bytes": 47220528,

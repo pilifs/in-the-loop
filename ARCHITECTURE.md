@@ -142,6 +142,8 @@ A reopened assessment can register a new public caller under `callers/NAME/`. It
 
 A strict target can retry the same predicate under a recorded initializer state. The first capture supplies the state digest. The target repeats the capture on the original JVM and checks the admitted inputs with its original oracle. Publication binds both attempts to the initializer class, caller bytes, ordered dependency and JDK. The review keeps this conditional result alongside the original cold-start result. [Startup target qualification](llm-dlc/tools/project_startup_qualification.py)
 
+The native checker can follow a cold application initializer through a non-initializing bootstrap class lookup on a qualified Temurin image. It checks the concrete binary name against the complete module index and throws a class-only `ClassNotFoundException` on a miss. The checker records the name, image identity and launch assumptions. The proof cache binds the qualified image to reachable three-argument lookups. [Bootstrap lookup](lib/src/bmc/runtime.rs) · [Runtime image](lib/src/jimage.rs)
+
 The test-cost writer projects the source tree, the frozen historical measurements and exact tier decisions, and the immutable test attempts under `verification/test-costs/`. A Proof Workflow workspace named `proof-line-…` writes its working projection under `verification/.state/`. The landing writer refreshes the public `lib/tests/costs.json` after integrating source edits. Both the Rust and Python tier readers accept the workspace projection. [Test costs](lib/README.md#tests)
 
 | Question | First record to read |

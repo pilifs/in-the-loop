@@ -1,0 +1,121 @@
+{
+  "schema": "project-bytecode-question/v1",
+  "url": "https://github.com/google/guava/pull/8921",
+  "assessment": "cold-start-1",
+  "routingSha256": "b87b5045ab63d6c29b7c2900b0f312c98b5132c5e94996d55cb63475a91a71dd",
+  "revisions": {
+    "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+    "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+  },
+  "id": "cold-terminal-identity",
+  "method": "strict bounded bytecode from cold startup",
+  "sides": [
+    "parent",
+    "fix"
+  ],
+  "parentQuestions": [
+    "bounded-chains"
+  ],
+  "formalRelation": "same-property",
+  "subjectId": "subject-ea87e2cf6048",
+  "setupTask": "observation-runtime",
+  "readiness": "e6c51401d3c0914f5b546299e7c1594d687f7de3d9496d0046eae29b02588513",
+  "jdkReleaseSha256": "d2ee1f4516897bd9ed3cbb436c913c6482cf59b3b73ed1affece1f5da4301d8f",
+  "originalLock": "verification/experiments/pr-intake-routing/locks/382b07761929881825f924555f2a74252f89cc602aa7e8d78ec89043cc211539.json",
+  "artifacts": {
+    "parent": {
+      "path": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+    },
+    "fix": {
+      "path": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+    }
+  },
+  "batch": "pr-intake-routing-cold-start",
+  "row": "guava-8921",
+  "priorTargets": {
+    "parent": {
+      "path": "runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json",
+      "status": "unresolved",
+      "sha256": "88895ca4b46264d60a3dd98c7440686c931f8d7892f52088cd670e1268f13f9d"
+    },
+    "fix": {
+      "path": "runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json",
+      "status": "established",
+      "sha256": "2479d1c4dc19c0e2b7887d6092e040b8d2b01e236c2afb1b609021fcf91d1777"
+    }
+  },
+  "observedCall": {
+    "id": "bootstrap-lookup-outcome",
+    "control": "bootstrap-image-control",
+    "job": "20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e",
+    "receipt": "callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json",
+    "sha256": "f1ea240884b98e28b64a79664f2b2e0730a8f0de3dae5783bcc31be68c0d0e24",
+    "assessment": "routing-1",
+    "caller": "bootstrap-lookup"
+  },
+  "targetRegistration": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/caller-target.json",
+  "targetTasks": {
+    "parent": "bounded-chains-parent",
+    "fix": "bounded-chains-fix"
+  },
+  "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+  "domain": "Fresh OpenJDK 17.0.10+7. One terminal Exception and zero through eight enclosing Exception objects.",
+  "basis": "The fixture retains the terminal object before creating its enclosing objects. Each constructor adds one link.",
+  "falsifier": "A different object returned at any admitted chain length.",
+  "control": {
+    "id": "q3",
+    "statement": "Apply the original oracle to terminal reference, independent chain identity and the unchanged single-exception history at all nine depths on each pin. Independently observe the missing bootstrap class and a present bootstrap class on the same JVM."
+  },
+  "bounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "bootstrap": {
+    "binaryName": "sun.misc.SharedSecrets",
+    "controlClass": "study.BootstrapControl",
+    "indexSha256": "7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f",
+    "nativeLibraries": {
+      "libjava.so": "6f467f06df31b7c5fedb3400187c4f767fe2e3a12d626f11523ce89120803bad",
+      "server/libjvm.so": "426debe4d1e614a6ff0dab237fcec5a5a1416889437fb867195d71ead2b81ff5"
+    },
+    "expectedJvm": {
+      "candidateModules": "0",
+      "candidateLookup": "java.lang.ClassNotFoundException",
+      "plainStartup": "true",
+      "stringModule": "java.base",
+      "classSha256": "ec0a16aaee9ddf614ee97018ddc9941666817fb6be7e627c4e04df2266419aa7",
+      "applicationVisible": "true",
+      "applicationOnlyMiss": "true",
+      "presentString": "true",
+      "initializingLookup": "true",
+      "hasDiagnostic": "true"
+    },
+    "checkerControls": {
+      "applicationOnlyMiss": "verified",
+      "presentString": "unverifiable",
+      "initializingLookup": "unverifiable",
+      "hasDiagnostic": "unverifiable"
+    }
+  },
+  "inputs": {
+    "verification/experiments/pr-intake-routing/cold_target.py": "ad6eddbeefc7245ec15716711529d6bd85abcf4695d1ddb6e27ef9f7210acc5c",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/BootstrapControl.java": "f64bc785be5cdf2436320c2c18b03981f3d0e1133c20d8f9d9a63a3433461269",
+    "verification/experiments/java-pr-intake-2026-11-30/qualify_chains.py": "1d72073a1e335f912df11e1de5c821d7a30df274ffddb979e63800fef8c02590",
+    "verification/experiments/pr-intake-routing/inspect_bytecode.py": "6f5c77e9e24388eec92de599bf31b7b01ddeb0686c5dc49b554aab7a793fbb12",
+    "verification/experiments/java-pr-fast-follow/measure.py": "4c3cdad60d5bffed30930b80b2f3ad763734e30f14314517e92ff93cfdfe51af",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/caller-target.json": "f2d923af3d44028617c9d35025e150142698a4a00b93530657f3ea91196f1f43",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/plan.json": "4f11c16030c04f87a00b473ec9ec35e912debd8e0dcc92451ca20d922c77e027",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/handoff.json": "f2057d5c57cf5b34f9a4ef269232fb6adc61d28b358505aacc4cb1e001794942",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/runtime.json": "887cc849c7f683adf865af4024d42a061da7bdbdf0d9ff260f3461479737e14a",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/public/inputs.json": "77ab323755e3ae81d21a0997b5686e9cc7711a6ecedf5c1f3cbd480f2db996e4",
+    "verification/experiments/pr-intake-routing/locks/382b07761929881825f924555f2a74252f89cc602aa7e8d78ec89043cc211539.json": "382b07761929881825f924555f2a74252f89cc602aa7e8d78ec89043cc211539",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/public/comparison.json": "faaf64fdcae601858c91b9d2a61b3dda5a7a93057f51902b33551928b8a0b41d",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/observation-request.json": "024aa7c3a5a43b1a5392ebd761270b4569772dd4fe13ddb78a574a38c73d2539",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/runs/20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e/observations.json": "f1ea240884b98e28b64a79664f2b2e0730a8f0de3dae5783bcc31be68c0d0e24",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json": "88895ca4b46264d60a3dd98c7440686c931f8d7892f52088cd670e1268f13f9d",
+    "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json": "2479d1c4dc19c0e2b7887d6092e040b8d2b01e236c2afb1b609021fcf91d1777"
+  },
+  "limitation": "The identity property covers acyclic chains of depth zero through eight on the clean, pinned Temurin 17.0.10+7 JRE. Other JDKs, modified bootstrap search, cyclic graphs and general lazy-stack behavior remain open."
+}

@@ -249,6 +249,11 @@ impl<'a> Walk<'a> {
         if !resource && (callee.owner != "java/lang/Class" || callee.name != "forName") {
             return;
         }
+        if callee.owner == "java/lang/Class" && callee.name == "forName"
+            && callee.descriptor == "(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;" {
+            let image = self.cp.jdk().and_then(|jdk| jdk.bootstrap_lookup_index());
+            parts.insert("config bootstrap Class.forName image index".into(), image.unwrap_or("unqualified").into());
+        }
         let (key, digest) = self.lookup.get_or_insert_with(|| match self.cp.lookup_digest() {
             Ok(digest) => (LOOKUP_INPUT, digest),
             Err(error) => (UNBOUND_LOOKUP, sha256_hex(error.to_string().as_bytes())),
