@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T01:00:54.432Z",
-  "duration_seconds": 1496008,
+  "ended": "2026-12-03T01:23:13.941Z",
+  "duration_seconds": 1497347,
   "stats": {
-    "turns": 2467,
-    "api_calls": 10335,
-    "tool_calls": 8990,
+    "turns": 2468,
+    "api_calls": 10338,
+    "tool_calls": 8992,
     "tool_errors": 101,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 25830,
-      "output_tokens": 4096067,
-      "cache_read_input_tokens": 3426307689,
-      "cache_creation_input_tokens": 14229174
+      "input_tokens": 25838,
+      "output_tokens": 4096450,
+      "cache_read_input_tokens": 3427199229,
+      "cache_creation_input_tokens": 14230614
     }
   },
   "tools": {
-    "Bash": 8598,
+    "Bash": 8600,
     "SendMessage": 181,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-03T01:00:54.432Z",
-      "turns": 63,
-      "api_calls": 281,
+      "ended": "2026-12-03T01:23:13.941Z",
+      "turns": 64,
+      "api_calls": 284,
       "usage": {
-        "input_tokens": 688,
-        "output_tokens": 82567,
-        "cache_read_input_tokens": 52426510,
-        "cache_creation_input_tokens": 269682
+        "input_tokens": 696,
+        "output_tokens": 82950,
+        "cache_read_input_tokens": 53318050,
+        "cache_creation_input_tokens": 271122
       },
-      "peak_context_tokens": 296548
+      "peak_context_tokens": 297988
     }
   ],
   "log": {
-    "sha256": "5e32d210d76d3fc8c51f061e784b9bdb0dfb521c9cfe06f1537e28bee5427de2",
-    "bytes": 156487625,
-    "lines": 92449,
-    "gzip_bytes": 24112343,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5e32d210d76d3fc8c51f061e784b9bdb0dfb521c9cfe06f1537e28bee5427de2.jsonl.gz"
+    "sha256": "0483f80cbba93271ee9bb3c255e59f806167212bcb7c63f64d1266f7432071f4",
+    "bytes": 156509690,
+    "lines": 92468,
+    "gzip_bytes": 24114878,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0483f80cbba93271ee9bb3c255e59f806167212bcb7c63f64d1266f7432071f4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -24692,6 +24692,30 @@
       "summary": "Record the revision pairs and input order of a project submission",
       "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
       "log_sha256": "5e32d210d76d3fc8c51f061e784b9bdb0dfb521c9cfe06f1537e28bee5427de2"
+    },
+    {
+      "change_id": "uyorkoqvwznlwqxrwtlqmovlqkspktrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-workflow-integrity",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-workflow-integrity-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-workflow-integrity-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-pr-intake-routing, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\", \"setup\": \"none\"}.",
+      "log_sha256": "0483f80cbba93271ee9bb3c255e59f806167212bcb7c63f64d1266f7432071f4"
+    },
+    {
+      "change_id": "qpxyntystwsnxouppkpvxvuwtztowyrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "0483f80cbba93271ee9bb3c255e59f806167212bcb7c63f64d1266f7432071f4"
+    },
+    {
+      "change_id": "rwouovxxywloowpxpkwtvtnyvywlskso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d: passed: 1 passed step(s) in 6.2s, peak 195.4 MiB (estimated 5m00s, 4.0 GiB); 31 output file(s) changed Applied 31 output(s). Collected by the watcher of the in-the-loop-pr-intake-routing run, which keeps the queue while the run is under way.",
+      "log_sha256": "0483f80cbba93271ee9bb3c255e59f806167212bcb7c63f64d1266f7432071f4"
     }
   ],
   "logs": {
@@ -24868,6 +24892,12 @@
       "lines": 65167,
       "gzip_bytes": 17304373,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/046556db1f3198ea3c5aa7c8e1a723fe238bc0f23c0a375087d6348e528a6d15.jsonl.gz"
+    },
+    "0483f80cbba93271ee9bb3c255e59f806167212bcb7c63f64d1266f7432071f4": {
+      "bytes": 156509690,
+      "lines": 92468,
+      "gzip_bytes": 24114878,
+      "url": null
     },
     "048b3e3fcf8b5d1593fd65043ab6fad4275d72416ad41b978302c5c327e1eb0a": {
       "bytes": 52178603,

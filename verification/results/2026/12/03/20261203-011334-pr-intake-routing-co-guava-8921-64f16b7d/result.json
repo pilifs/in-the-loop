@@ -1,0 +1,568 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+  "title": "Check both cold Guava targets with a bootstrap lookup bound to the original JDK image",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.2s, peak 195.4 MiB (estimated 5m00s, 4.0 GiB); 31 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d.json",
+    "sha256": "247037ae9b267d814c4406df8619bccaacb0197df5fef19290d16c76ed80ae87",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+      "title": "Check both cold Guava targets with a bootstrap lookup bound to the original JDK image",
+      "description": "Rerun the original native strict parent and landed terminal-identity targets on Temurin 17.0.10+7 with all nine fresh-JVM controls on each pin. Inspect the stock module image and exercise the limits of bootstrap lookup before the target runs.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "bmc:native",
+          "public:jvm"
+        ]
+      },
+      "case": "pr-guava-8921-e75e21793464",
+      "batch": {
+        "id": "pr-intake-routing-cold-start",
+        "row": "guava-8921",
+        "work": "64f16b7df9b6a5cf5961c169f13a2722167abb0eb6b1edcee6e3c405578eaa63"
+      },
+      "submitted": {
+        "at": "2026-12-03T01:13:34+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b"
+        },
+        {
+          "job": "20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "4G",
+        "duration": "5m",
+        "timeout": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check the stock image and run both original cold targets with their independent controls",
+          "phase": "proof",
+          "run": "python3 verification/experiments/pr-intake-routing/cold_target.py verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1 7db9d1abecf637e6ae62e27496ec9140f236c07b2577a454e90fd7cfa508475f"
+        }
+      ],
+      "outputs": [
+        "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections"
+      ]
+    }
+  },
+  "sourceCommit": "55b1fde66c95e08e6d3e2bde9400d075cbc4a3e5",
+  "startedAt": "2026-12-03T01:23:11+00:00",
+  "finishedAt": "2026-12-03T01:26:41+00:00",
+  "wallSeconds": 210.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2802467,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 204877824,
+    "wallSeconds": 6.2,
+    "cpuSeconds": 12.0,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 193.276,
+      "cpuSeconds": 193.389,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 2417479680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 232,
+        "sha256": "24ef9cabb3b14752075fac6264dbe9a2a9395e76cef1c4deda951034b2fb2685",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/001-2dc862/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 3m 13s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Check the stock image and run both original cold targets with their independent controls",
+      "run": "python3 verification/experiments/pr-intake-routing/cold_target.py verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1 7db9d1abecf637e6ae62e27496ec9140f236c07b2577a454e90fd7cfa508475f",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 6.209,
+      "cpuSeconds": 12.049,
+      "cpuThrottledSeconds": 1.766,
+      "peakMemoryBytes": 204877824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-stock-image-and-run.log",
+        "lines": 6,
+        "bytes": 601,
+        "sha256": "4d98dc69ac84894188d81d9311952d60915a6aedf0933ad7eacf2a9b0daa9155",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/001-2dc862/work/verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/BootstrapControl.java:",
+        "        System.out.println(\"plainStartup=\" + (System.getSecurityManager() == null));",
+        "                                                    ^",
+        "1 warning",
+        "parent established completed",
+        "fix established completed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/controls.json",
+      "change": "added",
+      "bytes": 27514,
+      "sha256": "54f4d6a945f1b32094e070766ee3e3702afca59c9b18563f755ffbcc6117bd1f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/result.json",
+      "change": "added",
+      "bytes": 1003,
+      "sha256": "595941e13115c2823de383d354c42a4c53a5f2da5c805811fa4ecbfddd34c0d8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/execution.json",
+      "change": "added",
+      "bytes": 1773,
+      "sha256": "1eb0ccbe779160f717ab545ba6c50bb9507ac5228b73088525c0f385b5e31f3e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "04d7c0580dcf0c44b45080a29325623d216440226ef1a2462989afd9a4d99e8c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/plan.json",
+      "change": "added",
+      "bytes": 6558,
+      "sha256": "61dcec40e34d86716e7f4e7ced04ec237c06bf23a4773d09eaafda60710daeb2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/control-fix-jdk17.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/control-fix-jdk17.stdout",
+      "change": "added",
+      "bytes": 2268,
+      "sha256": "d9e086f0221d63abf68d56d94d6389635ec5f114a2c9cff9891874643771ca78",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/controls.json",
+      "change": "added",
+      "bytes": 6304,
+      "sha256": "330332e5c05b9759dcad43d4abfad3376d77f3d4750307f665d805e3435026e0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/execution.json",
+      "change": "added",
+      "bytes": 19885,
+      "sha256": "8dca77ff5cfee12559c7436e89b379bbc8f7d8792c0a0eb8ed6fddbf2c40df07",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/streams.json",
+      "change": "added",
+      "bytes": 1943,
+      "sha256": "49fa65703ca990cd2321cb0f4e0786a0ac7dabeb7c4122265d76e5046374aee6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 293,
+      "sha256": "cc5f4bd12250bd1377386c891d8499eba56709a5546cb64a294cb304af5c6424",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/verifier.json",
+      "change": "added",
+      "bytes": 12994,
+      "sha256": "785c324bf249044a12b582092aa264627c3f98964a02b5bc49f9003875381b85",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5268,
+      "sha256": "db74f3a10b7b58f37287e4cd96b3dc1e80bdca7399f808b4b3a3a4c0e5d44575",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/result.json",
+      "change": "added",
+      "bytes": 16068,
+      "sha256": "3cc0afac286d28c7d7a87430d6e028674fa815b70e7f909c931417b4a5aba38c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/executions/20261203T012638Z-d9b537f4/attempt.json",
+      "change": "added",
+      "bytes": 10130,
+      "sha256": "4641138d39f239f93ddb6b0faaf9b0d651914479fe224e6a4026edc8ce75f0fa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/executions/20261203T012638Z-d9b537f4/checker.json",
+      "change": "added",
+      "bytes": 6576,
+      "sha256": "5dad4fca8203a19dde8ba774cee24722fb1b9caaf6e189f4f5456b1bee40e064",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "129acbf5fabd5cf444b75df664f910065ac176d45aa963f290c52aa70089195a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/plan.json",
+      "change": "added",
+      "bytes": 6603,
+      "sha256": "1e4345fe00c09f3bdf1e1f421271c175c0aa5bcb114d24b084d7172742773ac6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/control-parent-jdk17.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/control-parent-jdk17.stdout",
+      "change": "added",
+      "bytes": 2268,
+      "sha256": "1a4ff65c60bfeb7fea7e6f6f9c2357e9699ed83908f56c3f367c1352410b0b1b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/controls.json",
+      "change": "added",
+      "bytes": 6331,
+      "sha256": "b7762855623fe2fc1981e93fab4a100bdb877a2c9640164c09e72552843009b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/execution.json",
+      "change": "added",
+      "bytes": 21988,
+      "sha256": "ca7ea0a48f12ef0f08e8ec083fac0cac525f521be41060cdf1457bffd56c9cce",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/streams.json",
+      "change": "added",
+      "bytes": 1967,
+      "sha256": "059c9779b09e67dc7c58cf52176fabf9c4df7e8f5e0e07cb5a79e2cbe81bf1f9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 293,
+      "sha256": "e5dff7564fb65831b7e01e8d3d30fe839fd4c3b5db58ba394a6055990d39d361",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/verifier.json",
+      "change": "added",
+      "bytes": 15022,
+      "sha256": "4b197890fb8e94b812e6e0da25ff70a6371507195f07896e02123702368f63ed",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/verifier.stdout",
+      "change": "added",
+      "bytes": 6224,
+      "sha256": "e1fe203f060aaa39222639b13de1f9a40763bdee9711f995c949b270dca8ebf3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/result.json",
+      "change": "added",
+      "bytes": 17703,
+      "sha256": "8e80f7fe8a240407fff1b331ae32b6a5169878758b475eb665e39123935e8079",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/executions/20261203T012636Z-359d0a65/attempt.json",
+      "change": "added",
+      "bytes": 11145,
+      "sha256": "433f3b3dace0281a3f6be21b9db159fa31dffabebe24f6cc1b77af1a6e296bfb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/executions/20261203T012636Z-359d0a65/checker.json",
+      "change": "added",
+      "bytes": 7562,
+      "sha256": "6c907b7aaf983fd8f86e80ee35cef01d655c06d85d24ce5aad269c7c63e5ab6b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T01:27:29+00:00",
+    "applied": [
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/controls.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/result.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/execution.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/completion.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/plan.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/control-fix-jdk17.stderr",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/control-fix-jdk17.stdout",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/controls.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/execution.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/streams.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/verifier-output.txt",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/verifier.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/verifier.stderr",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/records/verifier.stdout",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/result.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/executions/20261203T012638Z-d9b537f4/attempt.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/executions/20261203T012638Z-d9b537f4/checker.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/completion.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/plan.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/control-parent-jdk17.stderr",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/control-parent-jdk17.stdout",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/controls.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/execution.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/streams.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/verifier-output.txt",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/verifier.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/verifier.stderr",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/records/verifier.stdout",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/result.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/executions/20261203T012636Z-359d0a65/attempt.json",
+      "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/executions/20261203T012636Z-359d0a65/checker.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e70e7b5d291e48a49f8c05483b2f2286f8cb5cc78d350fbd02f6d1f8eeacafa8"
+  },
+  "attempt": {
+    "id": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d.001.2dc862",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/001-2dc862",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "8496f0220a468125b74ef6e6bcf9710c89c19d0d",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/8496f0220a468125b74ef6e6bcf9710c89c19d0d/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 203.3,
+  "declared": [
+    {
+      "path": "verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 31
+      },
+      "producer": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d.001.2dc862"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 577.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 210.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 203.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 12.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 6.2
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T012641Z-5264628fa9e6c9ca",
+      "outputs": "20261203T012641Z-55048013feb5ecee",
+      "diff": "20261203T012641Z-572107855ac32bbd"
+    }
+  }
+}
