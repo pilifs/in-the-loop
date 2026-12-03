@@ -26532,6 +26532,22 @@
       "summary": "Record the watcher's fifth stop of the guided Java PR calibration setup",
       "body": "D005: the setup agent rebuilt the lock and resubmitted the three withheld tasks, then ended its turn on them. All three were withheld again: gRPC Java #13083 because r8-8.1.44.pom on storage.googleapis.com/r8-releases has no checksum beside it (unverifiable); Jackson Dataformats Binary #905 because the javac fallback over pinned sources lacks Jackson's own 3.x classes (2,097 errors); Gradle #39630 because the build asks for the nightly distribution gradle:gradle:9.9.0-20261024023353, which no named repository holds.",
       "log_sha256": "d76703d18e7f006644fdd3b9f3e1dbf5dfb4541d0b01df0fab16a8afedf084b7"
+    },
+    {
+      "change_id": "uumwzxznvrrmnuynlqwxxpxqwlxoqxux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the guided Java PR calibration's inputs again and submit its three remaining setup tasks (verification pending)",
+      "body": "The third pin job (20261203-170600-guided-java-pr-calib-pin-9ec608f5), which pinned Gradle's JDK 17, passed; setup.py lock composed the input lock again (36 entries, no problems) and setup.py tasks wrote the readiness operations. The six cases already ready (Commons Numbers, Hop, SQLite JDBC, Arrow Java, XTable, Maven) kept their operations' keys, so their receipts stand. Three new operations and jobs were submitted: Jackson Dataformats Binary #905's exact-sources fallback (20261203-170600-guided-java-pr-calib-jackson-dataformats-b59bac1c), gRPC Java #13083 with the r8 repository of its profile (20261203-170600-guided-java-pr-calib-grpc-java-13083-land-683dc61c) and Gradle #39630 with its JDK 17, larger estimate and dependency verification off (20261203-170600-guided-java-pr-calib-gradle-39630-landed-798a1587); the last two supersede the first round's blocked jobs. The setup page and its record were written again with setup.py record --into.",
+      "log_sha256": "d76703d18e7f006644fdd3b9f3e1dbf5dfb4541d0b01df0fab16a8afedf084b7"
+    },
+    {
+      "change_id": "upvmzmlynylnvlyqunzyzxyxsukwuoql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run guided-java-pr-calibration-10-setup into the line",
+      "body": "The single-agent run guided-java-pr-calibration-10-setup (session 28744dd7-ecd4-47b9-8613-cc2872d0347e) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "d76703d18e7f006644fdd3b9f3e1dbf5dfb4541d0b01df0fab16a8afedf084b7"
     }
   ],
   "logs": {
