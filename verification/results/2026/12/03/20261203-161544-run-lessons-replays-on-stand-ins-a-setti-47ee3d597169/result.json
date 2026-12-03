@@ -1,0 +1,788 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169",
+  "title": "Run-lessons replays on stand-ins: a setting no profile holds, held work, the runner's handover, the queue's reconciliation",
+  "status": "passed",
+  "summary": "passed: 7 passed step(s) in 38.8s, peak 99.0 MiB (estimated 15m00s, 3.0 GiB)",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169.json",
+    "sha256": "9b5c7f0ed95c37cbf2b08e4aa02a232c325e7b3386f6cfef1c4393783f1d007e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169",
+      "title": "Run-lessons replays on stand-ins: a setting no profile holds, held work, the runner's handover, the queue's reconciliation",
+      "description": "The acceptance replays of the brief in-the-loop-run-lessons-fast-follow that need no real build: each step runs, at this job's commit, the tests that replay one of the brief's cases on throwaway repositories, stand-in runners, a stand-in dispatcher and a stand-in client. Setup: a stand-in setup that needs a setting no profile holds is flagged by `setup.py record`, and a case starts from its profile's prepared file, project names and memory with nothing set by hand. Held work: for a batch with a withheld job and a job naming a word its runner does not read, `wait --batch` returns at once with both reasons; `unhang` recognizes a stuck wait on such a batch; VF-097 item 19 (a finished job staged in another workspace read as settled) is reproduced and no longer settles. Runner version: a stand-in runner on an older line names the format mismatch and hands over after a landing. Queue: a `prove` from a run's workspace leaves no generation for a review the run lands, `next` refuses on a conflicted line, and the reconciliation replay (an original and a named reassessment on the same pins, one published in a run's workspace and then landed; the reverse; the queue free and held) starts no session for the reported entry and keeps the other eligible. Session handover: a session near its compaction point is compacted before the first text. No real promotion, push, upload, queue or runner is touched: every repository and process is the tests' own.",
+      "purpose": "test",
+      "labels": {
+        "kind": [
+          "other"
+        ],
+        "finding": [
+          "VF-097"
+        ],
+        "brief": [
+          "in-the-loop-run-lessons-fast-follow"
+        ]
+      },
+      "links": {
+        "paths": [
+          "jobs/pipeline.py",
+          "jobs/batch.py",
+          "jobs/test_view.py",
+          "jobs/test_template.py",
+          "llm-dlc/tools/brief_queue.py",
+          "llm-dlc/tools/single_run.py",
+          "llm-dlc/tools/test_brief_queue.py",
+          "llm-dlc/tools/test_single_run.py"
+        ]
+      },
+      "expected": "Every step ends with unittest's OK: 3, 4, 4, 2, 5, 22 and 7 tests or more.",
+      "case": "run-lessons-stand-ins",
+      "submitted": {
+        "at": "2026-12-03T16:15:44+00:00",
+        "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+        "run": "single-in-the-loop-run-lessons-fast-follow"
+      },
+      "requires": [
+        "git",
+        "jj"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "15m",
+        "timeout": "45m",
+        "notes": "the whole test files take about 40 s (jobs/test_view.py) and 110 s (test_single_run) on this machine; the jj repositories of the queue's replays about 60 s"
+      },
+      "steps": [
+        {
+          "name": "a setting no profile holds is flagged by setup.py record; a case starts from its profile with nothing set by hand",
+          "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_template.py -k the_record_flags -k starts_from_its_profiles -k the_record_says_which_prepared",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 3
+            }
+          }
+        },
+        {
+          "name": "a wait on a batch of held and withheld jobs returns at once with both reasons; item 19 reproduced",
+          "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_view.py -k HeldWork",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 4
+            }
+          }
+        },
+        {
+          "name": "unhang recognizes a stuck wait on a held batch",
+          "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_single_run.HungWaits",
+          "cwd": "llm-dlc/tools",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 4
+            }
+          }
+        },
+        {
+          "name": "a stand-in runner on an older line names the format mismatch and hands over after a landing",
+          "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_view.py -k ARunnersCode",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 2
+            }
+          }
+        },
+        {
+          "name": "a prove from a run's workspace leaves no generation for a landed review; next refuses on a conflicted line",
+          "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_brief_queue.AProveFromInsideARun test_brief_queue.AConflictedLine test_brief_queue.AConflictedAssemblyLine test_brief_queue.ALandingThatLeavesAConflict",
+          "cwd": "llm-dlc/tools",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 5
+            }
+          }
+        },
+        {
+          "name": "the queue reconciliation replay, one after the other and on the assembly line, free and held",
+          "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_brief_queue.AReportedReview test_brief_queue.Reconciling test_brief_queue.TheReplayOneAfterTheOther test_brief_queue.TheReplayOnTheAssemblyLine test_brief_queue.TheGeneratorRun",
+          "cwd": "llm-dlc/tools",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 22
+            }
+          }
+        },
+        {
+          "name": "a session near its compaction point is compacted before the first text, or left for a new one",
+          "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_brief_queue.TheHandoverOfASession test_single_run.TheContextOfASession test_single_run.SingleRunTest.test_with_compact_first_a_continued_session_is_compacted_before_the_first_text_and_without_it_nothing_changes",
+          "cwd": "llm-dlc/tools",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 7
+            }
+          }
+        }
+      ],
+      "stopOnFailure": false
+    }
+  },
+  "sourceCommit": "1ce82dc2608c4ae46241e2bad743058ed5ffd6c3",
+  "startedAt": "2026-12-03T16:25:34+00:00",
+  "finishedAt": "2026-12-03T16:26:31+00:00",
+  "wallSeconds": 57.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2053695,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 2700.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 900.0,
+    "notes": "the whole test files take about 40 s (jobs/test_view.py) and 110 s (test_single_run) on this machine; the jj repositories of the queue's replays about 60 s"
+  },
+  "usage": {
+    "peakMemoryBytes": 103804928,
+    "wallSeconds": 38.8,
+    "cpuSeconds": 20.7,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "a setting no profile holds is flagged by setup.py record; a case starts from its profile with nothing set by hand",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_template.py -k the_record_flags -k starts_from_its_profiles -k the_record_says_which_prepared",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 2.009,
+      "cpuSeconds": 0.877,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 54067200,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-a-setting-no-profile-holds-is.log",
+        "lines": 10,
+        "bytes": 1000,
+        "sha256": "7b93e32c80c0ef3f31eb85edbabe64633304c0bfce2bb9da280fe59fceacc6aa",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_case_starts_from_its_profiles_prepared_file_project_names_and_memory_with_nothing_set_by_hand (jobs.test_template.ACaseOfTheTemplate.test_a_case_starts_from_its_profiles_prepared_file_project_names_and_memory_with_nothing_set_by_hand)",
+        "VF-097 item 15 and the three profiles 47's setup did not write: the address of a prepared file is filled ... ok",
+        "test_the_record_flags_a_setting_that_readied_a_task_and_is_in_no_profile (jobs.test_template.ACaseOfTheTemplate.test_the_record_flags_a_setting_that_readied_a_task_and_is_in_no_profile)",
+        "47's settings stayed in three cases' records. A stand-in setup whose case is given a setting no profile ... ok",
+        "test_the_record_says_which_prepared_file_a_build_was_answered_with_and_which_runtime_closure_was_kept (jobs.test_template.ACaseOfTheTemplate.test_the_record_says_which_prepared_file_a_build_was_answered_with_and_which_runtime_closure_was_kept) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 3 tests in 1.525s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 3
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "a wait on a batch of held and withheld jobs returns at once with both reasons; item 19 reproduced",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_view.py -k HeldWork",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 6.56,
+      "cpuSeconds": 6.355,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 75722752,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-a-wait-on-a-batch-of-held-and.log",
+        "lines": 12,
+        "bytes": 1358,
+        "sha256": "0787cefd4f7b84e771cf0104d78743b58f80161e786b873e003ff6df54a1cfc5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_job_of_a_newer_format_than_the_runner_reads_is_held_and_a_wait_on_it_returns_at_once_with_each_reason (jobs.test_view.HeldWork.test_a_job_of_a_newer_format_than_the_runner_reads_is_held_and_a_wait_on_it_returns_at_once_with_each_reason)",
+        "The replay job of VF-097 items 1 and 2 named `resources.disk`, which the watcher's runner, a line behind, ... ok",
+        "test_a_resolver_whose_result_another_head_records_has_ended_for_the_job_that_waits_for_its_receipt (jobs.test_view.HeldWork.test_a_resolver_whose_result_another_head_records_has_ended_for_the_job_that_waits_for_its_receipt)",
+        "Two landed-tests jobs read `waiting: resolution job ... has not finished` for a day on the run's line while ... ok",
+        "test_a_runner_elsewhere_that_refused_a_job_is_quoted_and_a_drained_queue_holds_a_wait_no_longer (jobs.test_view.HeldWork.test_a_runner_elsewhere_that_refused_a_job_is_quoted_and_a_drained_queue_holds_a_wait_no_longer) ... ok",
+        "test_a_wait_does_not_call_a_batch_settled_while_its_result_is_staged_where_nobody_here_can_read_it (jobs.test_view.HeldWork.test_a_wait_does_not_call_a_batch_settled_while_its_result_is_staged_where_nobody_here_can_read_it)",
+        "VF-097 item 19, reproduced: `wait --batch` printed `settled: 1 finished` for a pin job asked for again, and ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 4 tests in 6.286s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 4
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "unhang recognizes a stuck wait on a held batch",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_single_run.HungWaits",
+      "cwd": "llm-dlc/tools",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 2.211,
+      "cpuSeconds": 0.53,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 38174720,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-unhang-recognizes-a-stuck-wait.log",
+        "lines": 10,
+        "bytes": 919,
+        "sha256": "abf176230050029851b0193a8a0393787d5624ff20b11b9009bd225e9f69a915",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_wait_is_hung_when_only_it_matches_its_pattern_and_it_is_old_enough (test_single_run.HungWaits.test_a_wait_is_hung_when_only_it_matches_its_pattern_and_it_is_old_enough) ... ok",
+        "test_a_wait_on_a_batch_is_hung_when_every_job_left_in_it_is_held (test_single_run.HungWaits.test_a_wait_on_a_batch_is_hung_when_every_job_left_in_it_is_held)",
+        "The two waits of 2026-12-02 (`pipeline.py wait --batch ... --timeout 7000`) that kept a finished run's ... ok",
+        "test_unhang_ends_a_wait_on_a_batch_the_pipeline_of_the_runs_folder_says_is_held_and_leaves_one_at_work (test_single_run.HungWaits.test_unhang_ends_a_wait_on_a_batch_the_pipeline_of_the_runs_folder_says_is_held_and_leaves_one_at_work) ... ok",
+        "test_unhang_ends_only_the_hung_wait_of_the_run (test_single_run.HungWaits.test_unhang_ends_only_the_hung_wait_of_the_run) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 4 tests in 1.840s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 4
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "a stand-in runner on an older line names the format mismatch and hands over after a landing",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_view.py -k ARunnersCode",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 8.27,
+      "cpuSeconds": 1.783,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 103804928,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/4-a-stand-in-runner-on-an-older.log",
+        "lines": 8,
+        "bytes": 584,
+        "sha256": "e5eb2cc5bdf6d024116121bff7bdc2d2b1221776edaba555ac489af76317c798",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_runner_records_its_code_holds_a_job_of_a_newer_format_and_hands_over_after_a_landing (jobs.test_view.ARunnersCode.test_a_runner_records_its_code_holds_a_job_of_a_newer_format_and_hands_over_after_a_landing) ... ok",
+        "test_every_word_of_a_jobs_schema_has_the_level_it_came_with (jobs.test_view.ARunnersCode.test_every_word_of_a_jobs_schema_has_the_level_it_came_with)",
+        "A word added to a job's format without a level would make a job a runner of the line before reads as no job ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 2 tests in 7.882s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 2
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "a prove from a run's workspace leaves no generation for a landed review; next refuses on a conflicted line",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_brief_queue.AProveFromInsideARun test_brief_queue.AConflictedLine test_brief_queue.AConflictedAssemblyLine test_brief_queue.ALandingThatLeavesAConflict",
+      "cwd": "llm-dlc/tools",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 5.049,
+      "cpuSeconds": 3.384,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 58105856,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/5-a-prove-from-a-run-s-workspace.log",
+        "lines": 10,
+        "bytes": 1248,
+        "sha256": "99ff5c76e8a5846a02dfc2defaadf14f1e450f05233488df36985c10eea1fe45",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_prove_from_a_runs_workspace_leaves_no_generation_for_the_review_the_run_lands (test_brief_queue.AProveFromInsideARun.test_a_prove_from_a_runs_workspace_leaves_no_generation_for_the_review_the_run_lands) ... ok",
+        "test_prove_queues_nothing_only_for_a_review_that_is_landed_reported_and_of_the_same_question (test_brief_queue.AProveFromInsideARun.test_prove_queues_nothing_only_for_a_review_that_is_landed_reported_and_of_the_same_question) ... ok",
+        "test_next_and_reconcile_record_nothing_on_a_line_with_an_unresolved_conflict_and_say_which_files (test_brief_queue.AConflictedLine.test_next_and_reconcile_record_nothing_on_a_line_with_an_unresolved_conflict_and_say_which_files) ... ok",
+        "test_next_and_reconcile_record_nothing_on_a_line_with_an_unresolved_conflict_and_say_which_files (test_brief_queue.AConflictedAssemblyLine.test_next_and_reconcile_record_nothing_on_a_line_with_an_unresolved_conflict_and_say_which_files) ... ok",
+        "test_a_step_that_leaves_the_line_conflicted_is_not_followed_by_the_handover_commit (test_brief_queue.ALandingThatLeavesAConflict.test_a_step_that_leaves_the_line_conflicted_is_not_followed_by_the_handover_commit) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 5 tests in 4.663s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 5,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 5
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "the queue reconciliation replay, one after the other and on the assembly line, free and held",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_brief_queue.AReportedReview test_brief_queue.Reconciling test_brief_queue.TheReplayOneAfterTheOther test_brief_queue.TheReplayOnTheAssemblyLine test_brief_queue.TheGeneratorRun",
+      "cwd": "llm-dlc/tools",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 8.026,
+      "cpuSeconds": 5.16,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 37462016,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/6-the-queue-reconciliation-repla.log",
+        "lines": 27,
+        "bytes": 4776,
+        "sha256": "21d1884fb3f852eb4331e7440cdaa9c719377062d55c7ed7caa144f99089e945",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_review_at_another_landed_commit_does_not_settle_the_entry (test_brief_queue.AReportedReview.test_a_review_at_another_landed_commit_does_not_settle_the_entry) ... ok",
+        "test_a_review_at_another_parent_does_not_settle_the_entry (test_brief_queue.AReportedReview.test_a_review_at_another_parent_does_not_settle_the_entry) ... ok",
+        "test_a_review_of_another_assessment_does_not_settle_the_entry_and_the_original_is_none_of_the_named_ones (test_brief_queue.AReportedReview.test_a_review_of_another_assessment_does_not_settle_the_entry_and_the_original_is_none_of_the_named_ones) ... ok",
+        "test_the_reported_review_of_the_same_pull_request_revisions_and_assessment_settles_an_entry (test_brief_queue.AReportedReview.test_the_reported_review_of_the_same_pull_request_revisions_and_assessment_settles_an_entry) ... ok",
+        "test_a_held_queue_settles_what_is_landed_starts_nothing_and_keeps_its_hold (test_brief_queue.Reconciling.test_a_held_queue_settles_what_is_landed_starts_nothing_and_keeps_its_hold) ... ok",
+        "test_a_landed_reported_entry_is_settled_once_keeps_all_it_had_and_reads_as_no_attempt (test_brief_queue.Reconciling.test_a_landed_reported_entry_is_settled_once_keeps_all_it_had_and_reads_as_no_attempt) ... ok",
+        "test_an_entry_that_has_started_or_whose_review_is_another_questions_is_left_to_its_run (test_brief_queue.Reconciling.test_an_entry_that_has_started_or_whose_review_is_another_questions_is_left_to_its_run) ... ok",
+        "test_reconcile_lists_every_entry_by_name_pull_request_and_assessment_and_a_dry_run_writes_nothing (test_brief_queue.Reconciling.test_reconcile_lists_every_entry_by_name_pull_request_and_assessment_and_a_dry_run_writes_nothing) ... ok",
+        "test_with_no_landed_line_nothing_is_settled (test_brief_queue.Reconciling.test_with_no_landed_line_nothing_is_settled) ... ok",
+        "test_a_held_queue_settles_what_is_landed_starts_nothing_and_keeps_its_hold (test_brief_queue.TheReplayOneAfterTheOther.test_a_held_queue_settles_what_is_landed_starts_nothing_and_keeps_its_hold) ... ok",
+        "test_a_review_published_in_a_run_workspace_alone_is_not_landed_and_its_entry_is_dispatched (test_brief_queue.TheReplayOneAfterTheOther.test_a_review_published_in_a_run_workspace_alone_is_not_landed_and_its_entry_is_dispatched) ... ok",
+        "test_entries_a_run_submitted_wait_for_its_landing_and_only_the_one_it_reported_is_settled (test_brief_queue.TheReplayOneAfterTheOther.test_entries_a_run_submitted_wait_for_its_landing_and_only_the_one_it_reported_is_settled) ... ok",
+        "test_once_the_original_is_landed_no_session_starts_for_it_and_the_reassessment_is_what_runs (test_brief_queue.TheReplayOneAfterTheOther.test_once_the_original_is_landed_no_session_starts_for_it_and_the_reassessment_is_what_runs) ... ok",
+        "test_when_only_the_named_assessment_is_reported_the_original_stays_eligible (test_brief_queue.TheReplayOneAfterTheOther.test_when_only_the_named_assessment_is_reported_the_original_stays_eligible) ... ok",
+        "test_a_held_queue_settles_what_is_landed_starts_nothing_and_keeps_its_hold (test_brief_queue.TheReplayOnTheAssemblyLine.test_a_held_queue_settles_what_is_landed_starts_nothing_and_keeps_its_hold) ... ok",
+        "test_a_review_published_in_a_run_workspace_alone_is_not_landed_and_its_entry_is_dispatched (test_brief_queue.TheReplayOnTheAssemblyLine.test_a_review_published_in_a_run_workspace_alone_is_not_landed_and_its_entry_is_dispatched) ... ok",
+        "test_entries_a_run_submitted_wait_for_its_landing_and_only_the_one_it_reported_is_settled (test_brief_queue.TheReplayOnTheAssemblyLine.test_entries_a_run_submitted_wait_for_its_landing_and_only_the_one_it_reported_is_settled) ... ok",
+        "test_once_the_original_is_landed_no_session_starts_for_it_and_the_reassessment_is_what_runs (test_brief_queue.TheReplayOnTheAssemblyLine.test_once_the_original_is_landed_no_session_starts_for_it_and_the_reassessment_is_what_runs) ... ok",
+        "test_when_only_the_named_assessment_is_reported_the_original_stays_eligible (test_brief_queue.TheReplayOnTheAssemblyLine.test_when_only_the_named_assessment_is_reported_the_original_stays_eligible) ... ok",
+        "test_an_entry_waits_while_the_run_that_submitted_it_is_under_way_or_not_landed_and_no_longer (test_brief_queue.TheGeneratorRun.test_an_entry_waits_while_the_run_that_submitted_it_is_under_way_or_not_landed_and_no_longer) ... ok",
+        "test_one_after_the_other_the_queue_waits_at_such_an_entry_and_set_gives_it_back (test_brief_queue.TheGeneratorRun.test_one_after_the_other_the_queue_waits_at_such_an_entry_and_set_gives_it_back) ... ok",
+        "test_the_run_a_prove_is_called_from_is_the_one_whose_loop_it_is_in_or_the_one_at_work_in_its_workspace (test_brief_queue.TheGeneratorRun.test_the_run_a_prove_is_called_from_is_the_one_whose_loop_it_is_in_or_the_one_at_work_in_its_workspace) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 22 tests in 7.756s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 22,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 22
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "a session near its compaction point is compacted before the first text, or left for a new one",
+      "run": "export ITL_ORIGINALS_OFF=1 VERIFY_MACHINE_CONFIG=; export TMPDIR=\"$HOME/.cache/in-the-loop/run-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v test_brief_queue.TheHandoverOfASession test_single_run.TheContextOfASession test_single_run.SingleRunTest.test_with_compact_first_a_continued_session_is_compacted_before_the_first_text_and_without_it_nothing_changes",
+      "cwd": "llm-dlc/tools",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 6.641,
+      "cpuSeconds": 2.633,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 63762432,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/7-a-session-near-its-compaction.log",
+        "lines": 12,
+        "bytes": 1645,
+        "sha256": "022458c84f1db09653f2c596eea47deb083ea49e8fa588a360703e1689e3578d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_domain_start_compacts_a_near_session_first_and_says_what_it_measured (test_brief_queue.TheHandoverOfASession.test_a_domain_start_compacts_a_near_session_first_and_says_what_it_measured) ... ok",
+        "test_near_its_compaction_point_a_session_is_compacted_first_or_left_for_a_new_one_as_the_setting_says (test_brief_queue.TheHandoverOfASession.test_near_its_compaction_point_a_session_is_compacted_first_or_left_for_a_new_one_as_the_setting_says) ... ok",
+        "test_under_handover_new_a_near_session_is_left_and_a_new_one_started_and_under_off_nothing_is_measured (test_brief_queue.TheHandoverOfASession.test_under_handover_new_a_near_session_is_left_and_a_new_one_started_and_under_off_nothing_is_measured) ... ok",
+        "test_a_claude_sessions_context_is_what_its_last_model_call_read_and_wrote_unless_it_was_compacted_since (test_single_run.TheContextOfASession.test_a_claude_sessions_context_is_what_its_last_model_call_read_and_wrote_unless_it_was_compacted_since) ... ok",
+        "test_a_codex_sessions_context_is_its_threads_last_usage_record (test_single_run.TheContextOfASession.test_a_codex_sessions_context_is_its_threads_last_usage_record) ... ok",
+        "test_a_long_log_is_read_from_its_end_a_block_at_a_time (test_single_run.TheContextOfASession.test_a_long_log_is_read_from_its_end_a_block_at_a_time) ... ok",
+        "test_with_compact_first_a_continued_session_is_compacted_before_the_first_text_and_without_it_nothing_changes (test_single_run.SingleRunTest.test_with_compact_first_a_continued_session_is_compacted_before_the_first_text_and_without_it_nothing_changes) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 7 tests in 6.470s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 7,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 7
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-03T16:27:13+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0c45fa6f8755c37bac9b7f5cff0fb9b3b580d332dbe9d6374b5ad2181a6f8aec",
+    "disk": {
+      "resultBytes": 81920,
+      "retainedBytes": 131072
+    }
+  },
+  "attempt": {
+    "id": "20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169.001.735b83",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169/001-735b83",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 18.1,
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 7,
+      "preparation": 0,
+      "ran": 7,
+      "asExpected": 7,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 590.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 57.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 38.8,
+      "state": "measured",
+      "ran": 7,
+      "planned": 7
+    },
+    "cpuSeconds": 20.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 38.7
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T162631Z-33391767dd219ecf"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 813693878272,
+    "peakBytes": 2674089984,
+    "endBytes": 2674089984,
+    "retainedBytes": 90112,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

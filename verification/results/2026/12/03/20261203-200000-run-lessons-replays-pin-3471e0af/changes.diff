@@ -1,0 +1,92 @@
+--- /dev/null
++++ b/verification/setups/run-lessons-replays-callers/pins.json
+@@ -0,0 +1,89 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "run-lessons-replays-callers",
++  "state": "pinned",
++  "pinnedAt": "2026-12-03T16:25:53+00:00",
++  "job": "20261203-200000-run-lessons-replays-pin-3471e0af",
++  "inputs": "d765bbdeaa6d57b61f0b47436386a8ca1ed2a4d7a84400da4013197561e227c0",
++  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
++  "entries": [
++    {
++      "id": "source:tika",
++      "kind": "git-mirror",
++      "name": "tika",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/tika.git",
++      "url": "https://github.com/apache/tika.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:tika@5992a150a7fe4f7ee7c04420c70fa4d379095799",
++      "kind": "revision",
++      "source": "tika",
++      "commit": "5992a150a7fe4f7ee7c04420c70fa4d379095799",
++      "cases": [
++        {
++          "case": "tika-3543",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "21432b99a987ff0aea04caf75894a184f2c8f07a",
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "revision:tika@339693b6cf22ddcc868294d0f597b946c967b67c",
++      "kind": "revision",
++      "source": "tika",
++      "commit": "339693b6cf22ddcc868294d0f597b946c967b67c",
++      "cases": [
++        {
++          "case": "tika-3543",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "20ed5376ddf881ccdb11feb1c957c29a8d0055ff",
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "tool:jdk-21.0.13-9-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:maven-3.10.0",
++      "kind": "tree",
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "tree": {
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++        "files": 113,
++        "bytes": 11784219
++      }
++    }
++  ],
++  "problems": []
++}

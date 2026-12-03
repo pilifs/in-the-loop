@@ -3,6 +3,63 @@
   "shard": "2026/12/03",
   "results": [
     {
+      "id": "20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169",
+      "title": "Run-lessons replays on stand-ins: a setting no profile holds, held work, the runner's handover, the queue's reconciliation",
+      "status": "passed",
+      "summary": "passed: 7 passed step(s) in 38.8s, peak 99.0 MiB (estimated 15m00s, 3.0 GiB)",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "run-lessons-stand-ins",
+      "links": {
+        "paths": [
+          "jobs/pipeline.py",
+          "jobs/batch.py",
+          "jobs/test_view.py",
+          "jobs/test_template.py",
+          "llm-dlc/tools/brief_queue.py",
+          "llm-dlc/tools/single_run.py",
+          "llm-dlc/tools/test_brief_queue.py",
+          "llm-dlc/tools/test_single_run.py"
+        ]
+      },
+      "sourceCommit": "1ce82dc2608c4ae46241e2bad743058ed5ffd6c3",
+      "finishedAt": "2026-12-03T16:26:31+00:00",
+      "wallSeconds": 38.8,
+      "peakMemoryBytes": 103804928,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 900.0,
+        "notes": "the whole test files take about 40 s (jobs/test_view.py) and 110 s (test_single_run) on this machine; the jj repositories of the queue's replays about 60 s"
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169/result.json"
+    },
+    {
+      "id": "20261203-200000-run-lessons-replays-pin-3471e0af",
+      "title": "Pin the inputs of the setup run-lessons-replays-callers",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 0.8s, peak 152.0 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "pin",
+      "links": {},
+      "sourceCommit": "1ce82dc2608c4ae46241e2bad743058ed5ffd6c3",
+      "finishedAt": "2026-12-03T16:25:53+00:00",
+      "wallSeconds": 0.8,
+      "peakMemoryBytes": 159350784,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 3600.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-200000-run-lessons-replays-pin-3471e0af/result.json"
+    },
+    {
       "id": "20261203-180000-run-lessons-replays-micronaut-core-14581-440390fc",
       "title": "micronaut-core-14581: landed-tests on the prepared inputs",
       "status": "passed",
