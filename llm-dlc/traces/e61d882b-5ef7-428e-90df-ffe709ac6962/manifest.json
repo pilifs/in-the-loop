@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-03T01:01:48.591Z",
-  "duration_seconds": 1340645,
+  "ended": "2026-12-03T01:18:05.840Z",
+  "duration_seconds": 1341622,
   "stats": {
-    "turns": 468,
-    "api_calls": 5020,
-    "tool_calls": 4406,
+    "turns": 470,
+    "api_calls": 5022,
+    "tool_calls": 4408,
     "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111463,
-      "output_tokens": 3118632,
-      "cache_read_input_tokens": 1722476322,
-      "cache_creation_input_tokens": 9807885
+      "input_tokens": 111471,
+      "output_tokens": 3129407,
+      "cache_read_input_tokens": 1723251140,
+      "cache_creation_input_tokens": 9812678
     }
   },
   "tools": {
-    "Bash": 3918,
+    "Bash": 3919,
     "SendMessage": 171,
     "Edit": 93,
     "Read": 69,
-    "Write": 55,
+    "Write": 56,
     "ToolSearch": 31,
     "CronCreate": 13,
     "CronDelete": 11,
@@ -129,6 +129,7 @@
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-setup-as-a-tool-brief.md",
     "~/code/scripts/analysis/in-the-loop-vf097-runner-and-setup-lessons-brief.md",
+    "~/code/scripts/analysis/in-the-loop-workflow-integrity-brief.md",
     "~/code/scripts/analysis/organic-java-pr-capability-composition-fast-follow.md",
     "~/code/scripts/analysis/verification-intake-fast-follow-10-brief.md"
   ],
@@ -360,24 +361,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-03T01:01:48.591Z",
-      "turns": 16,
-      "api_calls": 236,
+      "ended": "2026-12-03T01:18:05.840Z",
+      "turns": 18,
+      "api_calls": 238,
       "usage": {
-        "input_tokens": 560,
-        "output_tokens": 161723,
-        "cache_read_input_tokens": 55223264,
-        "cache_creation_input_tokens": 359096
+        "input_tokens": 568,
+        "output_tokens": 172498,
+        "cache_read_input_tokens": 55998082,
+        "cache_creation_input_tokens": 363889
       },
-      "peak_context_tokens": 387242
+      "peak_context_tokens": 392037
     }
   ],
   "log": {
-    "sha256": "5bc058c472740cc4e9c5e7807714ac59c1875b94cffdc263d3f70de61330180d",
-    "bytes": 85765527,
-    "lines": 41831,
-    "gzip_bytes": 14294937,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/5bc058c472740cc4e9c5e7807714ac59c1875b94cffdc263d3f70de61330180d.jsonl.gz"
+    "sha256": "a842fce77e0854446587c432d75f0fe631094336b89e2bb3dfcf7567b4f695de",
+    "bytes": 85857315,
+    "lines": 41860,
+    "gzip_bytes": 14310229,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a842fce77e0854446587c432d75f0fe631094336b89e2bb3dfcf7567b4f695de.jsonl.gz"
   },
   "subagents": [
     {
@@ -22028,20 +22029,28 @@
       "log_sha256": "752ca32b2a48c5ea66d2743516dd3f9404f0185d80a7d98f757f4e5f3ded6c5e"
     },
     {
-      "change_id": "rtypznuynlvoyuqspkquxtprwpxutqrn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "5bc058c472740cc4e9c5e7807714ac59c1875b94cffdc263d3f70de61330180d"
-    },
-    {
       "change_id": "vymyxsnmlzwxouxyonuoqvxoqpzppznx",
       "commit_id": null,
       "immutable": false,
       "summary": "Record the revision pairs and input order of a project submission",
       "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
       "log_sha256": "5bc058c472740cc4e9c5e7807714ac59c1875b94cffdc263d3f70de61330180d"
+    },
+    {
+      "change_id": "xlptnykxrknyoostwsmmnoypmppvnlwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "a842fce77e0854446587c432d75f0fe631094336b89e2bb3dfcf7567b4f695de"
+    },
+    {
+      "change_id": "uyorkoqvwznlwqxrwtlqmovlqkspktrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-workflow-integrity",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-workflow-integrity-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-workflow-integrity-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-pr-intake-routing, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\", \"setup\": \"none\"}.",
+      "log_sha256": "a842fce77e0854446587c432d75f0fe631094336b89e2bb3dfcf7567b4f695de"
     }
   ],
   "logs": {
@@ -24240,6 +24249,12 @@
       "lines": 7132,
       "gzip_bytes": 3610544,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/a7e50bb8c56c3911ced06b34673b285d7af8a869b76acf0671e0f1af83c2453c.jsonl.gz"
+    },
+    "a842fce77e0854446587c432d75f0fe631094336b89e2bb3dfcf7567b4f695de": {
+      "bytes": 85857315,
+      "lines": 41860,
+      "gzip_bytes": 14310229,
+      "url": null
     },
     "a86fcdf8398bc04a4c37b694e52ac3c9d7ce96d4daf89155f25a2e62ef408fb7": {
       "bytes": 31203127,
