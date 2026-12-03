@@ -1,0 +1,364 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-072159-vf-097-items-1-and-2-replayed-the-free-d-2072b24e639f",
+  "title": "VF-097 items 1 and 2 replayed: the free-disk floor's report, the drain lever and prune's dry run",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 16.4s, peak 114.0 MiB (estimated 6m00s, 2.0 GiB)",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-072159-vf-097-items-1-and-2-replayed-the-free-d-2072b24e639f.json",
+    "sha256": "421f2ca8256df3aa322ac29cf648d788dcabb8198ca3bc1ca73caa9df3709087",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-072159-vf-097-items-1-and-2-replayed-the-free-d-2072b24e639f",
+      "title": "VF-097 items 1 and 2 replayed: the free-disk floor's report, the drain lever and prune's dry run",
+      "description": "The acceptance replay of the brief in-the-loop-vf097-runner-and-setup-lessons for the runner's part (VF-097 items 1 and 2), as a job and not inline. Each test starts a real runner (jobs/pipeline.py) on a throwaway repository of its own, with a file standing in for the machine's free disk, since this machine has 821 GiB free and its real queue never reaches the 64 GiB floor. Step 1 (jobs/test_disk_admission.py): in report mode the runner logs the admission it would have deferred, starts the job all the same and measures what it held on disk through collection; enforced, the job waits under the floor and starts once the recovery target is back; drain stops admission while the running job finishes and is collected, and admit lets the next one run. Step 2 (three tests of verification/test_pipeline.py): prune releases a failed attempt whose outputs were never captured once its result is committed and a later job superseded it, and its dry run lists each with its bytes and the rule. Nothing of this checkout's real queue, state or store is read or changed.",
+      "purpose": "test",
+      "labels": {
+        "kind": [
+          "other"
+        ],
+        "finding": [
+          "VF-097"
+        ],
+        "brief": [
+          "in-the-loop-vf097-runner-and-setup-lessons"
+        ]
+      },
+      "links": {
+        "paths": [
+          "jobs/pipeline.py",
+          "jobs/test_disk_admission.py",
+          "verification/test_pipeline.py"
+        ]
+      },
+      "expected": "Both steps end with unittest's OK: 19 tests in the first, 3 in the second.",
+      "case": "vf097-items-1-2",
+      "submitted": {
+        "at": "2026-12-03T07:21:59+00:00",
+        "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+        "run": "single-in-the-loop-vf097-lessons"
+      },
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "6m",
+        "timeout": "20m",
+        "disk": "1G",
+        "notes": "the two files take about 70 s and 15 s inline; each test's runner is a short-lived process on a throwaway repository"
+      },
+      "steps": [
+        {
+          "name": "the floor reports first, a drain stops admission and nothing else",
+          "run": "export ITL_ORIGINALS_OFF=1; export TMPDIR=\"$HOME/.cache/in-the-loop/vf097-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_disk_admission.py",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 3
+            }
+          }
+        },
+        {
+          "name": "prune releases a never-captured failure that was superseded; its dry run lists it with its bytes",
+          "run": "export ITL_ORIGINALS_OFF=1; export TMPDIR=\"$HOME/.cache/in-the-loop/vf097-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v verification/test_pipeline.py -k never_captured -k prunes_dry_run -k committed_is_what_the_latest_commit",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 3
+            }
+          }
+        }
+      ],
+      "stopOnFailure": false
+    }
+  },
+  "sourceCommit": "a0f3f525aa6e8de2aee7559bcbe02712911f8f36",
+  "startedAt": "2026-12-03T09:11:53+00:00",
+  "finishedAt": "2026-12-03T09:12:19+00:00",
+  "wallSeconds": 26.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4116804,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 360.0,
+    "notes": "the two files take about 70 s and 15 s inline; each test's runner is a short-lived process on a throwaway repository"
+  },
+  "usage": {
+    "peakMemoryBytes": 119496704,
+    "wallSeconds": 16.4,
+    "cpuSeconds": 5.7,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "the floor reports first, a drain stops admission and nothing else",
+      "run": "export ITL_ORIGINALS_OFF=1; export TMPDIR=\"$HOME/.cache/in-the-loop/vf097-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v jobs/test_disk_admission.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 15.43,
+      "cpuSeconds": 5.169,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 119496704,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-the-floor-reports-first-a-drai.log",
+        "lines": 24,
+        "bytes": 4442,
+        "sha256": "e6c0e6cd19ab5e26ad86ae7982acaab78da6b1955674edffef80a818e82f792a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_runner_started_while_the_drain_holds_starts_nothing_says_why_and_ends (jobs.test_disk_admission.ADrainStopsAdmissionAndNothingElse.test_a_runner_started_while_the_drain_holds_starts_nothing_says_why_and_ends) ... ok",
+        "test_the_running_job_finishes_the_next_is_deferred_with_the_reason_and_admit_lets_it_run (jobs.test_disk_admission.ADrainStopsAdmissionAndNothingElse.test_the_running_job_finishes_the_next_is_deferred_with_the_reason_and_admit_lets_it_run) ... ok",
+        "test_a_job_names_its_own_or_takes_the_default_and_a_size_that_is_none_is_a_problem_of_its_file (jobs.test_disk_admission.AJobsReservation.test_a_job_names_its_own_or_takes_the_default_and_a_size_that_is_none_is_a_problem_of_its_file) ... ok",
+        "test_the_settings_are_sizes_a_mode_that_is_none_is_refused_and_the_target_is_never_under_the_floor (jobs.test_disk_admission.AJobsReservation.test_the_settings_are_sizes_a_mode_that_is_none_is_refused_and_the_target_is_never_under_the_floor) ... ok",
+        "test_a_mark_that_cannot_be_read_stops_admission_all_the_same (jobs.test_disk_admission.TheDrainMark.test_a_mark_that_cannot_be_read_stops_admission_all_the_same) ... ok",
+        "test_it_is_in_the_store_every_workspace_shares_and_a_runner_reads_it_again_only_when_it_changed (jobs.test_disk_admission.TheDrainMark.test_it_is_in_the_store_every_workspace_shares_and_a_runner_reads_it_again_only_when_it_changed) ... ok",
+        "test_where_there_is_no_shared_store_it_is_in_the_state_directory (jobs.test_disk_admission.TheDrainMark.test_where_there_is_no_shared_store_it_is_in_the_state_directory) ... ok",
+        "test_enforced_a_job_waits_under_the_floor_with_the_reason_in_the_view_and_starts_once_the_target_is_back (jobs.test_disk_admission.TheFloorReportsFirst.test_enforced_a_job_waits_under_the_floor_with_the_reason_in_the_view_and_starts_once_the_target_is_back) ... ok",
+        "test_report_only_logs_the_admission_it_would_have_deferred_starts_the_job_and_measures_it_through_collection (jobs.test_disk_admission.TheFloorReportsFirst.test_report_only_logs_the_admission_it_would_have_deferred_starts_the_job_and_measures_it_through_collection) ... ok",
+        "test_a_job_is_held_when_free_less_what_is_reserved_less_its_own_is_under_the_floor (jobs.test_disk_admission.TheFloorsDecision.test_a_job_is_held_when_free_less_what_is_reserved_less_its_own_is_under_the_floor) ... ok",
+        "test_each_admission_it_reports_is_one_line_once_with_the_figures_and_is_counted (jobs.test_disk_admission.TheFloorsDecision.test_each_admission_it_reports_is_one_line_once_with_the_figures_and_is_counted) ... ok",
+        "test_off_measures_nothing_and_a_machine_that_cannot_be_asked_holds_nobody (jobs.test_disk_admission.TheFloorsDecision.test_off_measures_nothing_and_a_machine_that_cannot_be_asked_holds_nobody) ... ok",
+        "test_once_one_was_held_admission_stays_held_until_the_recovery_target_so_a_wave_does_not_flap_at_the_floor (jobs.test_disk_admission.TheFloorsDecision.test_once_one_was_held_admission_stays_held_until_the_recovery_target_so_a_wave_does_not_flap_at_the_floor) ... ok",
+        "test_the_free_space_is_the_smaller_of_the_state_directorys_and_the_readiness_stores_when_they_are_two_filesystems (jobs.test_disk_admission.TheFloorsDecision.test_the_free_space_is_the_smaller_of_the_state_directorys_and_the_readiness_stores_when_they_are_two_filesystems) ... ok",
+        "test_a_peak_is_the_highest_sample_between_start_and_stop_with_one_last_sample_at_the_stop (jobs.test_disk_admission.WhatAFolderHolds.test_a_peak_is_the_highest_sample_between_start_and_stop_with_one_last_sample_at_the_stop) ... ok",
+        "test_a_peaks_folders_may_be_named_when_asked_for_ones_nobody_can_name_before (jobs.test_disk_admission.WhatAFolderHolds.test_a_peaks_folders_may_be_named_when_asked_for_ones_nobody_can_name_before) ... ok",
+        "test_free_is_the_filesystems_and_a_file_stands_in_for_it (jobs.test_disk_admission.WhatAFolderHolds.test_free_is_the_filesystems_and_a_file_stands_in_for_it) ... ok",
+        "test_used_counts_blocks_each_inode_once_follows_no_link_and_survives_a_file_that_goes_away (jobs.test_disk_admission.WhatAFolderHolds.test_used_counts_blocks_each_inode_once_follows_no_link_and_survives_a_file_that_goes_away) ... ok",
+        "test_its_attempts_folder_and_for_a_resolution_what_its_resolver_writes_in_the_store_for_its_keys (jobs.test_disk_admission.WhatIsMeasuredOfAJob.test_its_attempts_folder_and_for_a_resolution_what_its_resolver_writes_in_the_store_for_its_keys) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 19 tests in 15.076s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 19,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 3
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "prune releases a never-captured failure that was superseded; its dry run lists it with its bytes",
+      "run": "export ITL_ORIGINALS_OFF=1; export TMPDIR=\"$HOME/.cache/in-the-loop/vf097-lessons/job-tmp/$$\"; mkdir -p \"$TMPDIR\"; trap 'rm -rf \"$TMPDIR\"' EXIT; export ITL_TRANSFERS_HOME=\"$TMPDIR/itl-transfers-of-tests\"; python3 -m unittest -v verification/test_pipeline.py -k never_captured -k prunes_dry_run -k committed_is_what_the_latest_commit",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 1.003,
+      "cpuSeconds": 0.576,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 56684544,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-prune-releases-a-never-capture.log",
+        "lines": 9,
+        "bytes": 953,
+        "sha256": "02e314f422f479d4921c4c1395b4c2d1863f8554e98e2f9d42247cd2b643574c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_a_failure_whose_outputs_were_never_captured_goes_once_its_result_is_committed_and_a_later_job_supersedes_it (verification.test_pipeline.PruneWorkdirsTest.test_a_failure_whose_outputs_were_never_captured_goes_once_its_result_is_committed_and_a_later_job_supersedes_it) ... ok",
+        "test_committed_is_what_the_latest_commit_holds_and_superseded_is_a_committed_job_that_names_it (verification.test_pipeline.PruneWorkdirsTest.test_committed_is_what_the_latest_commit_holds_and_superseded_is_a_committed_job_that_names_it)",
+        "The two questions, asked of a real repository: a result that a collect wrote into the working copy and ... ok",
+        "test_prunes_dry_run_names_each_such_attempt_its_bytes_and_the_rule_as_text_and_as_data (verification.test_pipeline.PruneWorkdirsTest.test_prunes_dry_run_names_each_such_attempt_its_bytes_and_the_rule_as_text_and_as_data) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 3 tests in 0.725s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 3
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-03T09:12:46+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9c8f0af20802270269dac7063a244dcba4a9598b94e5d678a8a211aa5729086f",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 65536
+    }
+  },
+  "attempt": {
+    "id": "20261203-072159-vf-097-items-1-and-2-replayed-the-free-d-2072b24e639f.001.b3d5e0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-072159-vf-097-items-1-and-2-replayed-the-free-d-2072b24e639f/001-b3d5e0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 9.8,
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 6594.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 26.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 9.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 16.4,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 5.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 16.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T091219Z-976400725e5520d9"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 865701752832,
+    "peakBytes": 2603429888,
+    "endBytes": 2603429888,
+    "retainedBytes": 45056,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
