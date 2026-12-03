@@ -4,15 +4,15 @@
   "state": "pinned",
   "request": {
     "path": "verification/setups/proof-campaign-replays/request.json",
-    "inputs": "99dfb22a984cd53bf0beec1b1fcf0147771fc093def5b3d7535598667a44663e"
+    "inputs": "d9f19cbf49b78f0dd5c0870bc5572dd593da47e5e46d6ac8ae249061a4ce665d"
   },
-  "pinnedAt": "2026-12-03T23:06:32+00:00",
+  "pinnedAt": "2026-12-03T23:27:32+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261203-224500-proof-campaign-repla-pin-7ce32fb5",
+      "job": "20261203-224500-proof-campaign-repla-pin-aab3164e",
       "status": "passed",
-      "sha256": "3374ac97ad8f93415e53244664c1adc40550367d0de6d6d6b7262662d912a96c"
+      "sha256": "5efcfc1d652a33e6b69e096b46af87400e32a67debd04367d0f729ed81666a9a"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -213,6 +213,14 @@
       "how": "held"
     },
     {
+      "id": "source:jackson-annotations",
+      "kind": "git-mirror",
+      "name": "jackson-annotations",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git",
+      "url": "https://github.com/FasterXML/jackson-annotations.git",
+      "how": "held"
+    },
+    {
       "id": "tool:jdk-17.0.21-9",
       "kind": "jdk",
       "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
@@ -327,6 +335,41 @@
           "at": "2026-11-30T02:01:10+00:00",
           "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
           "commitTime": "2026-11-24T21:30:30+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "revision:jackson-annotations@8bb775f0a0e7e256ae0cfdb910934e9b9d0c1a49",
+      "kind": "revision",
+      "source": "jackson-annotations",
+      "commit": "8bb775f0a0e7e256ae0cfdb910934e9b9d0c1a49",
+      "cases": [
+        {
+          "case": "jackson-dataformats-binary-905",
+          "as": "rebuild:jackson-annotations"
+        }
+      ],
+      "inMirror": true,
+      "tree": "e69b2644f635c7508bad2efcbb8245fd4e242e1c",
+      "signature": {
+        "state": "verified",
+        "kind": "openpgp",
+        "key": "B5690EEEBB952194",
+        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
+        "signer": "GitHub <noreply@github.com>",
+        "by": "gpgv with the batch's keys"
+      },
+      "chosen": [
+        {
+          "for": "jackson-dataformats-binary-905",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "2.x",
+          "branchHead": "49a97e38beb06a70c233c815cfac53b2d449b0ed",
+          "version": "2.24-SNAPSHOT",
+          "at": "2026-11-30T02:01:10+00:00",
+          "atCommit": "fc173b57683278d55aadaef7a1e8b8e0ebdf9abc",
+          "commitTime": "2026-11-24T04:06:02+00:00",
           "walked": 0
         }
       ]
