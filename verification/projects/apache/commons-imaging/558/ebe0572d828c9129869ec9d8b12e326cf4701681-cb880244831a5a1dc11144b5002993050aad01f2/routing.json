@@ -1,0 +1,51 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-imaging/pull/558",
+  "revisions": {
+    "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+    "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
+  },
+  "trees": {
+    "parent": "8d143c215cf55bc19da00738080ea5652794e8f0",
+    "fix": "8ed523eeb2963cdb6386d4828f1335e63bf29887"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-f534c12bd008",
+      "subject": "ci-build",
+      "consumer": "build and CI users",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "build-proof",
+      "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+      "rationale": [
+        "The changed input is consumed by a workflow or build system."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "pom.xml",
+          "blob": "286ef4854e7e362fbaf81ec58f345e120bc9e0c9",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "pom.xml",
+          "blob": "5143cd4ab7ea6a241c79ea98db0c2e74816806a4",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to ci-build mean for build and CI users?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit.",
+  "inventorySource": "GitHub Git trees"
+}
