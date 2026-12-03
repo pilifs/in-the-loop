@@ -1,0 +1,50 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "gradle/gradle",
+  "note": "Gradle's own build (wrapper 9.9.0-milestone-2, daemon on JDK 25) also compiles multi-release classes for Java 17 (jvmCompile { addMultiReleaseVersion(9, 17) } in platforms/core-runtime/process-services-base/build.gradle.kts), which the template does not read from the pin: hence the 17 under toolchains. Its first resolution here (readiness 627198827963, guided-java-pr-calibration-10) stopped on 'Cannot find a Java installation ... matching languageVersion=17' after 28 minutes of build-logic at the fix, and peaked at 9.0 GiB against an estimate of 6 GiB. It resolves its internal libraries from https://repo.gradle.org/gradle/libs-releases/, which that request names.",
+  "tool": "gradle",
+  "toolchains": [
+    17
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "10G",
+    "duration": "90m",
+    "reason": "The first resolution of a task of this build peaked at 9.0 GiB, at the default cap of one and a half times a 6 GiB estimate, and its fetch run took 33 minutes (28 of them build-logic at the fix) before an offline run had started.",
+    "seenAt": [
+      "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+      "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+    ],
+    "judgment": "guided-java-pr-calibration-10 J10"
+  },
+  "settings": [
+    {
+      "id": "isolated-projects-off",
+      "set": {
+        "gradleFlags": [
+          "-Dorg.gradle.isolated-projects=false"
+        ]
+      },
+      "reason": "gradle.properties turns isolated projects on, which needs the configuration cache; the template's step runs with --no-configuration-cache, so isolated projects are turned off for the step.",
+      "seenAt": [
+        "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      ],
+      "judgment": "guided-java-pr-calibration-10 J4"
+    },
+    {
+      "id": "dependency-verification-off",
+      "set": {
+        "gradleFlags": [
+          "--dependency-verification=off"
+        ]
+      },
+      "reason": "gradle/verification-metadata.xml says verify-signatures true, so Gradle asks for each dependency's .asc. Maven Central serves those with no .sha1 beside them, so the door marks them unverifiable and never stages them, and the resolution is withheld (readiness 627198827963: kotlin-gradle-plugin-annotations-2.4.20.pom.asc; 590 such files in its fetch run). With verification off Gradle asks for no .asc; every file the door stages is still held to its repository's .sha1. Gradle's own signature and checksum check of its build dependencies is then not run: no claim may say the build verified them, and a domain agent who runs Gradle on the bundle passes the same flag.",
+      "seenAt": [
+        "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      ],
+      "judgment": "guided-java-pr-calibration-10 J11"
+    }
+  ]
+}

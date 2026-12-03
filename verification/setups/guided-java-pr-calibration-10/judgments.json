@@ -48,5 +48,37 @@
     "why": "The brief asks for a fixed independent reader after reopening. Python's standard library links its own SQLite, separate from the driver's bundled native library; choosing it or another reader is the domain work's, and nothing for it needs to be prepared.",
     "case": "sqlite-jdbc-1486",
     "at": "2026-12-03T17:25:07+00:00"
+  },
+  {
+    "by": "python3 jobs/setup.py fallback (the built-in ladder for a SNAPSHOT parent that has gone)",
+    "what": "jackson-dataformats-binary-905 is built from its exact pinned sources (the task exact-sources), since its build cannot be configured: evidence about the module's own classes as javac compiles them, not about the project's build, its plugins or the artifact it publishes",
+    "why": "its landed-tests task was withheld at the fetch stage: tools.jackson:jackson-base:3.4.0-SNAPSHOT is gone from every repository the request names, and the pin's sources, resources and version template need no parent to compile (the first step of the ladder, before any release)",
+    "case": "jackson-dataformats-binary-905",
+    "rely": "may-not",
+    "at": "2026-12-03T18:50:54+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "Name https://storage.googleapis.com/r8-releases/raw/, which is not on the machine's list, as gRPC Java's repository (profile jobs/profiles/grpc/grpc-java.json, asked after the request's resolveFrom), and move J3's JDK and settings from the case into that profile",
+    "why": "Readiness afaf376f17a0 was withheld at the fetch stage: com.android.tools:r8:8.1.44 is in none of the request's repositories. settings.gradle at both pins puts it on the settings class path unconditionally (pluginManagement buildscript), from this repository, which the project names itself; -PskipAndroid=true does not avoid it. Under fetch_unlisted = warn its fetches are warned and the source proposed for the user. If the repository serves no .sha1 beside r8's files, the next receipt says unverifiable, and that is reported, not routed round.",
+    "case": "grpc-java-13083",
+    "rely": "may",
+    "at": "2026-12-03T18:51:44+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "Give Gradle's build a JDK 17 toolchain (the machine's 17.0.21, profile toolchains) and a task estimate of 4 CPUs, 10 GiB and 90 minutes (profile resources), and move J4's -Dorg.gradle.isolated-projects=false into the profile",
+    "why": "Readiness 627198827963: both pins' fetch runs stopped on 'Cannot find a Java installation ... matching languageVersion=17' (:process-services-base:compileTestGroovy; that module's build compiles multi-release classes for 17), which the template does not read from the pin. The resolution peaked at 9.0 GiB, at the default cap of one and a half times 6 GiB, and its fetch run took 33 minutes.",
+    "case": "gradle-39630",
+    "rely": "may",
+    "at": "2026-12-03T18:51:44+00:00"
+  },
+  {
+    "by": "the setup agent of guided-java-pr-calibration-10 (Claude Opus 5.5)",
+    "what": "Run Gradle's build with --dependency-verification=off (profile setting dependency-verification-off)",
+    "why": "gradle/verification-metadata.xml verifies signatures, so Gradle asks for each dependency's .asc; Maven Central serves them with no .sha1, so the door marks them unverifiable and never stages them, and readiness 627198827963 was withheld for kotlin-gradle-plugin-annotations-2.4.20.pom.asc (590 such files). With it off Gradle asks for none, and every staged file is still held to its repository's .sha1. Condition: Gradle's own signature and checksum check of its build dependencies is not run, so no claim may say it was; the brief's experiment (task cache keys of two architecture-test tasks) does not depend on it, and a domain agent running Gradle on the bundle passes the same flag.",
+    "case": "gradle-39630",
+    "rely": "may",
+    "at": "2026-12-03T18:51:44+00:00"
   }
 ]
