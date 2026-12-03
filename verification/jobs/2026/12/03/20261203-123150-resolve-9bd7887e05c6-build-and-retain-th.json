@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-123150-resolve-9bd7887e05c6-build-and-retain-th",
+  "title": "Resolve readiness 9bd7887e05c6: Build and retain the original Caffeine core and JCache modules together at both revisions.",
+  "description": "Makes the operation in verification/readiness/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-093000-verification-intake-caffeine-2010-with-c-89f44352.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-093000-verification-intake-caffeine-2010-with-c-89f44352"
+    ],
+    "paths": [
+      "verification/readiness/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "caffeine-2010",
+  "submitted": {
+    "at": "2026-12-03T12:31:50+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the verification-intake-fast-follow-10 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "b14ee8301df63d74875ed2790522d687f679cec4"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json --receipt verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/9bd7887e05c6a57b2d4bb714dc4372fb2cac91b7e8f24cd99f64ac3dfb1fc4ef.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
