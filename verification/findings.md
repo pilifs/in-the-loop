@@ -18,6 +18,14 @@ Each entry has an id (`VF-NNN`, never reused), and these fields:
 
 ## Open
 
+### VF-104: gRPC #13083's r8 files are taken by digests pinned on first receipt
+
+- **Status**: open, for the user's review.
+- **Raised**: 2026-12-03 by the brief queue's watcher, during `in-the-loop-proof-campaign-fast-follow` (vm-1): resolutions `20261203-231110-resolve-47858fbcef1b-grpc-java-13083-bui` and `20261203-232240-resolve-07dbce55df52-grpc-java-13083-bui` withheld (unverifiable), then `20261203-233346-resolve-82e04fb3505e-grpc-java-13083-bui` passed.
+- **Found**: gRPC's `settings.gradle` puts `com.android.tools:r8:8.1.44` on the settings class path from `https://storage.googleapis.com/r8-releases/raw/`, which serves the POM and the 40,718,409-byte JAR with no `.sha1`, `.sha256` or `.sha512` beside them, so readiness withheld both as unverifiable (it should; guided-java-pr-calibration-10's J13 had removed the include instead). The domain agent then pinned both files in `jobs/profiles/grpc/grpc-java.json` (`pins`, sha256 `6410aa87…` for the POM, `88e704c9…` for the JAR) and in the request's `door.pins`, with the reason stated plainly: each digest is the file's as this machine first received it over https from that address, "nothing else stands behind it, and gRPC's own build checks no more than that". The pin mechanism is the designed path and the reason is recorded; what it adds is consistency from now on, not a vouch for the first download. The JAR runs in the build's settings class path inside an offline job step (no network, empty home). The source itself is still unanswered (`pipeline.py sources`).
+- **Needs**: the user's word on trust-on-first-use pins for a repository that publishes no checksums: accept them for r8 (and answer `https://storage.googleapis.com/r8-releases/` and `https://repo.gradle.org/gradle/`), or ask for an independent digest (for instance the same r8 version on Google's Maven repository, if it holds it with checksums) before the bundle is relied on, or have the include removed again as J13 did.
+- **Closes when**: the user decides, and the profile's pins carry that decision.
+
 ### VF-103: a readiness receipt that lists a bundled jar's every entry is too large to commit
 
 - **Status**: open.

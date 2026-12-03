@@ -24211,6 +24211,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-233346-resolve-82e04fb3505e-grpc-java-13083-bui: passed: 1 passed step(s) in 5m01s, peak 3.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-campaign-fast-follow run, which keeps the queue while the run is under way.",
       "log_sha256": "90dd3ea4f6bfc8f9d3761193ae98e6b57879927e6bd5b482be49551e6511a41c"
+    },
+    {
+      "change_id": "tmwumplwllrrzynwpxnuuvrtwpnwytnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record VF-104: gRPC's r8 files are taken by digests pinned on first receipt",
+      "body": "The brief queue's watcher records, for the user's review, that in-the-loop-proof-campaign-fast-follow pinned the r8 8.1.44 POM and JAR (served from storage.googleapis.com/r8-releases with no checksums) by the digests this machine first received, so gRPC #13083's resolution 82e04fb3505e passed where two earlier ones were withheld as unverifiable. The pins and their reasons are in jobs/profiles/grpc/grpc-java.json on the run's line; the finding asks the user to accept them, ask for an independent digest, or have the include removed. Nothing in the integrity check was changed.",
+      "log_sha256": "90dd3ea4f6bfc8f9d3761193ae98e6b57879927e6bd5b482be49551e6511a41c"
     }
   ],
   "logs": {

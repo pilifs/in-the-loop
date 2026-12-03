@@ -12,29 +12,29 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T23:37:47.813Z",
-  "duration_seconds": 1577421,
+  "ended": "2026-12-03T23:43:29.457Z",
+  "duration_seconds": 1577763,
   "stats": {
-    "turns": 2675,
-    "api_calls": 11070,
-    "tool_calls": 9576,
+    "turns": 2676,
+    "api_calls": 11076,
+    "tool_calls": 9583,
     "tool_errors": 106,
     "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 27724,
-      "output_tokens": 4335308,
-      "cache_read_input_tokens": 3672854141,
-      "cache_creation_input_tokens": 14940834
+      "input_tokens": 27738,
+      "output_tokens": 4339296,
+      "cache_read_input_tokens": 3673668352,
+      "cache_creation_input_tokens": 14949378
     }
   },
   "tools": {
-    "Bash": 9172,
+    "Bash": 9177,
     "SendMessage": 186,
-    "Edit": 62,
+    "Edit": 63,
     "ToolSearch": 34,
+    "Read": 29,
     "Write": 29,
-    "Read": 28,
     "TaskStop": 21,
     "AskUserQuestion": 19,
     "ListAgents": 9,
@@ -446,24 +446,24 @@
     {
       "index": 25,
       "started": "2026-12-03T22:17:49.804Z",
-      "ended": "2026-12-03T23:37:47.813Z",
-      "turns": 13,
-      "api_calls": 62,
+      "ended": "2026-12-03T23:43:29.457Z",
+      "turns": 14,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 154,
-        "output_tokens": 19617,
-        "cache_read_input_tokens": 6888772,
-        "cache_creation_input_tokens": 104189
+        "input_tokens": 168,
+        "output_tokens": 23605,
+        "cache_read_input_tokens": 7702983,
+        "cache_creation_input_tokens": 112733
       },
-      "peak_context_tokens": 132915
+      "peak_context_tokens": 141459
     }
   ],
   "log": {
-    "sha256": "7c0f11ccd75ed0abc662c7b7288711c82eeb2b308fbc11ef1c24ada065a1ed3f",
-    "bytes": 167597992,
-    "lines": 99002,
-    "gzip_bytes": 25947507,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7c0f11ccd75ed0abc662c7b7288711c82eeb2b308fbc11ef1c24ada065a1ed3f.jsonl.gz"
+    "sha256": "5af8849e47faaf8f4da928ee2f798e9a35a5b95115b56bb568e49649fa9b5722",
+    "bytes": 167685173,
+    "lines": 99051,
+    "gzip_bytes": 25959041,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5af8849e47faaf8f4da928ee2f798e9a35a5b95115b56bb568e49649fa9b5722.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -27146,6 +27146,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-233346-resolve-82e04fb3505e-grpc-java-13083-bui: passed: 1 passed step(s) in 5m01s, peak 3.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-campaign-fast-follow run, which keeps the queue while the run is under way.",
       "log_sha256": "7c0f11ccd75ed0abc662c7b7288711c82eeb2b308fbc11ef1c24ada065a1ed3f"
+    },
+    {
+      "change_id": "tmwumplwllrrzynwpxnuuvrtwpnwytnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record VF-104: gRPC's r8 files are taken by digests pinned on first receipt",
+      "body": "The brief queue's watcher records, for the user's review, that in-the-loop-proof-campaign-fast-follow pinned the r8 8.1.44 POM and JAR (served from storage.googleapis.com/r8-releases with no checksums) by the digests this machine first received, so gRPC #13083's resolution 82e04fb3505e passed where two earlier ones were withheld as unverifiable. The pins and their reasons are in jobs/profiles/grpc/grpc-java.json on the run's line; the finding asks the user to accept them, ask for an independent digest, or have the include removed. Nothing in the integrity check was changed.",
+      "log_sha256": "5af8849e47faaf8f4da928ee2f798e9a35a5b95115b56bb568e49649fa9b5722"
     }
   ],
   "logs": {
@@ -30878,6 +30886,12 @@
       "lines": 31981,
       "gzip_bytes": 9709283,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5aca79e17f40248e6bba47e3ad6c9dcf52aed750f7215e9494438376922214f0.jsonl.gz"
+    },
+    "5af8849e47faaf8f4da928ee2f798e9a35a5b95115b56bb568e49649fa9b5722": {
+      "bytes": 167685173,
+      "lines": 99051,
+      "gzip_bytes": 25959041,
+      "url": null
     },
     "5b02fd452dcec03719079d0bf467ae514491fd77d743e4e1ddbedf009e5828bd": {
       "bytes": 164757032,
