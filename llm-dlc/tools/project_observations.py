@@ -237,7 +237,7 @@ def attach_registration(root, pair, review, view, record_dir):
                    for (ident, side), actual in outcomes.items()}
         for q in review["claims"]:
             ident = q["id"]
-            if ident not in questions:
+            if ident not in questions or q.get("priorRoutingEvidence"):
                 continue
             assess_measurement(q, questions[ident], answers, href, job)
             if q["role"].lower() == "intent" and q["verdict"] == "open" and q.get("priorVerdict"):

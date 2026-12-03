@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-03T02:27:54.590Z",
-  "duration_seconds": 764224,
+  "ended": "2026-12-03T02:50:33.574Z",
+  "duration_seconds": 765583,
   "stats": {
     "turns": 67,
-    "api_calls": 10939,
-    "tool_calls": 26399,
-    "tool_errors": 540,
+    "api_calls": 11009,
+    "tool_calls": 26547,
+    "tool_errors": 542,
     "compactions": 47,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 15064320,
-      "output_tokens": 6435183,
-      "cache_read_input_tokens": 3016153984,
+      "input_tokens": 15103234,
+      "output_tokens": 6471970,
+      "cache_read_input_tokens": 3035271808,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 14204,
-    "exec": 10462,
-    "apply_patch": 1419,
-    "wait": 148,
+    "Bash": 14270,
+    "exec": 10530,
+    "apply_patch": 1431,
+    "wait": 150,
     "sleep": 119,
     "send_message": 35,
     "send_message_to_user_async": 8,
@@ -582,6 +582,7 @@
     "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/evidence-notes.md",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/WorkflowDocuments.java",
     "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/adapter/package_inputs.py",
+    "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/evidence-notes.md",
     "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/oracle.py",
     "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/assessments/cursor-audit-1/public/caller/PublicCaller.java",
     "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/public/caller/PublicCaller.java",
@@ -1567,24 +1568,24 @@
     {
       "index": 47,
       "started": "2026-12-03T02:12:00.164Z",
-      "ended": "2026-12-03T02:27:54.590Z",
+      "ended": "2026-12-03T02:50:33.574Z",
       "turns": 1,
-      "api_calls": 60,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 200432,
-        "output_tokens": 27598,
-        "cache_read_input_tokens": 9837312,
+        "input_tokens": 239346,
+        "output_tokens": 64385,
+        "cache_read_input_tokens": 28955136,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 236571
+      "peak_context_tokens": 307435
     }
   ],
   "log": {
-    "sha256": "854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261",
-    "bytes": 180452358,
-    "lines": 85888,
-    "gzip_bytes": 33107379,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261.jsonl.gz"
+    "sha256": "051dfa66c8dd35f2ff65d3c768430a80478f2e22c2b053a84ac92c29b468c984",
+    "bytes": 181211802,
+    "lines": 86406,
+    "gzip_bytes": 33219932,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/051dfa66c8dd35f2ff65d3c768430a80478f2e22c2b053a84ac92c29b468c984.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6376,20 +6377,28 @@
       "log_sha256": "d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0"
     },
     {
-      "change_id": "lyvnlovolzpkpsuoxoxxmypvzkynklpy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261"
-    },
-    {
       "change_id": "upznyuzxtpklkmsuwrqyxlzslrywpqmr",
       "commit_id": null,
       "immutable": false,
       "summary": "Bind public runtimes for the Lucene cursor audit (verification pending)",
       "body": "Admission checks the registered runtime manifest and verifies each required artifact is on both launch paths. The worker and publisher check the actual order, providers, launch options and JDK, and permit a same-side rebuilt digest only through its original build attestation. Executable routes keep their required observation and checker roles even when a claim omits them.\n\nThe optional cursor-audit-1 generation was submitted through the default watcher. Its independent set oracle predicts 2,560 adjacent and 1,280 gapped two-call histories per revision, plus a sparse readback and fresh single-window control. Job 20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6 uses the original Lucene setup. The predecessor still completes from its Javadoc blobs alone.\n\nAll 78 affected test suites passed, along with the focused 27 project tests and tier lint. The caller compiled against both original core JARs. The runtime check accepted the corrected Tika detector and parser launches and rejected the earlier incomplete classpath against the repaired registration.",
       "log_sha256": "854d557723427371033a0ecd8e4d1f44298e0ad314f6aa2ace112ae42706a261"
+    },
+    {
+      "change_id": "zmknuurpkvnromuowksryrwknsqywlrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "051dfa66c8dd35f2ff65d3c768430a80478f2e22c2b053a84ac92c29b468c984"
+    },
+    {
+      "change_id": "ylzpmxytmyvxwzpunpqmyvuwtwszrwkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep unresolved PR subjects and their dependent claims open",
+      "body": "A behavioral claim needs a runnable changed subject and an independent control that can run. Each unresolved subject keeps its first blocker. Other subjects in a mixed PR can proceed. A reassessment that cannot attribute an earlier result preserves its side receipts as historical evidence and withholds current proof credit. Fully unresolved intake stops before evidence reuse.\n\nAn executable class named README.java follows its code changes. Executable documents and ambiguous scripts need their consumer identified before a source-only decision. The classifier retained every source and routing hash in the isolated eleven-comparison replay.\n\nAll 79 affected test suites and the tier lint passed. The 28 focused project tests include a legacy paired proof whose subject is ambiguous and a mixed change with independent and dependent controls. Counterfactual admission on the pinned Tika plan kept the registry runnable when only the detector lost its binding, and withheld the detector when its registry control lost its binding.",
+      "log_sha256": "051dfa66c8dd35f2ff65d3c768430a80478f2e22c2b053a84ac92c29b468c984"
     }
   ],
   "logs": {
@@ -6428,6 +6437,12 @@
       "lines": 8795,
       "gzip_bytes": 2898880,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/04ed16b33abc4cbaf3f7f3082768eab3e2a1c19ba14bdbfa19f7c8f2d063334a.jsonl.gz"
+    },
+    "051dfa66c8dd35f2ff65d3c768430a80478f2e22c2b053a84ac92c29b468c984": {
+      "bytes": 181211802,
+      "lines": 86406,
+      "gzip_bytes": 33219932,
+      "url": null
     },
     "074606acf8cc1459b65641e56ed9bbf32014831b5d45c0e6203ab237d719e640": {
       "bytes": 148782002,

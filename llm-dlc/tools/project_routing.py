@@ -195,16 +195,21 @@ def subject(item, both_comments, packaging):
         return "shipped-resource", "The main source set packages this resource for application consumers."
     if ".github" in parts and "workflows" in parts or name in ("pom.xml", "gradlew", "mvnw") or name.endswith((".gradle", ".gradle.kts")):
         return "ci-build", "The changed input is consumed by a workflow or build system."
-    if both_comments or name.startswith(("readme.", "changes.", "changelog.")) or "docs" in parts and name.endswith((".md", ".rst", ".adoc")):
-        return "documentation", ("The complete Java sources have identical code after lexing comments."
-                                 if both_comments else "The changed document is read as project documentation.")
+    if both_comments:
+        return "documentation", "The complete Java sources have identical code after lexing comments."
+    prose = name.endswith((".md", ".rst", ".adoc"))
+    named_document = name.split(".", 1)[0] in ("readme", "changes", "changelog") and (
+        "." not in name or prose or name.endswith(".txt"))
+    if named_document or prose and ("docs" in parts or len(parts) == 1):
+        if item["mode"] == "100755" or item["text"].startswith("#!"):
+            return "unresolved", "Check how the executable document is invoked before concluding source-only scope."
+        return "documentation", ("The changed top-level document is read as project documentation."
+                                 if len(parts) == 1 and not named_document else "The changed document is read as project documentation.")
     if name.endswith(".java") and "src" in parts:
         if packaging and packaging["type"] in ("jar", "bundle") and re.search(r"(?:^|-)(?:testlib|testkit|test-kit)(?:-|$)", packaging["id"]):
             return "published-test-tooling", "The declaring Maven module packages these main sources as a test library."
         if packaging or "main" in parts or "java" in parts:
             return "shipped-runtime", "The changed Java source belongs to the module's main implementation."
-    if name.endswith((".md", ".rst", ".adoc")) and len(parts) == 1:
-        return "documentation", "The changed top-level document is read as project documentation."
     return "unresolved", "Identify this file's consumer from the pinned packaging or a built artifact."
 
 
@@ -311,6 +316,19 @@ def checked(directory, pair):
         if amend(prior,correction) != decision:
             raise project_pr.Problem("the corrected source decision differs from its registered basis")
     return decision
+
+
+def behavioral_stop(decision, subject):
+    """The frozen subject's first missing prerequisite for an executable question."""
+    if decision["decision"] == "open" or not decision["complete"]:
+        return decision["firstBlocker"] or "Recover the complete pinned change before qualifying behavioral evidence."
+    if not subject:
+        return "Bind the question to a classified subject and its evidence method on this comparison."
+    if subject["decision"] == "open":
+        return subject["rationale"][0]
+    if subject["decision"] == "scope":
+        return "This subject has a source disposition. Request a separate behavioral audit."
+    return None
 
 
 def source_handoff(directory, pair):
@@ -462,5 +480,6 @@ def amend(decision, correction):
         raise project_pr.Problem("the correction selects no subject")
     routes = {row["decision"] for row in replacement["rows"]}
     replacement["decision"] = next(r for r in ("build-proof","focused","open","scope") if r in routes)
+    replacement["firstBlocker"] = next((r["rationale"][0] for r in replacement["rows"] if r["decision"] == "open"), None)
     replacement.update(supersedes=digest(decision),decidedBy=correction["by"],correctionSha256=digest(correction))
     return replacement

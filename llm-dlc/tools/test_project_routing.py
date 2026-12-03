@@ -66,6 +66,10 @@ class Routes(unittest.TestCase):
         project_evidence.write(path, rebuilt)
         with self.assertRaisesRegex(project_pr.Problem, "runtimeSha256"):
             project_environment.admission(root, PAIR, plan, {})
+        project_evidence.write(path, None)
+        route["runtimeSha256"] = project_evidence.digest(path.read_bytes())
+        with self.assertRaisesRegex(project_pr.Problem, "identify its deployments"):
+            project_evidence.pinned_runtime(root, plan)
         self.assertIsNone(project_evidence.pinned_runtime(root, {"route": {"kind": "public-comparison"}}))
 
     def test_cold_lookup_binds_only_the_registered_absence_to_the_original_basis(self):
@@ -258,6 +262,18 @@ class Routes(unittest.TestCase):
         self.assertEqual({r["subject"] for r in decision["rows"]},
                          {"documentation", "shipped-resource", "repository-test", "ci-build"})
         self.assertEqual(routing.classify(packet(DOC), audit=True)["decision"], "focused")
+        for name, before, after, decision in (
+                ("src/main/java/example/README.java", "class README { int n = 1; }", "class README { int n = 2; }", "build-proof"),
+                ("README.sh", "echo one", "echo two", "open"),
+                ("docs/README.md", "#!/bin/sh\necho one", "#!/bin/sh\necho two", "open"),
+                ("CHANGES.txt", "before", "after", "scope"),
+                ("README", "before", "after", "scope")):
+            with self.subTest(path=name):
+                self.assertEqual(routing.classify(packet(change(name, before, after)))["decision"], decision)
+        executable = change("README.md", "before", "after")
+        for side in ("parent", "fix"):
+            executable[side]["mode"] = "100755"
+        self.assertEqual(routing.classify(packet(executable))["decision"], "open")
         import setup
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         url_list = root/"input.md"
@@ -376,11 +392,70 @@ class Routes(unittest.TestCase):
         self.assertEqual((root / names[0]).read_bytes(), b"existing plan")
         self.assertFalse((root / names[2]).exists())
 
+    def test_mixed_routing_withholds_only_unqualified_subjects_and_their_consumers(self):
+        import project_assessment
+        import project_environment
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        decision = routing.classify(packet(change("src/main/java/C.java", "class Old {}", "class New {}"),
+                                           change("README.md", "old", "new"), change("unknown.bin", None, None)))
+        subjects = {r["subject"]: r for r in decision["rows"]}
+        runtime, doc, unknown = (subjects[k]["id"] for k in ("shipped-runtime", "documentation", "unresolved"))
+        pair = {**PAIR, "assessment": "mixed", "routingSha256": routing.digest(decision)}
+        case = project_pr.folder(pair)
+        project_evidence.write(root / case / "routing.json", decision)
+        project_evidence.write(root / case / "comparison.json", pair)
+        rows = [{"id": "runtime", "subjectId": runtime, "control": "stable"},
+                {"id": "stable", "subjectId": runtime, "control": "stable"},
+                {"id": "binary", "subjectId": unknown, "control": "stable"},
+                {"id": "dependent", "subjectId": runtime, "control": "binary"},
+                {"id": "doc", "subjectId": doc, "control": "stable"}]
+        gate = project_environment.admission(root, pair, {"claims": rows}, {})
+        self.assertEqual(gate["eligible"], ["runtime", "stable"])
+        self.assertEqual(gate["blocked"]["binary"], subjects["unresolved"]["rationale"][0])
+        self.assertIn(gate["blocked"]["binary"], gate["blocked"]["dependent"])
+        self.assertIn("separate behavioral audit", gate["blocked"]["doc"])
+        member = {"position": 1, "url": URL, "case": str(case)}
+        total = project_assessment.rollup(root, [member])
+        self.assertEqual((total["classified"], total["unresolvedOrBlocked"]), (0, 1))
+        self.assertEqual(total["positions"][0]["unresolvedSubjects"], [{"id": unknown, "firstOperation": gate["blocked"]["binary"]}])
+
+        # A pre-routing plan has no evidence assigning its claims to one of these artifacts.
+        origin = project_pr.folder(PAIR)
+        legacy = {"id": "old", "role": "Intent", "domain": "one call", "basis": "the contract",
+                  "statement": "returns true", "formalRelation": "same-property", "control": "stable"}
+        old_plan = {"summary": "prior comparison", "claims": [legacy]}
+        project_evidence.write(root / origin / "plan.json", old_plan)
+        ref = {"commit": "1" * 40, "case": str(origin), "planSha256": project_evidence.digest((root / origin / "plan.json").read_bytes())}
+        side = {"kind": "formal proof", "conclusion": "established", "bounds": {"n": 1}, "checkedEntry": "C.f",
+                "jdk": "17", "assert": "result", "assume": "true"}
+        earlier = {**legacy, "sides": {s: {**side, "receipt": s + ".json"} for s in ("parent", "fix")},
+                   "paired": {"status": "established", "receipt": "pair.json"}}
+        stored = {"state": "reported", "claims": [earlier], "attempts": [], "preservation": {}}
+        with patch.object(project_assessment, "baseline", return_value=(origin, PAIR, old_plan, stored, ref)), \
+                patch.object(project_review, "collect", return_value=stored):
+            plan = project_assessment.register(root, pair, decision, ref["commit"])
+            self.assertIsNone(plan["claims"][0]["subjectId"])
+            project_evidence.write(root / case / "handoff.json", {
+                "schema": "project-reuse-handoff/v1", "url": URL, "assessment": "mixed", "revisions": decision["revisions"],
+                "routingSha256": pair["routingSha256"], "reuse": ref, "tasks": []})
+            review = project_assessment.collect(root, pair, plan, decision, {})
+            q, = review["claims"]
+            self.assertEqual((q["verdict"], q["formal"], q["pairedFormal"]), ("open", {}, False))
+            self.assertTrue(q["priorRoutingEvidence"]["pairedFormal"])
+            self.assertEqual(q["priorRoutingEvidence"]["verdict"], "established")
+            self.assertEqual(review["metrics"]["pairedProductProofs"], 0)
+            rendered = project_assessment.render(review)
+            self.assertIn(q["firstOperation"], rendered)
+            self.assertIn("[Earlier paired receipt](", rendered)
+        incomplete = routing.classify({**packet(), "unknown": "pin the missing parent tree"})
+        with self.assertRaisesRegex(project_pr.Problem, "pin the missing parent tree"):
+            project_assessment.register(root, pair, incomplete, ref["commit"])
+
     def test_source_submission_retry_audit_and_original_lookup(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / brief_queue.LOOPS).mkdir(parents=True)
         self.enterContext(patch.object(brief_queue, "commit"))
-        self.enterContext(patch.object(project_pr, "comparison", return_value=PAIR))
+        self.enterContext(patch.object(project_pr, "comparison", side_effect=lambda *_: dict(PAIR)))
         self.enterContext(patch.object(routing, "tree_packet", return_value=packet(DOC)))
         original, = brief_queue.submit_project(root, URL)
         base = root / project_pr.folder(original)
@@ -415,7 +490,7 @@ class Routes(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / brief_queue.LOOPS).mkdir(parents=True)
         self.enterContext(patch.object(brief_queue, "commit"))
-        self.enterContext(patch.object(project_pr, "comparison", return_value=PAIR))
+        self.enterContext(patch.object(project_pr, "comparison", side_effect=lambda *_: dict(PAIR)))
         self.enterContext(patch.object(routing, "tree_packet", return_value=packet(DOC)))
         brief_queue.submit_project(root, URL)
         missing = URL.replace("/1", "/2")

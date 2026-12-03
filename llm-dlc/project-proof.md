@@ -73,6 +73,8 @@ A frozen source index can be supplied to `prove` with `--routing-index FILE`. Fo
 decision. The original comparison, claim domain, plan digest and job receipt digests must agree. A source disposition
 keeps earlier executable checks in a separate historical population.
 
+A Java class named `README.java` follows the same executable-content check as other Java sources. A changed executable document or script needs evidence of how the project invokes it before intake can close the review from sources.
+
 An executable plan can register `environments` by role (`compile`, `upstream-test`, `observation`, `checker`).
 Each specifies its readiness task, exact runtime build or compatible feature version, and, when material, vendor,
 JDK tree digest and a map of original artifact names to SHA-256 per side. The domain gate and job manifest
@@ -94,6 +96,8 @@ Each position’s `subjectEvidence` lists the changed paths and the questions re
 Two shipped modules can therefore have different verdicts and receipts. The list identifies whole questions,
 linked callers and supplemental inspections. An empty evidence list on a bound subject means it has no registered
 check in that assessment. A missing plan binding is reported as unknown. Receipt paths are relative to the comparison.
+
+An open subject retains its first unresolved operation under `unresolvedSubjects`. Its comparison counts as partially unresolved even when another subject has an eligible job. A claim whose control is withheld inherits the control’s first blocker. In a reassessment, `priorRoutingEvidence` holds the earlier side receipts and verdict when the new routing cannot qualify them.
 
 A reassessment may register a narrower class-file question in `bytecode-question.json`. It identifies the original obligations, sides, artifacts, bounds, independent control and verifier job row. The publisher checks the registration at the job's source revision, the setup inventory and the collector's output digest. The rollup gives these inspections and their attempts a separate count. A method eligibility refusal identifies the first unsupported operation on each side.
 

@@ -136,6 +136,8 @@ A blocked reassessment keeps its first publication stop inside the assessment di
 
 When an explicitly selected historical comparison lives on another checkout, intake restores missing caller, plan and batch inputs from the named commit. Reassessment qualifies each original claim against its own pinned subject. A changed subject or evidence method reopens its question. [Evidence reuse](llm-dlc/tools/project_assessment.py)
 
+On a mixed change, each executable question and its control need an eligible subject. A source disposition or unresolved file can withhold a dependent question while the other subjects proceed. When a legacy plan cannot identify which changed artifact its earlier result covered, the reassessment preserves those receipts as historical evidence and leaves the current verdict open. [Subject routing](llm-dlc/tools/project_routing.py) · [Claim admission](llm-dlc/tools/project_environment.py)
+
 The submission rollup joins each published claim to the subject ID in its frozen plan. It lists changed paths, verdicts on each side and receipts for that artifact. Linked callers keep their own registration. An inspection can use an explicit subject or the single subject shared by all its original questions. [Per-subject evidence](llm-dlc/project-proof.md#classify-and-reassess-a-pinned-change)
 
 Supplemental class-file questions bind the original provider and readiness receipt to a registered child of a wider obligation. The review publisher checks the registration against the collected job and counts these inspections separately. The monitor explorer owns the method and receiver eligibility check used by the Kafka assessment. [Inspection and admission evidence](verification/experiments/pr-intake-routing/results.json)

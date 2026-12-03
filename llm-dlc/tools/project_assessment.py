@@ -68,6 +68,8 @@ def recover_inputs(root, pair, revision):
 
 def subject_for(routing):
     subjects = routing["rows"]
+    if any(row["decision"] == "open" for row in subjects):
+        return None
     runtime = [r for r in subjects if r["subject"] == "shipped-runtime"]
     distinct = {r["subject"] for r in subjects}
     if len(runtime) == 1:
@@ -84,6 +86,8 @@ def population(claim):
 
 
 def register(root, pair, decision, revision):
+    if not decision["complete"] or decision["decision"] == "open":
+        raise project_pr.Problem(project_routing.behavioral_stop(decision, None))
     prior_dir, old, saved, _, identity = baseline(root, pair, revision)
     if decision["decision"] == "scope":
         plan = project_routing.source_plan(pair, decision)
@@ -180,25 +184,34 @@ def collect(root, pair, plan, routing, view):
             (k,v.get("receiptSha256")) for k,v in known.items()}:
         raise project_pr.Problem("the reopened proof attempts differ from the requested original history")
     chosen = subject_for(routing)
-    subjects = {r["id"]: r["subject"] for r in routing["rows"]}
+    subjects = {r["id"]: r for r in routing["rows"]}
     registered = {q["id"]: q.get("subjectId") for q in plan["claims"]}
+    source_only = routing["decision"] == "scope"
+    from project_environment import with_control_stops
+    stops = {}
+    if not source_only:
+        for ident, subject_id in registered.items():
+            if why := project_routing.behavioral_stop(routing, subjects.get(subject_id)):
+                stops[ident] = why
+        stops = with_control_stops(plan["claims"], stops)
     prior_qualified = {}
     if old.get("routingSha256"):
         prior_routing = project_routing.checked(origin, old)
         prior_qualified = {q["id"]: q for q in live_summary(reopened, prior_routing)["qualifiedQuestions"]}
     questions = []
     for claim in reopened["claims"]:
-        subject = subjects.get(registered.get(claim["id"]), "unknown") if prior_qualified else (
-            chosen["subject"] if chosen else "unknown")
+        row = chosen if source_only and not prior_qualified else subjects.get(registered.get(claim["id"]))
+        subject = row["subject"] if row else "unknown"
         q = question_result(claim, subject, origin, directory)
         if prior_qualified:
             q["population"] = prior_qualified[q["id"]]["population"]
-            if subject == "unknown":
-                q.update(verdict="open", firstOperation="Requalify the question against its changed subject or evidence method.")
-            else:
-                q["verdict"] = prior_qualified[q["id"]]["verdict"]
+            q["verdict"] = prior_qualified[q["id"]]["verdict"]
+        if q["id"] in stops:
+            q["priorRoutingEvidence"] = {k: q[k] for k in ("verdict", "sides", "pairedReceipt", "formal", "pairedFormal")}
+            q.update(verdict="open", evidenceClass="unmeasured", firstOperation=stops[q["id"]], pairedReceipt=None,
+                     pairedFormal=False, formal={}, sides={s: {"outcome": "withheld at routing", "receipt": None,
+                                                             "admissionReceipt": "routing.json"} for s in routing["revisions"]})
         questions.append(q)
-    source_only = routing["decision"] == "scope"
     if source_only:
         handover = project_routing.source_handoff(directory, pair)
         if load(directory / "handoff.json") != handover:
@@ -339,6 +352,13 @@ def render(review):
             label = f"[{label}]({q['pairedReceipt']})"
         strict = ", ".join(f"[{side} {f['status']}]({f['receipt']})" for side,f in q["formal"].items()) or "—"
         lines.append(f"| {q['population']} · {q['id']} | {q['evidenceClass']} | {label} | {strict} |")
+    for q in review["claims"]:
+        if prior := q.get("priorRoutingEvidence"):
+            links = [f"[Earlier {s} receipt]({row['receipt']})" for s, row in prior["sides"].items() if row.get("receipt")]
+            if prior["pairedReceipt"]:
+                links.append(f"[Earlier paired receipt]({prior['pairedReceipt']})")
+            lines += ["", f"**{q['id']} · open.** {q['firstOperation']} The earlier verdict was {prior['verdict']}. "
+                      + " · ".join(["[Current routing](routing.json)", *links])]
     if review["attempts"]:
         lines += ["", "## Fresh measurements", ""]
         for q in review["claims"]:
@@ -495,6 +515,8 @@ def rollup(root, members):
                           "subjects":[r["subject"] for r in (decision or {}).get("rows",[])]})
         if decision:
             positions[-1]["subjectEvidence"] = subject_evidence(case, decision, report)
+            if unknown := [r for r in decision["rows"] if r["decision"] == "open"]:
+                positions[-1]["unresolvedSubjects"] = [{"id": r["id"], "firstOperation": r["rationale"][0]} for r in unknown]
         else:
             positions[-1]["subjectEvidence"] = {"binding": "unknown", "reason": "No pinned subject inventory.",
                                                 "subjects": [], "unattributed": []}
@@ -565,9 +587,10 @@ def rollup(root, members):
     scoped_out = sum(row["route"] in ("scope", "focused") and bool(row["subjects"]) and set(row["subjects"]) <= nonruntime
                      for row in positions)
     return {"schema":"project-routing-rollup/v1", **linked_summary, "received":len(members),"positions":positions,
-            "classified":sum(row["route"] not in ("unknown","open") for row in positions),
+            "classified":sum(row["route"] not in ("unknown","open") and not row.get("unresolvedSubjects") for row in positions),
             "scopedOutOfRuntimeProof":scoped_out,
-            "unresolvedOrBlocked":sum(row["route"] in ("unknown","open") or row["state"] == "blocked" for row in positions),
+            "unresolvedOrBlocked":sum(row["route"] in ("unknown","open") or row["state"] == "blocked" or
+                                      bool(row.get("unresolvedSubjects")) for row in positions),
             "primaryOutcomes":dict(Counter(row["primary"] for row in positions)),
             "originalQuestionEvidence":dict(by_method),"originalQuestionSubjects":dict(by_subject),
             "originalExpectedRelations":dict(relations),"questions":list(questions.values()),

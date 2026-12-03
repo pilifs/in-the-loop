@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import project_pr
+import project_routing
 from project_evidence import digest, load, original_jars, pinned_runtime, within
 
 ROLES = ("compile", "upstream-test", "observation", "checker")
@@ -64,9 +65,20 @@ def qualify(root, pair, plan, handoff, *, runtime=None):
     return answers
 
 
+def with_control_stops(claims, blocked):
+    """Propagate the first withheld prerequisite to each question that needs its control."""
+    stops = dict(blocked)
+    while dependent := [q for q in claims if q["id"] not in stops and q.get("control") in stops]:
+        for q in dependent:
+            stops[q["id"]] = "independent control is blocked: " + stops[q["control"]]
+    return stops
+
+
 def admission(root, pair, plan, handoff):
     """Withhold dependent questions and their consumers while independent claims remain runnable."""
     runtime = pinned_runtime(root, plan)
+    routing = project_routing.checked(root / project_pr.folder(pair), pair) if pair.get("routingSha256") else None
+    subjects = {row["id"]: row for row in routing["rows"]} if routing else {}
     environments = plan.get("environments", {})
     prepared, stops = {}, {}
     for role, requirement in environments.items():
@@ -78,7 +90,7 @@ def admission(root, pair, plan, handoff):
     native = route.get("formalAttempt")
     if native and (native.get("claim") not in {q["id"] for q in plan["claims"]} or "checker" not in environments):
         raise project_pr.Problem("bind the strict attempt to a registered question and checker environment")
-    allowed, blocked = [], {}
+    blocked = {}
     for q in plan["claims"]:
         roles = q.get("requiresRoles", list(environments))
         if not isinstance(roles,list) or any(r not in environments for r in roles):
@@ -90,15 +102,12 @@ def admission(root, pair, plan, handoff):
             if any(r not in environments for r in required):
                 raise project_pr.Problem(f"{q['id']}: register the environments used by the executable route")
             roles = list(dict.fromkeys([*roles, *required]))
-        why = next((stops[r] for r in roles if r in stops),None)
+        scope = project_routing.behavioral_stop(routing, subjects.get(q.get("subjectId"))) if routing else None
+        why = scope or next((stops[r] for r in roles if r in stops), None)
         if why:
             blocked[q["id"]] = why
-        else:
-            allowed.append(q["id"])
-    while dependent := [q for q in plan["claims"] if q["id"] in allowed and q.get("control") in blocked]:
-        for q in dependent:
-            blocked[q["id"]] = "independent control is blocked: " + blocked[q["control"]]
-            allowed.remove(q["id"])
+    blocked = with_control_stops(plan["claims"], blocked)
+    allowed = [q["id"] for q in plan["claims"] if q["id"] not in blocked]
     return {"eligible":allowed,"blocked":blocked,"prepared":prepared,"roleStops":stops}
 
 

@@ -133,7 +133,11 @@ def pinned_runtime(root, plan):
     path = within(within(root, route["asset"]), "runtime.json")
     if not path.is_file() or digest(raw := path.read_bytes()) != route["runtimeSha256"]:
         raise project_pr.Problem("the public runtime manifest differs from the registered runtimeSha256")
-    return json.loads(raw)
+    runtime = json.loads(raw)
+    if (not isinstance(runtime, dict) or not isinstance(runtime.get("sha256"), dict)
+            or not isinstance(runtime.get("deployments"), dict) or not runtime["deployments"]):
+        raise project_pr.Problem("the pinned public runtime must identify its deployments and artifact digests")
+    return runtime
 
 
 def verify_public_runtime(registered, executed, changes):
