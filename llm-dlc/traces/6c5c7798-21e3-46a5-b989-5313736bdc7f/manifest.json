@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T21:18:43.147Z",
-  "duration_seconds": 1569076,
+  "ended": "2026-12-03T22:17:50.062Z",
+  "duration_seconds": 1572623,
   "stats": {
-    "turns": 2661,
-    "api_calls": 11002,
-    "tool_calls": 9523,
+    "turns": 2663,
+    "api_calls": 11008,
+    "tool_calls": 9529,
     "tool_errors": 105,
-    "compactions": 24,
+    "compactions": 25,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 27554,
-      "output_tokens": 4310734,
-      "cache_read_input_tokens": 3663796912,
-      "cache_creation_input_tokens": 14826666
+      "input_tokens": 27570,
+      "output_tokens": 4315691,
+      "cache_read_input_tokens": 3665965369,
+      "cache_creation_input_tokens": 14836645
     }
   },
   "tools": {
-    "Bash": 9124,
+    "Bash": 9128,
     "SendMessage": 184,
     "Edit": 62,
-    "ToolSearch": 32,
+    "ToolSearch": 33,
     "Write": 29,
     "Read": 28,
     "TaskStop": 21,
@@ -40,8 +40,8 @@
     "ListAgents": 9,
     "Skill": 5,
     "Monitor": 3,
+    "PushNotification": 3,
     "WebFetch": 3,
-    "PushNotification": 2,
     "WebSearch": 2
   },
   "files_touched": [
@@ -432,24 +432,38 @@
     {
       "index": 24,
       "started": "2026-12-03T14:37:57.372Z",
-      "ended": "2026-12-03T21:18:43.147Z",
-      "turns": 80,
-      "api_calls": 272,
+      "ended": "2026-12-03T21:22:52.463Z",
+      "turns": 81,
+      "api_calls": 278,
       "usage": {
-        "input_tokens": 702,
-        "output_tokens": 98145,
-        "cache_read_input_tokens": 68833852,
-        "cache_creation_input_tokens": 328361
+        "input_tokens": 718,
+        "output_tokens": 103102,
+        "cache_read_input_tokens": 71002309,
+        "cache_creation_input_tokens": 338340
       },
-      "peak_context_tokens": 356962
+      "peak_context_tokens": 366941
+    },
+    {
+      "index": 25,
+      "started": "2026-12-03T22:17:49.804Z",
+      "ended": "2026-12-03T22:17:50.062Z",
+      "turns": 1,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
     }
   ],
   "log": {
-    "sha256": "5f325673ef056bd46eb1f19071c399ac8e00cffe33b4bf6fb40e44825a56573b",
-    "bytes": 165722893,
-    "lines": 98361,
-    "gzip_bytes": 25526534,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5f325673ef056bd46eb1f19071c399ac8e00cffe33b4bf6fb40e44825a56573b.jsonl.gz"
+    "sha256": "41f728f85cde982f0a135acdf9905443034e952ddc45b635a36e562ac8cbee84",
+    "bytes": 166448003,
+    "lines": 98451,
+    "gzip_bytes": 25707076,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/41f728f85cde982f0a135acdf9905443034e952ddc45b635a36e562ac8cbee84.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -26919,11 +26933,19 @@
     },
     {
       "change_id": "xtlllomuukmnqwvuonpzuxxmpqsktxsm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "197ce6c75cdc6cc2fa00d376b403a8237bc2f5b7",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "5f325673ef056bd46eb1f19071c399ac8e00cffe33b4bf6fb40e44825a56573b"
+    },
+    {
+      "change_id": "wmlzyvrnlqysmtxwmouolsymusnqupuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-proof-campaign-fast-follow",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-proof-campaign-fast-follow-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-proof-campaign-fast-follow-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the head, with its own settings {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\", \"prompt\": \"aspirational-product\", \"setup\": \"none\"}.",
+      "log_sha256": "41f728f85cde982f0a135acdf9905443034e952ddc45b635a36e562ac8cbee84"
     }
   ],
   "logs": {
@@ -29702,6 +29724,12 @@
       "lines": 3684,
       "gzip_bytes": 1473276,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/41f217d9c17b53758f42a9630743a99d77700582424c5ff04df9632912fc87c6.jsonl.gz"
+    },
+    "41f728f85cde982f0a135acdf9905443034e952ddc45b635a36e562ac8cbee84": {
+      "bytes": 166448003,
+      "lines": 98451,
+      "gzip_bytes": 25707076,
+      "url": null
     },
     "42203e5d8fb8c399553e6aa2e93c05be5b0ae962b29bb02b93540b155d37421e": {
       "bytes": 47146391,
