@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-233346-resolve-24c022caf3cd-jackson-dataformats",
+  "title": "Resolve readiness 24c022caf3cd: jackson-dataformats-binary-905: rebuild its unreleased inputs (jackson-bom, jackson-annotations, jackson-core, jackson-databind) from their own repositories",
+  "description": "Makes the operation in verification/readiness/24c022caf3cda59acbfe938e374dbf915406f35f2a76e32bd8082cfbedba749a.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-224500-proof-campaign-repla-jackson-dataformats-5abc9eb9.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "24c022caf3cda59acbfe938e374dbf915406f35f2a76e32bd8082cfbedba749a"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-224500-proof-campaign-repla-jackson-dataformats-5abc9eb9"
+    ],
+    "paths": [
+      "verification/readiness/24c022caf3cda59acbfe938e374dbf915406f35f2a76e32bd8082cfbedba749a.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-dataformats-binary-905",
+  "submitted": {
+    "at": "2026-12-03T23:33:46+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-proof-campaign-fast-follow run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "b029b2fb061d95f40da050784c991d84710afe7e"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/24c022caf3cda59acbfe938e374dbf915406f35f2a76e32bd8082cfbedba749a.json --receipt verification/readiness/receipts/24c022caf3cda59acbfe938e374dbf915406f35f2a76e32bd8082cfbedba749a.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/24c022caf3cda59acbfe938e374dbf915406f35f2a76e32bd8082cfbedba749a.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
