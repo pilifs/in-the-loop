@@ -1,0 +1,31 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "fasterxml/jackson-databind",
+  "note": "Jackson resolves SNAPSHOT parents and siblings from Sonatype's Central snapshots, which expires them: see VF-097 item 12. Its Mockito tests need Byte Buddy's agent loaded at JVM start in the sandbox (java-pr-project-depth J17), which the task template now does for every build.",
+  "tool": "maven",
+  "jdk": 21,
+  "repositories": [
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "settings": [
+    {
+      "id": "package-version-template",
+      "set": {
+        "sourceTemplate": {
+          "suffix": ".java.in",
+          "tokens": {
+            "@package@": "{package}",
+            "@projectversion@": "{version}",
+            "@projectgroupid@": "{groupId}",
+            "@projectartifactid@": "{artifactId}"
+          }
+        }
+      },
+      "reason": "Jackson's build writes PackageVersion.java from PackageVersion.java.in with the project's coordinates (the replacer plugin its parent POM configures). An exact-sources build has no parent to read, so the step fills the same tokens from the module's own POM.",
+      "judgment": "java-pr-project-depth-sources J1 (the Proof Workflow's source-runtime task, 2026-12-01)",
+      "seenAt": [
+        "f0354a00b2eccc6aaca6c3a0d4d184d9a6c88625"
+      ]
+    }
+  ]
+}

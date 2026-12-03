@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+"""The task template's step (jobs/case_task.py): what it decides for a case, shown on a made-up project.
+
+The unit tests are the decisions as functions. The tool-tier ones run whole steps: a bare mirror made here, whose
+pins no branch reaches; a stand-in for Maven that writes the reports and the jar a build would; and this machine's
+own JDK for the agent that preloads Byte Buddy's, with a made-up `byte-buddy-agent` jar on the class path.
+
+    python3 jobs/test_case_task.py
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import case_task  # noqa: E402
+import template  # noqa: E402
+
+sys.path.append(str(HERE.parent / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+JDKS = [j for j in template.machine_jdks() if j["feature"] >= 17 and j.get("implementor") == "Eclipse Adoptium"]
+
+# A stand-in for Maven: it "runs" each class of -Dtest by counting the @Test of its file in the tree, writes a
+# Surefire report for a class that has one, and packs a jar whose class is the main source's bytes.
+MVN = r'''#!/usr/bin/env python3
+import hashlib, json, os, re, sys, zipfile
+from pathlib import Path
+args = sys.argv[1:]
+if any(a.endswith(":copy-dependencies") for a in args):      # the declared dependencies of an exact-sources build: one made-up jar each
+    to = Path(next(a[len("-DoutputDirectory="):] for a in args if a.startswith("-DoutputDirectory=")))
+    for artifact, version in re.findall(r"<artifactId>([^<]+)</artifactId><version>([^<]+)</version></dependency>", Path("pom.xml").read_text()):
+        with zipfile.ZipFile(to / f"{artifact}-{version}.jar", "w") as jar:
+            jar.writestr(zipfile.ZipInfo("dep/D.class", (2026, 12, 3, 0, 0, 0)), artifact)
+    sys.exit(0)
+with open(os.environ["STANDIN_LOG"], "a") as log:
+    log.write(json.dumps({"args": args, "cwd": os.getcwd(), "options": os.environ.get("JDK_JAVA_OPTIONS"), "java": os.environ.get("JAVA_HOME"),
+                          "toolchains": Path(args[args.index("--toolchains") + 1]).read_text(),
+                          "resources": {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path("src/test/resources").rglob("*")) if p.is_file()}}) + "\n")
+selected = next((a[len("-Dtest="):] for a in args if a.startswith("-Dtest=")), "")
+Path("target/surefire-reports").mkdir(parents=True, exist_ok=True)
+for name in [c for c in selected.split(",") if c and not c.endswith("$*")]:
+    source = Path("src/test/java") / (name.replace(".", "/") + ".java")
+    count = source.read_text().count("@Test") if source.is_file() else 0
+    if count:
+        failing = "<failure/>" if "FAILS" in source.read_text() else ""
+        Path(f"target/surefire-reports/TEST-{name}.xml").write_text(
+            f'<testsuite tests="{count}" failures="{1 if failing else 0}" errors="0" skipped="0">' + f'<testcase classname="{name}" name="t">{failing}</testcase>' * count + "</testsuite>")
+with zipfile.ZipFile("target/app-1.0.jar", "w") as jar:
+    jar.writestr(zipfile.ZipInfo("META-INF/MANIFEST.MF", (2026, 12, 3, 0, 0, int(os.environ.get("STANDIN_SECOND", "0")))), "Manifest-Version: 1.0\n")
+    jar.writestr(zipfile.ZipInfo("g/A.class", (2026, 12, 3, 0, 0, int(os.environ.get("STANDIN_SECOND", "0")))), Path("src/main/java/g/A.java").read_bytes())
+if "dependency:build-classpath" in args:
+    Path("target/itl-runtime-classpath.txt").write_text(str(Path.home() / ".m2/repository/g/dep/1/dep-1.jar") + "\n")
+sys.exit(1 if any("FAILS" in p.read_text() for p in Path("src/main/java").rglob("*.java")) else 0)
+'''
+POM = """<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+<parent><groupId>g</groupId><artifactId>gone-parent</artifactId><version>1.0.5-SNAPSHOT</version></parent>
+<artifactId>app</artifactId><version>1.0.5-SNAPSHOT</version>
+<properties><javac.target.version>17</javac.target.version><version.dep>2.0.1</version.dep></properties>
+<dependencies>
+ <dependency><groupId>g.dep</groupId><artifactId>stated</artifactId><version>${version.dep}</version></dependency>
+ <dependency><groupId>g.dep</groupId><artifactId>from-the-parent</artifactId></dependency>
+ <dependency><groupId>g.dep</groupId><artifactId>sibling</artifactId><version>${project.version}</version></dependency>
+ <dependency><groupId>g.dep</groupId><artifactId>for-tests</artifactId><version>1</version><scope>test</scope></dependency>
+</dependencies></project>
+"""
+
+
+class TheDecisions(unittest.TestCase):
+    def test_a_landed_test_class_is_a_changed_test_file_that_exists_at_the_fix(self):
+        """VF-097 item 10: Avro #3822 renamed a dormant class away, and the parent's copy of the old name was taken
+        for a landed class and run."""
+        changed = ["src/test/java/g/ATest.java", "src/test/java/g/OldTest.java", "m/src/test/java/g/NewTests.java", "lucene/core/src/test/org/x/TestY.java",
+                   "src/test/java/g/Helper.java", "src/main/java/g/A.java", "src/test/resources/x.json"]
+        at_fix = set(changed) - {"src/test/java/g/OldTest.java"}
+        self.assertEqual(case_task.landed(changed, at_fix), ["src/test/java/g/ATest.java", "m/src/test/java/g/NewTests.java", "lucene/core/src/test/org/x/TestY.java"])
+        self.assertEqual([case_task.test_class(f) for f in changed[:5]],
+                         [(".", "g.ATest"), (".", "g.OldTest"), ("m", "g.NewTests"), ("lucene/core", "org.x.TestY"), None])
+        self.assertEqual(case_task.modules_of(["src/main/java/g/A.java", "m/src/main/java/h/B.java", "lucene/core/src/java/org/x/Y.java", "m/src/test/java/h/BTest.java"]),
+                         ([".", "lucene/core", "m"], ["g/A", "h/B", "org/x/Y"]))
+
+    def test_a_projects_own_source_layout_is_read_from_its_profile(self):
+        """Guava #8921 changed guava/src/.../Throwables.java and its android/ copy: by the default layout the landing
+        changed no production file at all."""
+        changed = ["guava/src/com/google/common/base/Throwables.java", "android/guava/src/com/google/common/base/Throwables.java",
+                   "guava-tests/test/com/google/common/base/ThrowablesTest.java", "guava-tests/test/com/google/common/base/Helper.java"]
+        self.assertEqual((case_task.modules_of(changed), case_task.landed(changed, set(changed))), (([], []), []))
+        self.addCleanup(case_task.use_layout, None)
+        case_task.use_layout(template.profile_of("google/guava")["layout"])
+        self.assertEqual(case_task.modules_of(changed), (["guava"], ["com/google/common/base/Throwables"]))
+        self.assertEqual([case_task.test_class(f) for f in case_task.landed(changed, set(changed))], [("guava-tests", "com.google.common.base.ThrowablesTest")])
+        case_task.use_layout(None)
+        self.assertEqual(case_task.modules_of(["m/src/main/java/g/A.java"]), (["m"], ["g/A"]))
+
+    def test_the_parent_side_is_build_only_by_itself_where_it_has_no_landed_class_or_its_copies_run_nothing(self):
+        """VF-097 item 10: jackson-core #1636 and Avro #3822 were given CASE_PARENT_TESTS=none by hand."""
+        files = ["src/test/java/g/NewTest.java"]
+        self.assertEqual(case_task.parent_side("parent", files, [], 0)["why"], "absent")
+        self.assertEqual(case_task.parent_side("parent", [], [], 0)["said"], "the landing changed no test class")
+        self.assertEqual(case_task.parent_side("parent", files, [(".", "g.NewTest")], 0),
+                         {"mode": "build-only", "why": "ran-nothing", "said": "the parent's copies of the landed test classes ran no test"})
+        self.assertEqual(case_task.parent_side("parent", files, [(".", "g.NewTest")], 3), {"mode": "tests", "ran": 3})
+        self.assertIsNone(case_task.parent_side("fix", files, [(".", "g.NewTest")], 0))
+
+    def test_an_abstract_landed_class_is_run_through_its_concrete_subclasses_and_one_the_tree_lacks_is_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            for name, text in (("BaseTest", "abstract class BaseTest {}"), ("MiddleTest", "abstract class MiddleTest extends BaseTest {}"),
+                               ("OneTest", "class OneTest extends MiddleTest { @Test void t() {} }"), ("TwoTest", "class TwoTest extends g.BaseTest {}"),
+                               ("PlainTest", "class PlainTest {}")):
+                (tree / "src/test/java/g").mkdir(parents=True, exist_ok=True)
+                (tree / f"src/test/java/g/{name}.java").write_text(text)
+            files = ["src/test/java/g/BaseTest.java", "src/test/java/g/PlainTest.java", "src/test/java/g/GoneTest.java"]
+            chosen, absent = case_task.plan(tree, files)
+            self.assertEqual((sorted(chosen), absent), ([(".", "g.OneTest"), (".", "g.PlainTest"), (".", "g.TwoTest")], ["g.GoneTest"]))
+            self.assertEqual(case_task.plan(tree, files, skip=["g.OneTest"])[0].count((".", "g.OneTest")), 0)
+            # A case whose landing changed no test names the classes itself.
+            self.assertEqual(case_task.plan(tree, [], explicit=["guava-tests:com.x.YTest", "ZTest"]), ([("guava-tests", "com.x.YTest"), (".", "ZTest")], []))
+
+    def test_a_profiles_setting_is_applied_where_the_tree_meets_its_condition_and_each_says_what_became_of_it(self):
+        """VF-097 item 11: Log4j 2 #4245 needs its two java9 modules named, and the later pins have no such modules."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            (tree / "log4j-api-java9").mkdir()
+            (tree / "log4j-api-java9/pom.xml").write_text("<project/>")
+            settings = [{"id": "skip", "set": {"mavenFlags": ["-Dxml.skip=true"], "env": {"A": "1"}}},
+                        {"id": "java9", "set": {"alsoModules": ["log4j-api-java9"], "mavenFlags": ["-Dmore"]}, "when": {"pathExists": ["log4j-api-java9/pom.xml"]}},
+                        {"id": "later", "set": {"alsoModules": ["never"], "gradleTmp": "project"}, "when": {"pathExists": ["log4j-core-java9/pom.xml"]}},
+                        {"id": "generated", "set": {"prepare": [["{java}", "Gen.java"]]}, "when": {"pathAbsent": ["log4j-api-java9"]}}]
+            values, said = case_task.settled(settings, tree)
+            self.assertEqual(values, {"mavenFlags": ["-Dxml.skip=true", "-Dmore"], "env": {"A": "1"}, "alsoModules": ["log4j-api-java9"]})
+            self.assertEqual(said, [{"id": "skip", "applied": True}, {"id": "java9", "applied": True},
+                                    {"id": "later", "applied": False, "why": "the tree has no log4j-core-java9/pom.xml"},
+                                    {"id": "generated", "applied": False, "why": "the tree has log4j-api-java9"}])
+
+    def test_a_jdk_is_offered_to_maven_as_the_version_it_is_and_as_another_only_by_an_alias_of_the_spec(self):
+        """VF-097 item 13: a setup's toolchains.xml offered Temurin 25 as the 27 Guava's build selects."""
+        homes = {"jdk-17": Path("/jdks/17"), "jdk-25": Path("/jdks/25")}
+        releases = {"jdk-17": {"feature": 17}, "jdk-25": {"feature": 25}}
+        offered = lambda text: sorted(__import__("re").findall(r"<version>(\d+)</version>.*?<jdkHome>([^<]+)</jdkHome>", text))      # noqa: E731
+        self.assertEqual(offered(case_task.toolchains_xml(homes, releases, [])), [("17", "/jdks/17"), ("25", "/jdks/25")])
+        aliased = case_task.toolchains_xml(homes, releases, [{"offeredAs": 27, "jdk": "jdk-25", "judgment": 8}, {"offeredAs": 9, "jdk": "not-in-the-spec"}])
+        self.assertEqual(offered(aliased), [("17", "/jdks/17"), ("25", "/jdks/25"), ("27", "/jdks/25")])
+
+    def test_a_pom_is_read_for_its_own_coordinates_and_the_dependencies_it_can_state_a_version_for(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "pom.xml").write_text(POM)
+            pom = case_task.pom_of(Path(tmp) / "pom.xml")
+        self.assertEqual((pom["groupId"], pom["artifactId"], pom["version"], pom["parent"]["artifactId"]), ("g", "app", "1.0.5-SNAPSHOT", "gone-parent"))
+        self.assertEqual([(d["artifactId"], d["version"]) for d in pom["dependencies"]], [("stated", "2.0.1"), ("from-the-parent", ""), ("sibling", "1.0.5-SNAPSHOT")])
+        self.assertEqual(pom["properties"]["javac.target.version"], "17")
+
+
+@cost("tool")
+@unittest.skipUnless(JDKS, "this machine holds no Temurin JDK 17 or later to compile the agent with")
+class AStep(unittest.TestCase):
+    """Whole steps on a made-up project: a bare mirror whose pins no branch reaches, a stand-in for Maven, a real JDK."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="case-task-test-"))
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        work = self.dir / "work"
+        self.git = lambda *args, cwd=work: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=cwd, check=True,  # noqa: E731
+                                                          capture_output=True, text=True).stdout.strip()
+        work.mkdir()
+        self.git("init", "-q", "-b", "main")
+        self.lay(work, {"pom.xml": POM, "src/main/java/g/A.java": "package g; public class A { int v = 1; }\n",
+                        "src/main/resources/g/a.properties": "k=v\n",
+                        "src/main/java/g/PackageVersion.java.in": "package @package@; public class PackageVersion { String v = \"@projectversion@\", a = \"@projectartifactid@\"; }\n",
+                        "src/test/java/g/ATest.java": "class ATest { @Test void one() {} }\n", "src/test/java/g/OldTest.java": "class OldTest { @Test void dormant() {} }\n",
+                        "src/test/java/g/EmptyTest.java": "class EmptyTest { }\n"})
+        self.parent = self.commit("parent")
+        fixed = {"src/main/java/g/A.java": "package g; public class A { int v = 2; }\n"}
+        self.pins = {}
+        for name, files, gone in (("full", {**fixed, "src/test/java/g/ATest.java": "class ATest { @Test void one() {} @Test void two() {} }\n",
+                                            "src/test/java/g/NewTest.java": "class NewTest { @Test void added() {} }\n",
+                                            "src/test/java/g/EmptyTest.java": "class EmptyTest { @Test void now() {} }\n"}, ["src/test/java/g/OldTest.java"]),
+                                  ("added", {**fixed, "src/test/java/g/NewTest.java": "class NewTest { @Test void added() {} }\n"}, ["src/test/java/g/OldTest.java"]),
+                                  ("enabled", {**fixed, "src/test/java/g/EmptyTest.java": "class EmptyTest { @Test void now() {} }\n"}, [])):
+            self.git("checkout", "-q", self.parent)
+            self.lay(work, files)
+            for path in gone:
+                (work / path).unlink()
+            self.pins[name] = self.commit(name)
+        self.mirror = self.dir / "mirror.git"
+        self.git("clone", "-q", "--bare", str(work), str(self.mirror), cwd=self.dir)
+        for name in self.pins:      # each pin fetched by its id alone, as a pin job leaves it: no branch or tag reaches it
+            subprocess.run(["git", "-C", str(self.mirror), "fetch", "-q", str(work), self.pins[name]], check=True, capture_output=True)
+        self.assertEqual(self.git("for-each-ref", cwd=self.mirror).count("\n"), 0)
+        maven = self.dir / "maven/bin"
+        maven.mkdir(parents=True)
+        (maven / "mvn").write_text(MVN)
+        (maven / "mvn").chmod(0o755)
+        self.log = self.dir / "mvn.jsonl"
+        self.jdk = sorted(JDKS, key=lambda j: j["feature"])[0]
+        self.scratch = self.dir / "scratch"
+        self.scratch.mkdir()
+
+    def lay(self, work, files):
+        for path, text in files.items():
+            (work / path).parent.mkdir(parents=True, exist_ok=True)
+            (work / path).write_text(text)
+
+    def commit(self, message):
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def spec(self, fix="full", **more):
+        spec = {"schema": "itl-case-task/v1", "case": "app-1", "repository": "made-up/app", "mirror": str(self.mirror), "revisions": {"fix": self.pins[fix], "parent": self.parent},
+                "tool": "maven", "maven": str(self.dir / "maven"), "jdk": "jdk-a", "jdks": [{"id": "jdk-a", "feature": self.jdk["feature"], "version": self.jdk["version"], "path": self.jdk["path"]}],
+                "settings": [{"id": "flag", "set": {"mavenFlags": ["-Dprofile.flag=1"]}, "when": {"pathExists": ["src/main/java/g/A.java"]}},
+                             {"id": "not-here", "set": {"alsoModules": ["m9"]}, "when": {"pathExists": ["m9/pom.xml"]}}], **more}
+        path = self.dir / f"spec-{fix}.json"
+        path.write_text(json.dumps(spec))
+        return path
+
+    def step(self, spec, name, out="out", **env):
+        self.log.unlink(missing_ok=True)
+        ran = subprocess.run([sys.executable, str(HERE / "case_task.py"), str(spec), name, str(self.dir / out)], capture_output=True, text=True,
+                             env={**os.environ, "ITL_READINESS_SCRATCH": str(self.scratch), "STANDIN_LOG": str(self.log), "ITL_READINESS_DOOR": "", **env})
+        call = json.loads(self.log.read_text().splitlines()[-1]) if self.log.is_file() else None
+        record = self.dir / out / f"tests-{name}.json"
+        return ran, call, json.loads(record.read_text()) if record.is_file() else None
+
+    @cost("tool")
+    def test_the_fix_is_checked_out_by_its_id_built_and_its_landed_classes_run_with_the_agent_asked_for(self):
+        """VF-097 items 5, 9, 11 and 14, at the fix."""
+        ran, call, record = self.step(self.spec(), "fix")
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        self.assertIn(f"revision={self.pins['full']}", ran.stdout)
+        # The landed classes are the changed test files that exist at the fix: the deleted one is not among them.
+        self.assertEqual((sorted(record["landedClasses"]), record["tests"], record["buildExit"]), (["g.ATest", "g.EmptyTest", "g.NewTest"], 4, 0))
+        self.assertIn("-o", call["args"])
+        self.assertIn("-Dprofile.flag=1", call["args"])
+        self.assertNotIn("-pl", call["args"])
+        decisions = record["decisions"]
+        self.assertEqual(decisions["profile"], [{"id": "flag", "applied": True}, {"id": "not-here", "applied": False, "why": "the tree has no m9/pom.xml"}])
+        self.assertEqual((decisions["checkout"], decisions["buildOn"], decisions["jdks"]["jdk-a"]["version"]), (case_task.CHECKOUT, "jdk-a", self.jdk["version"]))
+        # Maven is offered the JDK as the version it is, and its forked JVMs are started with the agent of this file.
+        self.assertIn(f"<version>{self.jdk['feature']}</version>", call["toolchains"])
+        self.assertRegex(call["options"], r"-javaagent:\S+/itl-preload/itl-preload\.jar=\S+/preload\.log")
+        self.assertEqual(decisions["agentPreload"], {"asked": True, "jvms": 0, "agents": []})      # the stand-in forks no JVM
+        # The kept jar is recorded at both levels, with every entry, and with the class compiled from the changed source.
+        kept = json.loads((self.dir / "out/artifacts-fix.json").read_text())["jars"][0]
+        self.assertEqual((kept["name"], kept["entries"]["count"], sorted(kept["members"]), list(kept["changedClasses"])),
+                         ("app-1.0.jar", 2, ["META-INF/MANIFEST.MF", "g/A.class"], ["g/A.class"]))
+        self.assertEqual((self.dir / "out/classpath-fix/..txt").read_text(), "$M2/g/dep/1/dep-1.jar\n")
+        # The control of the entry-level comparison, on this very jar: packed again it is the same entries, and with
+        # the changed class altered it is not bound, by that class alone (VF-097 item 14).
+        self.assertEqual(json.loads((self.dir / "out/artifacts-fix.json").read_text())["bindingControl"],
+                         {"archive": "app-1.0.jar", "entry": "g/A.class", "repacked": "entries", "changed": None, "holds": True,
+                          "differences": {"added": [], "removed": [], "changed": ["g/A.class"]}})
+        # A second build of the same pin at another time is another file with the same entries: bound at that level.
+        self.step(self.spec(), "fix", out="again", STANDIN_SECOND="30")
+        again = json.loads((self.dir / "again/artifacts-fix.json").read_text())["jars"][0]
+        import archives
+        self.assertEqual((again["sha256"] != kept["sha256"], archives.bound(kept, again)), (True, "entries"))
+
+    @cost("tool")
+    def test_the_parent_runs_its_own_copies_and_is_build_only_by_itself_where_it_has_none_or_they_run_nothing(self):
+        """VF-097 item 10, on three landings: one that changed a class the parent has, one that only added a class,
+        one that enabled a class which runs nothing at the parent."""
+        ran, call, record = self.step(self.spec("full"), "parent")
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        self.assertEqual((sorted(record["landedClasses"]), record["tests"], record["decisions"]["parentSide"], record["decisions"]["notAtThisPin"]),
+                         (["g.ATest", "g.EmptyTest"], 1, {"mode": "tests", "ran": 1}, ["g.NewTest"]))
+        self.assertNotIn("g.OldTest", " ".join(call["args"]))      # the class the landing deleted is not run as if the landing had meant it
+        ran, call, record = self.step(self.spec("added"), "parent")
+        self.assertEqual((ran.returncode, record["decisions"]["parentSide"]["mode"], record["decisions"]["parentSide"]["why"], record["tests"]), (0, "build-only", "absent", 0), ran.stdout)
+        self.assertIn("-DskipTests", call["args"])
+        self.assertIsNone(call["options"])      # no test JVM, so no agent
+        ran, call, record = self.step(self.spec("enabled"), "parent")
+        self.assertEqual((ran.returncode, record["decisions"]["parentSide"]), (0, {"mode": "build-only", "why": "ran-nothing", "said": "the parent's copies of the landed test classes ran no test"}), ran.stdout)
+        self.assertTrue(json.loads((self.dir / "out/artifacts-parent.json").read_text())["jars"][0]["changedClasses"])
+        # At the fix the same class must run: a fix whose landed classes ran nothing is not build-only, it fails.
+        self.git("checkout", "-q", self.pins["enabled"])
+        ran, _, record = self.step(self.spec("enabled", tests=[".:g.NoSuchTest"]), "fix")
+        self.assertEqual((ran.returncode, record["tests"]), (1, 0), ran.stdout)
+
+    @cost("tool")
+    def test_the_landed_tests_are_laid_on_the_parent_byte_for_byte_and_a_job_keeps_nothing_of_the_build_among_its_outputs(self):
+        """What an independent reading of the template against the three setups' scripts found: a test resource was
+        written as text (one that is no UTF-8 stopped the step, one with CRLF was changed), and a job on the bundle,
+        which has no scratch folder, left the step's tools in the folder of its outputs."""
+        import hashlib
+        work = self.dir / "work"
+        data = bytes([0xFF, 0xFE, 0x00]) + b"line\r\nline\r\n" + bytes(range(128, 160))
+        self.git("checkout", "-q", self.pins["full"])
+        (work / "src/test/resources/g").mkdir(parents=True)
+        (work / "src/test/resources/g/data.bin").write_bytes(data)
+        self.pins["resource"] = self.commit("a landing with a test resource that is no text")
+        subprocess.run(["git", "-C", str(self.mirror), "fetch", "-q", str(work), self.pins["resource"]], check=True, capture_output=True)
+        ran, call, record = self.step(self.spec("resource"), "transplant", out="job", ITL_READINESS_SCRATCH="")
+        self.assertEqual((ran.returncode, record["verdict"]), (0, "passes"), ran.stdout + ran.stderr)
+        self.assertEqual(call["resources"], {"src/test/resources/g/data.bin": hashlib.sha256(data).hexdigest()})
+        self.assertEqual(sorted(p.name for p in (self.dir / "job").iterdir()), ["reports", "tests-transplant.json"])
+        # At the fix, in a job: the jar and its records, and nothing of the tools the step made for itself.
+        ran, _, _ = self.step(self.spec("resource"), "fix", out="job", ITL_READINESS_SCRATCH="")
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        self.assertEqual(sorted(p.name for p in (self.dir / "job").iterdir()),
+                         ["artifacts", "artifacts-fix.json", "classpath-fix", "reports", "tests-fix.json", "tests-transplant.json"])
+        # In a resolution, the compiled agent stays in the scratch folder for the next round.
+        self.step(self.spec("resource"), "fix", out="resolved")
+        self.assertTrue((self.scratch / "itl-preload/itl-preload.jar").is_file())
+
+    @cost("tool")
+    def test_a_jdk_that_is_not_the_release_the_spec_names_is_not_used_in_its_place(self):
+        """VF-097 item 13: Guava #8921 ran on 17.0.21+9 where its claims name 17.0.10+7."""
+        other = {"id": "jdk-a", "feature": self.jdk["feature"], "version": "17.0.10+7", "path": self.jdk["path"]}
+        ran, call, _ = self.step(self.spec(jdks=[other]), "fix")
+        self.assertEqual((ran.returncode, call), (2, None))
+        self.assertIn(f"is {self.jdk['version']}, not the 17.0.10+7 the spec names for jdk-a", ran.stdout)
+        # An archive of the view is unpacked once into the scratch folder and checked the same way.
+        view = self.dir / "view"
+        (view / "downloads").mkdir(parents=True)
+        home = self.dir / "packed/jdk-99"
+        (home / "bin").mkdir(parents=True)
+        (home / "release").write_text('JAVA_VERSION="99.0.1"\nJAVA_RUNTIME_VERSION="99.0.1+5"\nIMPLEMENTOR="Made Up"\n')
+        (home / "bin/java").write_text("#!/bin/sh\n")
+        shutil.make_archive(str(view / "downloads/jdk-made-up-99"), "gztar", self.dir / "packed")
+        entry = {"id": "jdk-99", "feature": 99, "version": "99.0.1+5", "archive": "downloads/jdk-made-up-99.tar.gz"}
+        found = case_task.jdk_home(entry, view, self.scratch)
+        self.assertEqual((found.name, case_task.release_of(found)), ("jdk-99", {"version": "99.0.1+5", "feature": 99, "implementor": "Made Up"}))
+        with self.assertRaisesRegex(case_task.Stop, "is 99.0.1\\+5, not the 99.0.2\\+1"):
+            case_task.jdk_home({**entry, "version": "99.0.2+1"}, view, self.scratch)
+        with self.assertRaisesRegex(case_task.Stop, "is not pinned at downloads/none.tar.gz"):
+            case_task.jdk_home({"id": "x", "archive": "downloads/none.tar.gz"}, view, self.scratch)
+
+    @cost("tool")
+    def test_the_agent_hands_byte_buddys_own_the_instrumentation_when_the_jvms_class_path_holds_it(self):
+        """VF-097 item 9: Byte Buddy 1.15.10 could not attach to its own JVM in the sandbox, and seven Mockito tests of
+        jackson-databind #6241 failed until its agent was loaded at JVM start by a hand-set argLine."""
+        java = Path(os.path.expanduser(self.jdk["path"]))
+        agent = case_task.preload_agent(java, self.scratch)
+        self.assertEqual((agent.name, case_task.preload_agent(java, self.scratch)), ("itl-preload.jar", agent))
+        # A made-up byte-buddy-agent: its Installer says what it was handed, as the real one keeps it.
+        src = self.dir / "bb/net/bytebuddy/agent"
+        src.mkdir(parents=True)
+        (src / "Installer.java").write_text("package net.bytebuddy.agent; public class Installer { public static volatile java.lang.instrument.Instrumentation got; "
+                                            "public static void premain(String a, java.lang.instrument.Instrumentation i) { got = i; } }\n")
+        (self.dir / "bb/Main.java").write_text("public class Main { public static void main(String[] a) throws Exception { Object got = null; "
+                                               "try { got = Class.forName(\"net.bytebuddy.agent.Installer\").getField(\"got\").get(null); } catch (ClassNotFoundException e) { } "
+                                               "System.out.println(got == null ? \"not installed\" : \"installed, can retransform: \" + "
+                                               "((java.lang.instrument.Instrumentation) got).isRetransformClassesSupported()); } }\n")
+        subprocess.run([java / "bin/javac", "-d", self.dir / "bb/classes", src / "Installer.java", self.dir / "bb/Main.java"], check=True, capture_output=True)
+        lib = self.dir / "repository/net/bytebuddy/byte-buddy-agent/1.15.10"
+        lib.mkdir(parents=True)
+        with zipfile.ZipFile(lib / "byte-buddy-agent-1.15.10.jar", "w") as jar:
+            jar.write(self.dir / "bb/classes/net/bytebuddy/agent/Installer.class", "net/bytebuddy/agent/Installer.class")
+        with zipfile.ZipFile(self.dir / "main.jar", "w") as jar:
+            jar.write(self.dir / "bb/classes/Main.class", "Main.class")
+        # As Surefire starts a forked JVM: one booter jar whose manifest names the class path.
+        with zipfile.ZipFile(self.dir / "booter.jar", "w") as jar:
+            jar.writestr("META-INF/MANIFEST.MF", f"Manifest-Version: 1.0\nClass-Path: {(self.dir / 'main.jar').as_uri()} {(lib / 'byte-buddy-agent-1.15.10.jar').as_uri()}\nMain-Class: Main\n")
+        log = self.dir / "preload.log"
+
+        def start(*args):
+            return subprocess.run([java / "bin/java", *args], capture_output=True, text=True,
+                                  env={**os.environ, "JDK_JAVA_OPTIONS": f"-javaagent:{agent}={log}"}).stdout.strip()
+        self.assertEqual(start("-jar", str(self.dir / "booter.jar")), "installed, can retransform: true")
+        self.assertEqual(start("-cp", f"{self.dir / 'main.jar'}:{lib / 'byte-buddy-agent-1.15.10.jar'}", "Main"), "installed, can retransform: true")
+        said = case_task.preloads(log)
+        self.assertEqual((said["jvms"], [a["jar"] for a in said["agents"]], len(said["agents"][0]["sha256"])), (2, ["byte-buddy-agent-1.15.10.jar"], 64))
+        # A JVM whose class path holds no such agent is started as it would have been, and says nothing.
+        self.assertEqual((start("-cp", str(self.dir / "main.jar"), "Main"), case_task.preloads(log)["jvms"]), ("not installed", 2))
+
+    @cost("tool")
+    def test_a_module_is_built_from_its_exact_sources_with_its_version_template_and_says_what_it_is_not(self):
+        """VF-097 item 12: the Jackson Core class paths were built so by hand, when their SNAPSHOT parent had gone."""
+        settings = [{"id": "package-version-template", "set": {"sourceTemplate": {"suffix": ".java.in", "tokens": {
+            "@package@": "{package}", "@projectversion@": "{version}", "@projectartifactid@": "{artifactId}"}}}}]
+        # The made-up POM states one dependency's version itself, which the stand-in Maven brings as a made-up jar; the
+        # two whose version only the gone parent or the project's own version could state are named, not guessed.
+        ran = subprocess.run([sys.executable, str(HERE / "case_task.py"), str(self.spec(settings=settings)), "source-fix", str(self.dir / "out")], capture_output=True, text=True,
+                             env={**os.environ, "ITL_READINESS_SCRATCH": str(self.scratch), "STANDIN_LOG": str(self.log)})
+        built = json.loads((self.dir / "out/artifacts-fix.json").read_text())
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        self.assertEqual([j["name"] for j in built["jars"]], ["app-1-exact.jar", "stated-2.0.1.jar"])
+        jar = built["jars"][0]
+        self.assertEqual((jar["name"], sorted(jar["members"]), list(jar["changedClasses"])),
+                         ("app-1-exact.jar", ["g/A.class", "g/PackageVersion.class", "g/a.properties"], ["g/A.class"]))
+        exact = built["exactSources"]
+        self.assertEqual((exact["coordinates"], exact["generated"], exact["dependencies"], exact["sources"]),
+                         ({"groupId": "g", "artifactId": "app", "version": "1.0.5-SNAPSHOT"}, ["g/PackageVersion.java"], ["g.dep:stated:2.0.1"], 1))
+        self.assertIn("javac of " + self.jdk["version"] + ", --release 17", built["how"])
+        self.assertTrue(any("states no version for them: g.dep:from-the-parent:(no version), g.dep:sibling:1.0.5-SNAPSHOT" in c for c in exact["conditions"]), exact["conditions"])
+        self.assertTrue(any("the project's own build did not run" in c for c in exact["conditions"]))
+        # Packed the same way twice, it is the same file: its entries carry no time of their own.
+        again = subprocess.run([sys.executable, str(HERE / "case_task.py"), str(self.spec(settings=settings)), "source-fix", str(self.dir / "again")], capture_output=True, text=True,
+                               env={**os.environ, "ITL_READINESS_SCRATCH": str(self.scratch), "STANDIN_LOG": str(self.log)})
+        self.assertEqual((again.returncode, json.loads((self.dir / "again/artifacts-fix.json").read_text())["jars"][0]["sha256"]), (0, jar["sha256"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

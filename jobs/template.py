@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""What a setup's request says for a case that uses the task template (jobs/case_task.py), written from what is known.
+
+A setup of merged pull requests used to write all of this by hand in a `make_request.py` of its own: which tool builds
+the repository and on which JDK, which Gradle distribution its wrapper names, which flags its offline build needs,
+which test classes the landing changed, whether the parent has them. Each setup rediscovered the same settings from a
+withheld log (VF-097 items 5 and 9 to 13, 2026-12-01). `python3 jobs/setup.py expand REQUEST` now writes them, for
+every case that says `"template": "landed-tests"`, from three things:
+
+- **the mirror**, read at the case's pins (never fetched from): the build tool, the wrapper's Gradle distribution, and
+  the JDKs the build's own toolchain names (`detect`);
+- **the repository's build profile**, `jobs/profiles/OWNER/REPO.json` (`itl-build-profile/v1`): the settings earlier
+  setups found, each with its reason, the revisions it was seen at and the judgment that introduced it. The next
+  setup of the project starts from it and adds to it; a setting with a condition (`when`) is applied by the step
+  only where the checked-out tree meets it;
+- **this machine's JDKs**, each by the release its `release` file states. A JDK the build or a claim names is taken
+  from the machine when the machine holds that release, and is otherwise asked for by its publisher's checksum as a
+  tool of the kind `jdk-distribution`, which the pin job pins and a resolution fetches as it does a Gradle
+  distribution. No JDK is offered as another version unless the request says so with the judgment that allowed it.
+
+It also holds the ladder for a pin whose build can no longer be configured because a SNAPSHOT parent has gone
+(`fallback`): first the module built from its exact sources (a task `exact-sources`), and only where that is
+withheld the released inputs, under the user's standing decision of 2026-11-26; each step records the condition
+the claims then carry.
+
+Nothing here fetches, clones or builds. Standard library only.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PROFILE = "itl-build-profile/v1"
+PROFILES = HERE / "profiles"
+SCRIPT = "jobs/case_task.py"
+TASK, SOURCES = "landed-tests", "exact-sources"
+# What a profile's setting may set, and what the step does with each (jobs/case_task.py).
+SETS = {"mavenFlags": list, "gradleFlags": list, "alsoModules": list, "prepare": list, "env": dict, "gradleTmp": str, "agentPreload": str,
+        "sourceTemplate": dict, "sourceDependencies": list, "javacRelease": (str, int)}
+CENTRAL = "https://repo.maven.apache.org/maven2/"
+DECISION = "the user's standing decision of 2026-11-26: a pin whose build cannot be configured from public sources is set up from released inputs"
+
+
+class Problem(Exception):
+    pass
+
+
+def repository_of(url: str) -> str | None:
+    """`owner/repo`, in lower case, of a repository's address on a forge: what a profile is kept under."""
+    m = re.match(r"(?:https?://|ssh://git@|git@)[^/:]+[/:]([^/]+)/([^/]+?)(?:\.git)?/?$", url or "")
+    return f"{m.group(1)}/{m.group(2)}".lower() if m else None
+
+
+def profile_of(repository: str | None, folder: Path | None = None) -> dict:
+    """A repository's build profile, or an empty one: a project nobody set up before starts from nothing."""
+    empty = {"schema": PROFILE, "repository": repository, "settings": []}
+    if not repository or not re.fullmatch(r"[a-z0-9._-]+/[a-z0-9._-]+", repository):
+        return empty
+    path = (folder or PROFILES) / f"{repository}.json"
+    if not path.is_file():
+        return empty
+    profile = json.loads(path.read_text())
+    wrong = profile_problems(profile, repository)
+    if wrong:
+        raise Problem(f"{path}: not a build profile:\n  " + "\n  ".join(wrong))
+    return profile
+
+
+def profile_problems(profile, repository: str | None = None) -> list[str]:
+    """What is wrong with a build profile. Every setting says why it is there and where it was seen: a flag with no
+    reason is one the next setup cannot judge."""
+    if not isinstance(profile, dict) or profile.get("schema") != PROFILE:
+        return [f"schema is not {PROFILE!r}"]
+    found = []
+    if repository and profile.get("repository") != repository:
+        found.append(f"`repository` is {profile.get('repository')!r}, and the file is {repository}'s")
+    if profile.get("tool") not in (None, "maven", "gradle"):
+        found.append("`tool` is maven or gradle")
+    layout = profile.get("layout")
+    if layout is not None:
+        try:
+            fits = isinstance(layout, dict) and set(layout) <= {"main", "test", "reason"} and all(re.compile(layout[k]).groups == 2 for k in ("main", "test"))
+        except (re.error, KeyError, TypeError):
+            fits = False
+        if not fits or not str(layout.get("reason") or "").strip():
+            found.append("`layout` is {\"main\", \"test\": each an expression over a changed file's path with two groups, the module's folder and the "
+                         "class's path, \"reason\"}: where a project's sources are when they are not under src/main/java and src/test/java")
+    ids = set()
+    for setting in profile.get("settings") or []:
+        name = setting.get("id") if isinstance(setting, dict) else None
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name) or name in ids:
+            found.append(f"a setting has an `id` of its own (lower-case letters, digits, hyphens): {json.dumps(setting)[:80]}")
+            continue
+        ids.add(name)
+        for key in ("reason", "judgment"):
+            if not isinstance(setting.get(key), str) or not setting[key].strip():
+                found.append(f"setting {name}: `{key}` says " + ("why it is there" if key == "reason" else "which judgment call of which setup introduced it"))
+        if not isinstance(setting.get("seenAt"), list) or not setting["seenAt"] or not all(isinstance(r, str) and re.fullmatch(r"[0-9a-f]{40}", r) for r in setting["seenAt"]):
+            found.append(f"setting {name}: `seenAt` lists the revisions it was seen at, each a full commit id")
+        sets = setting.get("set")
+        if not isinstance(sets, dict) or not sets:
+            found.append(f"setting {name}: `set` is what it sets")
+            continue
+        for key, value in sets.items():
+            if key not in SETS:
+                found.append(f"setting {name}: `{key}` is not something a step is given (one of {', '.join(sorted(SETS))})")
+            elif not isinstance(value, SETS[key]):
+                found.append(f"setting {name}: `{key}` is not of the kind a step expects")
+        when = setting.get("when")
+        if when is not None and not (isinstance(when, dict) and set(when) <= {"pathExists", "pathAbsent"}
+                                     and all(isinstance(v, list) and all(isinstance(p, str) for p in v) for v in when.values())):
+            found.append(f"setting {name}: `when` is {{\"pathExists\": [paths the tree must hold], \"pathAbsent\": [paths it must not]}}")
+    return found
+
+
+# ------------------------------------------------------------------------------------------------- the mirror
+
+def show(mirror: Path, revision: str, path: str) -> str | None:
+    done = subprocess.run(["git", "-C", str(mirror), "show", f"{revision}:{path}"], capture_output=True)
+    return done.stdout.decode(errors="replace") if done.returncode == 0 else None
+
+
+def files_at(mirror: Path, revision: str) -> list[str]:
+    done = subprocess.run(["git", "-C", str(mirror), "ls-tree", "-r", "--name-only", revision], capture_output=True, text=True)
+    if done.returncode:
+        raise Problem(f"revision {revision} is not in the mirror {mirror}: pin first (`setup.py pin`), then expand")
+    return done.stdout.split("\n")
+
+
+def detect(mirror: Path, revision: str, base: str = "") -> dict:
+    """What a pinned tree says of its own build: the tool, the Gradle distribution its wrapper names, and the JDK
+    versions its toolchain selects (a Maven `jdkToolchain` or toolchains plugin that states a number; Gradle's
+    daemon JVM criteria). Read from the mirror, by the commit id."""
+    prefix = base.strip("/") + "/" if base.strip("/") else ""
+    files = set(files_at(mirror, revision))
+    wrapper = show(mirror, revision, f"{prefix}gradle/wrapper/gradle-wrapper.properties")
+    named = re.search(r"^distributionUrl=.*gradle-(.+)-(bin|all)\.zip", wrapper or "", re.M)
+    gradle = any(f"{prefix}{name}" in files for name in ("settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"))
+    maven = f"{prefix}pom.xml" in files
+    found: set[int] = set()
+    daemon = None
+    if maven and not gradle:
+        tool = "maven"
+        for path in sorted(f for f in files if f.startswith(prefix) and f.endswith("pom.xml") and f.count("/") <= prefix.count("/") + 1):
+            text = show(mirror, revision, path) or ""
+            for block in re.findall(r"<jdkToolchain>(.*?)</jdkToolchain>", text, re.S) + re.findall(r"<toolchains>\s*<jdk>(.*?)</jdk>", text, re.S):
+                for version in re.findall(r"<version>\s*[\[(]?\s*(?:1\.)?(\d+)", block):      # 17, [17,18), 1.8, [1.8, 9)
+                    found.add(int(version))
+    elif gradle:
+        tool = "gradle"
+        criteria = show(mirror, revision, f"{prefix}gradle/gradle-daemon-jvm.properties") or ""
+        if m := re.search(r"^toolchainVersion=(\d+)", criteria, re.M):
+            daemon = int(m.group(1))
+            found.add(daemon)
+        # The JDK the build's own logic is compiled on: the build script of buildSrc and of each build the settings
+        # include (Caffeine's gradle/plugins states 25 beside a daemon on 26, and no build starts without both).
+        settings = "".join(show(mirror, revision, f"{prefix}{name}") or "" for name in ("settings.gradle.kts", "settings.gradle"))
+        for folder in ["buildSrc", *re.findall(r"""includeBuild\(?\s*["']([^"'$]+)["']""", settings)]:
+            script = "".join(show(mirror, revision, f"{prefix}{folder.strip('/')}/{name}") or "" for name in ("build.gradle.kts", "build.gradle"))
+            for stated in re.findall(r"JavaLanguageVersion\.of\((\d+)\)|jvmToolchain\((\d+)\)", script):
+                found.add(int(stated[0] or stated[1]))
+        # (The `JavaLanguageVersion.of(N)` of the other scripts are not read: a build names many, most of them for a
+        # test matrix it does not run here. A project whose modules compile or test on another JDK says so in its
+        # profile, under `toolchains`.)
+    else:
+        tool = None
+    return {"tool": tool, "wrapper": {"version": named.group(1), "kind": named.group(2)} if named else None, "toolchains": sorted(found), "daemonJvm": daemon}
+
+
+# ------------------------------------------------------------------------------------------------- the machine
+
+def machine_jdks() -> list[dict]:
+    """The JDKs this machine holds, each by what its `release` file states. `ITL_JDK_HOMES` names the folders that
+    hold them (a test's stand-ins); else the user's SDKMAN candidates and the pipeline's own."""
+    roots = os.environ.get("ITL_JDK_HOMES")
+    folders = [Path(r) for r in roots.split(os.pathsep) if r] if roots is not None else \
+        [Path.home() / ".sdkman/candidates/java", Path.home() / ".cache/in-the-loop/jdks", Path.home() / ".cache/in-the-loop/merged-pr-links/tools"]
+    found = []
+    for folder in folders:
+        for home in sorted(folder.glob("*")) if folder.is_dir() else []:
+            if home.is_symlink() or not (home / "release").is_file() or not (home / "bin/java").is_file():
+                continue
+            said = dict(re.findall(r'^([A-Z_]+)="?([^"\n]*)"?$', (home / "release").read_text(errors="replace"), re.M))
+            version = said.get("JAVA_RUNTIME_VERSION") or said.get("JAVA_VERSION") or ""
+            m = re.match(r"(?:1\.)?(\d+)", said.get("JAVA_VERSION") or "")
+            if m:
+                found.append({"path": str(home).replace(str(Path.home()), "~", 1), "version": version, "feature": int(m.group(1)), "implementor": said.get("IMPLEMENTOR")})
+    return found
+
+
+def tool_id(text: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]", "-", text)
+
+
+def jdk_for(feature: int, exact: str | None, held: list[dict]) -> dict:
+    """The tool of a request for one JDK a build or a claim names: this machine's, when it holds that release (the
+    feature version, and the exact release where one is named; Temurin's before another vendor's, the latest); else
+    a `jdk-distribution`, which the pin job pins by its publisher's checksum and a resolution fetches."""
+    fits = [j for j in held if j["feature"] == feature and (exact is None or j["version"].removesuffix("-LTS") == exact.removesuffix("-LTS"))]
+    fits.sort(key=lambda j: (j.get("implementor") == "Eclipse Adoptium", [int(n) for n in re.findall(r"\d+", j["version"])]))
+    if fits:
+        best = fits[-1]
+        return {"id": tool_id(f"jdk-{best['version']}"), "kind": "jdk", "path": best["path"], "feature": feature, "version": best["version"]}
+    name = tool_id(f"jdk-temurin-{exact or feature}")
+    return {"id": name, "kind": "jdk-distribution", "vendor": "temurin", "feature": feature, **({"version": exact} if exact else {}), "as": f"downloads/{name}.tar.gz"}
+
+
+def maven_tree() -> dict | None:
+    roots = os.environ.get("ITL_MAVEN_HOMES")
+    folders = [Path(r) for r in roots.split(os.pathsep) if r] if roots is not None else [Path.home() / ".sdkman/candidates/maven"]
+    homes = [h for f in folders if f.is_dir() for h in sorted(f.glob("*")) if not h.is_symlink() and (h / "bin/mvn").is_file()]
+    if not homes:
+        return None
+    return {"id": tool_id(f"maven-{homes[-1].name}"), "kind": "tree", "path": str(homes[-1]).replace(str(Path.home()), "~", 1)}
+
+
+def gradle_tool(version: str, kind: str, source: str, revision: str) -> dict:
+    """A Gradle distribution as a tool: the one a revision's wrapper names, laid in the view where the step looks,
+    with the archive and the publisher's checksum this machine kept of it, where it kept them."""
+    tool = {"id": tool_id(f"gradle-{version}" + ("" if kind == "bin" else f"-{kind}")), "kind": "gradle-distribution", "version": version,
+            "wrapperOf": {"source": source, "revision": revision}, "as": f"downloads/gradle-{version}-{kind}.zip"}
+    home = str(Path.home())
+    sums = sorted(Path.home().glob(f".cache/in-the-loop/*/dl/gradle/gradle-{version}-{kind}.zip.sha256"))
+    held = [s.with_suffix("") for s in sums if s.with_suffix("").is_file()]
+    if held:
+        tool.update(path=str(held[0]).replace(home, "~", 1), checksumFile=(str(held[0]) + ".sha256").replace(home, "~", 1))
+    elif sums:
+        tool["checksumFile"] = str(sums[0]).replace(home, "~", 1)
+    return tool
+
+
+# ------------------------------------------------------------------------------------------------- a case
+
+def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None) -> list[str]:
+    """The landed test classes of a case, as the step will find them: the changed test files that exist at the fix,
+    read by the project's layout. From the mirror, by the two commit ids."""
+    import case_task
+    done = subprocess.run(["git", "-C", str(mirror), "diff", "--no-renames", "--name-only", revisions["parent"], revisions["fix"]], capture_output=True, text=True)
+    if done.returncode:
+        raise Problem(f"the mirror {mirror} cannot compare {revisions['parent']} with {revisions['fix']}: {done.stderr.strip()[-200:]}")
+    prefix = base.strip("/") + "/" if base.strip("/") else ""
+    inside = lambda names: [f[len(prefix):] for f in names if f.startswith(prefix)]      # noqa: E731
+    case_task.use_layout(layout)
+    try:
+        return [case_task.test_class(f)[1] for f in case_task.landed(inside(done.stdout.split("\n")), set(inside(files_at(mirror, revisions["fix"]))))]
+    finally:
+        case_task.use_layout(None)
+
+
+def options_of(case: dict) -> dict | None:
+    """A case's template options, or None for a case that does not use the template. `"template": "landed-tests"`,
+    or `{"task": "landed-tests", ...}` with what only the case can say: `tests` (MODULE:CLASS, for a landing that
+    changed no test), `skipTests`, `jarModules`, `parentFailures`, `base` (the folder of the tree the build is in),
+    `jdk` (the feature version the build tool runs on), `jdkExact` ({feature: the exact release a claim names}),
+    `aliases` ([{"offeredAs", "jdk", "judgment"}]), and `set` with `why`: settings of this case alone, in a profile's
+    words (a flag only this case's claims need)."""
+    said = case.get("template")
+    if said is None:
+        return None
+    options = {"task": said} if isinstance(said, str) else dict(said)
+    if options.get("task", TASK) != TASK:
+        raise Problem(f"case {case['case']}: the template has the task {TASK!r}, not {options.get('task')!r}")
+    return options
+
+
+def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | None = None, profiles: Path | None = None) -> dict:
+    """One case from the template: the tools it adds to the request, what the case then says (its JDK, its tools, its
+    door and repositories, its `landed-tests` task), and its spec for the step. Raises Problem where the mirror lacks
+    a pin (pin first) or the tree is no build this template knows."""
+    options = options_of(case)
+    source = next(s for s in request["sources"] if s["name"] == case["source"])
+    mirror = Path(source["mirror"]).expanduser()
+    revisions = case.get("revisions") or {}
+    if set(revisions) != {"fix", "parent"}:
+        raise Problem(f"case {case['case']}: the template takes a case's two pins, `fix` and `parent`")
+    repository = repository_of(source.get("url") or "")
+    profile = profile_of(repository, profiles)
+    base = (options.get("base") or "").strip("/")
+    seen = {side: detect(mirror, commit, base) for side, commit in revisions.items()}
+    tool = profile.get("tool") or seen["fix"]["tool"]
+    if tool is None:
+        raise Problem(f"case {case['case']}: its tree at {revisions['fix']} has neither a pom.xml nor a Gradle build" + (f" under {base}" if base else "")
+                      + ": the template builds Maven and Gradle projects (write the task yourself, or name the tool in the repository's profile)")
+    run_on = int(options.get("jdk") or profile.get("jdk") or seen["fix"]["daemonJvm"] or (21 if tool == "maven" else 25))
+    aliases = list(options.get("aliases") or [])
+    for alias in aliases:
+        call = (judgments or [])[alias["judgment"] - 1] if isinstance(alias.get("judgment"), int) and 0 < alias["judgment"] <= len(judgments or []) else None
+        if not call or call.get("rely") != "may-not":
+            raise Problem(f"case {case['case']}: a JDK is offered as another version ({alias.get('jdk')} as {alias.get('offeredAs')}) only by a judgment call on "
+                          "record that a domain agent may not rely on the build's toolchain (`setup.py judge ... --rely may-not`, then `\"judgment\": N`)")
+    aliased = {int(a["offeredAs"]) for a in aliases}
+    exact = {int(k): v for k, v in (options.get("jdkExact") or {}).items()}
+    features = sorted(({run_on} | set(seen["fix"]["toolchains"]) | set(seen["parent"]["toolchains"]) | set(profile.get("toolchains") or []) | set(exact)) - aliased)
+    held = machine_jdks()
+    jdks = [jdk_for(feature, exact.get(feature), held) for feature in features]
+    tools = [{"id": j["id"], "kind": "jdk", "path": j["path"]} if j["kind"] == "jdk" else dict(j) for j in jdks]
+    spec = {"schema": "itl-case-task/v1", "case": case["case"], "repository": repository, "mirror": source["mirror"], "revisions": revisions, "tool": tool,
+            "jdk": next(j["id"] for j in jdks if j["feature"] == run_on),
+            "jdks": [{"id": j["id"], "feature": j["feature"], **({"version": j["version"]} if j.get("version") else {}),
+                      **({"path": j["path"]} if j["kind"] == "jdk" else {"archive": j["as"]})} for j in jdks],
+            "settings": [{k: s[k] for k in ("id", "set", "when", "reason", "seenAt", "judgment") if k in s} for s in profile.get("settings") or []]
+                        + ([{"id": "this-case", "set": options["set"], "reason": options.get("why") or "the request says so for this case"}] if options.get("set") else []),
+            **({"viewEnv": (request.get("operation") or {}).get("view", {}).get("env")} if (request.get("operation") or {}).get("view", {}).get("env") else {}),
+            **({"aliases": aliases} if aliases else {}), **({"base": base} if base else {}),
+            **({"layout": {k: profile["layout"][k] for k in ("main", "test")}} if profile.get("layout") else {}),
+            **{k: options[k] for k in ("tests", "skipTests", "jarModules", "parentFailures") if options.get(k)}}
+    if tool == "maven":
+        maven = maven_tree()
+        if maven is None:
+            raise Problem(f"case {case['case']}: this machine holds no Maven to build with (a tree under ~/.sdkman/candidates/maven)")
+        tools.append(maven)
+        spec["maven"] = maven["path"]
+    else:
+        for side, commit in revisions.items():
+            wrapper = seen[side]["wrapper"]
+            if wrapper is None:
+                raise Problem(f"case {case['case']}: its {side} at {commit} has no Gradle wrapper to name a distribution")
+            named = gradle_tool(wrapper["version"], wrapper["kind"], case["source"], commit)
+            if named["id"] not in {t["id"] for t in tools}:
+                tools.append(named)
+    # A landing that changed no test class, in a case that names none: there is no test to hold the task to, and it
+    # is ready at the level `builds`, with the jars of both pins. (A task promised tests it could not have: Guava
+    # #8921 changed two production files alone, and its setup named the class to run by hand, as a case still may.)
+    runs_tests = bool(options.get("tests") or landed_classes(mirror, revisions, base, profile.get("layout")))
+    spec_path = f"{folder}/cases/{case['case']}.json"
+    digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
+    step = lambda name: f'python3 {SCRIPT} {spec_path} {name} "$ITL_READINESS_OUT"'      # noqa: E731
+    out = f"{folder}/out/{case['case']}/{TASK}"
+    consumer = []
+    for name in ("fix", "parent", "transplant"):
+        row = {"name": name, "run": f"CASE_JARS_TO=/tmp/jars python3 {SCRIPT} {spec_path} {name} {out}", "phase": "test"}
+        if name == "fix" and runs_tests:
+            # The fix promises its tests. The parent does not: whether its side has tests to run is decided by the
+            # step itself, from the tree (the parent may hold none of the landed classes, or copies that run nothing).
+            row["promises"] = {"tests": {"min": 1, "reports": [f"{out}/reports/fix/**/TEST-*.xml"]}}
+        consumer.append(row)
+    heavy = tool == "gradle"
+    resources = profile.get("resources") or ({"cpus": 4, "memory": "6G", "duration": "60m"} if heavy else {"cpus": 2, "memory": "4G", "duration": "30m"})
+    outputs = [f"{kind}-{name}.json" for name in ("fix", "parent") for kind in ("tests", "artifacts")]
+    # An inventory of the archives a side built: its receipt then records each archive at both levels, so that the
+    # job's own build of the same pin is bound to the build the resolution proved (jobs/archives.py).
+    declared = [{"path": o, **({"archives": True} if o.startswith("artifacts-") else {})} for o in outputs]
+    task = {"name": TASK, "level": "tests-run" if runs_tests else "builds", "independent": True, "timeout": int(profile.get("timeout") or (5400 if heavy else 3600)),
+            "title": f"{case['case']}: build the jars" + (" and run the landed test classes" if runs_tests else "") + ", at the fix and at the parent (the task template)",
+            "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent")],
+            **({"tests": {"reports": ["reports/**/TEST-*.xml"], "min": 1}} if runs_tests else {}), "outputs": declared, "resources": resources,
+            "describes": {"template": SCRIPT, "spec": {"path": spec_path, "sha256": digest}, "build": f"{tool} on JDK {run_on}",
+                          **({} if runs_tests else {"tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds"}),
+                          "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+                          "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+                          "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+                          **({"gradleHome": "the step's own, kept between a resolution's rounds"} if heavy else {}),
+                          "profile": {"repository": repository, "settings": [s["id"] for s in spec["settings"]]},
+                          **({"aliases": aliases} if aliases else {})},
+            "consumer": {"stopOnFailure": False, "steps": consumer, "outputs": [f"{out}/{o}" for o in outputs] + [f"{out}/tests-transplant.json"]}}
+    # The case's operation: what the case itself says stays, the door is the template's, and its repositories are
+    # the request's, then the profile's as it is now, then what the case names beyond them. (An expansion is run
+    # again, and what the one before wrote is then in the case: a profile's new repository must still reach it.)
+    own = dict(case.get("operation") or {})
+    own.pop("door", None)
+    repositories = [*(request.get("resolveFrom") or []), *[r for r in profile.get("repositories") or [] if r not in (request.get("resolveFrom") or [])]]
+    beyond = [r for r in own.pop("repositories", None) or [] if r not in repositories]
+    return {"tools": tools, "spec": spec, "specPath": spec_path, "task": task,
+            "case": {"jdk": spec["jdk"], "tools": [t["id"] for t in tools],
+                     "operation": {**own, "door": {"tools": [tool]}, **({"repositories": repositories + beyond} if profile.get("repositories") or beyond else {})}}}
+
+
+# ------------------------------------------------------------------------------------------------- the ladder
+
+SNAPSHOT_POM = re.compile(r"([A-Za-z0-9_.\-]+):([A-Za-z0-9_.\-]+):([A-Za-z0-9_.\-]+-SNAPSHOT)\b")
+
+
+def gone_parent(withheld: dict) -> str | None:
+    """The SNAPSHOT a withheld task lacked, when that is why it was withheld: no repository of its operation has it."""
+    if withheld.get("stage") != "fetch" or withheld.get("outcome") != "absent":
+        return None
+    m = SNAPSHOT_POM.search(str(withheld.get("why") or ""))
+    return ":".join(m.groups()) if m else None
+
+
+def exact_sources_task(case: dict, folder: str, gone: str) -> dict:
+    """The task that builds a case's changed module from its exact pinned sources (jobs/case_task.py, `source-*`)."""
+    spec_path = f"{folder}/cases/{case['case']}.json"
+    step = lambda name: f'python3 {SCRIPT} {spec_path} {name} "$ITL_READINESS_OUT"'      # noqa: E731
+    return {"name": SOURCES, "level": "builds", "independent": True, "timeout": 1800,
+            "title": f"{case['case']}: the changed module from its exact pinned sources, at the fix and at the parent ({gone} has gone)",
+            "steps": [{"name": "source-fix", "run": step("source-fix")}, {"name": "source-parent", "run": step("source-parent")}],
+            "outputs": [{"path": "artifacts-fix.json", "archives": True}, {"path": "artifacts-parent.json", "archives": True}],
+            "resources": {"cpus": 2, "memory": "4G", "duration": "20m"},
+            "describes": {"template": SCRIPT, "how": "javac over the module's own sources, resources and version template; its declared dependencies through the door",
+                          "because": f"the build's parent {gone} is gone from every repository the request names"}}
+
+
+def release_candidates(mirror: Path, revision: str, changed: list[str], repositories: list[str]) -> list[dict]:
+    """The releases that may hold a SNAPSHOT pin's changed files: the release of its own version and the ones beside
+    it, by the coordinates the pin's own POM states, at the first repository of the request that is not a mirror on
+    this machine (Maven Central where it names none)."""
+    modules = sorted({re.sub(r"/?src/main/java/.*", "", f) for f in changed if "src/main/java/" in f})
+    module = modules[0] if len(modules) == 1 else ""
+    text = show(mirror, revision, f"{module}/pom.xml" if module else "pom.xml")
+    if text is None:
+        return []
+    block = re.sub(r"<parent>.*?</parent>", "", text, flags=re.S)
+    parent = re.search(r"<parent>(.*?)</parent>", text, re.S)
+    first = lambda name, where: (m.group(1).strip() if (m := re.search(rf"<{name}>([^<]+)</{name}>", where or "")) else None)      # noqa: E731
+    head = block.split("<dependencies>")[0].split("<build>")[0].split("<properties>")[0]
+    group = first("groupId", head) or first("groupId", parent.group(1) if parent else "")
+    artifact, version = first("artifactId", head), first("version", head) or first("version", parent.group(1) if parent else "")
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)-SNAPSHOT", version or "")
+    if not (group and artifact and m):
+        return []
+    major, minor, patch = map(int, m.groups())
+    versions = [f"{major}.{minor}.{p}" for p in (patch - 1, patch, patch + 1) if p >= 0]
+    base = next((r for r in repositories if r.startswith("https://")), CENTRAL).rstrip("/") + "/" + group.replace(".", "/") + "/" + artifact
+    return [{"coordinates": f"{group}:{artifact}:{v}", "sources": [f"{base}/{v}/{artifact}-{v}-sources.jar"], "jar": [f"{base}/{v}/{artifact}-{v}.jar"]} for v in versions]

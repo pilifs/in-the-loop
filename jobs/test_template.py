@@ -1,0 +1,485 @@
+#!/usr/bin/env python3
+"""What `setup.py expand` writes for a case of the task template (jobs/template.py), and the commands beside it.
+
+In process: the build profiles on file, the JDK a case is given, the reason a task was withheld. On a made-up git
+repository (the fixture of jobs/test_setup.py): what a pinned tree says of its own build, a case expanded from it,
+a JDK pinned by its publisher's checksum from a repository on loopback, a mirror that cannot serve a pin, the ladder
+for a SNAPSHOT parent that has gone, what the record says of the template's decisions, and a fetched JDK held as a
+folder. Nothing is built and no JDK runs: the JDKs here are folders with a `release` file.
+
+    python3 jobs/test_template.py
+"""
+import argparse
+import contextlib
+import hashlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import unittest
+import unittest.mock
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+os.environ["VERIFY_MACHINE_CONFIG"] = ""
+os.environ.setdefault("ITL_ORIGINALS_OFF", "1")
+import readiness  # noqa: E402
+import setup  # noqa: E402
+import template  # noqa: E402
+import test_setup  # noqa: E402
+
+sys.path.append(str(HERE.parent / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+FOLDER = "verification/setups/made-up"
+
+
+def tilde(path) -> str:
+    """A path as a request names it: under `~` where it is in the home folder."""
+    return str(path).replace(str(Path.home()), "~", 1)
+
+TOOLCHAIN_POM = """<project><modelVersion>4.0.0</modelVersion><groupId>g</groupId><artifactId>app</artifactId><version>3.1.5-SNAPSHOT</version>
+<build><plugins><plugin><artifactId>maven-surefire-plugin</artifactId><configuration>
+<jdkToolchain><version>27</version></jdkToolchain></configuration></plugin></plugins></build></project>
+"""
+
+
+class OnFile(unittest.TestCase):
+    def test_every_build_profile_on_file_is_one_and_each_setting_says_why_where_and_by_which_judgment(self):
+        """VF-097 item 11: the settings three setups found in withheld logs lived in each setup's make_request.py."""
+        files = sorted(template.PROFILES.glob("*/*.json"))
+        self.assertGreaterEqual(len(files), 10)
+        for path in files:
+            repository = f"{path.parent.name}/{path.stem}"
+            profile = template.profile_of(repository)       # raises on a profile that is not one
+            self.assertEqual(profile["repository"], repository)
+        lucene = {s["id"]: s for s in template.profile_of("apache/lucene")["settings"]}
+        self.assertEqual(lucene["gradle-tmp-in-tree"]["set"], {"gradleTmp": "project"})
+        self.assertIn("J12", lucene["gradle-tmp-in-tree"]["judgment"])
+        log4j = {s["id"]: s for s in template.profile_of("apache/logging-log4j2")["settings"]}
+        self.assertEqual(log4j["skip-changelog-validation"]["set"], {"mavenFlags": ["-Dxml.skip=true"]})
+        self.assertEqual(log4j["java9-modules"]["when"], {"pathExists": ["log4j-api-java9/pom.xml", "log4j-core-java9/pom.xml"]})
+        # A project nobody set up before starts from nothing, and a name that is no repository's reads no file.
+        self.assertEqual(template.profile_of("nobody/nothing")["settings"], [])
+        self.assertEqual(template.profile_of("../../etc/passwd")["settings"], [])
+        self.assertEqual(template.repository_of("https://github.com/Apache/Lucene.git"), "apache/lucene")
+        self.assertIsNone(template.repository_of("/home/someone/mirrors/made-up.git"))
+
+    def test_a_profile_with_a_setting_nobody_can_judge_is_refused_with_what_it_lacks(self):
+        bad = {"schema": template.PROFILE, "repository": "a/b", "tool": "ant", "settings": [
+            {"id": "flag", "set": {"mavenFlags": ["-Dx"]}, "reason": "", "seenAt": ["abc"], "judgment": "J1 of a setup"},
+            {"id": "flag", "set": {"mavenFlags": ["-Dy"]}},
+            {"id": "other", "set": {"shell": "rm"}, "reason": "r", "seenAt": ["a" * 40], "judgment": "J2", "when": {"jdk": 9}},
+            {"id": "typed", "set": {"mavenFlags": "-Dx"}, "reason": "r", "seenAt": ["a" * 40], "judgment": "J2"}]}
+        said = "\n".join(template.profile_problems(bad, "a/c"))
+        for part in ("`repository` is 'a/b', and the file is a/c's", "`tool` is maven or gradle", "setting flag: `reason` says why it is there",
+                     "setting flag: `seenAt` lists the revisions it was seen at", "a setting has an `id` of its own",
+                     "setting other: `shell` is not something a step is given", "setting other: `when` is", "setting typed: `mavenFlags` is not of the kind a step expects"):
+            self.assertIn(part, said)
+        good = {**bad, "repository": "a/c", "tool": "maven", "settings": [{**bad["settings"][3], "set": {"mavenFlags": ["-Dx"]}}]}
+        self.assertEqual(template.profile_problems(good, "a/c"), [])
+        # A source layout is two expressions with a module and a class each, and its reason.
+        layout = {"main": "^(m)/src/(.+)\\.java$", "test": "^(m-tests)/test/(.+)\\.java$", "reason": "its sources are in MODULE/src"}
+        self.assertEqual(template.profile_problems({**good, "layout": layout}, "a/c"), [])
+        for wrong in ({**layout, "reason": ""}, {**layout, "main": "^m/src/(.+)$"}, {**layout, "test": "("}, {"main": layout["main"]}):
+            self.assertIn("`layout` is", "\n".join(template.profile_problems({**good, "layout": wrong}, "a/c")))
+
+    def test_a_jdk_is_the_machines_when_it_holds_that_release_and_is_otherwise_asked_for_by_its_release(self):
+        """VF-097 item 13: Temurin 25 offered as 27, two Caffeine cases withheld for want of a 26, 17.0.21+9 in the
+        place of the 17.0.10+7 a brief named."""
+        held = [{"path": "~/jdks/17.0.21-tem", "version": "17.0.21+9", "feature": 17, "implementor": "Eclipse Adoptium"},
+                {"path": "~/jdks/25.0.5-tem", "version": "25.0.5+8-LTS", "feature": 25, "implementor": "Eclipse Adoptium"},
+                {"path": "~/jdks/25.0.9-graal", "version": "25.0.9+1", "feature": 25, "implementor": "Another Vendor"},
+                {"path": "~/jdks/25.0.2-tem", "version": "25.0.2+10-LTS", "feature": 25, "implementor": "Eclipse Adoptium"}]
+        self.assertEqual(template.jdk_for(25, None, held), {"id": "jdk-25.0.5-8-LTS", "kind": "jdk", "path": "~/jdks/25.0.5-tem", "feature": 25, "version": "25.0.5+8-LTS"})
+        self.assertEqual(template.jdk_for(25, "25.0.2+10", held)["path"], "~/jdks/25.0.2-tem")
+        # The feature version the machine lacks, and the exact release it lacks though it holds another of that version.
+        self.assertEqual(template.jdk_for(27, None, held),
+                         {"id": "jdk-temurin-27", "kind": "jdk-distribution", "vendor": "temurin", "feature": 27, "as": "downloads/jdk-temurin-27.tar.gz"})
+        self.assertEqual(template.jdk_for(17, "17.0.10+7", held), {"id": "jdk-temurin-17.0.10-7", "kind": "jdk-distribution", "vendor": "temurin", "feature": 17,
+                                                                 "version": "17.0.10+7", "as": "downloads/jdk-temurin-17.0.10-7.tar.gz"})
+        for tool in (template.jdk_for(27, None, held), template.jdk_for(17, "17.0.10+7", held)):
+            asked = test_setup.request(tools=[tool, *test_setup.request()["tools"]])
+            self.assertEqual(setup.problems(asked), [])
+        self.assertIn("a JDK may be named by its release instead",
+                      "\n".join(setup.problems(test_setup.request(tools=[{"id": "j", "kind": "jdk-distribution", "vendor": "temurin", "version": "17"}]))))
+
+    def test_a_jdk_8_is_asked_for_by_its_publishers_own_naming_of_it(self):
+        want = "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u512-b07/OpenJDK8U-jdk_x64_linux_hotspot_8u512b07.tar.gz"
+        for said in ("1.8.0_512-b07", "8u512-b07"):
+            named = setup.jdk_release({"id": "j", "kind": "jdk-distribution", "version": said}, None, None)
+            self.assertEqual((named["url"], named["version"], named["feature"]), (want, "1.8.0_512-b07", 8))
+        named = setup.jdk_release({"id": "j", "kind": "jdk-distribution", "version": "17.0.10+7"}, None, None)
+        self.assertEqual(named["url"], "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.10%2B7/OpenJDK17U-jdk_x64_linux_hotspot_17.0.10_7.tar.gz")
+
+    def test_a_task_withheld_because_a_snapshot_has_gone_is_told_from_one_withheld_for_anything_else(self):
+        gone = {"stage": "fetch", "outcome": "absent", "why": "no repository of the operation has tools.jackson:jackson-base:3.1.5-SNAPSHOT (asked: 2)"}
+        self.assertEqual(template.gone_parent(gone), "tools.jackson:jackson-base:3.1.5-SNAPSHOT")
+        self.assertIsNone(template.gone_parent({**gone, "why": "no repository of the operation has g:released:3.1.5"}))
+        self.assertIsNone(template.gone_parent({**gone, "outcome": "refused"}))
+        self.assertIsNone(template.gone_parent({"stage": "offline", "outcome": "round-limit", "why": "g:a:1-SNAPSHOT"}))
+
+
+@cost("tool")
+class ACaseOfTheTemplate(test_setup.Fixture):
+    def setUp(self):
+        super().setUp()
+        self.write("pom.xml", TOOLCHAIN_POM)
+        self.write("src/main/java/g/A.java", "package g; class A {}\n")
+        self.maven_parent = self.commit("a Maven build that names a toolchain")
+        self.write("src/main/java/g/A.java", "package g; class A { int fixed; }\n")
+        self.write("src/test/java/g/ATest.java", "package g; class ATest {}\n")
+        self.maven_fix = self.commit("its fix, with the test that lands with it")
+        self.git("rm", "-q", "pom.xml")
+        self.write("settings.gradle.kts", "rootProject.name = \"app\"\n")
+        self.write("gradle/wrapper/gradle-wrapper.properties", "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.9-bin.zip\n")
+        self.write("gradle/gradle-daemon-jvm.properties", "toolchainVersion=26\n")
+        self.write("build.gradle.kts", "java { toolchain { languageVersion = JavaLanguageVersion.of(8) } }\n")
+        self.gradle_parent = self.commit("a Gradle build")
+        self.write("src/main/java/g/A.java", "package g; class A { int again; }\n")
+        self.write("src/test/java/g/ATest.java", "package g; class ATest { int again; }\n")
+        self.gradle_fix = self.commit("its fix")
+        self.write("src/main/java/g/A.java", "package g; class A { int alone; }\n")
+        self.production_alone = self.commit("a landing that changes no test")
+        self.git("fetch", "-q", str(self.upstream), "main:main", cwd=self.mirror)
+        self.jdks = self.dir / "jdks"
+        for name, version in (("21.0.13-tem", "21.0.13+9-LTS"), ("25.0.5-tem", "25.0.5+8-LTS")):
+            self.jdk(self.jdks / name, version)
+        (self.dir / "mavens/3.9.9/bin").mkdir(parents=True)
+        (self.dir / "mavens/3.9.9/bin/mvn").write_text("#!/bin/sh\n")
+        self.profiles = self.dir / "profiles"
+        (self.profiles / "made-up").mkdir(parents=True)
+        (self.profiles / "made-up/app.json").write_text(json.dumps({"schema": template.PROFILE, "repository": "made-up/app", "repositories": ["https://snapshots.example.invalid/"],
+            "settings": [{"id": "skip-x", "set": {"mavenFlags": ["-Dx.skip=true"]}, "reason": "its x plugin asks the network", "seenAt": [self.maven_fix], "judgment": "J13 of a made-up setup"}]}))
+        environ = unittest.mock.patch.dict(os.environ, {"ITL_JDK_HOMES": str(self.jdks), "ITL_MAVEN_HOMES": str(self.dir / "mavens"), "ITL_JDK_STORE": str(self.dir / "held")})
+        environ.start()
+        self.addCleanup(environ.stop)
+        root = unittest.mock.patch.object(setup, "ROOT", self.dir)
+        root.start()
+        self.addCleanup(root.stop)
+
+    def jdk(self, home, version, implementor="Eclipse Adoptium"):
+        (home / "bin").mkdir(parents=True)
+        (home / "bin/java").write_text("#!/bin/sh\n")
+        (home / "release").write_text(f'IMPLEMENTOR="{implementor}"\nJAVA_VERSION="{version.split("+")[0]}"\nJAVA_RUNTIME_VERSION="{version}"\n')
+        return home
+
+    def asked(self, fix, parent, said="landed-tests", **over):
+        asked = self.request(sources=[{"name": "made-up", "mirror": str(self.mirror), "url": "https://github.com/Made-Up/app.git"}], tools=[],
+                             operation={"base": {"path": "/usr/share/base-files"}, "view": {"env": "CASE_VIEW"}}, **over)
+        asked["cases"][0].update(revisions={"fix": fix, "parent": parent}, template=said, pullRequest="https://github.com/made-up/app/pull/7")
+        del asked["cases"][0]["jdk"], asked["cases"][0]["tasks"]
+        return asked
+
+    def call(self, command, path, **more):
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            code = command(argparse.Namespace(request=str(path), **more))
+        return code, json.loads(printed.getvalue())
+
+    @cost("tool")
+    def test_what_a_pinned_tree_says_of_its_own_build_is_read_from_the_mirror_by_its_commit(self):
+        self.assertEqual(template.detect(self.mirror, self.maven_fix), {"tool": "maven", "wrapper": None, "toolchains": [27], "daemonJvm": None})
+        # A range, and the old way of writing 8: Log4j 2's `[1.8, 9)` was read as a JDK 1.
+        self.git("checkout", "-q", "-b", "ranges", self.maven_fix)
+        self.write("pom.xml", TOOLCHAIN_POM.replace("<version>27</version>", "<version>[1.8, 9)</version>"))
+        ranged = self.commit("a toolchain stated as a range")
+        self.git("checkout", "-q", "main")
+        self.git("fetch", "-q", str(self.upstream), "ranges:ranges", cwd=self.mirror)
+        self.assertEqual(template.detect(self.mirror, ranged)["toolchains"], [8])
+        # A Gradle build's daemon JVM criteria are read; the many versions its scripts name for a test matrix are not.
+        self.assertEqual(template.detect(self.mirror, self.gradle_fix), {"tool": "gradle", "wrapper": {"version": "9.9.9", "kind": "bin"}, "toolchains": [26], "daemonJvm": 26})
+        # The JDK its own build logic is compiled on is read, where the settings include that build: Caffeine's
+        # gradle/plugins states a 25 beside a daemon on 26, and its profile said nothing of it.
+        self.git("checkout", "-q", "-b", "logic", self.gradle_fix)
+        self.write("settings.gradle.kts", "pluginManagement {\n  includeBuild(\"gradle/plugins\")\n}\nrootProject.name = \"app\"\n")
+        self.write("gradle/plugins/build.gradle.kts", "plugins { `kotlin-dsl` }\njava.toolchain.languageVersion = JavaLanguageVersion.of(25)\n")
+        self.write("examples/build.gradle.kts", "java.toolchain.languageVersion = JavaLanguageVersion.of(11)\n")
+        logic = self.commit("a build whose logic names its own toolchain")
+        self.git("checkout", "-q", "main")
+        self.git("fetch", "-q", str(self.upstream), "logic:logic", cwd=self.mirror)
+        self.assertEqual(template.detect(self.mirror, logic)["toolchains"], [25, 26])
+        self.assertIsNone(template.detect(self.mirror, self.fix)["tool"])
+        with self.assertRaisesRegex(template.Problem, "is not in the mirror .*: pin first"):
+            template.detect(self.mirror, "0" * 40)
+
+    @cost("tool")
+    def test_a_case_is_written_from_the_mirror_the_profile_and_the_machines_jdks_and_asks_for_the_jdk_it_lacks(self):
+        """VF-097 items 5, 9, 10, 11 and 13: what three setups' make_request.py wrote by hand, each its own way."""
+        asked = self.asked(self.maven_fix, self.maven_parent)
+        made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
+        # Maven runs on the machine's 21; the 27 its toolchain names is asked for by its release, never offered as another.
+        self.assertEqual([(t["id"], t["kind"]) for t in made["tools"]], [("jdk-21.0.13-9-LTS", "jdk"), ("jdk-temurin-27", "jdk-distribution"), ("maven-3.9.9", "tree")])
+        spec, task = made["spec"], made["task"]
+        self.assertEqual((spec["tool"], spec["jdk"], spec["repository"], spec["viewEnv"]), ("maven", "jdk-21.0.13-9-LTS", "made-up/app", "CASE_VIEW"))
+        self.assertEqual(spec["jdks"], [{"id": "jdk-21.0.13-9-LTS", "feature": 21, "version": "21.0.13+9-LTS", "path": tilde(self.jdks / "21.0.13-tem")},
+                                        {"id": "jdk-temurin-27", "feature": 27, "archive": "downloads/jdk-temurin-27.tar.gz"}])
+        self.assertEqual([s["id"] for s in spec["settings"]], ["skip-x"])
+        self.assertEqual((made["case"]["jdk"], made["case"]["tools"], made["case"]["operation"]),
+                         ("jdk-21.0.13-9-LTS", ["jdk-21.0.13-9-LTS", "jdk-temurin-27", "maven-3.9.9"],
+                          {"door": {"tools": ["maven"]}, "repositories": [self.url, "https://snapshots.example.invalid/"]}))
+        # The task is the product's step on the case's spec, whose digest is part of what the operation is.
+        self.assertEqual([s["run"] for s in task["steps"]], [f'python3 jobs/case_task.py {FOLDER}/cases/S48.json {name} "$ITL_READINESS_OUT"' for name in ("fix", "parent")])
+        self.assertEqual(task["describes"]["spec"], {"path": f"{FOLDER}/cases/S48.json", "sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()})
+        self.assertEqual((task["level"], task["describes"]["profile"]), ("tests-run", {"repository": "made-up/app", "settings": ["skip-x"]}))
+        # Each side's inventory of archives is an output whose receipt records every archive at both levels.
+        self.assertEqual(task["outputs"], [{"path": "tests-fix.json"}, {"path": "artifacts-fix.json", "archives": True},
+                                           {"path": "tests-parent.json"}, {"path": "artifacts-parent.json", "archives": True}])
+        # The fix promises tests; the parent's side is the step's to decide, so nothing of the request sets it.
+        steps = {s["name"]: s for s in task["consumer"]["steps"]}
+        self.assertEqual((sorted(steps), "promises" in steps["fix"], "promises" in steps["parent"], "promises" in steps["transplant"]), (["fix", "parent", "transplant"], True, False, False))
+        self.assertNotIn("CASE_PARENT_TESTS", json.dumps(made))
+        self.assertNotIn("argLine", json.dumps(made))
+        # A claim that names an exact release gets that release, though the machine holds another of the version.
+        exact = self.asked(self.maven_fix, self.maven_parent, {"task": "landed-tests", "jdkExact": {"21": "21.0.2+13"}, "set": {"mavenFlags": ["-Dsurefire.toolchain.version=21"]},
+                                                                   "why": "the brief's claims are about JDK 21.0.2+13", "tests": ["app:g.ATest"]})
+        made = template.expanded(exact, exact["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual((made["tools"][0], made["spec"]["jdk"], made["spec"]["tests"]),
+                         ({"id": "jdk-temurin-21.0.2-13", "kind": "jdk-distribution", "vendor": "temurin", "feature": 21, "version": "21.0.2+13", "as": "downloads/jdk-temurin-21.0.2-13.tar.gz"},
+                          "jdk-temurin-21.0.2-13", ["app:g.ATest"]))
+        self.assertEqual(made["spec"]["settings"][-1], {"id": "this-case", "set": {"mavenFlags": ["-Dsurefire.toolchain.version=21"]}, "reason": "the brief's claims are about JDK 21.0.2+13"})
+
+    @cost("tool")
+    def test_a_jdk_is_offered_as_another_version_only_by_a_judgment_on_record_which_the_task_then_carries(self):
+        """VF-097 item 13: aliasing stays possible only as a recorded judgment that the run's claims carry."""
+        alias = {"offeredAs": 27, "jdk": "jdk-25.0.5-8-LTS", "judgment": 1}
+        asked = self.asked(self.maven_fix, self.maven_parent, {"task": "landed-tests", "jdk": 25, "aliases": [alias]})
+        for judgments in ([], [{"what": "a call about something", "rely": "may"}]):
+            with self.assertRaisesRegex(template.Problem, "offered as another version \\(jdk-25.0.5-8-LTS as 27\\) only by a judgment call on record"):
+                template.expanded(asked, asked["cases"][0], FOLDER, judgments, self.profiles)
+        made = template.expanded(asked, asked["cases"][0], FOLDER, [{"what": "the 27 its toolchain selects is not released yet", "rely": "may-not"}], self.profiles)
+        self.assertEqual(([t["id"] for t in made["tools"]], made["spec"]["aliases"], made["task"]["describes"]["aliases"]), (["jdk-25.0.5-8-LTS", "maven-3.9.9"], [alias], [alias]))
+
+    @cost("tool")
+    def test_a_gradle_case_names_each_pins_own_wrapper_distribution_and_keeps_its_home(self):
+        asked = self.asked(self.gradle_fix, self.gradle_parent)
+        made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual([(t["id"], t["kind"]) for t in made["tools"]], [("jdk-temurin-26", "jdk-distribution"), ("gradle-9.9.9", "gradle-distribution")])
+        self.assertEqual(made["tools"][1], {"id": "gradle-9.9.9", "kind": "gradle-distribution", "version": "9.9.9", "wrapperOf": {"source": "made-up", "revision": self.gradle_fix},
+                                            "as": "downloads/gradle-9.9.9-bin.zip"})
+        self.assertEqual((made["spec"]["tool"], made["task"]["describes"]["gradleHome"], made["case"]["operation"]["door"]),
+                         ("gradle", "the step's own, kept between a resolution's rounds", {"tools": ["gradle"]}))
+        self.assertNotIn('"rounds":', json.dumps(made))      # how long a resolution goes on is the resolver's to decide (VF-097 item 3)
+        # A landing that changed no test class, in a case that names none, promises no test: its task builds, and is
+        # ready at the level builds (Guava #8921 changed two production files alone). A case that names a class runs it.
+        alone = self.asked(self.production_alone, self.gradle_fix)
+        made = template.expanded(alone, alone["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual((made["task"]["level"], "tests" in made["task"], [s["name"] for s in made["task"]["consumer"]["steps"] if "promises" in s]), ("builds", False, []))
+        self.assertIn("the landing changed no test class and the case names none", made["task"]["describes"]["tests"])
+        self.assertEqual(setup.problems({**alone, "tools": made["tools"], "cases": [{**alone["cases"][0], **made["case"], "tasks": [made["task"]]}]}), [])
+        named = self.asked(self.production_alone, self.gradle_fix, {"task": "landed-tests", "tests": [".:g.ATest"]})
+        made = template.expanded(named, named["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual((made["task"]["level"], made["task"]["tests"]["min"], "tests" in made["task"]["describes"]), ("tests-run", 1, False))
+        # A tree that is no build the template knows says so, with what to do.
+        plain = self.asked(self.fix, self.parent)
+        with self.assertRaisesRegex(template.Problem, "has neither a pom.xml nor a Gradle build"):
+            template.expanded(plain, plain["cases"][0], FOLDER, [], self.profiles)
+
+    @cost("tool")
+    def test_expand_writes_the_request_and_each_cases_spec_and_says_what_comes_next(self):
+        path = self.dir / "request.json"
+        path.write_text(json.dumps(self.asked(self.maven_fix, self.maven_parent)))
+        with unittest.mock.patch.object(template, "PROFILES", self.profiles):
+            code, said = self.call(setup._expand, path)
+            self.assertEqual((code, said["changed"], said["specs"], said["toolsAdded"]),
+                             (0, True, [f"{FOLDER}/cases/S48.json"], ["jdk-21.0.13-9-LTS", "jdk-temurin-27", "maven-3.9.9"]))
+            self.assertIn("pin again", said["next"][0])
+            written = json.loads(path.read_text())
+            self.assertEqual(([t["name"] for t in written["cases"][0]["tasks"]], written["cases"][0]["template"], setup.problems(written)), (["landed-tests"], "landed-tests", []))
+            self.assertEqual(json.loads((self.dir / FOLDER / "cases/S48.json").read_text())["revisions"], {"fix": self.maven_fix, "parent": self.maven_parent})
+            # Asked again with nothing changed, it writes nothing; a pin the mirror lacks waits for the pin job.
+            self.assertEqual(self.call(setup._expand, path)[1]["changed"], False)
+            # Asked again after the profile gained a repository, the case gets it, though the expansion before wrote
+            # the case's repositories; one the case names beyond them stays, after them.
+            profile = json.loads((self.profiles / "made-up/app.json").read_text())
+            (self.profiles / "made-up/app.json").write_text(json.dumps({**profile, "repositories": [*profile["repositories"], "https://more.example.invalid/"]}))
+            written["cases"][0]["operation"]["repositories"].append("https://own.example.invalid/")
+            path.write_text(json.dumps(written))
+            self.assertEqual(self.call(setup._expand, path)[1]["changed"], True)
+            written = json.loads(path.read_text())
+            self.assertEqual(written["cases"][0]["operation"], {"door": {"tools": ["maven"]}, "repositories": [
+                self.url, "https://snapshots.example.invalid/", "https://more.example.invalid/", "https://own.example.invalid/"]})
+            written["cases"].append({**self.asked("0" * 40, self.maven_parent)["cases"][0], "case": "S49"})
+            path.write_text(json.dumps(written))
+            code, said = self.call(setup._expand, path)
+            self.assertEqual((code, [w["case"] for w in said["waiting"]]), (0, ["S49"]))
+            self.assertIn("again, once the pin job has brought the pins 1 case(s) wait for", said["next"][-1])
+
+    @cost("tool")
+    def test_a_jdk_distribution_is_pinned_by_its_publishers_checksum_and_a_fetched_one_is_held_as_a_folder(self):
+        """VF-097 item 13: fetched by checksum, as a Gradle or a Maven distribution already is."""
+        packed = self.dir / "packed"
+        self.jdk(packed / "jdk-27.0.1+9", "27.0.1+9")
+        with tarfile.open(self.dir / "jdk27.tar.gz", "w:gz") as archive:
+            archive.add(packed / "jdk-27.0.1+9", "jdk-27.0.1+9")
+        data = (self.dir / "jdk27.tar.gz").read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        self.publish("temurin27/jdk-27.0.1+9/OpenJDK27U_27.0.1_9.tar.gz", data, checksum=False)       # asked for as jdk-27.0.1%2B9, as the publisher's addresses are
+        self.publish("latest/27.json", json.dumps([{"release_name": "jdk-27.0.1+9", "binary": {"package": {
+            "link": self.url + "temurin27/jdk-27.0.1%2B9/OpenJDK27U_27.0.1_9.tar.gz", "checksum": digest}}}]).encode(), checksum=False)
+        by_feature = {"id": "jdk-temurin-27", "kind": "jdk-distribution", "vendor": "temurin", "feature": 27, "as": "downloads/jdk-temurin-27.tar.gz", "latest": self.url + "latest/{feature}.json"}
+        by_release = {"id": "jdk-temurin-27.0.1-9", "kind": "jdk-distribution", "vendor": "temurin", "feature": 27, "version": "27.0.1+9", "as": "downloads/jdk-temurin-27.0.1-9.tar.gz"}
+        with unittest.mock.patch.object(setup, "TEMURIN", self.url + "temurin{feature}/jdk-{quoted}/OpenJDK{feature}U_{flat}.tar.gz"):
+            # Named by its feature version: the publisher's index says which release is the latest, where it is and its checksum.
+            pins = self.pin(self.request(tools=[by_feature]))
+            entry = self.entry(pins, "tool:jdk-temurin-27")
+            self.assertEqual((pins["problems"], entry["version"], entry["sha256"], entry["url"], entry["as"]),
+                             ([], "27.0.1+9", digest, self.url + "temurin27/jdk-27.0.1%2B9/OpenJDK27U_27.0.1_9.tar.gz", "downloads/jdk-temurin-27.tar.gz"))
+            self.assertIn("the publisher's index of its latest release of JDK 27", entry["pinnedBy"][0])
+            # Named by its exact release: its address by the publisher's naming, pinned by nothing until a checksum is beside it.
+            blocked = self.pin(self.request(tools=[by_release]))
+            self.assertEqual(blocked["state"], "blocked")
+            self.assertIn("tool jdk-temurin-27.0.1-9: nothing pins", blocked["problems"][0])
+            self.publish("temurin27/jdk-27.0.1+9/OpenJDK27U_27.0.1_9.tar.gz.sha256.txt", f"{digest}  OpenJDK27U_27.0.1_9.tar.gz\n".encode(), checksum=False)
+            pins = self.pin(self.request(tools=[by_release]))
+            entry = self.entry(pins, "tool:jdk-temurin-27.0.1-9")
+            self.assertEqual((pins["problems"], entry["sha256"], entry["version"], entry["feature"], entry["vendor"]), ([], digest, "27.0.1+9", 27, "temurin"))
+            self.assertEqual(entry["pinnedBy"], [f"the publisher's checksum at {self.url}temurin27/jdk-27.0.1%2B9/OpenJDK27U_27.0.1_9.tar.gz.sha256.txt"])
+            # An index that answers with no release is a problem of the pin, not a guess.
+            self.publish("latest/28.json", b"[]", checksum=False)
+            none = self.pin(self.request(tools=[{**by_feature, "id": "jdk-temurin-28", "feature": 28}]))
+            self.assertIn("names no release of JDK 28", none["problems"][0])
+        # Held as a folder once a resolution has fetched it: the file the runner's pool keeps, against the lock's digest.
+        path = self.dir / "request.json"
+        path.write_text(json.dumps(self.request(tools=[by_release, {"id": "toolchain-3", "kind": "jdk", "path": str(self.toolchain)}])))
+        (self.dir / FOLDER).mkdir(parents=True)
+        (self.dir / FOLDER / "input-lock.json").write_text(json.dumps({"schema": setup.LOCK, "entries": [entry]}))
+        store = readiness.Store(self.dir / "store")
+        with unittest.mock.patch.dict(os.environ, {"ITL_READINESS_STORE": str(store.root)}):
+            code, said = self.call(setup.cmd_hold_jdks, path)
+            self.assertEqual((code, said["jdks"][0]["state"]), (0, "not fetched on this runner yet: a task that names it fetches it"))
+            store.pool(entry["url"], self.dir / "jdk27.tar.gz", "an operation's sha256")
+            code, said = self.call(setup.cmd_hold_jdks, path)
+            held = self.dir / "held/jdk-temurin-27.0.1-9"
+            self.assertEqual((code, said["jdks"]), (0, [{"tool": "jdk-temurin-27.0.1-9", "version": "27.0.1+9", "sha256": digest, "state": "held", "path": tilde(held), "release": "27.0.1+9"}]))
+            # The next setup finds it among the machine's JDKs, and names it as a folder pinned by its tree.
+            with unittest.mock.patch.dict(os.environ, {"ITL_JDK_HOMES": str(self.dir / "held")}):
+                self.assertEqual(template.jdk_for(27, "27.0.1+9", template.machine_jdks()), {"id": "jdk-27.0.1-9", "kind": "jdk", "path": tilde(held), "feature": 27, "version": "27.0.1+9"})
+            # A file that is not the one the lock pins is not unpacked, and a folder that is another release is not passed off.
+            (self.dir / FOLDER / "input-lock.json").write_text(json.dumps({"schema": setup.LOCK, "entries": [{**entry, "id": "tool:other", "sha256": "0" * 64}, {**entry, "version": "27.0.2+1"}]}))
+            code, said = self.call(setup.cmd_hold_jdks, path)
+            self.assertEqual(code, 1)
+            self.assertIn("is not the one the lock pins", said["jdks"][0]["state"])
+            self.assertIn("is 27.0.1+9, not the 27.0.2+1 the lock names", said["jdks"][1]["state"])
+            self.assertTrue((held / "release").is_file())      # what was held before this call is not this call's to remove
+            # An archive that unpacks to another release than the lock names leaves no folder under that name.
+            (self.dir / FOLDER / "input-lock.json").write_text(json.dumps({"schema": setup.LOCK, "entries": [{**entry, "id": "tool:jdk-temurin-27.0.9-1", "version": "27.0.9+1"}]}))
+            code, said = self.call(setup.cmd_hold_jdks, path)
+            self.assertEqual((code, said["jdks"][0]["state"]), (1, "refused: the archive the lock pins unpacks to 27.0.1+9, not the 27.0.9+1 the lock names; nothing is held"))
+            self.assertEqual(sorted(p.name for p in (self.dir / "held").iterdir()), ["jdk-temurin-27.0.1-9"])
+
+    @cost("tool")
+    def test_a_mirror_that_cannot_serve_a_pin_says_so_at_the_pin_before_a_task_is_asked_for(self):
+        """VF-097 item 5: this machine's commons-codec.git was a partial clone, and a setup found out from its first
+        withheld tasks."""
+        self.assertEqual(setup.complete(self.mirror, self.maven_fix), 0)
+        self.git("config", "uploadpack.allowFilter", "true")
+        partial = self.dir / "mirrors/partial.git"
+        subprocess.run(["git", "clone", "-q", "--bare", "--filter=blob:none", f"file://{self.upstream}", str(partial)], check=True, capture_output=True)
+        self.assertGreater(setup.complete(partial, self.maven_fix), 0)
+        asked = self.asked(self.maven_fix, self.maven_parent)
+        asked["sources"][0]["mirror"] = str(partial)
+        del asked["cases"][0]["template"]
+        asked["cases"][0]["tasks"] = []
+        pins = self.pin(asked)
+        self.assertEqual(pins["state"], "blocked")
+        self.assertRegex(pins["problems"][0], rf"revision {self.maven_fix} of made-up: the mirror .*partial.git lacks \d+ object\(s\) of its tree \(a partial or shallow clone\)")
+        self.assertGreater(self.entry(pins, f"revision:made-up@{self.maven_fix}")["missingObjects"], 0)
+
+    @cost("tool")
+    def test_the_ladder_for_a_snapshot_parent_that_has_gone_is_exact_sources_first_and_released_inputs_only_after(self):
+        """VF-097 item 12: jackson-core #1619's build parent, jackson-base 3.1.5-SNAPSHOT, had expired."""
+        path = self.dir / "request.json"
+        path.write_text(json.dumps(self.asked(self.maven_fix, self.maven_parent)))
+        with unittest.mock.patch.object(template, "PROFILES", self.profiles):
+            self.call(setup._expand, path)
+        with self.assertRaisesRegex(setup.Problem, "write the setup record first"):
+            setup._fallback(argparse.Namespace(request=str(path)))
+        record = self.dir / FOLDER / "setup-record.json"
+        gone = {"case": "S48", "task": "landed-tests", "stage": "fetch", "outcome": "absent", "why": "no repository has g:gone-parent:3.1.5-SNAPSHOT"}
+        # Withheld for another reason, the case is the agent's: the ladder adds nothing.
+        record.write_text(json.dumps({"withheld": [{**gone, "outcome": "refused"}]}))
+        code, said = self.call(setup._fallback, path)
+        self.assertEqual((said["steps"], said["judgments"]), ([], []))
+        # Step one: the module from its exact pinned sources, before any release, with the condition recorded.
+        record.write_text(json.dumps({"withheld": [gone]}))
+        code, said = self.call(setup._fallback, path)
+        self.assertEqual((said["steps"], said["judgments"]), ([{"case": "S48", "step": "exact-sources", "gone": "g:gone-parent:3.1.5-SNAPSHOT"}], ["J1"]))
+        self.assertIn("setup.py tasks", said["next"][0])
+        written = json.loads(path.read_text())
+        task = written["cases"][0]["tasks"][-1]
+        self.assertEqual((task["name"], task["level"], [s["run"].split()[3] for s in task["steps"]], "released" in written["cases"][0]), ("exact-sources", "builds", ["source-fix", "source-parent"], False))
+        call = json.loads((self.dir / FOLDER / "judgments.json").read_text())[0]
+        self.assertEqual((call["case"], call["rely"]), ("S48", "may-not"))
+        self.assertIn("built from its exact pinned sources", call["what"])
+        self.assertIn("the first step of the ladder, before any release", call["why"])
+        # While that task has not been withheld, asking again adds nothing: no release is reached for early.
+        self.assertEqual(self.call(setup._fallback, path)[1]["steps"], [])
+        # Step two, only where the exact-sources build was withheld as well: the releases beside the pin's own version.
+        record.write_text(json.dumps({"withheld": [gone, {"case": "S48", "task": "exact-sources", "stage": "offline", "outcome": "task-failed", "why": "javac: 3 errors"}]}))
+        code, said = self.call(setup._fallback, path)
+        self.assertEqual(said["steps"], [{"case": "S48", "step": "released-inputs", "gone": "g:gone-parent:3.1.5-SNAPSHOT", "candidates": ["g:app:3.1.4", "g:app:3.1.5", "g:app:3.1.6"]}])
+        self.assertIn("pin again", said["next"][0])
+        written = json.loads(path.read_text())
+        self.assertEqual(([c["case"] for c in written["cases"]], written["cases"][0]["released"]["candidates"][1]["sources"]),
+                         (["S48", "S48-parent-release"], ["https://repo.maven.apache.org/maven2/g/app/3.1.5/app-3.1.5-sources.jar"]))
+        call = json.loads((self.dir / FOLDER / "judgments.json").read_text())[1]
+        self.assertEqual(call["rely"], "may-not")
+        self.assertIn("is not a build of the revision", call["what"])
+        self.assertIn("the user's standing decision of 2026-11-26", call["why"])
+
+    @cost("tool")
+    def test_the_record_says_what_the_template_decided_from_what_the_tasks_own_job_wrote(self):
+        """VF-097 items 9, 10, 11 and 13: decisions nobody made by hand are read where a domain agent reads."""
+        item = {"case": "S48", "task": "landed-tests", "operation": {"describes": {"template": template.SCRIPT, "profile": {"repository": "made-up/app", "settings": ["skip-x", "java9"]}}}}
+        wrote = {f"{FOLDER}/out/S48/landed-tests/tests-fix.json": {"decisions": {
+                     "buildOn": "jdk-21", "jdks": {"jdk-21": {"version": "21.0.13+9-LTS"}}, "profile": [{"id": "skip-x", "applied": True}, {"id": "java9", "applied": False}],
+                     "agentPreload": {"asked": True, "jvms": 2, "agents": [{"jar": "byte-buddy-agent-1.15.10.jar", "sha256": "1" * 64}]}}},
+                 f"{FOLDER}/out/S48/landed-tests/tests-parent.json": {"decisions": {
+                     "buildOn": "jdk-21", "jdks": {"jdk-21": {"version": "21.0.13+9-LTS"}}, "profile": [{"id": "skip-x", "applied": True}],
+                     "parentSide": {"mode": "build-only", "why": "absent", "said": "the parent has none of the landed test classes"},
+                     "aliases": [{"offeredAs": 27, "jdk": "jdk-25", "judgment": 8}]}},
+                 f"{FOLDER}/out/S48/landed-tests/artifacts-fix.json": {
+                     "exactSources": {"conditions": ["the project's own build did not run"]},
+                     "jars": [{"name": "app.jar", "sha256": "a" * 64, "members": {"g/A.class": "1" * 64, "g/B.class": "2" * 64}},
+                              {"name": "same.jar", "sha256": "c" * 64, "members": {"g/C.class": "3" * 64}}],
+                     "bindingControl": {"archive": "app.jar", "entry": "g/A.class", "repacked": "entries", "changed": None, "holds": True, "differences": {}}},
+                 f"{FOLDER}/out/S48/landed-tests/artifacts-parent.json": {"jars": [{"name": "app.jar", "sha256": "d" * 64, "members": {"g/A.class": "9" * 64, "g/B.class": "2" * 64}}]}}
+        # What the resolution's offline run built, as its receipt records it: at the fix another file with the same
+        # entries and one with the same bytes; at the parent an archive whose class is another one.
+        import archives
+        proved = lambda members: archives.entries_of(members)      # noqa: E731
+        receipt = {"offline": {"outputs": [
+            {"path": "artifacts-fix.json", "archives": [{"name": "app.jar", "sha256": "b" * 64, "entries": proved({"g/A.class": "1" * 64, "g/B.class": "2" * 64})},
+                                                        {"name": "same.jar", "sha256": "c" * 64, "entries": proved({"g/C.class": "3" * 64})}]},
+            {"path": "artifacts-parent.json", "archives": [{"name": "app.jar", "sha256": "e" * 64, "entries": proved({"g/A.class": "8" * 64, "g/B.class": "2" * 64})}]}]}}
+        with unittest.mock.patch.object(setup, "output_of", lambda job, name: (json.dumps(wrote[name]).encode() if job and name in wrote else None, "passed")):
+            decided = setup.template_decisions(item, {"id": "20261203-000000-made-up"}, FOLDER, receipt)
+            before = setup.template_decisions(item, {}, FOLDER)
+        # VF-097 item 14: two builds of one pin are bound by their entries where their bytes differ, and the level is said.
+        self.assertEqual(decided["said"]["fix"]["binding"], {"bound": True, "archives": 2, "levels": {"archive": 1, "entries": 1}})
+        self.assertEqual(decided["said"]["fix"]["bindingControl"], {"archive": "app.jar", "entry": "g/A.class", "repacked": "entries", "changed": None, "holds": True})
+        self.assertIn("the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 1 by their entries", "\n".join(decided["may"]))
+        self.assertEqual((decided["said"]["parent"]["binding"]["bound"], decided["said"]["parent"]["binding"]["unbound"][0]["name"]), (False, "app.jar"))
+        self.assertIn("the job's build of the parent is not the build its resolution proved: app.jar: its entries differ", "\n".join(decided["mayNot"]))
+        self.assertEqual((decided["said"]["fromJob"], decided["said"]["fix"]["profile"], decided["said"]["fix"]["jdk"], decided["said"]["parent"]["parentSide"]["mode"]),
+                         (True, ["skip-x"], "21.0.13+9-LTS", "build-only"))
+        may, may_not = "\n".join(decided["may"]), "\n".join(decided["mayNot"])
+        self.assertIn("at the fix, Byte Buddy's agent (byte-buddy-agent-1.15.10.jar) was loaded at the start of 2 test JVM(s), by the task template", may)
+        self.assertIn("it starts from the build profile of made-up/app (skip-x, java9); each side's record says which of its settings applied", may)
+        self.assertIn("its parent side is build-only, decided by the task template and not set by hand: the parent has none of the landed test classes", may_not)
+        self.assertIn("at the parent, the JDK jdk-25 was offered to the build as version 27 (judgment J8)", may_not)
+        self.assertIn("its fix is an exact-sources build: the project's own build did not run.", may_not)
+        # Before the task's job has run, the record says what the task was given, and that the step decides.
+        self.assertEqual((before["said"]["fromJob"], before["mayNot"]), (False, []))
+        self.assertIn("which of its settings apply to a tree is decided by the step", before["may"][0])
+        # A task that is not the template's has nothing of the kind.
+        self.assertIsNone(setup.template_decisions({**item, "operation": {"describes": {}}}, {}, FOLDER))
+
+
+if __name__ == "__main__":
+    unittest.main()

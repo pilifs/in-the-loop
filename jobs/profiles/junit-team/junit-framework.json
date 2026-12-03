@@ -1,0 +1,41 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "junit-team/junit-framework",
+  "tool": "gradle",
+  "jdk": 25,
+  "toolchains": [
+    17,
+    21,
+    24,
+    25
+  ],
+  "settings": [
+    {
+      "id": "no-retries-no-test-selection",
+      "set": {
+        "gradleFlags": [
+          "-Ptesting.retries=0",
+          "-Pjunit.develocity.predictiveTestSelection.enabled=false"
+        ]
+      },
+      "reason": "A setup counts the tests that ran: JUnit's build retries failing tests and lets Develocity choose which tests to run, and neither is wanted where the landed classes are named.",
+      "seenAt": [
+        "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441"
+      ],
+      "judgment": "the java-pr-fast-follow setup's case_task.sh (2026-12-01; no numbered judgment call)"
+    },
+    {
+      "id": "isolated-projects-off",
+      "set": {
+        "gradleFlags": [
+          "-Dorg.gradle.isolated-projects=false"
+        ]
+      },
+      "reason": "JUnit's gradle.properties turns Isolated Projects on, which Gradle refuses with the configuration cache off, and a step runs with it off.",
+      "seenAt": [
+        "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441"
+      ],
+      "judgment": "java-pr-fast-follow J17 (its `isolatedProjects` note)"
+    }
+  ]
+}
