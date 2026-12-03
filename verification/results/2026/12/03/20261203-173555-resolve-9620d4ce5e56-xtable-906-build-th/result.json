@@ -1,0 +1,327 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-173555-resolve-9620d4ce5e56-xtable-906-build-th",
+  "title": "Resolve readiness 9620d4ce5e56: xtable-906: build the jars, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 37m45s, peak 6.0 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "this resolution asked repositories outside the machine for 1725 file(s), 1,768,086,791 bytes: more than the 1000 files or 1,073,741,824 bytes a resolution is expected to need (fetch_warn_files, fetch_warn_bytes). It was not stopped; see what its task resolves before it runs on another machine or again from a cold pool"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-173555-resolve-9620d4ce5e56-xtable-906-build-th.json",
+    "sha256": "e661a34acea65767c94601bd4865825873029ecb80ad87acdc8b30eaa8b05d59",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-173555-resolve-9620d4ce5e56-xtable-906-build-th",
+      "title": "Resolve readiness 9620d4ce5e56: xtable-906: build the jars, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0"
+        ],
+        "paths": [
+          "verification/readiness/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "xtable-906",
+      "submitted": {
+        "at": "2026-12-03T17:35:55+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the guided-java-pr-calibration-10-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "65502696602b4d1bef014ccc8b8ec450293b06aa"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json --receipt verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "65502696602b4d1bef014ccc8b8ec450293b06aa",
+  "startedAt": "2026-12-03T17:51:22+00:00",
+  "finishedAt": "2026-12-03T18:29:20+00:00",
+  "wallSeconds": 2278.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4163825,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "493c83fb7f18157a06e5d24103a8e1556d93afa1",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6442573824,
+    "wallSeconds": 2265.4,
+    "cpuSeconds": 782.0,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 1.26
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json --receipt verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 2265.44,
+      "cpuSeconds": 782.006,
+      "cpuThrottledSeconds": 45.227,
+      "peakMemoryBytes": 6442573824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 4320,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 151,
+        "sha256": "137fda4f924361e7d6197809f2a700f80020911cc0f331c5a36a7f0e691c81a4",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 9620d4ce5e56: ready after 1 fetch run(s) and 1 round(s), 2718 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json",
+      "change": "added",
+      "bytes": 196521154,
+      "sha256": "c959d8df83e59bd9c1329c10d561d4a9cc42e2e0d17d4a0787d282ea4753ecac",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T18:30:31+00:00",
+    "applied": [
+      "verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "2efc4d437f0aea746c628f4bbd32555031e7264e6fdad75aa3f3738d4b0899e0",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 196587520
+    }
+  },
+  "attempt": {
+    "id": "20261203-173555-resolve-9620d4ce5e56-xtable-906-build-th.001.6912e9",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-173555-resolve-9620d4ce5e56-xtable-906-build-th/001-6912e9",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.4,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-173555-resolve-9620d4ce5e56-xtable-906-build-th.001.6912e9"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 927.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 2278.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2265.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 782.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 2265.4
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [
+      "this resolution asked repositories outside the machine for 1725 file(s), 1,768,086,791 bytes: more than the 1000 files or 1,073,741,824 bytes a resolution is expected to need (fetch_warn_files, fetch_warn_bytes). It was not stopped; see what its task resolves before it runs on another machine or again from a cold pool"
+    ],
+    "readiness": [
+      {
+        "key": "9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "builds",
+        "rounds": 1,
+        "fetch": {
+          "files": 2718,
+          "bytes": 1885268068,
+          "seconds": 1656.762,
+          "reused": 974,
+          "reusedBytes": 105590971,
+          "outside": {
+            "files": 1725,
+            "bytes": 1768086791
+          },
+          "doorAsked": {
+            "questions": 5120,
+            "outside": 2402
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/com/google/api/grpc/proto-google-iam-v1/1.2.3/proto-google-iam-v1-1.2.3.pom",
+              "to": "https://repo.maven.apache.org/maven2/com/google/api/grpc/proto-google-iam-v1/1.2.3/proto-google-iam-v1-1.2.3.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/google/api/grpc/proto-google-iam-v1/1.2.3/proto-google-iam-v1-1.2.3.pom.sha1",
+              "to": "https://repo.maven.apache.org/maven2/com/google/api/grpc/proto-google-iam-v1/1.2.3/proto-google-iam-v1-1.2.3.pom.sha1",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "9abcb325ee9958a59ca249328ab9f37663fb0d9fcbb6f26c6782dbe8c1e7a536",
+        "warnings": [
+          "this resolution asked repositories outside the machine for 1725 file(s), 1,768,086,791 bytes: more than the 1000 files or 1,073,741,824 bytes a resolution is expected to need (fetch_warn_files, fetch_warn_bytes). It was not stopped; see what its task resolves before it runs on another machine or again from a cold pool"
+        ]
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T182921Z-2215202119e0bcb6",
+      "outputs": "20261203T182924Z-055651822279bf2f",
+      "diff": "20261203T182924Z-07613122b20af320"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 808622252032,
+    "peakBytes": 10224336896,
+    "endBytes": 5536370688,
+    "retainedBytes": 196571136,
+    "samples": 144,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
