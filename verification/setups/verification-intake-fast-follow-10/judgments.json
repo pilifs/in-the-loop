@@ -120,5 +120,29 @@
     "rely": "may-not",
     "supersedes": 12,
     "at": "2026-12-03T10:16:11+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Spring Boot #52368's receipt 97b9de7146fe at the level builds is enough for this setup.",
+    "why": "The landing changed no test class and the case names none, so the template asked for builds, and the offline run built and kept the five jars the brief's metadata question reads at both pins: spring-boot-mongodb, spring-boot-data-mongodb, spring-boot-hazelcast, spring-boot-r2dbc and spring-boot-configuration-metadata. The brief asks for packaged META-INF/spring-configuration-metadata.json as a consumer reads it, not for a test run. buildSrc's own tests are skipped by J16, which is all that setting changes.",
+    "case": "spring-boot-52368",
+    "rely": "may",
+    "at": "2026-12-03T10:59:02+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Caffeine #2010's receipt 24eb54c71d47 at tests-run is enough for this setup.",
+    "why": "Offline, CacheProxyTest ran 103 tests with 0 failures at the fix and at the parent (the parent side ran tests too), and 6 changed classes were found in the kept jars, with no warnings and no unlisted sources. The case's own setting J14 turns off Error Prone and skips downloadCaffeine. It changes no class or test, and its condition stands: no Error Prone or NullAway result from this build.",
+    "case": "caffeine-2010",
+    "rely": "may",
+    "at": "2026-12-03T10:59:02+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+    "what": "Micronaut Core #14581's resolution (operation cace8dac3e38) is asked again as 20261203-105835-resolve-readiness-cace8dac3e38-micronaut, at a commit that holds the case spec the operation describes, with 4 CPUs, a 12G estimate and a 16G cap.",
+    "why": "The first resolution ran the current spec: :micronaut-inject-java:test ran the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec, passing at both pins, until the job was killed at its 9.0 GiB limit. The Gradle daemon has -Xmx4g by the project's gradle.properties, and inject-java forks up to four test JVMs at -Xmx2048m. The project-name setting J13 therefore worked. The watcher's resubmission ran at 0789f59ebc37, which holds an older spec (sha256 7139d791…, folder names), so it tried :inject-java:test again and failed in 5m. Its withholding says nothing about the current spec. The operation records the spec's digest under describes, but nothing compares the file the step reads against it. That gap is for the owner.",
+    "case": "micronaut-core-14581",
+    "rely": "may",
+    "at": "2026-12-03T10:59:02+00:00"
   }
 ]
