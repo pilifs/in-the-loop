@@ -1,0 +1,400 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-121500-verification-intake-netty-17610-5944f34d",
+  "title": "Review https://github.com/netty/netty/pull/17610 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m41s, peak 1.1 GiB (estimated 18m00s, 4.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-121500-verification-intake-netty-17610-5944f34d.json",
+    "sha256": "1b53ec07ceed2a23a5b779b7489e1f18e267d8ee051984a0489372e93d31f50c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-121500-verification-intake-netty-17610-5944f34d",
+      "title": "Review https://github.com/netty/netty/pull/17610 on the pinned landed change",
+      "description": "Check ordinary HashedWheelTimer submission, stop ownership and cleanup on both revisions.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-netty-17610-d3625d5e91c4",
+      "batch": {
+        "id": "verification-intake-fast-follow-10-evidence-1",
+        "row": "netty-17610",
+        "work": "5944f34dbef893b3454287d2935973a35258ceca10b878d71c70a516875e0bcc"
+      },
+      "submitted": {
+        "at": "2026-12-03T12:15:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "4G",
+        "memoryLimit": "6G",
+        "duration": "18m",
+        "timeout": "50m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c 05a73c481b95791370a23552d107fdd2333541e48afd7546bee885ce450ccdaf",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs"
+      ]
+    }
+  },
+  "sourceCommit": "019af1c4016f85d53b05fd6bf76a3035f0149e48",
+  "startedAt": "2026-12-03T12:31:17+00:00",
+  "finishedAt": "2026-12-03T12:33:22+00:00",
+  "wallSeconds": 125.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2495312,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3000.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1080.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1164189696,
+    "wallSeconds": 101.8,
+    "cpuSeconds": 116.9,
+    "memoryOfEstimate": 0.27,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c 05a73c481b95791370a23552d107fdd2333541e48afd7546bee885ce450ccdaf",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3000.0,
+      "cancelled": false,
+      "wallSeconds": 101.84,
+      "cpuSeconds": 116.92,
+      "cpuThrottledSeconds": 2.608,
+      "peakMemoryBytes": 1164189696,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 1216,
+        "bytes": 127250,
+        "sha256": "f428038a2386bb2bc73d23eedc6d971d0fd7f714731c707f02c463f758323e73",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Excluding org.apache.logging.log4j:log4j-api:jar:2.25.4 from the shaded jar.",
+        "[INFO] Excluding io.projectreactor.tools:blockhound:jar:1.0.16.RELEASE from the shaded jar.",
+        "[INFO] Minimizing jar io.netty:netty-common:jar:4.2.19.Final-SNAPSHOT",
+        "[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.",
+        "[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.",
+        "[INFO] Minimized 999 -> 671 (67%)",
+        "[INFO] Minimized 1159 -> 831 (71%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] Replacing /tmp/project-proof-63ywhblp/build/.build-netty-17610-parent-iibq8lpv/tree/common/target/netty-common-4.2.19.Final-SNAPSHOT.jar with /tmp/project-proof-63ywhblp/build/.build-netty-17610-parent-iibq8lpv/tree/common/target/netty-common-4.2.19.Final-SNAPSHOT-shaded.jar",
+        "[INFO] Replacing original source artifact with shaded source artifact.",
+        "[INFO] Replacing /tmp/project-proof-63ywhblp/build/.build-netty-17610-parent-iibq8lpv/tree/common/target/netty-common-4.2.19.Final-SNAPSHOT-sources.jar with /tmp/project-proof-63ywhblp/build/.build-netty-17610-parent-iibq8lpv/tree/common/target/netty-common-4.2.19.Final-SNAPSHOT-shaded-sources.jar",
+        "[INFO] Dependency-reduced POM written at: /tmp/project-proof-63ywhblp/build/.build-netty-17610-parent-iibq8lpv/tree/common/dependency-reduced-pom.xml",
+        "[INFO] ",
+        "[INFO] --- jar:3.0.2:test-jar (default) @ netty-common ---",
+        "[INFO] Building jar: /tmp/project-proof-63ywhblp/build/.build-netty-17610-parent-iibq8lpv/tree/common/target/netty-common-4.2.19.Final-SNAPSHOT-tests.jar",
+        "[INFO] ",
+        "[INFO] --- dependency:2.10:build-classpath (default-cli) @ netty-common ---",
+        "[INFO] Wrote classpath file '/tmp/project-proof-63ywhblp/build/.build-netty-17610-parent-iibq8lpv/tree/common/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Netty 4.2.19.Final-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Netty .............................................. SUCCESS [  1.486 s]",
+        "[INFO] Netty/JFR Stub ..................................... SUCCESS [  1.484 s]",
+        "[INFO] Netty/VarHandle Stub ............................... SUCCESS [  0.609 s]",
+        "[INFO] Netty/Dev-Tools .................................... SUCCESS [  0.241 s]",
+        "[INFO] Netty/Common ....................................... SUCCESS [ 22.493 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  28.100 s",
+        "[INFO] Finished at: 2026-12-03T12:33:19Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"netty-17610\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id",
+        "binding control on netty-common-4.2.19.Final-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/netty/util/HashedWheelTimer$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 5",
+        "pins parent ordinary {'return': 'pendingBeforeStop=1|returned=true|size=1|fired=0'}",
+        "pins parent empty {'return': 'unprocessed=0|fired=0'}",
+        "pins fix ordinary {'return': 'pendingBeforeStop=1|returned=true|size=1|fired=0'}",
+        "pins fix empty {'return': 'unprocessed=0|fired=0'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/execution.json",
+      "change": "added",
+      "bytes": 3069,
+      "sha256": "e71eb8bfdcdc8a6898871eafa2486b925e327d227fe0561ae4f0729c5819ee1c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/fresh-builds.json",
+      "change": "added",
+      "bytes": 2426,
+      "sha256": "9e1a95c4d54a8d8b9efafc0e2a72c72d78f5f8749fcb7eb39191f09032f59759",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json",
+      "change": "added",
+      "bytes": 1548,
+      "sha256": "67ff7a7e608d6f95afd72bdcbef93387845d9d07e8aa50e8e8a0b1f07a4eac83",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/runtime.json",
+      "change": "added",
+      "bytes": 725,
+      "sha256": "177d22773818e3371f8df55a0ee131fe4a8d7265fa79d7e1d656de704f6d7383",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T12:36:19+00:00",
+    "applied": [
+      "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/execution.json",
+      "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/fresh-builds.json",
+      "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json",
+      "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "aaa3ead08eab4c2ef290762e5ca0d3040aec96e3997b5e5ad485024fb3874567",
+    "disk": {
+      "resultBytes": 172032,
+      "retainedBytes": 41213952
+    }
+  },
+  "attempt": {
+    "id": "20261203-121500-verification-intake-netty-17610-5944f34d.001.270b0e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-netty-17610-5944f34d/001-270b0e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-netty-17610-5944f34d/001-270b0e/readiness/60357916f68e142c",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-netty-17610-5944f34d/001-270b0e/readiness/60357916f68e142c/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-netty-17610-5944f34d/001-270b0e/readiness/60357916f68e142c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-121500-verification-intake-netty-17610-5944f34d/001-270b0e/readiness/60357916f68e142c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "cb2340e3b8b891567faf76a870db32a7eb1900b5b9aab9d1a6511d881091af02",
+      "receiptAt": "2026-12-03T09:51:59+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/netty.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-093335-resolve-60357916f68e-netty-17610-build-t",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 22.1,
+  "declared": [
+    {
+      "path": "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261203-121500-verification-intake-netty-17610-5944f34d.001.270b0e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 977.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 125.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 22.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 101.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 116.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 101.8
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T123322Z-564023c138fc11fa",
+      "outputs": "20261203T123322Z-601418106fdabacf",
+      "diff": "20261203T123322Z-626591bd2f78b5f6"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 816981762048,
+    "peakBytes": 3015593984,
+    "endBytes": 2701885440,
+    "retainedBytes": 41197568,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -1,0 +1,233 @@
+--- /dev/null
++++ b/verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/execution.json
+@@ -0,0 +1,104 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/netty/netty/pull/17610",
++  "revisions": {
++    "parent": "45042366d326714decc35516aa458d0da57ec8a3",
++    "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c"
++  },
++  "job": "20261203-121500-verification-intake-netty-17610-5944f34d",
++  "planSha256": "91bbab6f38e16920f32bd8517603288df163444a896efe7454722a771f1bcf0a",
++  "handoffSha256": "fed50adfe13b01c031d6f1bde123d4b7c307c40274dba9ac6a7418439f7dc641",
++  "rows": [
++    {
++      "claim": "ordinary",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
++      }
++    },
++    {
++      "claim": "empty",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "unprocessed=0|fired=0"
++      }
++    },
++    {
++      "claim": "ordinary",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
++      }
++    },
++    {
++      "claim": "empty",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "unprocessed=0|fired=0"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "ordinary",
++      "empty",
++      "overlap",
++      "schedules"
++    ],
++    "blocked": {},
++    "prepared": {
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++          "artifacts": {
++            "parent": {
++              "netty-common-4.2.19.Final-SNAPSHOT.jar": "48ef8ac7d76be9dd0616a688cf6d59c0e9648a23e42b633e1d6eaa8d94520fa6"
++            },
++            "fix": {
++              "netty-common-4.2.19.Final-SNAPSHOT.jar": "9fb0b7a1b9f4ec58643b79401ef0c736c06560e3cd937504fac87eb59a039db7"
++            }
++          }
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8",
++        "jobReceiptSha256": "89a3ddf85435dd6133cfbfd9b278f3d400736095b557d01740db0437e3a9091d",
++        "revisions": {
++          "parent": "45042366d326714decc35516aa458d0da57ec8a3",
++          "fix": "751a5edc226a9cc40eff7a8a550d42ae0463f75c"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "freshBuilds": "fresh-builds.json",
++  "classpath": {
++    "pins": {
++      "parent": [
++        {
++          "file": "parent/netty-common-4.2.19.Final-SNAPSHOT.jar",
++          "sha256": "01502e31eedc17422be06e0c0b775ade320eaf27fb57bbd63b5ff8b0622279e9"
++        }
++      ],
++      "fix": [
++        {
++          "file": "fix/netty-common-4.2.19.Final-SNAPSHOT.jar",
++          "sha256": "81a07a48adc3a8ae97d6e105f727db1ac2defc2cc5bf75adc673c7a965fe6b54"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13"
++}
+--- /dev/null
++++ b/verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/fresh-builds.json
+@@ -0,0 +1,42 @@
++[
++  {
++    "side": "fix",
++    "jar": "netty-common-4.2.19.Final-SNAPSHOT.jar",
++    "setupSha256": "9fb0b7a1b9f4ec58643b79401ef0c736c06560e3cd937504fac87eb59a039db7",
++    "executedSha256": "81a07a48adc3a8ae97d6e105f727db1ac2defc2cc5bf75adc673c7a965fe6b54",
++    "level": "fresh-build-receipt",
++    "changedClasses": {
++      "io/netty/util/HashedWheelTimer$1.class": "420f2d616db49fdd092f4b93b2201393d22fc47fb542c0aa153f707d2544fa0a",
++      "io/netty/util/HashedWheelTimer$HashedWheelBucket.class": "842ff3d276dce53ae29a1b365900bd698d769f74370540edbc1e8dbccb192647",
++      "io/netty/util/HashedWheelTimer$HashedWheelTimeout.class": "e720e67fd87d3fb31dbc4ec4d30a4a4933dc1c789f94c6ec992b6dc1cc3a23e5",
++      "io/netty/util/HashedWheelTimer$Worker.class": "e7f3c79c83a0611cbc00b3ff848910dcff5d359b9cfde86b01d9ccf30890fcaf",
++      "io/netty/util/HashedWheelTimer.class": "ccdf5e4022a141df145833dfbc1fc9f93b856612f09ede0c1ce8b49c12786c74"
++    },
++    "memberChanges": {
++      "META-INF/io.netty.versions.properties": {
++        "setupSha256": "4324e3ec3ff248f23439ddd68a42233860150ea641e774ff133eed6a4ce5bc50",
++        "executedSha256": "f3c395c3e145ca746b689ceb5730536007c7af187510250fb57c64a5deddcb76"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "netty-common-4.2.19.Final-SNAPSHOT.jar",
++    "setupSha256": "48ef8ac7d76be9dd0616a688cf6d59c0e9648a23e42b633e1d6eaa8d94520fa6",
++    "executedSha256": "01502e31eedc17422be06e0c0b775ade320eaf27fb57bbd63b5ff8b0622279e9",
++    "level": "fresh-build-receipt",
++    "changedClasses": {
++      "io/netty/util/HashedWheelTimer$1.class": "420f2d616db49fdd092f4b93b2201393d22fc47fb542c0aa153f707d2544fa0a",
++      "io/netty/util/HashedWheelTimer$HashedWheelBucket.class": "1678ed7e27341119e923758a725d173c562617853ff89446dab4223e4ac5002d",
++      "io/netty/util/HashedWheelTimer$HashedWheelTimeout.class": "6f5e139a6ed5aef1321bf1ff576be64a78aa0ef3458259a364cb505e6b431433",
++      "io/netty/util/HashedWheelTimer$Worker.class": "1c8ca771d3bdced060b2b861b32c1eb586e17e72a16f8f98202470c1b9d8ca40",
++      "io/netty/util/HashedWheelTimer.class": "ce8e43a74992dc8c01fb4de401d97a560e97ae6ab424e23669cc1dd00b4b029a"
++    },
++    "memberChanges": {
++      "META-INF/io.netty.versions.properties": {
++        "setupSha256": "e758cbef12c70030b455ecb805d9f9a8774e5e8df74705ecebbc61f1bf9ca5d6",
++        "executedSha256": "dbab4a22bcddc4baaef1056078c433fa49178b14183c8ad6777b1ea3dc33b1eb"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/observations.json
+@@ -0,0 +1,51 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "c4c7f7620e61f65ef68d1311beebb36630e864de0a0ae862b108dc487b9aff30",
++  "runtimeSha256": "177d22773818e3371f8df55a0ee131fe4a8d7265fa79d7e1d656de704f6d7383",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "9a885a6decd75da1057b2f87c9f8c78953aecbdca74ad390f22ef8c845147b08"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "22bd19aba9417cf290efa3db946143d9777fb55093fecc757b0a4d787404308c",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "ordinary",
++          "outcome": {
++            "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "empty",
++          "outcome": {
++            "return": "unprocessed=0|fired=0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "ordinary",
++          "outcome": {
++            "return": "pendingBeforeStop=1|returned=true|size=1|fired=0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "empty",
++          "outcome": {
++            "return": "unprocessed=0|fired=0"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/runs/20261203-121500-verification-intake-netty-17610-5944f34d/runtime.json
+@@ -0,0 +1,24 @@
++{
++  "cache": "receipt-inputs",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "parent/netty-common-4.2.19.Final-SNAPSHOT.jar": "01502e31eedc17422be06e0c0b775ade320eaf27fb57bbd63b5ff8b0622279e9",
++    "fix/netty-common-4.2.19.Final-SNAPSHOT.jar": "81a07a48adc3a8ae97d6e105f727db1ac2defc2cc5bf75adc673c7a965fe6b54"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "parent": [
++          "parent/netty-common-4.2.19.Final-SNAPSHOT.jar"
++        ],
++        "fix": [
++          "fix/netty-common-4.2.19.Final-SNAPSHOT.jar"
++        ]
++      },
++      "providers": {
++        "io.netty.util.HashedWheelTimer": 0
++      }
++    }
++  }
++}
