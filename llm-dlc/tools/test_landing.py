@@ -361,5 +361,31 @@ class TheSyncLock(unittest.TestCase):
             self.assertEqual(landing.sync_lock_path(sync.REPO), sync.Operation("check").lock_path)
 
 
+class ConflictListing(unittest.TestCase):
+    """What jj 0.47 prints for `jj resolve --list`: a path is padded to a column only up to 35 characters, so a
+    longer one, which every trace file's is, is followed by a single space."""
+
+    LONG = "llm-dlc/traces/2dca147d-0000-4000-8000-00000000made/manifest.json"
+    LISTING = ("llm-dlc/index.json                     2-sided conflict\n"
+               f"{LONG} 2-sided conflict\n"
+               "a file with  two spaces.txt 3-sided conflict including 1 deletion\n")
+
+    def test_a_long_path_is_read_as_a_short_one_is(self):
+        self.assertEqual(landing.listed_conflicts(self.LISTING), ["llm-dlc/index.json", self.LONG, "a file with  two spaces.txt"])
+
+    def test_a_merge_where_only_one_sessions_trace_files_met_is_listed_and_not_called_unrecognized(self):
+        # The same session committed on both lines, and nothing else met: every conflicted path is a long one. Until
+        # 2026-12-03 this ended the landing before anything was regenerated.
+        answer = subprocess.CompletedProcess([], 0, f"{self.LONG} 2-sided conflict\n", "")
+        with mock.patch.object(landing, "jj", return_value=answer):
+            self.assertEqual(landing.conflicted(Path(".")), [self.LONG])
+        strange = subprocess.CompletedProcess([], 0, f"{self.LONG} 2-sided conflict\nsomething jj never printed before\n", "")
+        with mock.patch.object(landing, "jj", return_value=strange), self.assertRaisesRegex(landing.Problem, "unrecognized jj conflict listing"):
+            landing.conflicted(Path("."))
+        none = subprocess.CompletedProcess([], 2, "", "Error: No conflicts found at this revision")
+        with mock.patch.object(landing, "jj", return_value=none):
+            self.assertEqual(landing.conflicted(Path(".")), [])
+
+
 if __name__ == "__main__":
     unittest.main()

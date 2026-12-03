@@ -10,6 +10,9 @@ what Codex CLI 0.169 spoke on 2026-11-18 (`exec --json` events, `exec resume`, `
                           commit    writes work.txt and commits it with jj, then answers
                           idle      answers and changes nothing
                           fail      the turn fails as a quota error does (turn.failed)
+                          late-error  commits and gives its closing message as `commit` does, and then the client
+                                    fails (turn.failed: the model is at capacity)
+                          cut-short commits, starts another command, and then the client fails with no closing message
                           truncated broken lines, then the stream ends with no result
                           hang      starts a turn and waits to be stopped
                           mismatch  on a resume, reports another thread than the one asked for
@@ -118,20 +121,31 @@ def run_exec(argv):
         with open(rollout, "a") as f:
             f.write(json.dumps({"timestamp": time.strftime("%Y-%m-%dT%H:%M:%S.999Z", time.gmtime()), "type": "compacted", "payload": {
                 "window_number": n, "latest_token_usage_record": {"usage": {"input_tokens": 123000, "total_tokens": 123456}}}}) + "\n")
-    command = "jj commit" if mode == "commit" else "true"
+    command = "jj commit" if mode in ("commit", "late-error", "cut-short") else "true"
     say({"type": "item.started", "item": {"id": "item_1", "type": "command_execution", "command": f"/bin/bash -lc '{command}'",
                                            "aggregated_output": "", "exit_code": None, "status": "in_progress"}})
-    if mode == "commit":
+    if mode in ("commit", "late-error", "cut-short"):
         Path("work.txt").write_text(f"turn {n} of thread {thread}\n")
         subprocess.run(["jj", "--quiet", "describe", "-m", f"Made-up work by the stand-in, turn {n}"], check=True)
         subprocess.run(["jj", "--quiet", "new"], check=True)
         say({"type": "item.completed", "item": {"id": "item_p", "type": "file_change", "changes": [{"path": "work.txt", "kind": "add"}], "status": "completed"}})
     say({"type": "item.completed", "item": {"id": "item_1", "type": "command_execution", "command": f"/bin/bash -lc '{command}'",
                                              "aggregated_output": "", "exit_code": 0, "status": "completed"}})
+    if mode == "cut-short":  # the client fails while the agent still has a call out: no closing message
+        say({"type": "item.started", "item": {"id": "item_3", "type": "command_execution", "command": "/bin/bash -lc 'true'",
+                                               "aggregated_output": "", "exit_code": None, "status": "in_progress"}})
+        say({"type": "error", "message": "Selected model is at capacity. Please try a different model."})
+        say({"type": "turn.failed", "error": {"message": "Selected model is at capacity. Please try a different model."}})
+        return 1
     final = f"the stand-in's report of turn {n} ({mode}); it was told: {prompt[:200]}"
     say({"type": "item.completed", "item": {"id": "item_2", "type": "agent_message", "text": final}})
     for path in options.get("-o", []):
         Path(path).write_text(final + "\n")
+    if mode == "late-error":  # as on 2026-12-03: the work and its closing summary are there, and then the client fails
+        say({"type": "item.completed", "item": {"id": "item_e", "type": "error", "message": "Selected model is at capacity."}})
+        say({"type": "error", "message": "Selected model is at capacity. Please try a different model."})
+        say({"type": "turn.failed", "error": {"message": "Selected model is at capacity. Please try a different model."}})
+        return 1
     say({"type": "turn.completed", "usage": {"input_tokens": 1000 * n, "cached_input_tokens": 600 * n, "cache_write_input_tokens": 0,
                                               "output_tokens": 40 * n, "reasoning_output_tokens": 7 * n}})  # the thread's totals, as Codex gives
     return 0

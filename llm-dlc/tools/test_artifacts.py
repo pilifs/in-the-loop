@@ -6,10 +6,13 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import io
 import contextlib
 import json
 import time
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,6 +20,8 @@ from unittest import mock
 
 import artifacts
 from artifacts import Archive, DirStore, Reader, StoreError, Unavailable
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -945,6 +950,376 @@ class Reads(Case):
         self.assertEqual([(d["id"], d["custody"]["state"]) for d in listed], [(record["id"], "pending")])
         self.assertIn("local only", listed[0]["custody"]["note"])
         self.assertEqual(reader.remote_error, "no route")
+
+
+class Withdrawals(Case):
+    """What nobody should read any more is marked, not deleted: a person withdraws named occurrences, and a log
+    that was withdrawn from publication, or that the rules in use refuse, is closed to readers (VF-101 item 10)."""
+
+    def elsewhere(self, name="another-machine"):
+        """Another machine: no journal of this spool, only the store."""
+        return mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(self.dir / name), "ITL_ORIGINALS_CACHE": str(self.dir / (name + "-cache"))})
+
+    def in_store(self, prefix: str) -> list[str]:
+        return [key for key, _ in self.stores["ordinary"].list(prefix)]
+
+    def test_a_withdrawn_occurrence_leaves_the_queue_the_listing_and_every_read_and_nothing_is_deleted(self):
+        job = lambda name, files: self.archive.capture(self.tree(name, files), "job-outputs", f"made-up/{name}", job=name, attempt=1)["id"]
+        kept = job("kept", {"a.txt": b"kept\n" * 30})
+        twin_a, twin_b = job("twin-a", {"t.txt": b"the same bytes\n" * 30}), job("twin-b", {"t.txt": b"the same bytes\n" * 30})
+        unsent = job("unsent", {"u.txt": b"never sent anywhere\n" * 30})
+        sent = job("sent", {"s.txt": b"sent, then withdrawn\n" * 30})
+        spool = sorted(p.name for p in (self.dir / "home" / "spool").rglob("*") if p.is_file())
+        self.archive.prioritize([sent])
+        self.assertEqual(self.archive.drain(only=[sent])["receipts"], 1)  # `sent` alone is in the store, verified
+        objects_of = lambda i: {r[0] for r in self.archive.db.execute("SELECT digest FROM needs WHERE occurrence=?", (i,))}
+        states_of = lambda i: {r[0] for r in self.archive.db.execute(
+            "SELECT state FROM objects WHERE digest IN (SELECT digest FROM needs WHERE occurrence=?)", (i,))}
+        done = self.archive.withdraw([twin_a, unsent, sent, "20260101T000000Z-000000aaaaaaaaaa"], "made up: a test's records", "a made-up person")
+        self.assertEqual((done["withdrawn"], done["unknown"]), ([twin_a, unsent, sent], ["20260101T000000Z-000000aaaaaaaaaa"]))
+        self.assertEqual(done["objects"], len(objects_of(unsent)))      # the twin's bytes are still needed, and `sent`'s are in the store
+        self.assertEqual((states_of(twin_a), states_of(unsent), states_of(sent)), ({"locally_sealed"}, {"withdrawn"}, {"remote_verified"}))
+        self.assertEqual(self.archive.withdraw([unsent], "again", "a made-up person")["already"], [unsent])
+        status = self.archive.status()
+        self.assertEqual((status["occurrences"]["withdrawn"]["occurrences"], status["marks_waiting"]), (3, 3))
+        # Here, at once: not listed, not fetched, and said to be withdrawn by whoever asks for it by name.
+        reader = Reader(cache=self.dir / "cache", journal=self.archive)
+        self.assertEqual({d["id"] for d in reader.find()}, {kept, twin_b})
+        self.assertEqual({d["id"]: d["custody"]["state"] for d in reader.find(withdrawn=True) if d["id"] in (unsent, sent)},
+                         {unsent: "withdrawn", sent: "withdrawn"})
+        with self.assertRaisesRegex(Unavailable, "was withdrawn on .*made up: a test's records.*not read through these tools"):
+            Reader(cache=self.dir / "cache").fetch(sent, self.dir / "out")
+        # The uploader sends what stands, nothing of what was withdrawn, and the marks.
+        done = self.upload()
+        self.assertEqual((done["receipts"], done["marks"], done["errors"]), (2, 3, []))
+        self.assertEqual((self.state(kept), self.state(twin_b), self.state(unsent), self.state(sent)),
+                         ("remote_verified", "remote_verified", "withdrawn", "withdrawn"))
+        held = {key.rsplit("/", 1)[1].split(".")[0] for key in self.in_store("objects/")}
+        self.assertEqual((held & objects_of(unsent), objects_of(kept) | objects_of(twin_b) | objects_of(sent) <= held), (set(), True))
+        self.assertEqual({key.rsplit("/", 1)[1].removesuffix(".json") for key in self.in_store("intents/")}, {kept, twin_b, sent})
+        self.assertEqual(sorted(key.rsplit("/", 1)[1].removesuffix(".json") for key in self.in_store("withdrawn/")), sorted([twin_a, unsent, sent]))
+        self.assertEqual((self.upload()["objects"], self.archive.status()["marks_waiting"], self.archive.status()["oldest_unverified"]), ({}, 0, None))
+        # Elsewhere, with nothing but the store: the same.
+        with self.elsewhere():
+            away = self.fresh_reader()
+            self.assertEqual({d["id"] for d in away.find()}, {kept, twin_b})
+            self.assertEqual({d["id"] for d in away.find(withdrawn=True) if d["custody"]["state"] == "withdrawn"}, {sent})
+            with self.assertRaisesRegex(Unavailable, "was withdrawn"):
+                away.fetch(sent, self.dir / "out-elsewhere")
+            self.assertEqual(away.fetch(kept, self.dir / "out-elsewhere")["files"], 1)
+            # What that reader saw of the mark is in its cache: offline it still refuses.
+            with self.assertRaisesRegex(Unavailable, "was withdrawn"):
+                self.fresh_reader(offline=True).fetch(sent, self.dir / "out-offline")
+        # Nothing was deleted, in the spool or in the store, and bytes a later capture needs are sent after all.
+        self.assertEqual(sorted(p.name for p in (self.dir / "home" / "spool").rglob("*") if p.is_file()), spool)
+        again = job("unsent-again", {"u.txt": b"never sent anywhere\n" * 30})
+        self.assertEqual((states_of(again), self.upload()["receipts"], self.state(again)), ({"locally_sealed"}, 1, "remote_verified"))
+
+    def test_withdrawing_is_a_persons_command_and_an_agents_session_may_only_look(self):
+        made = [self.archive.capture(self.tree(f"t{n}", {"f.txt": f"made up {n}\n".encode() * 20}), "job-outputs", f"made-up/t{n}",
+                                     session="s1" if n < 2 else "another")["id"] for n in range(3)]
+
+        def run(*argv, terminal=False, typed="", **env):
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
+                    mock.patch.object(artifacts, "kick") as kick, mock.patch("builtins.input", return_value=typed), \
+                    mock.patch.object(artifacts.sys, "stdin", mock.Mock(isatty=lambda: terminal)), \
+                    mock.patch.object(out, "isatty", lambda: terminal, create=True):
+                for mark in ("CLAUDECODE", "CODEX_THREAD_ID", "CODEX_SESSION_ID"):
+                    if mark not in env:
+                        os.environ.pop(mark, None)
+                code = artifacts.main(["withdraw", *argv])
+            return code, out.getvalue(), err.getvalue(), kick.call_count
+        standing = lambda: [i for i in made if self.state(i) != "withdrawn"]
+        # An agent's session, even at a terminal, and anyone without one: refused, and nothing changes.
+        for how in ({"terminal": True, "CLAUDECODE": "1"}, {"terminal": True, "CODEX_THREAD_ID": "made-up"}, {"terminal": False}):
+            code, out, err, kicked = run("--session", "s1", "--reason", "made up", "--yes", **how)
+            self.assertEqual((code, kicked, standing()), (2, 0, made), how)
+            self.assertIn("refused: withdrawing archive records is a person's decision", err)
+            self.assertIn("2 occurrence(s) to withdraw", out)
+        # It may look.
+        code, out, err, _ = run("--session", "s1", "--reason", "made up", "--dry-run", terminal=True, CLAUDECODE="1")
+        self.assertEqual((code, err, standing()), (0, "", made))
+        self.assertIn("dry run: nothing was changed", out)
+        self.assertEqual(sum(line.startswith(tuple(made[:2])) for line in out.splitlines()), 2)
+        # A person names nothing by accident, and types the count back.
+        self.assertEqual(run("--reason", "made up", terminal=True)[0], 2)
+        self.assertEqual((run("--session", "s1", "--reason", "made up", terminal=True, typed="yes")[0], standing()), (1, made))
+        code, out, err, kicked = run("--session", "s1", "--reason", "made up: sealed by a test", terminal=True, typed="2")
+        self.assertEqual((code, kicked, standing()), (0, 1, made[2:]))
+        self.assertIn("withdrawn: 2 occurrence(s)", out)
+        self.assertIn("Nothing was deleted", out)
+        code, out, err, _ = run(made[2], "no-such-id", "--reason", "made up", "--yes", terminal=True)
+        self.assertEqual((code, standing()), (0, []))
+        self.assertIn("not captured on this machine, or not matching: no-such-id", out)
+        why = dict(self.archive.db.execute("SELECT occurrence, reason FROM withdrawals"))
+        self.assertEqual((why[made[0]], why[made[2]]), ("made up: sealed by a test", "made up"))
+
+    def log(self, text: bytes, session="session-a"):
+        digest = sha(text)
+        gz = self.dir / f"{digest}.jsonl.gz"
+        gz.write_bytes(gzip.compress(text, mtime=0))
+        return digest, gz, self.archive.seal_log(gz, digest, f"llm-dlc/traces/{session}/logs/{digest}.jsonl.gz", session=session)["id"]
+
+    def test_a_store_that_fails_as_the_system_does_fails_one_record_and_not_the_pass(self):
+        """Seen in a replay on 2026-12-03: a store on disk that refused a folder raised PermissionError out of the
+        intent's put, and the uploader ended with a traceback where it handles a store's own errors."""
+        made = self.archive.capture(self.tree(), "job-outputs", "made-up/outputs", job="made-up", attempt=1)["id"]
+        real = DirStore.put_if_absent
+
+        def refuses(store, key, path, digest=None):
+            if key.startswith(("intents/", "occurrences/")):
+                raise PermissionError(13, "made up: the store's folder refuses")
+            return real(store, key, path, digest)
+        with mock.patch.object(DirStore, "put_if_absent", refuses):
+            done = self.upload()
+        self.assertEqual((done["intents"], done["receipts"], self.state(made)), (0, 0, "retryable_error"))
+        self.assertIn("made up: the store's folder refuses", " ".join(done["errors"]))
+        self.assertEqual((self.upload()["receipts"], self.state(made)), (1, "remote_verified"))
+
+    def test_a_log_withdrawn_or_refused_by_the_rules_is_closed_to_readers_and_one_they_pass_again_is_opened(self):
+        one, gz, held = self.log(b'{"a made-up": "log"}\n' * 40)
+        self.upload()
+        late, _, waiting = self.log(b'{"another made-up": "log, not sent yet"}\n' * 40)
+        take = lambda digest, name, **how: artifacts.log_from_archive(digest, self.dir / "taken" / name, **how)
+        self.assertEqual((take(one, "a.gz"), take(late, "b.gz")), ("spool", "spool"))
+        # The rules in use refuse both (a check found it): closed here at once, and nothing of the unsent one is sent.
+        self.assertEqual(self.archive.follow_decisions({one, late, "f" * 64}, set(), "made-up-rules"), (2, 0))
+        self.assertEqual(self.archive.follow_decisions({one, late}, set(), "made-up-rules"), (0, 0))  # asked at every check
+        self.assertEqual((take(one, "c.gz"), take(late, "d.gz"), (self.dir / "taken" / "c.gz").exists()), (None, None, False))
+        self.assertEqual((self.state(held), self.state(waiting)), ("withdrawn", "withdrawn"))
+        self.assertEqual(self.archive.closures("ordinary", "f" * 64, "gzip"), [])  # never sealed here: nothing of it to close
+        with self.assertRaisesRegex(artifacts.ManifestError, "is closed in the archive \\(refused"):
+            self.archive.seal_log(gz, one, "another session's name for it", session="session-b")
+        done = self.upload()
+        self.assertEqual((done["marks"], done["objects"], self.in_store(artifacts.object_key(late, "gzip"))), (2, {}, []))
+        with self.elsewhere():
+            self.assertEqual(take(one, "e.gz"), None)  # the store holds it, and its mark
+            with self.assertRaisesRegex(Unavailable, "is closed to readers \\(refused"):
+                self.fresh_reader().fetch(held, self.dir / "out")
+        # They pass again (a person recorded a decision, or a rule changed): open, and the unsent one is due.
+        self.assertEqual(self.archive.follow_decisions(set(), {one, late, "e" * 64}), (0, 2))
+        self.assertEqual((self.state(held), self.state(waiting), take(one, "f.gz")), ("remote_verified", "locally_sealed", "spool"))
+        done = self.upload()
+        self.assertEqual((done["marks"], done["receipts"], self.state(waiting)), (2, 1, "remote_verified"))
+        with self.elsewhere():
+            self.assertEqual((take(one, "g.gz"), take(late, "h.gz")), ("store", "store"))
+            self.assertEqual(self.fresh_reader().fetch(held, self.dir / "out")["files"], 1)
+        # Withdrawn from publication: closed for good, whatever the rules make of it later.
+        self.assertTrue(self.archive.close_log(one, "withdrawn", "made up: withdrawn by a person", "a made-up person"))
+        self.assertEqual((self.archive.follow_decisions(set(), {one}), take(one, "i.gz"), self.state(held)), ((0, 0), None, "withdrawn"))
+        self.upload()
+        with self.elsewhere("a-third-machine"):
+            self.assertEqual((take(one, "j.gz"), take(late, "k.gz")), (None, "store"))
+        # A store that cannot say whether a log is closed hands nothing out.
+        with self.elsewhere("a-fourth-machine"), mock.patch.object(artifacts, "read_all", side_effect=StoreError("made up: no answer")):
+            self.assertEqual(take(late, "l.gz"), None)
+        # Another machine's mark under a number this one's would take: this one's takes the next, and both are read.
+        third, _, _ = self.log(b'{"a third made-up": "log"}\n' * 40)
+        theirs = self.dir / "theirs.json"
+        theirs.write_bytes(artifacts.canonical({"schema": artifacts.CLOSURE_SCHEMA, "id": artifacts.new_id(), "access": "ordinary", "digest": third,
+                                                "encoding": "gzip", "state": "closed", "cause": "refused", "reason": "made up, elsewhere",
+                                                "by": "the rules", "at": artifacts.iso()}))
+        self.stores["ordinary"].put_if_absent(f"closures/{third}.gzip/1.json", theirs)
+        self.archive.follow_decisions({third}, set())
+        self.assertEqual((self.upload()["errors"], len(self.in_store(f"closures/{third}.gzip/"))), ([], 2))
+        self.assertTrue(self.archive.object_path("ordinary", one, "gzip").exists())  # and nothing was deleted
+
+
+HAND_RUN = """
+import json, os, subprocess, sys, unittest
+from pathlib import Path
+sys.path.insert(0, {tools!r})
+import artifacts
+
+work = Path({work!r})
+(work / "tree").mkdir(exist_ok=True)
+(work / "tree" / "a.txt").write_text("made up\\n" * 20)
+archive = artifacts.Archive()
+made = [archive.capture(work / "tree", "job-outputs", "made-up/by-hand", job="made-up", attempt=1),
+        archive.missing("job-outputs", "made-up/never", "made up"),
+        archive.capture_stream(work / "tree" / "a.txt", "made-up-stream", "job-logs", "made-up/stream")]
+child = subprocess.run([sys.executable, str(Path({tools!r}) / "artifacts.py"), "capture", str(work / "tree"), "--kind", "job-outputs",
+                        "--logical", "made-up/from-a-child"], capture_output=True, text=True)
+print(json.dumps({{"sealed": sum(m is not None for m in made), "child": child.stdout.strip()[:60],
+                   "journal": archive.db.execute("SELECT COUNT(*) FROM occurrences").fetchone()[0], "home": str(artifacts.home())}}))
+
+
+class Nothing(unittest.TestCase):
+    def test_nothing(self):
+        pass
+"""
+
+
+class Harness(Case):
+    """Under a test harness nothing reaches this machine's own archive, and the host's uploader is the default
+    checkout's code under the host's environment."""
+
+    def by_hand(self, name: str, *argv: str) -> dict:
+        """Run a made-up file the way a person would, with none of the runner's switches, in a home of its own:
+        whatever it seals goes to that home's archive, which stands for the machine's."""
+        work = self.dir / "by-hand"
+        (work / "home").mkdir(parents=True, exist_ok=True)
+        (work / name).write_text(HAND_RUN.format(tools=str(Path(artifacts.__file__).resolve().parent), work=str(work)))
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("ITL_", "PYTEST_"))}
+        env.update(HOME=str(work / "home"), ITL_ORIGINALS_UPLOAD="manual")
+        r = subprocess.run([sys.executable, *(argv or [str(work / name)])], cwd=work, env=env, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(next(line for line in r.stdout.splitlines() if line.startswith("{")))
+
+    @cost("tool")
+    def test_a_test_run_by_hand_seals_nothing_into_the_machines_archive(self):
+        """What happened on 2026-12-02: a test file run by hand, outside the runner that switches capture off,
+        sealed made-up records into this machine's archive. A tool run the same way does seal: the control."""
+        home = str(self.dir / "by-hand" / "home" / ".local/share/in-the-loop/originals")
+        tool = self.by_hand("made_up_tool.py")
+        self.assertEqual((tool["sealed"], tool["journal"], tool["home"]), (3, 4, home))  # its own three, and its child's
+        self.assertIn('"id"', tool["child"])
+        for name, argv in (("test_made_up_by_hand.py", ()), ("test_made_up_module.py", ("-m", "unittest", "test_made_up_module")),
+                           ("test_made_up_found.py", ("-m", "unittest", "discover", "-p", "test_made_up_found.py"))):
+            found = self.by_hand(name, *argv)
+            self.assertEqual((found["sealed"], found["journal"] - tool["journal"], found["home"]), (0, 0, home), name)
+            self.assertIn("nothing captured", found["child"], name)  # nor does a tool the test starts
+        # In this process, a test: off unless an archive of its own is named, whatever else is set.
+        self.assertTrue(artifacts.under_test())
+        self.assertFalse(artifacts.off())  # this fixture names one
+        with mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_HOME")
+            self.assertTrue(artifacts.off())
+            os.environ["ITL_ORIGINALS_HOME"] = str(artifacts.machines_own())
+            self.assertTrue(artifacts.off())  # naming the machine's own is not naming another
+            # Nor does such a test take a slot of the host's transfer budget, or write into its measurements.
+            import transfers
+            for name in ("ITL_TRANSFERS_HOME", "ITL_ORIGINALS_STORE", "XDG_STATE_HOME"):
+                os.environ.pop(name, None)
+            self.assertNotEqual(transfers.home(), transfers.hosts_own())
+            self.assertEqual(transfers.home().name, "itl-transfers-of-tests")
+
+    def default_checkout(self, changed: bool = False) -> Path:
+        """A made-up default checkout holding this code, or the code after a landing changed it."""
+        tools = self.dir / "default" / "llm-dlc" / "tools"
+        tools.mkdir(parents=True, exist_ok=True)
+        for name in artifacts.CODE_FILES:
+            code = (Path(artifacts.__file__).resolve().parent / name).read_text()
+            (tools / name).write_text(code + ("\n# a made-up landing changed this line\n" if changed else ""))
+        return self.dir / "default"
+
+    @cost("tool")
+    def test_the_uploader_that_stays_records_its_code_is_a_case_while_stale_and_hands_over_after_a_landing(self):
+        import fcntl
+        import transfers
+        default = self.default_checkout()
+        with mock.patch.dict(os.environ, {"ITL_DEFAULT_CHECKOUT": str(default)}):
+            cases = lambda: [c for c in transfers.attention() if c["kind"] == "uploader"]
+            with mock.patch.object(Archive, "_hand_over") as handed:
+                self.archive.drain(stay=True)
+            record = json.loads((self.dir / "home" / "uploader.json").read_text())
+            self.assertEqual((record["code"], record["pid"], handed.call_count), (artifacts.LOADED_CODE, os.getpid(), 0))
+            self.assertIsNone(artifacts.uploader_state())  # it left: nobody stays
+            with open(self.dir / "home" / "stayer.lock", "a") as staying:  # one that stays, of the default checkout's code
+                fcntl.flock(staying, fcntl.LOCK_EX)
+                self.assertEqual((artifacts.uploader_state()["stale"], cases()), (False, []))
+                # A landing: the default checkout holds other code than the uploader loaded.
+                self.default_checkout(changed=True)
+                theirs = artifacts.code_digest(default / "llm-dlc" / "tools")
+                self.assertNotEqual(theirs, artifacts.LOADED_CODE)
+                self.assertTrue(artifacts.uploader_state()["stale"])
+                [case] = cases()
+                self.assertEqual(case["id"], f"uploader:{os.getpid()}")
+                self.assertIn(f"code {artifacts.LOADED_CODE[:12]}", case["detail"])
+                self.assertIn(f"the default checkout's is {theirs[:12]}", case["detail"])
+                # One from before the record existed is a case too, and says so.
+                (self.dir / "home" / "uploader.json").unlink()
+                self.assertIn("from before it recorded which", cases()[0]["detail"])
+            # The uploader itself notices between two passes, and gives its place to that code.
+            with mock.patch.object(Archive, "_hand_over") as handed, contextlib.redirect_stdout(io.StringIO()) as said:
+                self.archive.drain(stay=True)
+            handed.assert_called_once_with(default / "llm-dlc" / "tools" / "artifacts.py")
+            self.assertIn("handing over to", said.getvalue())
+            self.assertEqual(self.archive.db.execute("SELECT COUNT(*) FROM events WHERE event='handed over'").fetchone()[0], 1)
+            with mock.patch.object(Archive, "_hand_over") as handed:
+                self.archive.drain()  # one that does not stay has nothing to hand over
+            self.assertEqual(handed.call_count, 0)
+            # For real, as a process: it ends as the default checkout's code, which records itself.
+            self.archive.capture(self.tree(), "job-outputs", "made-up/outputs", job="made-up", attempt=1)
+            r = subprocess.run([sys.executable, str(Path(artifacts.__file__).resolve()), "upload", "--drain", "--stay"], capture_output=True,
+                               text=True, timeout=120, env={**os.environ, "CLAUDECODE": "1", "ITL_TRANSFER_REQUESTS": "3"})
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn(f"handing over to {default / 'llm-dlc' / 'tools' / 'artifacts.py'} (code {theirs[:12]}", r.stdout)
+            record = json.loads((self.dir / "home" / "uploader.json").read_text())
+            self.assertEqual((record["code"], record["tool"]), (theirs, str((default / "llm-dlc" / "tools" / "artifacts.py").resolve())))
+            self.assertEqual(self.archive.status()["occurrences"]["remote_verified"]["occurrences"], 1)  # and the work was done, once
+
+    def test_an_uploader_is_started_as_the_default_checkouts_code_under_the_hosts_environment(self):
+        default = self.default_checkout(changed=True)
+        started = []
+        popen = lambda argv, **how: started.append((argv, how["env"]))
+        mine = {"CLAUDECODE": "1", "CODEX_THREAD_ID": "made-up", "ITL_TRANSFER_REQUESTS": "9", "MADE_UP_TOKEN": "made-up", "LC_ALL": "C.UTF-8"}
+        with mock.patch.dict(os.environ, mine), mock.patch("subprocess.Popen", popen):
+            # A named archive (a test's, a rehearsal's): the code of whoever named it, under the names it was given.
+            self.assertTrue(artifacts.kick())
+            argv, env = started.pop()
+            self.assertEqual((argv[1], env["ITL_ORIGINALS_HOME"], env["ITL_TRANSFER_REQUESTS"]), (str(Path(artifacts.__file__).resolve()), str(self.dir / "home"), "9"))
+            self.assertEqual({k for k in env if k in ("CLAUDECODE", "CODEX_THREAD_ID", "MADE_UP_TOKEN")}, set())
+            # The machine's own: the default checkout's code, and nothing of the starter's.
+            with mock.patch.object(artifacts, "names_other_archive", return_value=False), mock.patch.object(artifacts, "off", return_value=False), \
+                    mock.patch.object(artifacts, "default_checkout", return_value=default):
+                self.assertTrue(artifacts.kick())
+            argv, env = started.pop()
+            self.assertEqual(argv[1:], [str(default / "llm-dlc" / "tools" / "artifacts.py"), "upload", "--drain", "--stay"])
+            self.assertEqual(sorted(k for k in env if k.startswith(("ITL_", "CLAUDE", "CODEX", "MADE_UP"))), [])
+            self.assertEqual((env["HOME"], env["PATH"], env["LC_ALL"]), (os.environ["HOME"], os.environ["PATH"], "C.UTF-8"))
+
+    def test_the_canarys_probes_are_admitted_by_the_budget_and_measured(self):
+        """VF-101 item 4: the probes `attention` names as the way to settle an authorization case went out beside
+        the budget. Here against a made-up store and Worker that note, at each request, whether a slot is held."""
+        import transfers
+        import urllib.error
+        seen, root = [], self.dir / "made-up-r2"
+        held = lambda what: seen.append((what, transfers.budget().in_flight()["requests"]))
+
+        class MadeUpR2(DirStore):
+            def __init__(self, credential, bucket, probing=False):
+                super().__init__(root, bucket)
+
+            def put_if_absent(self, key, path, digest=None):
+                held("PUT")
+                return super().put_if_absent(key, path, digest)
+
+            def open(self, key):
+                held("GET")
+                return super().open(key)
+
+            def size(self, key):
+                held("HEAD")
+                return super().size(key)
+
+            def list(self, prefix):
+                held("LIST")
+                return super().list(prefix)
+
+            def _request(self, method, key):
+                held(method)
+                return mock.Mock(), mock.Mock(status=403)
+
+        def worker(request, timeout=None):
+            held("WORKER")
+            raise urllib.error.HTTPError(request.full_url, 404, "made up", {}, None)
+        credentials = self.dir / "made-up-credentials"
+        credentials.mkdir()
+        for name in artifacts.CREDENTIAL_FILES.values():
+            (credentials / name).write_text("")
+        with mock.patch.dict(os.environ), mock.patch.object(artifacts, "R2Store", MadeUpR2), mock.patch.object(artifacts, "CREDENTIALS", credentials), \
+                mock.patch("urllib.request.urlopen", worker), mock.patch.object(artifacts.time, "sleep"):
+            os.environ.pop("ITL_ORIGINALS_STORE")
+            results = artifacts.canary()
+        self.assertEqual(len(results), 12 if (Path.home() / ".config" / "llm-traces").is_dir() and len(results) == 12 else 11, results)
+        self.assertEqual([what for what, slots in seen if slots < 1], [])  # none went out with no slot held
+        self.assertEqual((sum(what == "WORKER" for what, _ in seen), sum(what == "DELETE" for what, _ in seen)), (3, 1))
+        measured = [(r["endpoint"], r["method"], r["outcome"]) for r in transfers.records(days=1) if r["endpoint"].startswith("canary:")]
+        self.assertEqual(sum(row == ("canary:worker", "GET", "absent") for row in measured), 3)
+        self.assertIn((f"canary:r2:{artifacts.BUCKETS['ordinary']}", "DELETE", "unauthorized"), measured)
+        self.assertGreaterEqual(len(measured), 8)
 
 
 class Signing(unittest.TestCase):

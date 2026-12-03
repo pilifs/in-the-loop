@@ -1,4 +1,5 @@
-"""Reconcile a freeze's publication acknowledgments with a still-growing session manifest."""
+"""A session's manifest written on two lines, merged: a freeze's publication acknowledgments reconciled with a
+manifest that went on growing (reconcile), and two snapshots of one session taken in two workspaces (union)."""
 import copy
 import json
 import re
@@ -6,6 +7,9 @@ import subprocess
 
 
 def reconcile(base, left, right, expected_url):
+    """A manifest one line froze and acknowledged the publication of (only URLs added to logs the base listed)
+    while the other went on: the growing side with the acknowledged addresses. None when that is not what the
+    sides are."""
     sid = base.get("session_id")
     if not sid or any(side.get("session_id") != sid for side in (left, right)):
         return None
@@ -34,6 +38,98 @@ def reconcile(base, left, right, expected_url):
     return None
 
 
+LOG_FACTS = ("bytes", "lines", "gzip_bytes", "url")  # what two manifests may not say differently of one log
+OF_THE_LINE = ("commits", "logs", "status", "redaction_policy")  # what is not derived from the current log alone
+
+
+def union(left, right):
+    """Two snapshots of one session's manifest, each written by a sync in its own workspace, as one: what the
+    merge of their lines should hold. A session's log only grows, and so do the commits that name its snapshots
+    and the logs a manifest lists for them, so nothing here is a choice between the sides:
+
+    - what is derived from the log (the current log, its title, statistics, span and subagents) is the later
+      snapshot's, by the session's last activity, then the redaction policy, then the log's size;
+    - the commits are both sides' (a change both list is the published entry if one side saw it published, else
+      the later side's), each side's order kept;
+    - the logs are those the merged manifest still refers to: the current one, the subagents', every one a commit
+      of either side names, and every one withheld or withdrawn. A withdrawal on either side stands.
+
+    None when the sides really disagree, which a person or the session's own sync settles: they are not one
+    session's, they give one log two sizes or two addresses, or they name the same current log and describe it
+    differently. Until 2026-12-03 only a change of URLs alone was reconciled, and a session synced from two
+    workspaces (a standing session's own commits in one, a watcher's commits beside it in another) left its
+    manifest in conflict at every landing, for someone to render again by name."""
+    def is_manifest(m):
+        return (isinstance(m, dict) and isinstance(m.get("log"), dict) and isinstance(m["log"].get("sha256"), str)
+                and isinstance(m.get("logs") or {}, dict) and isinstance(m.get("commits") or [], list)
+                and isinstance(m.get("subagents") or [], list))
+    if not is_manifest(left) or not is_manifest(right):
+        return None
+    sid = left.get("session_id")
+    if not sid or right.get("session_id") != sid or left.get("schema") != right.get("schema"):
+        return None
+
+    def age(m):
+        size = ((m.get("logs") or {}).get(m["log"]["sha256"]) or {}).get("bytes") or m["log"].get("bytes") or 0
+        policy = m.get("redaction_policy")
+        return (str(m.get("ended") or ""), policy if isinstance(policy, int) else 0, size)
+    if left["log"]["sha256"] == right["log"]["sha256"]:
+        if any(left.get(k) != right.get(k) for k in left.keys() | right.keys() if k not in OF_THE_LINE):
+            return None  # one log, told two ways
+        later, earlier = left, right
+    elif age(left) == age(right):
+        return None  # two current logs and nothing to say which came after the other
+    else:
+        later, earlier = (left, right) if age(left) > age(right) else (right, left)
+    merged = copy.deepcopy(later)
+
+    try:
+        commits = [dict(c) for c in later.get("commits") or []]
+        place = {c["change_id"]: i for i, c in enumerate(commits)}
+        named, after = set(), -1  # every log a commit of either side names; where the earlier side's next commit goes
+        for c in earlier.get("commits") or []:
+            named.update(x for x in [c.get("log_sha256"), *(c.get("also_log_sha256") or [])] if x)
+            at = place.get(c["change_id"])
+            if at is None:
+                after += 1
+                commits.insert(after, dict(c))
+                place = {x["change_id"]: i for i, x in enumerate(commits)}
+            else:
+                if c.get("immutable") and not commits[at].get("immutable"):
+                    commits[at] = dict(c)
+                after = max(after, at)
+        for c in commits:
+            named.update(x for x in [c.get("log_sha256"), *(c.get("also_log_sha256") or [])] if x)
+        agents = {s["agent"]: s for s in earlier.get("subagents") or []} | {s["agent"]: s for s in later.get("subagents") or []}
+        subagents = [agents[a] for a in dict.fromkeys([s["agent"] for s in later.get("subagents") or []]
+                                                      + [s["agent"] for s in earlier.get("subagents") or []])]
+        keep = {later["log"]["sha256"]} | {s["log"]["sha256"] for s in subagents} | named
+        sides = [later.get("logs") or {}, earlier.get("logs") or {}]
+        keep |= {sha for logs in sides for sha, info in logs.items() if info.get("withdrawn") or info.get("withheldOccurrence")}
+        logs = {}
+        for sha in sorted(keep):
+            told = [logs_[sha] for logs_ in sides if isinstance(logs_.get(sha), dict)]
+            withdrawn = next((info for info in told if info.get("withdrawn")), None)
+            if withdrawn is not None:
+                logs[sha] = dict(withdrawn)  # it stands, whatever the other side still says of an address
+                continue
+            entry = {"bytes": None, "lines": None, "gzip_bytes": None, "url": None}
+            for info in reversed(told):  # the later side's last: its other fields stand
+                for k, v in info.items():
+                    if k in LOG_FACTS and v is not None and entry.get(k) is not None and entry[k] != v:
+                        return None  # one log with two sizes or two addresses
+                    if v is not None or k not in entry:
+                        entry[k] = v
+            logs[sha] = entry
+    except (KeyError, TypeError, AttributeError):
+        return None  # not the shape a sync writes: nothing is guessed
+    merged["commits"], merged["subagents"], merged["logs"] = commits, subagents, logs
+    policies = [m.get("redaction_policy") for m in (left, right) if isinstance(m.get("redaction_policy"), int)]
+    if policies:
+        merged["redaction_policy"] = max(policies)
+    return merged
+
+
 def merged_manifests(root, jj, conflicts, expected_url):
     parents = jj("log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"').stdout.split()
     if len(parents) != 2:
@@ -50,9 +146,23 @@ def merged_manifests(root, jj, conflicts, expected_url):
         if not re.fullmatch(r"llm-dlc/traces/[0-9a-f-]{36}/manifest\.json", path):
             continue
         try:
-            docs = [json.loads(git("show", rev + ":" + path).stdout) for rev in [ancestor, *parents]]
-            merged = reconcile(*docs, expected_url)
+            sides = [json.loads(git("show", rev + ":" + path).stdout) for rev in parents]
+            try:
+                base = json.loads(git("show", ancestor + ":" + path).stdout)
+            except ValueError:
+                base = None  # both lines met the session after they parted
+            merged = reconcile(base, *sides, expected_url) if base is not None else None
             if merged is None:
+                merged = union(*sides)
+                if merged is None:
+                    continue
+                if path not in conflicts:
+                    # The text merged cleanly, which can still join one side's statistics to the other's log. Local
+                    # work is kept: a manifest a sync wrote here since the merge names a log neither side did.
+                    actual = json.loads((root / path).read_bytes())
+                    if actual == merged or (actual.get("log") or {}).get("sha256") not in {s["log"]["sha256"] for s in sides}:
+                        continue
+                yield path, merged
                 continue
             if path not in conflicts:
                 # Preserve local work. A clean textual merge can attach an old URL to a newer log at the same line.

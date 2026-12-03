@@ -12,7 +12,7 @@ Pass an existing file of PR links in place of the URL to submit a list. The **Pr
 
 For an open PR the comparison starts at the merge base and ends at the submitted head. For a landed PR it covers the landed change. A one-parent multi-commit landing requires evidence of the aggregate change. When a revision is unavailable, the review identifies the missing fact.
 
-To commission work on this verification product, submit the written brief with `python3 llm-dlc/tools/brief_queue.py add path/to/brief.md`. The **Brief Workflow** keeps its existing settings, including `--no-setup`. Links used as examples in the brief remain examples.
+To commission work on this verification product, submit the written brief with `python3 llm-dlc/tools/brief_queue.py add path/to/brief.md`. The **Brief Workflow** keeps its existing settings, including `--no-setup`. Links used as examples in the brief remain examples. That command is for the person who queues the brief and stays outside it: a brief is read by the agent that works it, which queues nothing, and `add` warns of a brief whose text tells its reader to queue it. A brief says where its work stops under a `## Stopping point` heading.
 
 The project worker runs `brief_queue.py project-setup URL --revision SHA` after setup. It verifies the input lock, each task's offline receipt and the collector digests of the original artifact inventories. The resulting `handoff.json` names the JDK, immutable revisions and job receipts. If a small inventory was retained only in the collector's patch, the worker reconstructs it and checks its byte count and digest.
 

@@ -246,6 +246,111 @@ class HeldQueue(unittest.TestCase):
         return json.loads(out.getvalue()) if out.getvalue().lstrip().startswith("{") else out.getvalue()
 
 
+TEMPLATE = "# A made-up template\n\n## First text\n\nFirst of {name}: {{brief}}.\n\n## Continue message\n\nGo on, {name}: {{brief}}.\n"
+
+
+class TextsAndKinds(HeldQueue):
+    """A queued brief's texts: given inline with the entry, or the template of the brief's kind (2026-12-02: changing
+    a queued brief's texts took a template file, a commit, a landing and a `set`, and `set` took any name)."""
+
+    def setUp(self):
+        super().setUp()
+        for name in ("aspirational", "aspirational-product"):
+            (self.root / f"llm-dlc/loops/domain-prompt-{name}.md").write_text(TEMPLATE.format(name=name))
+        home = mock.patch.object(brief_queue.Path, "home", return_value=self.root / "home")  # where the texts' files are written
+        home.start()
+        self.addCleanup(home.stop)
+
+    def run_queue(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = brief_queue.main([str(a) for a in args], root=self.root)
+        return code, out.getvalue(), err.getvalue()
+
+    def entry(self, name="waiting"):
+        return next(e for e in brief_queue.read(self.root)["entries"] if e["name"] == name)
+
+    def texts(self, name="waiting"):
+        data = brief_queue.read(self.root)
+        first, cont = brief_queue.prompt_files(self.root, self.entry(name), brief_queue.effective(data, self.entry(name)))
+        return first.read_text(), cont.read_text()
+
+    def test_texts_given_inline_are_kept_with_the_entry_checked_when_set_and_take_the_templates_place(self):
+        self.assertEqual(self.texts(), ("First of aspirational: `b.md`.\n", "Go on, aspirational: `b.md`.\n"))
+        code, out, err = self.run_queue("set", "waiting", "first=Implement {brief}, and say what you left out.", "continue=Go on with {brief}.")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(self.entry()["settings"], {"first": "Implement {brief}, and say what you left out.", "continue": "Go on with {brief}."})
+        self.assertEqual(self.texts(), ("Implement `b.md`, and say what you left out.\n", "Go on with `b.md`.\n"))
+        logged = json.loads((self.root / brief_queue.LOG).read_text().splitlines()[-1])
+        self.assertEqual((logged["action"], logged["settings"]["continue"]), ("set", "Go on with {brief}."))
+        # One text of its own, the other the template's; and KEY= takes a text away again.
+        self.assertEqual(self.run_queue("set", "waiting", "continue=")[0], 0)
+        self.assertEqual((self.entry()["settings"], self.texts()[1]), ({"first": "Implement {brief}, and say what you left out."}, "Go on, aspirational: `b.md`.\n"))
+        # Checked when it is set, and a refused text changes nothing.
+        kept = self.entry()["settings"]
+        for bad, why in (("first=Implement {breif}.", "{breif} is not filled in"),
+                         ("continue=Carry on.", "does not name the brief"),
+                         ("first=" + "Implement {brief}. " * 400, "over the 6,000"),
+                         ("setupFirst=Set up {brief}.", "does not say where the setup is written down"),
+                         ("setupContinue=Go on with {brief} and {recrod}.", "{recrod} is not filled in"),
+                         ("prompt=no-such-template", "no prompt template llm-dlc/loops/domain-prompt-no-such-template.md: the templates here are "
+                                                     "aspirational, aspirational-product"),
+                         ("kind=research", "kind is pull-requests, product or auto")):
+            code, out, err = self.run_queue("set", "waiting", bad)
+            self.assertEqual((code, self.entry()["settings"]), (1, kept), bad)
+            self.assertIn(why, err, bad)
+        (self.root / "llm-dlc/loops/domain-prompt-half.md").write_text("# Half\n\n## First text\n\nOnly this: {brief}.\n")
+        self.assertIn("needs two sections", self.run_queue("set", "waiting", "prompt=half")[2])
+        # A text may name the brief's file itself, and a setup text is filled in with the record too.
+        self.assertEqual(self.run_queue("set", "waiting", "continue=Go on with b.md.", "setupFirst=Set up {brief}; write {record}.")[0], 0)
+        self.assertEqual(self.texts()[1], "Go on with b.md.\n")
+        self.assertEqual(self.run_queue("set", "waiting", "prompt=aspirational-product")[0], 0)  # a template that is there
+
+    def test_a_brief_gets_the_texts_of_its_kind_unless_something_names_others(self):
+        briefs = self.root / "analysis"
+        briefs.mkdir()
+        (briefs / "product-brief.md").write_text("# Make the tool refuse what it cannot read\n\nIt should say why.\n")
+        (briefs / "prs.md").write_text("- https://github.com/made/up/pull/1\n- https://github.com/made/up/pull/2\n")
+        (briefs / "campaign-brief.md").write_text("# A campaign\n\nProve the lists of 2026-11-30, such as https://github.com/made/up/pull/7 in the first.\n")
+        (briefs / "named-brief.md").write_text("---\nqueue.prompt: aspirational\n---\n# Product work that names its texts\n")
+        (briefs / "said-brief.md").write_text("# Product work, said to prove pull requests\n")
+        added = {}
+        for name, more in (("product-brief.md", ()), ("prs.md", ()), ("campaign-brief.md", ()), ("named-brief.md", ()), ("said-brief.md", ("kind=pull-requests",))):
+            code, out, err = self.run_queue("add", briefs / name, *more)
+            self.assertEqual(code, 0, err)
+            added[name] = json.loads(out)["texts"]
+        self.assertEqual(added, {"product-brief.md": {"kind": "product", "prompt": "aspirational-product"},
+                                 "prs.md": {"kind": "pull-requests", "prompt": "aspirational"},
+                                 "campaign-brief.md": {"kind": "pull-requests", "prompt": "aspirational"},
+                                 "named-brief.md": {"kind": "product", "prompt": "aspirational"},
+                                 "said-brief.md": {"kind": "pull-requests", "prompt": "aspirational"}})
+        self.assertEqual(self.texts("product")[0], f"First of aspirational-product: `{brief_queue.shown(briefs / 'product-brief.md')}`.\n")
+        data = brief_queue.read(self.root)
+        # An entry from before kinds were recorded keeps the texts it had, and one that names a template keeps that.
+        self.assertEqual((self.entry().get("settings", {}).get("prompt"), "kind" in self.entry(), brief_queue.effective(data, self.entry())["prompt"]),
+                         (None, False, "aspirational"))
+        self.assertEqual(brief_queue.effective(data, {"settings": {"prompt": "scaffold-first"}, "kind": "product"})["prompt"], "scaffold-first")
+        self.assertEqual(brief_queue.effective(data, {"settings": {}, "generatedBy": "prs"})["prompt"], "project")
+        # A default the user names for the queue is a name too: it stands for every brief that names none.
+        self.assertEqual(self.run_queue("defaults", "prompt=aspirational")[0], 0)
+        self.assertEqual(brief_queue.effective(brief_queue.read(self.root), self.entry("product"))["prompt"], "aspirational")
+        self.assertIn("no prompt template", self.run_queue("defaults", "prompt=no-such-template")[2])
+
+    def test_add_warns_of_a_brief_that_tells_its_agent_to_queue_it(self):
+        briefs = self.root / "analysis"
+        briefs.mkdir()
+        (briefs / "self-brief.md").write_text("---\nqueue.setup: none\n---\n# A brief\n\nFirst run `python3 llm-dlc/tools/brief_queue.py add self-brief.md --first`.\n\n"
+                                              "Then do the work.\n")
+        (briefs / "plain-brief.md").write_text("# A brief\n\nQueue this without a setup phase. The work is in the tooling.\n")
+        code, out, err = self.run_queue("add", briefs / "self-brief.md")
+        self.assertEqual(code, 0, err)  # a warning, for the person who queues: the brief is still theirs to queue
+        self.assertIn("warn: self: the brief tells whoever reads it to queue or start it (line 6: First run `python3 llm-dlc/tools/brief_queue.py add", err)
+        self.assertIn("an agent never queues its own brief", err)
+        self.assertEqual(len(json.loads(out)["warnings"]), 1)
+        code, out, err = self.run_queue("add", briefs / "plain-brief.md")
+        self.assertEqual((code, err, "warnings" in json.loads(out)), (0, "", False))
+
+
 class TheHold(HeldQueue):
     """`hold` lets `next` land what has finished and start nothing; `resume` lets it start again."""
 
@@ -302,7 +407,7 @@ class TheHandover(unittest.TestCase):
         self.setUp_runs()
         loops = self.root / "llm-dlc/loops"
         loops.mkdir(parents=True)
-        for name in ("setup-agent-template.md", "domain-prompt-aspirational.md"):
+        for name in ("setup-agent-template.md", "domain-prompt-aspirational.md", "domain-prompt-aspirational-product.md"):
             shutil.copy(TOOLS.parent / "loops" / name, loops / name)
         # A stand-in sync.py for what a landing asks of it: a merge is committed with its message, adopting logs
         # answers that there is none to take, and the rest (the decisions check, regenerating trace files) has
@@ -381,6 +486,7 @@ class TheHandover(unittest.TestCase):
         self.assertIn("--finished", stopped["next"])
         first = [p for p in self.prompts() if p.startswith("Review")][0]
         self.assertTrue(first.startswith("Review and implement `~/code/scripts/analysis/other.md`."), first[:90])
+        self.assertNotIn("The last few runs have gone quite well", first)  # a product brief: the texts of its kind
         self.assertIn("The brief for this work is `llm-dlc/loops/other.md`.", first)
 
         # 2. Finished: landed, checkpointed, and the next brief's setup run started, in one call.
@@ -509,12 +615,15 @@ class TheHandover(unittest.TestCase):
     @cost("tool")
     def test_a_step_that_fails_is_named_and_the_next_call_carries_on_from_it(self):
         (self.analysis / "thing.md").write_text("# A thing\n")
-        self.data("defaults", "client=claude", "model=claude-fable-5-2", "effort=high", "memory=none", "setup=none",
-                  "prompt=missing")
+        self.data("defaults", "client=claude", "model=claude-fable-5-2", "effort=high", "memory=none", "setup=none")
+        # A template that is not there is refused when it is named (until 2026-12-03 the name was taken, and the
+        # mistake showed when the run was to start). One that goes missing afterwards still fails the step.
+        self.assertIn("no prompt template llm-dlc/loops/domain-prompt-missing.md", self.queue("defaults", "prompt=missing", ok=False)[2])
         self.data("add", self.analysis / "thing.md")
+        (self.root / "llm-dlc/loops/domain-prompt-aspirational-product.md").unlink()
         out = self.data("next")
         self.assertEqual((out["failedAt"], out["brief"]), ("domain-start", "thing"))
-        self.assertIn("no prompt template llm-dlc/loops/domain-prompt-missing.md", out["problem"])
+        self.assertIn("no prompt template llm-dlc/loops/domain-prompt-aspirational-product.md", out["problem"])
         self.assertIn("PROBLEM domain-start", self.queue("list")[1])
         self.data("set", "thing", "prompt=aspirational")
         out = self.data("next")

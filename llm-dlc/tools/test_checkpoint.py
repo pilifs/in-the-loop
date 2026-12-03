@@ -415,9 +415,17 @@ class Checkpoint(Sandbox):
         status, out, err = self.run_review("accept", new_id[:8], "--checkpoint", "@-", "--reason", "made up for this test", person=True)
         self.assertEqual(status, 0, err)
         self.assertEqual(set(sync.load_reviewed()), {new_id})
+        # The decisions in force are the pushed commit's (2026-12-03): the acceptance is in this checkout's files and
+        # not in the commit yet, so a checkpoint of that commit is refused as before, and says which it would take.
+        status, out, err = self.run_checkpoint("--rev", "@-", "--dry-run")
+        self.assertEqual(status, 1, out + err)
+        self.assertIn("1 redaction decision(s) in this checkout's files are not in", err)
+        self.assertIn(new_id[:8], self.run_review("--checkpoint", "@-")[1])  # still what a checkpoint of it is refused for
+        self.commit("Record the acceptance")
         status, out, err = self.run_checkpoint("--rev", "@-", "--dry-run")
         self.assertEqual(status, 0, out + err)
         self.assertIn("dry run", out)
+        self.assertNotIn(new_id[:8], self.run_review("--checkpoint", "@-")[1])
         # The acceptance is for that value alone: a changed value is refused again, and offered as a new finding.
         changed = "gh" + "p_" + "Rt5" * 12
         self.commit("The token changes", {"lib/test_fixture.py": f"TOKEN = '{TOKEN}'\nOTHER = '{changed}'\n"})
@@ -485,6 +493,126 @@ class Checkpoint(Sandbox):
         status, out, _ = self.run_checkpoint("--rev", "@-")
         self.assertEqual(status, 1)
         self.assertIn("no person is recorded as having", out)
+
+
+class Containers(Sandbox):
+    """What a checkpoint opens to read, and what it refuses because nothing could (VF-101 item 8)."""
+
+    def packed(self):
+        import bz2
+        import gzip
+        import lzma
+        import zipfile
+        from compression import zstd
+        secret = f"export GH_TOKEN={TOKEN}\n".encode() + b"padding\n" * 400   # built at run time, never a literal
+        z = io.BytesIO()
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("config/notes.txt", b"nothing here\n")
+            archive.writestr("config/env.sh", secret)
+        jar_in_gz = gzip.compress(z.getvalue())
+        return {"lib/bundle.zip": z.getvalue(), "lib/log.xz": lzma.compress(secret), "lib/log.bz2": bz2.compress(secret),
+                "lib/log.zst": zstd.compress(secret), "lib/nested.zip.gz": jar_in_gz,
+                "lib/wide.txt": secret.decode().encode("utf-16"), "lib/wide-le.txt": secret.decode().encode("utf-16-le")}
+
+    @cost("tool")
+    def test_a_credential_in_a_zip_an_xz_a_zstd_a_bzip2_or_utf16_text_is_refused_as_one_in_plain_text_is(self):
+        develop = self.bootstrapped()
+        files = self.packed()
+        for data in files.values():
+            self.assertNotIn(TOKEN.encode(), data)  # none shows it in the form it is stored in
+        self.commit("Packed files", files)
+        status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, develop), out + err)
+        for path in files:
+            self.assertIn(f"{path}: holds github-token ×1", out)
+        self.assertNotIn(TOKEN, out + err)
+        # The same containers with nothing in them to refuse are opened and pushed.
+        import lzma
+        import zipfile
+        z = io.BytesIO()
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("a/b.txt", b"nothing here\n" * 50)
+        self.jj("abandon", "@-")
+        head = self.commit("Clean packed files", {"lib/bundle.zip": z.getvalue(), "lib/log.xz": lzma.compress(b"nothing\n" * 50),
+                                                  "lib/wide.txt": "nothing here\n".encode("utf-16")})
+        self.assertEqual((self.run_checkpoint("--rev", "@-")[0], self.remote_ref()), (0, head))
+
+    @cost("tool")
+    def test_a_summary_over_its_size_is_refused_at_every_path_its_bytes_are_committed_under(self):
+        """VF-101 item 8: the limit was applied at the one path `git rev-list` names a blob by, so a summary over
+        it passed when the same bytes were also committed under a name listed first."""
+        develop = self.bootstrapped()
+        big = "".join(f"made-up line {n}\n" for n in range(6000)).encode()
+        self.assertGreater(len(big), checkpoint.SUMMARY_MAX)
+        self.commit("A summary and its copy", {"a/copy.txt": big, checkpoint.SUMMARIES + "run/summary.txt": big,
+                                               checkpoint.SUMMARIES + "run/second.txt": big})
+        status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, develop), out + err)
+        for name in ("summary.txt", "second.txt"):
+            self.assertIn(f"{checkpoint.SUMMARIES}run/{name}: is {len(big):,} bytes, over what a publication summary may be", out)
+        self.assertNotIn("a/copy.txt: is", out)
+
+    @cost("tool")
+    def test_a_container_that_cannot_be_opened_is_refused_and_no_acceptance_clears_it(self):
+        import lzma
+        import zipfile
+        develop = self.bootstrapped()
+        z = io.BytesIO()
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("a.txt", b"nothing here\n" * 50)
+        encrypted = bytearray(z.getvalue())
+        at = bytes(encrypted).rindex(b"PK\x01\x02")
+        encrypted[at + 8] |= 1  # the member's flag in the central directory: encrypted, which nothing here reads
+        deep = b"nothing\n"
+        for _ in range(checkpoint.OPENED_DEPTH + 1):
+            deep = lzma.compress(deep)
+        files = {"lib/locked.zip": bytes(encrypted), "lib/cut.xz": lzma.compress(b"nothing\n" * 500)[:-12],
+                 "lib/deep.xz": deep, "lib/other.7z": b"7z\xbc\xaf\x27\x1c" + b"\0" * 40}
+        self.commit("Containers nothing here can read", files)
+        status, out, err = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, develop), out + err)
+        for path in files:
+            self.assertIn(f"{path}: holds container-not-opened ×1", out)
+        self.assertIn("could not be opened to be read", out)
+        status, out, err = self.run_review("--checkpoint", "@-")
+        self.assertEqual(status, 0, err)
+        self.assertIn("0 value(s) new to the remote", out)  # a blob nothing read is fixed, not accepted
+        self.assertIn("4 refusal(s) no acceptance clears", out)
+        # More than is read, in a zip that claims less: what it opens to is what counts.
+        self.jj("abandon", "@-")
+        z = io.BytesIO()
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("zeros", b"0" * 100_000)
+        self.commit("A zip that opens to more than is read", {"lib/large.zip": z.getvalue()})
+        with mock.patch.object(checkpoint, "OPENED_MAX", 50_000):
+            status, out, _ = self.run_checkpoint("--rev", "@-")
+        self.assertEqual((status, self.remote_ref()), (1, develop))
+        self.assertIn("lib/large.zip: holds compressed-beyond-scan ×1", out)
+
+    @cost("tool")
+    def test_a_replace_ref_or_a_graft_stops_a_checkpoint_before_anything_is_read(self):
+        develop = self.bootstrapped()
+        clean = self.commit("A clean file", {"lib/b.txt": "two\n"})
+        leaking = self.commit("A token", {"lib/b.txt": f"token = {TOKEN}\n"})
+        self.jj("abandon", "@-")
+        git = lambda *args: subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, text=True)
+        # The scan would read the clean commit in the leaking one's place, and the push send the leaking one.
+        self.assertEqual(git("replace", leaking, clean).returncode, 0)
+        for rev in (clean, "@-"):
+            status, out, err = self.run_checkpoint("--rev", clean)
+            self.assertEqual((status, self.remote_ref()), (1, develop), out + err)
+            self.assertIn("1 replace ref(s) are in effect", err)
+            self.assertIn("nothing left this machine", err)
+        self.assertEqual(self.run_review("--checkpoint", clean)[0], 1)
+        self.assertEqual(git("replace", "-d", leaking).returncode, 0)
+        grafts = self.root / ".git" / "info" / "grafts"
+        grafts.parent.mkdir(parents=True, exist_ok=True)
+        grafts.write_text(f"{clean}\n")  # the commit shown with no parent: its range is not the one a push sends
+        status, out, err = self.run_checkpoint("--rev", clean, "--dry-run")
+        self.assertEqual(status, 1, out + err)
+        self.assertIn("a graft file is in effect", err)
+        grafts.unlink()
+        self.assertEqual((self.run_checkpoint("--rev", clean)[0], self.remote_ref()), (0, clean))
 
 
 class Reviewed(Sandbox):
@@ -697,13 +825,34 @@ class ReviewedAgain(Sandbox):
 
 
 class Opened(unittest.TestCase):
+    def test_text_in_utf16_or_utf32_is_read_as_its_text_and_ordinary_bytes_are_left_as_they_are(self):
+        text = "a line of text\nand another one\n"
+        for codec in ("utf-16", "utf-16-le", "utf-16-be", "utf-32", "utf-32-le", "utf-32-be"):
+            self.assertIn(text.replace("\n", "").encode()[:14], checkpoint.opened(text.encode(codec)).replace(b"\n", b""), codec)
+        binary = b"\x7fELF\x02\x01" + bytes(range(256)) + "a made-up wide string".encode("utf-16-le") + bytes(range(255, 0, -1))
+        self.assertIn(b"a made-up wide string", checkpoint.opened(binary))  # a wide string inside a binary
+        for plain in (text.encode(), b"\x00\x01\x02\x03" * 64, b"", bytes(range(256)) * 4):
+            self.assertEqual(checkpoint.opened(plain), plain)
+
+    def test_every_stream_of_a_file_and_what_follows_the_last_is_read(self):
+        import bz2
+        import lzma
+        two = lzma.compress(b"first\n") + lzma.compress(b"second\n") + b"after the streams\n"
+        self.assertEqual(checkpoint.opened(two), b"first\n\nsecond\n\nafter the streams\n")
+        self.assertEqual(checkpoint.POLICY, 6)  # the verdicts kept while these were read in their stored form are answers no more
+        self.assertEqual(checkpoint.opened(bz2.compress(b"one\n") + bz2.compress(b"two\n")), b"one\n\ntwo\n")
+        self.assertEqual(checkpoint.opened_or_why(lzma.compress(b"x" * 9000)[:-20]), (None, checkpoint.CLOSED))
+        with mock.patch.object(checkpoint, "OPENED_MAX", 1000):
+            self.assertEqual(checkpoint.opened_or_why(lzma.compress(b"x" * 9000)), (None, checkpoint.UNREAD))
+            self.assertEqual(checkpoint.opened_or_why(lzma.compress(lzma.compress(b"x" * 9000))), (None, checkpoint.UNREAD))
+
     def test_a_member_after_zero_padding_is_opened_as_the_repositorys_own_reader_opens_it(self):
         import gzip
         padded = gzip.compress(b"first\n") + b"\0" * 16 + gzip.compress(b"export GH_TOKEN=" + TOKEN.encode() + b"\n")
         self.assertIn(TOKEN.encode(), gzip.decompress(padded))  # Python's reader, which the tools read a pack with
         self.assertIn(TOKEN.encode(), checkpoint.opened(padded))  # until 2026-12-02: scanned in its compressed form alone
         self.assertEqual(checkpoint.opened(gzip.compress(b"first\n") + b"\0" * 16 + b"tail"), b"first\n\n" + b"\0" * 16 + b"tail")
-        self.assertEqual(checkpoint.POLICY, 5)  # and the verdicts kept from the earlier reading are answers no more
+        self.assertGreaterEqual(checkpoint.POLICY, 5)  # and the verdicts kept from the earlier reading are answers no more
 
     def test_a_gzip_that_breaks_off_gives_what_it_held_up_to_the_byte_that_is_wrong(self):
         import gzip

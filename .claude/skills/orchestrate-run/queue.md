@@ -17,9 +17,30 @@ watcher's place reads `brief_queue.py status` and carries on.
   - an Opus 5.5 setup phase;
   - Codex Astra 6.2 at max effort, continuing the session of the domain run before it;
   - the workspace the domain runs share, and no limit on cycles;
-  - the two "aspirational" texts of `llm-dlc/loops/domain-prompt-aspirational.md`.
+  - the two texts of its kind (`prompt=by-kind`): a brief that proves pull requests (a list of their links, the
+    brief generated from one, a campaign that names them) gets `llm-dlc/loops/domain-prompt-aspirational.md`,
+    and a product brief gets `domain-prompt-aspirational-product.md`, the same without "The last few runs have
+    gone quite well" (the user, 2026-12-02). `add` prints the kind it took the brief for and the texts that
+    gives; `kind=product` or `kind=pull-requests` says so where it took it wrong.
 
   A brief overrides a default with `KEY=VALUE`, or with `queue.KEY: VALUE` lines in a `---` block at its top.
+- **A queued brief's texts** are changed in one step, with the entry: `brief_queue.py set NAME first="..."
+  continue="..."` gives the domain run's two texts inline (`{brief}` stands for the brief's path), and
+  `setupFirst="..." setupContinue="..."` the setup run's (`{brief}` and `{record}`). Each is checked when it is
+  set: it must name the brief, hold no placeholder that is not filled in, and a setup's first text must say where
+  the record goes. One text may be given and the other left to the template; `first=` with nothing after it takes
+  a text away again. `set NAME prompt=X` names a template instead, which must be there with its two sections. An
+  entry that names its texts keeps them, whatever its kind. The texts are still the user's: you set them when
+  the user gives them, and a run's continue message stays theirs to change mid-run.
+- **What a brief says of itself.** Two things to check when you queue one, and to tell whoever writes one:
+  - *It does not commission itself.* A brief is read by the agent that works it, and an agent never queues a
+    brief or starts a run. A line that tells the reader to run `brief_queue.py add` on the brief, or to start a
+    run of it, is for the person who queues it and belongs outside the brief. `add` warns of such a line and
+    queues the brief all the same: take the line out of the user's original, with their word, before its run.
+  - *It states its stopping point*, under a `## Stopping point` heading: what is true when the work is done, in
+    terms someone else can check, and what is explicitly not part of it. The watcher's verdict is weighed
+    against it ([`SKILL.md`](SKILL.md)). A brief without one is not refused, but its run has only the agent's
+    own "done" to go by.
 - **A list of pull requests** is added the same way, by the inbox or `add`. A file whose every line is a GitHub
   pull request's link is taken for one, and `--generate` says so for any other. Its entry is a generation
   (see [`generation.md`](generation.md)):
@@ -56,7 +77,9 @@ watcher's place reads `brief_queue.py status` and carries on.
   and the domain run by [`SKILL.md`](SKILL.md).
 - **A waiting brief makes a plateau a reason to stop.** The user wants runs to go on while they advance. But when
   a brief is waiting and the run has had two cycles in a row with no claim decided, answer `stop`, give that as
-  the reason, and hand over with `next --finished`.
+  the reason, and hand over with `next --finished`. The question itself names what waits (`cycle.waitingBehind`)
+  and the run's stopping point (`cycle.stoppingPoint`): a run past its stopping point, with briefs behind it,
+  stops.
 - **When a client refuses a session** (Codex's cybersecurity filter, say), start the brief's domain run again by
   hand:
   - use a new name and a new session, with the queue's prompt files (`~/.cache/in-the-loop/prompts/NAME-*.txt`);

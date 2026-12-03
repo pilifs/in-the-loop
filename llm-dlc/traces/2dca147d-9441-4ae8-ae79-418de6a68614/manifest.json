@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "2dca147d-9441-4ae8-ae79-418de6a68614",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md. This capability is critical to remove a major process bottleneck that will enable us to accelerate future product",
   "client": {
@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T19:26:14.933Z",
-  "duration_seconds": 26444,
+  "ended": "2026-12-03T05:19:30.394Z",
+  "duration_seconds": 62039,
   "stats": {
-    "turns": 25,
-    "api_calls": 782,
-    "tool_calls": 841,
-    "tool_errors": 8,
-    "compactions": 5,
-    "peak_context_tokens": 566922,
+    "turns": 36,
+    "api_calls": 1145,
+    "tool_calls": 1224,
+    "tool_errors": 11,
+    "compactions": 7,
+    "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 1580,
-      "output_tokens": 1244001,
-      "cache_read_input_tokens": 258866675,
-      "cache_creation_input_tokens": 2698490
+      "input_tokens": 2322,
+      "output_tokens": 1682303,
+      "cache_read_input_tokens": 382242320,
+      "cache_creation_input_tokens": 3914413
     }
   },
   "tools": {
-    "Bash": 694,
-    "Read": 92,
-    "Write": 27,
-    "Edit": 16,
+    "Bash": 1027,
+    "Read": 118,
+    "Write": 47,
+    "Edit": 20,
     "Agent": 7,
     "ToolSearch": 3,
     "TaskStop": 2
@@ -40,6 +40,7 @@
   "files_touched": [
     "ARCHITECTURE.md",
     "CLAUDE.md",
+    "jobs/test_view.py",
     "llm-dlc/README.md",
     "llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md",
     "llm-dlc/operating-notes.md",
@@ -53,6 +54,8 @@
     "llm-dlc/tools/test_promotion.py",
     "llm-dlc/tools/test_rehearsal.py",
     "llm-dlc/tools/test_review.py",
+    "llm-dlc/tools/test_single_run.py",
+    "llm-dlc/tools/test_workspaces.py",
     "llm-dlc/tools/transfers.py",
     "verification/findings.md",
     "~/.cache/in-the-loop/promotion-design/patch_c4_decisions2.py",
@@ -72,6 +75,26 @@
     "~/.cache/in-the-loop/promotion-design/patch_rehearsal_withheld.py",
     "~/.cache/in-the-loop/promotion-design/patch_unblocked_cut.py",
     "~/.cache/in-the-loop/promotion-design/patch_watermark.py",
+    "~/.cache/in-the-loop/workflow-integrity/commit-1.sh",
+    "~/.cache/in-the-loop/workflow-integrity/commit-3.sh",
+    "~/.cache/in-the-loop/workflow-integrity/commit-4.sh",
+    "~/.cache/in-the-loop/workflow-integrity/commit-5.sh",
+    "~/.cache/in-the-loop/workflow-integrity/docs2.py",
+    "~/.cache/in-the-loop/workflow-integrity/docs3.py",
+    "~/.cache/in-the-loop/workflow-integrity/docs4.py",
+    "~/.cache/in-the-loop/workflow-integrity/docs5.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_regen.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_s3.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_s4_loop.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_s4_pipeline.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_s4_queue.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_test_s3.py",
+    "~/.cache/in-the-loop/workflow-integrity/patch_test_s4.py",
+    "~/.cache/in-the-loop/workflow-integrity/replay-env.sh",
+    "~/.cache/in-the-loop/workflow-integrity/replay-setup.sh",
+    "~/.cache/in-the-loop/workflow-integrity/replay-steps.sh",
+    "~/.cache/in-the-loop/workflow-integrity/replay-uploader.sh",
+    "~/.cache/in-the-loop/workflow-integrity/results-page.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/promotion-design-run.md"
   ],
   "context_windows": [
@@ -148,24 +171,52 @@
     {
       "index": 5,
       "started": "2026-12-02T19:23:05.991Z",
-      "ended": "2026-12-02T19:26:14.933Z",
-      "turns": 4,
-      "api_calls": 10,
+      "ended": "2026-12-03T03:53:58.446Z",
+      "turns": 5,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 20,
-        "output_tokens": 16316,
-        "cache_read_input_tokens": 876787,
-        "cache_creation_input_tokens": 109489
+        "input_tokens": 288,
+        "output_tokens": 176280,
+        "cache_read_input_tokens": 49110235,
+        "cache_creation_input_tokens": 656844
       },
-      "peak_context_tokens": 124727
+      "peak_context_tokens": 559194
+    },
+    {
+      "index": 6,
+      "started": "2026-12-03T03:56:01.923Z",
+      "ended": "2026-12-03T05:05:55.911Z",
+      "turns": 8,
+      "api_calls": 194,
+      "usage": {
+        "input_tokens": 402,
+        "output_tokens": 249958,
+        "cache_read_input_tokens": 71667016,
+        "cache_creation_input_tokens": 555233
+      },
+      "peak_context_tokens": 567072
+    },
+    {
+      "index": 7,
+      "started": "2026-12-03T05:07:53.023Z",
+      "ended": "2026-12-03T05:19:30.394Z",
+      "turns": 2,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 28380,
+        "cache_read_input_tokens": 3475181,
+        "cache_creation_input_tokens": 113335
+      },
+      "peak_context_tokens": 128613
     }
   ],
   "log": {
-    "sha256": "bafcd907a260ebb84fc396d0cf735c99dcddb8c09e89bbffd53e1c77e2b0d9a1",
-    "bytes": 22090727,
-    "lines": 8034,
-    "gzip_bytes": 3839617,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/bafcd907a260ebb84fc396d0cf735c99dcddb8c09e89bbffd53e1c77e2b0d9a1.jsonl.gz"
+    "sha256": "203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68",
+    "bytes": 30980508,
+    "lines": 11419,
+    "gzip_bytes": 5270737,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68.jsonl.gz"
   },
   "subagents": [
     {
@@ -550,6 +601,46 @@
       "summary": "Pin Tika #3543 beside the ten replayed intake pairs for the classification brief (verification pending)",
       "body": "The setup phase of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md uses the request of the 30 November intake, whose ten pairs the brief replays and whose 18 task receipts still match, and adds Tika #3543 at the landed pair 339693b6 -> 5992a150 as an eleventh case. Pin job 20261201-170000-java-pr-intake-2026-pin-c331d241 (batch java-pr-intake-2026-11-30-pin) clones github.com/apache/tika into a new mirror and re-pins the batch. Judgments J20-J26 record what is reused and why; checked with setup.py check, which plans all 18 existing tasks to existing receipts.",
       "log_sha256": "bafcd907a260ebb84fc396d0cf735c99dcddb8c09e89bbffd53e1c77e2b0d9a1"
+    },
+    {
+      "change_id": "otvzxyzqssturoxmrlnptmzmosxrrrpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind a commit to the session that makes it, wherever its transcript is",
+      "body": "Section 1 of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md, four gaps in how a commit is tied to its session, each with a test that fails on the code before.\n\nA commit from a second workspace carried no trace line of the session making it: a sync read only the checkout's own project folder, so a session started in one workspace and committing from another (the advisor's, 2026-12-02) left commits without its line, and check said nothing. sync.py commit now syncs the running session (CLAUDE_CODE_SESSION_ID or CODEX_THREAD_ID) from wherever its transcript is on the machine, writes that session's manifest alone, and renders no other session. The command and the commit hook record which session made which change (commits-made.jsonl in the state folder the workspaces share), and check warns of a change of the line that a session is on record as having made and that carries no line of it, with the command that stamps it; once a checkpoint has published the change it is a note.\n\nOne session's manifest written from two workspaces conflicted at every landing. sync.py regenerate now merges it as a union (trace_publication.union): what is derived from the log is the later snapshot's, the commits are both sides', the logs are every one the result still refers to, and a withdrawal on either side stands. Only a real disagreement about one log is left in conflict.\n\nA log missing locally was an error until someone ran adopt-logs. check, and so the check after a commit, now asks the private archive by the digest, then the other workspaces, then the store (the places adopt-logs asks, factored out as LogSources) before it calls a log neither stored nor uploaded, and notes where it took it from.\n\nA bump of the redaction policy rewrote every manifest inside the next feature commit (455 of them on 2026-12-02). A manifest now keeps the version its current log was made under while that log is unchanged, so a bump that changes no log rewrites no manifest.\n\nVerified: seven new tests (test_performance.py RunningSession and PolicyVersion; test_workspaces.py ManifestUnion, the union at a real jj merge, the check that takes a sealed log from the archive, the warning for a recorded commit without its line). The tests chosen from the change passed, 40 of 40 files (test_costs.py run --changed). The specification, ARCHITECTURE.md and the operating notes say the same.",
+      "log_sha256": "5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363"
+    },
+    {
+      "change_id": "uoyuymsznxqrmxlyqqlmnqzozqtslmlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read commits' trees one file at a time, and once for good",
+      "body": "The check after the previous commit of this run was killed in the run's 20 GB of memory, and again alone under 14 GB: the commit stood and its check never finished. check_trailers reads, for every commit with a trace line, the manifest in that commit's tree, and tree_files held git's whole answer in memory and again in the slices taken from it. A session's manifest grows with each of its commits, this repository has 3,818 traced commits, and the record of what was read (TrailerCursor) was kept by the digest of the tools, so every commit that changed sync.py, metrics.py or codex_rollout.py read all of them again. That was the 211 s of each such commit on 2026-12-02 and is now more memory than a run has: any agent that changes sync.py would have met it.\n\ntree_files now reads git's answers one at a time and, with reduce, keeps of each file only what the caller asks (check_trailers keeps the log a manifest names; listed_elsewhere the logs it lists). The cursor is kept by the checkout and a version of the record (CURSOR_VERSION), not by the tools' digest, so a change to the tools reads no published commit again.\n\nMeasured on this repository with the cursor empty: the same check reads all 3,818 traced commits in 22 s and peaks at 779 MiB (it was over 14 GB), and reports 0 errors. Verified by test_performance.py (tree_files reduced as read gives the same as whole) and test_workspaces.py (a change of the tools leaves the published commits read); the tests chosen from the working copy passed in 37 of 38 files, and the one that failed, test_checkpoint.py, fails on a change to checkpoint.py that is not in this commit and is the next one's. The specification's Local caches section describes the cursor.",
+      "log_sha256": "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230"
+    },
+    {
+      "change_id": "lnuqzoslrropwrployzynnmpqpkxkknt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse what a checkpoint cannot read; let archive records be withdrawn",
+      "body": "Sections 2 and 3 of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md: what a checkpoint does not see (VF-101 items 6, 8, 9, 10 and 11c) and the private archive's hygiene (a person's withdrawal, tests kept out of the machine's archive, the uploader's code and environment, VF-101 items 4 and the second half of 5). Each item has a test that fails on the code before, and VF-101 is updated item by item with what is fixed and what is left.\n\nA checkpoint now applies the redaction decisions of the commit it pushes, not of the checkout it is asked from, and review --checkpoint lists and accepts against the same. It opens zip, xz, zstd and bzip2 (nested, within the 512 MiB it opens) and reads UTF-16 text, and refuses what it cannot open (an encrypted zip, a 7z), which no acceptance clears. A replace ref or a graft stops it before anything is read. A summary is held to its size at every path its bytes are committed under. Its policy version is 6, so verdicts kept under 5 are read again.\n\nA log's name is worked out from its file a piece at a time in stored_digest, _from_workspace and judge_sealed. The check cache knows a file by its change time too, so bytes rewritten in place under their old time are read again. Each row of the detection store carries an HMAC of its content under the key in the state folder, and a row whose check does not hold is content never scanned; a masked value of four characters or fewer shows none of them. That stops an accident and a tool without the key, not a process of the same user that reads the key, and the pages say so. The wrangler fallback asks the bucket before it puts and never writes over an object; the test that relied on the replacement now models the bucket and what the CDN serves apart.\n\nIn the archive nothing is deleted, and what nobody should read is marked. artifacts.py withdraw marks named occurrences as withdrawn: out of the upload queue, out of list, refused by fetch, here at once and elsewhere once the uploader has published the mark. It is a person's command, refused from an agent's session, where --dry-run looks. A redacted log is closed to readers when it is withdrawn from publication, or when a later check's rules refuse it (until they pass it again): the recording of either fact tells the archive, and log_from_archive hands out no closed log, so no adoption or landing takes one. Readers elsewhere find a log's marks by name, with no listing. What a mark does not do is remove bytes the store already holds: that stays a person's, in the bucket.\n\nUnder a test harness (a test_*.py file, python -m unittest, pytest, and what they start) capture does nothing unless the test named an archive of its own, and no slot of the host's transfer budget is taken unless it named a budget: a made-up test file run three ways seals nothing where the same code as a tool does. The uploader of the machine's own archive is started as the default checkout's code under the host's environment, records its code's digest, hands over to the landed code between two passes, and is a case in transfers.py attention while it runs other code. The canary's probes and tool_time.py --fetch are admitted by the budget and measured.\n\nVerified: 23 new tests, and existing ones extended, in test_checkpoint.py, test_detections.py, test_performance.py, test_workspaces.py, test_artifacts.py and test_tool_time.py. The tests chosen from the change passed in 50 of 51 files (test_costs.py run --changed); the one that failed, jobs/test_script_inventory.py, fails on the line before this change too: four scripts another line added under verification/ have no row in the inventory. The specification, ARCHITECTURE.md, CLAUDE.md and the operating notes say the same as the code.",
+      "log_sha256": "8cf2da4875f25ca9c10f796d71bfab2a740f8b770a628fb3467f39d308c3a274"
+    },
+    {
+      "change_id": "rmoylptmxoyunpzzwprxwswqumksstmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give a run its stopping point, and a queued brief the texts of its kind",
+      "body": "Section 4 of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md: how a loop ends a cycle, what the watcher's verdict is weighed against, and how a queued brief gets its texts. Each item has a test that fails on the code before.\n\nA client error after a finished turn no longer stops the loop as a failed turn. When the cycle committed and the last thing in the turn is the agent's own closing message, feature-loop.sh records the client's error and puts the cycle to the watcher as any other (on 2026-12-03 a cycle that had committed and written its summary ended the loop when Codex reported a model at capacity, and the session was started again). The question carries the error, and the report is the agent's message, not the client's. An error that comes while a call is still out, or with no commit, is a failed turn as before.\n\nThe watcher's question now carries what the verdict is weighed against: the stopping point the run's brief or its results page states under a Stopping point heading (the results page first: it is the later word), and the briefs queued behind the run. The run skill says to judge a report against the stopping point and not against the agent's list of what is not built, and to weigh further cycles against the briefs that wait.\n\nbrief_queue.py set NAME first=... continue=... keeps a brief's two texts with its entry (setupFirst and setupContinue for its setup run), each checked when it is set: it names the brief, holds no placeholder that is not filled in, and a setup's first text says where the record goes. set NAME prompt=X now refuses a template that is not there. With nothing named, a brief gets the texts of its kind: the aspirational texts for a brief that proves pull requests (a list of them, the brief generated from one, a campaign that names them), and the aspirational-product texts, without the sentence about the last runs, for a product brief; add prints the kind it took the brief for. An entry that names its texts, and one queued before kinds were recorded, keep what they had. add warns of a brief whose text tells its reader to queue or start it.\n\npipeline.py view gives each job its submittedAt beside its id, status adds when a job was submitted to the line of one whose id is of another day, and report says it for every job: an id is stable, so a job made again from an earlier request keeps that request's date.\n\nVerified: test_brief_queue.py (class TextsAndKinds, three tests), test_single_run.py (the client error after a closing message, with two new modes of the Codex stand-in; the stopping point and what waits behind a run), jobs/test_view.py (the submission time). The tests chosen from the change (test_costs.py run --changed) passed in 93 of 96 files. Two of the three failures were this change's: the report's line for a passed job no longer ended as verification/test_pipeline.py reads it, and single_run.py setup took any text of its own where it used to refuse them. The line keeps its shape with the submission after it, and a setup run's own text must name the brief and the record; both files, test_brief_queue.py and jobs/test_view.py pass when run again. The third, jobs/test_script_inventory.py, fails on the line before this run (VF-097 item 8). The run skill's pages, llm-dlc/README.md, jobs/README.md, project-proof.md and ARCHITECTURE.md say the same.",
+      "log_sha256": "7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12"
+    },
+    {
+      "change_id": "twtpxlyopxzwrqotrxqxzkykuvkqsztk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land a line whose session committed on both sides; the run's results",
+      "body": "The acceptance replays of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md, run in a throwaway repository with stand-ins for the remote, the archive, its store and the state folder, found three defects the tests of the four sections had not. Each is fixed here with a test that fails on the code before, and the results page records the six replays as they then went.\n\nA landing read jj's list of conflicts wrongly. jj 0.47 pads the path column only up to 35 characters, and landing.py expected at least two spaces after a path, so any longer path (every trace file's) made the landing fail with an unrecognized listing before anything was regenerated. landing.listed_conflicts reads a line as sync.py does, and a listing is unrecognized only when a line is not understood.\n\nA session's first commit on two lines left its summary.md and metrics.json in conflict. A commit writes the two only for a session that has none, so when a session committed in a second workspace while the default checkout committed for it too, both lines wrote them, from two snapshots. sync.py regenerate united the manifest (the first commit of this run) and then refused for the other two, and the landing was taken back. It now renders them again from the merged manifest and its current log, taking the log as adopt-logs takes it when it is not stored here. A session whose log has no verified copy keeps the two in conflict, and the refusal names the log: a summary of some other log is not written in its place.\n\nAn upload pass ended on the first error the system raised (a store folder that cannot be written): only the store's own errors were caught, and the uploader that stays died of it. Such an error now fails the one record, which backs off as any other.\n\nllm-dlc/loops/in-the-loop-workflow-integrity-brief-results.md is the run's results page: its stopping point (reached, with the withdrawal of the made-up archive records left to the user, as the brief has it), what was built for each item and the test that shows it, the six replays with their output, what is the user's to do, and what is left. The operating notes gain the rule that a run's results page states its stopping point, and what a landing does with one session's files from two lines; the specification and ARCHITECTURE.md say what regenerate renders.\n\nVerified: test_landing.py (class ConflictListing, two tests), test_workspaces.py (a session both lines rendered is rendered again from the united manifest, and not when its log has no copy), test_artifacts.py (a store that fails as the system does fails one record and not the pass). The second replay, which had failed twice, then passed: the landing merged, no conflict was left, the second workspace's log was taken with no adopt-logs by hand, and the check reported 0 errors. The tests chosen from the change passed, 89 of 89 files (test_costs.py run --changed); jobs/test_script_inventory.py, which fails on the line before this run (VF-097 item 8), was not among them this time and is unchanged.",
+      "log_sha256": "203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68"
     }
   ],
   "logs": {
@@ -575,6 +666,12 @@
       "bytes": 11646164,
       "lines": 4031,
       "gzip_bytes": 2044176,
+      "url": null
+    },
+    "203e8c8e43f494d5e067afde2060c7a2762a00ba501959527ec24b34e84c7b68": {
+      "bytes": 30980508,
+      "lines": 11419,
+      "gzip_bytes": 5270737,
       "url": null
     },
     "2e351ee28c7fc9c12b4e3dc489a331db711bc486ccb427007f5359322432c632": {
@@ -607,10 +704,22 @@
       "gzip_bytes": 3320645,
       "url": null
     },
+    "5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363": {
+      "bytes": 24266542,
+      "lines": 8850,
+      "gzip_bytes": 4180657,
+      "url": null
+    },
     "60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627": {
       "bytes": 1190165,
       "lines": 230,
       "gzip_bytes": 276511,
+      "url": null
+    },
+    "7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12": {
+      "bytes": 29463618,
+      "lines": 10898,
+      "gzip_bytes": 4968444,
       "url": null
     },
     "7ee6d0f869c3b55b620cca6735902459f3f9cff470348478b1358508a9f3e076": {
@@ -629,6 +738,12 @@
       "bytes": 16443293,
       "lines": 6069,
       "gzip_bytes": 2809339,
+      "url": null
+    },
+    "8cf2da4875f25ca9c10f796d71bfab2a740f8b770a628fb3467f39d308c3a274": {
+      "bytes": 28420246,
+      "lines": 10309,
+      "gzip_bytes": 4848147,
       "url": null
     },
     "8df29c4f9bab73659481b65eea8663d52e45c53639920e898cf79f8a85aaba6f": {
@@ -665,6 +780,12 @@
       "bytes": 1950399,
       "lines": 517,
       "gzip_bytes": 409277,
+      "url": null
+    },
+    "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230": {
+      "bytes": 25158457,
+      "lines": 9251,
+      "gzip_bytes": 4305711,
       "url": null
     },
     "b100c2c737424206d9bb3bae537d4e38ad91b9a50802df445f5a17a038df91a9": {

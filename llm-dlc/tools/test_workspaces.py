@@ -24,6 +24,63 @@ PRICING = sync.PRICING  # the real price list, read only
 README = f"# Made-up repo\n\nIntro line.\n\n{sync.INDEX_BEGIN}\n{sync.INDEX_END}\n\nClosing line.\n"
 
 
+class ManifestUnion(unittest.TestCase):
+    """trace_publication.union: two snapshots of one session's manifest as one, or a refusal."""
+
+    def manifest(self, log, ended, commits=(), logs=None, **more):
+        entry = lambda sha: {"bytes": 10, "lines": 1, "gzip_bytes": 5, "url": None}
+        return {"schema": sync.SCHEMA, "session_id": "s", "status": "open", "title": f"as of {ended}", "ended": ended,
+                "log": {"sha256": log}, "subagents": [],
+                "commits": [{"change_id": change, "commit_id": None, "immutable": False, "summary": change, "body": "", "log_sha256": sha}
+                            for change, sha in commits],
+                "logs": {sha: entry(sha) for sha in {log, *(sha for _, sha in commits)}} | (logs or {}),
+                "redaction_policy": 9, **more}
+
+    def test_the_later_snapshot_stands_with_both_sides_commits_and_only_the_logs_still_referred_to(self):
+        import trace_publication
+        a, b, c, d = ("a" * 64, "b" * 64, "c" * 64, "d" * 64)
+        earlier = self.manifest(b, "2026-01-01T02:00:00Z", [("k1", a), ("k2", b)], status="ended")
+        later = self.manifest(d, "2026-01-01T03:00:00Z", [("k1", a), ("k3", c)], redaction_policy=8,
+                              subagents=[{"agent": "x", "log": {"sha256": "e" * 64}}], logs={"e" * 64: {"bytes": 1}})
+        for left, right in ((earlier, later), (later, earlier)):  # whichever side the merge calls the first
+            m = trace_publication.union(left, right)
+            self.assertEqual((m["log"]["sha256"], m["title"], m["status"]), (d, "as of 2026-01-01T03:00:00Z", "open"))
+            self.assertEqual([c_["change_id"] for c_ in m["commits"]], ["k1", "k2", "k3"])
+            self.assertEqual(sorted(m["logs"]), [a, b, c, d, "e" * 64])
+            self.assertEqual(m["redaction_policy"], 9)
+        # The earlier side's current log, which no commit names, is not listed: nothing here stores it.
+        loose = self.manifest(b, "2026-01-01T02:00:00Z", [("k1", a)])
+        self.assertEqual(sorted(trace_publication.union(loose, later)["logs"]), [a, c, d, "e" * 64])
+        # A change one side saw published is the published entry; a withdrawal on either side stands.
+        published = json.loads(json.dumps(earlier))
+        published["commits"][0].update(immutable=True, commit_id="f" * 40)
+        published["logs"][a] = {"bytes": 10, "lines": 1, "gzip_bytes": 5, "url": None, "withdrawn": "a made-up reason"}
+        addressed = json.loads(json.dumps(later))
+        addressed["logs"][a]["url"] = "https://cdn.example.invalid/a"
+        m = trace_publication.union(addressed, published)
+        self.assertEqual((m["commits"][0]["commit_id"], m["logs"][a].get("withdrawn"), m["logs"][a]["url"]), ("f" * 40, "a made-up reason", None))
+        # One side knows a log's address and the other does not yet: the address is kept.
+        self.assertEqual(trace_publication.union(addressed, earlier)["logs"][a]["url"], "https://cdn.example.invalid/a")
+
+    def test_a_real_disagreement_is_refused(self):
+        import trace_publication
+        a, b = "a" * 64, "b" * 64
+        one = self.manifest(b, "2026-01-01T02:00:00Z", [("k1", a)])
+        resized = json.loads(json.dumps(one))
+        resized.update(log={"sha256": "c" * 64}, ended="2026-01-01T03:00:00Z")
+        resized["logs"]["c" * 64] = resized["logs"][b]
+        resized["logs"][a] = {**resized["logs"][a], "bytes": 11}
+        self.assertIsNone(trace_publication.union(one, resized), "one log, two sizes")
+        self.assertIsNone(trace_publication.union(one, {**one, "title": "told another way"}), "one current log, two descriptions")
+        self.assertIsNone(trace_publication.union(one, {**one, "session_id": "another"}))
+        other_log = json.loads(json.dumps(one))
+        other_log["log"] = {"sha256": "c" * 64}
+        other_log["logs"]["c" * 64] = other_log["logs"].pop(b)
+        self.assertIsNone(trace_publication.union(one, other_log), "two current logs of the same moment")
+        self.assertIsNone(trace_publication.union(one, {"session_id": "s", "schema": sync.SCHEMA, "log": "not a manifest"}))
+        self.assertEqual(trace_publication.union(one, json.loads(json.dumps(one))), one)
+
+
 @unittest.skipUnless(shutil.which("jj"), "needs jj")
 class Workspaces(unittest.TestCase):
     def setUp(self):
@@ -124,6 +181,31 @@ class Workspaces(unittest.TestCase):
             errors, _ = sync.check_trailers(sync.all_manifests())
             self.assertEqual(errors, [])
 
+    def test_a_commit_a_session_is_on_record_as_making_warns_while_it_carries_no_line_of_it(self):
+        with self.at(self.a):
+            self.add_session("session-a", "a" * 64, "Made-up A")
+            bare = self.commit("Made by a session whose transcript nothing found")
+            sync.note_commit_made(bare, "session-elsewhere")
+            traced = self.traced("A's change", "session-a", "a" * 64)
+            sync.note_commit_made(traced, "session-a")
+            sync.note_commit_made(traced, None)  # a person at a terminal: nothing to bind
+            warnings, notes = sync.unbound_commits()
+            self.assertEqual(len(warnings), 1, warnings)
+            self.assertIn(f"change {bare[:12]} (Made by a session whose transcript nothing found): made by session "
+                          "session-elsewhere and carries no trace line of it", warnings[0])
+            self.assertIn("sync.py sync session-elsewhere", warnings[0])
+            self.assertEqual(notes, [])
+            self.run_jj("config", "set", "--repo", 'revset-aliases."immutable_heads()"', traced)
+            warnings, notes = sync.unbound_commits()  # published by a checkpoint: it can only be said
+            self.assertEqual((warnings, len(notes)), ([], 1))
+            self.assertIn("published without a trace line of it", notes[0])
+            self.run_jj("bookmark", "create", "main", "-r", traced)  # on main: a promotion's record covers it
+            self.run_jj("config", "set", "--repo", 'revset-aliases."trunk()"', "main")
+            self.assertEqual(sync.unbound_commits(), ([], []))
+            rows = [json.loads(line) for line in (sync.STATE / sync.COMMITS_MADE).read_text().splitlines()]
+            self.assertEqual([(r["change"], r["session"], r["workspace"]) for r in rows],
+                             [(bare, "session-elsewhere", "a"), (traced, "session-a", "a")])
+
     def test_a_trailer_in_this_history_is_still_checked(self):
         self.two_lines()
         with self.at(self.a):
@@ -144,6 +226,12 @@ class Workspaces(unittest.TestCase):
             before = counts()
             self.assertEqual(sync.check_trailers(sync.all_manifests()), ([], []))
             self.assertEqual(tuple(b - a for a, b in zip(before, counts())), (1, 1))  # only the mutable one read again
+            # A change to the tools does not make the published commits unread: until 2026-12-03 the record was kept
+            # by the tools' digest, and each commit that changed sync.py read the whole traced history again.
+            with mock.patch.object(sync, "_tools_digest", "another version of the tools"):
+                before = counts()
+                self.assertEqual(sync.check_trailers(sync.all_manifests()), ([], []))
+                self.assertEqual(tuple(b - a for a, b in zip(before, counts())), (1, 1))
             # The manifests change under a commit that is not read again: it is judged against them as they are now.
             m = sync.load_manifest("session-a")
             sync.manifest_path("session-a").write_text(json.dumps({**m, "logs": {}}))
@@ -253,6 +341,73 @@ class Workspaces(unittest.TestCase):
                 self.assertEqual(sync.seal_logs("session-b", m, own, redact), 0)
             self.assertEqual(sync.seal_logs("session-b", m, own, redact), 1)  # judged, at the next commit
 
+    def test_a_sealed_log_the_rules_later_refuse_or_a_person_withdraws_is_no_longer_handed_out(self):
+        """VF-101 item 10: a log sealed in the ordinary class stayed readable there, by any agent and by every
+        adoption, when a later check's rules refused it or it was withdrawn from publication."""
+        import artifacts
+        import promotion
+        data = b'{"made": "up", "and": "sound when it was sealed"}\n' * 30
+        with self.at(self.a), mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            sha = self.stored_log("session-b", data)
+            own = Path.home() / ".claude" / "projects" / "made-up-project" / "session.jsonl"
+            self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b"), own, sync.Redactor()), 1)
+            take = lambda name: artifacts.log_from_archive(sha, self.base_dir / "taken" / name, remote=False)
+            self.assertEqual(take("a.gz"), "spool")
+            # A later check reads it under rules that would still change it, and records that.
+            promotion.record_decisions(sync, {("session-b", sha): "refused"}, "made-up-later-rules")
+            self.assertEqual(take("b.gz"), None)
+            sources = sync.LogSources(remote=False)
+            sync.log_path("session-b", sha).unlink()
+            self.assertIsNone(sources.take(sha, sync.log_path("session-b", sha)))  # an adoption finds nothing to take
+            # The rules pass it again (a person's decision arrived): it is there as before.
+            promotion.record_decisions(sync, {("session-b", sha): "eligible"}, "made-up-later-rules")
+            self.assertEqual(take("c.gz"), "spool")
+            # Withdrawn from publication: closed for good.
+            promotion.record_publication(sync, "session-b", sha, "withdrawn", reason="made up: a person withdrew it")
+            promotion.record_decisions(sync, {("session-b", sha): "refused"}, "made-up-third-rules")
+            promotion.record_decisions(sync, {("session-b", sha): "eligible"}, "made-up-third-rules")
+            self.assertEqual(take("d.gz"), None)
+
+    def test_a_log_is_named_from_its_file_a_piece_at_a_time_and_never_whole_in_memory(self):
+        """VF-101 item 8: an adoption's look at a log, a log taken from another workspace and a log judged as it is
+        sealed each decompressed the whole log to name it, hundreds of megabytes for a long session's. The name is now
+        worked out a piece at a time, and a log is whole in memory only when it is scanned."""
+        import gzip
+        import hashlib
+        import redactor
+        data = b'{"made": "up", "and": "long enough to be read in more than one piece"}\n' * 40000  # 2.8 MB
+        whole = mock.Mock(side_effect=AssertionError("a log was decompressed whole"))
+        with self.at(self.a):
+            sha = self.stored_log("session-b", data)
+            path = sync.log_path("session-b", sha)
+            redact = sync.Redactor()
+            first = sync.judge_sealed("session-b", [(sha, path)], redact)  # scanned once, for which it is read
+            self.assertEqual(first, {("session-b", sha): "eligible"})
+            elsewhere = self.base_dir / "elsewhere"
+            copy = elsewhere / path.relative_to(sync.REPO)
+            copy.parent.mkdir(parents=True)
+            copy.write_bytes(path.read_bytes())
+            wrong = self.base_dir / "wrong" / path.relative_to(sync.REPO)
+            wrong.parent.mkdir(parents=True)
+            wrong.write_bytes(gzip.compress(b"not the log of this name\n"))
+            with mock.patch.object(gzip, "decompress", whole), mock.patch.object(sync, "decompress", whole), \
+                    mock.patch.object(redactor, "decompress", whole):
+                self.assertEqual(redactor.gz_digest(path), (sha, len(data)))
+                checks = sync.CheckCache(redact, path=None)
+                self.assertEqual(sync.stored_digest(checks, path), sha)
+                self.assertEqual(sync.stored_digest(checks, path), sha)  # and by its stat the second time
+                self.assertEqual(sync.stored_digest(checks, wrong), hashlib.sha256(b"not the log of this name\n").hexdigest())
+                self.assertIsNone(sync.stored_digest(checks, path.with_name("no-such-log.jsonl.gz")))
+                path.unlink()
+                self.assertEqual(sync._from_workspace([self.base_dir / "wrong", elsewhere], path, sha), str(elsewhere))
+                self.assertEqual((redactor.gz_digest(path)[0], [p.name for p in path.parent.iterdir()]), (sha, [path.name]))
+                # Judged again (the next commit, a check): the scan is found by the digest, and the log is not read whole.
+                self.assertEqual(sync.judge_sealed("session-b", [(sha, path)], redact), first)
+            broken = path.with_name("broken.jsonl.gz")
+            broken.write_bytes(path.read_bytes()[:200])
+            self.assertEqual(sync.stored_digest(sync.CheckCache(redact, path=None), broken), "unreadable")
+
     def test_a_manifest_key_that_is_no_digest_touches_no_file_and_a_log_that_cannot_be_read_is_left_where_it_is(self):
         import gzip
         with self.at(self.a):
@@ -278,13 +433,13 @@ class Workspaces(unittest.TestCase):
             self.assertEqual((code, result["counts"]["damaged"], path.exists()), (1, 1, False))
             path.with_name(path.name + ".damaged").unlink()
             path.write_bytes(sound)
-            real = sync.CheckCache.snapshot
+            real = sync.CheckCache.digest
 
             def denied(checks, p, *args, **kwargs):
                 if p == path:
                     raise PermissionError(13, "made up: not just now")
                 return real(checks, p, *args, **kwargs)
-            with mock.patch.object(sync.CheckCache, "snapshot", denied):
+            with mock.patch.object(sync.CheckCache, "digest", denied):
                 code, result, _ = self.adopt("--local")
             self.assertEqual((code, result["counts"]["damaged"], path.read_bytes()), (1, 0, sound))
             self.assertIn("could not be read: it was left as it is", " ".join(result["problems"]))
@@ -362,6 +517,40 @@ class Workspaces(unittest.TestCase):
                 code, result, _ = self.adopt()
             self.assertEqual([r["from"] for r in result["logs"] if r["state"] == "adopted"], ["the private archive's store"])
             self.assertEqual(gzip.decompress(sync.log_path("session-b", sha).read_bytes()), data)
+
+    def test_check_takes_a_log_another_line_sealed_from_the_archive_before_calling_it_missing(self):
+        # 2026-12-02: the check after a landing listed 5 logs as "neither stored locally nor uploaded" until
+        # someone ran adopt-logs, which found each in the private archive on the same machine.
+        data = b'{"made": "up"}\n' * 50
+        with self.at(self.a):
+            self.run_jj("workspace", "add", "--name", "b", "-r", self.base, str(self.base_dir / "b"))
+        b = self.base_dir / "b"
+        with self.at(b), mock.patch.dict(os.environ):
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            (b / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")
+            sha = self.stored_log("session-b", data)
+            own = Path.home() / ".claude" / "projects" / "made-up-project" / "session.jsonl"  # by its path alone
+            self.assertEqual(sync.seal_logs("session-b", sync.load_manifest("session-b"), own, sync.Redactor()), 1)
+            line_b = self.traced("B's change", "session-b", sha)
+            sync.log_path("session-b", sha).unlink()  # its workspace keeps no copy (it was cleaned, or is gone)
+        with self.at(self.a), mock.patch.dict(os.environ):
+            self.run_jj("new", self.base, line_b)
+            self.assertFalse(sync.log_path("session-b", sha).exists())  # the line brought the manifest, not the bytes
+            redact = sync.Redactor()
+
+            def checked():  # what the check says of logs (the fixture's jj user makes the manifest's "made-up-model" a finding)
+                errors, _, notes, _ = sync.check_sessions(sync.all_manifests(), redact, False, rendered=False)
+                return [e for e in errors if " log " in e], notes
+            errors, notes = checked()
+            self.assertEqual(errors, [f"session-b: log {sha[:12]} is neither stored locally nor uploaded"])  # no archive to ask
+            os.environ.pop("ITL_ORIGINALS_OFF")
+            errors, notes = checked()
+            self.assertEqual(errors, [])
+            self.assertIn(f"session-b: log {sha[:12]} was not stored here and was taken from the private archive on this machine", notes)
+            import gzip
+            self.assertEqual(gzip.decompress(sync.log_path("session-b", sha).read_bytes()), data)
+            errors, notes = checked()
+            self.assertEqual((errors, [n for n in notes if "taken from" in n]), ([], []))  # stored now: nothing to take
 
     def test_a_damaged_file_here_is_set_aside_and_the_log_taken_again_or_said_to_be_missing(self):
         import gzip
@@ -577,6 +766,90 @@ class Workspaces(unittest.TestCase):
             self.assertEqual((manifest["status"], manifest["log"]["sha256"]), ("open", current))
             self.assertEqual(manifest["logs"][original]["url"], sync.log_url(sid, original))
             self.assertIsNone(manifest["logs"][current]["url"])
+
+    def test_one_session_synced_from_two_workspaces_is_merged_as_a_union_at_the_landing(self):
+        # 2026-12-02: the advisor's commits in its own workspace and the watcher's in the default checkout each
+        # added logs to the advisor session's manifest, and every landing left it in conflict.
+        sid, first, ours, theirs = "00000000-0000-4000-8000-000000000456", "1" * 64, "2" * 64, "3" * 64
+        size = lambda n: {"bytes": n, "lines": n, "gzip_bytes": n, "url": None}
+        with self.at(self.a):
+            self.add_session(sid, first, "A standing session")
+            self.base = self.traced("Its first commit", sid, first)
+            m = sync.load_manifest(sid)
+            first_commit = {"change_id": self.base, "commit_id": None, "immutable": False, "summary": "Its first commit", "body": "", "log_sha256": first}
+            sync.manifest_path(sid).write_text(json.dumps({**m, "commits": [first_commit]}, indent=2) + "\n")
+            self.base = self.commit("The manifest lists its commit")
+            self.run_jj("workspace", "add", "--name", "b", "-r", self.base, str(self.base_dir / "b"))
+        b = self.base_dir / "b"
+
+        def grow(root, log, ended, turns, change_summary):
+            with self.at(root):
+                m = sync.load_manifest(sid)
+                change = self.run_jj("log", "--no-graph", "-r", "@", "-T", "change_id").strip()
+                m.update(log={"sha256": log}, ended=ended, stats={**m["stats"], "turns": turns},
+                         commits=m["commits"] + [{"change_id": change, "commit_id": None, "immutable": False,
+                                                   "summary": change_summary, "body": "", "log_sha256": log}],
+                         logs={**m["logs"], log: size(turns)})
+                sync.manifest_path(sid).write_text(json.dumps(m, indent=2) + "\n")
+                return self.traced(change_summary, sid, log)
+        line_a = grow(self.a, ours, "2026-01-01T02:00:00Z", 2, "The watcher's commit beside it")
+        line_b = grow(b, theirs, "2026-01-01T03:00:00Z", 3, "The session's own commit")
+        with self.at(self.a):
+            self.run_jj("new", line_a, line_b)
+            self.assertIn("manifest.json", self.run_jj("resolve", "--list"))  # the conflict as it was met
+            code, out, err = self.regenerate()
+            self.assertEqual(code, 0, err)
+            m = json.loads(sync.manifest_path(sid).read_text())
+            self.assertEqual((m["log"]["sha256"], m["ended"], m["stats"]["turns"]), (theirs, "2026-01-01T03:00:00Z", 3))  # the later snapshot
+            self.assertEqual([c["log_sha256"] for c in m["commits"]], [first, ours, theirs])  # both lines' commits
+            self.assertEqual(sorted(m["logs"]), [first, ours, theirs])                        # and every log they name
+            self.assertEqual(m["logs"][ours], size(2))
+            self.assertEqual(sync.check_trailers(sync.all_manifests())[0], [])
+
+    def test_a_session_both_lines_rendered_is_rendered_again_from_the_united_manifest(self):
+        # 2026-12-03, the replay of a landing: a session made its first commit in a second workspace while the default
+        # checkout committed for it too. Each wrote its summary.md and metrics.json, as a commit does for a session
+        # that has none, and the landing was taken back for those two though the manifest had been united.
+        sid, b = "00000000-0000-4000-8000-000000000789", self.base_dir / "b"
+        earlier, later = b'{"made": "up"}\n', b'{"made": "up"}\n{"and": "more"}\n'
+        with self.at(self.a):
+            self.run_jj("workspace", "add", "--name", "b", "-r", self.base, str(b))
+        lines = []
+        for root, data, ended, title in ((self.a, earlier, "2026-01-01T02:00:00Z", "As the default checkout met it"),
+                                         (b, later, "2026-01-01T03:00:00Z", "As its own workspace left it")):
+            with self.at(root):
+                (root / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")  # as the repository's: a log is stored, not committed
+                sha = self.stored_log(sid, data, title)
+                m = sync.load_manifest(sid)  # with what a summary is written from, as a sync records it
+                m.update(ended=ended, client={"tool": "made-up-client", "version": "1"}, log={"sha256": sha, "gzip_bytes": 1})
+                sync.manifest_path(sid).write_text(json.dumps(m, indent=2) + "\n")
+                lines.append(self.traced(title, sid, sha))
+        with self.at(b):
+            theirs = sync.log_path(sid, sha)
+        with self.at(self.a):
+            self.run_jj("new", *lines)
+            met = self.run_jj("resolve", "--list")
+            self.assertIn(f"{sid}/summary.md", met)  # the conflict as it was met
+            self.assertIn(f"{sid}/manifest.json", met)
+            # The later snapshot's log has no copy anywhere: its summary is not written from some other log.
+            theirs.rename(theirs.with_name("set-aside"))
+            code, _, err = self.regenerate()
+            self.assertEqual(code, 1)
+            self.assertIn(f"{sid}/summary.md", err)
+            self.assertIn(f"rendered from log {sha[:12]}, which has no verified copy", err)
+            self.assertIn("<<<<<<<", sync.summary_path(sid).read_text())
+            theirs.with_name("set-aside").rename(theirs)
+            code, out, err = self.regenerate()
+            self.assertEqual(code, 0, err)
+            self.assertIn(f"took {sid}: log {sha[:12]}", out)  # with no adopt-logs by hand
+            self.assertEqual(sync.conflicted_paths(), [])
+            m = sync.load_manifest(sid)
+            self.assertEqual((m["log"]["sha256"], m["title"]), (sha, "As its own workspace left it"))
+            summary = sync.summary_path(sid).read_text()
+            self.assertIn("As its own workspace left it", summary)
+            self.assertNotIn("<<<<<<<", summary)
+            entries = sync.log_entries(later)
+            self.assertEqual(sync.metrics_path(sid).read_text(), sync.session_metrics(sid, m, entries, sync.Redactor()))
 
     def test_a_conflicting_session_file_stops_it_before_anything_is_written(self):
         b = self.two_lines()

@@ -2701,7 +2701,8 @@ def lifecycle_view(config, revs, full=()):
     for job, path, source in sorted(queue, key=queue_order(priorities)):
         job_id = job.get("id") or Path(path).stem
         seen.add(job_id)
-        row = {"id": job_id, "title": job.get("title"), "format": job.get("schema"), "path": path,
+        row = {"id": job_id, "submittedAt": (job.get("submitted") or {}).get("at"), "title": job.get("title"),
+               "format": job.get("schema"), "path": path,
                "purpose": job.get("purpose"), "workload": workload_name(job), "case": job.get("case"), "batch": job.get("batch"),
                "labels": job.get("labels") if is_v2(job) else {"capability": job_capabilities(job)},
                "submitted": job.get("submitted") or {}, "supersedes": job.get("supersedes"),
@@ -2908,6 +2909,30 @@ def view_of(args):
     return lifecycle_view(config, revs, full=set(getattr(args, "ids", None) or []))
 
 
+ID_MADE = re.compile(r"^(\d{4})(\d{2})(\d{2})-\d{6}-")
+
+
+def submitted_note(job_id, submitted):
+    """When a job was submitted, to read beside its id: `submitted 2026-12-02 19:33Z`, and when the id was made on
+    another day, that day too. An id is stable: a job made again from a request that was written earlier keeps the
+    id the request gives it, so the time an id begins with is when the request was first written, not when this
+    job was submitted (the pin job `20261201-170000-...` was submitted at 19:33Z on 2026-12-02, and read as a job
+    of the day before). Empty when the job records no submission."""
+    at = (submitted or {}).get("at")
+    try:
+        when = dt.datetime.fromisoformat(str(at).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return ""
+    zone = "" if when.tzinfo is None else "Z"
+    if when.tzinfo is not None:
+        when = when.astimezone(dt.timezone.utc)
+    note = f"submitted {when:%Y-%m-%d %H:%M}{zone}"
+    made = ID_MADE.match(job_id or "")
+    if made and "-".join(made.groups()) != f"{when:%Y-%m-%d}":
+        note += f", under an id of {'-'.join(made.groups())}"
+    return note
+
+
 def legacy_rows(view):
     """`status --json` as it was before the view: lines of text by heading. Kept for whoever still reads it; a row
     of a job that will not start as things are carries "; cannot run here:", as an unrunnable one always did."""
@@ -2915,6 +2940,9 @@ def legacy_rows(view):
     rev = view["snapshot"]["revision"] or "?"
     for job in view["jobs"]:
         line = f"{job['id']}  {job.get('title') or ''}"
+        note = submitted_note(job["id"], job.get("submitted"))
+        if "under an id of" in note:  # the id's own time is of another day: the line says when the job was submitted
+            line += f"  ({note})"
         state = job["state"]
         if state == "uncommitted" or (state == "invalid" and "revision" in job):
             continue
@@ -3855,7 +3883,8 @@ def cmd_report(args):
     results = load_results(args)
     if args.format == "json":
         print(json.dumps({"schema": "verification-report/v1", "results": [{
-            "id": r["id"], "title": r.get("title"), "status": r["status"], "summary": r["summary"],
+            "id": r["id"], "submittedAt": (r["job"]["spec"].get("submitted") or {}).get("at"),
+            "title": r.get("title"), "status": r["status"], "summary": r["summary"],
             "machine": machine_label(r), "attention": r["attention"], "capabilities": job_capabilities(r["job"]["spec"]),
             "links": r["job"]["spec"].get("links", {}), "description": r["job"]["spec"].get("description"),
             "expected": r["job"]["spec"].get("expected"), "sourceCommit": r["sourceCommit"],
@@ -3880,6 +3909,8 @@ def cmd_report(args):
             spec = r["job"]["spec"]
             print(f"### {r['id']}: {r.get('title')}\n")
             print(f"- **{r['status']}** at `{r['sourceCommit'][:12]}`, capabilities {', '.join(job_capabilities(spec))}, on {machine_label(r)}")
+            if note := submitted_note(r["id"], spec.get("submitted")):
+                print(f"- {note}")
             print(f"- {r['summary']}")
             for a in r["attention"]:
                 print(f"- attention: {a}")
@@ -3893,7 +3924,8 @@ def cmd_report(args):
     if clean:
         print("\n## Passed\n")
         for r in clean:
-            print(f"- `{r['id']}` {r.get('title')}: {r['summary']} (on {machine_label(r)})")
+            note = submitted_note(r["id"], r["job"]["spec"].get("submitted"))
+            print(f"- `{r['id']}` {r.get('title')}: {r['summary']} (on {machine_label(r)}){', ' + note if note else ''}")
     for host, cal in calibration_by_host(results).items():
         print(f"\n## Estimates against use on {host} (median ratio of used to estimated)\n")
         print("| capability | jobs | duration | memory |\n|---|---|---|---|")

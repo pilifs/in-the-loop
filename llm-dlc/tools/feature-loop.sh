@@ -484,6 +484,40 @@ elif last.get("subtype") != "success" or last.get("is_error"):
 ' "$@"
 }
 
+# Whether the turn whose event stream is in a file had finished its work when the client's error came: the last
+# thing the agent did is a complete message of its own (text, not a call still out), and nothing of the agent's
+# follows it. A note the client itself adds about its error is not the agent's message. Exit 0 when it had.
+# On 2026-12-03 a fourth cycle had committed and written its closing summary when the client reported "Selected
+# model is at capacity": the loop stopped as if the turn had failed, and the session was started again for nothing.
+turn_closed() {
+  python3 -c '
+import json, sys
+closed = False
+try:
+    lines = list(open(sys.argv[1], encoding="utf-8", errors="replace"))
+except OSError:
+    lines = []
+for line in lines:
+    try:
+        e = json.loads(line)
+    except ValueError:
+        continue
+    if not isinstance(e, dict) or e.get("type") not in ("assistant", "user"):
+        continue
+    if e["type"] == "user":
+        closed = False  # the answer to a call: the agent has not spoken after it yet
+        continue
+    content = (e.get("message") or {}).get("content")
+    blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
+    texts = [b.get("text") or "" for b in blocks if b.get("type") == "text"]
+    if texts and all(t.startswith("(the client reports:") for t in texts) and not any(b.get("type") == "tool_use" for b in blocks):
+        continue  # the client speaking of its own error, as agent_client.py passes it on
+    last = blocks[-1] if blocks else {}
+    closed = last.get("type") == "text" and bool((last.get("text") or "").strip())
+sys.exit(0 if closed else 1)
+' "$1"
+}
+
 # Ask the session for a summary of the run's commits and append it to the record.
 # It is only a report: it changes nothing, so it can't affect what a push publishes.
 summarize() {
@@ -511,7 +545,8 @@ judge_run() {
   run_unanswered=
   [[ "$after" != "$before" ]] && committed=$(jj log --no-graph -r @- -T 'change_id.short()')
   asked=$(python3 llm-dlc/tools/conductor.py ask "$LOOP_CONDUCTOR" run --answers continue,stop --wait "$JUDGE_WAIT" \
-    "cycle=$cycle" "session=$SESSION_ID" "turn=$STATE.turn" "before=$before" "commit=$committed") || asked=none
+    "cycle=$cycle" "session=$SESSION_ID" "turn=$STATE.turn" "before=$before" "commit=$committed" \
+    ${client_error:+"clientError=$(one_line "$client_error")"}) || asked=none
   if [[ -n "$asked" && "$asked" != none ]]; then
     unwatched=0
     decision=${asked%%$'\t'*}
@@ -683,6 +718,14 @@ while :; do
 
   after=$(last_change) || exit 1
   failure=$(turn_failure "$STATE.turn")
+  client_error=
+  if [[ -n "$failure" && "$after" != "$before" ]] && turn_closed "$STATE.turn"; then
+    # The cycle's work is done: it committed, and the agent's closing message is the last thing in the turn. What
+    # the client reported after that is recorded, and the cycle ends as a cycle does, for the watcher's verdict.
+    client_error=$failure
+    failure=
+    log "cycle $cycle: the client reported an error after the turn's closing message ($client_error); the cycle committed, so it ends as a cycle does"
+  fi
   if [[ -n "$failure" ]]; then
     # Before any verdict and before the compact, whatever the count of cycles says: the session keeps what it
     # had for whoever looks at why, and the loop's status says that someone must. A turn that ended well and
@@ -703,6 +746,9 @@ while :; do
   else
     log "cycle $cycle: committed $(jj log --no-graph -r @- -T 'description.first_line()')"
     note "- cycle $cycle, $(stamp), \`$(jj log --no-graph -r @- -T 'change_id.short()')\`: $(jj log --no-graph -r @- -T 'description.first_line()')"
+  fi
+  if [[ -n "$client_error" ]]; then
+    note "  - after the turn's closing message $(one_line "$client_error"): recorded, and not taken for a turn that failed"
   fi
   # What a conductor let go on during the turn, under the cycle's line.
   if [[ -s "$STATE.notes" ]]; then

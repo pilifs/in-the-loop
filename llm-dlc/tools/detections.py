@@ -21,6 +21,13 @@ The literal set's version is a keyed hash under a key that stays in the state fo
 scans read the same literals and nothing of what they are, so it may stand in a record others read. The store
 itself is this machine's (mode 0600); what is published of a detection is its scanner version and counts.
 
+Each row carries a check of its own content (`mac`, an HMAC under the key in the state folder, over the digest, the
+scope, the scanner, the literals, the size, the session and what was found). A row whose check does not hold is no
+result: the content is scanned again and the row replaced. That catches a row cut short, changed by another tool
+or an earlier version of this one, or edited by a process that does not hold the key. It is not a boundary against
+a process of the same user that reads the key: every agent on this machine runs as one user, and what a forger
+would have to change as well is the scan itself, which a full audit (`LLM_TRACES_FULL=1`) repeats.
+
 Run: python3 llm-dlc/tools/detections.py status | forget [--scope SCOPE]
 """
 from __future__ import annotations
@@ -119,8 +126,9 @@ def versions(redact, folder: Path) -> tuple[str, str]:
 class Detections:
     """The store. `trusted=False` (a full audit) reads nothing from it and still writes what it scans."""
 
-    def __init__(self, path: Path | None, scanner: str, literals: str, trusted: bool = True) -> None:
-        self.path, self.scanner, self.literals, self.trusted = path, scanner, literals, trusted
+    def __init__(self, path: Path | None, scanner: str, literals: str, trusted: bool = True, key: bytes = b"") -> None:
+        self.path, self.scanner, self.literals, self.trusted, self.key = path, scanner, literals, trusted, key
+        self.rejected = 0  # rows whose check did not hold: each was treated as not scanned
         self.hits = self.misses = self.written = self.failed = 0
         self._lock = threading.Lock()
         self._ready, self._broken = False, path is None
@@ -131,9 +139,21 @@ class Detections:
         folder = Path(folder)
         try:
             scanner, literals = versions(redact, folder)
+            key = host_key(folder)
         except OSError:
             return cls(None, "", "")
-        return cls(folder / NAME, scanner, literals, trusted)
+        return cls(folder / NAME, scanner, literals, trusted, key)
+
+    def _mac(self, digest: str, scope: str, size, session, found: str) -> str:
+        """The check a row carries: over everything that says what was scanned, how, and what was found."""
+        row = json.dumps([digest, scope, self.scanner, self.literals, size, session, found], separators=(",", ":"), ensure_ascii=False)
+        return hmac.new(self.key, row.encode(), hashlib.sha256).hexdigest()
+
+    def _sound(self, digest: str, scope: str, size, session, found: str, mac) -> bool:
+        if isinstance(mac, str) and hmac.compare_digest(mac, self._mac(digest, scope, size, session, found)):
+            return True
+        self.rejected += 1
+        return False
 
     def _connect(self) -> sqlite3.Connection | None:
         """A connection for one question, closed when it is answered: a command that scans holds no file open
@@ -165,6 +185,12 @@ class Detections:
                         bytes INTEGER, session TEXT, found TEXT NOT NULL, at TEXT NOT NULL,
                         PRIMARY KEY (digest, scope, scanner, literals)) WITHOUT ROWID""")
                     db.execute("CREATE INDEX IF NOT EXISTS detections_by_session ON detections(session, scope) WHERE session IS NOT NULL")
+                    if "mac" not in {row[1] for row in db.execute("PRAGMA table_info(detections)")}:
+                        try:  # a store from before 2026-12-03: its rows carry no check, and none of them is a result
+                            db.execute("ALTER TABLE detections ADD COLUMN mac TEXT")
+                        except sqlite3.OperationalError as e:
+                            if "duplicate column" not in str(e):  # another command added it meanwhile
+                                raise
                     old = (datetime.now(timezone.utc) - timedelta(days=KEPT_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
                     db.execute("DELETE FROM detections WHERE at<? AND NOT (scanner=? AND literals=?)", (old, self.scanner, self.literals))
                     self._ready = True
@@ -208,9 +234,11 @@ class Detections:
         digests = list(dict.fromkeys(digests))
         for at in range(0, len(digests), 500):
             page = digests[at:at + 500]
-            rows = self._run(f"SELECT digest, bytes, session, found FROM detections WHERE scope=? AND scanner=? AND literals=? "
+            rows = self._run(f"SELECT digest, bytes, session, found, mac FROM detections WHERE scope=? AND scanner=? AND literals=? "
                              f"AND digest IN ({','.join('?' * len(page))})", (scope, self.scanner, self.literals, *page))
-            for digest, size, session, found in rows:
+            for digest, size, session, found, mac in rows:
+                if not self._sound(digest, scope, size, session, found, mac):
+                    continue  # not what a scan here wrote: no result, and the content is read again
                 if sizes is not None and sizes.get(digest) is not None and sizes[digest] != size:
                     continue
                 try:
@@ -230,8 +258,10 @@ class Detections:
         digests = list(dict.fromkeys(digests))
         for at in range(0, len(digests), 500):
             page = digests[at:at + 500]
-            out |= {row[0] for row in self._run(f"SELECT digest FROM detections WHERE scope=? AND scanner=? AND literals=? "
-                                                f"AND digest IN ({','.join('?' * len(page))})", (scope, self.scanner, self.literals, *page))}
+            out |= {digest for digest, size, session, found, mac in self._run(
+                f"SELECT digest, bytes, session, found, mac FROM detections WHERE scope=? AND scanner=? AND literals=? "
+                f"AND digest IN ({','.join('?' * len(page))})", (scope, self.scanner, self.literals, *page))
+                if self._sound(digest, scope, size, session, found, mac)}
         return out
 
     def of_session(self, session: str, scope: str) -> dict[str, dict]:
@@ -239,8 +269,10 @@ class Detections:
         if not self.trusted:
             return {}
         out = {}
-        for digest, size, found in self._run("SELECT digest, bytes, found FROM detections WHERE session=? AND scope=? AND scanner=? "
-                                             "AND literals=?", (session, scope, self.scanner, self.literals)):
+        for digest, size, found, mac in self._run("SELECT digest, bytes, found, mac FROM detections WHERE session=? AND scope=? AND scanner=? "
+                                                  "AND literals=?", (session, scope, self.scanner, self.literals)):
+            if not self._sound(digest, scope, size, session, found, mac):
+                continue
             try:
                 kept = json.loads(found)
             except ValueError:
@@ -255,10 +287,12 @@ class Detections:
     def put_many(self, rows: list[tuple], scope: str) -> None:
         """Keep results: (digest, found, size, session) each. `found` is what the scope's reader keeps, with finding
         ids, masked values and counts in it and never a value."""
-        now = utc()
-        self._run("INSERT OR REPLACE INTO detections(digest, scope, scanner, literals, bytes, session, found, at) VALUES(?,?,?,?,?,?,?,?)",
-                  many=[(digest, scope, self.scanner, self.literals, size, session, json.dumps(found, separators=(",", ":")), now)
-                        for digest, found, size, session in rows])
+        now, kept = utc(), []
+        for digest, found, size, session in rows:
+            text = json.dumps(found, separators=(",", ":"))
+            kept.append((digest, scope, self.scanner, self.literals, size, session, text, now, self._mac(digest, scope, size, session, text)))
+        self._run("INSERT OR REPLACE INTO detections(digest, scope, scanner, literals, bytes, session, found, at, mac) VALUES(?,?,?,?,?,?,?,?,?)",
+                  many=kept)
         self.written += len(rows)
 
     def forget(self, scope: str | None = None) -> int | None:

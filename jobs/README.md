@@ -600,7 +600,11 @@ can find is `missing`, and counted as that. The audit joins every map with the s
 
 `python3 jobs/pipeline.py view` prints one document, `itl-job-lifecycle/v1`, with every job the queue's commits
 hold, every job file not yet committed, and every result this machine has: each with **one state and the reason
-for it**, its prerequisites, its claim, its attempts and its result. `status` is that view as lines, the keepers
+for it**, its prerequisites, its claim, its attempts and its result. A job's `submittedAt` stands beside its `id`:
+an id is stable, so a job made again from a request written earlier keeps the id that request gives it, and the
+time an id begins with is when the request was first written, not when the job was submitted. `status` adds
+`(submitted DATE TIME, under an id of DATE)` to the line of such a job, and `report` says when each job was
+submitted. `status` is that view as lines, the keepers
 ([`queue_keeping.py`](../llm-dlc/tools/queue_keeping.py), [`run_common.py`](../llm-dlc/tools/run_common.py)) read it
 as data, and nothing else decides what state a job is in.
 

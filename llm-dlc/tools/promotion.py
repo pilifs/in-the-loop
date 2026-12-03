@@ -173,7 +173,38 @@ def record_publication(s, session: str, sha: str, disposition: str, **detail) ->
     row = {"schema": PUBLICATION_SCHEMA, "session": session, "digest": qualified(sha), "disposition": disposition,
            "basis": "recorded", "at": utc(), "host": socket.gethostname(), "policy": {"redaction": s.REDACTION_POLICY}, **detail}
     _append(s, "publications.jsonl", [row])
+    if disposition == "withdrawn":
+        archive_follows(withdrawn={sha: str(detail.get("reason") or "withdrawn from publication")})
     return row
+
+
+def archive_follows(withdrawn: dict[str, str] | None = None, refused=(), eligible=(), scanner: str = "") -> tuple[int, int]:
+    """Have the private archive's ordinary class follow what was just recorded of these logs: one withdrawn from
+    publication is closed to readers for good, one the rules refuse is closed until they pass it, and one they
+    had closed and now pass is opened (artifacts.py close_log, reopen_log). Until 2026-12-03 a log sealed there
+    stayed readable by any agent whatever became of it. Returns (closed, reopened). A machine with no archive
+    journal, or with capture off, has nothing to follow; an archive that cannot be written says so and stops
+    neither the withdrawal nor the check that asked."""
+    if not (withdrawn or refused or eligible):
+        return 0, 0
+    try:
+        import artifacts
+        if artifacts.off() or not (artifacts.home() / "journal.sqlite").exists():
+            return 0, 0
+        archive = artifacts.Archive()
+        try:
+            closed = sum(archive.close_log(sha, "withdrawn", reason, "a withdrawal from publication") for sha, reason in sorted((withdrawn or {}).items()))
+            more, reopened = archive.follow_decisions(refused, eligible, scanner)
+            waiting = archive.marks_waiting()
+        finally:
+            archive.close()
+        if (closed or more or reopened) and waiting:
+            artifacts.kick()  # the marks are for readers elsewhere: the uploader publishes them
+        return closed + more, reopened
+    except Exception as e:
+        print(f"warn: the private archive could not be told which logs are closed to readers ({type(e).__name__}: {e}); "
+              "the next check tells it again", file=sys.stderr)
+        return 0, 0
 
 
 def record_decisions(s, decided: dict[tuple[str, str], str], scanner: str) -> int:
@@ -191,6 +222,8 @@ def record_decisions(s, decided: dict[tuple[str, str], str], scanner: str) -> in
              "policy": {"redaction": s.REDACTION_POLICY}, "at": now, "host": host}
             for (sid, sha), state in sorted(decided.items()) if latest.get((sid, qualified(sha), scanner)) != state]
     _append(s, "decisions.jsonl", rows)
+    refused = {sha for (_, sha), state in decided.items() if state == "refused"}
+    archive_follows(refused=refused, eligible={sha for (_, sha), state in decided.items() if state == "eligible"} - refused, scanner=scanner)
     return len(rows)
 
 

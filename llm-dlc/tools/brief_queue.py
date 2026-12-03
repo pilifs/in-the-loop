@@ -115,8 +115,27 @@ DEFAULTS = {
     "holdAfter": "no",
     "memory": "20G",
     "cycles": "0",
-    "prompt": "aspirational",          # PROMPT_TEMPLATE's name
+    # PROMPT_TEMPLATE's name, or `by-kind`: the template of the brief's kind (KIND_PROMPT). Until 2026-12-03 the
+    # default was `aspirational` for every brief.
+    "prompt": "by-kind",
+    # What the brief is for: `pull-requests` (it proves pull requests: a list of their links, the brief generated
+    # from one, a campaign over such lists), `product` (work on this repository's own tooling or product), or
+    # `auto`: what `add` made of the brief's text when it was queued.
+    "kind": "auto",
+    # Texts of the entry's own, given inline (`set NAME first="..." continue="..."`), each in place of the
+    # template's: the domain run's two, and the setup run's two. Empty: the template's.
+    "first": "", "continue": "", "setupFirst": "", "setupContinue": "",
 }
+# The domain texts a brief gets when nothing names any (the user, 2026-12-02): a brief that proves pull requests
+# keeps the texts with "The last few runs have gone quite well"; for product work that sentence suggests that
+# fewer changes may be needed, so a product brief gets the texts without it.
+KIND_PROMPT = {"pull-requests": "aspirational", "product": "aspirational-product"}
+BY_KIND = "by-kind"
+# The inline texts, and what each may have filled in.
+TEXT_KEYS = {"first": ("brief",), "continue": ("brief",), "setupFirst": ("brief", "record"), "setupContinue": ("brief", "record")}
+TEXT_MAX = 6000
+# A brief that tells the agent working it to queue it (briefs 46 and 47 began so, and were mended by hand).
+SELF_COMMISSION = re.compile(r"brief_queue\.py\s+add\b|/orchestrate-run\b|single_run\.py\s+start\b")
 STEPS_GENERATE = ("generate-start", "generate-land", "brief")  # then the brief is queued (generatedBrief)
 STEPS_SETUP = ("setup-start", "setup-land", "notes")
 # A pull request as a list of them names it: a GitHub URL, which `add` reads to tell a list from a brief and the
@@ -305,7 +324,12 @@ def settings(pairs: list[str]) -> dict:
     return out
 
 
-def checked(over: dict, allow_run: bool = False) -> dict:
+def checked(over: dict, allow_run: bool = False, root: Path | None = None, source: str | None = None) -> dict:
+    """Settings as they may be kept. With `root`, a named prompt template must be there and hold its two texts
+    (until 2026-12-03 `set NAME prompt=X` took any name, and the mistake showed when the run was to start). An
+    inline text is checked as it is set: not empty, no placeholder but the ones that are filled in, and it names
+    the brief (`{brief}`, or with `source` the brief's own file name), since a text that does not tells the agent
+    nothing to work on after its first compaction."""
     keys = set(DEFAULTS) | ({"run"} if allow_run else set())
     unknown = sorted(set(over) - keys)
     if unknown:
@@ -316,7 +340,45 @@ def checked(over: dict, allow_run: bool = False) -> dict:
         raise Problem("holdAfter is yes (hold the queue once this brief is done) or no")
     if "generatedBrief" in over and over["generatedBrief"] not in ("next", "end"):
         raise Problem("generatedBrief is next (right after its list) or end (the end of the queue)")
+    if "kind" in over and over["kind"] not in ("auto", *KIND_PROMPT):
+        raise Problem(f"kind is {', '.join(KIND_PROMPT)} or auto (what `add` made of the brief's text)")
+    if root is not None and over.get("prompt") not in (None, BY_KIND):
+        template = root / PROMPT_TEMPLATE.format(over["prompt"])
+        try:
+            single_run.template_texts(template.read_text(), {}, PROMPT_TEMPLATE.format(over["prompt"]))
+        except OSError:
+            there = sorted(p.name[len("domain-prompt-"):-3] for p in (root / LOOPS).glob("domain-prompt-*.md"))
+            raise Problem(f"no prompt template {PROMPT_TEMPLATE.format(over['prompt'])}: the templates here are {', '.join(there) or 'none'}, "
+                          f"`{BY_KIND}` takes the one of the brief's kind, and first=... continue=... give texts inline") from None
+        except single_run.Problem as e:
+            raise Problem(str(e)) from None
+    for key, fills in TEXT_KEYS.items():
+        text = over.get(key)
+        if not text:
+            continue  # KEY= takes an inline text away again: the template's text is back
+        if len(text) > TEXT_MAX:
+            raise Problem(f"{key}: {len(text):,} characters, over the {TEXT_MAX:,} a text given inline may have: name a template (prompt=NAME)")
+        strange = sorted(set(re.findall(r"\{([A-Za-z_]\w*)\}", text)) - set(fills))
+        if strange:
+            raise Problem(f"{key}: {', '.join('{' + n + '}' for n in strange)} is not filled in: a text names "
+                          + " and ".join("{" + n + "}" for n in fills))
+        if "{brief}" not in text and not (source and Path(source).name in text):
+            raise Problem(f"{key}: the text does not name the brief ({{brief}} stands for its path): after a compaction the agent "
+                          "would not be told what to work on")
+        if key == "setupFirst" and "{record}" not in text:
+            raise Problem("setupFirst: the text does not say where the setup is written down ({record})")
     return over
+
+
+def kind_of(s: dict, entry: dict) -> str:
+    """What a brief is for, `pull-requests` or `product`: what its settings say, else what `add` made of its text,
+    else, for an entry from before kinds were recorded (2026-12-03), what its fields show. An entry that shows
+    nothing is from when every brief had the pull-request texts, and keeps them."""
+    if s.get("kind") in KIND_PROMPT:
+        return s["kind"]
+    if entry.get("kind") in KIND_PROMPT:
+        return entry["kind"]
+    return "pull-requests"
 
 
 def effective(data: dict, entry: dict) -> dict:
@@ -327,7 +389,19 @@ def effective(data: dict, entry: dict) -> dict:
             s["setup"] = single_run.SETUP_MODEL
     elif entry.get("project") and s["generate"] == "none":
         s["generate"] = single_run.GENERATE_MODEL
+    s["kind"] = kind_of(s, entry)
+    if s["prompt"] == BY_KIND:  # nothing names a template: the one of the brief's kind
+        s["prompt"] = KIND_PROMPT[s["kind"]]
     return s
+
+
+def self_commissioning(text: str) -> list[str]:
+    """The lines of a brief that tell whoever reads it to queue or start it. A brief is read by the agent that
+    works it, and an agent never starts a run or queues its own brief: how to queue a brief is said to the
+    person, outside it."""
+    body = re.sub(r"\A---[ \t]*\n.*?\n---[ \t]*\n", "", text, flags=re.S)
+    return [f"line {n}: {' '.join(line.split())[:160]}" for n, line in enumerate(body.splitlines(), 1 + text.count("\n") - body.count("\n"))
+            if SELF_COMMISSION.search(line)]
 
 
 def workflow_name(entry: dict) -> str:
@@ -454,7 +528,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
         over["generate"] = single_run.GENERATE_MODEL
     elif over.get("generate") == "auto":
         over.pop("generate")
-    checked(over)
+    checked(over, root=root if (root / LOOPS).is_dir() else None, source=str(source))
     generating = over.get("generate", "none") != "none"
     if generating and not pull_requests(text):
         raise Problem(f"{shown(source)} names no GitHub pull request (https://github.com/OWNER/REPO/pull/N): a "
@@ -495,8 +569,13 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
         target.write_text(text)
     else:
         copy = str(inside)
+    # What the brief is for decides the texts it gets when nothing names any (KIND_PROMPT): it proves pull requests
+    # when it is a list of them or names any, and is product work otherwise. `kind=...` says so where this is wrong.
+    kind = "pull-requests" if generating or pull_requests(text) else "product"
+    warnings = [f"the brief tells whoever reads it to queue or start it ({where_}): an agent never queues its own brief, so say "
+                f"that to the person, outside the brief" for where_ in self_commissioning(text)]
     entry = {"name": name, "source": shown(source), "copy": copy, "settings": over, "state": "queued", "done": [],
-             "runs": {}, "added": now(), **extra}
+             "runs": {}, "added": now(), "kind": kind, **({"warnings": warnings} if warnings else {}), **extra}
     placed(data["entries"], entry, where, other)
     return entry
 
@@ -533,7 +612,13 @@ def add(root: Path, source: Path, name: str | None = None, where: str | None = N
         entry = make_entry(root, data, source, name, where, other, over)
         if entry.get("brief"):
             entry["routingFile"] = str(Path(entry["brief"]).with_suffix(".routing.json"))
+        took = effective(data, entry)
     queued(root, entry, where, other)
+    for warning in entry.get("warnings") or []:
+        print(f"warn: {entry['name']}: {warning}", file=sys.stderr)
+    # What the entry will be told, said when it is queued: the kind `add` took it for decides the default texts.
+    entry["texts"] = {"kind": took["kind"], "prompt": took["prompt"],
+                      **{k: "given inline" for k in TEXT_KEYS if took.get(k)}}
     return entry
 
 
@@ -875,12 +960,21 @@ def onto_line(root: Path, workspace: str) -> str:
         raise Problem(str(e))
 
 
+def inline_text(text: str, brief: str, record: str = "") -> str:
+    """A text given inline with its placeholders filled in, as a template's are."""
+    return single_run.template_texts(f"## First text\n\n{text}\n\n## Continue message\n\n-\n", {"brief": f"`{brief}`", "record": record})[0]
+
+
 def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
     template = root / PROMPT_TEMPLATE.format(s["prompt"])
-    try:
-        first, cont = single_run.setup_texts(template.read_text(), entry["source"], "")
-    except OSError:
-        raise Problem(f"no prompt template {template.relative_to(root)}")
+    first = inline_text(s["first"], entry["source"]) if s.get("first") else None
+    cont = inline_text(s["continue"], entry["source"]) if s.get("continue") else None
+    if first is None or cont is None:  # the template gives what the entry does not give itself
+        try:
+            texts = single_run.setup_texts(template.read_text(), entry["source"], "")
+        except OSError:
+            raise Problem(f"no prompt template {template.relative_to(root)}")
+        first, cont = first or texts[0], cont or texts[1]
     if directory := entry.get("project"):
         pair = json.loads((root / directory / "comparison.json").read_text())
         detail = (f"\n\nThis Proof Workflow review belongs in `{directory}`. Its verified pair is "
@@ -931,7 +1025,14 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                            "--compact-at", s["generateCompactAt"], *common, *(["--session", session] if session else []))
             data["lastGenerateSession"] = out.get("session") or session
         elif kind == "setup":
-            out = run_tool(root, "setup", run, "--brief", entry["copy"], "--model", s["setup"], "--effort", s["setupEffort"], *common)
+            own = []  # the entry's own setup texts: the setup command fills in the brief and the record, as in its template
+            for key, flag in (("setupFirst", "--prompt-file"), ("setupContinue", "--continue-file")):
+                if s.get(key):
+                    folder = Path.home() / ".cache" / "in-the-loop" / "prompts"
+                    folder.mkdir(parents=True, exist_ok=True)
+                    (folder / f"{entry['name']}-{key}.txt").write_text(s[key] + "\n")
+                    own += [flag, str(folder / f"{entry['name']}-{key}.txt")]
+            out = run_tool(root, "setup", run, "--brief", entry["copy"], "--model", s["setup"], "--effort", s["setupEffort"], *common, *own)
         else:
             first, cont = prompt_files(root, entry, s)
             session = (previous_session(data, s["client"]) if s["session"] == "previous" else None
@@ -1484,21 +1585,25 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             log(root, "remove", args.name)
             print(json.dumps({"removed": args.name}, indent=1))
         elif args.command == "set":
-            over = checked(settings(args.settings), allow_run=True)
+            over = settings(args.settings)
             with locked(root) as data:
                 e = next((e for e in data["entries"] if e["name"] == args.name and e["state"] != "removed"), None)
                 if e is None:
                     raise Problem(f"no brief {args.name} on the queue")
+                checked(over, allow_run=True, root=root, source=e.get("source"))
                 if "run" in over:
                     kind = next((k for k in ("domain", "setup", "generate") if f"{k}-start" in e["done"] or e["state"] == k),
                                 "generate" if e.get("brief") else "setup")
                     single_run.Run(root, over["run"])
                     e["runs"][kind] = over.pop("run")
                 e.setdefault("settings", {}).update(over)
+                for key in TEXT_KEYS:  # KEY= takes an inline text away: the template's is back
+                    if key in over and not over[key]:
+                        e["settings"].pop(key)
             log(root, "set", args.name, settings=over)
             print(json.dumps(next(r for r in describe(root)["queue"] if r["name"] == args.name), indent=1))
         elif args.command == "defaults":
-            over = checked(settings(args.settings))
+            over = checked(settings(args.settings), root=root)
             for given in (args.last_session, args.last_generate_session):
                 if given and not run_common.SESSION.fullmatch(given):
                     raise Problem(f"not a session id: {given}")

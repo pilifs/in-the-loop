@@ -22,6 +22,14 @@ Custody states, per occurrence: expected -> locally_sealed -> transferring -> re
 retryable_error, missing_input, integrity_failure. Nothing here deletes a stored byte, locally or
 remotely: expiry and remote deletion are off for this rollout.
 
+What nobody should read any more is marked, not deleted. A person withdraws named occurrences (`withdraw`,
+refused from an agent's session): each is then out of the upload queue, out of `list`, and refused by `fetch`,
+here at once and on every other machine once the uploader has published its mark (`withdrawn/DATE/ID.json`).
+A redacted log is closed to readers when it is withdrawn from publication or when the rules in use would
+still change it (`closures/DIGEST.gzip/1.json`, then `2.json` and so on: a reader asks for them by name,
+with no listing); one closed by the rules is opened again when they pass it. A mark is a small immutable record like a receipt. The bytes a mark covers stay where they are until a
+person removes them from the bucket: what a mark stops is every read through these tools.
+
 Access classes are buckets, since a prefix cannot keep a bucket-wide reader out: `ordinary` (job logs,
 outputs, diffs, records: every project agent reads it) and `restricted` (source transcripts, private
 run records, and anything not yet classified: the watcher's private analysis only). Neither is bound
@@ -48,6 +56,11 @@ Commands (python3 llm-dlc/tools/artifacts.py COMMAND ...):
   analyze ID --purpose TEXT [--verify-snapshot SHA256]
                         safe derived facts about a restricted occurrence (lengths, counts, digests);
                         the id and the purpose are logged, and no content is printed
+  withdraw [ID ...] [--run R] [--job J] [--session S] [--source REV] [--kind K] [--digest D]
+           --reason TEXT [--dry-run] [--yes]
+                        mark occurrences captured on this machine as withdrawn: out of the queue, out of
+                        `list`, refused by `fetch`. A person's command, at a terminal: an agent's session
+                        is refused, and may only look (--dry-run). Nothing is deleted
   recover               register what a crash left sealed on disk but not in the journal
   canary                exercise the real store on made-up bytes: custody, a restore from an empty cache,
                         and the access policy of each credential and of the public Worker
@@ -57,6 +70,11 @@ Environment: ITL_ORIGINALS_HOME (the spool and journal; default ~/.local/share/i
 ITL_ORIGINALS_CACHE (a reader's private cache; default ~/.cache/in-the-loop/originals-cache),
 ITL_ORIGINALS_STORE (`dir:PATH` for a store on disk, as the tests use; default R2 with the tokens in
 ~/.config/in-the-loop/r2-originals-*), ITL_ORIGINALS_OFF=1 (capture does nothing: the rollback switch).
+
+Under a test harness (a `test_*.py` file, `python -m unittest`, pytest, and whatever they start) capture does
+nothing either, unless the test names an archive of its own with ITL_ORIGINALS_HOME: a test seals nothing into
+this machine's archive, however it was started. ITL_DEFAULT_CHECKOUT names the checkout whose code the host's
+uploader runs (default: the jj workspace named `default`).
 
 Standard library only.
 """
@@ -104,7 +122,10 @@ ORDINARY_KINDS = frozenset({
 })
 RESTRICTED_KINDS = frozenset({"session-transcript", "run-record", "watcher-record", "canary-restricted"})
 STATES = ("expected", "locally_sealed", "transferring", "remote_verified", "retryable_error", "missing_input",
-          "integrity_failure")
+          "integrity_failure", "withdrawn")
+WITHDRAWAL_SCHEMA = "itl-withdrawal/v1"
+CLOSURE_SCHEMA = "itl-closure/v1"
+MARKS_MAX = 64           # the closure marks one object may have: closed and opened again this often, and no more
 SMALL_MAX = 1 << 20      # a file under this goes into a pack with its siblings
 PACK_MAX = 32 << 20      # a pack is closed once it holds this much
 PART_MAX = 256 << 20     # a larger file is stored as parts of at most this, each an object of its own
@@ -125,8 +146,131 @@ def cache_home() -> Path:
     return Path(os.environ.get("ITL_ORIGINALS_CACHE") or Path.home() / ".cache/in-the-loop/originals-cache")
 
 
+def machines_own() -> Path:
+    """This machine's own archive, which no variable names."""
+    return Path.home() / ".local/share/in-the-loop/originals"
+
+
+def names_other_archive() -> bool:
+    """Whether ITL_ORIGINALS_HOME names an archive that is not this machine's own: a test's, a rehearsal's."""
+    named = os.environ.get("ITL_ORIGINALS_HOME")
+    return bool(named) and Path(named).resolve() != machines_own().resolve()
+
+
+_UNDER_TEST: bool | None = None
+
+
+def under_test() -> bool:
+    """Whether this process runs under a test harness: started as a `test_*.py` file, by `python -m unittest` or
+    by pytest, or by a process that was (ITL_UNDER_TEST, which is set here for whatever a test starts)."""
+    global _UNDER_TEST
+    if os.environ.get("ITL_UNDER_TEST"):
+        return True
+    if _UNDER_TEST is None:
+        started = Path(getattr(sys.modules.get("__main__"), "__file__", None) or (sys.argv[0] if sys.argv else "") or "")
+        _UNDER_TEST = bool((started.name.startswith("test_") and started.suffix == ".py") or started.parent.name in ("unittest", "pytest")
+                           or (sys.argv and sys.argv[0] == "python -m unittest") or "pytest" in sys.modules
+                           or os.environ.get("PYTEST_CURRENT_TEST"))
+    if _UNDER_TEST:
+        os.environ["ITL_UNDER_TEST"] = "1"
+    return _UNDER_TEST
+
+
 def off() -> bool:
-    return bool(os.environ.get("ITL_ORIGINALS_OFF"))
+    """Capture does nothing: the rollback switch (ITL_ORIGINALS_OFF), and any test harness that did not name an
+    archive of its own. Until 2026-12-02 a test file run by hand, outside the runner that sets the switch, sealed
+    made-up records into this machine's archive; the sealing of logs was closed to it then (sync.seal_logs takes
+    only a client's own session), and since 2026-12-03 nothing a test does reaches the machine's own archive."""
+    return bool(os.environ.get("ITL_ORIGINALS_OFF")) or (under_test() and not names_other_archive())
+
+
+# --------------------------------------------------------------------------- whose code the host's uploader runs
+
+CODE_FILES = ("artifacts.py", "transfers.py")
+
+
+def code_digest(tools: Path | None = None) -> str | None:
+    """The SHA-256 of the uploader's code in a tools folder (this file's by default); None when it cannot be read."""
+    h = hashlib.sha256()
+    try:
+        for name in CODE_FILES:
+            h.update(name.encode() + b"\0" + (Path(tools or Path(__file__).resolve().parent) / name).read_bytes() + b"\0")
+    except OSError:
+        return None
+    return h.hexdigest()
+
+
+LOADED_CODE = code_digest()  # what this process runs, read when it started: the files may change under it
+_DEFAULT_CHECKOUT: list = []
+
+
+def default_checkout() -> Path | None:
+    """The checkout whose code the host's uploader runs: ITL_DEFAULT_CHECKOUT, else the jj workspace named
+    `default` of the repository this file is in. None when neither says (a copy outside any repository)."""
+    if os.environ.get("ITL_DEFAULT_CHECKOUT"):
+        return Path(os.environ["ITL_DEFAULT_CHECKOUT"])
+    if not _DEFAULT_CHECKOUT:
+        import subprocess
+        try:
+            r = subprocess.run(["jj", "--ignore-working-copy", "workspace", "root", "--name", "default"], capture_output=True, text=True,
+                               cwd=Path(__file__).resolve().parent, timeout=60)
+            _DEFAULT_CHECKOUT.append(Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None)
+        except (OSError, subprocess.SubprocessError):
+            _DEFAULT_CHECKOUT.append(None)
+    return _DEFAULT_CHECKOUT[0]
+
+
+def hosts_code() -> tuple[Path, str] | None:
+    """(artifacts.py, its code's digest) in the default checkout, when this process serves the archive the default
+    checkout's code is for: the machine's own, or any archive once ITL_DEFAULT_CHECKOUT is named (a test, a
+    rehearsal). None otherwise, and when that code cannot be read."""
+    if names_other_archive() and not os.environ.get("ITL_DEFAULT_CHECKOUT"):
+        return None
+    root = default_checkout()
+    tool = root / "llm-dlc" / "tools" / "artifacts.py" if root else None
+    digest = code_digest(tool.parent) if tool is not None and tool.is_file() else None
+    return (tool, digest) if digest else None
+
+
+# What the host's uploader takes from whoever starts it: where things are on this host, and nothing of the
+# starter's own (an agent's session marks, a budget of its own, a state folder of its own, a credential).
+SERVICE_KEEPS = ("HOME", "PATH", "USER", "LOGNAME", "LANG", "TZ", "XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME",
+                 "XDG_RUNTIME_DIR", "SSL_CERT_FILE", "SSL_CERT_DIR", "HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy")
+
+
+def service_env() -> dict[str, str]:
+    """The environment of an uploader started for this spool. For the machine's own archive it is the host's:
+    the variables that say where things are, and none of the starter's (until 2026-12-03 the uploader kept the
+    environment of whoever started it, so a session's ITL_TRANSFERS_HOME or ITL_TRANSFER_REQUESTS gave the host's
+    uploader slots nobody else counted). An archive that was named (a test's, a rehearsal's) is served under the
+    names it was given: its ITL_ variables go with it."""
+    env = {k: v for k, v in os.environ.items() if k in SERVICE_KEEPS or k.startswith("LC_")}
+    if names_other_archive():
+        env.update({k: v for k, v in os.environ.items() if k.startswith("ITL_")})
+    return env
+
+
+def uploader_state() -> dict | None:
+    """The uploader that stays on this spool, None when none does: what it recorded when it started (`pid`, `code`,
+    `tool`, `started_at`; nothing, for one from before 2026-12-03), the default checkout's code (`default_code`),
+    and `stale`, whether it runs other code than that."""
+    import fcntl
+    try:
+        with open(home() / "stayer.lock", "rb") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return None  # the place is free: nobody stays
+            except BlockingIOError:
+                pass
+        try:
+            record = json.loads((home() / "uploader.json").read_text())
+        except (OSError, ValueError):
+            record = {}
+    except OSError:
+        return None
+    theirs = hosts_code()
+    return {**{k: record.get(k) for k in ("pid", "code", "tool", "started_at")}, "default_code": theirs[1] if theirs else None,
+            "default_tool": str(theirs[0]) if theirs else None, "stale": bool(theirs) and record.get("code") != theirs[1]}
 
 
 def now() -> datetime:
@@ -535,8 +679,7 @@ def store_for(access: str, role: str = "reader"):
         # A folder stands in for the store only of an archive that was named with it. With this machine's own journal
         # an uploader would put its sealed objects in the folder and record each as verified in the store, with a
         # receipt that names the real bucket: a promotion would count them, and their local copies become releasable.
-        named = os.environ.get("ITL_ORIGINALS_HOME")
-        if not named or Path(named).resolve() == (Path.home() / ".local/share/in-the-loop/originals").resolve():
+        if not names_other_archive():
             raise Unavailable("ITL_ORIGINALS_STORE names a folder that stands in for the store, and the archive is this machine's own "
                               "(ITL_ORIGINALS_HOME names no other): what it sealed would be recorded as verified in the store. "
                               "Nothing was read or sent")
@@ -635,7 +778,55 @@ CREATE TABLE IF NOT EXISTS attempts (job TEXT NOT NULL, attempt INTEGER NOT NULL
   PRIMARY KEY (job, attempt));
 CREATE TABLE IF NOT EXISTS events (n INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, subject TEXT NOT NULL,
   event TEXT NOT NULL, detail TEXT);
+CREATE TABLE IF NOT EXISTS withdrawals (occurrence TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT NOT NULL,
+  cause TEXT NOT NULL, reason TEXT NOT NULL, prior TEXT NOT NULL, published_at TEXT, lifted_at TEXT);
+CREATE TABLE IF NOT EXISTS closures (n INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, access TEXT NOT NULL,
+  digest TEXT NOT NULL, encoding TEXT NOT NULL, state TEXT NOT NULL, cause TEXT NOT NULL, reason TEXT NOT NULL,
+  by TEXT NOT NULL, at TEXT NOT NULL, published_at TEXT);
+CREATE INDEX IF NOT EXISTS closures_object ON closures (digest, encoding);
 """
+
+
+def in_agent_session() -> bool:
+    """Whether this command was started by an agent's session, Claude Code's or Codex's (as sync.py tells it)."""
+    return bool(os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID"))
+
+
+def person_at_terminal() -> bool:
+    """Whether a person is running this command themselves: a terminal on both ends and no agent's session."""
+    return sys.stdin.isatty() and sys.stdout.isatty() and not in_agent_session()
+
+
+def local_marks(occurrence: str | None = None, log: tuple[str, str] | None = None):
+    """What this machine's journal says of an occurrence (its withdrawal in force, or None) or of an ordinary
+    object named by (digest, encoding) (its closure marks, oldest first), read without opening the journal for
+    writing: a reader asks before it takes bytes from the spool or the cache. A machine with no journal, or one
+    from before there were marks, knows of none."""
+    path = home() / "journal.sqlite"
+    if not path.exists():
+        return None if occurrence is not None else []
+    try:
+        db = sqlite3.connect(f"file:{urllib.parse.quote(str(path))}?mode=ro", uri=True, timeout=30)
+        db.row_factory = sqlite3.Row
+        try:
+            if occurrence is not None:
+                row = db.execute("SELECT * FROM withdrawals WHERE occurrence=? AND lifted_at IS NULL", (occurrence,)).fetchone()
+                return dict(row) if row else None
+            return [dict(r) for r in db.execute("SELECT * FROM closures WHERE access='ordinary' AND digest=? AND encoding=? ORDER BY n", log)]
+        finally:
+            db.close()
+    except sqlite3.Error:
+        return None if occurrence is not None else []
+
+
+def closing(marks) -> dict | None:
+    """The mark that closes an object, from every mark known of it, None when it is open: a withdrawal closes for
+    good whatever came after it, and otherwise the last mark made decides (ids sort by when they were made)."""
+    marks = sorted((m for m in marks if m and m.get("id")), key=lambda m: m["id"])
+    for m in marks:
+        if m.get("state") == "closed" and m.get("cause") == "withdrawn":
+            return m
+    return marks[-1] if marks and marks[-1].get("state") == "closed" else None
 
 
 class ObjectWriter:
@@ -968,6 +1159,8 @@ class Archive:
             "AND o.kind='trace-log' AND o.access='ordinary' AND o.session IS ? ORDER BY o.id LIMIT 1", (sha, session)).fetchone()
         if had:
             return json.loads(had["record"])
+        if (mark := self.closed("ordinary", sha, "gzip")) is not None:
+            raise ManifestError(f"log {sha[:12]} is closed in the archive ({mark['cause']}, {mark['at']}): nothing was sealed")
         actual, raw_bytes = self._decode_hash(Path(gz), "gzip")
         if actual != sha:
             raise ManifestError(f"{Path(gz).name} does not hold the content of its name: nothing was sealed")
@@ -1057,6 +1250,9 @@ class Archive:
                                 (record["access"], o["digest"], o["encoding"], o["role"], o["raw_bytes"], o["stored_bytes"],
                                  o["stored_sha256"], "locally_sealed", record["captured_at"]))
                 self.db.execute("INSERT OR IGNORE INTO needs VALUES (?,?,?)", (record["id"], o["digest"], o["encoding"]))
+                # Bytes that only withdrawn occurrences needed had left the queue: this occurrence needs them sent.
+                self.db.execute("UPDATE objects SET state='locally_sealed', attempts=0, next_try=0, last_error=NULL "
+                                "WHERE access=? AND digest=? AND encoding=? AND state='withdrawn'", (record["access"], o["digest"], o["encoding"]))
             self.db.execute("INSERT INTO occurrences (id, access, kind, state, status, run, session, job, attempt, logical, "
                             "source, manifest, raw_bytes, members, captured_at, record) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                             (record["id"], record["access"], record["kind"], row["state"], record["status"], record["run"],
@@ -1347,6 +1543,7 @@ class Archive:
         import threading
         stores, guard = dict(stores or {}), threading.Lock()
         mine = None if only is None else set(only)
+        self._hold_withdrawals()
         allowed = _transfers().budget().settings["requests"]
         workers = max(1, min(workers or allowed, allowed))
 
@@ -1370,9 +1567,9 @@ class Archive:
                 with archive.transaction():
                     archive.event(row["id"], "intent written")
                 return None
-            except (StoreError, Unavailable) as e:
+            except (StoreError, Unavailable, OSError) as e:  # OSError: a full spool, a store on disk that refuses: a failure of this record, not the end of the pass
                 return str(e)
-        new = self.db.execute("SELECT * FROM occurrences WHERE state NOT IN ('remote_verified','expected') AND id NOT IN "
+        new = self.db.execute("SELECT * FROM occurrences WHERE state NOT IN ('remote_verified','expected','withdrawn') AND id NOT IN "
                               "(SELECT subject FROM events WHERE event IN ('intent written','gap recorded remotely'))").fetchall()
         new = [row for row in new if mine is None or row["id"] in mine]
         for error in self._fan(new, intend, workers):
@@ -1429,10 +1626,11 @@ class Archive:
                 receipt["custody"]["state"] = "missing_input"
                 try:
                     archive._finalize(store, row, receipt)
-                except (StoreError, Unavailable) as e:
+                except (StoreError, Unavailable, OSError) as e:
                     return 0, str(e)
                 with archive.transaction():
-                    db.execute("UPDATE occurrences SET verified_at=?, record=? WHERE id=?", (iso(), json.dumps(receipt, sort_keys=True), row["id"]))
+                    db.execute("UPDATE occurrences SET verified_at=?, record=? WHERE id=? AND state!='withdrawn'",
+                               (iso(), json.dumps(receipt, sort_keys=True), row["id"]))
                     archive.event(row["id"], "gap recorded remotely")
                 return 1, None
             states = [s[0] for s in db.execute(
@@ -1446,25 +1644,198 @@ class Archive:
                 try:  # the receipt is the last thing written: a store that has it has everything it names
                     archive._finalize(store, row, receipt)
                     new, record, receipts = "remote_verified", json.dumps(receipt, sort_keys=True), 1
-                except (StoreError, Unavailable) as e:
+                except (StoreError, Unavailable, OSError) as e:
                     new, error = "retryable_error", str(e)
             elif "retryable_error" in states:
                 new = "retryable_error"
             elif "transferring" in states:
                 new = "transferring"
             if new != row["state"] or (error and error != row["last_error"]):
-                with archive.transaction():
-                    db.execute("UPDATE occurrences SET state=?, last_error=?, verified_at=?, record=? WHERE id=?",
+                with archive.transaction():  # an occurrence withdrawn while this pass worked it stays withdrawn
+                    db.execute("UPDATE occurrences SET state=?, last_error=?, verified_at=?, record=? WHERE id=? AND state!='withdrawn'",
                                (new, error, iso() if new == "remote_verified" else None, record, row["id"]))
                     archive.event(row["id"], new, error)
             return receipts, error
-        rows = self.db.execute("SELECT * FROM occurrences WHERE state NOT IN ('remote_verified','expected')").fetchall()
+        rows = self.db.execute("SELECT * FROM occurrences WHERE state NOT IN ('remote_verified','expected','withdrawn')").fetchall()
         rows = [row for row in rows if mine is None or row["id"] in mine]
         for receipts, error in self._fan(rows, settle, workers):
             done["receipts"] += receipts
             if error and error not in done["errors"]:
                 done["errors"].append(error)
+        if mine is None and (deadline is None or time.time() < deadline):
+            marks, error = self._publish_marks(store)
+            if marks:
+                done["marks"] = marks
+            if error and error not in done["errors"]:
+                done["errors"].append(error)
         return done
+
+    # ----- what nobody should read any more: withdrawals and closed logs
+
+    def withdraw(self, occurrences, reason: str, by: str, cause: str = "person") -> dict:
+        """Mark these occurrences as withdrawn: {"withdrawn", "already", "unknown": ids, "objects", "stored_bytes"}.
+        A withdrawn occurrence is in nobody's queue (no intent, no object of its own, no receipt is sent for it),
+        is not listed, and is refused by every read through these tools. Bytes that only withdrawn occurrences
+        need leave the queue too, unless the store already holds them; an attempt in flight on one loses its
+        lease, so its outcome is not recorded. Nothing is deleted, in the spool or in the store: `objects` and
+        `stored_bytes` say what was taken out of the queue. `cause` is `person` for the command, and `log-refused`
+        or `log-withdrawn` when a log's closure withdraws the occurrences that hold it (close_log)."""
+        done = {"withdrawn": [], "already": [], "unknown": [], "objects": 0, "stored_bytes": 0}
+        with self.transaction():
+            for occurrence in dict.fromkeys(occurrences):
+                row = self.db.execute("SELECT access, state FROM occurrences WHERE id=?", (occurrence,)).fetchone()
+                if row is None:
+                    done["unknown"].append(occurrence)
+                    continue
+                if row["state"] == "withdrawn":
+                    done["already"].append(occurrence)
+                    continue
+                self.db.execute("INSERT OR REPLACE INTO withdrawals (occurrence, at, by, cause, reason, prior, published_at, lifted_at) "
+                                "VALUES (?,?,?,?,?,?,NULL,NULL)", (occurrence, iso(), by, cause, reason[:500], row["state"]))
+                self.db.execute("UPDATE occurrences SET state='withdrawn' WHERE id=?", (occurrence,))
+                self.event(occurrence, "withdrawn", f"{cause}: {reason}"[:500])
+                done["withdrawn"].append(occurrence)
+            for occurrence in done["withdrawn"]:
+                access = self.db.execute("SELECT access FROM occurrences WHERE id=?", (occurrence,)).fetchone()[0]
+                for digest, encoding in self.db.execute("SELECT digest, encoding FROM needs WHERE occurrence=?", (occurrence,)).fetchall():
+                    if self.db.execute("SELECT 1 FROM needs n JOIN occurrences c ON c.id=n.occurrence WHERE n.digest=? AND n.encoding=? "
+                                       "AND c.access=? AND c.state!='withdrawn' LIMIT 1", (digest, encoding, access)).fetchone():
+                        continue  # an occurrence that stands needs these bytes
+                    out = self.db.execute(
+                        "UPDATE objects SET state='withdrawn', lease_gen=lease_gen+1, lease_owner=NULL, lease_until=0, priority=0 "
+                        "WHERE access=? AND digest=? AND encoding=? AND state NOT IN ('remote_verified','withdrawn','integrity_failure') "
+                        "RETURNING stored_bytes", (access, digest, encoding)).fetchall()
+                    done["objects"] += len(out)
+                    done["stored_bytes"] += sum(r[0] for r in out)
+        return done
+
+    def _hold_withdrawals(self) -> None:
+        """A withdrawal in force is the `withdrawals` row. An uploader of code from before 2026-12-03 (another
+        checkout's, started before this landed) knows no such state and sets an occurrence it settles to what its
+        objects say: the state is put back before anything here acts on it."""
+        with self.transaction():
+            self.db.execute("UPDATE occurrences SET state='withdrawn' WHERE state!='withdrawn' AND id IN "
+                            "(SELECT occurrence FROM withdrawals WHERE lifted_at IS NULL)")
+
+    def _lift(self, occurrence: str) -> None:
+        """Inside a transaction: an occurrence withdrawn by its log's closure stands again, as it was."""
+        w = self.db.execute("SELECT prior FROM withdrawals WHERE occurrence=?", (occurrence,)).fetchone()
+        access = self.db.execute("SELECT access FROM occurrences WHERE id=?", (occurrence,)).fetchone()[0]
+        prior = w["prior"] if w and w["prior"] in ("remote_verified", "missing_input") else "locally_sealed"
+        self.db.execute("UPDATE occurrences SET state=? WHERE id=? AND state='withdrawn'", (prior, occurrence))
+        self.db.execute("UPDATE withdrawals SET lifted_at=? WHERE occurrence=?", (iso(), occurrence))
+        self.db.execute("UPDATE objects SET state='locally_sealed', attempts=0, next_try=0, last_error=NULL WHERE access=? AND state='withdrawn' "
+                        "AND EXISTS (SELECT 1 FROM needs n WHERE n.occurrence=? AND n.digest=objects.digest AND n.encoding=objects.encoding)",
+                        (access, occurrence))
+        self.event(occurrence, "withdrawal lifted")
+
+    def closures(self, access: str, digest: str, encoding: str) -> list[dict]:
+        return [dict(r) for r in self.db.execute("SELECT * FROM closures WHERE access=? AND digest=? AND encoding=? ORDER BY n",
+                                                 (access, digest, encoding))]
+
+    def closed(self, access: str, digest: str, encoding: str) -> dict | None:
+        """The mark that closes this object to readers, as this machine's journal has it; None when it is open."""
+        return closing(self.closures(access, digest, encoding))
+
+    def _holders(self, sha: str, live: bool) -> list[str]:
+        """The ordinary trace-log occurrences that hold log `sha`: those that stand, or those withdrawn."""
+        return [r[0] for r in self.db.execute(
+            "SELECT n.occurrence FROM needs n JOIN occurrences c ON c.id=n.occurrence WHERE n.digest=? AND n.encoding='gzip' "
+            f"AND c.access='ordinary' AND c.kind='trace-log' AND c.state{'!=' if live else '='}'withdrawn' ORDER BY c.id", (sha,))]
+
+    def close_log(self, sha: str, cause: str, reason: str, by: str) -> bool:
+        """Close the redacted log `sha` to readers of the ordinary class: `cause` is `withdrawn` (a person, or a
+        delegated watcher, withdrew it from publication: for good) or `refused` (the rules in use would still
+        change it: until they pass it, reopen_log). Its occurrences are withdrawn with it, so it leaves the
+        upload queue, and the mark is published by the uploader for readers elsewhere. A log refused by the
+        rules that this machine never sealed is left alone: there is nothing of it here to close. Whether
+        anything changed."""
+        key = ("ordinary", sha, "gzip")
+        with self.transaction():
+            latest = self.closed(*key)
+            sealed = self.db.execute("SELECT 1 FROM objects WHERE access=? AND digest=? AND encoding=?", key).fetchone()
+            if cause == "refused" and not sealed:
+                return False
+            wrote = latest is None or (cause == "withdrawn" and latest["cause"] != "withdrawn")
+            if wrote:
+                self.db.execute("INSERT INTO closures (id, access, digest, encoding, state, cause, reason, by, at) VALUES (?,?,?,?,?,?,?,?,?)",
+                                (new_id(), *key, "closed", cause, reason[:500], by, iso()))
+                self.event(sha, "log closed", f"{cause}: {reason}"[:500])
+            if cause == "withdrawn":  # what the rules had closed is now closed for good
+                self.db.execute("UPDATE withdrawals SET cause='log-withdrawn' WHERE cause='log-refused' AND occurrence IN "
+                                "(SELECT occurrence FROM needs WHERE digest=? AND encoding='gzip')", (sha,))
+            holders = self._holders(sha, live=True)
+        final = cause == "withdrawn" or (latest is not None and latest["cause"] == "withdrawn")
+        if holders:
+            self.withdraw(holders, reason, by, cause="log-withdrawn" if final else "log-refused")
+        return bool(wrote or holders)
+
+    def reopen_log(self, sha: str, by: str) -> bool:
+        """Open again a log the rules had closed, now that they pass it (a decision a person recorded, or a rule
+        that changed): its occurrences stand again and its bytes are due. A log withdrawn from publication stays
+        closed. Whether it was reopened."""
+        key = ("ordinary", sha, "gzip")
+        with self.transaction():
+            latest = self.closed(*key)
+            if latest is None or latest["cause"] != "refused":
+                return False
+            self.db.execute("INSERT INTO closures (id, access, digest, encoding, state, cause, reason, by, at) VALUES (?,?,?,?,?,?,?,?,?)",
+                            (new_id(), *key, "open", "judged-eligible", "the rules and the decisions in force pass this log", by, iso()))
+            for occurrence in self._holders(sha, live=False):
+                if self.db.execute("SELECT 1 FROM withdrawals WHERE occurrence=? AND cause='log-refused' AND lifted_at IS NULL", (occurrence,)).fetchone():
+                    self._lift(occurrence)
+            self.event(sha, "log reopened")
+        return True
+
+    def follow_decisions(self, refused, eligible, scanner: str = "") -> tuple[int, int]:
+        """Bring the ordinary class in line with what the rules made of these logs (sync's check and sealing record
+        it): a log they refuse is closed, and one they had closed and now pass is opened. Asked at every check, and
+        costs a lookup a log when nothing changed. Returns (closed, reopened)."""
+        why = "the redaction rules in use" + (f" ({scanner})" if scanner else "") + " would still change this log"
+        closed = sum(self.close_log(sha, "refused", why, "the rules") for sha in sorted(set(refused)))
+        marked = {r[0] for r in self.db.execute("SELECT DISTINCT digest FROM closures WHERE access='ordinary'")} if eligible else set()
+        return closed, sum(self.reopen_log(sha, "the rules") for sha in sorted(marked & set(eligible)))
+
+    def marks_waiting(self) -> int:
+        """Marks the store has not been given yet: a person's withdrawals, and every closure."""
+        return self.db.execute("SELECT (SELECT COUNT(*) FROM withdrawals WHERE cause='person' AND published_at IS NULL AND lifted_at IS NULL) "
+                               "+ (SELECT COUNT(*) FROM closures WHERE published_at IS NULL)").fetchone()[0]
+
+    def _publish_marks(self, store) -> tuple[int, str | None]:
+        """Give the store the marks it lacks, in the ordinary bucket, where every reader looks: (written, error).
+        A withdrawal's mark says which occurrence, when and by whom, and why unless the occurrence is restricted.
+        A mark is created once and never changed, like a receipt."""
+        written = 0
+        try:
+            for w in self.db.execute("SELECT w.*, c.access, c.kind FROM withdrawals w JOIN occurrences c ON c.id=w.occurrence "
+                                     "WHERE w.cause='person' AND w.published_at IS NULL AND w.lifted_at IS NULL ORDER BY w.occurrence").fetchall():
+                doc = {"schema": WITHDRAWAL_SCHEMA, "id": w["occurrence"], "access": w["access"], "kind": w["kind"], "at": w["at"],
+                       "by": w["by"], "reason": w["reason"] if w["access"] == "ordinary" else None}
+                self._put_json(store("ordinary"), f"withdrawn/{id_date(w['occurrence'])}/{w['occurrence']}.json", doc, read_back=False)
+                with self.transaction():
+                    self.db.execute("UPDATE withdrawals SET published_at=? WHERE occurrence=?", (iso(), w["occurrence"]))
+                written += 1
+            for c in self.db.execute("SELECT * FROM closures WHERE published_at IS NULL ORDER BY n").fetchall():
+                doc = {"schema": CLOSURE_SCHEMA, **{k: c[k] for k in ("id", "access", "digest", "encoding", "state", "cause", "reason", "by", "at")}}
+                # An object's marks are numbered from 1 in the order they were made, so a reader finds them by name.
+                # A number another machine's mark already has is passed over: this mark takes the next that is free.
+                at = self.db.execute("SELECT COUNT(*) FROM closures WHERE access=? AND digest=? AND encoding=? AND n<=?",
+                                     (c["access"], c["digest"], c["encoding"], c["n"])).fetchone()[0]
+                for number in range(at, MARKS_MAX + 1):
+                    try:
+                        self._put_json(store("ordinary"), f"closures/{c['digest']}.{c['encoding']}/{number}.json", doc, read_back=False)
+                        break
+                    except StoreError as e:
+                        if "another record" not in str(e):
+                            raise
+                else:
+                    raise StoreError(f"object {c['digest'][:12]} has {MARKS_MAX} closure marks in the store, and takes no more")
+                with self.transaction():
+                    self.db.execute("UPDATE closures SET published_at=? WHERE n=?", (iso(), c["n"]))
+                written += 1
+        except (StoreError, Unavailable, OSError) as e:
+            return written, str(e)
+        return written, None
 
     def drain(self, workers: int | None = None, stay: bool = False, only=None, deadline: float | None = None) -> dict | None:
         """Upload until a pass finds nothing it can do now, as the one uploader of this spool: None when another
@@ -1486,6 +1857,11 @@ class Archive:
                     fcntl.flock(staying, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 except BlockingIOError:
                     stay = False  # another process waits out the retries: this one works what is due and leaves
+            if stay:  # whose code stays here: `transfers.py attention` compares it with the default checkout's
+                with contextlib.suppress(OSError):
+                    write_durably(self.root / "uploader.json", canonical({
+                        "pid": os.getpid(), "code": LOADED_CODE, "tool": str(Path(__file__).resolve()), "started_at": iso(),
+                        "host": socket.gethostname()}))
             while True:
                 with open(self.root / "uploader.lock", "a") as lock:
                     try:
@@ -1499,16 +1875,32 @@ class Archive:
                 first = False
                 if not stay:
                     return total
+                # After a landing the default checkout holds other code than this process loaded: the place is given
+                # to it, between two passes, with nothing in flight. The journal and the leases are what it goes on from.
+                if (theirs := hosts_code()) is not None and theirs[1] != LOADED_CODE:
+                    with self.transaction():
+                        self.event("uploader", "handed over", f"{(LOADED_CODE or 'unknown')[:12]} -> {theirs[1][:12]} ({theirs[0]})")
+                    print(f"{iso()} handing over to {theirs[0]} (code {theirs[1][:12]}; this was {(LOADED_CODE or 'unknown')[:12]})", flush=True)
+                    staying.close()
+                    staying = None
+                    self._hand_over(theirs[0])
+                    return total  # only when the other code could not be started: this one's work is done for now
                 waiting = self.db.execute("SELECT MIN(MAX(next_try, lease_until)) FROM objects WHERE state IN "
                                           "('locally_sealed','transferring','retryable_error')").fetchone()[0]
-                if waiting is None and self.receipts_waiting():
-                    waiting = time.time() + RECEIPT_RETRY  # a receipt that failed has no clock of its own: tried again at this pace
+                if waiting is None and (self.receipts_waiting() or self.marks_waiting()):
+                    waiting = time.time() + RECEIPT_RETRY  # a receipt or a mark that failed has no clock of its own: tried again at this pace
                 if waiting is None or time.time() >= until:
                     return total
                 time.sleep(max(1.0, min(waiting - time.time(), STAY_POLL)))
         finally:
             if staying is not None:
                 staying.close()
+
+    def _hand_over(self, tool: Path) -> None:
+        """Become the default checkout's uploader: the same process, its code. Returns only if that cannot start."""
+        with contextlib.suppress(OSError):
+            sys.stdout.flush()
+            os.execve(sys.executable, [sys.executable, str(tool), "upload", "--drain", "--stay"], service_env())
 
     def _passes(self, total: dict, workers: int | None, only, deadline: float | None) -> None:
         """Passes until one finds nothing it can do now, one fails, or the deadline has come; summed into `total`."""
@@ -1536,21 +1928,24 @@ class Archive:
     # ----- what custody looks like
 
     def status(self) -> dict:
+        self._hold_withdrawals()
         by_state = {}
         for r in self.db.execute("SELECT state, COUNT(*) n, SUM(raw_bytes) b FROM occurrences GROUP BY state"):
             by_state[r["state"]] = {"occurrences": r["n"], "bytes": r["b"] or 0}
         objects = {r["state"]: {"objects": r["n"], "stored_bytes": r["b"] or 0, "retries": r["a"] or 0} for r in self.db.execute(
             "SELECT state, COUNT(*) n, SUM(stored_bytes) b, SUM(MAX(attempts - 1, 0)) a FROM objects GROUP BY state")}
-        oldest = self.db.execute("SELECT MIN(captured_at) FROM occurrences WHERE state NOT IN ('remote_verified','missing_input')").fetchone()[0]
+        # A withdrawn occurrence is nobody's to verify: it is counted under its own state and waited for by nothing.
+        oldest = self.db.execute("SELECT MIN(captured_at) FROM occurrences WHERE state NOT IN ('remote_verified','missing_input','withdrawn')").fetchone()[0]
         unverified = self.db.execute(
-            "SELECT run, job, COUNT(*) n FROM occurrences WHERE state NOT IN ('remote_verified','missing_input') "
+            "SELECT run, job, COUNT(*) n FROM occurrences WHERE state NOT IN ('remote_verified','missing_input','withdrawn') "
             "GROUP BY run, job ORDER BY n DESC LIMIT 20").fetchall()
         usage = shutil.disk_usage(self.root)
-        local_only = sum(v["bytes"] for k, v in by_state.items() if k not in ("remote_verified", "missing_input"))
+        local_only = sum(v["bytes"] for k, v in by_state.items() if k not in ("remote_verified", "missing_input", "withdrawn"))
         return {"home": str(self.root), "occurrences": by_state, "objects": objects,
                 "oldest_unverified": oldest, "last_remote_verification": self.db.execute("SELECT MAX(verified_at) FROM objects").fetchone()[0],
                 "disk": {"free_bytes": usage.free, "reserve_bytes": int(os.environ.get("ITL_ORIGINALS_RESERVE", RESERVE))},
                 "unverified_runs": [{"run": r["run"], "job": r["job"], "occurrences": r["n"]} for r in unverified],
+                "marks_waiting": self.marks_waiting(),
                 # Until an occurrence is remote_verified its only copies are on this machine: the source and the spool.
                 "exposure": f"{local_only:,} original bytes are on this machine only" if local_only else "none: every sealed original is remote_verified",
                 "errors": [dict(r) for r in self.db.execute(
@@ -1611,6 +2006,7 @@ class Archive:
         return found
 
     def rows(self, **where) -> list[dict]:
+        self._hold_withdrawals()
         clauses, values = [], []
         for column, value in where.items():
             if value is not None:
@@ -1621,7 +2017,10 @@ class Archive:
         for r in self.db.execute(sql, values):
             record = json.loads(r["record"])
             record.setdefault("custody", {})["state"] = r["state"] if r["state"] != "locally_sealed" else "pending"
-            if r["state"] not in ("remote_verified", "missing_input"):
+            if r["state"] == "withdrawn":
+                w = self.db.execute("SELECT at, cause, reason FROM withdrawals WHERE occurrence=?", (r["id"],)).fetchone()
+                record["custody"]["note"] = f"withdrawn on {w['at']} ({w['cause']}): {w['reason']}" if w else "withdrawn"
+            elif r["state"] not in ("remote_verified", "missing_input"):
                 record["custody"]["note"] = "local only: sealed on the capturing machine, not yet verified in the store"
             out.append(record)
         return out
@@ -1668,6 +2067,32 @@ class Reader:
         self._stores: dict[str, object] = {}
         self.remote_error: str | None = None
 
+    def withdrawal(self, occurrence: str) -> dict | None:
+        """The mark that withdraws an occurrence, None when it stands: this machine's journal first, then the
+        store's mark (kept in the cache once read, so an offline reader that saw it still refuses)."""
+        mark = local_marks(occurrence=occurrence)
+        if mark is not None:
+            return mark
+        if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]+", occurrence):
+            return None
+        return self._get_json("ordinary", f"withdrawn/{id_date(occurrence)}/{occurrence}.json")
+
+    def closed(self, digest: str, encoding: str = "gzip") -> dict | None:
+        """The mark that closes an ordinary object to readers, None when it is open. This machine's journal
+        answers first and without the network when it says closed; otherwise the store's marks are read by
+        name, the first, then the next while there is one: a log nobody closed costs one request that finds
+        nothing, and no listing. A mark once read is in the cache, so an offline reader that saw one still
+        refuses. A store that cannot be asked raises, and the caller reads nothing."""
+        marks = {m["id"]: m for m in local_marks(log=(digest, encoding))}
+        if (mark := closing(marks.values())) is not None:
+            return mark
+        for n in range(1, MARKS_MAX + 1):
+            doc = self._get_json("ordinary", f"closures/{digest}.{encoding}/{n}.json")
+            if doc is None:
+                break
+            marks.setdefault(doc.get("id"), doc)
+        return closing(marks.values())
+
     def store(self, access: str):
         if self.offline:
             raise Unavailable("offline: only what the cache holds can be read")
@@ -1687,20 +2112,27 @@ class Reader:
         write_durably(cached, data)
         return json.loads(data)
 
-    def catalog(self, remote_only: bool = False) -> dict[str, dict]:
+    def catalog(self, remote_only: bool = False, withdrawn: bool = False) -> dict[str, dict]:
         """Every occurrence that can be known of from here, by id: the store's receipts (verified), its intents
-        (pending), the ordinary archive's stubs of restricted ones, and, on the capturing machine, the journal."""
+        (pending), the ordinary archive's stubs of restricted ones, and, on the capturing machine, the journal.
+        Not the withdrawn ones (this machine's journal, the store's marks), unless `withdrawn`: they are then
+        listed with that state, for whoever looks at what was withdrawn."""
         found: dict[str, dict] = {}
         local = {} if self.journal is None or remote_only else {r["id"]: r for r in self.journal.rows()}
+        gone: set[str] = {i for i, r in local.items() if (r.get("custody") or {}).get("state") == "withdrawn"}
         try:
             if self.offline:
                 raise Unavailable("offline")
             store, keys = self.store("ordinary"), {}
-            for prefix in ("intents/", "restricted/intents/", "occurrences/", "restricted/occurrences/"):
+            for prefix in ("intents/", "restricted/intents/", "occurrences/", "restricted/occurrences/", "withdrawn/"):
                 for key, _ in store.list(prefix):
                     keys.setdefault(key.rsplit("/", 1)[1].removesuffix(".json"), {})[prefix] = key
             wanted = []
             for occurrence, by in keys.items():
+                if by.pop("withdrawn/", None):
+                    gone.add(occurrence)
+                    if not (withdrawn and by):
+                        continue
                 final = by.get("occurrences/") or by.get("restricted/occurrences/")
                 mine = local.get(occurrence)
                 if mine is not None and (mine.get("custody") or {}).get("state") in ("remote_verified", "missing_input"):
@@ -1726,14 +2158,20 @@ class Reader:
             for path in sorted((self.cache / "catalog" / "ordinary").glob("**/occurrences/*/*/*/*.json")):
                 doc = json.loads(path.read_text())
                 found.setdefault(doc["id"], doc)
+            gone |= {path.stem for path in (self.cache / "catalog" / "ordinary" / "withdrawn").glob("*/*/*/*.json")}
         for record in local.values():
-            if record["id"] not in found or found[record["id"]].get("custody", {}).get("state") == "pending":
+            if record["id"] not in found or found[record["id"]].get("custody", {}).get("state") == "pending" or record["id"] in gone:
                 found[record["id"]] = record if record["access"] == "ordinary" else {**Archive.stub_of(record), "custody": record["custody"]}
+        for occurrence in gone & set(found):
+            if withdrawn:
+                found[occurrence].setdefault("custody", {})["state"] = "withdrawn"
+            else:
+                del found[occurrence]
         return found
 
-    def find(self, remote_only: bool = False, **where) -> list[dict]:
+    def find(self, remote_only: bool = False, withdrawn: bool = False, **where) -> list[dict]:
         out = []
-        for doc in self.catalog(remote_only).values():
+        for doc in self.catalog(remote_only, withdrawn=withdrawn).values():
             source = doc.get("source") or {}
             checks = {
                 "run": doc.get("run"), "job": doc.get("job"), "session": doc.get("session"), "kind": doc.get("kind"),
@@ -1749,6 +2187,9 @@ class Reader:
 
     def receipt(self, occurrence: str) -> dict:
         """A verified occurrence's receipt, or Unavailable saying why there is none to read."""
+        if (mark := self.withdrawal(occurrence)) is not None:
+            raise Unavailable(f"{occurrence} was withdrawn on {mark.get('at')}" + (f" ({mark['reason']})" if mark.get("reason") else "")
+                              + ": it is not read through these tools")
         key = f"occurrences/{id_date(occurrence)}/{occurrence}.json"
         doc = self._get_json("ordinary", key)
         if doc is None:
@@ -1794,6 +2235,8 @@ class Reader:
         """Lay an occurrence's members out under `to`, at its logical path (or directly, with `flat`), every byte
         checked against the inventory. With `prefix`, a stream segment's whole file as it was at that capture."""
         receipt = self.receipt(occurrence)
+        if receipt.get("kind") == "trace-log" and (mark := self.closed((receipt.get("raw") or {}).get("sha256") or "")) is not None:
+            raise Unavailable(f"the log {occurrence} holds is closed to readers ({mark.get('cause')}, {mark.get('at')}): {mark.get('reason')}")
         chain = [receipt]
         if prefix:
             if receipt.get("root") != "segment":
@@ -1937,14 +2380,21 @@ def log_from_archive(sha: str, dest: Path, remote: bool = True) -> str | None:
             shutil.copyfile(source, tmp)
         os.replace(tmp, dest)
         return True
+    # A log that was withdrawn, or that the rules in use refuse, is closed: nothing of it is handed out, from the
+    # spool, the cache or the store (until 2026-12-03 it stayed readable for good once it was sealed).
+    if closing(local_marks(log=(sha, "gzip"))) is not None:
+        return None
     spool = Path(home()) / "spool" / "ordinary" / sha[:2] / f"{sha}.gz"
     if spool.exists() and place(spool):
         return "spool"
     if not remote:
         return None
     try:
-        cached = Reader()._object("ordinary", sha, "gzip", None)
-    except (Unavailable, StoreError, OSError):
+        reader = Reader()
+        if reader.closed(sha) is not None:
+            return None
+        cached = reader._object("ordinary", sha, "gzip", None)
+    except (Unavailable, StoreError, OSError, ValueError):
         return None
     if place(cached):
         return "store"
@@ -1955,14 +2405,18 @@ def log_from_archive(sha: str, dest: Path, remote: bool = True) -> str | None:
 def kick() -> bool:
     """Start an uploader for this spool in the background, unless one is at work or uploads are left to a person
     (ITL_ORIGINALS_UPLOAD=manual): transfer starts when a capture seals, not at the next push. Whether one was
-    started. Its output goes to upload.log in the spool."""
+    started. Its output goes to upload.log in the spool. The machine's own archive is served by the default
+    checkout's code under the host's environment (service_env), whichever checkout sealed: until 2026-12-03 the
+    uploader was the code and the environment of whoever sealed first, an unlanded line's included, for hours."""
     import subprocess
     if off() or os.environ.get("ITL_ORIGINALS_UPLOAD") == "manual":
         return False
+    theirs = hosts_code()
+    tool = theirs[0] if theirs else Path(__file__).resolve()
     try:
         with open(home() / "upload.log", "ab") as log:
-            subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "upload", "--drain", "--stay"], stdin=subprocess.DEVNULL,
-                             stdout=log, stderr=log, start_new_session=True, cwd=str(home()))
+            subprocess.Popen([sys.executable, str(tool), "upload", "--drain", "--stay"], stdin=subprocess.DEVNULL,
+                             stdout=log, stderr=log, start_new_session=True, cwd=str(home()), env=service_env())
         return True
     except OSError:
         return False
@@ -2165,40 +2619,48 @@ def canary() -> list[tuple[str, bool, str]]:
         if not os.environ.get("ITL_ORIGINALS_STORE"):
             key = object_key(restricted["raw"]["sha256"], "gzip")
             okey = f"occurrences/{id_date(ordinary['id'])}/{ordinary['id']}.json"
-            ordinary_reader = lambda bucket: R2Store(CREDENTIALS / CREDENTIAL_FILES["ordinary"], bucket, probing=True)
+            # Every probe is admitted by the host's budget and measured, under an endpoint of its own (`canary:...`):
+            # until 2026-12-03 they went out beside it, one at a time and uncounted.
+            budget = _transfers().budget()
+            probe = lambda credential, bucket, probing=True: Budgeted(R2Store(credential, bucket, probing=probing), f"canary:r2:{bucket}")
+            ordinary_reader = lambda bucket: probe(CREDENTIALS / CREDENTIAL_FILES["ordinary"], bucket)
             check("ordinary token: GET of a known restricted key is refused",
                   lambda: refused(lambda: read_all(ordinary_reader(BUCKETS["restricted"]), key)))
             check("ordinary token: PUT is refused",
                   lambda: refused(lambda: ordinary_reader(BUCKETS["ordinary"]).put_if_absent(f"canary/forged-{run}", tmp / "restricted.bin")))
 
             def delete():
-                conn, r = ordinary_reader(BUCKETS["ordinary"])._request("DELETE", okey)
-                with contextlib.closing(conn):
-                    r.read()
-                    return r.status == 403 and read_all(reader.store("ordinary"), okey) is not None, f"HTTP {r.status}; the receipt is still there"
+                with budget.admit(f"canary:r2:{BUCKETS['ordinary']}", "DELETE", write=True) as slot:
+                    conn, r = ordinary_reader(BUCKETS["ordinary"])._request("DELETE", okey)
+                    with contextlib.closing(conn):
+                        r.read()
+                    slot.record["outcome"] = _transfers().classify(status=r.status)
+                return r.status == 403 and read_all(reader.store("ordinary"), okey) is not None, f"HTTP {r.status}; the receipt is still there"
             check("ordinary token: DELETE is refused", delete)
             check("restricted token: reads its class",
-                  lambda: (read_verified(R2Store(CREDENTIALS / CREDENTIAL_FILES["restricted"], BUCKETS["restricted"]), key,
+                  lambda: (read_verified(probe(CREDENTIALS / CREDENTIAL_FILES["restricted"], BUCKETS["restricted"], probing=False), key,
                                          restricted["raw"]["sha256"], "gzip", 2048) == "ok", "the restricted canary, read back whole"))
             check("restricted token: the ordinary class and writes are refused", lambda: (
-                refused(lambda: read_all(R2Store(CREDENTIALS / CREDENTIAL_FILES["restricted"], BUCKETS["ordinary"], probing=True), okey))[0]
-                and refused(lambda: R2Store(CREDENTIALS / CREDENTIAL_FILES["restricted"], BUCKETS["restricted"]).put_if_absent(
+                refused(lambda: read_all(probe(CREDENTIALS / CREDENTIAL_FILES["restricted"], BUCKETS["ordinary"]), okey))[0]
+                and refused(lambda: probe(CREDENTIALS / CREDENTIAL_FILES["restricted"], BUCKETS["restricted"], probing=False).put_if_absent(
                     f"canary/forged-{run}", tmp / "restricted.bin"))[0], "GET of the ordinary receipt and PUT both HTTP 403"))
             traces = Path.home() / ".config/llm-traces/r2-credentials"
             if traces.exists():
                 check("public traces' token: reads neither class", lambda: (
-                    all(refused(lambda b=b, k=k: read_all(R2Store(traces, b, probing=True), k))[0]
+                    all(refused(lambda b=b, k=k: read_all(probe(traces, b), k))[0]
                         for b, k in ((BUCKETS["ordinary"], okey), (BUCKETS["restricted"], key))), "both HTTP 403"))
 
             def worker():
                 seen = []
                 for k in (okey, key, f"{BUCKETS['ordinary']}/{okey}"):
-                    try:
-                        with urllib.request.urlopen(urllib.request.Request(
-                                f"https://terminalvalue.net/raw-traces/{k}", headers={"User-Agent": "in-the-loop-artifacts-canary"}), timeout=30) as r:
-                            seen.append(r.status)
-                    except urllib.error.HTTPError as e:
-                        seen.append(e.code)
+                    with budget.admit("canary:worker", "GET") as slot:
+                        try:
+                            with urllib.request.urlopen(urllib.request.Request(
+                                    f"https://terminalvalue.net/raw-traces/{k}", headers={"User-Agent": "in-the-loop-artifacts-canary"}), timeout=30) as r:
+                                seen.append(r.status)
+                        except urllib.error.HTTPError as e:
+                            seen.append(e.code)
+                        slot.record["outcome"] = _transfers().classify(status=seen[-1])
                     time.sleep(1)
                 return all(code == 404 for code in seen), f"HTTP {seen} for the canary's keys"
             check("public Worker: serves neither class", worker)
@@ -2219,6 +2681,60 @@ def _line(doc: dict) -> str:
     return (f"{doc['id']}  {custody.get('state', '?'):16} {doc.get('access', '?'):10} {doc.get('kind', '?'):18} "
             f"{(str(size) if size is not None else '-'):>12}  {doc.get('job') or doc.get('session') or doc.get('run') or '-'}"
             f"{'#' + str(doc['attempt']) if doc.get('attempt') else ''}  {where}")
+
+
+def cmd_withdraw(args) -> int:
+    """`withdraw`: name occurrences captured on this machine, by id or by what `list` selects by, and mark them
+    withdrawn. The decision is a person's, as allowing a source is: from an agent's session, or without a terminal,
+    nothing is changed and the command says who may. `--dry-run` shows what would be withdrawn, to anyone."""
+    selectors = {k: getattr(args, k) for k in ("run", "job", "session", "kind", "attempt")}
+    if not args.ids and not any(v is not None for v in selectors.values()) and not args.source and not args.digest:
+        print("error: name what to withdraw: occurrence ids, or --run, --job, --session, --kind, --source, --digest", file=sys.stderr)
+        return 2
+    if not (home() / "journal.sqlite").exists():
+        raise Unavailable("this machine has no archive journal: an occurrence is withdrawn on the machine that captured it")
+    archive = Archive()
+    try:
+        chosen = {}
+        if any(v is not None for v in selectors.values()) or args.source or args.digest:
+            for r in archive.rows(**selectors):
+                if args.source and not any(str(v).startswith(args.source) for v in (r.get("source") or {}).values() if v):
+                    continue
+                if args.digest and args.digest not in ((r.get("raw") or {}).get("sha256"), (r.get("inventory") or {}).get("sha256")):
+                    continue
+                if not args.ids or r["id"] in args.ids:
+                    chosen[r["id"]] = r
+        else:
+            known = {r["id"]: r for r in archive.rows()}
+            chosen = {i: known[i] for i in args.ids if i in known}
+        unknown = [i for i in args.ids if i not in chosen]
+        standing = [r for r in chosen.values() if r["custody"]["state"] != "withdrawn"]
+        for r in chosen.values():
+            print(_line(r))
+        size = sum((r.get("raw") or {}).get("bytes") or 0 for r in standing)
+        print(f"{len(standing)} occurrence(s) to withdraw, {size:,} original bytes"
+              + (f"; {len(chosen) - len(standing)} already withdrawn" if len(chosen) != len(standing) else "")
+              + (f"; not captured on this machine, or not matching: {', '.join(unknown)}" if unknown else ""))
+        if args.dry_run:
+            print("dry run: nothing was changed")
+            return 0
+        if not person_at_terminal():
+            print("refused: withdrawing archive records is a person's decision. Run this in your own terminal; from an agent's "
+                  "session, and without a terminal, only --dry-run looks. Nothing was changed.", file=sys.stderr)
+            return 2
+        if not standing:
+            return 0
+        if not args.yes and input(f"Type {len(standing)} to withdraw them: ").strip() != str(len(standing)):
+            print("nothing was changed")
+            return 1
+        done = archive.withdraw([r["id"] for r in standing], args.reason, f"a person at a terminal on {socket.gethostname()}")
+        print(f"withdrawn: {len(done['withdrawn'])} occurrence(s); {done['objects']} object(s), {done['stored_bytes']:,} stored bytes, "
+              "left the upload queue. Nothing was deleted: readers on this machine refuse them from now on, and readers "
+              "elsewhere once the uploader has published the marks (artifacts.py status says how many wait).")
+    finally:
+        archive.close()
+    kick()
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2259,6 +2775,7 @@ def main(argv: list[str] | None = None) -> int:
         c.add_argument(flag)
     c.add_argument("--include-attempts", action="store_true")
     c.add_argument("--remote-only", action="store_true")
+    c.add_argument("--withdrawn", action="store_true", help="list the withdrawn occurrences too, with that state")
     c.add_argument("--offline", action="store_true")
     c.add_argument("--json", action="store_true")
     c = sub.add_parser("show")
@@ -2274,6 +2791,14 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("id")
     c.add_argument("--purpose", required=True)
     c.add_argument("--verify-snapshot", metavar="SHA256", help="restore a withheld log from the store to a digest only")
+    c = sub.add_parser("withdraw")
+    c.add_argument("ids", nargs="*")
+    identity(c)
+    for flag in ("--digest", "--kind"):
+        c.add_argument(flag)
+    c.add_argument("--reason", required=True)
+    c.add_argument("--dry-run", action="store_true", help="say what would be withdrawn, and change nothing (anyone may)")
+    c.add_argument("--yes", action="store_true", help="do not ask for the count to be typed back")
     sub.add_parser("recover")
     sub.add_parser("canary")
     c = sub.add_parser("verify")
@@ -2319,12 +2844,14 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  objects {state:18} {o['objects']:6}  {o['stored_bytes']:>15,} stored bytes  {o['retries']} retries")
                 print(f"  oldest unverified: {status['oldest_unverified'] or 'none'}; last remote verification: {status['last_remote_verification'] or 'none'}")
                 print(f"  exposure to the loss of this machine: {status['exposure']}")
+                if status["marks_waiting"]:
+                    print(f"  {status['marks_waiting']} mark(s) of a withdrawal or a closed log wait to be published to the store")
                 for e in status["errors"]:
                     print(f"  {e['state']}: object {e['digest'][:12]} after {e['attempts']} attempt(s): {e['last_error']}")
         elif args.cmd == "list":
             reader = Reader(journal=journal(), offline=args.offline)
-            found = reader.find(remote_only=args.remote_only, run=args.run, job=args.job, session=args.session, kind=args.kind,
-                                attempt=args.attempt, source=args.source, digest=args.digest)
+            found = reader.find(remote_only=args.remote_only, withdrawn=args.withdrawn, run=args.run, job=args.job, session=args.session,
+                                kind=args.kind, attempt=args.attempt, source=args.source, digest=args.digest)
             if not args.include_attempts and args.attempt is None:  # each job's last attempt only
                 last = {}
                 for doc in found:
@@ -2336,7 +2863,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(found, indent=1) if args.json else "\n".join(_line(d) for d in found) or "no occurrence matches")
         elif args.cmd == "show":
             reader = Reader(journal=journal(), offline=args.offline)
-            doc = next((d for d in reader.catalog().values() if d["id"] == args.id), None)
+            doc = next((d for d in reader.catalog(withdrawn=True).values() if d["id"] == args.id), None)
             if doc is None:
                 raise Unavailable(f"{args.id} is not in the archive")
             print(json.dumps(doc, indent=1, sort_keys=True))
@@ -2344,6 +2871,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(Reader(offline=args.offline).fetch(args.id, Path(args.to), prefix=args.prefix, flat=args.flat), indent=1))
         elif args.cmd == "analyze":
             print(json.dumps(analyze(args.id, args.purpose, Archive(), args.verify_snapshot), indent=1))
+        elif args.cmd == "withdraw":
+            return cmd_withdraw(args)
         elif args.cmd == "recover":
             print(json.dumps(Archive().recover(), indent=1))
         elif args.cmd == "canary":

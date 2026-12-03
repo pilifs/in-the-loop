@@ -126,8 +126,11 @@ def load_entries(root: Path, sid: str, fetch: bool, cache: Path = CACHE) -> list
         if not url:
             return None
         req = urllib.request.Request(url, headers={"User-Agent": "llm-traces-tool-time"})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            raw = r.read()
+        import transfers  # llm-dlc/tools/transfers.py: a download is a request like any other, admitted and measured
+        with transfers.budget().admit("cdn", "GET") as slot:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                raw = r.read()
+            slot.record["bytes"] = len(raw)
         data = gzip.decompress(raw)
         if hashlib.sha256(data).hexdigest() != sha:
             raise ValueError(f"{url}: content does not match its name")

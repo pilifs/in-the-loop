@@ -79,6 +79,15 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   run ([`specification.md`](specification.md#checkpoints)). It never forces: when `develop` moved on the remote,
   fetch and bring the line onto it. A refusal names the path or commit and the kind, never the value; a
   credential that reached a commit is taken out of the history before the line is checkpointed, not waived.
+- A checkpoint applies the redaction decisions of the commit it pushes. After the user accepts a value
+  (`sync.py review accept ID --checkpoint REV`), the decision is a commit on the line (the command makes it), and
+  the checkpoint to ask for is of that commit or a later one, not of `REV` again. An acceptance in a checkout's
+  files that no commit holds clears nothing, from any workspace.
+- What a checkpoint opens to read: gzip, zip, xz, zstd, bzip2 (nested to four levels, 512 MiB opened) and UTF-16
+  text. What it cannot open it refuses, and no acceptance clears that: an encrypted zip, a 7z, a rar. Commit the
+  files themselves, or keep the archive out of the tree (the private archive is where whole outputs go). A
+  replace ref or a graft in the repository stops a checkpoint before it reads anything: `git replace -l` lists
+  the first, and removing them is the user's.
 - Once a commit is on `develop` it is immutable for jj (the repository's `immutable_heads()` names
   `develop@origin`): `sync.py commit` no longer stamps it, and `jj describe` on it is refused. Don't work round
   that with `--ignore-immutable`: others have fetched the commit.
@@ -169,12 +178,26 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   this machine only; `upload --drain` finishes what a dead uploader left. Don't start uploads beside it to go
   faster, and don't reset backoff across the journal (`retry_now`): a caller that needs its own occurrences puts
   them first (`Archive.settle`), and a transfer that keeps failing is a case in `transfers.py attention`, shown by
-  `pipeline.py status`, with what would settle it. Change the budget only after reading `transfers.py report`. Before removing a run directory, a work
+  `pipeline.py status`, with what would settle it. Change the budget only after reading `transfers.py report`.
+  The uploader of the machine's archive runs the default checkout's code, whichever workspace sealed, and hands
+  over to the landed code by itself after a landing; a case of kind `uploader` means one from before it could
+  still runs, and it ends by itself within six hours. Don't start `artifacts.py upload --drain --stay` from a
+  workspace to try unlanded uploader code on the real archive: name an archive and a store of your own
+  (`ITL_ORIGINALS_HOME`, `ITL_ORIGINALS_STORE=dir:PATH`). Before removing a run directory, a work
   directory or a workspace by hand, check that what it holds is `remote_verified`
   (`artifacts.py list --job ID --include-attempts`), or run `python3 llm-dlc/tools/vm_inventory.py protect` first.
 - A test that runs the pipeline or `sync.py` must not seal into this machine's archive: the test runner sets
   `ITL_ORIGINALS_OFF=1`, and a test of capture itself points `ITL_ORIGINALS_HOME` and `ITL_ORIGINALS_STORE` at a
-  temporary folder.
+  temporary folder. Since 2026-12-03 the archive enforces it: under a test harness (a `test_*.py` file,
+  `python -m unittest`, pytest, and what they start) capture does nothing unless the test named an archive of
+  its own, and no slot of the host's transfer budget is taken unless it named a budget. A script that must
+  seal for real is therefore not named `test_*.py`.
+- Records in the archive that nobody should read are withdrawn, never deleted, and only by a person:
+  `python3 llm-dlc/tools/artifacts.py withdraw --session s1 --reason "..."` (or ids, `--kind`, `--job`, `--run`)
+  in their own terminal. An agent runs it with `--dry-run` to show what it would take, and tells the user.
+  A redacted log is closed to readers by the tools themselves when it is withdrawn from publication or when a
+  later check's rules refuse it, and opened again when they pass it; `adopt-logs` then reports it missing here,
+  which is the truth: the answer is the finding `check` raises about that log, not another copy of it.
 
 **Why:** a force or a rewrite of a published commit breaks every reader of `develop`, and the archive is the only
 whole copy of what the pipeline cuts to fit a commit.
@@ -382,9 +405,9 @@ user had already settled the matter (VF-036, "nothing to change now").
   holds: from this machine's private archive by their digest (since 2026-12-02 a commit seals the logs it names
   there), then from the workspace that stores them. It answers for every digest, exits 1 when a log has no
   verified copy anywhere or a trace line's log is listed by no workspace's manifest, and tells a missing binding
-  (land the line whose manifest lists it) from missing bytes. Without the logs `check` reports "log … is neither
-  stored locally nor uploaded" for other sessions' logs; those clear at the merge, and are not this workspace's
-  errors. Any agent may run it without asking, the user
+  (land the line whose manifest lists it) from missing bytes. `check` asks the same places itself for a log it
+  would call "neither stored locally nor uploaded" (since 2026-12-03), so that error now means no verified copy is
+  on this machine or in the store, and `adopt-logs` by hand is for the whole answer, not a step of a landing. Any agent may run it without asking, the user
   said on 2026-11-20, and it needs no escalation in Codex's sandbox: it reads the workspaces without a snapshot.
   Never copy another workspace's `logs` folders
   into `llm-dlc/traces/` itself: on 2026-11-16 that put 660 logs where they are not ignored, and the next commit
@@ -426,6 +449,17 @@ verdict against the CLI of the same build.
   the session files and lists any other conflict; resolve only what it lists, never the four by hand. (Since
   2026-11-21 a commit writes its session's manifest alone and these files are rendered at a promotion, so two
   lines conflict in them only when one of them rendered: by `sync.py sync`, a push, or tools from before.)
+- A session's `manifest.json` that both lines wrote is merged by `regenerate` as a union (the later snapshot, both
+  lines' commits, every log still referred to). It leaves a manifest in conflict only when the sides really
+  disagree about one log, and says which file: then `python3 llm-dlc/tools/sync.py sync SESSION` where the
+  session's transcript is, never an edit by hand.
+- A session's `summary.md` and `metrics.json` conflict when both lines made the session's first commit, since
+  each then wrote the two. `regenerate` renders them again from the merged manifest and its current log, and takes
+  the log itself when it is not stored here. It leaves them in conflict only when that log has no verified copy on
+  the machine, and names the log: find the bytes (`sync.py adopt-logs` says where it looked), never take a side.
+- A session that commits from a workspace other than the one it was started in needs nothing special: `sync.py
+  commit` includes the session that runs it wherever its transcript is. Don't name it with `sync.py sync SESSION`
+  to get its trace line: a named sync renders every other session too.
 - A session's own `metrics.json` or `summary.md` left conflicted by a merge is settled the same way, by rendering:
   `python3 llm-dlc/tools/sync.py sync SESSION`, never by hand. The files are functions of the session's log and
   manifest. It is to be expected once, when a line whose tools still write the per-call tables into
@@ -470,8 +504,27 @@ merge that conflicts in real work and says in which files. Two ways on:
   A merge that does not come out clean is taken back (`jj abandon` the merge, with the working copy back on the
   line's last commit) and reported to the user.
 
+A session's manifest that both lines wrote is not such a conflict any more, nor are its summary and metrics when
+both lines rendered them: `sync.py regenerate` merges the first as a union and renders the other two from it, and
+the landing reads all three as settled. A landing that ends with "unrecognized jj conflict listing" on a line
+from before 2026-12-03 is the same case met by older code, which read `jj resolve --list` wrongly for paths over
+35 characters (every trace file's): land from a checkout that has the fix, or settle it by hand as above.
+
 **Why:** until 2026-11-27 this procedure was written only on the page of the proof run's watcher, which is retired
 ([`retired.md`](retired.md)), and two skills pointed there for it.
+
+## A run's results page says where the work stops
+
+The agent of a run keeps a `## Stopping point` section in its results page (`llm-dlc/loops/NAME-results.md`, NAME
+the brief's file name without `.md`): what is true when the work is done, in terms someone else can check, what is
+not part of it, and whether it is reached. The brief may state one too; the results page is the later word. The
+watcher's question after each cycle carries that text and the briefs that wait behind the run, and its verdict is
+weighed against both ([`.claude/skills/orchestrate-run/SKILL.md`](../.claude/skills/orchestrate-run/SKILL.md)).
+What the agent finds past the stopping point goes into the page or a finding, for a later brief.
+
+**Why:** both runs of 2026-12-02 were continued for four cycles because their agents reported "the cycle is done"
+and a list of what was not built, which is never empty, while each round of reviews found more (11, 8, 40, then 17
+defects) and two briefs waited behind them.
 
 ## A test of the trace tools writes nowhere in the checkout
 
