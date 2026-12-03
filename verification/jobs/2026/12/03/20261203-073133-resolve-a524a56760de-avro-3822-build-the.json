@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-073133-resolve-a524a56760de-avro-3822-build-the",
+  "title": "Resolve readiness a524a56760de: avro-3822: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/a524a56760de3ee4832ad4ebcf90759204ea99f81b297b8d97ce7d028611f263.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "a524a56760de3ee4832ad4ebcf90759204ea99f81b297b8d97ce7d028611f263"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f"
+    ],
+    "paths": [
+      "verification/readiness/a524a56760de3ee4832ad4ebcf90759204ea99f81b297b8d97ce7d028611f263.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "avro-3822",
+  "submitted": {
+    "at": "2026-12-03T07:31:33+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-vf097-lessons run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "f319871b5af62354c7388dad818a1d008b4a9d14"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/a524a56760de3ee4832ad4ebcf90759204ea99f81b297b8d97ce7d028611f263.json --receipt verification/readiness/receipts/a524a56760de3ee4832ad4ebcf90759204ea99f81b297b8d97ce7d028611f263.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/a524a56760de3ee4832ad4ebcf90759204ea99f81b297b8d97ce7d028611f263.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

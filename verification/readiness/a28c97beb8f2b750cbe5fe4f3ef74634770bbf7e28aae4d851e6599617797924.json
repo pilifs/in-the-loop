@@ -1,0 +1,115 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign, as in the three setups these cases come from: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "VF097_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "jackson-databind-6241: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "jackson-databind-6241",
+  "describes": {
+    "batch": "vf097-replays",
+    "case": "jackson-databind-6241",
+    "project": "https://github.com/FasterXML/jackson-databind.git",
+    "pullRequest": "https://github.com/FasterXML/jackson-databind/pull/6241",
+    "revisions": {
+      "fix": "a95ad4fc2e30708bfae411e4b313129852d47c51",
+      "parent": "b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "replays": "VF-097",
+    "template": "jobs/case_task.py",
+    "spec": {
+      "path": "verification/setups/vf097-replays/cases/jackson-databind-6241.json",
+      "sha256": "df66ab44400eda4f3e97528b29bf28e8e0ce6feae80a49b11cfbbe8465a8ba42"
+    },
+    "build": "maven on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "profile": {
+      "repository": "fasterxml/jackson-databind",
+      "settings": [
+        "package-version-template"
+      ]
+    }
+  },
+  "level": "tests-run",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/jackson-databind.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/vf097-replays/input-lock.json",
+    "entries": [
+      "revision:jackson-databind@a95ad4fc2e30708bfae411e4b313129852d47c51",
+      "revision:jackson-databind@b4bd3ef340c123aef0d77eb2973a1b7fb23e6e44",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-databind-6241.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/vf097-replays/cases/jackson-databind-6241.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  }
+}

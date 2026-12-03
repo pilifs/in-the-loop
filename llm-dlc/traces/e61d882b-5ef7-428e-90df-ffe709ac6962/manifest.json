@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-03T07:01:44.513Z",
-  "duration_seconds": 1362241,
+  "ended": "2026-12-03T07:26:04.111Z",
+  "duration_seconds": 1363701,
   "stats": {
     "turns": 471,
-    "api_calls": 5072,
-    "tool_calls": 4444,
+    "api_calls": 5075,
+    "tool_calls": 4446,
     "tool_errors": 37,
     "compactions": 16,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 111599,
-      "output_tokens": 3156921,
-      "cache_read_input_tokens": 1744473750,
-      "cache_creation_input_tokens": 9875350
+      "input_tokens": 111607,
+      "output_tokens": 3158276,
+      "cache_read_input_tokens": 1745842898,
+      "cache_creation_input_tokens": 9878219
     }
   },
   "tools": {
-    "Bash": 3955,
+    "Bash": 3957,
     "SendMessage": 171,
     "Edit": 93,
     "Read": 69,
@@ -361,24 +361,24 @@
     {
       "index": 16,
       "started": "2026-12-02T04:56:58.226Z",
-      "ended": "2026-12-03T07:01:44.513Z",
+      "ended": "2026-12-03T07:26:04.111Z",
       "turns": 19,
-      "api_calls": 288,
+      "api_calls": 291,
       "usage": {
-        "input_tokens": 696,
-        "output_tokens": 200012,
-        "cache_read_input_tokens": 77220692,
-        "cache_creation_input_tokens": 426561
+        "input_tokens": 704,
+        "output_tokens": 201367,
+        "cache_read_input_tokens": 78589840,
+        "cache_creation_input_tokens": 429430
       },
-      "peak_context_tokens": 455070
+      "peak_context_tokens": 458323
     }
   ],
   "log": {
-    "sha256": "fd953dbb6f72bdcbf0996949abf8f4d4d21b589b45d6401b7bc6254f0baefa5a",
-    "bytes": 86455695,
-    "lines": 42247,
-    "gzip_bytes": 14390809,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/fd953dbb6f72bdcbf0996949abf8f4d4d21b589b45d6401b7bc6254f0baefa5a.jsonl.gz"
+    "sha256": "995cfd2947c921a098a041b73b7b4bc7aeb49c9b3fb68f15c9de8197a4e1374b",
+    "bytes": 86487517,
+    "lines": 42271,
+    "gzip_bytes": 14395047,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/995cfd2947c921a098a041b73b7b4bc7aeb49c9b3fb68f15c9de8197a4e1374b.jsonl.gz"
   },
   "subagents": [
     {
@@ -22331,6 +22331,30 @@
       "summary": "Land a line whose session committed on both sides; the run's results",
       "body": "The acceptance replays of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md, run in a throwaway repository with stand-ins for the remote, the archive, its store and the state folder, found three defects the tests of the four sections had not. Each is fixed here with a test that fails on the code before, and the results page records the six replays as they then went.\n\nA landing read jj's list of conflicts wrongly. jj 0.47 pads the path column only up to 35 characters, and landing.py expected at least two spaces after a path, so any longer path (every trace file's) made the landing fail with an unrecognized listing before anything was regenerated. landing.listed_conflicts reads a line as sync.py does, and a listing is unrecognized only when a line is not understood.\n\nA session's first commit on two lines left its summary.md and metrics.json in conflict. A commit writes the two only for a session that has none, so when a session committed in a second workspace while the default checkout committed for it too, both lines wrote them, from two snapshots. sync.py regenerate united the manifest (the first commit of this run) and then refused for the other two, and the landing was taken back. It now renders them again from the merged manifest and its current log, taking the log as adopt-logs takes it when it is not stored here. A session whose log has no verified copy keeps the two in conflict, and the refusal names the log: a summary of some other log is not written in its place.\n\nAn upload pass ended on the first error the system raised (a store folder that cannot be written): only the store's own errors were caught, and the uploader that stays died of it. Such an error now fails the one record, which backs off as any other.\n\nllm-dlc/loops/in-the-loop-workflow-integrity-brief-results.md is the run's results page: its stopping point (reached, with the withdrawal of the made-up archive records left to the user, as the brief has it), what was built for each item and the test that shows it, the six replays with their output, what is the user's to do, and what is left. The operating notes gain the rule that a run's results page states its stopping point, and what a landing does with one session's files from two lines; the specification and ARCHITECTURE.md say what regenerate renders.\n\nVerified: test_landing.py (class ConflictListing, two tests), test_workspaces.py (a session both lines rendered is rendered again from the united manifest, and not when its log has no copy), test_artifacts.py (a store that fails as the system does fails one record and not the pass). The second replay, which had failed twice, then passed: the landing merged, no conflict was left, the second workspace's log was taken with no adopt-logs by hand, and the check reported 0 errors. The tests chosen from the change passed, 89 of 89 files (test_costs.py run --changed); jobs/test_script_inventory.py, which fails on the line before this run (VF-097 item 8), was not among them this time and is unchanged.",
       "log_sha256": "41e7a88974f55e1caaf1230598e74240ed31c98e0bc524b69e5f4a3a38543630"
+    },
+    {
+      "change_id": "omrvonrwvnokxlpxuknotyoozpmmwkmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-000000-vf097-replays-jdks-p-pin-ea4b9035: failed: 1 failed step(s) in 2.0s, peak 394.1 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed 20261203-000000-vf097-replays-pin-pin-2fa7f020: passed: 1 passed step(s) in 2.4s, peak 780.4 MiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-vf097-lessons run, which keeps the queue while the run is under way.",
+      "log_sha256": "995cfd2947c921a098a041b73b7b4bc7aeb49c9b3fb68f15c9de8197a4e1374b"
+    },
+    {
+      "change_id": "ltyrwooqvwzwzrkmyquozmoqpovoxwwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "995cfd2947c921a098a041b73b7b4bc7aeb49c9b3fb68f15c9de8197a4e1374b"
+    },
+    {
+      "change_id": "orqlnpqpozxkzpurwuoytmszqtmvtrtv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "995cfd2947c921a098a041b73b7b4bc7aeb49c9b3fb68f15c9de8197a4e1374b"
     }
   ],
   "logs": {
@@ -24386,6 +24410,12 @@
       "gzip_bytes": 2902595,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/9942325ff2cd091d660cc75bb96c62bcb740c865af020bdda9193485a0651f6d.jsonl.gz"
     },
+    "995cfd2947c921a098a041b73b7b4bc7aeb49c9b3fb68f15c9de8197a4e1374b": {
+      "bytes": 86487517,
+      "lines": 42271,
+      "gzip_bytes": 14395047,
+      "url": null
+    },
     "995f9a75f1c547a1a8248b92c6c733682ba447bc6349da4bebd6cefd51a1f2a7": {
       "bytes": 46181828,
       "lines": 21225,
@@ -25739,12 +25769,6 @@
       "lines": 6644,
       "gzip_bytes": 3433128,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/fd30449f7cadaddf640c5bb15a829799a1c433ca9df1a9e9a9f1b9a0d4140d02.jsonl.gz"
-    },
-    "fd953dbb6f72bdcbf0996949abf8f4d4d21b589b45d6401b7bc6254f0baefa5a": {
-      "bytes": 86455695,
-      "lines": 42247,
-      "gzip_bytes": 14390809,
-      "url": null
     },
     "fd9ce5f138f0d5da33d7e267484258ddcad66d4843a012ce0d089efec0116c21": {
       "bytes": 67701765,
