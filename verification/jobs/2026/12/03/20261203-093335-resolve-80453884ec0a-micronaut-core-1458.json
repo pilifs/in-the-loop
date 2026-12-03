@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-093335-resolve-80453884ec0a-micronaut-core-1458",
+  "title": "Resolve readiness 80453884ec0a: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-093000-verification-intake-micronaut-core-14581-6845ab4f.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-093000-verification-intake-micronaut-core-14581-6845ab4f"
+    ],
+    "paths": [
+      "verification/readiness/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "micronaut-core-14581",
+  "submitted": {
+    "at": "2026-12-03T09:33:35+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the verification-intake-fast-follow-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "0b5e4c61de9123ca97696a8a3bc2ab60f9b77168"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json --receipt verification/readiness/receipts/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/80453884ec0a52031b849facbc4c09edd964c6d7c61be83359031da2a808c98d.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

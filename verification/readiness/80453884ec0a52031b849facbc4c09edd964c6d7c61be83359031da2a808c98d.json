@@ -1,0 +1,118 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "FF10_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "micronaut-core-14581",
+  "describes": {
+    "batch": "verification-intake-fast-follow-10",
+    "case": "micronaut-core-14581",
+    "project": "https://github.com/micronaut-projects/micronaut-core.git",
+    "pullRequest": "https://github.com/micronaut-projects/micronaut-core/pull/14581",
+    "revisions": {
+      "fix": "d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+      "parent": "e63b92c178b05bc16a590bf53d94937ab1c5e91b"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25.0.5-8-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "verification-intake-fast-follow-10",
+    "template": "jobs/case_task.py",
+    "spec": {
+      "path": "verification/setups/verification-intake-fast-follow-10/cases/micronaut-core-14581.json",
+      "sha256": "511984048d47b31ad3cef17eb17117404f9c58f7532bafd1d2991289250fd2d3"
+    },
+    "build": "gradle on JDK 25",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "profile": {
+      "repository": "micronaut-projects/micronaut-core",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/",
+    "https://central.sonatype.com/repository/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/micronaut-core.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.9.2-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+      "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "entries": [
+      "revision:micronaut-core@d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+      "revision:micronaut-core@e63b92c178b05bc16a590bf53d94937ab1c5e91b",
+      "tool:gradle-9.9.2",
+      "tool:jdk-25.0.5-8-LTS"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/micronaut-core-14581.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/micronaut-core-14581.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}

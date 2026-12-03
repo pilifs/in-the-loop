@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-093335-resolve-487076c1b3a7-gson-3157-build-the",
+  "title": "Resolve readiness 487076c1b3a7: gson-3157: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-093000-verification-intake-gson-3157-landed-tes-928514b3.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-093000-verification-intake-gson-3157-landed-tes-928514b3"
+    ],
+    "paths": [
+      "verification/readiness/487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "gson-3157",
+  "submitted": {
+    "at": "2026-12-03T09:33:35+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the verification-intake-fast-follow-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "0b5e4c61de9123ca97696a8a3bc2ab60f9b77168"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22.json --receipt verification/readiness/receipts/487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/487076c1b3a7eece6cd426240457c33465a8ab288323a6208a8aaded4df2ed22.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
