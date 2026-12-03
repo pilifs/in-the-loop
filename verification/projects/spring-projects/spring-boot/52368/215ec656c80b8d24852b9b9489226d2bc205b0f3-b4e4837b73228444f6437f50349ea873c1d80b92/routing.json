@@ -1,0 +1,78 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52368",
+  "revisions": {
+    "parent": "215ec656c80b8d24852b9b9489226d2bc205b0f3",
+    "fix": "b4e4837b73228444f6437f50349ea873c1d80b92"
+  },
+  "trees": {
+    "parent": "769d475d827b1a8b73796fea9a37a12d6bb94c27",
+    "fix": "312b617c13e59b80417e171c522fe2f227cdd4e5"
+  },
+  "changedFiles": 4,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-0dc5bf881f19",
+      "subject": "shipped-resource",
+      "consumer": "consumers of the packaged resource",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "packaged resource and its reader",
+      "rationale": [
+        "The main source set packages this resource for application consumers."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "module/spring-boot-data-mongodb/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "blob": "fda36d09bb5a210386af5be998f4f4dce4f94a53",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-data-mongodb/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "blob": "06a0b612ba0d2bc439aa3a445a9f31d75e97029d",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-hazelcast/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "blob": "1b8fa6e4b95e1dae96e416ed7c5fa16af06642b4",
+          "mode": "100644",
+          "change": "A"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-mongodb/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "blob": "89b70709ac9d821ec08a8c33551400ecf2190bda",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-mongodb/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "blob": "54f2aa6f16cbff82ce9d91dd766d5da231f31978",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-r2dbc/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "blob": "0572475e5c45db6acbeedd4368931fde5fa20ec4",
+          "mode": "100644",
+          "change": "A"
+        }
+      ],
+      "question": "What does the change to shipped-resource mean for consumers of the packaged resource?"
+    }
+  ],
+  "decision": "focused",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
