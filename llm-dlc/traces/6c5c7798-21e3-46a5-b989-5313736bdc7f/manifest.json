@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T10:41:27.053Z",
-  "duration_seconds": 1530840,
+  "ended": "2026-12-03T10:44:46.038Z",
+  "duration_seconds": 1531039,
   "stats": {
-    "turns": 2546,
-    "api_calls": 10610,
-    "tool_calls": 9206,
+    "turns": 2547,
+    "api_calls": 10614,
+    "tool_calls": 9211,
     "tool_errors": 104,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 26540,
-      "output_tokens": 4169004,
-      "cache_read_input_tokens": 3532842511,
-      "cache_creation_input_tokens": 14409120
+      "input_tokens": 26550,
+      "output_tokens": 4171013,
+      "cache_read_input_tokens": 3534754186,
+      "cache_creation_input_tokens": 14411794
     }
   },
   "tools": {
-    "Bash": 8812,
+    "Bash": 8817,
     "SendMessage": 183,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-03T10:41:27.053Z",
-      "turns": 142,
-      "api_calls": 556,
+      "ended": "2026-12-03T10:44:46.038Z",
+      "turns": 143,
+      "api_calls": 560,
       "usage": {
-        "input_tokens": 1398,
-        "output_tokens": 155504,
-        "cache_read_input_tokens": 158961332,
-        "cache_creation_input_tokens": 449628
+        "input_tokens": 1408,
+        "output_tokens": 157513,
+        "cache_read_input_tokens": 160873007,
+        "cache_creation_input_tokens": 452302
       },
-      "peak_context_tokens": 477015
+      "peak_context_tokens": 479689
     }
   ],
   "log": {
-    "sha256": "64777fd3042c69ae8c4150bb3b333f6022147120dfd5b06fb1807b16962bed8e",
-    "bytes": 159448793,
-    "lines": 94762,
-    "gzip_bytes": 24484017,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/64777fd3042c69ae8c4150bb3b333f6022147120dfd5b06fb1807b16962bed8e.jsonl.gz"
+    "sha256": "88e85650a1cbde7a2970324d19aa6da3050d9daa9b16b3052e37d62e6627cee7",
+    "bytes": 159498457,
+    "lines": 94802,
+    "gzip_bytes": 24489214,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/88e85650a1cbde7a2970324d19aa6da3050d9daa9b16b3052e37d62e6627cee7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -25518,20 +25518,28 @@
       "log_sha256": "683aedb98eb8a61522993d98e3c3ae3d7e54749008c33b6fe2bd85db7605c2f6"
     },
     {
-      "change_id": "kurytupqunmvqptvlotnywzzqtlxnzoz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "64777fd3042c69ae8c4150bb3b333f6022147120dfd5b06fb1807b16962bed8e"
-    },
-    {
       "change_id": "oqqnxosnvvnlxksnkrpwumlpkkstxupp",
       "commit_id": null,
       "immutable": false,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-093000-verification-intake-spring-boot-52368-la-a37fc2e8: passed: 3 passed step(s) in 6m11s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261203-101753-resolve-cace8dac3e38-micronaut-core-1458: out-of-memory: 1 out-of-memory step(s) in 21m47s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "64777fd3042c69ae8c4150bb3b333f6022147120dfd5b06fb1807b16962bed8e"
+    },
+    {
+      "change_id": "ompkxlyxvmyqozzoumoqvwwlpvmzrzuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "88e85650a1cbde7a2970324d19aa6da3050d9daa9b16b3052e37d62e6627cee7"
+    },
+    {
+      "change_id": "szqytoxotnusyzyuvqorzoyxvtymzwnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resubmit Micronaut Core #14581's resolution with more memory (verification pending)",
+      "body": "The resolution job 20261203-101753-resolve-cace8dac3e38-micronaut-core-1458 of the verification-intake-fast-follow-10 setup was killed at its 9.0 GiB memory limit after 21m47s. Resubmitted as 20261203-104441-resolve-readiness-cace8dac3e38-micronaut with 4 CPUs, a 12G estimate and a 16G cap; the setup's micronaut-core-14581 landed-tests job waits on its receipt.",
+      "log_sha256": "88e85650a1cbde7a2970324d19aa6da3050d9daa9b16b3052e37d62e6627cee7"
     }
   ],
   "logs": {
@@ -30726,6 +30734,12 @@
       "lines": 35384,
       "gzip_bytes": 10688269,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/88c8358d2af7fbe7f37b0feee7afe1388d3a48a2e6b269422a650f44e8dea57e.jsonl.gz"
+    },
+    "88e85650a1cbde7a2970324d19aa6da3050d9daa9b16b3052e37d62e6627cee7": {
+      "bytes": 159498457,
+      "lines": 94802,
+      "gzip_bytes": 24489214,
+      "url": null
     },
     "88e95f0c625934aa7d777d84536e3e5472b9dbba23e31349d3d7d8681d8f0f85": {
       "bytes": 83435915,

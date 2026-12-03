@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-104441-resolve-readiness-cace8dac3e38-micronaut",
+  "title": "Resolve readiness cace8dac3e38: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-093000-verification-intake-micronaut-core-14581-b5265a90.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-093000-verification-intake-micronaut-core-14581-b5265a90"
+    ],
+    "paths": [
+      "verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "micronaut-core-14581",
+  "submitted": {
+    "at": "2026-12-03T10:44:41+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the verification-intake-fast-follow-10-setup run"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4.0,
+    "memory": "12G",
+    "duration": "45m",
+    "memoryLimit": "16G",
+    "disk": "8G",
+    "notes": "out of memory at its 9.0 GiB limit after 21m47s on 2026-12-03 (Micronaut Core #14581's Gradle resolution with the annotation-processor modules); 12G estimate and a 16G cap leave headroom"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json --receipt verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ],
+  "supersedes": "20261203-101753-resolve-cace8dac3e38-micronaut-core-1458"
+}
