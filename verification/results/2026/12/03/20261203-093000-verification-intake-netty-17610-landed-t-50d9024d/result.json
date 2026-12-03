@@ -1,0 +1,697 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d",
+  "title": "netty-17610: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m17s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d.json",
+    "sha256": "daa0a6a9234706051012e663d12b253d4040e100912ced57f16bc1437d64a3d7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d",
+      "title": "netty-17610: landed-tests on the prepared inputs",
+      "description": "A task of the setup verification-intake-fast-follow-10 (request verification/setups/verification-intake-fast-follow-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "verification-intake-fast-follow-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "netty-17610",
+      "batch": {
+        "id": "verification-intake-fast-follow-10",
+        "row": "netty-17610-landed-tests",
+        "work": "50d9024d48f400f5342ce3d28ad2fac8c7a46a20ca58c0e70e2717a12ba58e1c"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T09:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/netty-17610.json fix verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/netty-17610.json parent verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/netty-17610.json transplant verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-fix.json",
+        "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/artifacts-fix.json",
+        "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-parent.json",
+        "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/artifacts-parent.json",
+        "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "0b5e4c61de9123ca97696a8a3bc2ab60f9b77168",
+  "startedAt": "2026-12-03T09:55:29+00:00",
+  "finishedAt": "2026-12-03T09:59:04+00:00",
+  "wallSeconds": 215.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 169497,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1283293184,
+    "wallSeconds": 197.0,
+    "cpuSeconds": 157.1,
+    "memoryOfEstimate": 0.3,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/netty-17610.json fix verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 66.408,
+      "cpuSeconds": 52.849,
+      "cpuThrottledSeconds": 6.949,
+      "peakMemoryBytes": 1283293184,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 606,
+        "bytes": 94945,
+        "sha256": "1b94eaa49d4c446fb12cbfdba5fb3f173dc2e3e2578d87cae10d33d4c6e739ba",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Including org.jctools:jctools-core-jdk11:jar:4.0.7 in the shaded jar.",
+        "[INFO] Excluding org.slf4j:slf4j-api:jar:2.0.17 from the shaded jar.",
+        "[INFO] Excluding commons-logging:commons-logging:jar:1.3.6 from the shaded jar.",
+        "[INFO] Excluding org.apache.logging.log4j:log4j-1.2-api:jar:2.25.4 from the shaded jar.",
+        "[INFO] Excluding org.apache.logging.log4j:log4j-api:jar:2.25.4 from the shaded jar.",
+        "[INFO] Excluding io.projectreactor.tools:blockhound:jar:1.0.16.RELEASE from the shaded jar.",
+        "[INFO] Minimizing jar io.netty:netty-common:jar:4.2.19.Final-SNAPSHOT",
+        "[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.",
+        "[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.",
+        "[INFO] Minimized 999 -> 671 (67%)",
+        "[INFO] Minimized 1159 -> 831 (71%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] Replacing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-fix-7meisnh3/tree/common/target/netty-co",
+        "[INFO] Replacing original source artifact with shaded source artifact.",
+        "[INFO] Replacing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-fix-7meisnh3/tree/common/target/netty-co",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-fix-7meisnh3/tr",
+        "[INFO] ",
+        "[INFO] --- jar:3.0.2:test-jar (default) @ netty-common ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-fix-7meisnh3/tree/common/target/nett",
+        "[INFO] ",
+        "[INFO] --- dependency:2.10:build-classpath (default-cli) @ netty-common ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-fix-7meisnh3/tree/common/tar",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Netty 4.2.19.Final-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Netty .............................................. SUCCESS [ 12.646 s]",
+        "[INFO] Netty/JFR Stub ..................................... SUCCESS [  4.408 s]",
+        "[INFO] Netty/VarHandle Stub ............................... SUCCESS [  0.541 s]",
+        "[INFO] Netty/Dev-Tools .................................... SUCCESS [  1.088 s]",
+        "[INFO] Netty/Common ....................................... SUCCESS [ 27.737 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:03 min",
+        "[INFO] Finished at: 2026-12-03T09:56:52Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"netty-17610\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id",
+        "binding control on netty-common-4.2.19.Final-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/netty/util/HashedWheelTimer$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 5"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "io.netty.util.HashedWheelTimerTest"
+          ],
+          "executed": 15,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/netty-17610.json parent verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 66.424,
+      "cpuSeconds": 53.064,
+      "cpuThrottledSeconds": 6.935,
+      "peakMemoryBytes": 1212518400,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 606,
+        "bytes": 95496,
+        "sha256": "41fddd03c8043b3ca6a96b2c4c4fcd0e3c94c659e1ac4aac6ed6dd1d0d82ea46",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Including org.jctools:jctools-core-jdk11:jar:4.0.7 in the shaded jar.",
+        "[INFO] Excluding org.slf4j:slf4j-api:jar:2.0.17 from the shaded jar.",
+        "[INFO] Excluding commons-logging:commons-logging:jar:1.3.6 from the shaded jar.",
+        "[INFO] Excluding org.apache.logging.log4j:log4j-1.2-api:jar:2.25.4 from the shaded jar.",
+        "[INFO] Excluding org.apache.logging.log4j:log4j-api:jar:2.25.4 from the shaded jar.",
+        "[INFO] Excluding io.projectreactor.tools:blockhound:jar:1.0.16.RELEASE from the shaded jar.",
+        "[INFO] Minimizing jar io.netty:netty-common:jar:4.2.19.Final-SNAPSHOT",
+        "[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.",
+        "[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.",
+        "[INFO] Minimized 999 -> 671 (67%)",
+        "[INFO] Minimized 1159 -> 831 (71%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] Replacing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-parent-ohgtvu_n/tree/common/target/netty",
+        "[INFO] Replacing original source artifact with shaded source artifact.",
+        "[INFO] Replacing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-parent-ohgtvu_n/tree/common/target/netty",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-parent-ohgtvu_n",
+        "[INFO] ",
+        "[INFO] --- jar:3.0.2:test-jar (default) @ netty-common ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-parent-ohgtvu_n/tree/common/target/n",
+        "[INFO] ",
+        "[INFO] --- dependency:2.10:build-classpath (default-cli) @ netty-common ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-parent-ohgtvu_n/tree/common/",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Netty 4.2.19.Final-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Netty .............................................. SUCCESS [ 12.558 s]",
+        "[INFO] Netty/JFR Stub ..................................... SUCCESS [  4.377 s]",
+        "[INFO] Netty/VarHandle Stub ............................... SUCCESS [  0.623 s]",
+        "[INFO] Netty/Dev-Tools .................................... SUCCESS [  1.046 s]",
+        "[INFO] Netty/Common ....................................... SUCCESS [ 27.485 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:03 min",
+        "[INFO] Finished at: 2026-12-03T09:57:59Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"netty-17610\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id",
+        "binding control on netty-common-4.2.19.Final-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/netty/util/HashedWheelTimer$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 5"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/verification-intake-fast-follow-10/cases/netty-17610.json transplant verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 64.198,
+      "cpuSeconds": 51.207,
+      "cpuThrottledSeconds": 6.805,
+      "peakMemoryBytes": 1091706880,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 618,
+        "bytes": 96424,
+        "sha256": "654070926908a0ba68002f00f0ab4f51bac54cdfe20513fd979fb1168a8b5365",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- jar:3.0.2:jar (default-jar) @ netty-common ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-transplant-_ydug_sw/tree/common/targ",
+        "[INFO] ",
+        "[INFO] --- shade:3.2.1:shade (default) @ netty-common ---",
+        "[INFO] Including org.jctools:jctools-core:jar:4.0.7 in the shaded jar.",
+        "[INFO] Including org.jctools:jctools-core-jdk11:jar:4.0.7 in the shaded jar.",
+        "[INFO] Excluding org.slf4j:slf4j-api:jar:2.0.17 from the shaded jar.",
+        "[INFO] Excluding commons-logging:commons-logging:jar:1.3.6 from the shaded jar.",
+        "[INFO] Excluding org.apache.logging.log4j:log4j-1.2-api:jar:2.25.4 from the shaded jar.",
+        "[INFO] Excluding org.apache.logging.log4j:log4j-api:jar:2.25.4 from the shaded jar.",
+        "[INFO] Excluding io.projectreactor.tools:blockhound:jar:1.0.16.RELEASE from the shaded jar.",
+        "[INFO] Minimizing jar io.netty:netty-common:jar:4.2.19.Final-SNAPSHOT",
+        "[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.",
+        "[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.",
+        "[INFO] Minimized 999 -> 671 (67%)",
+        "[INFO] Minimized 1159 -> 831 (71%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] Replacing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-transplant-_ydug_sw/tree/common/target/n",
+        "[INFO] Replacing original source artifact with shaded source artifact.",
+        "[INFO] Replacing /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-transplant-_ydug_sw/tree/common/target/n",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-transplant-_ydu",
+        "[INFO] ",
+        "[INFO] --- jar:3.0.2:test-jar (default) @ netty-common ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/work/verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/.build-netty-17610-transplant-_ydug_sw/tree/common/targ",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Netty 4.2.19.Final-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Netty .............................................. SUCCESS [ 11.220 s]",
+        "[INFO] Netty/JFR Stub ..................................... SUCCESS [  4.292 s]",
+        "[INFO] Netty/VarHandle Stub ............................... SUCCESS [  0.517 s]",
+        "[INFO] Netty/Dev-Tools .................................... SUCCESS [  1.270 s]",
+        "[INFO] Netty/Common ....................................... SUCCESS [ 27.307 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:01 min",
+        "[INFO] Finished at: 2026-12-03T09:59:03Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"netty-17610\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 727,
+      "sha256": "732d7ff1bab6fe16696ec2c4023055f6d8f306703a2ec4cc5d29752cfb1cc2a9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 97488,
+      "sha256": "f58026183ed1b22377f66d78b108492c109c442c8a494996a6ca20bd345da129",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 774,
+      "sha256": "661ba677720e230985dc1f7eaa1ac3ca6a52101f6f9e42cc8c86332c5797f5b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 97491,
+      "sha256": "db8e57469a81417e378b9dbebd624b3a891d8c4c61698f840890272d9f064abe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 914,
+      "sha256": "2b6cd062bcaf38cfc2d9e8e3c02a7eeb39bed44be79c1e238244e90719f8c1c7",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T09:59:32+00:00",
+    "applied": [
+      "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-fix.json",
+      "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/artifacts-fix.json",
+      "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-parent.json",
+      "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/artifacts-parent.json",
+      "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "ad310da6b660a8580995ed899ca914d67950cb57ee05705448a23ea835b0fad1",
+    "disk": {
+      "resultBytes": 540672,
+      "retainedBytes": 41779200
+    }
+  },
+  "attempt": {
+    "id": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d.001.5ac1df",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "60357916f68e142c1ffc99e733c1348ef4dc291be2ba439258ff17f9a2e124b8",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/readiness/60357916f68e142c",
+      "env": "FF10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/readiness/60357916f68e142c/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/readiness/60357916f68e142c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-093000-verification-intake-netty-17610-landed-t-50d9024d/001-5ac1df/readiness/60357916f68e142c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "cb2340e3b8b891567faf76a870db32a7eb1900b5b9aab9d1a6511d881091af02",
+      "receiptAt": "2026-12-03T09:51:59+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/netty.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-093335-resolve-60357916f68e-netty-17610-build-t",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.5,
+  "declared": [
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d.001.5ac1df"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d.001.5ac1df"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d.001.5ac1df"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d.001.5ac1df"
+    },
+    {
+      "path": "verification/setups/verification-intake-fast-follow-10/out/netty-17610/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-093000-verification-intake-netty-17610-landed-t-50d9024d.001.5ac1df"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1529.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 215.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 197.0,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 157.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 197.0
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T095904Z-446750771b1cdf5b",
+      "outputs": "20261203T095904Z-473658b0aed5d2de",
+      "diff": "20261203T095904Z-494016db3f6566e6"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 840692469760,
+    "peakBytes": 2965012480,
+    "endBytes": 2666631168,
+    "retainedBytes": 41746432,
+    "samples": 15,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
