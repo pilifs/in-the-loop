@@ -1,0 +1,1910 @@
+case=xtable-906 step=fix revision=fdf9ac21f730288e434dd6ac6c1f9259d15e15c7 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: ; landed test classes at this pin: 
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -pl xtable-utilities -am --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -DskipTests package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Loading cache configuration from /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/.mvn/maven-build-cache-config.xml
+[INFO] Using XX hash algorithm for cache
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.apache.xtable:xtable-hudi-support-extensions_2.12:jar:0.5.0-SNAPSHOT
+[WARNING] 'artifactId' contains an expression but should be a constant. @ org.apache.xtable:xtable-hudi-support-extensions_${scala.binary.version}:0.5.0-SNAPSHOT, /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-extensions/pom.xml, line 29, column 17
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.apache.xtable:xtable-core_2.12:jar:0.5.0-SNAPSHOT
+[WARNING] 'artifactId' contains an expression but should be a constant. @ org.apache.xtable:xtable-core_${scala.binary.version}:0.5.0-SNAPSHOT, /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/pom.xml, line 28, column 17
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.apache.xtable:xtable-utilities_2.12:jar:0.5.0-SNAPSHOT
+[WARNING] 'artifactId' contains an expression but should be a constant. @ org.apache.xtable:xtable-utilities_${scala.binary.version}:0.5.0-SNAPSHOT, /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/pom.xml, line 28, column 17
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] XTable Project Parent POM                                          [pom]
+[INFO] XTable Project API                                                 [jar]
+[INFO] XTable Project Hudi Support Parent POM                             [pom]
+[INFO] XTable Project Hudi Support Utils                                  [jar]
+[INFO] XTable Project Core                                                [jar]
+[INFO] XTable Project Hudi Support Extensions                             [jar]
+[INFO] XTable AWS                                                         [jar]
+[INFO] XTable HMS                                                         [jar]
+[INFO] XTable Project Utilities                                           [jar]
+[INFO] 
+[INFO] ----------------------< org.apache.xtable:xtable >----------------------
+[INFO] Building XTable Project Parent POM 0.5.0-SNAPSHOT                  [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] Cache is disabled on project level for org.apache.xtable:xtable
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ xtable ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ xtable ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-logging) @ xtable ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ xtable ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.7
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-incubator-disclaimer-resource-bundle:1.7
+[INFO] Copying 4 resources from 2 bundles.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (default) @ xtable ---
+[WARNING]  Parameter 'licenses' is deprecated: No reason given
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default) @ xtable ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] --------------------< org.apache.xtable:xtable-api >--------------------
+[INFO] Building XTable Project API 0.5.0-SNAPSHOT                         [2/9]
+[INFO]   from xtable-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Cache is disabled on project level for org.apache.xtable:xtable-api
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ xtable-api ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ xtable-api ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-logging) @ xtable-api ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ xtable-api ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.7
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-incubator-disclaimer-resource-bundle:1.7
+[INFO] Copying 4 resources from 2 bundles.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ xtable-api ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/src/main/resources
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ xtable-api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 63 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/src/main/java/org/apache/xtable/model/storage/InternalFilesDiff.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/src/main/java/org/apache/xtable/model/storage/InternalFilesDiff.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (default) @ xtable-api ---
+[WARNING]  Parameter 'licenses' is deprecated: No reason given
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ xtable-api ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/src/test/resources
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ xtable-api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 11 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/src/test/java/org/apache/xtable/model/metadata/TestTableSyncMetadata.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/src/test/java/org/apache/xtable/model/metadata/TestTableSyncMetadata.java uses or overrides a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/src/test/java/org/apache/xtable/model/metadata/TestTableSyncMetadata.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/src/test/java/org/apache/xtable/spi/extractor/TestExtractFromSource.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/src/test/java/org/apache/xtable/spi/extractor/TestExtractFromSource.java uses unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/src/test/java/org/apache/xtable/spi/extractor/TestExtractFromSource.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ xtable-api ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default) @ xtable-api ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ xtable-api ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/target/xtable-api-0.5.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable-api ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-api/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ---------------< org.apache.xtable:xtable-hudi-support >----------------
+[INFO] Building XTable Project Hudi Support Parent POM 0.5.0-SNAPSHOT     [3/9]
+[INFO]   from xtable-hudi-support/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] Cache is disabled on project level for org.apache.xtable:xtable-hudi-support
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ xtable-hudi-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ xtable-hudi-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-logging) @ xtable-hudi-support ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ xtable-hudi-support ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.7
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-incubator-disclaimer-resource-bundle:1.7
+[INFO] Copying 4 resources from 2 bundles.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (default) @ xtable-hudi-support ---
+[WARNING]  Parameter 'licenses' is deprecated: No reason given
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default) @ xtable-hudi-support ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable-hudi-support ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ------------< org.apache.xtable:xtable-hudi-support-utils >-------------
+[INFO] Building XTable Project Hudi Support Utils 0.5.0-SNAPSHOT          [4/9]
+[INFO]   from xtable-hudi-support/xtable-hudi-support-utils/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Cache is disabled on project level for org.apache.xtable:xtable-hudi-support-utils
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ xtable-hudi-support-utils ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ xtable-hudi-support-utils ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-logging) @ xtable-hudi-support-utils ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ xtable-hudi-support-utils ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.7
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-incubator-disclaimer-resource-bundle:1.7
+[INFO] Copying 4 resources from 2 bundles.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ xtable-hudi-support-utils ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-utils/src/main/resources
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ xtable-hudi-support-utils ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 3 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-utils/src/main/java/org/apache/xtable/hudi/idtracking/models/IdTracking.java:[35,1] Ambiguous: Jackson2 and Jackson3 exist; define which variant(s) you want in 'lombok.config'. See https://projectlombok.org/features/experimental/Jacksonized
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (default) @ xtable-hudi-support-utils ---
+[WARNING]  Parameter 'licenses' is deprecated: No reason given
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ xtable-hudi-support-utils ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ xtable-hudi-support-utils ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ xtable-hudi-support-utils ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default) @ xtable-hudi-support-utils ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ xtable-hudi-support-utils ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-utils/target/xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable-hudi-support-utils ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-utils/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -----------------< org.apache.xtable:xtable-core_2.12 >-----------------
+[INFO] Building XTable Project Core 0.5.0-SNAPSHOT                        [5/9]
+[INFO]   from xtable-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Cache is disabled on project level for org.apache.xtable:xtable-core_2.12
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ xtable-core_2.12 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ xtable-core_2.12 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-logging) @ xtable-core_2.12 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ xtable-core_2.12 ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.7
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-incubator-disclaimer-resource-bundle:1.7
+[INFO] Copying 4 resources from 2 bundles.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ xtable-core_2.12 ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ xtable-core_2.12 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 108 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/src/main/java/org/apache/xtable/delta/DeltaConversionSource.java:[76,50] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/src/main/java/org/apache/xtable/kernel/DeltaKernelConversionSource.java:[77,56] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/src/main/java/org/apache/xtable/catalog/TableFormatUtils.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/src/main/java/org/apache/xtable/catalog/TableFormatUtils.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/src/main/java/org/apache/xtable/avro/AvroSchemaConverter.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/src/main/java/org/apache/xtable/avro/AvroSchemaConverter.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (default) @ xtable-core_2.12 ---
+[WARNING]  Parameter 'licenses' is deprecated: No reason given
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ xtable-core_2.12 ---
+[INFO] Copying 7 resources from src/test/resources to target/test-classes
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ xtable-core_2.12 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 78 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/src/test/java/org/apache/xtable/ITConversionController.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/src/test/java/org/apache/xtable/ITConversionController.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/src/test/java/org/apache/xtable/ITConversionController.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/src/test/java/org/apache/xtable/ITConversionController.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ xtable-core_2.12 ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/target/xtable-core_2.12-0.5.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ xtable-core_2.12 ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default) @ xtable-core_2.12 ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ xtable-core_2.12 ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/target/xtable-core_2.12-0.5.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable-core_2.12 ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-core/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -------< org.apache.xtable:xtable-hudi-support-extensions_2.12 >--------
+[INFO] Building XTable Project Hudi Support Extensions 0.5.0-SNAPSHOT     [6/9]
+[INFO]   from xtable-hudi-support/xtable-hudi-support-extensions/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Cache is disabled on project level for org.apache.xtable:xtable-hudi-support-extensions_2.12
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-logging) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.7
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-incubator-disclaimer-resource-bundle:1.7
+[INFO] Copying 4 resources from 2 bundles.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Copying 5 resources from src/main/resources to target/classes
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-extensions/src/main/java/org/apache/xtable/hudi/sync/XTableSyncTool.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-extensions/src/main/java/org/apache/xtable/hudi/sync/XTableSyncTool.java uses or overrides a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-extensions/src/main/java/org/apache/xtable/hudi/sync/XTableSyncTool.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-extensions/src/main/java/org/apache/xtable/hudi/extensions/HoodieAvroWriteSupportWithFieldIds.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-extensions/src/main/java/org/apache/xtable/hudi/extensions/HoodieAvroWriteSupportWithFieldIds.java uses unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-extensions/src/main/java/org/apache/xtable/hudi/extensions/HoodieAvroWriteSupportWithFieldIds.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (default) @ xtable-hudi-support-extensions_2.12 ---
+[WARNING]  Parameter 'licenses' is deprecated: No reason given
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-extensions/target/xtable-hudi-support-extensions_2.12-0.5.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- shade:3.6.2:shade (default) @ xtable-hudi-support-extensions_2.12 ---
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] checker-qual-3.37.0.jar, error_prone_annotations-2.21.1.jar, failureaccess-1.0.1.jar, guava-32.1.3-jre.jar, iceberg-parquet-1.9.2.jar, j2objc-annotations-2.8.jar, jackson-module-scala_2.12-2.18.2.jar, listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar, log4j-1.2-api-2.22.0.jar, log4j-api-2.22.0.jar, paranamer-2.8.jar, scala-library-2.12.20.jar, slf4j-api-2.0.9.jar, xtable-api-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hudi-support-extensions_2.12-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] xtable-api-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hudi-support-extensions_2.12-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DISCLAIMER
+[WARNING] log4j-1.2-api-2.22.0.jar, log4j-api-2.22.0.jar, xtable-api-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hudi-support-extensions_2.12-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DEPENDENCIES
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Attaching shaded artifact.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable-hudi-support-extensions_2.12 ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hudi-support/xtable-hudi-support-extensions/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] --------------------< org.apache.xtable:xtable-aws >--------------------
+[INFO] Building XTable AWS 0.5.0-SNAPSHOT                                 [7/9]
+[INFO]   from xtable-aws/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Cache is disabled on project level for org.apache.xtable:xtable-aws
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ xtable-aws ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ xtable-aws ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-logging) @ xtable-aws ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ xtable-aws ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.7
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-incubator-disclaimer-resource-bundle:1.7
+[INFO] Copying 4 resources from 2 bundles.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ xtable-aws ---
+[INFO] Copying 9 resources from src/main/resources to target/classes
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ xtable-aws ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-aws/src/main/java/org/apache/xtable/glue/GlueCatalogSyncClient.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-aws/src/main/java/org/apache/xtable/glue/GlueCatalogSyncClient.java uses unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-aws/src/main/java/org/apache/xtable/glue/GlueCatalogSyncClient.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (default) @ xtable-aws ---
+[WARNING]  Parameter 'licenses' is deprecated: No reason given
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ xtable-aws ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-aws/src/test/resources
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ xtable-aws ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ xtable-aws ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default) @ xtable-aws ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ xtable-aws ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-aws/target/xtable-aws-0.5.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- shade:3.6.2:shade (default) @ xtable-aws ---
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] jackson-datatype-jsr310-2.18.2.jar, jackson-module-scala_2.12-2.18.2.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/services/com.fasterxml.jackson.databind.Module
+[WARNING] avro-1.12.0.jar, log4j-1.2-api-2.22.0.jar, log4j-api-2.22.0.jar, xtable-api-0.5.0-SNAPSHOT.jar, xtable-aws-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DEPENDENCIES
+[WARNING] jackson-core-2.18.2.jar, jackson-databind-2.18.2.jar, jackson-datatype-jsr310-2.18.2.jar, parquet-jackson-1.15.2.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] xtable-api-0.5.0-SNAPSHOT.jar, xtable-aws-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DISCLAIMER
+[WARNING] annotations-2.29.40.jar, apache-client-2.29.40.jar, auth-2.29.40.jar, avro-1.12.0.jar, aws-core-2.29.40.jar, aws-json-protocol-2.29.40.jar, checker-qual-3.37.0.jar, checksums-2.29.40.jar, checksums-spi-2.29.40.jar, commons-pool-1.6.jar, endpoints-spi-2.29.40.jar, error_prone_annotations-2.21.1.jar, eventstream-1.0.1.jar, failureaccess-1.0.1.jar, glue-2.29.40.jar, guava-32.1.3-jre.jar, http-auth-2.29.40.jar, http-auth-aws-2.29.40.jar, http-auth-aws-eventstream-2.29.40.jar, http-auth-spi-2.29.40.jar, http-client-spi-2.29.40.jar, identity-spi-2.29.40.jar, j2objc-annotations-2.8.jar, jackson-annotations-2.18.2.jar, jackson-core-2.18.2.jar, jackson-databind-2.18.2.jar, jackson-datatype-jsr310-2.18.2.jar, jackson-module-scala_2.12-2.18.2.jar, javax.annotation-api-1.3.2.jar, json-utils-2.29.40.jar, listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar, log4j-1.2-api-2.22.0.jar, log4j-api-2.22.0.jar, metrics-spi-2.29.40.jar, netty-codec-http-4.1.110.Final.jar, netty-codec-http2-4.1.110.Final.jar, netty-nio-client-2.29.40.jar, paranamer-2.8.jar, parquet-avro-1.15.2.jar, parquet-column-1.15.2.jar, parquet-common-1.15.2.jar, parquet-encoding-1.15.2.jar, parquet-format-structures-1.15.2.jar, parquet-hadoop-1.15.2.jar, parquet-jackson-1.15.2.jar, profiles-2.29.40.jar, protocol-core-2.29.40.jar, reactive-streams-1.0.4.jar, regions-2.29.40.jar, retries-2.29.40.jar, retries-spi-2.29.40.jar, scala-library-2.12.20.jar, sdk-core-2.29.40.jar, third-party-jackson-core-2.29.40.jar, utils-2.29.40.jar, xtable-api-0.5.0-SNAPSHOT.jar, xtable-aws-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar, zstd-jni-1.5.6-6.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] netty-codec-http-4.1.110.Final.jar, netty-codec-http2-4.1.110.Final.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/io.netty.versions.properties
+[WARNING] parquet-avro-1.15.2.jar, parquet-column-1.15.2.jar, parquet-hadoop-1.15.2.jar define 282 overlapping classes: 
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Arrays
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Arrays$ForkJoinGenericQuickSort
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BidirectionalIterator
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigArrays
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigListIterator
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigSwapper
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Hash
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Hash$Strategy
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.SafeMath
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Size64
+[WARNING]   - 272 more...
+[WARNING] jackson-databind-2.18.2.jar, parquet-jackson-1.15.2.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.xml
+[WARNING]   - META-INF/services/com.fasterxml.jackson.core.ObjectCodec
+[WARNING] parquet-avro-1.15.2.jar, parquet-column-1.15.2.jar define 331 overlapping classes: 
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.HashCommon
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanCollection
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanIterator
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$1
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanRandomAccessSubList
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanSubList
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanSubList$ParentWrappingIter
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanSubList$RandomAccessIter
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$IndexBasedSpliterator
+[WARNING]   - 321 more...
+[WARNING] jackson-core-2.18.2.jar, parquet-jackson-1.15.2.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-core/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-core/pom.xml
+[WARNING]   - META-INF/services/com.fasterxml.jackson.core.JsonFactory
+[WARNING] jackson-annotations-2.18.2.jar, parquet-jackson-1.15.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-annotations/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-annotations/pom.xml
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Attaching shaded artifact.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable-aws ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-aws/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] --------------< org.apache.xtable:xtable-hive-metastore >---------------
+[INFO] Building XTable HMS 0.5.0-SNAPSHOT                                 [8/9]
+[INFO]   from xtable-hive-metastore/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Cache is disabled on project level for org.apache.xtable:xtable-hive-metastore
+[WARNING] 2 problems were encountered while building the effective model for org.apache.yetus:audience-annotations:jar:0.5.0 during dependency collection step for project (use -X to see details)
+[WARNING] 1 problem was encountered while building the effective model for org.javassist:javassist:jar:3.20.0-GA during dependency collection step for project (use -X to see details)
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ xtable-hive-metastore ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ xtable-hive-metastore ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-logging) @ xtable-hive-metastore ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ xtable-hive-metastore ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.7
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-incubator-disclaimer-resource-bundle:1.7
+[INFO] Copying 4 resources from 2 bundles.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ xtable-hive-metastore ---
+[INFO] Copying 26 resources from src/main/resources to target/classes
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ xtable-hive-metastore ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/src/main/java/org/apache/xtable/hms/HMSClientProvider.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/src/main/java/org/apache/xtable/hms/HMSClientProvider.java uses or overrides a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/src/main/java/org/apache/xtable/hms/HMSClientProvider.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/src/main/java/org/apache/xtable/hms/HMSCatalogSyncClient.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/src/main/java/org/apache/xtable/hms/HMSCatalogSyncClient.java uses unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/src/main/java/org/apache/xtable/hms/HMSCatalogSyncClient.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (default) @ xtable-hive-metastore ---
+[WARNING]  Parameter 'licenses' is deprecated: No reason given
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ xtable-hive-metastore ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/src/test/resources
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ xtable-hive-metastore ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/src/test/java/org/apache/xtable/hms/TestHMSCatalogPartitionSyncOperations.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/src/test/java/org/apache/xtable/hms/TestHMSCatalogPartitionSyncOperations.java uses unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/src/test/java/org/apache/xtable/hms/TestHMSCatalogPartitionSyncOperations.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ xtable-hive-metastore ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default) @ xtable-hive-metastore ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ xtable-hive-metastore ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/target/xtable-hive-metastore-0.5.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- shade:3.6.2:shade (default) @ xtable-hive-metastore ---
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] stax-api-1.0.1.jar, xml-apis-1.3.04.jar define 3 overlapping classes: 
+[WARNING]   - javax.xml.XMLConstants
+[WARNING]   - javax.xml.namespace.NamespaceContext
+[WARNING]   - javax.xml.namespace.QName
+[WARNING] hamcrest-core-1.3.jar, zookeeper-3.4.6.jar define 1 overlapping resource: 
+[WARNING]   - LICENSE.txt
+[WARNING] jersey-client-1.19.jar, jersey-json-1.19.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/jersey-module-version
+[WARNING] hbase-common-2.0.0-alpha4-tests.jar, hbase-common-2.0.0-alpha4.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.hbase/hbase-common/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hbase/hbase-common/pom.xml
+[WARNING] hadoop-hdfs-2.7.1.jar, hadoop-mapreduce-client-common-2.7.1.jar, hadoop-mapreduce-client-core-2.7.1.jar, hadoop-yarn-common-3.1.0.jar, hive-llap-server-3.1.3.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/services/org.apache.hadoop.security.token.TokenRenewer
+[WARNING] htrace-core-3.2.0-incubating.jar, jackson-databind-2.18.2.jar, parquet-jackson-1.15.2.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.xml
+[WARNING]   - META-INF/services/com.fasterxml.jackson.core.ObjectCodec
+[WARNING] hadoop-yarn-api-3.1.0.jar, hadoop-yarn-common-3.1.0.jar define 1 overlapping resource: 
+[WARNING]   - yarn-default.xml
+[WARNING] netty-all-4.1.110.Final.jar, netty-codec-dns-4.1.110.Final.jar, netty-codec-haproxy-4.1.110.Final.jar, netty-codec-http-4.1.110.Final.jar, netty-codec-http2-4.1.110.Final.jar, netty-codec-memcache-4.1.110.Final.jar, netty-codec-mqtt-4.1.110.Final.jar, netty-codec-redis-4.1.110.Final.jar, netty-codec-smtp-4.1.110.Final.jar, netty-codec-socks-4.1.110.Final.jar, netty-codec-stomp-4.1.110.Final.jar, netty-codec-xml-4.1.110.Final.jar, netty-handler-proxy-4.1.110.Final.jar, netty-handler-ssl-ocsp-4.1.110.Final.jar, netty-resolver-dns-4.1.110.Final.jar, netty-resolver-dns-classes-macos-4.1.110.Final.jar, netty-resolver-dns-native-macos-4.1.110.Final-osx-aarch_64.jar, netty-resolver-dns-native-macos-4.1.110.Final-osx-x86_64.jar, netty-transport-classes-kqueue-4.1.110.Final.jar, netty-transport-native-epoll-4.1.110.Final-linux-aarch_64.jar, netty-transport-native-epoll-4.1.110.Final-linux-riscv64.jar, netty-transport-native-epoll-4.1.110.Final-linux-x86_64.jar, netty-transport-native-kqueue-4.1.110.Final-osx-aarch_64.jar, netty-transport-native-kqueue-4.1.110.Final-osx-x86_64.jar, netty-transport-rxtx-4.1.110.Final.jar, netty-transport-sctp-4.1.110.Final.jar, netty-transport-udt-4.1.110.Final.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/io.netty.versions.properties
+[WARNING] htrace-core-3.2.0-incubating.jar, jackson-core-2.18.2.jar, parquet-jackson-1.15.2.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-core/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-core/pom.xml
+[WARNING]   - META-INF/services/com.fasterxml.jackson.core.JsonFactory
+[WARNING] parquet-avro-1.15.2.jar, parquet-column-1.15.2.jar, parquet-hadoop-1.15.2.jar define 282 overlapping classes: 
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Arrays
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Arrays$ForkJoinGenericQuickSort
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BidirectionalIterator
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigArrays
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigListIterator
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigSwapper
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Hash
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Hash$Strategy
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.SafeMath
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Size64
+[WARNING]   - 272 more...
+[WARNING] datanucleus-api-jdo-4.2.4.jar, datanucleus-core-4.1.17.jar, datanucleus-rdbms-4.1.19.jar, javax.jdo-3.2.0-m3.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/README.txt
+[WARNING] parquet-avro-1.15.2.jar, parquet-column-1.15.2.jar define 331 overlapping classes: 
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.HashCommon
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanCollection
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanIterator
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$1
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanRandomAccessSubList
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanSubList
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanSubList$ParentWrappingIter
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanSubList$RandomAccessIter
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$IndexBasedSpliterator
+[WARNING]   - 321 more...
+[WARNING] netty-resolver-dns-native-macos-4.1.110.Final-osx-aarch_64.jar, netty-resolver-dns-native-macos-4.1.110.Final-osx-x86_64.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-resolver-dns-native-macos/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-resolver-dns-native-macos/pom.xml
+[WARNING] hadoop-hdfs-2.7.1.jar, hadoop-mapreduce-client-common-2.7.1.jar, hadoop-mapreduce-client-core-2.7.1.jar, hadoop-yarn-common-3.1.0.jar, hbase-client-2.0.0-alpha4.jar, hive-llap-common-3.1.3.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/services/org.apache.hadoop.security.token.TokenIdentifier
+[WARNING] derby-10.14.1.0.jar, hive-jdbc-3.1.3.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/services/java.sql.Driver
+[WARNING] jackson-datatype-jsr310-2.18.2.jar, jackson-module-scala_2.12-2.18.2.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/services/com.fasterxml.jackson.databind.Module
+[WARNING] datanucleus-api-jdo-4.2.4.jar, datanucleus-core-4.1.17.jar, datanucleus-rdbms-4.1.19.jar define 1 overlapping resource: 
+[WARNING]   - plugin.xml
+[WARNING] jackson-core-asl-1.9.2.jar, jackson-jaxrs-1.9.2.jar, jackson-mapper-asl-1.9.2.jar, jackson-xc-1.9.2.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/ASL2.0
+[WARNING] avro-1.12.0.jar, curator-framework-2.12.0.jar, guice-3.0.jar, guice-assistedinject-3.0.jar, guice-servlet-4.0.jar, hbase-client-2.0.0-alpha4.jar, hbase-common-2.0.0-alpha4-tests.jar, hbase-common-2.0.0-alpha4.jar, hbase-protocol-2.0.0-alpha4.jar, hive-common-3.1.3.jar, hive-exec-3.1.3-core.jar, hive-jdbc-3.1.3.jar, hive-llap-client-3.1.3.jar, hive-llap-common-3.1.3-tests.jar, hive-llap-common-3.1.3.jar, hive-llap-server-3.1.3.jar, hive-llap-tez-3.1.3.jar, hive-metastore-3.1.3.jar, hive-serde-3.1.3.jar, hive-service-3.1.3.jar, hive-service-rpc-3.1.3.jar, hive-shims-0.23-3.1.3.jar, hive-shims-3.1.3.jar, hive-shims-common-3.1.3.jar, hive-shims-scheduler-3.1.3.jar, hive-storage-api-2.7.0.jar, hive-vector-code-gen-3.1.3.jar, htrace-core-3.2.0-incubating.jar, httpcore-4.4.13.jar, log4j-1.2-api-2.22.0.jar, log4j-api-2.22.0.jar, orc-core-1.5.8.jar, xtable-api-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hive-metastore-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DEPENDENCIES
+[WARNING] hive-llap-common-3.1.3-tests.jar, hive-llap-common-3.1.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.hive/hive-llap-common/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hive/hive-llap-common/pom.xml
+[WARNING] netty-transport-native-epoll-4.1.110.Final-linux-aarch_64.jar, netty-transport-native-epoll-4.1.110.Final-linux-riscv64.jar, netty-transport-native-epoll-4.1.110.Final-linux-x86_64.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-transport-native-epoll/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-transport-native-epoll/pom.xml
+[WARNING] hadoop-hdfs-2.7.1.jar, hive-exec-3.1.3-core.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/services/org.apache.hadoop.fs.FileSystem
+[WARNING] jline-2.12.jar, leveldbjni-all-1.8.jar define 4 overlapping classes: 
+[WARNING]   - org.fusesource.hawtjni.runtime.Callback
+[WARNING]   - org.fusesource.hawtjni.runtime.JNIEnv
+[WARNING]   - org.fusesource.hawtjni.runtime.Library
+[WARNING]   - org.fusesource.hawtjni.runtime.PointerMath
+[WARNING] jta-1.1.jar, transaction-api-1.1.jar define 18 overlapping classes: 
+[WARNING]   - javax.transaction.HeuristicCommitException
+[WARNING]   - javax.transaction.HeuristicMixedException
+[WARNING]   - javax.transaction.HeuristicRollbackException
+[WARNING]   - javax.transaction.InvalidTransactionException
+[WARNING]   - javax.transaction.NotSupportedException
+[WARNING]   - javax.transaction.RollbackException
+[WARNING]   - javax.transaction.Status
+[WARNING]   - javax.transaction.Synchronization
+[WARNING]   - javax.transaction.SystemException
+[WARNING]   - javax.transaction.Transaction
+[WARNING]   - 8 more...
+[WARNING] hadoop-mapreduce-client-app-2.7.1.jar, hadoop-mapreduce-client-jobclient-2.7.1.jar, hadoop-yarn-common-3.1.0.jar, hadoop-yarn-server-common-3.1.0.jar, hive-llap-server-3.1.3.jar, hive-llap-tez-3.1.3.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/services/org.apache.hadoop.security.SecurityInfo
+[WARNING] netty-transport-native-kqueue-4.1.110.Final-osx-aarch_64.jar, netty-transport-native-kqueue-4.1.110.Final-osx-x86_64.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-transport-native-kqueue/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-transport-native-kqueue/pom.xml
+[WARNING] HikariCP-2.6.1.jar, ST4-4.0.4.jar, aircompressor-0.27.jar, ant-1.9.1.jar, ant-launcher-1.9.1.jar, antlr-runtime-3.5.2.jar, aopalliance-1.0.jar, avro-1.12.0.jar, bonecp-0.8.0.RELEASE.jar, checker-qual-3.37.0.jar, commons-daemon-1.0.13.jar, commons-dbcp-1.4.jar, commons-lang-2.6.jar, commons-pool-1.5.4.jar, curator-framework-2.12.0.jar, datanucleus-api-jdo-4.2.4.jar, datanucleus-core-4.1.17.jar, datanucleus-rdbms-4.1.19.jar, derby-10.14.1.0.jar, dropwizard-metrics-hadoop-metrics2-reporter-0.1.2.jar, error_prone_annotations-2.21.1.jar, failureaccess-1.0.1.jar, fastutil-6.5.6.jar, findbugs-annotations-1.3.9-1.jar, groovy-all-2.4.11.jar, guava-32.1.3-jre.jar, guice-3.0.jar, guice-assistedinject-3.0.jar, guice-servlet-4.0.jar, hadoop-client-2.7.1.jar, hadoop-hdfs-2.7.1.jar, hadoop-mapreduce-client-app-2.7.1.jar, hadoop-mapreduce-client-common-2.7.1.jar, hadoop-mapreduce-client-core-2.7.1.jar, hadoop-mapreduce-client-jobclient-2.7.1.jar, hadoop-mapreduce-client-shuffle-2.7.1.jar, hadoop-yarn-api-3.1.0.jar, hadoop-yarn-common-3.1.0.jar, hadoop-yarn-registry-3.1.0.jar, hadoop-yarn-server-applicationhistoryservice-3.1.0.jar, hadoop-yarn-server-common-3.1.0.jar, hadoop-yarn-server-resourcemanager-3.1.0.jar, hadoop-yarn-server-web-proxy-3.1.0.jar, hamcrest-core-1.3.jar, hbase-client-2.0.0-alpha4.jar, hbase-common-2.0.0-alpha4-tests.jar, hbase-common-2.0.0-alpha4.jar, hbase-protocol-2.0.0-alpha4.jar, hive-common-3.1.3.jar, hive-exec-3.1.3-core.jar, hive-jdbc-3.1.3.jar, hive-llap-client-3.1.3.jar, hive-llap-common-3.1.3-tests.jar, hive-llap-common-3.1.3.jar, hive-llap-server-3.1.3.jar, hive-llap-tez-3.1.3.jar, hive-metastore-3.1.3.jar, hive-serde-3.1.3.jar, hive-service-3.1.3.jar, hive-service-rpc-3.1.3.jar, hive-shims-0.23-3.1.3.jar, hive-shims-3.1.3.jar, hive-shims-common-3.1.3.jar, hive-shims-scheduler-3.1.3.jar, hive-storage-api-2.7.0.jar, hive-vector-code-gen-3.1.3.jar, htrace-core-3.2.0-incubating.jar, httpcore-4.4.13.jar, ivy-2.5.2.jar, j2objc-annotations-2.8.jar, jackson-annotations-2.18.2.jar, jackson-core-2.18.2.jar, jackson-core-asl-1.9.2.jar, jackson-databind-2.18.2.jar, jackson-datatype-jsr310-2.18.2.jar, jackson-jaxrs-1.9.2.jar, jackson-mapper-asl-1.9.2.jar, jackson-module-scala_2.12-2.18.2.jar, jackson-xc-1.9.2.jar, jamon-runtime-2.3.1.jar, javax.annotation-api-1.3.2.jar, javax.jdo-3.2.0-m3.jar, javolution-5.5.1.jar, jcodings-1.0.18.jar, jdo-api-3.0.1.jar, jersey-client-1.19.jar, jersey-guice-1.19.jar, jersey-json-1.19.jar, jetty-6.1.26.jar, jetty-util-6.1.26.jar, jline-2.12.jar, joda-time-2.9.9.jar, joni-2.1.11.jar, jpam-1.1.jar, json-1.8.jar, jta-1.1.jar, junit-4.12.jar, leveldbjni-all-1.8.jar, libfb303-0.9.3.jar, libthrift-0.9.3.jar, listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar, log4j-1.2-api-2.22.0.jar, log4j-api-2.22.0.jar, metrics-json-3.1.0.jar, metrics-jvm-3.1.0.jar, netty-3.7.0.Final.jar, netty-all-4.1.110.Final.jar, netty-codec-dns-4.1.110.Final.jar, netty-codec-haproxy-4.1.110.Final.jar, netty-codec-http-4.1.110.Final.jar, netty-codec-http2-4.1.110.Final.jar, netty-codec-memcache-4.1.110.Final.jar, netty-codec-mqtt-4.1.110.Final.jar, netty-codec-redis-4.1.110.Final.jar, netty-codec-smtp-4.1.110.Final.jar, netty-codec-socks-4.1.110.Final.jar, netty-codec-stomp-4.1.110.Final.jar, netty-codec-xml-4.1.110.Final.jar, netty-handler-proxy-4.1.110.Final.jar, netty-handler-ssl-ocsp-4.1.110.Final.jar, netty-resolver-dns-4.1.110.Final.jar, netty-resolver-dns-classes-macos-4.1.110.Final.jar, netty-resolver-dns-native-macos-4.1.110.Final-osx-aarch_64.jar, netty-resolver-dns-native-macos-4.1.110.Final-osx-x86_64.jar, netty-transport-classes-kqueue-4.1.110.Final.jar, netty-transport-native-epoll-4.1.110.Final-linux-aarch_64.jar, netty-transport-native-epoll-4.1.110.Final-linux-riscv64.jar, netty-transport-native-epoll-4.1.110.Final-linux-x86_64.jar, netty-transport-native-kqueue-4.1.110.Final-osx-aarch_64.jar, netty-transport-native-kqueue-4.1.110.Final-osx-x86_64.jar, netty-transport-rxtx-4.1.110.Final.jar, netty-transport-sctp-4.1.110.Final.jar, netty-transport-udt-4.1.110.Final.jar, opencsv-2.3.jar, orc-core-1.5.8.jar, paranamer-2.8.jar, parquet-avro-1.15.2.jar, parquet-column-1.15.2.jar, parquet-common-1.15.2.jar, parquet-encoding-1.15.2.jar, parquet-format-structures-1.15.2.jar, parquet-hadoop-1.15.2.jar, parquet-jackson-1.15.2.jar, protobuf-java-3.25.5.jar, scala-library-2.12.20.jar, stax-api-1.0.1.jar, tephra-api-0.6.0.jar, tephra-core-0.6.0.jar, tephra-hbase-compat-1.0-0.6.0.jar, transaction-api-1.1.jar, twill-api-0.6.0-incubating.jar, twill-common-0.6.0-incubating.jar, twill-core-0.6.0-incubating.jar, twill-discovery-api-0.6.0-incubating.jar, twill-discovery-core-0.6.0-incubating.jar, twill-zookeeper-0.6.0-incubating.jar, xercesImpl-2.9.1.jar, xml-apis-1.3.04.jar, xmlenc-0.52.jar, xtable-api-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hive-metastore-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar, zookeeper-3.4.6.jar, zstd-jni-1.5.6-6.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] htrace-core-3.2.0-incubating.jar, jackson-annotations-2.18.2.jar, parquet-jackson-1.15.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-annotations/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-annotations/pom.xml
+[WARNING] xtable-api-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hive-metastore-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DISCLAIMER
+[WARNING] hadoop-mapreduce-client-common-2.7.1.jar, hadoop-mapreduce-client-jobclient-2.7.1.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/services/org.apache.hadoop.mapreduce.protocol.ClientProtocolProvider
+[WARNING] jackson-core-2.18.2.jar, jackson-databind-2.18.2.jar, jackson-datatype-jsr310-2.18.2.jar, parquet-jackson-1.15.2.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] javax.jdo-3.2.0-m3.jar, jdo-api-3.0.1.jar define 208 overlapping classes and resources: 
+[WARNING]   - javax.jdo.Constants
+[WARNING]   - javax.jdo.Enhancer
+[WARNING]   - javax.jdo.Extent
+[WARNING]   - javax.jdo.FetchGroup
+[WARNING]   - javax.jdo.FetchPlan
+[WARNING]   - javax.jdo.InstanceCallbacks
+[WARNING]   - javax.jdo.JDOCanRetryException
+[WARNING]   - javax.jdo.JDODataStoreException
+[WARNING]   - javax.jdo.JDODetachedFieldAccessException
+[WARNING]   - javax.jdo.JDOEnhanceException
+[WARNING]   - 198 more...
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Attaching shaded artifact.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable-hive-metastore ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-hive-metastore/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] --------------< org.apache.xtable:xtable-utilities_2.12 >---------------
+[INFO] Building XTable Project Utilities 0.5.0-SNAPSHOT                   [9/9]
+[INFO]   from xtable-utilities/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Cache is disabled on project level for org.apache.xtable:xtable-utilities_2.12
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ xtable-utilities_2.12 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ xtable-utilities_2.12 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-logging) @ xtable-utilities_2.12 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ xtable-utilities_2.12 ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.7
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-incubator-disclaimer-resource-bundle:1.7
+[INFO] Copying 4 resources from 2 bundles.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ xtable-utilities_2.12 ---
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ xtable-utilities_2.12 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunCatalogSync.java:[293,3] Ambiguous: Jackson2 and Jackson3 exist; define which variant(s) you want in 'lombok.config'. See https://projectlombok.org/features/experimental/Jacksonized
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunCatalogSync.java:[315,5] Ambiguous: Jackson2 and Jackson3 exist; define which variant(s) you want in 'lombok.config'. See https://projectlombok.org/features/experimental/Jacksonized
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunCatalogSync.java:[326,5] Ambiguous: Jackson2 and Jackson3 exist; define which variant(s) you want in 'lombok.config'. See https://projectlombok.org/features/experimental/Jacksonized
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunCatalogSync.java:[341,5] Ambiguous: Jackson2 and Jackson3 exist; define which variant(s) you want in 'lombok.config'. See https://projectlombok.org/features/experimental/Jacksonized
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunCatalogSync.java:[361,5] Ambiguous: Jackson2 and Jackson3 exist; define which variant(s) you want in 'lombok.config'. See https://projectlombok.org/features/experimental/Jacksonized
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunCatalogSync.java:[379,5] Ambiguous: Jackson2 and Jackson3 exist; define which variant(s) you want in 'lombok.config'. See https://projectlombok.org/features/experimental/Jacksonized
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunSync.java:[350,3] Ambiguous: Jackson2 and Jackson3 exist; define which variant(s) you want in 'lombok.config'. See https://projectlombok.org/features/experimental/Jacksonized
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunSync.java:[368,5] Ambiguous: Jackson2 and Jackson3 exist; define which variant(s) you want in 'lombok.config'. See https://projectlombok.org/features/experimental/Jacksonized
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunSync.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunSync.java uses unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/src/main/java/org/apache/xtable/utilities/RunSync.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- apache-rat:0.16.1:check (default) @ xtable-utilities_2.12 ---
+[WARNING]  Parameter 'licenses' is deprecated: No reason given
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ xtable-utilities_2.12 ---
+[INFO] Copying 2 resources from src/test/resources to target/test-classes
+[INFO] Copying 4 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ xtable-utilities_2.12 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ xtable-utilities_2.12 ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default) @ xtable-utilities_2.12 ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ xtable-utilities_2.12 ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/target/xtable-utilities_2.12-0.5.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- shade:3.6.2:shade (default) @ xtable-utilities_2.12 ---
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] bundle-2.29.40.jar, utils-2.29.40.jar define 152 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/utils/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/utils/pom.xml
+[WARNING]   - software.amazon.awssdk.utils.AttributeMap
+[WARNING]   - software.amazon.awssdk.utils.AttributeMap$1
+[WARNING]   - software.amazon.awssdk.utils.AttributeMap$Builder
+[WARNING]   - software.amazon.awssdk.utils.AttributeMap$Builder$1
+[WARNING]   - software.amazon.awssdk.utils.AttributeMap$CachedValue
+[WARNING]   - software.amazon.awssdk.utils.AttributeMap$ConstantValue
+[WARNING]   - software.amazon.awssdk.utils.AttributeMap$DependencyGraph
+[WARNING]   - software.amazon.awssdk.utils.AttributeMap$DerivedValue
+[WARNING]   - 142 more...
+[WARNING] paimon-bundle-1.3.1.jar, parquet-format-structures-1.15.2.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-format-structures/pom.properties
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-format-structures/pom.xml
+[WARNING]   - parquet.thrift
+[WARNING] hadoop-client-runtime-3.4.1.jar, hadoop-shaded-protobuf_3_25-1.3.0.jar define 748 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop.thirdparty/hadoop-shaded-protobuf_3_25/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop.thirdparty/hadoop-shaded-protobuf_3_25/pom.xml
+[WARNING]   - org.apache.hadoop.thirdparty.protobuf.AbstractMessage
+[WARNING]   - org.apache.hadoop.thirdparty.protobuf.AbstractMessage$Builder
+[WARNING]   - org.apache.hadoop.thirdparty.protobuf.AbstractMessage$BuilderParent
+[WARNING]   - org.apache.hadoop.thirdparty.protobuf.AbstractMessageLite
+[WARNING]   - org.apache.hadoop.thirdparty.protobuf.AbstractMessageLite$Builder
+[WARNING]   - org.apache.hadoop.thirdparty.protobuf.AbstractMessageLite$Builder$LimitedInputStream
+[WARNING]   - org.apache.hadoop.thirdparty.protobuf.AbstractMessageLite$InternalOneOfEnum
+[WARNING]   - org.apache.hadoop.thirdparty.protobuf.AbstractParser
+[WARNING]   - 738 more...
+[WARNING] bundle-2.29.40.jar, third-party-jackson-core-2.29.40.jar define 185 overlapping classes: 
+[WARNING]   - software.amazon.awssdk.thirdparty.jackson.core.Base64Variant
+[WARNING]   - software.amazon.awssdk.thirdparty.jackson.core.Base64Variant$PaddingReadBehaviour
+[WARNING]   - software.amazon.awssdk.thirdparty.jackson.core.Base64Variants
+[WARNING]   - software.amazon.awssdk.thirdparty.jackson.core.FormatFeature
+[WARNING]   - software.amazon.awssdk.thirdparty.jackson.core.FormatSchema
+[WARNING]   - software.amazon.awssdk.thirdparty.jackson.core.JacksonException
+[WARNING]   - software.amazon.awssdk.thirdparty.jackson.core.JsonEncoding
+[WARNING]   - software.amazon.awssdk.thirdparty.jackson.core.JsonFactory
+[WARNING]   - software.amazon.awssdk.thirdparty.jackson.core.JsonFactory$Feature
+[WARNING]   - software.amazon.awssdk.thirdparty.jackson.core.JsonFactoryBuilder
+[WARNING]   - 175 more...
+[WARNING] hbase-shaded-protobuf-1.0.1.jar, hudi-io-1.2.0-shaded.jar, paimon-bundle-1.3.1.jar, protobuf-java-3.25.5.jar, spark-core_2.12-3.4.2.jar define 11 overlapping resources: 
+[WARNING]   - google/protobuf/any.proto
+[WARNING]   - google/protobuf/api.proto
+[WARNING]   - google/protobuf/descriptor.proto
+[WARNING]   - google/protobuf/duration.proto
+[WARNING]   - google/protobuf/empty.proto
+[WARNING]   - google/protobuf/field_mask.proto
+[WARNING]   - google/protobuf/source_context.proto
+[WARNING]   - google/protobuf/struct.proto
+[WARNING]   - google/protobuf/timestamp.proto
+[WARNING]   - google/protobuf/type.proto
+[WARNING]   - 1 more...
+[WARNING] curator-client-5.2.0.jar, hadoop-client-runtime-3.4.1.jar, hadoop-shaded-guava-1.3.0.jar, iceberg-bundled-guava-1.9.2.jar, listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.google.guava/listenablefuture/pom.properties
+[WARNING]   - META-INF/maven/com.google.guava/listenablefuture/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, kerb-crypto-2.0.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.kerby/kerb-crypto/pom.properties
+[WARNING]   - META-INF/maven/org.apache.kerby/kerb-crypto/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, jersey-core-1.19.4.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.sun.jersey/jersey-core/pom.properties
+[WARNING]   - META-INF/maven/com.sun.jersey/jersey-core/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, htrace-core-3.2.0-incubating.jar, jackson-core-2.18.2.jar, paimon-bundle-1.3.1.jar, parquet-jackson-1.15.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-core/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-core/pom.xml
+[WARNING] hadoop-client-2.7.1.jar, hadoop-client-api-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-client/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-client/pom.xml
+[WARNING] hbase-common-2.0.0-alpha4-tests.jar, hbase-common-2.0.0-alpha4.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.hbase/hbase-common/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hbase/hbase-common/pom.xml
+[WARNING] hadoop-annotations-3.4.1.jar, hadoop-client-api-3.4.1.jar define 19 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-annotations/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-annotations/pom.xml
+[WARNING]   - org.apache.hadoop.classification.InterfaceAudience
+[WARNING]   - org.apache.hadoop.classification.InterfaceAudience$LimitedPrivate
+[WARNING]   - org.apache.hadoop.classification.InterfaceAudience$Private
+[WARNING]   - org.apache.hadoop.classification.InterfaceAudience$Public
+[WARNING]   - org.apache.hadoop.classification.InterfaceStability
+[WARNING]   - org.apache.hadoop.classification.InterfaceStability$Evolving
+[WARNING]   - org.apache.hadoop.classification.InterfaceStability$Stable
+[WARNING]   - org.apache.hadoop.classification.InterfaceStability$Unstable
+[WARNING]   - 9 more...
+[WARNING] bundle-2.29.40.jar, protocol-core-2.29.40.jar define 36 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/protocol-core/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/protocol-core/pom.xml
+[WARNING]   - software.amazon.awssdk.protocols.core.AbstractMarshallingRegistry
+[WARNING]   - software.amazon.awssdk.protocols.core.AbstractMarshallingRegistry$1
+[WARNING]   - software.amazon.awssdk.protocols.core.AbstractMarshallingRegistry$Builder
+[WARNING]   - software.amazon.awssdk.protocols.core.AbstractMarshallingRegistry$MarshallingLocationRegistry
+[WARNING]   - software.amazon.awssdk.protocols.core.AbstractMarshallingRegistry$MarshallingLocationRegistry$Builder
+[WARNING]   - software.amazon.awssdk.protocols.core.AbstractMarshallingRegistry$MarshallingTypeRegistry
+[WARNING]   - software.amazon.awssdk.protocols.core.AbstractMarshallingRegistry$MarshallingTypeRegistry$Builder
+[WARNING]   - software.amazon.awssdk.protocols.core.ExceptionMetadata
+[WARNING]   - 26 more...
+[WARNING] bcprov-jdk18on-1.78.1.jar, bundle-2.29.40.jar, commons-compress-1.26.1.jar, commons-configuration2-2.10.1.jar, gson-2.9.0.jar, iceberg-bundled-guava-1.9.2.jar, jackson-core-2.18.2.jar, jackson-databind-2.18.2.jar, jackson-dataformat-yaml-2.18.2.jar, jackson-datatype-jdk8-2.13.5.jar, jackson-datatype-jsr310-2.18.2.jar, jcl-over-slf4j-2.0.6.jar, kotlin-stdlib-1.5.32.jar, kotlin-stdlib-jdk7-1.5.32.jar, kotlin-stdlib-jdk8-1.5.32.jar, paimon-bundle-1.3.1.jar, parquet-jackson-1.15.2.jar, slf4j-api-2.0.9.jar, snakeyaml-2.3.jar, xz-1.9.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] hadoop-client-api-3.4.1.jar, hadoop-yarn-common-3.1.0.jar define 922 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-yarn-common/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-yarn-common/pom.xml
+[WARNING]   - org.apache.hadoop.yarn.ContainerLogAppender
+[WARNING]   - org.apache.hadoop.yarn.ContainerRollingLogAppender
+[WARNING]   - org.apache.hadoop.yarn.FileSystemBasedConfigurationProvider
+[WARNING]   - org.apache.hadoop.yarn.LocalConfigurationProvider
+[WARNING]   - org.apache.hadoop.yarn.YarnUncaughtExceptionHandler
+[WARNING]   - org.apache.hadoop.yarn.api.ApplicationClientProtocolPB
+[WARNING]   - org.apache.hadoop.yarn.api.ApplicationHistoryProtocolPB
+[WARNING]   - org.apache.hadoop.yarn.api.ApplicationMasterProtocolPB
+[WARNING]   - 912 more...
+[WARNING] bundle-2.29.40.jar, netty-codec-http2-4.1.110.Final.jar define 4 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-codec-http2/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-codec-http2/pom.xml
+[WARNING]   - META-INF/native-image/io.netty/netty-codec-http2/generated/handlers/reflect-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-codec-http2/native-image.properties
+[WARNING] orc-core-1.6.0.jar, orc-core-1.8.6-shaded-protobuf.jar define 443 overlapping classes: 
+[WARNING]   - org.apache.orc.BinaryColumnStatistics
+[WARNING]   - org.apache.orc.BooleanColumnStatistics
+[WARNING]   - org.apache.orc.CollectionColumnStatistics
+[WARNING]   - org.apache.orc.ColumnStatistics
+[WARNING]   - org.apache.orc.CompressionCodec
+[WARNING]   - org.apache.orc.CompressionCodec$DataKind
+[WARNING]   - org.apache.orc.CompressionCodec$Options
+[WARNING]   - org.apache.orc.CompressionCodec$SpeedModifier
+[WARNING]   - org.apache.orc.CompressionKind
+[WARNING]   - org.apache.orc.DataMask
+[WARNING]   - 433 more...
+[WARNING] xtable-api-0.5.0-SNAPSHOT.jar, xtable-aws-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hive-metastore-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar, xtable-utilities_2.12-0.5.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DISCLAIMER
+[WARNING] hadoop-client-runtime-3.4.1.jar, kerb-core-2.0.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.kerby/kerb-core/pom.properties
+[WARNING]   - META-INF/maven/org.apache.kerby/kerb-core/pom.xml
+[WARNING] hilbert-curve-0.2.2.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.github.davidmoten/hilbert-curve/pom.properties
+[WARNING]   - META-INF/maven/com.github.davidmoten/hilbert-curve/pom.xml
+[WARNING] antlr4-runtime-4.9.3.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.antlr/antlr4-runtime/pom.properties
+[WARNING]   - META-INF/maven/org.antlr/antlr4-runtime/pom.xml
+[WARNING] aopalliance-1.0.jar, aopalliance-repackaged-2.6.1.jar define 9 overlapping classes: 
+[WARNING]   - org.aopalliance.aop.Advice
+[WARNING]   - org.aopalliance.aop.AspectException
+[WARNING]   - org.aopalliance.intercept.ConstructorInterceptor
+[WARNING]   - org.aopalliance.intercept.ConstructorInvocation
+[WARNING]   - org.aopalliance.intercept.Interceptor
+[WARNING]   - org.aopalliance.intercept.Invocation
+[WARNING]   - org.aopalliance.intercept.Joinpoint
+[WARNING]   - org.aopalliance.intercept.MethodInterceptor
+[WARNING]   - org.aopalliance.intercept.MethodInvocation
+[WARNING] parquet-avro-1.15.2.jar, parquet-column-1.15.2.jar, parquet-hadoop-1.15.2.jar define 282 overlapping classes: 
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Arrays
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Arrays$ForkJoinGenericQuickSort
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BidirectionalIterator
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigArrays
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigListIterator
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.BigSwapper
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Hash
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Hash$Strategy
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.SafeMath
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.Size64
+[WARNING]   - 272 more...
+[WARNING] dnsjava-3.6.1.jar, paimon-bundle-1.3.1.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.11.module-info
+[WARNING] paimon-bundle-1.3.1.jar, parquet-common-1.15.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-common/pom.properties
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-common/pom.xml
+[WARNING] parquet-avro-1.15.2.jar, parquet-column-1.15.2.jar define 331 overlapping classes: 
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.HashCommon
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanCollection
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanIterator
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$1
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanRandomAccessSubList
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanSubList
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanSubList$ParentWrappingIter
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$BooleanSubList$RandomAccessIter
+[WARNING]   - shaded.parquet.it.unimi.dsi.fastutil.booleans.AbstractBooleanList$IndexBasedSpliterator
+[WARNING]   - 321 more...
+[WARNING] hadoop-client-runtime-3.4.1.jar, websocket-api-9.4.54.v20240208.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty.websocket/websocket-api/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty.websocket/websocket-api/pom.xml
+[WARNING] bundle-2.29.40.jar, http-client-spi-2.29.40.jar define 74 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/http-client-spi/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/http-client-spi/pom.xml
+[WARNING]   - software.amazon.awssdk.http.Abortable
+[WARNING]   - software.amazon.awssdk.http.AbortableInputStream
+[WARNING]   - software.amazon.awssdk.http.ContentStreamProvider
+[WARNING]   - software.amazon.awssdk.http.ContentStreamProvider$1
+[WARNING]   - software.amazon.awssdk.http.ContentStreamProvider$2
+[WARNING]   - software.amazon.awssdk.http.DefaultSdkHttpFullRequest
+[WARNING]   - software.amazon.awssdk.http.DefaultSdkHttpFullRequest$1
+[WARNING]   - software.amazon.awssdk.http.DefaultSdkHttpFullRequest$Builder
+[WARNING]   - 64 more...
+[WARNING] aopalliance-repackaged-2.6.1.jar, hadoop-client-runtime-3.4.1.jar, hk2-api-2.6.1.jar, hk2-locator-2.6.1.jar, hk2-utils-2.6.1.jar, jakarta.activation-api-1.2.1.jar, jakarta.annotation-api-1.3.5.jar, jakarta.inject-2.6.1.jar, jakarta.ws.rs-api-2.1.6.jar, jersey-client-2.36.jar, jersey-common-2.36.jar, jersey-container-servlet-2.36.jar, jersey-container-servlet-core-2.36.jar, jersey-hk2-2.36.jar, jersey-server-2.36.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE.md
+[WARNING] javax.servlet.jsp-api-2.3.1.jar, jsp-api-2.1.jar define 58 overlapping classes: 
+[WARNING]   - javax.servlet.jsp.ErrorData
+[WARNING]   - javax.servlet.jsp.HttpJspPage
+[WARNING]   - javax.servlet.jsp.JspApplicationContext
+[WARNING]   - javax.servlet.jsp.JspContext
+[WARNING]   - javax.servlet.jsp.JspEngineInfo
+[WARNING]   - javax.servlet.jsp.JspException
+[WARNING]   - javax.servlet.jsp.JspFactory
+[WARNING]   - javax.servlet.jsp.JspPage
+[WARNING]   - javax.servlet.jsp.JspTagException
+[WARNING]   - javax.servlet.jsp.JspWriter
+[WARNING]   - 48 more...
+[WARNING] log4j-1.2-api-2.22.0.jar, reload4j-1.2.22.jar define 100 overlapping class and resource: 
+[WARNING]   - org.apache.log4j.Appender
+[WARNING]   - org.apache.log4j.AppenderSkeleton
+[WARNING]   - org.apache.log4j.BasicConfigurator
+[WARNING]   - org.apache.log4j.Category
+[WARNING]   - org.apache.log4j.CategoryKey
+[WARNING]   - org.apache.log4j.ConsoleAppender
+[WARNING]   - org.apache.log4j.DefaultCategoryFactory
+[WARNING]   - org.apache.log4j.DefaultThrowableRenderer
+[WARNING]   - org.apache.log4j.FileAppender
+[WARNING]   - org.apache.log4j.Hierarchy
+[WARNING]   - 90 more...
+[WARNING] bundle-2.29.40.jar, netty-codec-4.1.110.Final.jar define 4 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-codec/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-codec/pom.xml
+[WARNING]   - META-INF/native-image/io.netty/netty-codec/generated/handlers/reflect-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-codec/native-image.properties
+[WARNING] bcprov-jdk18on-1.78.1.jar, iceberg-bundled-guava-1.9.2.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/versions/9/OSGI-INF/MANIFEST.MF
+[WARNING] hadoop-client-runtime-3.4.1.jar, kerby-pkix-2.0.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.kerby/kerby-pkix/pom.properties
+[WARNING]   - META-INF/maven/org.apache.kerby/kerby-pkix/pom.xml
+[WARNING] jetty-client-9.4.54.v20240208.jar, jetty-http-9.4.54.v20240208.jar, jetty-io-9.4.54.v20240208.jar, jetty-security-9.4.54.v20240208.jar, jetty-server-9.4.54.v20240208.jar, jetty-servlet-9.4.54.v20240208.jar, jetty-util-9.4.54.v20240208.jar, jetty-util-ajax-9.4.54.v20240208.jar, jetty-webapp-9.4.54.v20240208.jar, jetty-xml-9.4.54.v20240208.jar, spark-core_2.12-3.4.2.jar, websocket-api-9.4.54.v20240208.jar, websocket-client-9.4.54.v20240208.jar, websocket-common-9.4.54.v20240208.jar, websocket-server-9.4.54.v20240208.jar, websocket-servlet-9.4.54.v20240208.jar define 1 overlapping resource: 
+[WARNING]   - about.html
+[WARNING] bundle-2.29.40.jar, hadoop-client-runtime-3.4.1.jar, httpcore-4.4.13.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.httpcomponents/httpcore/pom.properties
+[WARNING]   - META-INF/maven/org.apache.httpcomponents/httpcore/pom.xml
+[WARNING] guava-mini-0.1.3.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.github.davidmoten/guava-mini/pom.properties
+[WARNING]   - META-INF/maven/com.github.davidmoten/guava-mini/pom.xml
+[WARNING] commons-compress-1.26.1.jar, hadoop-client-runtime-3.4.1.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.commons/commons-compress/pom.properties
+[WARNING]   - META-INF/maven/org.apache.commons/commons-compress/pom.xml
+[WARNING] bundle-2.29.40.jar, retries-2.29.40.jar define 52 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/retries/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/retries/pom.xml
+[WARNING]   - software.amazon.awssdk.retries.AdaptiveRetryStrategy
+[WARNING]   - software.amazon.awssdk.retries.AdaptiveRetryStrategy$Builder
+[WARNING]   - software.amazon.awssdk.retries.DefaultRetryStrategy
+[WARNING]   - software.amazon.awssdk.retries.DefaultRetryStrategy$Adaptive
+[WARNING]   - software.amazon.awssdk.retries.DefaultRetryStrategy$Legacy
+[WARNING]   - software.amazon.awssdk.retries.DefaultRetryStrategy$Standard
+[WARNING]   - software.amazon.awssdk.retries.LegacyRetryStrategy
+[WARNING]   - software.amazon.awssdk.retries.LegacyRetryStrategy$Builder
+[WARNING]   - 42 more...
+[WARNING] jta-1.1.jar, transaction-api-1.1.jar define 18 overlapping classes: 
+[WARNING]   - javax.transaction.HeuristicCommitException
+[WARNING]   - javax.transaction.HeuristicMixedException
+[WARNING]   - javax.transaction.HeuristicRollbackException
+[WARNING]   - javax.transaction.InvalidTransactionException
+[WARNING]   - javax.transaction.NotSupportedException
+[WARNING]   - javax.transaction.RollbackException
+[WARNING]   - javax.transaction.Status
+[WARNING]   - javax.transaction.Synchronization
+[WARNING]   - javax.transaction.SystemException
+[WARNING]   - javax.transaction.Transaction
+[WARNING]   - 8 more...
+[WARNING] hadoop-client-runtime-3.4.1.jar, hadoop-shaded-guava-1.3.0.jar, hadoop-shaded-protobuf_3_25-1.3.0.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/NOTICE-binary
+[WARNING]   - META-INF/licenses-binary/LICENSE.protobuf.txt
+[WARNING] commons-lang3-3.12.0.jar, hadoop-client-runtime-3.4.1.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.commons/commons-lang3/pom.properties
+[WARNING]   - META-INF/maven/org.apache.commons/commons-lang3/pom.xml
+[WARNING] spark-catalyst_2.12-3.4.2.jar, spark-core_2.12-3.4.2.jar, spark-kvstore_2.12-3.4.2.jar, spark-launcher_2.12-3.4.2.jar, spark-network-common_2.12-3.4.2.jar, spark-network-shuffle_2.12-3.4.2.jar, spark-sketch_2.12-3.4.2.jar, spark-sql_2.12-3.4.2.jar, spark-tags_2.12-3.4.2.jar, spark-unsafe_2.12-3.4.2.jar define 3 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.spark-project.spark/unused/pom.properties
+[WARNING]   - META-INF/maven/org.spark-project.spark/unused/pom.xml
+[WARNING]   - org.apache.spark.unused.UnusedStubClass
+[WARNING] javax.el-3.0.0.jar, jsp-api-2.1.jar define 27 overlapping class and resource: 
+[WARNING]   - javax.el.ArrayELResolver
+[WARNING]   - javax.el.BeanELResolver
+[WARNING]   - javax.el.BeanELResolver$BeanProperties
+[WARNING]   - javax.el.BeanELResolver$BeanProperty
+[WARNING]   - javax.el.CompositeELResolver
+[WARNING]   - javax.el.CompositeELResolver$CompositeIterator
+[WARNING]   - javax.el.ELContext
+[WARNING]   - javax.el.ELContextEvent
+[WARNING]   - javax.el.ELContextListener
+[WARNING]   - javax.el.ELException
+[WARNING]   - 17 more...
+[WARNING] hadoop-client-api-3.4.1.jar, hadoop-yarn-server-common-3.1.0.jar define 3 overlapping classes: 
+[WARNING]   - org.apache.hadoop.yarn.server.metrics.AppAttemptMetricsConstants
+[WARNING]   - org.apache.hadoop.yarn.server.metrics.ApplicationMetricsConstants
+[WARNING]   - org.apache.hadoop.yarn.server.metrics.ContainerMetricsConstants
+[WARNING] hadoop-client-api-3.4.1.jar, hadoop-common-3.4.1.jar define 2629 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-common/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-common/pom.xml
+[WARNING]   - common-version-info.properties
+[WARNING]   - core-default.xml
+[WARNING]   - org.apache.hadoop.HadoopIllegalArgumentException
+[WARNING]   - org.apache.hadoop.application-classloader.properties
+[WARNING]   - org.apache.hadoop.conf.ConfServlet
+[WARNING]   - org.apache.hadoop.conf.ConfServlet$BadFormatException
+[WARNING]   - org.apache.hadoop.conf.ConfigRedactor
+[WARNING]   - org.apache.hadoop.conf.Configurable
+[WARNING]   - 2619 more...
+[WARNING] bundle-2.29.40.jar, error_prone_annotations-2.21.1.jar, hadoop-client-runtime-3.4.1.jar, hadoop-shaded-guava-1.3.0.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.google.errorprone/error_prone_annotations/pom.properties
+[WARNING]   - META-INF/maven/com.google.errorprone/error_prone_annotations/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, jcip-annotations-1.0-1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.github.stephenc.jcip/jcip-annotations/pom.properties
+[WARNING]   - META-INF/maven/com.github.stephenc.jcip/jcip-annotations/pom.xml
+[WARNING] commons-collections-3.2.2.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/commons-collections/commons-collections/pom.properties
+[WARNING]   - META-INF/maven/commons-collections/commons-collections/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, kerby-util-2.0.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.kerby/kerby-util/pom.properties
+[WARNING]   - META-INF/maven/org.apache.kerby/kerby-util/pom.xml
+[WARNING] javalin-4.6.7.jar, jetty-http-9.4.54.v20240208.jar define 1 overlapping resource: 
+[WARNING]   - org/eclipse/jetty/http/encoding.properties
+[WARNING] aircompressor-0.27.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/io.airlift/aircompressor/pom.properties
+[WARNING]   - META-INF/maven/io.airlift/aircompressor/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, jakarta.activation-api-1.2.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/jakarta.activation/jakarta.activation-api/pom.properties
+[WARNING]   - META-INF/maven/jakarta.activation/jakarta.activation-api/pom.xml
+[WARNING] hbase-shaded-netty-1.0.1.jar, netty-all-4.1.110.Final.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-all/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-all/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, kerby-asn1-2.0.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.kerby/kerby-asn1/pom.properties
+[WARNING]   - META-INF/maven/org.apache.kerby/kerby-asn1/pom.xml
+[WARNING] bundle-2.29.40.jar, hadoop-client-runtime-3.4.1.jar, httpclient-4.5.13.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.httpcomponents/httpclient/pom.properties
+[WARNING]   - META-INF/maven/org.apache.httpcomponents/httpclient/pom.xml
+[WARNING]   - mozilla/public-suffix-list.txt
+[WARNING] curator-client-5.2.0.jar, failureaccess-1.0.1.jar, hadoop-client-runtime-3.4.1.jar, hadoop-shaded-guava-1.3.0.jar, iceberg-bundled-guava-1.9.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.google.guava/failureaccess/pom.properties
+[WARNING]   - META-INF/maven/com.google.guava/failureaccess/pom.xml
+[WARNING] javax.ws.rs-api-2.0.1.jar, jsr311-api-1.1.1.jar define 1 overlapping classes: 
+[WARNING]   - javax.ws.rs.ext.FactoryFinder$1
+[WARNING] hadoop-client-runtime-3.4.1.jar, jetty-client-9.4.54.v20240208.jar, spark-core_2.12-3.4.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-client/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-client/pom.xml
+[WARNING] hudi-hadoop-common-1.2.0.jar, parquet-common-1.15.2.jar define 1 overlapping classes: 
+[WARNING]   - org.apache.parquet.conf.ParquetConfiguration
+[WARNING] hadoop-client-runtime-3.4.1.jar, kerby-config-2.0.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.kerby/kerby-config/pom.properties
+[WARNING]   - META-INF/maven/org.apache.kerby/kerby-config/pom.xml
+[WARNING] jersey-json-1.19.jar, jersey-json-1.22.0.jar define 103 overlapping class and resource: 
+[WARNING]   - com.sun.jersey.api.json.JSONConfigurated
+[WARNING]   - com.sun.jersey.api.json.JSONConfiguration
+[WARNING]   - com.sun.jersey.api.json.JSONConfiguration$1
+[WARNING]   - com.sun.jersey.api.json.JSONConfiguration$Builder
+[WARNING]   - com.sun.jersey.api.json.JSONConfiguration$MappedBuilder
+[WARNING]   - com.sun.jersey.api.json.JSONConfiguration$MappedJettisonBuilder
+[WARNING]   - com.sun.jersey.api.json.JSONConfiguration$NaturalBuilder
+[WARNING]   - com.sun.jersey.api.json.JSONConfiguration$Notation
+[WARNING]   - com.sun.jersey.api.json.JSONJAXBContext
+[WARNING]   - com.sun.jersey.api.json.JSONJAXBContext$1
+[WARNING]   - 93 more...
+[WARNING] jakarta.ws.rs-api-2.1.6.jar, javax.ws.rs-api-2.0.1.jar, jsr311-api-1.1.1.jar define 54 overlapping classes: 
+[WARNING]   - javax.ws.rs.ApplicationPath
+[WARNING]   - javax.ws.rs.Consumes
+[WARNING]   - javax.ws.rs.CookieParam
+[WARNING]   - javax.ws.rs.DELETE
+[WARNING]   - javax.ws.rs.DefaultValue
+[WARNING]   - javax.ws.rs.Encoded
+[WARNING]   - javax.ws.rs.FormParam
+[WARNING]   - javax.ws.rs.GET
+[WARNING]   - javax.ws.rs.HEAD
+[WARNING]   - javax.ws.rs.HeaderParam
+[WARNING]   - 44 more...
+[WARNING] hive-storage-api-2.8.1.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.hive/hive-storage-api/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hive/hive-storage-api/pom.xml
+[WARNING] paimon-bundle-1.3.1.jar, threeten-extra-1.7.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.threeten/threeten-extra/pom.properties
+[WARNING]   - META-INF/maven/org.threeten/threeten-extra/pom.xml
+[WARNING] hbase-shaded-protobuf-1.0.1.jar, orc-core-1.8.6-shaded-protobuf.jar, orc-mapreduce-1.8.6-shaded-protobuf.jar, paimon-bundle-1.3.1.jar, spark-core_2.12-3.4.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.google.protobuf/protobuf-java/pom.properties
+[WARNING]   - META-INF/maven/com.google.protobuf/protobuf-java/pom.xml
+[WARNING] netty-transport-native-epoll-4.1.110.Final-linux-aarch_64.jar, netty-transport-native-epoll-4.1.110.Final-linux-riscv64.jar, netty-transport-native-epoll-4.1.110.Final-linux-x86_64.jar, netty-transport-native-epoll-4.1.110.Final.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-transport-native-epoll/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-transport-native-epoll/pom.xml
+[WARNING] jakarta.ws.rs-api-2.1.6.jar, javax.ws.rs-api-2.0.1.jar define 69 overlapping classes: 
+[WARNING]   - javax.ws.rs.BadRequestException
+[WARNING]   - javax.ws.rs.BeanParam
+[WARNING]   - javax.ws.rs.ClientErrorException
+[WARNING]   - javax.ws.rs.ConstrainedTo
+[WARNING]   - javax.ws.rs.ForbiddenException
+[WARNING]   - javax.ws.rs.InternalServerErrorException
+[WARNING]   - javax.ws.rs.NameBinding
+[WARNING]   - javax.ws.rs.NotAcceptableException
+[WARNING]   - javax.ws.rs.NotAllowedException
+[WARNING]   - javax.ws.rs.NotAuthorizedException
+[WARNING]   - 59 more...
+[WARNING] commons-text-1.10.0.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.commons/commons-text/pom.properties
+[WARNING]   - META-INF/maven/org.apache.commons/commons-text/pom.xml
+[WARNING] commons-io-2.11.0.jar, hadoop-client-runtime-3.4.1.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/commons-io/commons-io/pom.properties
+[WARNING]   - META-INF/maven/commons-io/commons-io/pom.xml
+[WARNING] bundle-2.29.40.jar, netty-resolver-4.1.110.Final.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-resolver/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-resolver/pom.xml
+[WARNING] avro-1.12.0.jar, hadoop-client-runtime-3.4.1.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.avro/avro/pom.properties
+[WARNING]   - META-INF/maven/org.apache.avro/avro/pom.xml
+[WARNING] bundle-2.29.40.jar, reactive-streams-1.0.4.jar define 13 overlapping classes: 
+[WARNING]   - org.reactivestreams.FlowAdapters
+[WARNING]   - org.reactivestreams.FlowAdapters$FlowPublisherFromReactive
+[WARNING]   - org.reactivestreams.FlowAdapters$FlowToReactiveProcessor
+[WARNING]   - org.reactivestreams.FlowAdapters$FlowToReactiveSubscriber
+[WARNING]   - org.reactivestreams.FlowAdapters$FlowToReactiveSubscription
+[WARNING]   - org.reactivestreams.FlowAdapters$ReactivePublisherFromFlow
+[WARNING]   - org.reactivestreams.FlowAdapters$ReactiveToFlowProcessor
+[WARNING]   - org.reactivestreams.FlowAdapters$ReactiveToFlowSubscriber
+[WARNING]   - org.reactivestreams.FlowAdapters$ReactiveToFlowSubscription
+[WARNING]   - org.reactivestreams.Processor
+[WARNING]   - 3 more...
+[WARNING] bundle-2.29.40.jar, checksums-2.29.40.jar define 21 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/checksums/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/checksums/pom.xml
+[WARNING]   - software.amazon.awssdk.checksums.DefaultChecksumAlgorithm
+[WARNING]   - software.amazon.awssdk.checksums.DefaultChecksumAlgorithm$ChecksumAlgorithmsCache
+[WARNING]   - software.amazon.awssdk.checksums.SdkChecksum
+[WARNING]   - software.amazon.awssdk.checksums.internal.BaseCrcChecksum
+[WARNING]   - software.amazon.awssdk.checksums.internal.ConstructorCache
+[WARNING]   - software.amazon.awssdk.checksums.internal.Crc32Checksum
+[WARNING]   - software.amazon.awssdk.checksums.internal.Crc64NvmeChecksum
+[WARNING]   - software.amazon.awssdk.checksums.internal.CrcChecksumProvider
+[WARNING]   - 11 more...
+[WARNING] hadoop-client-api-3.4.1.jar, hadoop-mapreduce-client-core-2.7.1.jar define 873 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-mapreduce-client-core/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-mapreduce-client-core/pom.xml
+[WARNING]   - mapred-default.xml
+[WARNING]   - org.apache.hadoop.filecache.DistributedCache
+[WARNING]   - org.apache.hadoop.mapred.BackupStore
+[WARNING]   - org.apache.hadoop.mapred.BackupStore$BackupRamManager
+[WARNING]   - org.apache.hadoop.mapred.BackupStore$FileCache
+[WARNING]   - org.apache.hadoop.mapred.BackupStore$MemoryCache
+[WARNING]   - org.apache.hadoop.mapred.BasicTypeSorterBase
+[WARNING]   - org.apache.hadoop.mapred.BufferSorter
+[WARNING]   - 863 more...
+[WARNING] hbase-protocol-2.0.0-alpha4.jar, hudi-io-1.2.0-shaded.jar define 1 overlapping resource: 
+[WARNING]   - HFile.proto
+[WARNING] commons-math3-3.6.1.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.commons/commons-math3/pom.properties
+[WARNING]   - META-INF/maven/org.apache.commons/commons-math3/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, stax2-api-4.2.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.codehaus.woodstox/stax2-api/pom.properties
+[WARNING]   - META-INF/maven/org.codehaus.woodstox/stax2-api/pom.xml
+[WARNING] arrow-format-11.0.0.jar, arrow-memory-core-11.0.0.jar, arrow-memory-netty-11.0.0.jar, arrow-vector-11.0.0.jar, audience-annotations-0.5.0.jar, avro-1.12.0.jar, avro-ipc-1.11.1.jar, avro-mapred-1.11.1.jar, bundle-2.29.40.jar, curator-client-5.2.0.jar, curator-framework-2.12.0.jar, curator-recipes-2.13.0.jar, fluent-hc-4.5.14.jar, guice-3.0.jar, guice-assistedinject-3.0.jar, guice-servlet-4.0.jar, hadoop-client-runtime-3.4.1.jar, hadoop-shaded-guava-1.3.0.jar, hadoop-shaded-protobuf_3_25-1.3.0.jar, hbase-client-2.0.0-alpha4.jar, hbase-common-2.0.0-alpha4-tests.jar, hbase-common-2.0.0-alpha4.jar, hbase-hadoop-compat-2.0.0-alpha4.jar, hbase-hadoop2-compat-2.0.0-alpha4.jar, hbase-http-2.0.0-alpha4.jar, hbase-metrics-2.0.0-alpha4.jar, hbase-metrics-api-2.0.0-alpha4.jar, hbase-procedure-2.0.0-alpha4.jar, hbase-protocol-2.0.0-alpha4.jar, hbase-protocol-shaded-2.0.0-alpha4.jar, hbase-replication-2.0.0-alpha4.jar, hbase-server-2.0.0-alpha4.jar, hbase-shaded-miscellaneous-1.0.1.jar, hbase-shaded-netty-1.0.1.jar, hbase-shaded-protobuf-1.0.1.jar, hive-common-3.1.3.jar, hive-exec-3.1.3-core.jar, hive-jdbc-3.1.3.jar, hive-llap-client-3.1.3.jar, hive-llap-common-3.1.3-tests.jar, hive-llap-common-3.1.3.jar, hive-llap-server-3.1.3.jar, hive-llap-tez-3.1.3.jar, hive-metastore-3.1.3.jar, hive-serde-3.1.3.jar, hive-service-3.1.3.jar, hive-service-rpc-3.1.3.jar, hive-shims-0.23-3.1.3.jar, hive-shims-3.1.3.jar, hive-shims-common-3.1.3.jar, hive-shims-scheduler-3.1.3.jar, hive-storage-api-2.8.1.jar, hive-vector-code-gen-3.1.3.jar, htrace-core-3.2.0-incubating.jar, httpclient-4.5.13.jar, httpclient5-5.4.3.jar, httpcore-4.4.13.jar, httpcore5-5.3.4.jar, httpcore5-h2-5.3.4.jar, hudi-client-common-1.2.0.jar, hudi-common-1.2.0.jar, hudi-hadoop-common-1.2.0.jar, hudi-io-1.2.0-shaded.jar, hudi-java-client-1.2.0.jar, hudi-timeline-service-1.2.0.jar, kerb-core-2.0.3.jar, kerb-crypto-2.0.3.jar, kerb-util-2.0.3.jar, kerby-asn1-2.0.3.jar, kerby-config-2.0.3.jar, kerby-pkix-2.0.3.jar, kerby-util-2.0.3.jar, log4j-1.2-api-2.22.0.jar, log4j-api-2.22.0.jar, log4j-core-2.22.0.jar, log4j-slf4j2-impl-2.22.0.jar, orc-core-1.6.0.jar, orc-shims-1.8.6.jar, paimon-bundle-1.3.1.jar, spark-catalyst_2.12-3.4.2.jar, spark-core_2.12-3.4.2.jar, spark-kvstore_2.12-3.4.2.jar, spark-launcher_2.12-3.4.2.jar, spark-network-common_2.12-3.4.2.jar, spark-network-shuffle_2.12-3.4.2.jar, spark-sketch_2.12-3.4.2.jar, spark-sql_2.12-3.4.2.jar, spark-tags_2.12-3.4.2.jar, spark-unsafe_2.12-3.4.2.jar, xbean-asm9-shaded-4.22.jar, xtable-api-0.5.0-SNAPSHOT.jar, xtable-aws-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hive-metastore-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar, xtable-utilities_2.12-0.5.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DEPENDENCIES
+[WARNING] jakarta.activation-api-1.2.1.jar, javax.activation-api-1.2.0.jar define 4 overlapping classes: 
+[WARNING]   - javax.activation.CommandInfo$Beans
+[WARNING]   - javax.activation.CommandInfo$Beans$1
+[WARNING]   - javax.activation.MailcapCommandMap$1
+[WARNING]   - javax.activation.MimetypesFileTypeMap$1
+[WARNING] iceberg-api-1.9.2.jar, iceberg-common-1.9.2.jar, iceberg-core-1.9.2.jar, iceberg-parquet-1.9.2.jar define 1 overlapping resource: 
+[WARNING]   - iceberg-build.properties
+[WARNING] apache-client-2.29.40.jar, bundle-2.29.40.jar define 48 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/apache-client/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/apache-client/pom.xml
+[WARNING]   - META-INF/native-image/software.amazon.awssdk/apache-client/proxy-config.json
+[WARNING]   - META-INF/native-image/software.amazon.awssdk/apache-client/reflect-config.json
+[WARNING]   - META-INF/native-image/software.amazon.awssdk/apache-client/resource-config.json
+[WARNING]   - software.amazon.awssdk.http.apache.ApacheHttpClient
+[WARNING]   - software.amazon.awssdk.http.apache.ApacheHttpClient$1
+[WARNING]   - software.amazon.awssdk.http.apache.ApacheHttpClient$ApacheConnectionManagerFactory
+[WARNING]   - software.amazon.awssdk.http.apache.ApacheHttpClient$ApacheConnectionManagerFactory$1
+[WARNING]   - software.amazon.awssdk.http.apache.ApacheHttpClient$Builder
+[WARNING]   - 38 more...
+[WARNING] hadoop-client-runtime-3.4.1.jar, htrace-core-3.2.0-incubating.jar, jackson-annotations-2.18.2.jar, paimon-bundle-1.3.1.jar, parquet-jackson-1.15.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-annotations/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-annotations/pom.xml
+[WARNING] bundle-2.29.40.jar, json-utils-2.29.40.jar define 21 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/json-utils/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/json-utils/pom.xml
+[WARNING]   - software.amazon.awssdk.protocols.jsoncore.JsonNode
+[WARNING]   - software.amazon.awssdk.protocols.jsoncore.JsonNodeParser
+[WARNING]   - software.amazon.awssdk.protocols.jsoncore.JsonNodeParser$1
+[WARNING]   - software.amazon.awssdk.protocols.jsoncore.JsonNodeParser$Builder
+[WARNING]   - software.amazon.awssdk.protocols.jsoncore.JsonNodeVisitor
+[WARNING]   - software.amazon.awssdk.protocols.jsoncore.JsonValueNodeFactory
+[WARNING]   - software.amazon.awssdk.protocols.jsoncore.JsonValueNodeFactory$1
+[WARNING]   - software.amazon.awssdk.protocols.jsoncore.JsonWriter
+[WARNING]   - 11 more...
+[WARNING] orc-shims-1.8.6.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.orc/orc-shims/pom.properties
+[WARNING]   - META-INF/maven/org.apache.orc/orc-shims/pom.xml
+[WARNING] bundle-2.29.40.jar, slf4j-api-2.0.9.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.slf4j/slf4j-api/pom.properties
+[WARNING]   - META-INF/maven/org.slf4j/slf4j-api/pom.xml
+[WARNING] bundle-2.29.40.jar, metrics-spi-2.29.40.jar define 18 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/metrics-spi/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/metrics-spi/pom.xml
+[WARNING]   - software.amazon.awssdk.metrics.LoggingMetricPublisher
+[WARNING]   - software.amazon.awssdk.metrics.LoggingMetricPublisher$1
+[WARNING]   - software.amazon.awssdk.metrics.LoggingMetricPublisher$Format
+[WARNING]   - software.amazon.awssdk.metrics.MetricCategory
+[WARNING]   - software.amazon.awssdk.metrics.MetricCollection
+[WARNING]   - software.amazon.awssdk.metrics.MetricCollector
+[WARNING]   - software.amazon.awssdk.metrics.MetricLevel
+[WARNING]   - software.amazon.awssdk.metrics.MetricPublisher
+[WARNING]   - 8 more...
+[WARNING] jetty-server-9.4.54.v20240208.jar, spark-core_2.12-3.4.2.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-server/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-server/pom.xml
+[WARNING]   - jetty-dir.css
+[WARNING] bundle-2.29.40.jar, caffeine-2.9.1.jar, paimon-bundle-1.3.1.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/jandex.idx
+[WARNING] guava-32.1.3-jre.jar, hadoop-client-runtime-3.4.1.jar, hadoop-shaded-guava-1.3.0.jar, hbase-shaded-miscellaneous-1.0.1.jar, iceberg-bundled-guava-1.9.2.jar, spark-network-common_2.12-3.4.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.google.guava/guava/pom.properties
+[WARNING]   - META-INF/maven/com.google.guava/guava/pom.xml
+[WARNING] jline-2.12.jar, leveldbjni-all-1.8.jar define 4 overlapping classes: 
+[WARNING]   - org.fusesource.hawtjni.runtime.Callback
+[WARNING]   - org.fusesource.hawtjni.runtime.JNIEnv
+[WARNING]   - org.fusesource.hawtjni.runtime.Library
+[WARNING]   - org.fusesource.hawtjni.runtime.PointerMath
+[WARNING] annotations-2.29.40.jar, bundle-2.29.40.jar define 15 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/annotations/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/annotations/pom.xml
+[WARNING]   - software.amazon.awssdk.annotations.Generated
+[WARNING]   - software.amazon.awssdk.annotations.Immutable
+[WARNING]   - software.amazon.awssdk.annotations.Mutable
+[WARNING]   - software.amazon.awssdk.annotations.NotNull
+[WARNING]   - software.amazon.awssdk.annotations.NotThreadSafe
+[WARNING]   - software.amazon.awssdk.annotations.ReviewBeforeRelease
+[WARNING]   - software.amazon.awssdk.annotations.SdkInternalApi
+[WARNING]   - software.amazon.awssdk.annotations.SdkPreviewApi
+[WARNING]   - 5 more...
+[WARNING] netty-transport-native-kqueue-4.1.110.Final-osx-aarch_64.jar, netty-transport-native-kqueue-4.1.110.Final-osx-x86_64.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-transport-native-kqueue/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-transport-native-kqueue/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, re2j-1.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.google.re2j/re2j/pom.properties
+[WARNING]   - META-INF/maven/com.google.re2j/re2j/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, hadoop-shaded-guava-1.3.0.jar define 2415 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop.thirdparty/hadoop-shaded-guava/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop.thirdparty/hadoop-shaded-guava/pom.xml
+[WARNING]   - org.apache.hadoop.thirdparty.com.google.common.annotations.Beta
+[WARNING]   - org.apache.hadoop.thirdparty.com.google.common.annotations.GwtCompatible
+[WARNING]   - org.apache.hadoop.thirdparty.com.google.common.annotations.GwtIncompatible
+[WARNING]   - org.apache.hadoop.thirdparty.com.google.common.annotations.J2ktIncompatible
+[WARNING]   - org.apache.hadoop.thirdparty.com.google.common.annotations.VisibleForTesting
+[WARNING]   - org.apache.hadoop.thirdparty.com.google.common.base.Absent
+[WARNING]   - org.apache.hadoop.thirdparty.com.google.common.base.AbstractIterator
+[WARNING]   - org.apache.hadoop.thirdparty.com.google.common.base.AbstractIterator$1
+[WARNING]   - 2405 more...
+[WARNING] hadoop-client-runtime-3.4.1.jar, jersey-client-1.19.jar, jersey-core-1.19.4.jar, jersey-json-1.19.jar, jersey-json-1.22.0.jar, jersey-server-1.19.4.jar, jersey-servlet-1.19.4.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/jersey-module-version
+[WARNING] hadoop-client-runtime-3.4.1.jar, woodstox-core-5.4.0.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.woodstox/woodstox-core/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.woodstox/woodstox-core/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, htrace-core-3.2.0-incubating.jar, jackson-databind-2.18.2.jar, paimon-bundle-1.3.1.jar, parquet-jackson-1.15.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.xml
+[WARNING] hadoop-auth-3.4.1.jar, hadoop-client-api-3.4.1.jar define 52 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-auth/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-auth/pom.xml
+[WARNING]   - org.apache.hadoop.security.authentication.client.AuthenticatedURL
+[WARNING]   - org.apache.hadoop.security.authentication.client.AuthenticatedURL$1
+[WARNING]   - org.apache.hadoop.security.authentication.client.AuthenticatedURL$AuthCookieHandler
+[WARNING]   - org.apache.hadoop.security.authentication.client.AuthenticatedURL$Token
+[WARNING]   - org.apache.hadoop.security.authentication.client.AuthenticationException
+[WARNING]   - org.apache.hadoop.security.authentication.client.Authenticator
+[WARNING]   - org.apache.hadoop.security.authentication.client.ConnectionConfigurator
+[WARNING]   - org.apache.hadoop.security.authentication.client.KerberosAuthenticator
+[WARNING]   - 42 more...
+[WARNING] curator-recipes-2.13.0.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.curator/curator-recipes/pom.properties
+[WARNING]   - META-INF/maven/org.apache.curator/curator-recipes/pom.xml
+[WARNING] javax.jdo-3.2.0-m3.jar, jdo-api-3.0.1.jar define 208 overlapping classes and resources: 
+[WARNING]   - javax.jdo.Constants
+[WARNING]   - javax.jdo.Enhancer
+[WARNING]   - javax.jdo.Extent
+[WARNING]   - javax.jdo.FetchGroup
+[WARNING]   - javax.jdo.FetchPlan
+[WARNING]   - javax.jdo.InstanceCallbacks
+[WARNING]   - javax.jdo.JDOCanRetryException
+[WARNING]   - javax.jdo.JDODataStoreException
+[WARNING]   - javax.jdo.JDODetachedFieldAccessException
+[WARNING]   - javax.jdo.JDOEnhanceException
+[WARNING]   - 198 more...
+[WARNING] hadoop-client-runtime-3.4.1.jar, jetty-util-9.4.54.v20240208.jar, spark-core_2.12-3.4.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-util/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-util/pom.xml
+[WARNING] xtable-aws-0.5.0-SNAPSHOT.jar, xtable-hive-metastore-0.5.0-SNAPSHOT.jar define 6 overlapping resources: 
+[WARNING]   - META-INF/LICENSE-bundled
+[WARNING]   - META-INF/NOTICE-bundled
+[WARNING]   - META-INF/licenses/LICENSE-checker-qual
+[WARNING]   - META-INF/licenses/LICENSE-javax.annotation-api
+[WARNING]   - META-INF/licenses/LICENSE-paranamer
+[WARNING]   - META-INF/licenses/LICENSE-zstd-jni
+[WARNING] hadoop-client-runtime-3.4.1.jar, jersey-servlet-1.19.4.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/com.sun.jersey/jersey-servlet/pom.properties
+[WARNING]   - META-INF/maven/com.sun.jersey/jersey-servlet/pom.xml
+[WARNING]   - META-INF/taglib.tld
+[WARNING] bundle-2.29.40.jar, netty-transport-4.1.110.Final.jar define 4 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-transport/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-transport/pom.xml
+[WARNING]   - META-INF/native-image/io.netty/netty-transport/generated/handlers/reflect-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-transport/reflect-config.json
+[WARNING] orc-core-1.8.6-shaded-protobuf.jar, orc-mapreduce-1.8.6-shaded-protobuf.jar define 669 overlapping classes: 
+[WARNING]   - org.apache.orc.protobuf.AbstractMessage
+[WARNING]   - org.apache.orc.protobuf.AbstractMessage$Builder
+[WARNING]   - org.apache.orc.protobuf.AbstractMessage$BuilderParent
+[WARNING]   - org.apache.orc.protobuf.AbstractMessageLite
+[WARNING]   - org.apache.orc.protobuf.AbstractMessageLite$Builder
+[WARNING]   - org.apache.orc.protobuf.AbstractMessageLite$Builder$LimitedInputStream
+[WARNING]   - org.apache.orc.protobuf.AbstractMessageLite$InternalOneOfEnum
+[WARNING]   - org.apache.orc.protobuf.AbstractParser
+[WARNING]   - org.apache.orc.protobuf.AbstractProtobufList
+[WARNING]   - org.apache.orc.protobuf.AllocatedBuffer
+[WARNING]   - 659 more...
+[WARNING] stax-api-1.0.1.jar, xml-apis-1.3.04.jar define 3 overlapping classes: 
+[WARNING]   - javax.xml.XMLConstants
+[WARNING]   - javax.xml.namespace.NamespaceContext
+[WARNING]   - javax.xml.namespace.QName
+[WARNING] hadoop-auth-3.4.1.jar, hadoop-client-api-3.4.1.jar, hadoop-common-3.4.1.jar define 1 overlapping classes: 
+[WARNING]   - org.apache.hadoop.security.authentication.server.package-info
+[WARNING] orc-core-1.6.0.jar, orc-core-1.8.6-shaded-protobuf.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.orc/orc-core/pom.properties
+[WARNING]   - META-INF/maven/org.apache.orc/orc-core/pom.xml
+[WARNING] curator-framework-2.12.0.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.curator/curator-framework/pom.properties
+[WARNING]   - META-INF/maven/org.apache.curator/curator-framework/pom.xml
+[WARNING] bundle-2.29.40.jar, netty-codec-http-4.1.110.Final.jar define 4 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-codec-http/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-codec-http/pom.xml
+[WARNING]   - META-INF/native-image/io.netty/netty-codec-http/generated/handlers/reflect-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-codec-http/native-image.properties
+[WARNING] aws-json-protocol-2.29.40.jar, bundle-2.29.40.jar define 104 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/aws-json-protocol/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/aws-json-protocol/pom.xml
+[WARNING]   - software.amazon.awssdk.protocols.json.AwsJsonProtocol
+[WARNING]   - software.amazon.awssdk.protocols.json.AwsJsonProtocolFactory
+[WARNING]   - software.amazon.awssdk.protocols.json.AwsJsonProtocolFactory$1
+[WARNING]   - software.amazon.awssdk.protocols.json.AwsJsonProtocolFactory$Builder
+[WARNING]   - software.amazon.awssdk.protocols.json.AwsJsonProtocolMetadata
+[WARNING]   - software.amazon.awssdk.protocols.json.AwsJsonProtocolMetadata$1
+[WARNING]   - software.amazon.awssdk.protocols.json.AwsJsonProtocolMetadata$Builder
+[WARNING]   - software.amazon.awssdk.protocols.json.BaseAwsJsonProtocolFactory
+[WARNING]   - 94 more...
+[WARNING] paimon-bundle-1.3.1.jar, parquet-encoding-1.15.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-encoding/pom.properties
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-encoding/pom.xml
+[WARNING] bundle-2.29.40.jar, netty-nio-client-2.29.40.jar define 169 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/netty-nio-client/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/netty-nio-client/pom.xml
+[WARNING]   - META-INF/native-image/software.amazon.awssdk/netty-nio-client/native-image.properties
+[WARNING]   - META-INF/native-image/software.amazon.awssdk/netty-nio-client/reflect-config.json
+[WARNING]   - META-INF/native-image/software.amazon.awssdk/netty-nio-client/resource-config.json
+[WARNING]   - software.amazon.awssdk.http.nio.netty.Http2Configuration
+[WARNING]   - software.amazon.awssdk.http.nio.netty.Http2Configuration$1
+[WARNING]   - software.amazon.awssdk.http.nio.netty.Http2Configuration$Builder
+[WARNING]   - software.amazon.awssdk.http.nio.netty.Http2Configuration$DefaultBuilder
+[WARNING]   - software.amazon.awssdk.http.nio.netty.NettyNioAsyncHttpClient
+[WARNING]   - 159 more...
+[WARNING] aws-core-2.29.40.jar, bundle-2.29.40.jar define 127 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/aws-core/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/aws-core/pom.xml
+[WARNING]   - META-INF/native-image/software.amazon.awssdk/aws-core/reflect-config.json
+[WARNING]   - software.amazon.awssdk.awscore.AwsClient
+[WARNING]   - software.amazon.awssdk.awscore.AwsExecutionAttribute
+[WARNING]   - software.amazon.awssdk.awscore.AwsRequest
+[WARNING]   - software.amazon.awssdk.awscore.AwsRequest$Builder
+[WARNING]   - software.amazon.awssdk.awscore.AwsRequest$BuilderImpl
+[WARNING]   - software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration
+[WARNING]   - software.amazon.awssdk.awscore.AwsRequestOverrideConfiguration$1
+[WARNING]   - 117 more...
+[WARNING] paimon-bundle-1.3.1.jar, parquet-hadoop-1.15.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-hadoop/pom.properties
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-hadoop/pom.xml
+[WARNING] jakarta.annotation-api-1.3.5.jar, javax.annotation-api-1.3.2.jar define 15 overlapping classes: 
+[WARNING]   - javax.annotation.Generated
+[WARNING]   - javax.annotation.ManagedBean
+[WARNING]   - javax.annotation.PostConstruct
+[WARNING]   - javax.annotation.PreDestroy
+[WARNING]   - javax.annotation.Priority
+[WARNING]   - javax.annotation.Resource
+[WARNING]   - javax.annotation.Resource$AuthenticationType
+[WARNING]   - javax.annotation.Resources
+[WARNING]   - javax.annotation.security.DeclareRoles
+[WARNING]   - javax.annotation.security.DenyAll
+[WARNING]   - 5 more...
+[WARNING] bundle-2.29.40.jar, commons-logging-1.2.jar, htrace-core-3.2.0-incubating.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/commons-logging/commons-logging/pom.properties
+[WARNING]   - META-INF/maven/commons-logging/commons-logging/pom.xml
+[WARNING] hadoop-client-api-3.4.1.jar, hadoop-hdfs-2.7.1.jar define 1463 overlapping classes: 
+[WARNING]   - org.apache.hadoop.fs.CacheFlag
+[WARNING]   - org.apache.hadoop.fs.Hdfs
+[WARNING]   - org.apache.hadoop.fs.Hdfs$1
+[WARNING]   - org.apache.hadoop.fs.Hdfs$2
+[WARNING]   - org.apache.hadoop.fs.Hdfs$DirListingIterator
+[WARNING]   - org.apache.hadoop.fs.HdfsBlockLocation
+[WARNING]   - org.apache.hadoop.fs.XAttr
+[WARNING]   - org.apache.hadoop.fs.XAttr$1
+[WARNING]   - org.apache.hadoop.fs.XAttr$Builder
+[WARNING]   - org.apache.hadoop.fs.XAttr$NameSpace
+[WARNING]   - 1453 more...
+[WARNING] paimon-bundle-1.3.1.jar, parquet-jackson-1.15.2.jar define 11 overlapping classes and resources: 
+[WARNING]   - META-INF.versions.11.shaded.parquet.com.fasterxml.jackson.core.internal.shaded.fdp.v2_18_1.BigSignificand
+[WARNING]   - META-INF.versions.11.shaded.parquet.com.fasterxml.jackson.core.internal.shaded.fdp.v2_18_1.FastDoubleSwar
+[WARNING]   - META-INF.versions.11.shaded.parquet.com.fasterxml.jackson.core.internal.shaded.fdp.v2_18_1.FastIntegerMath
+[WARNING]   - META-INF.versions.17.shaded.parquet.com.fasterxml.jackson.core.internal.shaded.fdp.v2_18_1.FastDoubleSwar
+[WARNING]   - META-INF.versions.17.shaded.parquet.com.fasterxml.jackson.core.internal.shaded.fdp.v2_18_1.FastIntegerMath
+[WARNING]   - META-INF.versions.21.shaded.parquet.com.fasterxml.jackson.core.internal.shaded.fdp.v2_18_1.FastDoubleSwar
+[WARNING]   - META-INF.versions.21.shaded.parquet.com.fasterxml.jackson.core.internal.shaded.fdp.v2_18_1.FastIntegerMath
+[WARNING]   - META-INF.versions.22.shaded.parquet.com.fasterxml.jackson.core.internal.shaded.fdp.v2_18_1.FastDoubleSwar
+[WARNING]   - META-INF.versions.22.shaded.parquet.com.fasterxml.jackson.core.internal.shaded.fdp.v2_18_1.FastIntegerMath
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-jackson/pom.properties
+[WARNING]   - 1 more...
+[WARNING] HikariCP-2.6.1.jar, RoaringBitmap-0.9.38.jar, ST4-4.0.4.jar, activation-1.1.1.jar, aircompressor-0.27.jar, animal-sniffer-annotations-1.23.jar, annotations-17.0.0.jar, annotations-2.29.40.jar, annotations-4.1.1.4.jar, ant-1.9.1.jar, ant-launcher-1.9.1.jar, antlr-runtime-3.5.2.jar, antlr4-runtime-4.9.3.jar, aopalliance-1.0.jar, aopalliance-repackaged-2.6.1.jar, apache-client-2.29.40.jar, api-common-2.30.0.jar, arrow-format-11.0.0.jar, arrow-memory-core-11.0.0.jar, arrow-memory-netty-11.0.0.jar, arrow-vector-11.0.0.jar, audience-annotations-0.5.0.jar, auth-2.29.40.jar, auto-value-annotations-1.10.4.jar, avro-1.12.0.jar, avro-ipc-1.11.1.jar, avro-mapred-1.11.1.jar, aws-core-2.29.40.jar, aws-json-protocol-2.29.40.jar, azure-keyvault-core-1.0.0.jar, azure-storage-7.0.1.jar, bcprov-jdk18on-1.78.1.jar, bonecp-0.8.0.RELEASE.jar, bundle-2.29.40.jar, caffeine-2.9.1.jar, checker-compat-qual-2.5.3.jar, checker-qual-3.37.0.jar, checksums-2.29.40.jar, checksums-spi-2.29.40.jar, chill-java-0.10.0.jar, chill_2.12-0.10.0.jar, commons-beanutils-1.9.4.jar, commons-cli-1.5.0.jar, commons-codec-1.15.jar, commons-collections-3.2.2.jar, commons-collections4-4.4.jar, commons-compiler-3.1.9.jar, commons-compress-1.26.1.jar, commons-configuration2-2.10.1.jar, commons-crypto-1.1.0.jar, commons-daemon-1.0.13.jar, commons-dbcp-1.4.jar, commons-io-2.11.0.jar, commons-lang-2.6.jar, commons-lang3-3.12.0.jar, commons-logging-1.2.jar, commons-math3-3.6.1.jar, commons-net-3.9.0.jar, commons-pool-1.5.4.jar, commons-text-1.10.0.jar, compress-lzf-1.1.2.jar, conscrypt-openjdk-uber-2.5.2.jar, curator-client-5.2.0.jar, curator-framework-2.12.0.jar, curator-recipes-2.13.0.jar, datanucleus-api-jdo-4.2.4.jar, datanucleus-core-4.1.17.jar, datanucleus-rdbms-4.1.19.jar, delta-core_2.12-2.4.0.jar, delta-kernel-api-4.0.0.jar, delta-kernel-defaults-4.0.0.jar, delta-storage-2.4.0.jar, derby-10.14.1.0.jar, disruptor-3.4.2.jar, dnsjava-3.6.1.jar, dropwizard-metrics-hadoop-metrics2-reporter-0.1.2.jar, endpoints-spi-2.29.40.jar, error_prone_annotations-2.21.1.jar, eventstream-1.0.1.jar, failureaccess-1.0.1.jar, fastutil-6.5.6.jar, flatbuffers-java-1.12.0.jar, flogger-0.7.1.jar, flogger-system-backend-0.7.1.jar, fluent-hc-4.5.14.jar, gapic-google-cloud-storage-v2-2.37.0-alpha.jar, gax-2.47.0.jar, gax-grpc-2.42.0.jar, gax-httpjson-2.47.0.jar, gcs-connector-hadoop3-2.2.22.jar, gcsio-2.2.22.jar, glue-2.29.40.jar, google-api-client-2.0.1.jar, google-api-client-jackson2-2.0.1.jar, google-api-services-iamcredentials-v1-rev20211203-2.0.0.jar, google-api-services-storage-v1-rev20240105-2.0.0.jar, google-auth-library-credentials-1.22.0.jar, google-auth-library-oauth2-http-1.22.0.jar, google-cloud-core-2.5.4.jar, google-cloud-core-grpc-2.37.0.jar, google-cloud-core-http-2.37.0.jar, google-cloud-monitoring-1.82.0.jar, google-cloud-storage-2.37.0.jar, google-cloud-storage-control-2.37.0-alpha.jar, google-extensions-0.7.1.jar, google-http-client-1.42.3.jar, google-http-client-apache-v2-1.42.3.jar, google-http-client-appengine-1.44.1.jar, google-http-client-gson-1.42.3.jar, google-http-client-jackson2-1.42.3.jar, google-oauth-client-1.34.1.jar, groovy-all-2.4.11.jar, grpc-alts-1.62.2.jar, grpc-api-1.62.2.jar, grpc-auth-1.62.2.jar, grpc-census-1.62.2.jar, grpc-context-1.62.2.jar, grpc-core-1.62.2.jar, grpc-google-cloud-storage-v2-2.37.0-alpha.jar, grpc-googleapis-1.62.2.jar, grpc-grpclb-1.62.2.jar, grpc-inprocess-1.62.2.jar, grpc-netty-shaded-1.62.2.jar, grpc-protobuf-1.62.2.jar, grpc-protobuf-lite-1.62.2.jar, grpc-rls-1.62.2.jar, grpc-services-1.62.2.jar, grpc-stub-1.62.2.jar, grpc-util-1.62.2.jar, grpc-xds-1.62.2.jar, gson-2.9.0.jar, guava-32.1.3-jre.jar, guava-mini-0.1.3.jar, guice-3.0.jar, guice-assistedinject-3.0.jar, guice-servlet-4.0.jar, hadoop-annotations-3.4.1.jar, hadoop-auth-3.4.1.jar, hadoop-aws-3.4.1.jar, hadoop-azure-3.4.1.jar, hadoop-client-2.7.1.jar, hadoop-client-api-3.4.1.jar, hadoop-client-runtime-3.4.1.jar, hadoop-common-3.4.1.jar, hadoop-hdfs-2.7.1.jar, hadoop-mapreduce-client-app-2.7.1.jar, hadoop-mapreduce-client-common-2.7.1.jar, hadoop-mapreduce-client-core-2.7.1.jar, hadoop-mapreduce-client-jobclient-2.7.1.jar, hadoop-mapreduce-client-shuffle-2.7.1.jar, hadoop-shaded-guava-1.3.0.jar, hadoop-shaded-protobuf_3_25-1.3.0.jar, hadoop-yarn-api-3.1.0.jar, hadoop-yarn-common-3.1.0.jar, hadoop-yarn-registry-3.1.0.jar, hadoop-yarn-server-applicationhistoryservice-3.1.0.jar, hadoop-yarn-server-common-3.1.0.jar, hadoop-yarn-server-resourcemanager-3.1.0.jar, hadoop-yarn-server-web-proxy-3.1.0.jar, hbase-client-2.0.0-alpha4.jar, hbase-common-2.0.0-alpha4-tests.jar, hbase-common-2.0.0-alpha4.jar, hbase-hadoop-compat-2.0.0-alpha4.jar, hbase-hadoop2-compat-2.0.0-alpha4.jar, hbase-http-2.0.0-alpha4.jar, hbase-metrics-2.0.0-alpha4.jar, hbase-metrics-api-2.0.0-alpha4.jar, hbase-procedure-2.0.0-alpha4.jar, hbase-protocol-2.0.0-alpha4.jar, hbase-protocol-shaded-2.0.0-alpha4.jar, hbase-replication-2.0.0-alpha4.jar, hbase-server-2.0.0-alpha4.jar, hbase-shaded-miscellaneous-1.0.1.jar, hbase-shaded-netty-1.0.1.jar, hbase-shaded-protobuf-1.0.1.jar, hilbert-curve-0.2.2.jar, hive-common-3.1.3.jar, hive-exec-3.1.3-core.jar, hive-jdbc-3.1.3.jar, hive-llap-client-3.1.3.jar, hive-llap-common-3.1.3-tests.jar, hive-llap-common-3.1.3.jar, hive-llap-server-3.1.3.jar, hive-llap-tez-3.1.3.jar, hive-metastore-3.1.3.jar, hive-serde-3.1.3.jar, hive-service-3.1.3.jar, hive-service-rpc-3.1.3.jar, hive-shims-0.23-3.1.3.jar, hive-shims-3.1.3.jar, hive-shims-common-3.1.3.jar, hive-shims-scheduler-3.1.3.jar, hive-storage-api-2.8.1.jar, hive-vector-code-gen-3.1.3.jar, hk2-api-2.6.1.jar, hk2-locator-2.6.1.jar, hk2-utils-2.6.1.jar, htrace-core-3.2.0-incubating.jar, http-auth-2.29.40.jar, http-auth-aws-2.29.40.jar, http-auth-aws-eventstream-2.29.40.jar, http-auth-spi-2.29.40.jar, http-client-spi-2.29.40.jar, httpclient-4.5.13.jar, httpclient5-5.4.3.jar, httpcore-4.4.13.jar, httpcore5-5.3.4.jar, httpcore5-h2-5.3.4.jar, hudi-client-common-1.2.0.jar, hudi-common-1.2.0.jar, hudi-hadoop-common-1.2.0.jar, hudi-io-1.2.0-shaded.jar, hudi-java-client-1.2.0.jar, hudi-timeline-service-1.2.0.jar, iceberg-api-1.9.2.jar, iceberg-bundled-guava-1.9.2.jar, iceberg-common-1.9.2.jar, iceberg-core-1.9.2.jar, iceberg-parquet-1.9.2.jar, identity-spi-2.29.40.jar, ivy-2.5.2.jar, j2objc-annotations-2.8.jar, jackson-annotations-2.18.2.jar, jackson-core-2.18.2.jar, jackson-core-asl-1.9.2.jar, jackson-databind-2.18.2.jar, jackson-dataformat-yaml-2.18.2.jar, jackson-datatype-jdk8-2.13.5.jar, jackson-datatype-jsr310-2.18.2.jar, jackson-jaxrs-1.9.2.jar, jackson-mapper-asl-1.9.2.jar, jackson-module-scala_2.12-2.18.2.jar, jackson-xc-1.9.2.jar, jakarta.activation-api-1.2.1.jar, jakarta.annotation-api-1.3.5.jar, jakarta.inject-2.6.1.jar, jakarta.servlet-api-4.0.3.jar, jakarta.validation-api-2.0.2.jar, jakarta.ws.rs-api-2.1.6.jar, jamon-runtime-2.3.1.jar, janino-3.1.9.jar, javalin-4.6.7.jar, javassist-3.25.0-GA.jar, javax.activation-api-1.2.0.jar, javax.annotation-api-1.3.2.jar, javax.el-3.0.0.jar, javax.jdo-3.2.0-m3.jar, javax.servlet-api-3.1.0.jar, javax.servlet.jsp-2.3.2.jar, javax.servlet.jsp-api-2.3.1.jar, javax.ws.rs-api-2.0.1.jar, javolution-5.5.1.jar, jaxb-api-2.3.1.jar, jaxb-impl-2.2.3-1.jar, jcip-annotations-1.0-1.jar, jcl-over-slf4j-2.0.6.jar, jcodings-1.0.18.jar, jcommander-1.78.jar, jdo-api-3.0.1.jar, jersey-client-1.19.jar, jersey-client-2.36.jar, jersey-common-2.36.jar, jersey-container-servlet-2.36.jar, jersey-container-servlet-core-2.36.jar, jersey-core-1.19.4.jar, jersey-guice-1.19.jar, jersey-hk2-2.36.jar, jersey-json-1.19.jar, jersey-json-1.22.0.jar, jersey-server-1.19.4.jar, jersey-server-2.36.jar, jersey-servlet-1.19.4.jar, jettison-1.5.4.jar, jetty-client-9.4.54.v20240208.jar, jetty-http-9.4.54.v20240208.jar, jetty-io-9.4.54.v20240208.jar, jetty-security-9.4.54.v20240208.jar, jetty-server-9.4.54.v20240208.jar, jetty-servlet-9.4.54.v20240208.jar, jetty-util-9.4.54.v20240208.jar, jetty-util-ajax-9.4.54.v20240208.jar, jetty-webapp-9.4.54.v20240208.jar, jetty-xml-9.4.54.v20240208.jar, jline-2.12.jar, joda-time-2.9.9.jar, jol-core-0.16.jar, joni-2.1.11.jar, jpam-1.1.jar, jsch-0.1.55.jar, json-1.8.jar, json-utils-2.29.40.jar, json4s-ast_2.12-3.7.0-M11.jar, json4s-core_2.12-3.7.0-M11.jar, json4s-jackson_2.12-3.7.0-M11.jar, json4s-scalap_2.12-3.7.0-M11.jar, jsp-api-2.1.jar, jsr305-3.0.0.jar, jsr311-api-1.1.1.jar, jta-1.1.jar, jul-to-slf4j-2.0.6.jar, kerb-core-2.0.3.jar, kerb-crypto-2.0.3.jar, kerb-util-2.0.3.jar, kerby-asn1-2.0.3.jar, kerby-config-2.0.3.jar, kerby-pkix-2.0.3.jar, kerby-util-2.0.3.jar, kotlin-stdlib-1.5.32.jar, kotlin-stdlib-common-1.5.32.jar, kotlin-stdlib-jdk7-1.5.32.jar, kotlin-stdlib-jdk8-1.5.32.jar, kryo-shaded-4.0.2.jar, leveldbjni-all-1.8.jar, libfb303-0.9.3.jar, libthrift-0.9.3.jar, listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar, log4j-1.2-api-2.22.0.jar, log4j-api-2.22.0.jar, log4j-core-2.22.0.jar, log4j-slf4j2-impl-2.22.0.jar, lz4-java-1.8.0.jar, metrics-core-4.2.15.jar, metrics-graphite-4.2.15.jar, metrics-jmx-4.2.15.jar, metrics-json-4.2.15.jar, metrics-jvm-4.2.15.jar, metrics-spi-2.29.40.jar, minlog-1.3.0.jar, netty-3.7.0.Final.jar, netty-all-4.1.110.Final.jar, netty-buffer-4.1.110.Final.jar, netty-codec-4.1.110.Final.jar, netty-codec-http-4.1.110.Final.jar, netty-codec-http2-4.1.110.Final.jar, netty-codec-socks-4.1.110.Final.jar, netty-common-4.1.110.Final.jar, netty-handler-4.1.110.Final.jar, netty-handler-proxy-4.1.110.Final.jar, netty-nio-client-2.29.40.jar, netty-resolver-4.1.110.Final.jar, netty-transport-4.1.110.Final.jar, netty-transport-classes-epoll-4.1.110.Final.jar, netty-transport-classes-kqueue-4.1.110.Final.jar, netty-transport-native-epoll-4.1.110.Final-linux-aarch_64.jar, netty-transport-native-epoll-4.1.110.Final-linux-riscv64.jar, netty-transport-native-epoll-4.1.110.Final-linux-x86_64.jar, netty-transport-native-epoll-4.1.110.Final.jar, netty-transport-native-kqueue-4.1.110.Final-osx-aarch_64.jar, netty-transport-native-kqueue-4.1.110.Final-osx-x86_64.jar, netty-transport-native-unix-common-4.1.110.Final.jar, nimbus-jose-jwt-9.37.3.jar, objenesis-2.5.1.jar, opencensus-api-0.31.1.jar, opencensus-contrib-exemplar-util-0.31.0.jar, opencensus-contrib-grpc-metrics-0.31.0.jar, opencensus-contrib-http-util-0.31.1.jar, opencensus-contrib-resource-util-0.31.0.jar, opencensus-exporter-metrics-util-0.31.0.jar, opencensus-exporter-stats-stackdriver-0.31.0.jar, opencensus-impl-0.31.0.jar, opencensus-impl-core-0.31.0.jar, opencensus-proto-0.2.0.jar, opencsv-2.3.jar, opentelemetry-api-1.37.0.jar, opentelemetry-context-1.37.0.jar, orc-core-1.6.0.jar, orc-shims-1.8.6.jar, oro-2.0.8.jar, osgi-resource-locator-1.0.3.jar, paimon-bundle-1.3.1.jar, paranamer-2.8.jar, parquet-avro-1.15.2.jar, parquet-column-1.15.2.jar, parquet-common-1.15.2.jar, parquet-encoding-1.15.2.jar, parquet-format-structures-1.15.2.jar, parquet-hadoop-1.15.2.jar, parquet-jackson-1.15.2.jar, perfmark-api-0.26.0.jar, pickle-1.3.jar, profiles-2.29.40.jar, proto-google-cloud-monitoring-v3-1.64.0.jar, proto-google-cloud-storage-control-v2-2.37.0-alpha.jar, proto-google-cloud-storage-v2-2.37.0-alpha.jar, proto-google-common-protos-2.29.0.jar, proto-google-iam-v1-1.1.7.jar, protobuf-java-3.25.5.jar, protobuf-java-util-3.25.5.jar, protocol-core-2.29.40.jar, py4j-0.10.9.7.jar, re2j-1.1.jar, reactive-streams-1.0.4.jar, regions-2.29.40.jar, reload4j-1.2.22.jar, retries-2.29.40.jar, retries-spi-2.29.40.jar, rocksdbjni-7.9.2.jar, scala-library-2.12.20.jar, scala-parser-combinators_2.12-2.1.1.jar, scala-reflect-2.12.17.jar, scala-xml_2.12-2.1.0.jar, sdk-core-2.29.40.jar, shims-0.9.38.jar, simpleclient-0.16.0.jar, simpleclient_common-0.16.0.jar, simpleclient_dropwizard-0.16.0.jar, simpleclient_httpserver-0.16.0.jar, simpleclient_pushgateway-0.16.0.jar, slf4j-api-2.0.9.jar, slf4j-reload4j-1.7.36.jar, snakeyaml-2.3.jar, snappy-java-1.1.10.5.jar, spark-catalyst_2.12-3.4.2.jar, spark-core_2.12-3.4.2.jar, spark-kvstore_2.12-3.4.2.jar, spark-launcher_2.12-3.4.2.jar, spark-network-common_2.12-3.4.2.jar, spark-network-shuffle_2.12-3.4.2.jar, spark-sketch_2.12-3.4.2.jar, spark-sql_2.12-3.4.2.jar, spark-tags_2.12-3.4.2.jar, spark-unsafe_2.12-3.4.2.jar, stax-api-1.0.1.jar, stax2-api-4.2.1.jar, stream-2.9.6.jar, tephra-api-0.6.0.jar, tephra-core-0.6.0.jar, tephra-hbase-compat-1.0-0.6.0.jar, third-party-jackson-core-2.29.40.jar, threeten-extra-1.7.1.jar, threetenbp-1.6.9.jar, tink-1.7.0.jar, transaction-api-1.1.jar, twill-api-0.6.0-incubating.jar, twill-common-0.6.0-incubating.jar, twill-core-0.6.0-incubating.jar, twill-discovery-api-0.6.0-incubating.jar, twill-discovery-core-0.6.0-incubating.jar, twill-zookeeper-0.6.0-incubating.jar, univocity-parsers-2.9.1.jar, util-2.2.22.jar, util-hadoop-hadoop3-2.2.22.jar, utils-2.29.40.jar, websocket-api-9.4.54.v20240208.jar, websocket-client-9.4.54.v20240208.jar, websocket-common-9.4.54.v20240208.jar, websocket-server-9.4.54.v20240208.jar, websocket-servlet-9.4.54.v20240208.jar, wildfly-openssl-1.1.3.Final.jar, woodstox-core-5.4.0.jar, xbean-asm9-shaded-4.22.jar, xercesImpl-2.9.1.jar, xml-apis-1.3.04.jar, xmlenc-0.52.jar, xtable-api-0.5.0-SNAPSHOT.jar, xtable-aws-0.5.0-SNAPSHOT.jar, xtable-core_2.12-0.5.0-SNAPSHOT.jar, xtable-hive-metastore-0.5.0-SNAPSHOT.jar, xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar, xtable-utilities_2.12-0.5.0-SNAPSHOT.jar, xz-1.9.jar, zookeeper-3.4.6.jar, zstd-jni-1.5.2-5.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] bundle-2.29.40.jar, identity-spi-2.29.40.jar define 27 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/identity-spi/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/identity-spi/pom.xml
+[WARNING]   - software.amazon.awssdk.identity.spi.AwsCredentialsIdentity
+[WARNING]   - software.amazon.awssdk.identity.spi.AwsCredentialsIdentity$Builder
+[WARNING]   - software.amazon.awssdk.identity.spi.AwsSessionCredentialsIdentity
+[WARNING]   - software.amazon.awssdk.identity.spi.AwsSessionCredentialsIdentity$Builder
+[WARNING]   - software.amazon.awssdk.identity.spi.Identity
+[WARNING]   - software.amazon.awssdk.identity.spi.IdentityProperty
+[WARNING]   - software.amazon.awssdk.identity.spi.IdentityProvider
+[WARNING]   - software.amazon.awssdk.identity.spi.IdentityProviders
+[WARNING]   - 17 more...
+[WARNING] commons-pool-1.5.4.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/commons-pool/commons-pool/pom.properties
+[WARNING]   - META-INF/maven/commons-pool/commons-pool/pom.xml
+[WARNING] hive-llap-common-3.1.3-tests.jar, hive-llap-common-3.1.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.hive/hive-llap-common/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hive/hive-llap-common/pom.xml
+[WARNING] activation-1.1.1.jar, jakarta.activation-api-1.2.1.jar, javax.activation-api-1.2.0.jar define 27 overlapping classes: 
+[WARNING]   - javax.activation.ActivationDataFlavor
+[WARNING]   - javax.activation.CommandInfo
+[WARNING]   - javax.activation.CommandMap
+[WARNING]   - javax.activation.CommandObject
+[WARNING]   - javax.activation.DataContentHandler
+[WARNING]   - javax.activation.DataContentHandlerFactory
+[WARNING]   - javax.activation.DataHandler
+[WARNING]   - javax.activation.DataHandler$1
+[WARNING]   - javax.activation.DataHandlerDataSource
+[WARNING]   - javax.activation.DataSource
+[WARNING]   - 17 more...
+[WARNING] hadoop-client-runtime-3.4.1.jar, jetty-util-ajax-9.4.54.v20240208.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-util-ajax/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-util-ajax/pom.xml
+[WARNING] arrow-format-11.0.0.jar, arrow-memory-core-11.0.0.jar, arrow-memory-netty-11.0.0.jar, arrow-vector-11.0.0.jar define 1 overlapping resource: 
+[WARNING]   - arrow-git.properties
+[WARNING] hadoop-client-api-3.4.1.jar, hadoop-yarn-api-3.1.0.jar, hadoop-yarn-common-3.1.0.jar define 1 overlapping resource: 
+[WARNING]   - yarn-default.xml
+[WARNING] jetty-servlet-9.4.54.v20240208.jar, spark-core_2.12-3.4.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-servlet/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-servlet/pom.xml
+[WARNING] dnsjava-3.6.1.jar, hadoop-client-runtime-3.4.1.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/dnsjava/dnsjava/pom.properties
+[WARNING]   - META-INF/maven/dnsjava/dnsjava/pom.xml
+[WARNING]   - messages.properties
+[WARNING] jersey-common-2.36.jar, jersey-server-2.36.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE.markdown
+[WARNING] bundle-2.29.40.jar, checksums-spi-2.29.40.jar define 3 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/checksums-spi/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/checksums-spi/pom.xml
+[WARNING]   - software.amazon.awssdk.checksums.spi.ChecksumAlgorithm
+[WARNING] bundle-2.29.40.jar, http-auth-aws-2.29.40.jar define 96 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/http-auth-aws/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/http-auth-aws/pom.xml
+[WARNING]   - software.amazon.awssdk.http.auth.aws.crt.internal.io.CrtInputStream
+[WARNING]   - software.amazon.awssdk.http.auth.aws.crt.internal.signer.AwsChunkedV4aPayloadSigner
+[WARNING]   - software.amazon.awssdk.http.auth.aws.crt.internal.signer.AwsChunkedV4aPayloadSigner$1
+[WARNING]   - software.amazon.awssdk.http.auth.aws.crt.internal.signer.AwsChunkedV4aPayloadSigner$Builder
+[WARNING]   - software.amazon.awssdk.http.auth.aws.crt.internal.signer.DefaultAwsCrtV4aHttpSigner
+[WARNING]   - software.amazon.awssdk.http.auth.aws.crt.internal.signer.DefaultAwsCrtV4aHttpSigner$1
+[WARNING]   - software.amazon.awssdk.http.auth.aws.crt.internal.signer.DefaultV4aPayloadSigner
+[WARNING]   - software.amazon.awssdk.http.auth.aws.crt.internal.signer.RollingSigner
+[WARNING]   - 86 more...
+[WARNING] commons-cli-1.5.0.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/commons-cli/commons-cli/pom.properties
+[WARNING]   - META-INF/maven/commons-cli/commons-cli/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, jetty-xml-9.4.54.v20240208.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-xml/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-xml/pom.xml
+[WARNING] bundle-2.29.40.jar, netty-transport-classes-epoll-4.1.110.Final.jar define 6 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-transport-classes-epoll/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-transport-classes-epoll/pom.xml
+[WARNING]   - META-INF/native-image/io.netty/netty-transport-classes-epoll/jni-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-transport-classes-epoll/native-image.properties
+[WARNING]   - META-INF/native-image/io.netty/netty-transport-classes-epoll/reflect-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-transport-classes-epoll/resource-config.json
+[WARNING] guava-32.1.3-jre.jar, hadoop-client-runtime-3.4.1.jar, hadoop-shaded-guava-1.3.0.jar, iceberg-bundled-guava-1.9.2.jar define 6 overlapping resources: 
+[WARNING]   - META-INF/proguard/base.pro
+[WARNING]   - META-INF/proguard/cache.pro
+[WARNING]   - META-INF/proguard/collect.pro
+[WARNING]   - META-INF/proguard/concurrent.pro
+[WARNING]   - META-INF/proguard/hash.pro
+[WARNING]   - META-INF/proguard/primitives.pro
+[WARNING] bundle-2.29.40.jar, netty-handler-4.1.110.Final.jar define 5 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-handler/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-handler/pom.xml
+[WARNING]   - META-INF/native-image/io.netty/netty-handler/generated/handlers/reflect-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-handler/native-image.properties
+[WARNING]   - META-INF/native-image/io.netty/netty-handler/reflect-config.json
+[WARNING] gson-2.9.0.jar, hadoop-client-runtime-3.4.1.jar, hbase-shaded-miscellaneous-1.0.1.jar, nimbus-jose-jwt-9.37.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.google.code.gson/gson/pom.properties
+[WARNING]   - META-INF/maven/com.google.code.gson/gson/pom.xml
+[WARNING] hadoop-client-api-3.4.1.jar, hadoop-mapreduce-client-common-2.7.1.jar define 362 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-mapreduce-client-common/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-mapreduce-client-common/pom.xml
+[WARNING]   - org.apache.hadoop.mapred.LocalClientProtocolProvider
+[WARNING]   - org.apache.hadoop.mapred.LocalDistributedCacheManager
+[WARNING]   - org.apache.hadoop.mapred.LocalDistributedCacheManager$1
+[WARNING]   - org.apache.hadoop.mapred.LocalJobRunner
+[WARNING]   - org.apache.hadoop.mapred.LocalJobRunner$Job
+[WARNING]   - org.apache.hadoop.mapred.LocalJobRunner$Job$MapTaskRunnable
+[WARNING]   - org.apache.hadoop.mapred.LocalJobRunner$Job$ReduceTaskRunnable
+[WARNING]   - org.apache.hadoop.mapred.LocalJobRunner$Job$RunnableWithThrowable
+[WARNING]   - 352 more...
+[WARNING] bundle-2.29.40.jar, netty-buffer-4.1.110.Final.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-buffer/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-buffer/pom.xml
+[WARNING]   - META-INF/native-image/io.netty/netty-buffer/native-image.properties
+[WARNING] bundle-2.29.40.jar, http-auth-spi-2.29.40.jar define 42 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/http-auth-spi/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/http-auth-spi/pom.xml
+[WARNING]   - software.amazon.awssdk.http.auth.spi.internal.scheme.DefaultAuthSchemeOption
+[WARNING]   - software.amazon.awssdk.http.auth.spi.internal.scheme.DefaultAuthSchemeOption$1
+[WARNING]   - software.amazon.awssdk.http.auth.spi.internal.scheme.DefaultAuthSchemeOption$BuilderImpl
+[WARNING]   - software.amazon.awssdk.http.auth.spi.internal.signer.DefaultAsyncSignRequest
+[WARNING]   - software.amazon.awssdk.http.auth.spi.internal.signer.DefaultAsyncSignRequest$1
+[WARNING]   - software.amazon.awssdk.http.auth.spi.internal.signer.DefaultAsyncSignRequest$BuilderImpl
+[WARNING]   - software.amazon.awssdk.http.auth.spi.internal.signer.DefaultAsyncSignedRequest
+[WARNING]   - software.amazon.awssdk.http.auth.spi.internal.signer.DefaultAsyncSignedRequest$1
+[WARNING]   - 32 more...
+[WARNING] commons-configuration2-2.10.1.jar, hadoop-client-runtime-3.4.1.jar define 4 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.commons/commons-configuration2/pom.properties
+[WARNING]   - META-INF/maven/org.apache.commons/commons-configuration2/pom.xml
+[WARNING]   - PropertyList-1.0.dtd
+[WARNING]   - properties.dtd
+[WARNING] bundle-2.29.40.jar, sdk-core-2.29.40.jar define 681 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/sdk-core/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/sdk-core/pom.xml
+[WARNING]   - META-INF/native-image/software.amazon.awssdk/sdk-core/native-image.properties
+[WARNING]   - META-INF/native-image/software.amazon.awssdk/sdk-core/resource-config.json
+[WARNING]   - VersionInfo.java
+[WARNING]   - mime.types
+[WARNING]   - software.amazon.awssdk.core.ApiName
+[WARNING]   - software.amazon.awssdk.core.ApiName$1
+[WARNING]   - software.amazon.awssdk.core.ApiName$Builder
+[WARNING]   - software.amazon.awssdk.core.ApiName$BuilderImpl
+[WARNING]   - 671 more...
+[WARNING] hadoop-client-runtime-3.4.1.jar, websocket-client-9.4.54.v20240208.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty.websocket/websocket-client/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty.websocket/websocket-client/pom.xml
+[WARNING] commons-logging-1.2.jar, jcl-over-slf4j-2.0.6.jar define 5 overlapping classes: 
+[WARNING]   - org.apache.commons.logging.Log
+[WARNING]   - org.apache.commons.logging.LogConfigurationException
+[WARNING]   - org.apache.commons.logging.LogFactory
+[WARNING]   - org.apache.commons.logging.impl.NoOpLog
+[WARNING]   - org.apache.commons.logging.impl.SimpleLog
+[WARNING] paimon-bundle-1.3.1.jar, shims-0.9.38.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.11.org.roaringbitmap.ArraysShim
+[WARNING] bundle-2.29.40.jar, grpc-netty-shaded-1.62.2.jar, hbase-shaded-netty-1.0.1.jar, netty-all-4.1.110.Final.jar, netty-buffer-4.1.110.Final.jar, netty-codec-4.1.110.Final.jar, netty-codec-http-4.1.110.Final.jar, netty-codec-http2-4.1.110.Final.jar, netty-codec-socks-4.1.110.Final.jar, netty-common-4.1.110.Final.jar, netty-handler-4.1.110.Final.jar, netty-handler-proxy-4.1.110.Final.jar, netty-resolver-4.1.110.Final.jar, netty-transport-4.1.110.Final.jar, netty-transport-classes-epoll-4.1.110.Final.jar, netty-transport-classes-kqueue-4.1.110.Final.jar, netty-transport-native-epoll-4.1.110.Final-linux-aarch_64.jar, netty-transport-native-epoll-4.1.110.Final-linux-riscv64.jar, netty-transport-native-epoll-4.1.110.Final-linux-x86_64.jar, netty-transport-native-epoll-4.1.110.Final.jar, netty-transport-native-kqueue-4.1.110.Final-osx-aarch_64.jar, netty-transport-native-kqueue-4.1.110.Final-osx-x86_64.jar, netty-transport-native-unix-common-4.1.110.Final.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/io.netty.versions.properties
+[WARNING] bundle-2.29.40.jar, netty-transport-native-unix-common-4.1.110.Final.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-transport-native-unix-common/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-transport-native-unix-common/pom.xml
+[WARNING] bundle-2.29.40.jar, netty-common-4.1.110.Final.jar define 5 overlapping resources: 
+[WARNING]   - META-INF/maven/io.netty/netty-common/pom.properties
+[WARNING]   - META-INF/maven/io.netty/netty-common/pom.xml
+[WARNING]   - META-INF/maven/org.jctools/jctools-core/pom.properties
+[WARNING]   - META-INF/maven/org.jctools/jctools-core/pom.xml
+[WARNING]   - META-INF/native-image/io.netty/netty-common/native-image.properties
+[WARNING] jetty-security-9.4.54.v20240208.jar, spark-core_2.12-3.4.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-security/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-security/pom.xml
+[WARNING] bundle-2.29.40.jar, profiles-2.29.40.jar define 29 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/profiles/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/profiles/pom.xml
+[WARNING]   - software.amazon.awssdk.profiles.Profile
+[WARNING]   - software.amazon.awssdk.profiles.Profile$1
+[WARNING]   - software.amazon.awssdk.profiles.Profile$Builder
+[WARNING]   - software.amazon.awssdk.profiles.Profile$BuilderImpl
+[WARNING]   - software.amazon.awssdk.profiles.ProfileFile
+[WARNING]   - software.amazon.awssdk.profiles.ProfileFile$1
+[WARNING]   - software.amazon.awssdk.profiles.ProfileFile$Aggregator
+[WARNING]   - software.amazon.awssdk.profiles.ProfileFile$Builder
+[WARNING]   - 19 more...
+[WARNING] bundle-2.29.40.jar, glue-2.29.40.jar define 4754 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/glue/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/glue/pom.xml
+[WARNING]   - software.amazon.awssdk.services.glue.DefaultGlueAsyncClient
+[WARNING]   - software.amazon.awssdk.services.glue.DefaultGlueAsyncClientBuilder
+[WARNING]   - software.amazon.awssdk.services.glue.DefaultGlueBaseClientBuilder
+[WARNING]   - software.amazon.awssdk.services.glue.DefaultGlueClient
+[WARNING]   - software.amazon.awssdk.services.glue.DefaultGlueClientBuilder
+[WARNING]   - software.amazon.awssdk.services.glue.GlueAsyncClient
+[WARNING]   - software.amazon.awssdk.services.glue.GlueAsyncClientBuilder
+[WARNING]   - software.amazon.awssdk.services.glue.GlueBaseClientBuilder
+[WARNING]   - 4744 more...
+[WARNING] curator-client-5.2.0.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.curator/curator-client/pom.properties
+[WARNING]   - META-INF/maven/org.apache.curator/curator-client/pom.xml
+[WARNING] httpcore5-5.3.4.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.httpcomponents.core5/httpcore5/pom.properties
+[WARNING]   - META-INF/maven/org.apache.httpcomponents.core5/httpcore5/pom.xml
+[WARNING] bundle-2.29.40.jar, regions-2.29.40.jar define 429 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/regions/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/regions/pom.xml
+[WARNING]   - software.amazon.awssdk.regions.DefaultServiceMetadata
+[WARNING]   - software.amazon.awssdk.regions.EndpointTag
+[WARNING]   - software.amazon.awssdk.regions.EndpointTag$1
+[WARNING]   - software.amazon.awssdk.regions.EndpointTag$EndpointTagCache
+[WARNING]   - software.amazon.awssdk.regions.GeneratedPartitionMetadataProvider
+[WARNING]   - software.amazon.awssdk.regions.GeneratedRegionMetadataProvider
+[WARNING]   - software.amazon.awssdk.regions.GeneratedServiceMetadataProvider
+[WARNING]   - software.amazon.awssdk.regions.PartitionEndpointKey
+[WARNING]   - 419 more...
+[WARNING] guava-32.1.3-jre.jar, hadoop-client-runtime-3.4.1.jar, hadoop-shaded-guava-1.3.0.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/proguard/io.pro
+[WARNING]   - META-INF/proguard/reflect.pro
+[WARNING] hbase-shaded-protobuf-1.0.1.jar, paimon-bundle-1.3.1.jar, spark-core_2.12-3.4.2.jar define 1 overlapping resource: 
+[WARNING]   - google/protobuf/compiler/plugin.proto
+[WARNING] hadoop-client-runtime-3.4.1.jar, jersey-client-1.19.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.sun.jersey/jersey-client/pom.properties
+[WARNING]   - META-INF/maven/com.sun.jersey/jersey-client/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, javax.servlet-api-3.1.0.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/javax.servlet/javax.servlet-api/pom.properties
+[WARNING]   - META-INF/maven/javax.servlet/javax.servlet-api/pom.xml
+[WARNING] auth-2.29.40.jar, bundle-2.29.40.jar define 153 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/auth/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/auth/pom.xml
+[WARNING]   - software.amazon.awssdk.auth.credentials.AnonymousCredentialsProvider
+[WARNING]   - software.amazon.awssdk.auth.credentials.AwsBasicCredentials
+[WARNING]   - software.amazon.awssdk.auth.credentials.AwsBasicCredentials$1
+[WARNING]   - software.amazon.awssdk.auth.credentials.AwsBasicCredentials$Builder
+[WARNING]   - software.amazon.awssdk.auth.credentials.AwsCredentials
+[WARNING]   - software.amazon.awssdk.auth.credentials.AwsCredentialsProvider
+[WARNING]   - software.amazon.awssdk.auth.credentials.AwsCredentialsProviderChain
+[WARNING]   - software.amazon.awssdk.auth.credentials.AwsCredentialsProviderChain$1
+[WARNING]   - 143 more...
+[WARNING] hadoop-client-runtime-3.4.1.jar, jsr311-api-1.1.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/javax.ws.rs/jsr311-api/pom.properties
+[WARNING]   - META-INF/maven/javax.ws.rs/jsr311-api/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, hadoop-shaded-guava-1.3.0.jar, j2objc-annotations-2.8.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.google.j2objc/j2objc-annotations/pom.properties
+[WARNING]   - META-INF/maven/com.google.j2objc/j2objc-annotations/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, websocket-common-9.4.54.v20240208.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty.websocket/websocket-common/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty.websocket/websocket-common/pom.xml
+[WARNING] bundle-2.29.40.jar, retries-spi-2.29.40.jar define 29 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/retries-spi/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/retries-spi/pom.xml
+[WARNING]   - software.amazon.awssdk.retries.api.AcquireInitialTokenRequest
+[WARNING]   - software.amazon.awssdk.retries.api.AcquireInitialTokenResponse
+[WARNING]   - software.amazon.awssdk.retries.api.BackoffStrategy
+[WARNING]   - software.amazon.awssdk.retries.api.RecordSuccessRequest
+[WARNING]   - software.amazon.awssdk.retries.api.RecordSuccessResponse
+[WARNING]   - software.amazon.awssdk.retries.api.RefreshRetryTokenRequest
+[WARNING]   - software.amazon.awssdk.retries.api.RefreshRetryTokenRequest$Builder
+[WARNING]   - software.amazon.awssdk.retries.api.RefreshRetryTokenResponse
+[WARNING]   - 19 more...
+[WARNING] hadoop-client-api-3.4.1.jar, hadoop-yarn-api-3.1.0.jar define 1302 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-yarn-api/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-yarn-api/pom.xml
+[WARNING]   - org.apache.hadoop.yarn.ams.ApplicationMasterServiceContext
+[WARNING]   - org.apache.hadoop.yarn.ams.ApplicationMasterServiceProcessor
+[WARNING]   - org.apache.hadoop.yarn.ams.ApplicationMasterServiceUtils
+[WARNING]   - org.apache.hadoop.yarn.ams.package-info
+[WARNING]   - org.apache.hadoop.yarn.api.ApplicationBaseProtocol
+[WARNING]   - org.apache.hadoop.yarn.api.ApplicationClientProtocol
+[WARNING]   - org.apache.hadoop.yarn.api.ApplicationConstants
+[WARNING]   - org.apache.hadoop.yarn.api.ApplicationConstants$Environment
+[WARNING]   - 1292 more...
+[WARNING] commons-net-3.9.0.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/commons-net/commons-net/pom.properties
+[WARNING]   - META-INF/maven/commons-net/commons-net/pom.xml
+[WARNING] jakarta.servlet-api-4.0.3.jar, javax.servlet-api-3.1.0.jar define 90 overlapping classes and resources: 
+[WARNING]   - javax.servlet.AsyncContext
+[WARNING]   - javax.servlet.AsyncEvent
+[WARNING]   - javax.servlet.AsyncListener
+[WARNING]   - javax.servlet.DispatcherType
+[WARNING]   - javax.servlet.Filter
+[WARNING]   - javax.servlet.FilterChain
+[WARNING]   - javax.servlet.FilterConfig
+[WARNING]   - javax.servlet.FilterRegistration
+[WARNING]   - javax.servlet.FilterRegistration$Dynamic
+[WARNING]   - javax.servlet.GenericServlet
+[WARNING]   - 80 more...
+[WARNING] datanucleus-api-jdo-4.2.4.jar, datanucleus-core-4.1.17.jar, datanucleus-rdbms-4.1.19.jar, javax.jdo-3.2.0-m3.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/README.txt
+[WARNING] hadoop-client-api-3.4.1.jar, hadoop-mapreduce-client-jobclient-2.7.1.jar define 10 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-mapreduce-client-jobclient/pom.properties
+[WARNING]   - META-INF/maven/org.apache.hadoop/hadoop-mapreduce-client-jobclient/pom.xml
+[WARNING]   - org.apache.hadoop.mapred.ClientCache
+[WARNING]   - org.apache.hadoop.mapred.ClientCache$1
+[WARNING]   - org.apache.hadoop.mapred.ClientServiceDelegate
+[WARNING]   - org.apache.hadoop.mapred.ClientServiceDelegate$1
+[WARNING]   - org.apache.hadoop.mapred.NotRunningJob
+[WARNING]   - org.apache.hadoop.mapred.ResourceMgrDelegate
+[WARNING]   - org.apache.hadoop.mapred.YARNRunner
+[WARNING]   - org.apache.hadoop.mapred.YarnClientProtocolProvider
+[WARNING] paimon-bundle-1.3.1.jar, parquet-column-1.15.2.jar define 4 overlapping resources: 
+[WARNING]   - META-INF/maven/net.openhft/zero-allocation-hashing/pom.properties
+[WARNING]   - META-INF/maven/net.openhft/zero-allocation-hashing/pom.xml
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-column/pom.properties
+[WARNING]   - META-INF/maven/org.apache.parquet/parquet-column/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, kerb-util-2.0.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.kerby/kerb-util/pom.properties
+[WARNING]   - META-INF/maven/org.apache.kerby/kerb-util/pom.xml
+[WARNING] bundle-2.29.40.jar, endpoints-spi-2.29.40.jar define 8 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/endpoints-spi/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/endpoints-spi/pom.xml
+[WARNING]   - software.amazon.awssdk.endpoints.Endpoint
+[WARNING]   - software.amazon.awssdk.endpoints.Endpoint$1
+[WARNING]   - software.amazon.awssdk.endpoints.Endpoint$Builder
+[WARNING]   - software.amazon.awssdk.endpoints.Endpoint$BuilderImpl
+[WARNING]   - software.amazon.awssdk.endpoints.EndpointAttributeKey
+[WARNING]   - software.amazon.awssdk.endpoints.EndpointProvider
+[WARNING] hadoop-client-runtime-3.4.1.jar, nimbus-jose-jwt-9.37.3.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/com.nimbusds/nimbus-jose-jwt/pom.properties
+[WARNING]   - META-INF/maven/com.nimbusds/nimbus-jose-jwt/pom.xml
+[WARNING] datanucleus-api-jdo-4.2.4.jar, datanucleus-core-4.1.17.jar, datanucleus-rdbms-4.1.19.jar define 1 overlapping resource: 
+[WARNING]   - plugin.xml
+[WARNING] httpcore5-h2-5.3.4.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.httpcomponents.core5/httpcore5-h2/pom.properties
+[WARNING]   - META-INF/maven/org.apache.httpcomponents.core5/httpcore5-h2/pom.xml
+[WARNING] jackson-core-asl-1.9.2.jar, jackson-jaxrs-1.9.2.jar, jackson-mapper-asl-1.9.2.jar, jackson-xc-1.9.2.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/ASL2.0
+[WARNING] bundle-2.29.40.jar, http-auth-2.29.40.jar define 12 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/http-auth/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/http-auth/pom.xml
+[WARNING]   - software.amazon.awssdk.http.auth.internal.scheme.DefaultBearerAuthScheme
+[WARNING]   - software.amazon.awssdk.http.auth.internal.scheme.DefaultNoAuthAuthScheme
+[WARNING]   - software.amazon.awssdk.http.auth.internal.scheme.DefaultNoAuthAuthScheme$1
+[WARNING]   - software.amazon.awssdk.http.auth.internal.scheme.DefaultNoAuthAuthScheme$2
+[WARNING]   - software.amazon.awssdk.http.auth.internal.scheme.DefaultNoAuthAuthScheme$3
+[WARNING]   - software.amazon.awssdk.http.auth.internal.signer.DefaultBearerHttpSigner
+[WARNING]   - software.amazon.awssdk.http.auth.scheme.BearerAuthScheme
+[WARNING]   - software.amazon.awssdk.http.auth.scheme.NoAuthAuthScheme
+[WARNING]   - 2 more...
+[WARNING] commons-beanutils-1.9.4.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/commons-beanutils/commons-beanutils/pom.properties
+[WARNING]   - META-INF/maven/commons-beanutils/commons-beanutils/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, jetty-http-9.4.54.v20240208.jar, spark-core_2.12-3.4.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-http/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-http/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, jetty-webapp-9.4.54.v20240208.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-webapp/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-webapp/pom.xml
+[WARNING] hadoop-client-runtime-3.4.1.jar, jetty-io-9.4.54.v20240208.jar, spark-core_2.12-3.4.2.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-io/pom.properties
+[WARNING]   - META-INF/maven/org.eclipse.jetty/jetty-io/pom.xml
+[WARNING] jersey-server-1.19.4.jar, jersey-server-2.36.jar define 39 overlapping classes: 
+[WARNING]   - com.sun.research.ws.wadl.Application
+[WARNING]   - com.sun.research.ws.wadl.Doc
+[WARNING]   - com.sun.research.ws.wadl.Grammars
+[WARNING]   - com.sun.research.ws.wadl.HTTPMethods
+[WARNING]   - com.sun.research.ws.wadl.Include
+[WARNING]   - com.sun.research.ws.wadl.Link
+[WARNING]   - com.sun.research.ws.wadl.Method
+[WARNING]   - com.sun.research.ws.wadl.ObjectFactory
+[WARNING]   - com.sun.research.ws.wadl.Option
+[WARNING]   - com.sun.research.ws.wadl.Param
+[WARNING]   - 29 more...
+[WARNING] httpclient5-5.4.3.jar, paimon-bundle-1.3.1.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/maven/org.apache.httpcomponents.client5/httpclient5/pom.properties
+[WARNING]   - META-INF/maven/org.apache.httpcomponents.client5/httpclient5/pom.xml
+[WARNING]   - org/publicsuffix/list/effective_tld_names.dat
+[WARNING] hadoop-client-runtime-3.4.1.jar, jaxb-api-2.3.1.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.javax.xml.bind.ModuleUtil
+[WARNING] bundle-2.29.40.jar, commons-codec-1.15.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/commons-codec/commons-codec/pom.properties
+[WARNING]   - META-INF/maven/commons-codec/commons-codec/pom.xml
+[WARNING] jakarta.inject-2.6.1.jar, javax.inject-1.jar define 6 overlapping classes: 
+[WARNING]   - javax.inject.Inject
+[WARNING]   - javax.inject.Named
+[WARNING]   - javax.inject.Provider
+[WARNING]   - javax.inject.Qualifier
+[WARNING]   - javax.inject.Scope
+[WARNING]   - javax.inject.Singleton
+[WARNING] paimon-bundle-1.3.1.jar, zstd-jni-1.5.2-5.jar define 26 overlapping classes: 
+[WARNING]   - com.github.luben.zstd.AutoCloseBase
+[WARNING]   - com.github.luben.zstd.BufferPool
+[WARNING]   - com.github.luben.zstd.EndDirective
+[WARNING]   - com.github.luben.zstd.NoPool
+[WARNING]   - com.github.luben.zstd.RecyclingBufferPool
+[WARNING]   - com.github.luben.zstd.SharedDictBase
+[WARNING]   - com.github.luben.zstd.Zstd
+[WARNING]   - com.github.luben.zstd.ZstdCompressCtx
+[WARNING]   - com.github.luben.zstd.ZstdDecompressCtx
+[WARNING]   - com.github.luben.zstd.ZstdDictCompress
+[WARNING]   - 16 more...
+[WARNING] bundle-2.29.40.jar, http-auth-aws-eventstream-2.29.40.jar define 3 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.awssdk/http-auth-aws-eventstream/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.awssdk/http-auth-aws-eventstream/pom.xml
+[WARNING]   - software.amazon.awssdk.http.auth.aws.eventstream.HttpAuthAwsEventStream
+[WARNING] commons-lang-2.6.jar, paimon-bundle-1.3.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/commons-lang/commons-lang/pom.properties
+[WARNING]   - META-INF/maven/commons-lang/commons-lang/pom.xml
+[WARNING] bundle-2.29.40.jar, eventstream-1.0.1.jar define 21 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/software.amazon.eventstream/eventstream/pom.properties
+[WARNING]   - META-INF/maven/software.amazon.eventstream/eventstream/pom.xml
+[WARNING]   - software.amazon.eventstream.Checksums
+[WARNING]   - software.amazon.eventstream.Header
+[WARNING]   - software.amazon.eventstream.HeaderType
+[WARNING]   - software.amazon.eventstream.HeaderValue
+[WARNING]   - software.amazon.eventstream.HeaderValue$1
+[WARNING]   - software.amazon.eventstream.HeaderValue$BooleanValue
+[WARNING]   - software.amazon.eventstream.HeaderValue$ByteArrayValue
+[WARNING]   - software.amazon.eventstream.HeaderValue$ByteValue
+[WARNING]   - 11 more...
+[WARNING] animal-sniffer-annotations-1.23.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/maven/org.codehaus.mojo/animal-sniffer-annotations/pom.properties
+[WARNING]   - META-INF/maven/org.codehaus.mojo/animal-sniffer-annotations/pom.xml
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Attaching shaded artifact.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable-utilities_2.12 ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for XTable Project Parent POM 0.5.0-SNAPSHOT:
+[INFO] 
+[INFO] XTable Project Parent POM .......................... SUCCESS [  9.818 s]
+[INFO] XTable Project API ................................. SUCCESS [  9.266 s]
+[INFO] XTable Project Hudi Support Parent POM ............. SUCCESS [  0.020 s]
+[INFO] XTable Project Hudi Support Utils .................. SUCCESS [  3.514 s]
+[INFO] XTable Project Core ................................ SUCCESS [ 17.394 s]
+[INFO] XTable Project Hudi Support Extensions ............. SUCCESS [  2.670 s]
+[INFO] XTable AWS ......................................... SUCCESS [  5.395 s]
+[INFO] XTable HMS ......................................... SUCCESS [ 17.181 s]
+[INFO] XTable Project Utilities ........................... SUCCESS [01:11 min]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:23 min
+[INFO] Finished at: 2026-12-03T18:32:27Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "xtable-906", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {"xtable-utilities": {"entries": 510, "siblings": ["xtable-api-0.5.0-SNAPSHOT.jar", "xtable-aws-0.5.0-SNAPSHOT.jar", "xtable-core_2.12-0.5.0-SNAPSHOT.jar", "xtable-hive-metastore-0.5.0-SNAPSHOT.jar", "xtable-hudi-support-utils-0.5.0-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7", "skipped": 0, "step": "fix", "tests": 0}
+binding control on xtable-api-0.5.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with META-INF/DEPENDENCIES changed it is not bound
+7 jar(s) kept; changed classes found: 0

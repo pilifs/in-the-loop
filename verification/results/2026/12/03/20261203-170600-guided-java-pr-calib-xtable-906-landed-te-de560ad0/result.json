@@ -1,0 +1,673 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0",
+  "title": "xtable-906: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 8m01s, peak 4.9 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0.json",
+    "sha256": "8b95d581d10ddba9497648d27eefd785555467e8df04b159dafe9ca48d865053",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0",
+      "title": "xtable-906: landed-tests on the prepared inputs",
+      "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "guided-java-pr-calibration-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "xtable-906",
+      "batch": {
+        "id": "guided-java-pr-calibration-10",
+        "row": "xtable-906-landed-tests",
+        "work": "de560ad03d500d5308c55f6cd444e30d5056b3b537419c603bb7b296d2935655"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T17:06:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json fix verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json parent verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json transplant verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "65502696602b4d1bef014ccc8b8ec450293b06aa",
+  "startedAt": "2026-12-03T18:29:44+00:00",
+  "finishedAt": "2026-12-03T18:38:04+00:00",
+  "wallSeconds": 500.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4163825,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "493c83fb7f18157a06e5d24103a8e1556d93afa1",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 5273735168,
+    "wallSeconds": 481.4,
+    "cpuSeconds": 506.6,
+    "memoryOfEstimate": 1.23,
+    "durationOfEstimate": 0.27
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json fix verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 167.806,
+      "cpuSeconds": 176.501,
+      "cpuThrottledSeconds": 6.779,
+      "peakMemoryBytes": 5212905472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 1910,
+        "bytes": 185664,
+        "sha256": "f1e743e5cd8b77f5b9df468e620189df50848eb1a6fd4a2b98981be673c2833d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$BooleanValue",
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$ByteArrayValue",
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$ByteValue",
+        "[WARNING]   - 11 more...",
+        "[WARNING] animal-sniffer-annotations-1.23.jar, hadoop-client-runtime-3.4.1.jar define 2 overlapping resources: ",
+        "[WARNING]   - META-INF/maven/org.codehaus.mojo/animal-sniffer-annotations/pom.properties",
+        "[WARNING]   - META-INF/maven/org.codehaus.mojo/animal-sniffer-annotations/pom.xml",
+        "[WARNING] maven-shade-plugin has detected that some files are",
+        "[WARNING] present in two or more JARs. When this happens, only one",
+        "[WARNING] single version of the file is copied to the uber jar.",
+        "[WARNING] Usually this is not harmful and you can skip these warnings,",
+        "[WARNING] otherwise try to manually exclude artifacts based on",
+        "[WARNING] mvn dependency:tree -Ddetail=true and the above output.",
+        "[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/",
+        "[INFO] Attaching shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable-utilities_2.12 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-fix-ew63t4fd/tree/xtable-utilities",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for XTable Project Parent POM 0.5.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] XTable Project Parent POM .......................... SUCCESS [  9.818 s]",
+        "[INFO] XTable Project API ................................. SUCCESS [  9.266 s]",
+        "[INFO] XTable Project Hudi Support Parent POM ............. SUCCESS [  0.020 s]",
+        "[INFO] XTable Project Hudi Support Utils .................. SUCCESS [  3.514 s]",
+        "[INFO] XTable Project Core ................................ SUCCESS [ 17.394 s]",
+        "[INFO] XTable Project Hudi Support Extensions ............. SUCCESS [  2.670 s]",
+        "[INFO] XTable AWS ......................................... SUCCESS [  5.395 s]",
+        "[INFO] XTable HMS ......................................... SUCCESS [ 17.181 s]",
+        "[INFO] XTable Project Utilities ........................... SUCCESS [01:11 min]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  02:23 min",
+        "[INFO] Finished at: 2026-12-03T18:32:27Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"xtable-906\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\":",
+        "binding control on xtable-api-0.5.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with META-INF/DEPENDENCIES changed it is not bound",
+        "7 jar(s) kept; changed classes found: 0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json parent verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 168.1,
+      "cpuSeconds": 176.112,
+      "cpuThrottledSeconds": 8.289,
+      "peakMemoryBytes": 5273735168,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 1959,
+        "bytes": 191581,
+        "sha256": "dfdccf3e05ad2942fd2457a45352cbd730dca8236cb32c1e1e7177bccc898963",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$1",
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$BooleanValue",
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$ByteArrayValue",
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$ByteValue",
+        "[WARNING]   - 11 more...",
+        "[WARNING] hadoop-azure-3.4.1.jar, hadoop-client-api-3.4.1.jar, hadoop-common-3.4.1.jar, hadoop-hdfs-2.7.1.jar, hadoop-mapreduce-client-common-2.7.1.jar, hadoop-mapreduce-client-core-2.7.1.jar, hadoop-yarn-common-3.1.0.jar, hive-llap-server-3.1.3.jar define 1 overlapping resource: ",
+        "[WARNING]   - META-INF/services/org.apache.hadoop.security.token.TokenRenewer",
+        "[WARNING] maven-shade-plugin has detected that some files are",
+        "[WARNING] present in two or more JARs. When this happens, only one",
+        "[WARNING] single version of the file is copied to the uber jar.",
+        "[WARNING] Usually this is not harmful and you can skip these warnings,",
+        "[WARNING] otherwise try to manually exclude artifacts based on",
+        "[WARNING] mvn dependency:tree -Ddetail=true and the above output.",
+        "[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/",
+        "[INFO] Attaching shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ xtable-utilities_2.12 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/work/verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/.build-xtable-906-parent-tr85qop1/tree/xtable-utilit",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for XTable Project Parent POM 0.5.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] XTable Project Parent POM .......................... SUCCESS [  9.963 s]",
+        "[INFO] XTable Project API ................................. SUCCESS [  9.394 s]",
+        "[INFO] XTable Project Hudi Support Parent POM ............. SUCCESS [  0.097 s]",
+        "[INFO] XTable Project Hudi Support Utils .................. SUCCESS [  3.346 s]",
+        "[INFO] XTable Project Core ................................ SUCCESS [ 17.711 s]",
+        "[INFO] XTable Project Hudi Support Extensions ............. SUCCESS [  2.384 s]",
+        "[INFO] XTable AWS ......................................... SUCCESS [  5.044 s]",
+        "[INFO] XTable HMS ......................................... SUCCESS [ 16.958 s]",
+        "[INFO] XTable Project Utilities ........................... SUCCESS [01:11 min]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  02:23 min",
+        "[INFO] Finished at: 2026-12-03T18:35:16Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"xtable-906\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\":",
+        "binding control on xtable-api-0.5.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with META-INF/DEPENDENCIES changed it is not bound",
+        "7 jar(s) kept; changed classes found: 0"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json transplant verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 145.503,
+      "cpuSeconds": 154.037,
+      "cpuThrottledSeconds": 7.579,
+      "peakMemoryBytes": 4429860864,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 1993,
+        "bytes": 196246,
+        "sha256": "e942a711758221c6254f2fa09b4e6b537d643cdb51b0c10628085f96bc394f9a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[WARNING]   - META-INF/maven/software.amazon.eventstream/eventstream/pom.xml",
+        "[WARNING]   - software.amazon.eventstream.Checksums",
+        "[WARNING]   - software.amazon.eventstream.Header",
+        "[WARNING]   - software.amazon.eventstream.HeaderType",
+        "[WARNING]   - software.amazon.eventstream.HeaderValue",
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$1",
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$BooleanValue",
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$ByteArrayValue",
+        "[WARNING]   - software.amazon.eventstream.HeaderValue$ByteValue",
+        "[WARNING]   - 11 more...",
+        "[WARNING] hadoop-azure-3.4.1.jar, hadoop-client-api-3.4.1.jar, hadoop-common-3.4.1.jar, hadoop-hdfs-2.7.1.jar, hadoop-mapreduce-client-common-2.7.1.jar, hadoop-mapreduce-client-core-2.7.1.jar, hadoop-yarn-common-3.1.0.jar, hive-llap-server-3.1.3.jar define 1 overlapping resource: ",
+        "[WARNING]   - META-INF/services/org.apache.hadoop.security.token.TokenRenewer",
+        "[WARNING] maven-shade-plugin has detected that some files are",
+        "[WARNING] present in two or more JARs. When this happens, only one",
+        "[WARNING] single version of the file is copied to the uber jar.",
+        "[WARNING] Usually this is not harmful and you can skip these warnings,",
+        "[WARNING] otherwise try to manually exclude artifacts based on",
+        "[WARNING] mvn dependency:tree -Ddetail=true and the above output.",
+        "[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/",
+        "[INFO] Attaching shaded artifact.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for XTable Project Parent POM 0.5.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] XTable Project Parent POM .......................... SUCCESS [  7.708 s]",
+        "[INFO] XTable Project API ................................. SUCCESS [  9.555 s]",
+        "[INFO] XTable Project Hudi Support Parent POM ............. SUCCESS [  0.021 s]",
+        "[INFO] XTable Project Hudi Support Utils .................. SUCCESS [  3.443 s]",
+        "[INFO] XTable Project Core ................................ SUCCESS [ 17.818 s]",
+        "[INFO] XTable Project Hudi Support Extensions ............. SUCCESS [  2.348 s]",
+        "[INFO] XTable AWS ......................................... SUCCESS [  5.297 s]",
+        "[INFO] XTable HMS ......................................... SUCCESS [ 17.333 s]",
+        "[INFO] XTable Project Utilities ........................... SUCCESS [01:11 min]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  02:21 min",
+        "[INFO] Finished at: 2026-12-03T18:38:02Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"xtable-906\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\":"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 835,
+      "sha256": "ba4271e0cc6a9088b9269acd88c9c9a905ca88fb3726d60cbc82f448ba46f95a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 90658983,
+      "sha256": "84d25e6f9a2ce784fe40886b8fa4d28ffae08a444841f0837729695095ba9df6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 938,
+      "sha256": "fcc8e00f2518287729b364d762ea0c9d850f40b8218349aca0da9f97426928ca",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 90658986,
+      "sha256": "d0a8684c4b04aea8c93b798421574a942e5cf67762babef0b562537cc78c5ae8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 609,
+      "sha256": "bad692866c8967ccbdd6910edddc6dc1f1f3974699b2c0731cf73b599da3da3e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T18:39:37+00:00",
+    "applied": [
+      "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c21c3222645352b9e9719114d178a78cdae44c3a33af656d027b1d987d415a9b",
+    "disk": {
+      "resultBytes": 622592,
+      "retainedBytes": 253100032
+    }
+  },
+  "attempt": {
+    "id": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0.001.9858c0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/readiness/9620d4ce5e56631f",
+      "env": "GJC10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/readiness/9620d4ce5e56631f/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/readiness/9620d4ce5e56631f/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0/001-9858c0/readiness/9620d4ce5e56631f/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "9abcb325ee9958a59ca249328ab9f37663fb0d9fcbb6f26c6782dbe8c1e7a536",
+      "receiptAt": "2026-12-03T18:29:18+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/incubator-xtable.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-173555-resolve-9620d4ce5e56-xtable-906-build-th",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 15.7,
+  "declared": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0.001.9858c0"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0.001.9858c0"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0.001.9858c0"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0.001.9858c0"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0.001.9858c0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 5024.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 500.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 481.4,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 506.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 481.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T183804Z-204519cae4c79883",
+      "outputs": "20261203T183807Z-0690725de32e5030",
+      "diff": "20261203T183807Z-0886869b13885b2e"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 803504291840,
+    "peakBytes": 7195365376,
+    "endBytes": 3125952512,
+    "retainedBytes": 253063168,
+    "samples": 33,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
