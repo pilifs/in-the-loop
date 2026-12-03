@@ -1,0 +1,51 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "grpc-java-13083",
+  "repository": "grpc/grpc-java",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/grpc-java.git",
+  "revisions": {
+    "fix": "b73115867acdc501984e037440702a01498cffaa",
+    "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+  },
+  "tool": "gradle",
+  "jdk": "jdk-21.0.13-9-LTS",
+  "jdks": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "feature": 21,
+      "version": "21.0.13+9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    }
+  ],
+  "settings": [
+    {
+      "id": "project-names-grpc-folder",
+      "set": {
+        "gradleProject": "grpc-{folder}"
+      },
+      "reason": "settings.gradle names each project grpc-FOLDER (core/ is :grpc-core), so a changed module's task path is not its folder.",
+      "seenAt": [
+        "b73115867acdc501984e037440702a01498cffaa",
+        "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      ],
+      "judgment": "guided-java-pr-calibration-10 J3"
+    },
+    {
+      "id": "skip-codegen-and-android",
+      "set": {
+        "gradleFlags": [
+          "-PskipCodegen=true",
+          "-PskipAndroid=true"
+        ]
+      },
+      "reason": "Without them the build compiles the C++ protoc plugin and configures the Android projects (its own message: 'To avoid building Android projects, set -PskipAndroid=true'); the Java modules and their tests need neither. A claim about the generated code or the Android modules cannot rest on a build with these.",
+      "seenAt": [
+        "b73115867acdc501984e037440702a01498cffaa",
+        "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      ],
+      "judgment": "guided-java-pr-calibration-10 J3"
+    }
+  ],
+  "viewEnv": "PCR_VIEW",
+  "runtime": true
+}

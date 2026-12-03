@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224500-proof-campaign-repla-pin-7ce32fb5",
+  "title": "Pin the inputs of the setup proof-campaign-replays",
+  "description": "The pin job of the setup request verification/setups/proof-campaign-replays/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "proof-campaign-replays"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "proof-campaign-replays-pin",
+    "row": "pin",
+    "work": "7ce32fb5d580d6673888e38a2ffce485c19ab674559615ea1435da6e864abaa3"
+  },
+  "submitted": {
+    "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+    "at": "2026-12-03T22:45:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/proof-campaign-replays/request.json --run --out verification/setups/proof-campaign-replays/pins.json --inputs 99dfb22a984cd53bf0beec1b1fcf0147771fc093def5b3d7535598667a44663e"
+    }
+  ],
+  "outputs": [
+    "verification/setups/proof-campaign-replays/pins.json"
+  ]
+}
