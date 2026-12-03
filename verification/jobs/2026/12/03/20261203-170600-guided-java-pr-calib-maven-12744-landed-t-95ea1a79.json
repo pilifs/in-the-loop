@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79",
+  "title": "maven-12744: landed-tests on the prepared inputs",
+  "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "guided-java-pr-calibration-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "maven-12744",
+  "batch": {
+    "id": "guided-java-pr-calibration-10",
+    "row": "maven-12744-landed-tests",
+    "work": "95ea1a7946ace75eea1a6a38ff109e79ba0dfcb6c75b4bf38c14e2c9d06a1448"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T17:06:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json fix verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json parent verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json transplant verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-fix.json",
+    "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-fix.json",
+    "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-parent.json",
+    "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-parent.json",
+    "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-transplant.json"
+  ]
+}

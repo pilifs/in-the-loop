@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-170600-guided-java-pr-calib-grpc-java-13083-land-22709007",
+  "title": "grpc-java-13083: landed-tests on the prepared inputs",
+  "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/afaf376f17a076cee73620ac436b48e38efdf8a5c499619ba77e80c63b9912bd.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "guided-java-pr-calibration-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "grpc-java-13083",
+  "batch": {
+    "id": "guided-java-pr-calibration-10",
+    "row": "grpc-java-13083-landed-tests",
+    "work": "22709007a90e7c9da48a3b1e23bb5cc67919adf6ba3df0d0a774c197f67770dd"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T17:06:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "afaf376f17a076cee73620ac436b48e38efdf8a5c499619ba77e80c63b9912bd"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json fix verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json parent verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json transplant verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-fix.json",
+    "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+    "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-parent.json",
+    "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+    "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-transplant.json"
+  ]
+}

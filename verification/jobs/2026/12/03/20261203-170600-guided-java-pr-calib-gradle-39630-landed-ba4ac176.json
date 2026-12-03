@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-170600-guided-java-pr-calib-gradle-39630-landed-ba4ac176",
+  "title": "gradle-39630: landed-tests on the prepared inputs",
+  "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "guided-java-pr-calibration-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "gradle-39630",
+  "batch": {
+    "id": "guided-java-pr-calibration-10",
+    "row": "gradle-39630-landed-tests",
+    "work": "ba4ac176edfae5f992f3f1338bac6008c52d5c4f4a632991476f5c26672eed0a"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T17:06:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json fix verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json parent verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json transplant verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/tests-fix.json",
+    "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/artifacts-fix.json",
+    "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/tests-parent.json",
+    "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/artifacts-parent.json",
+    "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/tests-transplant.json"
+  ]
+}

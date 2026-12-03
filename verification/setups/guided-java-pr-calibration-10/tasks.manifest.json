@@ -1,0 +1,515 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "guided-java-pr-calibration-10",
+  "title": "Guided calibration: ten merged Java PRs from ten projects, both sides of each pinned, built where a claim needs a build, the landed tests run",
+  "created": "2026-12-03T17:06:00+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "guided-java-pr-calibration-10"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "commons-numbers-225-landed-tests",
+      "override": {
+        "title": "commons-numbers-225: landed-tests on the prepared inputs",
+        "case": "commons-numbers-225",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json fix verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json parent verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json transplant verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "hop-9538-landed-tests",
+      "override": {
+        "title": "hop-9538: landed-tests on the prepared inputs",
+        "case": "hop-9538",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json fix verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json parent verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json transplant verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "sqlite-jdbc-1486-landed-tests",
+      "override": {
+        "title": "sqlite-jdbc-1486: landed-tests on the prepared inputs",
+        "case": "sqlite-jdbc-1486",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "9c0c35dfd65ae695e731ab2db632429341073e3f7a4bdca963311d29f320edfe"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json fix verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json parent verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/sqlite-jdbc-1486.json transplant verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/artifacts-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/sqlite-jdbc-1486/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "jackson-dataformats-binary-905-landed-tests",
+      "override": {
+        "title": "jackson-dataformats-binary-905: landed-tests on the prepared inputs",
+        "case": "jackson-dataformats-binary-905",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/224fd81ec6d05af94ac18995ebb16788245d6f06ff27fe5fee3f92ed2a5b485a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "224fd81ec6d05af94ac18995ebb16788245d6f06ff27fe5fee3f92ed2a5b485a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json fix verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json parent verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json transplant verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/tests-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/artifacts-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/tests-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/artifacts-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "arrow-java-1459-landed-tests",
+      "override": {
+        "title": "arrow-java-1459: landed-tests on the prepared inputs",
+        "case": "arrow-java-1459",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json fix verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json parent verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json transplant verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "grpc-java-13083-landed-tests",
+      "override": {
+        "title": "grpc-java-13083: landed-tests on the prepared inputs",
+        "case": "grpc-java-13083",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/afaf376f17a076cee73620ac436b48e38efdf8a5c499619ba77e80c63b9912bd.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "afaf376f17a076cee73620ac436b48e38efdf8a5c499619ba77e80c63b9912bd"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json fix verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json parent verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json transplant verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/artifacts-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/grpc-java-13083/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "xtable-906-landed-tests",
+      "override": {
+        "title": "xtable-906: landed-tests on the prepared inputs",
+        "case": "xtable-906",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json fix verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json parent verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json transplant verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "maven-12744-landed-tests",
+      "override": {
+        "title": "maven-12744: landed-tests on the prepared inputs",
+        "case": "maven-12744",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json fix verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json parent verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json transplant verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "gradle-39630-landed-tests",
+      "override": {
+        "title": "gradle-39630: landed-tests on the prepared inputs",
+        "case": "gradle-39630",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json fix verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json parent verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json transplant verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/tests-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/artifacts-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/tests-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/artifacts-parent.json",
+          "verification/setups/guided-java-pr-calibration-10/out/gradle-39630/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}

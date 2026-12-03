@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0",
+  "title": "xtable-906: landed-tests on the prepared inputs",
+  "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "guided-java-pr-calibration-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "xtable-906",
+  "batch": {
+    "id": "guided-java-pr-calibration-10",
+    "row": "xtable-906-landed-tests",
+    "work": "de560ad03d500d5308c55f6cd444e30d5056b3b537419c603bb7b296d2935655"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T17:06:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "9620d4ce5e56631fb28f2a6f07d326b98973b9b33c58e320bd4fe9e8dd8317ce"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json fix verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json parent verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/xtable-906.json transplant verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-fix.json",
+    "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-fix.json",
+    "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-parent.json",
+    "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/artifacts-parent.json",
+    "verification/setups/guided-java-pr-calibration-10/out/xtable-906/landed-tests/tests-transplant.json"
+  ]
+}
