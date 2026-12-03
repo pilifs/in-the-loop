@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T23:17:14.691Z",
-  "duration_seconds": 126704,
+  "ended": "2026-12-03T23:22:02.218Z",
+  "duration_seconds": 126991,
   "stats": {
-    "turns": 93,
-    "api_calls": 2041,
-    "tool_calls": 2152,
+    "turns": 94,
+    "api_calls": 2044,
+    "tool_calls": 2155,
     "tool_errors": 28,
     "compactions": 14,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 4186,
-      "output_tokens": 2883011,
-      "cache_read_input_tokens": 651849158,
-      "cache_creation_input_tokens": 7090839
+      "input_tokens": 4194,
+      "output_tokens": 2885218,
+      "cache_read_input_tokens": 653496353,
+      "cache_creation_input_tokens": 7093176
     }
   },
   "tools": {
-    "Bash": 1837,
+    "Bash": 1840,
     "Read": 173,
     "Write": 75,
     "Edit": 30,
@@ -327,24 +327,24 @@
     {
       "index": 14,
       "started": "2026-12-03T16:59:19.341Z",
-      "ended": "2026-12-03T23:17:14.691Z",
-      "turns": 14,
-      "api_calls": 154,
+      "ended": "2026-12-03T23:22:02.218Z",
+      "turns": 15,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 328,
-        "output_tokens": 224689,
-        "cache_read_input_tokens": 56619180,
-        "cache_creation_input_tokens": 592239
+        "input_tokens": 336,
+        "output_tokens": 226896,
+        "cache_read_input_tokens": 58266375,
+        "cache_creation_input_tokens": 594576
       },
-      "peak_context_tokens": 548172
+      "peak_context_tokens": 550509
     }
   ],
   "log": {
-    "sha256": "62d09006f8dc91a80a9586d746e635ab141c41ea35117ae702d3f001cc7fcce4",
-    "bytes": 58551999,
-    "lines": 21579,
-    "gzip_bytes": 10261945,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/62d09006f8dc91a80a9586d746e635ab141c41ea35117ae702d3f001cc7fcce4.jsonl.gz"
+    "sha256": "ef08f9619eb5208edeb9a3a3af71b7524913783942a738cfbe33bc856370634b",
+    "bytes": 58588664,
+    "lines": 21603,
+    "gzip_bytes": 10266587,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/ef08f9619eb5208edeb9a3a3af71b7524913783942a738cfbe33bc856370634b.jsonl.gz"
   },
   "subagents": [
     {
@@ -948,24 +948,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 189,
-        "tool_calls": 192,
+        "api_calls": 191,
+        "tool_calls": 194,
         "tool_errors": 1,
         "compactions": 0,
-        "peak_context_tokens": 515448,
+        "peak_context_tokens": 516850,
         "usage": {
-          "input_tokens": 380,
-          "output_tokens": 230810,
-          "cache_read_input_tokens": 60790669,
-          "cache_creation_input_tokens": 913708
+          "input_tokens": 384,
+          "output_tokens": 232012,
+          "cache_read_input_tokens": 61822546,
+          "cache_creation_input_tokens": 915110
         }
       },
       "log": {
-        "sha256": "3ee5fd9f0f00b1520db13391773902a9a0415e4abece456cac1fec96137a11e1",
-        "bytes": 1963570,
-        "lines": 559,
-        "gzip_bytes": 296842,
-        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/3ee5fd9f0f00b1520db13391773902a9a0415e4abece456cac1fec96137a11e1.jsonl.gz"
+        "sha256": "bdf38e611c637f44a3071d7321d93121a8a1efbceabe45e4c913ce6c6bdb9bb7",
+        "bytes": 1976857,
+        "lines": 565,
+        "gzip_bytes": 298224,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/bdf38e611c637f44a3071d7321d93121a8a1efbceabe45e4c913ce6c6bdb9bb7.jsonl.gz"
       }
     }
   ],
@@ -1419,20 +1419,28 @@
       "log_sha256": "38ec1595cabbe9f0b3bdaba1a164e38a5d6be94e26bf3bfa02787082bffccc87"
     },
     {
-      "change_id": "xmwxrmywxmrzwwltkokrmmoqppskrolt",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "62d09006f8dc91a80a9586d746e635ab141c41ea35117ae702d3f001cc7fcce4"
-    },
-    {
       "change_id": "qxqvnnxzpuomqvnywxtslymrkpwxkvvw",
       "commit_id": null,
       "immutable": false,
       "summary": "Point Gradle's settings class path at the door (verification pending)",
       "body": "gRPC #13083's first replay (readiness 47858fbcef1b, resolution job 20261203-231110-resolve-47858fbcef1b-grpc-java-13083-bui) was withheld as unverifiable for r8-8.1.44.pom, as expected, and its receipt showed two gaps beside the missing pin. Its door was asked for nothing: settings.gradle puts r8 on the settings script's own class path (a buildscript block inside pluginManagement), whose repositories Gradle's init script left as they were, so the build asked r8's repository past the door and failed for want of a network, and a round then fetched the module by the coordinates in its log. And that fetch by coordinates knew no pin. Now the init script points the settings script's buildscript repositories at the door as they are declared (shown with a real Gradle 9.9.2 against a loopback server: the request for r8's POM arrives at the door), and fetch_coordinate and fetch_named take a file by the operation's pin as the door's upstream does.\n\ngRPC's profile pins the POM by the digest that receipt states for it as it arrived (6410aa87dda1..., 3,563 bytes), with the judgment that nothing but its first receipt from the repository the project's own settings name stands behind it. The case is asked for again as operation 07dbce55df52, job 20261203-224500-proof-campaign-repla-grpc-java-13083-land-36acd7f5, which supersedes the first. Its fetch run now goes through the door, so the JAR beside the POM is expected to be the next unvouched file, listed with its digest in the receipt.\n\nVerified: jobs/test_door_vouching.py, 13 tests, with a new one for the pin on the fetch by coordinates that fails on the commit before.",
       "log_sha256": "62d09006f8dc91a80a9586d746e635ab141c41ea35117ae702d3f001cc7fcce4"
+    },
+    {
+      "change_id": "qvmmsnrknnlzllopttrusmqtsoxtmnkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "ef08f9619eb5208edeb9a3a3af71b7524913783942a738cfbe33bc856370634b"
+    },
+    {
+      "change_id": "urknsmuvtopxmpxkpqxvzxvktqwvqsss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the replays again, with jackson-annotations (verification pending)",
+      "body": "Jackson Dataformats Binary #905's first rebuild (readiness 35900996701d, resolution job 20261203-231110-resolve-35900996701d-jackson-dataformats) built and installed jackson-bom and jackson-base at 3.4.0-SNAPSHOT from the chosen revision, built jackson-core's jar, and was then withheld at the fetch stage as absent: com.fasterxml.jackson.core:jackson-annotations:2.24-SNAPSHOT, the version jackson-bom 3.4.0-SNAPSHOT names for the annotations, is in no repository the request names. That is a fourth input from an unreleased line, named by the receipt as the first blocker.\n\nThe case's rebuild gains jackson-annotations (branch 2.x, version 2.24-SNAPSHOT), after jackson-bom and before jackson-core, and its repository is a source of the request (github.com/FasterXML, a source this machine allows). What is rebuilt is part of what is pinned, so the pin job is asked for again: job 20261203-224500-proof-campaign-repla-pin-aab3164e, which supersedes the first. The lock and the rebuild's task follow once it has run. If the branch is not named 2.x, or the annotations' own parent is unreleased too, the pin or the next receipt says so.",
+      "log_sha256": "ef08f9619eb5208edeb9a3a3af71b7524913783942a738cfbe33bc856370634b"
     }
   ],
   "logs": {
@@ -1572,12 +1580,6 @@
       "bytes": 58352278,
       "lines": 21448,
       "gzip_bytes": 10237982,
-      "url": null
-    },
-    "3ee5fd9f0f00b1520db13391773902a9a0415e4abece456cac1fec96137a11e1": {
-      "bytes": 1963570,
-      "lines": 559,
-      "gzip_bytes": 296842,
       "url": null
     },
     "50dfb2b874e3e694c87b1b14e283ae50750255c9bde8dc03451b228976868f69": {
@@ -1778,6 +1780,12 @@
       "gzip_bytes": 3839617,
       "url": null
     },
+    "bdf38e611c637f44a3071d7321d93121a8a1efbceabe45e4c913ce6c6bdb9bb7": {
+      "bytes": 1976857,
+      "lines": 565,
+      "gzip_bytes": 298224,
+      "url": null
+    },
     "bdf6b3ffe37c4d2be9463e9894eb0e12c81e0862c278a63308fd7888b6211078": {
       "bytes": 53679143,
       "lines": 19327,
@@ -1854,6 +1862,12 @@
       "bytes": 52538026,
       "lines": 19014,
       "gzip_bytes": 9193431,
+      "url": null
+    },
+    "ef08f9619eb5208edeb9a3a3af71b7524913783942a738cfbe33bc856370634b": {
+      "bytes": 58588664,
+      "lines": 21603,
+      "gzip_bytes": 10266587,
       "url": null
     },
     "ef334dbe5ef4dcd1250bbe7bd754cdadd37c409c8f4ba95c252dc24107eadcd1": {
