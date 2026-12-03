@@ -1,0 +1,82 @@
+Generating gradle.properties
+case=lucene-16382 step=fix revision=0c64c02c63d70b6addbf14bdf201dc49d85cf200 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: lucene/core; landed test classes at this pin: org.apache.lucene.search.TestWildcardQuery
+profile setting gradle-properties-generated: applied
+profile setting gradle-tmp-in-tree: applied
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/work/verification/setups/vf097-replays/out/lucene-16382/landed-tests/.build-lucene-16382-fix-_lisbgiz/gradle-dist-9.6.1/gradle-9.6.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/readiness/9a3b6ff990028d65/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/work/verification/setups/vf097-replays/out/lucene-16382/landed-tests/.build-lucene-16382-fix-_lisbgiz/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/work/verification/setups/vf097-replays/out/lucene-16382/landed-tests/.build-lucene-16382-fix-_lisbgiz/mavenlocal-empty --continue :lucene:core:test --tests org.apache.lucene.search.TestWildcardQuery :lucene:core:jar
+
+Welcome to Gradle 9.6.1!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=F5CF87657FC1B451, source: picked at random
+
+> Task :lucene:codecs:processResources
+> Task :lucene:core:processResources
+> Task :lucene:test-framework:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:core:cleanTestOutputs UP-TO-DATE
+> Task :lucene:core:processTestResources
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:testClasses
+
+> Task :lucene:core:test
+WARNING: Using incubator modules: jdk.incubator.vector
+:lucene:core:test (SUCCESS): 14 tests
+
+> Task :checkAnyTestIncludedAfterFiltering
+> Task :lucene:core:wipeTaskTemp UP-TO-DATE
+The slowest suites during this run:
+   1.02s TestWildcardQuery (:lucene:core)
+
+BUILD SUCCESSFUL in 1m 26s
+21 actionable tasks: 19 executed, 2 up-to-date
+build-exit=0
+{"buildExit": 0, "case": "lucene-16382", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "gradle-properties-generated"}, {"applied": true, "id": "gradle-tmp-in-tree"}]}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.lucene.search.TestWildcardQuery"], "reports": 1, "revision": "0c64c02c63d70b6addbf14bdf201dc49d85cf200", "skipped": 0, "step": "fix", "tests": 14}
+binding control on lucene-core-11.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/lucene/search/WildcardQuery.class changed it is not bound
+1 jar(s) kept; changed classes found: 1

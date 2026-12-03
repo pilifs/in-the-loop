@@ -1,0 +1,300 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-073133-resolve-f535b8b55aa0-spring-framework-37",
+  "title": "Resolve readiness f535b8b55aa0: spring-framework-37593: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 11m04s, peak 6.2 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-073133-resolve-f535b8b55aa0-spring-framework-37.json",
+    "sha256": "b8ffa629376297ecddf6d05c2ba158a53baa8a562f4e91d9f4b7926ba135a1d8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-073133-resolve-f535b8b55aa0-spring-framework-37",
+      "title": "Resolve readiness f535b8b55aa0: spring-framework-37593: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-000000-vf097-replays-spring-framework-375-373dc9eb.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-000000-vf097-replays-spring-framework-375-373dc9eb"
+        ],
+        "paths": [
+          "verification/readiness/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "spring-framework-37593",
+      "submitted": {
+        "at": "2026-12-03T07:31:33+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the in-the-loop-vf097-lessons run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "f319871b5af62354c7388dad818a1d008b4a9d14"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json --receipt verification/readiness/receipts/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "f319871b5af62354c7388dad818a1d008b4a9d14",
+  "startedAt": "2026-12-03T07:36:58+00:00",
+  "finishedAt": "2026-12-03T07:48:16+00:00",
+  "wallSeconds": 678.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1529147,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6702891008,
+    "wallSeconds": 664.5,
+    "cpuSeconds": 1619.6,
+    "memoryOfEstimate": 1.04,
+    "durationOfEstimate": 0.18
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json --receipt verification/readiness/receipts/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 664.456,
+      "cpuSeconds": 1619.621,
+      "cpuThrottledSeconds": 103.116,
+      "peakMemoryBytes": 6702891008,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 3,
+        "bytes": 453,
+        "sha256": "1051f82e49a43bb2563cfa71e92025ae1fb6fa8759cbcaf9d8818fa411fb08fe",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-073133-resolve-f535b8b55aa0-spring-framework-37/001-4bd327/work/jobs/archives.py:61: UserWarning: Overlapped entries: 'META-INF/gradle-plugins/com.gradle.develocity.properties' (possible zip bomb)",
+        "  with archive.open(info) as contents:",
+        "readiness f535b8b55aa0: ready after 1 fetch run(s) and 1 round(s), 811 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json",
+      "change": "added",
+      "bytes": 1013844,
+      "sha256": "3b01997edc3064c4d2d4c3355a068e4fa6c27a003640bc64e5c83766ec11ad5b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T07:50:03+00:00",
+    "applied": [
+      "verification/readiness/receipts/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "df67aea43c2cfd68ce75d35afb9a6a56e73c6a331a0eda1f4cf0d971ef67166b"
+  },
+  "attempt": {
+    "id": "20261203-073133-resolve-f535b8b55aa0-spring-framework-37.001.4bd327",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-073133-resolve-f535b8b55aa0-spring-framework-37/001-4bd327",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.5,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-073133-resolve-f535b8b55aa0-spring-framework-37.001.4bd327"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 325.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 678.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 664.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1619.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 664.5
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "f535b8b55aa08d9fb8cc0f66f2666b69abbc7f4d79ecf5592fd3ccb7999b707a",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 811,
+          "bytes": 446090966,
+          "seconds": 1.964,
+          "reused": 811,
+          "reusedBytes": 446090966,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 1211,
+            "outside": 391
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "f0119ea4bfc2e7d80a693a4110af33dc524dba8073fe3f932b432cb61cb74ae6",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T074816Z-282304414c6118ae",
+      "outputs": "20261203T074816Z-3191862e97b2ba15",
+      "diff": "20261203T074816Z-3403978113659429"
+    }
+  }
+}

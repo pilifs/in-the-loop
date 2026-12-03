@@ -1,0 +1,123 @@
+Generating gradle.properties
+transplanted lucene/core/src/test/org/apache/lucene/search/TestWildcardQuery.java
+case=lucene-16382 step=transplant revision=263c3a4765f031c41eab7395473b7cf677eb4d67 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: lucene/core; landed test classes at this pin: org.apache.lucene.search.TestWildcardQuery
+profile setting gradle-properties-generated: applied
+profile setting gradle-tmp-in-tree: applied
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/work/verification/setups/vf097-replays/out/lucene-16382/landed-tests/.build-lucene-16382-transplant-r42glpfs/gradle-dist-9.6.1/gradle-9.6.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/readiness/9a3b6ff990028d65/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/work/verification/setups/vf097-replays/out/lucene-16382/landed-tests/.build-lucene-16382-transplant-r42glpfs/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/work/verification/setups/vf097-replays/out/lucene-16382/landed-tests/.build-lucene-16382-transplant-r42glpfs/mavenlocal-empty --continue :lucene:core:test --tests org.apache.lucene.search.TestWildcardQuery
+
+Welcome to Gradle 9.6.1!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+> Task :errorProneSkipped SKIPPED
+
+> Task :showTestsSeed
+Running tests with root randomization seed tests.seed=C75785FE73BDB529, source: picked at random
+
+> Task :lucene:codecs:processResources
+> Task :lucene:core:processResources
+> Task :lucene:test-framework:processResources
+
+> Task :lucene:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:classes
+> Task :lucene:core:compileMain25Java
+> Task :lucene:core:processMain25Resources NO-SOURCE
+> Task :lucene:core:main25Classes
+> Task :lucene:core:jar
+> Task :lucene:core:cleanTestOutputs UP-TO-DATE
+> Task :lucene:core:processTestResources
+> Task :lucene:codecs:compileJava
+> Task :lucene:codecs:classes
+> Task :lucene:codecs:jar
+
+> Task :lucene:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:test-framework:classes
+> Task :lucene:test-framework:jar
+
+> Task :lucene:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :lucene:core:testClasses
+
+> Task :lucene:core:test
+WARNING: Using incubator modules: jdk.incubator.vector
+
+TestWildcardQuery > testRepeatedAsterisksCollapse FAILED
+    java.lang.AssertionError: expected:<1> but was:<2>
+        at __randomizedtesting.SeedInfo.seed([C75785FE73BDB529:881F8020B1B1C3B9]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:647)
+        at org.junit.Assert.assertEquals(Assert.java:633)
+        at org.apache.lucene.search.TestWildcardQuery.testRepeatedAsterisksCollapse(TestWildcardQuery.java:252)
+
+org.apache.lucene.search.TestWildcardQuery > test suite's output saved to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/work/verification/setups/vf097-replays/out/lucene-16382/landed-tests/.build-lucene-16382-transplant-r42glpfs/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestWildcardQuery.txt, copied below:
+  2> Dec 03, 2026 7:48:16 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+   >     java.lang.AssertionError: expected:<1> but was:<2>
+   >         at __randomizedtesting.SeedInfo.seed([C75785FE73BDB529:881F8020B1B1C3B9]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.failNotEquals(Assert.java:835)
+   >         at org.junit.Assert.assertEquals(Assert.java:647)
+   >         at org.junit.Assert.assertEquals(Assert.java:633)
+   >         at org.apache.lucene.search.TestWildcardQuery.testRepeatedAsterisksCollapse(TestWildcardQuery.java:252)
+  2> NOTE: reproduce with: gradlew test --tests TestWildcardQuery.testRepeatedAsterisksCollapse -Dtests.seed=C75785FE73BDB529 -Dtests.locale=fr-BL -Dtests.timezone=Egypt -Dtests.asserts=false -Dtests.file.encoding=UTF-8
+  2> NOTE: test environment is: codec=Lucene104, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=fr-BL, timezone=Egypt
+  2> NOTE: Linux 7.0.0-43-generic amd64/Eclipse Adoptium 25.0.5 (64-bit)/cpus=1,threads=1,free=209211200,total=346030080
+  2> 
+
+:lucene:core:test (FAILURE): 14 tests, 1  failure
+
+14 tests completed, 1 failed
+
+> Task :lucene:core:test FAILED
+> Task :checkAnyTestIncludedAfterFiltering
+> Task :lucene:core:wipeTaskTemp UP-TO-DATE
+
+ERROR: 1 test has failed:
+
+  - org.apache.lucene.search.TestWildcardQuery.testRepeatedAsterisksCollapse (:lucene:core)
+    Test output: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/work/verification/setups/vf097-replays/out/lucene-16382/landed-tests/.build-lucene-16382-transplant-r42glpfs/tree/lucene/core/build/test-results/test/outputs/OUTPUT-org.apache.lucene.search.TestWildcardQuery.txt
+    Reproduce with: gradlew :lucene:core:test --tests "org.apache.lucene.search.TestWildcardQuery.testRepeatedAsterisksCollapse" -Ptests.asserts=false -Ptests.file.encoding=ISO-8859-1 -Ptests.gui=false "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1" -Ptests.jvms=4 -Ptests.seed=C75785FE73BDB529 -Ptests.vectorsize=default
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':lucene:core:test'.
+> There were failing tests. See the results at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-lucene-16382-landed-47989b9e/001-908159/work/verification/setups/vf097-replays/out/lucene-16382/landed-tests/.build-lucene-16382-transplant-r42glpfs/tree/lucene/core/build/test-results/test/
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 19s
+21 actionable tasks: 19 executed, 2 up-to-date
+build-exit=1
+{"buildExit": 1, "case": "lucene-16382", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "gradle-properties-generated"}, {"applied": true, "id": "gradle-tmp-in-tree"}]}, "errors": 0, "failing": ["org.apache.lucene.search.TestWildcardQuery.testRepeatedAsterisksCollapse"], "failures": 1, "landedClasses": ["org.apache.lucene.search.TestWildcardQuery"], "reports": 1, "revision": "263c3a4765f031c41eab7395473b7cf677eb4d67", "skipped": 0, "step": "transplant", "tests": 14, "verdict": "fails"}
