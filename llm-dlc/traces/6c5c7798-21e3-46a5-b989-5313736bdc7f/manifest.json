@@ -26476,6 +26476,22 @@
       "summary": "Record the watcher's fourth stop of the guided Java PR calibration setup",
       "body": "D004: the setup agent took each withheld task a step (Jackson's javac fallback, r8's own repository named in a gRPC profile, JDK 17 and Gradle's own dependency verification off in a Gradle profile, with every fetched file still checked against its repository's checksum) and ended its turn on the pin job, which passed in 2.0s.",
       "log_sha256": "eb5ff99c3dce8d4dbde26a98a45d1977712075018ec9496dd47624fbbdb784c8"
+    },
+    {
+      "change_id": "znnsppurpqskktvywoowvsmmusotrqkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take the guided Java PR calibration's three withheld tasks a step further and pin Gradle's JDK 17 (verification pending)",
+      "body": "Six of the nine readiness tasks of guided-java-pr-calibration-10 came back ready (Commons Numbers, Hop, SQLite JDBC, Arrow Java, XTable, Maven). Three were withheld at the fetch stage, and each now has its next step. Jackson Dataformats Binary #905: its parent tools.jackson:jackson-base:3.4.0-SNAPSHOT is in no repository, so setup.py fallback added the task exact-sources (J8). gRPC Java #13083: com.android.tools:r8:8.1.44, which settings.gradle puts on the settings class path unconditionally, comes from the project's own https://storage.googleapis.com/r8-releases/raw/, not on the machine's list; it is named in the new build profile jobs/profiles/grpc/grpc-java.json (J9), which also takes J3's JDK 21 and its two settings out of the case. Gradle #39630: its build needs a JDK 17 toolchain the template does not read from the pin, peaked at 9.0 GiB against a 6 GiB estimate, and Gradle's signature check asked for .asc files Maven Central serves with no checksum; the new profile jobs/profiles/gradle/gradle.json gives it toolchain 17, 10 GiB and 90 minutes (J10), --dependency-verification=off (J11: staged files are still held to their repository's .sha1, but no claim may say Gradle verified its build dependencies) and J4's isolated-projects switch.\n\nexpand read both profiles; Gradle's tools changed, so the third pin job 20261203-170600-guided-java-pr-calib-pin-9ec608f5 (batch guided-java-pr-calibration-10-pin) pins them before lock and tasks run again. The setup record and llm-dlc/loops/guided-java-pr-calibration-10-brief-setup.md were rewritten with setup.py record --into. Verified: setup.py check accepts the request, and the changed-file tests pass (16 of 16 files, including jobs/test_template.py and jobs/test_setup.py).",
+      "log_sha256": "eb5ff99c3dce8d4dbde26a98a45d1977712075018ec9496dd47624fbbdb784c8"
+    },
+    {
+      "change_id": "xsoxunrmkyzulxwkymzlltyrrkwtqqws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run guided-java-pr-calibration-10-setup into the line",
+      "body": "The single-agent run guided-java-pr-calibration-10-setup (session 28744dd7-ecd4-47b9-8613-cc2872d0347e) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "eb5ff99c3dce8d4dbde26a98a45d1977712075018ec9496dd47624fbbdb784c8"
     }
   ],
   "logs": {

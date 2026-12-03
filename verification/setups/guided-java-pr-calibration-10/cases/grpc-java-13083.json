@@ -19,15 +19,31 @@
   ],
   "settings": [
     {
-      "id": "this-case",
+      "id": "project-names-grpc-folder",
       "set": {
-        "gradleProject": "grpc-{folder}",
+        "gradleProject": "grpc-{folder}"
+      },
+      "reason": "settings.gradle names each project grpc-FOLDER (core/ is :grpc-core), so a changed module's task path is not its folder.",
+      "seenAt": [
+        "b73115867acdc501984e037440702a01498cffaa",
+        "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      ],
+      "judgment": "guided-java-pr-calibration-10 J3"
+    },
+    {
+      "id": "skip-codegen-and-android",
+      "set": {
         "gradleFlags": [
           "-PskipCodegen=true",
           "-PskipAndroid=true"
         ]
       },
-      "reason": "gRPC's settings.gradle names each project grpc-FOLDER (core is :grpc-core), and builds the C++ protoc plugin and the Android projects unless skipCodegen and skipAndroid are set (its own message: 'To avoid building Android projects, set -PskipAndroid=true'); neither is needed for grpc-core's jar and RetriableStreamTest"
+      "reason": "Without them the build compiles the C++ protoc plugin and configures the Android projects (its own message: 'To avoid building Android projects, set -PskipAndroid=true'); the Java modules and their tests need neither. A claim about the generated code or the Android modules cannot rest on a build with these.",
+      "seenAt": [
+        "b73115867acdc501984e037440702a01498cffaa",
+        "a74c3982e3d547ce6dc481d9f9e6489c1ce61810"
+      ],
+      "judgment": "guided-java-pr-calibration-10 J3"
     }
   ],
   "viewEnv": "GJC10_VIEW",

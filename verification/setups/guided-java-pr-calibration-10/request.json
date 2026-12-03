@@ -583,6 +583,43 @@
               "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/landed-tests/tests-transplant.json"
             ]
           }
+        },
+        {
+          "name": "exact-sources",
+          "level": "builds",
+          "independent": true,
+          "timeout": 1800,
+          "title": "jackson-dataformats-binary-905: the changed module from its exact pinned sources, at the fix and at the parent (tools.jackson:jackson-base:3.4.0-SNAPSHOT has gone)",
+          "steps": [
+            {
+              "name": "source-fix",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json source-fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "source-parent",
+              "run": "python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json source-parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "how": "javac over the module's own sources, resources and version template; its declared dependencies through the door",
+            "because": "the build's parent tools.jackson:jackson-base:3.4.0-SNAPSHOT is gone from every repository the request names"
+          }
         }
       ]
     },
@@ -720,15 +757,7 @@
       "template": {
         "task": "landed-tests",
         "runtime": true,
-        "jdk": 21,
-        "set": {
-          "gradleProject": "grpc-{folder}",
-          "gradleFlags": [
-            "-PskipCodegen=true",
-            "-PskipAndroid=true"
-          ]
-        },
-        "why": "gRPC's settings.gradle names each project grpc-FOLDER (core is :grpc-core), and builds the C++ protoc plugin and the Android projects unless skipCodegen and skipAndroid are set (its own message: 'To avoid building Android projects, set -PskipAndroid=true'); neither is needed for grpc-core's jar and RetriableStreamTest"
+        "jdk": 21
       },
       "jdk": "jdk-21.0.13-9-LTS",
       "tools": [
@@ -740,7 +769,15 @@
           "tools": [
             "gradle"
           ]
-        }
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://central.sonatype.com/repository/",
+          "https://repo.gradle.org/gradle/libs-releases/",
+          "https://storage.googleapis.com/r8-releases/raw/"
+        ]
       },
       "tasks": [
         {
@@ -791,7 +828,7 @@
             "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
             "spec": {
               "path": "verification/setups/guided-java-pr-calibration-10/cases/grpc-java-13083.json",
-              "sha256": "469cd78a33631df85abc6015a0dbaab71f47b03d5d3ea5f57e8d0f9876251386"
+              "sha256": "a4d8f988e1ceddf2150ce29f3eebef78371deeae6f86b75f0076c98fcf2b5ced"
             },
             "build": "gradle on JDK 21",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -802,7 +839,8 @@
             "profile": {
               "repository": "grpc/grpc-java",
               "settings": [
-                "this-case"
+                "project-names-grpc-folder",
+                "skip-codegen-and-android"
               ]
             }
           },
@@ -1097,14 +1135,14 @@
         "set": {
           "gradleFlags": [
             ":architecture-test:checkBinaryCompatibility",
-            ":architecture-test:checkSinceForNonPublicApi",
-            "-Dorg.gradle.isolated-projects=false"
+            ":architecture-test:checkSinceForNonPublicApi"
           ]
         },
-        "why": "the landing changed only build-logic's gradlebuild.binary-compatibility.gradle, so no module's jar or test names the task; the brief's experiment is on :architecture-test:checkBinaryCompatibility and :architecture-test:checkSinceForNonPublicApi, which these name. gradle.properties turns isolated projects on, which needs the configuration cache the step turns off (--no-configuration-cache), so it is turned off for this run"
+        "why": "the landing changed only build-logic's gradlebuild.binary-compatibility.gradle, so no module's jar or test names the task; the brief's experiment is on :architecture-test:checkBinaryCompatibility and :architecture-test:checkSinceForNonPublicApi, which these name (the build's own settings are in jobs/profiles/gradle/gradle.json)"
       },
       "jdk": "jdk-25.0.5-8-LTS",
       "tools": [
+        "jdk-17.0.21-9",
         "jdk-25.0.5-8-LTS",
         "gradle-9.9.0-milestone-2"
       ],
@@ -1150,15 +1188,15 @@
           ],
           "resources": {
             "cpus": 4,
-            "memory": "6G",
-            "duration": "60m"
+            "memory": "10G",
+            "duration": "90m"
           },
           "describes": {
             "template": "jobs/case_task.py",
             "templateSha256": "68512668b8d9986480ded5fb76d148b002529251634891812b5901cdab56cde6",
             "spec": {
               "path": "verification/setups/guided-java-pr-calibration-10/cases/gradle-39630.json",
-              "sha256": "0231e213464169202d5025a1816052210973634051c4eb5ec2e2b6931119da84"
+              "sha256": "a70f416dea1545fc7ad71565d29eb93c32ccb855d6086d4cf3b53d4fab1da97c"
             },
             "build": "gradle on JDK 25",
             "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
@@ -1169,6 +1207,8 @@
             "profile": {
               "repository": "gradle/gradle",
               "settings": [
+                "isolated-projects-off",
+                "dependency-verification-off",
                 "this-case"
               ]
             }
@@ -1239,6 +1279,11 @@
         "revision": "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55"
       },
       "as": "downloads/gradle-9.9.0-milestone-2-bin.zip"
+    },
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
     }
   ]
 }

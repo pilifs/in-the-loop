@@ -11,6 +11,12 @@
   "jdk": "jdk-25.0.5-8-LTS",
   "jdks": [
     {
+      "id": "jdk-17.0.21-9",
+      "feature": 17,
+      "version": "17.0.21+9",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
       "id": "jdk-25.0.5-8-LTS",
       "feature": 25,
       "version": "25.0.5+8-LTS",
@@ -19,15 +25,42 @@
   ],
   "settings": [
     {
+      "id": "isolated-projects-off",
+      "set": {
+        "gradleFlags": [
+          "-Dorg.gradle.isolated-projects=false"
+        ]
+      },
+      "reason": "gradle.properties turns isolated projects on, which needs the configuration cache; the template's step runs with --no-configuration-cache, so isolated projects are turned off for the step.",
+      "seenAt": [
+        "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      ],
+      "judgment": "guided-java-pr-calibration-10 J4"
+    },
+    {
+      "id": "dependency-verification-off",
+      "set": {
+        "gradleFlags": [
+          "--dependency-verification=off"
+        ]
+      },
+      "reason": "gradle/verification-metadata.xml says verify-signatures true, so Gradle asks for each dependency's .asc. Maven Central serves those with no .sha1 beside them, so the door marks them unverifiable and never stages them, and the resolution is withheld (readiness 627198827963: kotlin-gradle-plugin-annotations-2.4.20.pom.asc; 590 such files in its fetch run). With verification off Gradle asks for no .asc; every file the door stages is still held to its repository's .sha1. Gradle's own signature and checksum check of its build dependencies is then not run: no claim may say the build verified them, and a domain agent who runs Gradle on the bundle passes the same flag.",
+      "seenAt": [
+        "bf7cd196d2c4dd7c687e00cbb13520b1a6e81c55",
+        "edc867e695aa0b086c1444f2d3c2cefbe32fccfb"
+      ],
+      "judgment": "guided-java-pr-calibration-10 J11"
+    },
+    {
       "id": "this-case",
       "set": {
         "gradleFlags": [
           ":architecture-test:checkBinaryCompatibility",
-          ":architecture-test:checkSinceForNonPublicApi",
-          "-Dorg.gradle.isolated-projects=false"
+          ":architecture-test:checkSinceForNonPublicApi"
         ]
       },
-      "reason": "the landing changed only build-logic's gradlebuild.binary-compatibility.gradle, so no module's jar or test names the task; the brief's experiment is on :architecture-test:checkBinaryCompatibility and :architecture-test:checkSinceForNonPublicApi, which these name. gradle.properties turns isolated projects on, which needs the configuration cache the step turns off (--no-configuration-cache), so it is turned off for this run"
+      "reason": "the landing changed only build-logic's gradlebuild.binary-compatibility.gradle, so no module's jar or test names the task; the brief's experiment is on :architecture-test:checkBinaryCompatibility and :architecture-test:checkSinceForNonPublicApi, which these name (the build's own settings are in jobs/profiles/gradle/gradle.json)"
     }
   ],
   "viewEnv": "GJC10_VIEW"
