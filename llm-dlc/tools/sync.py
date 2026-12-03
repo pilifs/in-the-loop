@@ -1044,6 +1044,70 @@ def running_session() -> str | None:
     return os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID") or None
 
 
+def running_transcript(me: str | None, paths: list[Path]) -> Path | None:
+    """The transcript of the session running this command, when it is none of `paths`: a session whose client
+    keeps it in another workspace's project folder (it was started there, and works here), found wherever it is on
+    this machine. A sync of a checkout's own sessions used to pass it over, so a commit it made from a second
+    workspace carried no trace line of it and `check` said nothing (2026-12-02: the advisor's session, committing
+    from a workspace of its own, landed a commit without its line; naming it with `sync.py sync SESSION` was the
+    way round, and that renders every other session too). None when it is among `paths`, when no session runs the
+    command, or when this machine has no transcript of it."""
+    if not me or me in asked_threads() or any(p.stem == me or sid_of(p) == me for p in paths):
+        return None
+    return transcript_anywhere(me)
+
+
+COMMITS_MADE = "commits-made.jsonl"
+COMMITS_MADE_MOST = 512 * 1024  # bytes: the older half is dropped past it
+
+
+def note_commit_made(change_id: str, sid: str | None) -> None:
+    """Record that the session `sid` made the change, as `sync.py commit` and the commit hook know it when they
+    run: by the session's own word (running_session, the hook's payload), not by a guess from dates. `check`
+    reads it (unbound_commits). One line a commit, in the state folder every workspace of this machine shares, so
+    the workspace a line is landed in knows what the one it was made in knew."""
+    if not sid:
+        return
+    try:
+        STATE.mkdir(parents=True, exist_ok=True)
+        path = STATE / COMMITS_MADE
+        if path.exists() and path.stat().st_size > COMMITS_MADE_MOST:
+            lines = path.read_text().splitlines()
+            atomic_write(path, "\n".join(lines[len(lines) // 2:]) + "\n", private=True)
+        with open(path, "a") as f:
+            f.write(json.dumps({"change": change_id, "session": sid, "workspace": REPO.name,
+                                "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}) + "\n")
+    except OSError as e:
+        log(f"commit of {change_id[:12]} by {sid} not recorded: {e}")
+
+
+def unbound_commits() -> tuple[list[str], list[str]]:
+    """(warnings, notes) for the commits of this line, not yet on `main`, that a session is on record as having
+    made (note_commit_made) and that carry no trace line of that session. One that can still be described is a
+    warning with the command that stamps it; one a checkpoint has published can only be said."""
+    try:
+        rows = [json.loads(line) for line in (STATE / COMMITS_MADE).read_text().splitlines() if line.strip()]
+    except (OSError, ValueError):
+        return [], []
+    made: dict[str, set[str]] = {}
+    for row in rows:
+        if isinstance(row, dict) and row.get("change") and row.get("session"):
+            made.setdefault(row["change"], set()).add(row["session"])
+    if not made or not has_jj():
+        return [], []
+    warnings, notes = [], []
+    for c in jj_commits("::@ ~ ::trunk()"):
+        named = {sid for sid, sha in session_trailers(c["description"]) if sha}
+        for sid in sorted(made.get(c["change_id"], set()) - named):
+            where = f"change {c['change_id'][:12]} ({commit_summary(c['description']) or 'no description'})"
+            if c["immutable"]:
+                notes.append(f"{where}: made by session {sid} and published without a trace line of it")
+            else:
+                warnings.append(f"{where}: made by session {sid} and carries no trace line of it: "
+                                f"python3 llm-dlc/tools/sync.py sync {sid} stamps it while it can be described")
+    return warnings, notes
+
+
 def sync_session(transcript: Path, redact: Redactor, status: str,
                  cache: LocalCache | None = None) -> tuple[str, dict, list[dict], list[tuple]]:
     """Snapshot one session's log (and subagent logs) and rewrite its manifest. Returns the session
@@ -1075,7 +1139,13 @@ def sync_session(transcript: Path, redact: Redactor, status: str,
         "subagents": subagents,
         "commits": old.get("commits", []),
         "logs": old.get("logs") or {sha: {"url": url} for sha, url in old.get("uploads", {}).items()},
-        "redaction_policy": REDACTION_POLICY,
+        # The version of the rules the current log's bytes were made under. A log the rules of a later version
+        # leave as it is keeps the version it was made under: until 2026-12-03 every manifest took the new number
+        # at its next sync, so the first commit after a bump carried hundreds of manifests whose only change it
+        # was (455 of them, on 2026-12-02), in a commit about something else. The rules' own version is
+        # REDACTION_POLICY in redaction_rules.py, once; that no stored log would change under it is `check`'s to say.
+        "redaction_policy": old["redaction_policy"] if isinstance(old.get("redaction_policy"), int)
+        and (old.get("log") or {}).get("sha256") == log["sha256"] else REDACTION_POLICY,
         "generator": "llm-dlc/tools/sync.py",
         # The workspace the session ran in, as its log names it: a summary rendered elsewhere (a promotion's
         # candidate) shortens the paths of edited files by it, as the workspace's own sync does.
@@ -3143,6 +3213,7 @@ def hook_commit(transcript: Path, at: dict, parent: dict) -> None:
         cache = transcript_cache(redact)
         process(transcript, redact, "open", live=False, current=True, cache=cache, render=False)
         cache.save()
+        note_commit_made(parent["change_id"], sid_of(transcript))
     finally:
         return_working_copy(step)
         done(key)
@@ -3159,9 +3230,12 @@ def cmd_sync(args: list[str], publishing: bool = False, redact: "Redactor | None
     named = [a for a in args if a not in ("--full", "--all")]
     every = full or publishing or "--all" in args
     paths = [transcript_of(a) for a in named] if named else session_transcripts()
+    me = running_session()
+    if not named and (mine := running_transcript(me, paths)) is not None:
+        paths.append(mine)
     redact = redact or Redactor()
     cache, states = transcript_cache(redact, full), sync_cache(redact, trusted=not every)
-    me, index, unchanged, synced = running_session(), commit_index(), 0, []
+    index, unchanged, synced = commit_index(), 0, []
     with journaled("sync", render=render):
         publish_runs(redact)  # before the sessions: their summaries list the copies
         for p in paths:
@@ -4583,6 +4657,7 @@ def cmd_commit(args: list[str]) -> int:
             return 1
         redact = cmd_sync([], render=False)  # the manifest alone: the rest is rendered when it is published
         at = jj_commits("@")[0]
+        note_commit_made(at["change_id"], running_session())
         if jj("new").returncode:
             print("jj new failed", file=sys.stderr)
             return 1
@@ -4788,7 +4863,7 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
     files and metrics. A log is scanned by `scans`, which holds only what its content gave before,
     and its .gz bytes, prefixes and metrics are looked up in `checks` by their content: without
     them, every log is decompressed, hashed and scanned in full."""
-    errors, warnings, notes, left_out = [], [], [], 0
+    errors, warnings, notes, left_out, sources = [], [], [], 0, None
     scans = scans or ScanCache(redact, path=None)
     checks = checks or CheckCache(redact, path=None)
     for sid, m in manifests.items():
@@ -4814,6 +4889,14 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
                 notes.append(f"{sid}: log {sha[:12]} was withdrawn; restricted occurrence {info['withheldOccurrence']}")
                 continue
             stored = checks.snapshot(log_path(sid, sha))
+            if stored is None and not url and not info.get("withdrawn") and re.fullmatch(r"[0-9a-f]{64}", str(sha)):
+                # Not here, and not public: taken by its digest from where a commit sealed it, before it is an error.
+                sources = sources or LogSources()
+                with perf.phase("logs taken from the archive"):
+                    source = sources.take(sha, log_path(sid, sha))
+                if source:
+                    notes.append(f"{sid}: log {sha[:12]} was not stored here and was taken from {source}")
+                    stored = checks.snapshot(log_path(sid, sha))
             if stored is None:
                 if info.get("withdrawn"):
                     notes.append(f"{sid}: log {sha[:12]} was withdrawn ({info['withdrawn']})")
@@ -5107,24 +5190,12 @@ def adoption(remote: bool = True) -> dict:
     (`.damaged`) and the log is looked for again. A trace line whose log no manifest lists is a missing *binding*,
     whatever bytes exist: `unbound` names the commit, and the workspaces whose manifests do list the digest or that
     hold a verified copy, so its owner is known. Nothing already stored and sound is touched."""
-    manifests, roots, redact = all_manifests(), None, Redactor()
+    manifests, redact = all_manifests(), Redactor()
     checks = CheckCache(redact, STATE / CHECK_CACHE.name)  # the state folder as it is now: a test points it elsewhere
     before = len(checks.entries)
     out = {"schema": ADOPTION_SCHEMA, "workspace": str(REPO), "logs": [], "unbound": [],
            "counts": {"present": 0, "adopted": 0, "public": 0, "withdrawn": 0, "missing": 0, "damaged": 0}}
-    try:
-        import artifacts
-        archive = None if artifacts.off() else artifacts
-        sealed_here = archive is not None and (artifacts.home() / "journal.sqlite").exists()
-    except Exception:
-        archive, sealed_here = None, False
-
-    def archived(sha: str, dest: Path, store: bool) -> str | None:
-        try:
-            source = archive.log_from_archive(sha, dest, remote=store) if archive is not None else None
-        except Exception:
-            return None
-        return source and {"spool": "the private archive on this machine", "store": "the private archive's store"}[source]
+    sources = LogSources(remote)
     for sid, m in manifests.items():
         for sha, info in (m.get("logs") or {}).items():
             row, dest = {"session": sid, "sha256": sha}, log_path(sid, sha)
@@ -5146,13 +5217,7 @@ def adoption(remote: bool = True) -> dict:
                         os.replace(dest, aside)
                         row["damaged"] = str(aside.relative_to(REPO))
                         out["counts"]["damaged"] += 1
-                    ask_store = remote and not info.get("url")  # a published log is not fetched to be kept here
-                    source = archived(sha, dest, ask_store and not sealed_here)
-                    if source is None:
-                        roots = workspace_roots() if roots is None else roots
-                        source = _from_workspace(roots, dest, sha)
-                    if source is None and ask_store and sealed_here:
-                        source = archived(sha, dest, True)
+                    source = sources.take(sha, dest, published=bool(info.get("url")))
                     if source:
                         row["state"], row["from"] = "adopted", source
                     elif info.get("url"):
@@ -5183,6 +5248,46 @@ def adoption(remote: bool = True) -> dict:
                                        else "this tree has no manifest of its session",
                                        "listed_in": listing, "verified_copies": copies, "rejected_copies": rejected})
     return out
+
+
+class LogSources:
+    """Where a log that is not stored in this checkout is taken from, each copy checked against its name before it
+    is kept: this machine's private archive (the spool, by the digest), then another workspace as recovery, then
+    the archive's store. Where this machine has an archive journal, a log its spool lacks was not sealed here, so
+    the store is asked last, after the workspaces, and not once a log for every one sealed before 2026-12-02; a
+    published log is served from its URL and is not fetched from the store to be kept here. `adopt-logs` and a
+    landing ask it for every log a manifest names, and `check` for one it would otherwise report as stored
+    nowhere: since a commit seals its logs, a log another workspace's line brought is on this machine by its
+    digest, and until 2026-12-03 the check after a merge still listed it as an error until someone ran
+    `adopt-logs` by hand."""
+
+    def __init__(self, remote: bool = True) -> None:
+        self.remote, self.roots = remote, None
+        try:
+            import artifacts
+            self.archive = None if artifacts.off() else artifacts
+            self.sealed_here = self.archive is not None and (artifacts.home() / "journal.sqlite").exists()
+        except Exception:
+            self.archive, self.sealed_here = None, False
+
+    def archived(self, sha: str, dest: Path, store: bool) -> str | None:
+        try:
+            source = self.archive.log_from_archive(sha, dest, remote=store) if self.archive is not None else None
+        except Exception:
+            return None
+        return source and {"spool": "the private archive on this machine", "store": "the private archive's store"}[source]
+
+    def take(self, sha: str, dest: Path, published: bool = False) -> str | None:
+        """Put the log of that digest at `dest` and say where it came from, or None when no verified copy is in
+        any of those places."""
+        ask_store = self.remote and not published
+        source = self.archived(sha, dest, ask_store and not self.sealed_here)
+        if source is None:
+            self.roots = workspace_roots() if self.roots is None else self.roots
+            source = _from_workspace(self.roots, dest, sha)
+        if source is None and ask_store and self.sealed_here:
+            source = self.archived(sha, dest, True)
+        return source
 
 
 def _from_workspace(roots: list[Path], dest: Path, sha: str) -> str | None:
@@ -5430,8 +5535,10 @@ def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed
     notes += found_notes
     with perf.phase("trailers"):
         found_errors, found_notes = check_trailers(manifests, full)
+        found_warnings, unbound_notes = unbound_commits()
     errors += found_errors
-    notes += found_notes
+    warnings += found_warnings
+    notes += found_notes + unbound_notes
     with perf.phase("global files"):
         errors += check_global_files(manifests, redact, rendered)
         warnings += loops_warnings()

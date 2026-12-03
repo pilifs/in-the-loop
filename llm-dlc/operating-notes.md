@@ -382,9 +382,9 @@ user had already settled the matter (VF-036, "nothing to change now").
   holds: from this machine's private archive by their digest (since 2026-12-02 a commit seals the logs it names
   there), then from the workspace that stores them. It answers for every digest, exits 1 when a log has no
   verified copy anywhere or a trace line's log is listed by no workspace's manifest, and tells a missing binding
-  (land the line whose manifest lists it) from missing bytes. Without the logs `check` reports "log … is neither
-  stored locally nor uploaded" for other sessions' logs; those clear at the merge, and are not this workspace's
-  errors. Any agent may run it without asking, the user
+  (land the line whose manifest lists it) from missing bytes. `check` asks the same places itself for a log it
+  would call "neither stored locally nor uploaded" (since 2026-12-03), so that error now means no verified copy is
+  on this machine or in the store, and `adopt-logs` by hand is for the whole answer, not a step of a landing. Any agent may run it without asking, the user
   said on 2026-11-20, and it needs no escalation in Codex's sandbox: it reads the workspaces without a snapshot.
   Never copy another workspace's `logs` folders
   into `llm-dlc/traces/` itself: on 2026-11-16 that put 660 logs where they are not ignored, and the next commit
@@ -426,6 +426,13 @@ verdict against the CLI of the same build.
   the session files and lists any other conflict; resolve only what it lists, never the four by hand. (Since
   2026-11-21 a commit writes its session's manifest alone and these files are rendered at a promotion, so two
   lines conflict in them only when one of them rendered: by `sync.py sync`, a push, or tools from before.)
+- A session's `manifest.json` that both lines wrote is merged by `regenerate` as a union (the later snapshot, both
+  lines' commits, every log still referred to). It leaves a manifest in conflict only when the sides really
+  disagree about one log, and says which file: then `python3 llm-dlc/tools/sync.py sync SESSION` where the
+  session's transcript is, never an edit by hand.
+- A session that commits from a workspace other than the one it was started in needs nothing special: `sync.py
+  commit` includes the session that runs it wherever its transcript is. Don't name it with `sync.py sync SESSION`
+  to get its trace line: a named sync renders every other session too.
 - A session's own `metrics.json` or `summary.md` left conflicted by a merge is settled the same way, by rendering:
   `python3 llm-dlc/tools/sync.py sync SESSION`, never by hand. The files are functions of the session's log and
   manifest. It is to be expected once, when a line whose tools still write the per-call tables into

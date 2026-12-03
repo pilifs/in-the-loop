@@ -1255,6 +1255,52 @@ class Incremental(SyncFixture):
                 self.assertLessEqual(wanted, {x[0] for x in state["commits"]}, sid)
 
 
+class RunningSession(SyncFixture):
+    """A commit includes the session that makes it, wherever its client keeps the transcript."""
+
+    def test_the_running_session_is_synced_from_another_workspaces_folder_and_no_other_session_is_touched(self):
+        self.synced()  # the checkout's own two, rendered
+        home = Path(self.tmp.name) / "home"
+        elsewhere = home / ".claude" / "projects" / "-made-up-other-workspace"
+        elsewhere.mkdir(parents=True)
+        src, self.src = self.src, elsewhere
+        self.grow("s9", 2)  # a session started in another workspace, which now commits from this one
+        self.src = src
+        as_it_was = {p: p.read_bytes() for p in sorted(sync.TRACES.rglob("*")) if p.is_file()}
+        with mock.patch.dict(sync.os.environ, {"HOME": str(home), "CODEX_HOME": str(home / ".codex"), "CLAUDE_CODE_SESSION_ID": "s9"}), \
+                mock.patch.object(sync, "process", wraps=sync.process) as process:
+            sync.cmd_sync([], render=False)  # as `sync.py commit` syncs
+            self.assertEqual([c.args[0] for c in process.call_args_list], [elsewhere / "s9.jsonl"])
+            self.assertTrue(process.call_args.kwargs["current"], "the running session: @ is its working copy")
+            self.assertEqual(sync.load_manifest("s9")["stats"]["turns"], 2)
+            for path, data in as_it_was.items():  # no other session's manifest, summary or metrics was written again
+                self.assertEqual(path.read_bytes(), data, path)
+            process.reset_mock()
+            sync.cmd_sync([], render=False)
+            self.assertEqual(process.call_args_list, [], "unchanged since: not synced again")
+        with mock.patch.dict(sync.os.environ, {"HOME": str(home), "CODEX_HOME": str(home / ".codex"), "CLAUDE_CODE_SESSION_ID": "s1"}):
+            self.assertIsNone(sync.running_transcript("s1", sync.session_transcripts()), "one of the checkout's own: once")
+            self.assertIsNone(sync.running_transcript("no-such-session", []), "no transcript on this machine")
+            self.assertIsNone(sync.running_transcript(None, []))
+
+
+class PolicyVersion(SyncFixture):
+    """A manifest records the rules' version its log was made under, and a bump that changes no log rewrites none."""
+
+    def test_a_bump_of_the_redaction_policy_rewrites_only_the_manifest_of_a_log_it_changed(self):
+        self.synced()
+        as_it_was = {sid: sync.manifest_path(sid).read_bytes() for sid in ("s1", "s2")}
+        made_under = sync.load_manifest("s1")["redaction_policy"]
+        with mock.patch.object(sync, "REDACTION_POLICY", made_under + 1):
+            processed, _ = self.synced("--all")  # as the first commit after the bump syncs every session
+            self.assertEqual(processed, ["s1", "s2"])
+            self.assertEqual({sid: sync.manifest_path(sid).read_bytes() for sid in ("s1", "s2")}, as_it_was)
+            self.grow("s1", 1)  # a log made under the new rules says so
+            self.synced()
+            self.assertEqual((sync.load_manifest("s1")["redaction_policy"], sync.load_manifest("s2")["redaction_policy"]),
+                             (made_under + 1, made_under))
+
+
 class Rendering(SyncFixture):
     """An ordinary commit's sync writes a session's manifest and leaves what is generated from it for the next
     rendering; `check` compares the generated files only when it is asked to."""

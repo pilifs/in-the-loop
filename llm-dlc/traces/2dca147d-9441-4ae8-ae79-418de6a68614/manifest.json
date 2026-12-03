@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "2dca147d-9441-4ae8-ae79-418de6a68614",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md. This capability is critical to remove a major process bottleneck that will enable us to accelerate future product",
   "client": {
@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-02T19:26:14.933Z",
-  "duration_seconds": 26444,
+  "ended": "2026-12-03T03:30:20.346Z",
+  "duration_seconds": 55489,
   "stats": {
-    "turns": 25,
-    "api_calls": 782,
-    "tool_calls": 841,
-    "tool_errors": 8,
+    "turns": 26,
+    "api_calls": 869,
+    "tool_calls": 939,
+    "tool_errors": 10,
     "compactions": 5,
     "peak_context_tokens": 566922,
     "usage": {
-      "input_tokens": 1580,
-      "output_tokens": 1244001,
-      "cache_read_input_tokens": 258866675,
-      "cache_creation_input_tokens": 2698490
+      "input_tokens": 1754,
+      "output_tokens": 1320787,
+      "cache_read_input_tokens": 284652656,
+      "cache_creation_input_tokens": 3109554
     }
   },
   "tools": {
-    "Bash": 694,
-    "Read": 92,
-    "Write": 27,
+    "Bash": 771,
+    "Read": 112,
+    "Write": 28,
     "Edit": 16,
     "Agent": 7,
     "ToolSearch": 3,
@@ -72,6 +72,7 @@
     "~/.cache/in-the-loop/promotion-design/patch_rehearsal_withheld.py",
     "~/.cache/in-the-loop/promotion-design/patch_unblocked_cut.py",
     "~/.cache/in-the-loop/promotion-design/patch_watermark.py",
+    "~/.cache/in-the-loop/workflow-integrity/commit-1.sh",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/promotion-design-run.md"
   ],
   "context_windows": [
@@ -148,24 +149,24 @@
     {
       "index": 5,
       "started": "2026-12-02T19:23:05.991Z",
-      "ended": "2026-12-02T19:26:14.933Z",
-      "turns": 4,
-      "api_calls": 10,
+      "ended": "2026-12-03T03:30:20.346Z",
+      "turns": 5,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 20,
-        "output_tokens": 16316,
-        "cache_read_input_tokens": 876787,
-        "cache_creation_input_tokens": 109489
+        "input_tokens": 194,
+        "output_tokens": 93102,
+        "cache_read_input_tokens": 26662768,
+        "cache_creation_input_tokens": 520553
       },
-      "peak_context_tokens": 124727
+      "peak_context_tokens": 422903
     }
   ],
   "log": {
-    "sha256": "bafcd907a260ebb84fc396d0cf735c99dcddb8c09e89bbffd53e1c77e2b0d9a1",
-    "bytes": 22090727,
-    "lines": 8034,
-    "gzip_bytes": 3839617,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/bafcd907a260ebb84fc396d0cf735c99dcddb8c09e89bbffd53e1c77e2b0d9a1.jsonl.gz"
+    "sha256": "5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363",
+    "bytes": 24266542,
+    "lines": 8850,
+    "gzip_bytes": 4180657,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363.jsonl.gz"
   },
   "subagents": [
     {
@@ -550,6 +551,14 @@
       "summary": "Pin Tika #3543 beside the ten replayed intake pairs for the classification brief (verification pending)",
       "body": "The setup phase of llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief.md uses the request of the 30 November intake, whose ten pairs the brief replays and whose 18 task receipts still match, and adds Tika #3543 at the landed pair 339693b6 -> 5992a150 as an eleventh case. Pin job 20261201-170000-java-pr-intake-2026-pin-c331d241 (batch java-pr-intake-2026-11-30-pin) clones github.com/apache/tika into a new mirror and re-pins the batch. Judgments J20-J26 record what is reused and why; checked with setup.py check, which plans all 18 existing tasks to existing receipts.",
       "log_sha256": "bafcd907a260ebb84fc396d0cf735c99dcddb8c09e89bbffd53e1c77e2b0d9a1"
+    },
+    {
+      "change_id": "otvzxyzqssturoxmrlnptmzmosxrrrpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind a commit to the session that makes it, wherever its transcript is",
+      "body": "Section 1 of llm-dlc/loops/in-the-loop-workflow-integrity-brief.md, four gaps in how a commit is tied to its session, each with a test that fails on the code before.\n\nA commit from a second workspace carried no trace line of the session making it: a sync read only the checkout's own project folder, so a session started in one workspace and committing from another (the advisor's, 2026-12-02) left commits without its line, and check said nothing. sync.py commit now syncs the running session (CLAUDE_CODE_SESSION_ID or CODEX_THREAD_ID) from wherever its transcript is on the machine, writes that session's manifest alone, and renders no other session. The command and the commit hook record which session made which change (commits-made.jsonl in the state folder the workspaces share), and check warns of a change of the line that a session is on record as having made and that carries no line of it, with the command that stamps it; once a checkpoint has published the change it is a note.\n\nOne session's manifest written from two workspaces conflicted at every landing. sync.py regenerate now merges it as a union (trace_publication.union): what is derived from the log is the later snapshot's, the commits are both sides', the logs are every one the result still refers to, and a withdrawal on either side stands. Only a real disagreement about one log is left in conflict.\n\nA log missing locally was an error until someone ran adopt-logs. check, and so the check after a commit, now asks the private archive by the digest, then the other workspaces, then the store (the places adopt-logs asks, factored out as LogSources) before it calls a log neither stored nor uploaded, and notes where it took it from.\n\nA bump of the redaction policy rewrote every manifest inside the next feature commit (455 of them on 2026-12-02). A manifest now keeps the version its current log was made under while that log is unchanged, so a bump that changes no log rewrites no manifest.\n\nVerified: seven new tests (test_performance.py RunningSession and PolicyVersion; test_workspaces.py ManifestUnion, the union at a real jj merge, the check that takes a sealed log from the archive, the warning for a recorded commit without its line). The tests chosen from the change passed, 40 of 40 files (test_costs.py run --changed). The specification, ARCHITECTURE.md and the operating notes say the same.",
+      "log_sha256": "5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363"
     }
   ],
   "logs": {
@@ -605,6 +614,12 @@
       "bytes": 19204668,
       "lines": 7113,
       "gzip_bytes": 3320645,
+      "url": null
+    },
+    "5874c6bc20db67fc55d5a21364f09d035862b6afb683b70c64a5599b463a1363": {
+      "bytes": 24266542,
+      "lines": 8850,
+      "gzip_bytes": 4180657,
       "url": null
     },
     "60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627": {
