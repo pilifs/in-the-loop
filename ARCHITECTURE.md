@@ -146,6 +146,8 @@ The native checker can follow a cold application initializer through a non-initi
 
 A cold-target reassessment compares each new frozen target key, original artifact, caller, control and bound with its earlier receipt. The publisher checks the newly executed operation against its independently observed JVM and the checker’s statement. A paired conclusion requires both strict side receipts under the registered relation. The original assessment keeps its earlier verdict. [Cold-target qualification](llm-dlc/tools/project_cold_qualification.py)
 
+For a registered finite protocol, TLC owns the model verdict. The project publisher checks the collector’s original model, configuration, tool, completion record and state dump. It can bind specific reachable-state values to ordinary JVM observations on the pinned revisions. The submission rollup records the model verdict with zero implementation sides. [Protocol qualification](llm-dlc/tools/project_protocol.py)
+
 The test-cost writer projects the source tree, the frozen historical measurements and exact tier decisions, and the immutable test attempts under `verification/test-costs/`. A Proof Workflow workspace named `proof-line-…` writes its working projection under `verification/.state/`. The landing writer refreshes the public `lib/tests/costs.json` after integrating source edits. Both the Rust and Python tier readers accept the workspace projection. [Test costs](lib/README.md#tests)
 
 | Question | First record to read |

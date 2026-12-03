@@ -244,6 +244,22 @@ def render(review):
         lines.append(f"| {row['subject']} | {row['consumer']} | {row['method']} |")
     if review.get("changedExecutableMethods",{}).get("basis") == "complete pinned source difference":
         lines += ["", "The complete source difference has zero executable method edits. [Pinned blobs](routing.json)"]
+    if model := review.get("protocolModel"):
+        lines += ["", f"**Bounded protocol model — {model['status']}.** {model['statement']}", "", model["domain"], "",
+                  model["limitation"], "", f"[Model registration]({model['registration']})"]
+        if model.get("status") == "established":
+            lines += ["", f"TLC checked {len(model['invariants'])} invariants across {model['distinct']} distinct states "
+                      f"and reached all {len(model['stateChecks'])} registered controls. "
+                      f"[TLC output]({model['output']}) · [Complete state dump]({model['states']})"]
+        elif model.get("firstOperation"):
+            lines += ["", "First stop — " + model["firstOperation"]]
+        if agreement := model.get("originalReadbacks"):
+            lines += ["", f"Original JVM comparison — {agreement['status']}. {agreement['scope']} "
+                      f"[Registered projection]({agreement['registration']})"]
+            if agreement.get("receipt"):
+                lines.append(f"[Original JVM readbacks]({agreement['receipt']})")
+            if agreement.get("firstOperation"):
+                lines.append("First stop — " + agreement["firstOperation"])
     if inspection := review.get("bytecodeInspection"):
         lines += ["", f"**{inspection['method'].capitalize()} — {inspection['status']}.** {inspection['statement']}",
                   "", inspection["domain"], "", f"Independent control — {inspection['control']['statement']}"]
@@ -444,6 +460,12 @@ def subject_evidence(directory, routing, review):
         add(subject, {"kind": "inspection", "id": check["id"], "method": check["method"], "verdict": check["status"],
                       "sides": check["sides"], "registration": check["registration"],
                       "receipts": [check["receipt"]] if check.get("receipt") else []})
+    if model := review.get("protocolModel"):
+        registration = within(directory, model["registration"])
+        bound = registration.is_file() and digest(registration.read_bytes()) == model.get("registrationSha256")
+        add(model["subjectId"] if bound else None, {"kind": "protocol model", "id": model["id"], "method": model["method"],
+                                                    "verdict": model["status"], "implementationSides": [], "registration": model["registration"],
+                                                    "receipts": [model["receipt"]] if model.get("receipt") else []})
     return index
 
 
@@ -452,6 +474,7 @@ def rollup(root, members):
     positions, questions, previous, jobs = [], {}, {}, {}
     inspections, inspection_jobs = {}, {}
     linked, linked_jobs = {}, {}
+    protocols, protocol_jobs = {}, {}
     selected_generations = {}
     for index, member in enumerate(members, 1):
         if member["position"] != index:
@@ -476,6 +499,12 @@ def rollup(root, members):
         for attempt in report.get("attempts", []):
             jobs[attempt["job"]] = attempt.get("status",attempt.get("state","unknown"))
         order = (pair.get("submittedAt",""), member["case"])
+        if model := report.get("protocolModel"):
+            key = (pair["url"], pair["before"], pair["after"], model["id"], model["domain"])
+            if key not in protocols or order >= protocols[key][0]:
+                protocols[key] = (order, {"case": member["case"], **model})
+            for attempt in model["attempts"]:
+                protocol_jobs[attempt["job"]] = attempt
         for caller in report.get("linkedCallers", []):
             for attempt in caller["attempts"]:
                 linked_jobs[attempt["job"]] = attempt
@@ -524,6 +553,10 @@ def rollup(root, members):
         counts = Counter(side for check in conditional if check["status"] == "established" and check.get("targetReceipt")
                          and check.get("capture") and check.get("subject") == "shipped-runtime" for side in check["sides"])
         linked_summary["strictProductProofsAfterObservedStartup"] = {s: counts[s] for s in ("parent", "fix", "paired")}
+    if protocols:
+        rows = [model for _, model in protocols.values()]
+        linked_summary.update(protocolModels=rows, protocolModelVerdicts=dict(Counter(m["status"] for m in rows)),
+                              protocolModelJobs=list(protocol_jobs.values()))
     nonruntime = {"documentation", "ci-build", "repository-test", "published-test-tooling"}
     scoped_out = sum(row["route"] in ("scope", "focused") and bool(row["subjects"]) and set(row["subjects"]) <= nonruntime
                      for row in positions)

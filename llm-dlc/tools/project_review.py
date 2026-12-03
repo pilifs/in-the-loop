@@ -251,6 +251,8 @@ def collect(root, pair, view):
         from project_observations import attach, attach_inspection
         attach(root, pair, reviewed, view)
         attach_inspection(root, pair, reviewed, view)
+        from project_protocol import attach as attach_protocol
+        attach_protocol(root, pair, reviewed, view)
         return reviewed
     if routing and routing["decision"] == "scope":
         if handoff != project_routing.source_handoff(directory, pair):
@@ -719,6 +721,7 @@ def publish_current(root, pair, view):
         if prior.get("planSha256") == review["planSha256"] and prior.get("assessment") == review["assessment"]:
             def attempts(report):
                 return (report.get("attempts", []) + report.get("bytecodeInspection", {}).get("attempts", [])
+                        + report.get("protocolModel", {}).get("attempts", [])
                         + [a for group in report.get("linkedCallers", []) for a in group["attempts"]])
             current = {a["job"]: a.get("receiptSha256") for a in attempts(review)}
             if any(a.get("receiptSha256") and current.get(a["job"]) != a["receiptSha256"] for a in attempts(prior)):
