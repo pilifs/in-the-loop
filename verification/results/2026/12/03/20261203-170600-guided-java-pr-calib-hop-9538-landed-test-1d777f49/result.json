@@ -1,0 +1,702 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49",
+  "title": "hop-9538: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m55s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49.json",
+    "sha256": "f2eeb97795d71205e24bb11c8490ce877bae1cbfab66abc636cd72dd0b738ed1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49",
+      "title": "hop-9538: landed-tests on the prepared inputs",
+      "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "guided-java-pr-calibration-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "hop-9538",
+      "batch": {
+        "id": "guided-java-pr-calibration-10",
+        "row": "hop-9538-landed-tests",
+        "work": "1d777f49307e0b5cb13a428b9bd912c06f41bb262a307617ed0bb921625a6bef"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T17:06:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json fix verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json parent verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json transplant verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "65502696602b4d1bef014ccc8b8ec450293b06aa",
+  "startedAt": "2026-12-03T18:38:59+00:00",
+  "finishedAt": "2026-12-03T18:43:06+00:00",
+  "wallSeconds": 247.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4163825,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "493c83fb7f18157a06e5d24103a8e1556d93afa1",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1861136384,
+    "wallSeconds": 235.6,
+    "cpuSeconds": 150.1,
+    "memoryOfEstimate": 0.43,
+    "durationOfEstimate": 0.13
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json fix verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 82.282,
+      "cpuSeconds": 55.871,
+      "cpuThrottledSeconds": 11.35,
+      "peakMemoryBytes": 1861136384,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 574,
+        "bytes": 200939,
+        "sha256": "9b92ca876cda90320d822097efdf426f21d5c90790c8dae0d2e5b68abfc9667e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-fix-5odcypg8/tree/core/target/sur",
+        "[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider",
+        "[INFO] ",
+        "[INFO] -------------------------------------------------------",
+        "[INFO]  T E S T S",
+        "[INFO] -------------------------------------------------------",
+        "NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-fix-5odcypg8/itl-prelo",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ hop-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-fix-5odcypg8/tree/core/target/hop-core-2.21.0-",
+        "[INFO] ",
+        "[INFO] --- assembly:3.8.0:single (assembly_package) @ hop-core ---",
+        "[INFO] Building zip: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-fix-5odcypg8/tree/core/target/hop-core-2.21.0-",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ hop-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-fix-5odcypg8/tree/core/target/hop-core-2.21.0-",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ hop-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-fix-5odcypg8/tree/core/target/itl-runt",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Hop Orchestration Platform 2.21.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Hop Orchestration Platform ......................... SUCCESS [ 10.789 s]",
+        "[INFO] Hop Libraries ...................................... SUCCESS [  0.238 s]",
+        "[INFO] Hop Core ........................................... SUCCESS [ 20.059 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:13 min",
+        "[INFO] Finished at: 2026-12-03T18:40:31Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"hop-9538\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.15.jar\", \"sha256\": \"9744e23dfbed9ca95f576fdd699409b76dc975a93a332022aeda6de0daf0c5b5\"}], \"asked\": true, \"jvms\": 2}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id fr",
+        "binding control on hop-core-2.21.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/hop/core/row/value/ValueMetaBase$TrimTypeCodeConverter.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.hop.core.row.ValueMetaBaseCompatibilityTest"
+          ],
+          "executed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json parent verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 78.991,
+      "cpuSeconds": 50.265,
+      "cpuThrottledSeconds": 11.186,
+      "peakMemoryBytes": 1761361920,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 546,
+        "bytes": 197649,
+        "sha256": "a297857aab32a61078cb5bca2ceae3a0c78072376e5a3e329f63576e4442fbc8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-parent-tzhtm7qw/tree/core/src/test/java/org/apache/hop/co",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-parent-tzhtm7qw/tree/core/src/test/java/org/apache/hop/ju",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-parent-tzhtm7qw/tree/core/src/test/java/org/apache/hop/me",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-parent-tzhtm7qw/tree/core/src/test/java/org/apache/hop/me",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-parent-tzhtm7qw/tree/core/src/test/java/org/apache/hop/me",
+        "[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-parent-tzhtm7qw/tree/core/src/test/java/org/apache/hop/me",
+        "[INFO] ",
+        "[INFO] --- surefire:3.5.5:test (default-test) @ hop-core ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- surefire:3.5.5:test (ui-test) @ hop-core ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ hop-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-parent-tzhtm7qw/tree/core/target/hop-core-2.21",
+        "[INFO] ",
+        "[INFO] --- assembly:3.8.0:single (assembly_package) @ hop-core ---",
+        "[INFO] Building zip: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-parent-tzhtm7qw/tree/core/target/hop-core-2.21",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ hop-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-parent-tzhtm7qw/tree/core/target/hop-core-2.21",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ hop-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-parent-tzhtm7qw/tree/core/target/itl-r",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Hop Orchestration Platform 2.21.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Hop Orchestration Platform ......................... SUCCESS [ 10.559 s]",
+        "[INFO] Hop Libraries ...................................... SUCCESS [  0.219 s]",
+        "[INFO] Hop Core ........................................... SUCCESS [ 17.651 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:10 min",
+        "[INFO] Finished at: 2026-12-03T18:41:50Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"hop-9538\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {",
+        "binding control on hop-core-2.21.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/hop/core/row/value/ValueMetaBase$TrimTypeCodeConverter.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/hop-9538.json transplant verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 74.376,
+      "cpuSeconds": 43.92,
+      "cpuThrottledSeconds": 8.159,
+      "peakMemoryBytes": 1482059776,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 599,
+        "bytes": 204328,
+        "sha256": "7c99d1740012175b9a386c336369171c7899ec918cf9f3a94e41996f0e79a006",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/work/verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/.build-hop-9538-transplant-73jb7xkk/tree/core/src/test/java/org/apache/hop/core/row",
+        "",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1373)",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:734)",
+        "    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:215)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[ERROR] ",
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "[ERROR] ",
+        "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+        "[ERROR] ",
+        "[ERROR] After correcting the problems, you can resume the build with the command",
+        "[ERROR]   mvn <args> -rf :hop-core",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"hop-9538\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 798,
+      "sha256": "85674a5d4d16b40daf1995dabdd29a930c756db42f561a5dddc412f9da70c5f3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 148512,
+      "sha256": "cc109ae27bcc6932de0c0a8c7d1cc128e64817aca383787a7659044e1e8a0e9f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 820,
+      "sha256": "4a046c7eb6f2edef5bb0aa8b3baab986b2aed6f85f24c628260cec289cd6d7e1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 148515,
+      "sha256": "691c3ab655836405c40ca35fd28d5dbabc40d372994851fb756e5a25b7032288",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 662,
+      "sha256": "26dcfb330bc549f6f0908f27e5bd178fe0b21963fca4dd4c3127e23a013107fa",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T18:44:11+00:00",
+    "applied": [
+      "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "808e54d8db94eef90c800b1ed87aa6b6ba22b36db1c9404ddb586f94367f0a0e",
+    "disk": {
+      "resultBytes": 962560,
+      "retainedBytes": 37388288
+    }
+  },
+  "attempt": {
+    "id": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49.001.578553",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "ef46eaec51289f6cd8f5141e9d908e43ebb442b1315d448f60ff79a21c0ea7fc",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/readiness/ef46eaec51289f6c",
+      "env": "GJC10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/readiness/ef46eaec51289f6c/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/readiness/ef46eaec51289f6c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49/001-578553/readiness/ef46eaec51289f6c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "8aac8c128d9e5e6d2f10befc77767645b6e2a12002ba714f2a5acd91a4e935f6",
+      "receiptAt": "2026-12-03T18:38:45+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/hop.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-173555-resolve-ef46eaec5128-hop-9538-build-the",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 11.1,
+  "declared": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49.001.578553"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49.001.578553"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49.001.578553"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49.001.578553"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/hop-9538/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-hop-9538-landed-test-1d777f49.001.578553"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 5579.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 247.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 235.6,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 150.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 235.7
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T184306Z-9574935219f1df07",
+      "outputs": "20261203T184306Z-99413921bb53b1cc",
+      "diff": "20261203T184307Z-031429d5d15f7d55"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 803526107136,
+    "peakBytes": 3248451584,
+    "endBytes": 2729197568,
+    "retainedBytes": 37351424,
+    "samples": 17,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
