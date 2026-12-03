@@ -1,0 +1,702 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c",
+  "title": "arrow-java-1459: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 7m10s, peak 1.5 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c.json",
+    "sha256": "e2999e1c279fde42ed7979963731e58c96534189bab97d3ec4c72915f1c87325",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c",
+      "title": "arrow-java-1459: landed-tests on the prepared inputs",
+      "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "guided-java-pr-calibration-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "arrow-java-1459",
+      "batch": {
+        "id": "guided-java-pr-calibration-10",
+        "row": "arrow-java-1459-landed-tests",
+        "work": "2de0db3c9e420fdd2bbb8ba0e24f4212ee53321489199356e1ffb4d26053aa23"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T17:06:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json fix verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json parent verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json transplant verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "65502696602b4d1bef014ccc8b8ec450293b06aa",
+  "startedAt": "2026-12-03T18:29:35+00:00",
+  "finishedAt": "2026-12-03T18:37:04+00:00",
+  "wallSeconds": 449.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4163825,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "493c83fb7f18157a06e5d24103a8e1556d93afa1",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1655566336,
+    "wallSeconds": 430.7,
+    "cpuSeconds": 678.0,
+    "memoryOfEstimate": 0.39,
+    "durationOfEstimate": 0.24
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json fix verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 145.133,
+      "cpuSeconds": 228.956,
+      "cpuThrottledSeconds": 39.682,
+      "peakMemoryBytes": 1655566336,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 2984,
+        "bytes": 404298,
+        "sha256": "0d74ee933c18155f65633f2ef33563a344f440b4b565df72c457a1c3f1ff81b7",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)",
+        "    at com.gradle.maven.common.b.k.a (SourceFile:63)",
+        "    at com.gradle.maven.common.b.c.b (SourceFile:66)",
+        "    at com.gradle.maven.common.b.c.a (SourceFile:36)",
+        "    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:30)",
+        "    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:400)",
+        "    at com.gradle.maven.scan.extension.MvnBuildScanExtension.d (SourceFile:57)",
+        "    at com.gradle.maven.internal.a.lambda$onClose$8 (SourceFile:120)",
+        "    at com.gradle.maven.internal.a.a (SourceFile:141)",
+        "    at com.gradle.maven.internal.a.d (SourceFile:120)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:385)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:346)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:346)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:289)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:87)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1019)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"arrow-java-1459\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its",
+        "binding control on flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinder$BinderVisitor.class changed it is not bound",
+        "8 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.arrow.driver.jdbc.utils.AvaticaParameterBinderTest"
+          ],
+          "executed": 5,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json parent verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 142.651,
+      "cpuSeconds": 223.142,
+      "cpuThrottledSeconds": 39.205,
+      "peakMemoryBytes": 1587396608,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 2984,
+        "bytes": 405713,
+        "sha256": "c435fa6949ba97c84a9f0d79061de495ebc50e68b0bf9670e13d65d38eb51ca4",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)",
+        "    at com.gradle.maven.common.b.k.a (SourceFile:63)",
+        "    at com.gradle.maven.common.b.c.b (SourceFile:66)",
+        "    at com.gradle.maven.common.b.c.a (SourceFile:36)",
+        "    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:30)",
+        "    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:400)",
+        "    at com.gradle.maven.scan.extension.MvnBuildScanExtension.d (SourceFile:57)",
+        "    at com.gradle.maven.internal.a.lambda$onClose$8 (SourceFile:120)",
+        "    at com.gradle.maven.internal.a.a (SourceFile:141)",
+        "    at com.gradle.maven.internal.a.d (SourceFile:120)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:385)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:346)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:346)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:289)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:87)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1019)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"arrow-java-1459\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its",
+        "binding control on flight-sql-jdbc-core-20.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/arrow/driver/jdbc/utils/AvaticaParameterBinder$BinderVisitor.class changed it is not bound",
+        "8 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/arrow-java-1459.json transplant verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 142.88,
+      "cpuSeconds": 225.876,
+      "cpuThrottledSeconds": 40.884,
+      "peakMemoryBytes": 1624825856,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 2985,
+        "bytes": 404453,
+        "sha256": "36b95b0853f278fe8b0b611bae8a2ad728c188d6936fa03bd4c44205f9448013",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)",
+        "    at com.gradle.maven.common.b.k.a (SourceFile:63)",
+        "    at com.gradle.maven.common.b.c.b (SourceFile:66)",
+        "    at com.gradle.maven.common.b.c.a (SourceFile:36)",
+        "    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:30)",
+        "    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:400)",
+        "    at com.gradle.maven.scan.extension.MvnBuildScanExtension.d (SourceFile:57)",
+        "    at com.gradle.maven.internal.a.lambda$onClose$8 (SourceFile:120)",
+        "    at com.gradle.maven.internal.a.a (SourceFile:141)",
+        "    at com.gradle.maven.internal.a.d (SourceFile:120)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:385)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:346)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:346)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:289)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:87)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1019)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"arrow-java-1459\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1110,
+      "sha256": "1c98e58d8cd13a3cde06da96d01775ca6ee1f9176cf689a40eb09f858cd4d3b3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 264566,
+      "sha256": "c7694c0fa2c0991dca96a9cd4c7b197ecd36e0cc4262663f78b8782dcfc1cc5b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1156,
+      "sha256": "ddfc18eae55e94e770a475e5fe316c3299ee134ae1f96b4f98c704083bc1bdf5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 264569,
+      "sha256": "91072f8b1d621623b31daa56b6c5734748469ca64e6c675364fe560a09a4893d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 995,
+      "sha256": "50400999e0a07893fb7c8057f2e28410dcc9ece3ec121da632e2f5987bf01dde",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T18:37:44+00:00",
+    "applied": [
+      "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "007f2b7291128562167f34d830b10bfb55d6b7c500472b4dd975bad33e107a03",
+    "disk": {
+      "resultBytes": 1802240,
+      "retainedBytes": 34942976
+    }
+  },
+  "attempt": {
+    "id": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c.001.0064cf",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/001-0064cf",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d509b39b1f85711ebe20efcb959a8b01878140945f746d435854064cd48bcb22",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/001-0064cf/readiness/d509b39b1f85711e",
+      "env": "GJC10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/001-0064cf/readiness/d509b39b1f85711e/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/001-0064cf/readiness/d509b39b1f85711e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c/001-0064cf/readiness/d509b39b1f85711e/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "3bc1bdaa7dfda2c5fa28a05bdddda9972725f425c6916edf07c42ba8359a7e39",
+      "receiptAt": "2026-12-03T18:29:09+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/arrow-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-173555-resolve-d509b39b1f85-arrow-java-1459-bui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.2,
+  "declared": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c.001.0064cf"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c.001.0064cf"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c.001.0064cf"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c.001.0064cf"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/arrow-java-1459/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-arrow-java-1459-land-2de0db3c.001.0064cf"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 5015.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 449.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 430.7,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 678.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 430.7
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T183704Z-466334d46fc83a44",
+      "outputs": "20261203T183704Z-502636cea6e01bb2",
+      "diff": "20261203T183704Z-5298843569986e7f"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 803380449280,
+    "peakBytes": 3115606016,
+    "endBytes": 2727112704,
+    "retainedBytes": 34910208,
+    "samples": 29,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
