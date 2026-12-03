@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T23:00:06.251Z",
-  "duration_seconds": 125675,
+  "ended": "2026-12-03T23:09:39.534Z",
+  "duration_seconds": 126248,
   "stats": {
-    "turns": 89,
-    "api_calls": 2017,
-    "tool_calls": 2132,
+    "turns": 91,
+    "api_calls": 2025,
+    "tool_calls": 2139,
     "tool_errors": 28,
     "compactions": 14,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 4130,
-      "output_tokens": 2863961,
-      "cache_read_input_tokens": 639172967,
-      "cache_creation_input_tokens": 7059518
+      "input_tokens": 4150,
+      "output_tokens": 2867948,
+      "cache_read_input_tokens": 643330162,
+      "cache_creation_input_tokens": 7066470
     }
   },
   "tools": {
-    "Bash": 1817,
+    "Bash": 1824,
     "Read": 173,
     "Write": 75,
     "Edit": 30,
@@ -327,24 +327,24 @@
     {
       "index": 14,
       "started": "2026-12-03T16:59:19.341Z",
-      "ended": "2026-12-03T23:00:06.251Z",
-      "turns": 10,
-      "api_calls": 130,
+      "ended": "2026-12-03T23:09:39.534Z",
+      "turns": 12,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 272,
-        "output_tokens": 205639,
-        "cache_read_input_tokens": 43942989,
-        "cache_creation_input_tokens": 560918
+        "input_tokens": 292,
+        "output_tokens": 209626,
+        "cache_read_input_tokens": 48100184,
+        "cache_creation_input_tokens": 567870
       },
-      "peak_context_tokens": 516851
+      "peak_context_tokens": 523803
     }
   ],
   "log": {
-    "sha256": "006cf92b73b5676a565cc849fe540d82d4f5cad6337113b1769f63932930eb15",
-    "bytes": 58246749,
-    "lines": 21348,
-    "gzip_bytes": 10224988,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/006cf92b73b5676a565cc849fe540d82d4f5cad6337113b1769f63932930eb15.jsonl.gz"
+    "sha256": "38ec1595cabbe9f0b3bdaba1a164e38a5d6be94e26bf3bfa02787082bffccc87",
+    "bytes": 58352278,
+    "lines": 21448,
+    "gzip_bytes": 10237982,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/38ec1595cabbe9f0b3bdaba1a164e38a5d6be94e26bf3bfa02787082bffccc87.jsonl.gz"
   },
   "subagents": [
     {
@@ -948,24 +948,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 154,
-        "tool_calls": 157,
+        "api_calls": 183,
+        "tool_calls": 186,
         "tool_errors": 1,
         "compactions": 0,
-        "peak_context_tokens": 460439,
+        "peak_context_tokens": 506925,
         "usage": {
-          "input_tokens": 310,
-          "output_tokens": 191224,
-          "cache_read_input_tokens": 44107178,
-          "cache_creation_input_tokens": 367012
+          "input_tokens": 368,
+          "output_tokens": 225988,
+          "cache_read_input_tokens": 58218713,
+          "cache_creation_input_tokens": 413498
         }
       },
       "log": {
-        "sha256": "b51fab26948f82f17f21d7ed4d8b744d0d5e34db8322a3d6a4013195e7c9b95b",
-        "bytes": 1639156,
-        "lines": 456,
-        "gzip_bytes": 254887,
-        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/b51fab26948f82f17f21d7ed4d8b744d0d5e34db8322a3d6a4013195e7c9b95b.jsonl.gz"
+        "sha256": "906d23825995d4d36e9d965fe7d8abbb52530d5b1a32751565d5dd1b4a03a3e1",
+        "bytes": 1907489,
+        "lines": 540,
+        "gzip_bytes": 289936,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/906d23825995d4d36e9d965fe7d8abbb52530d5b1a32751565d5dd1b4a03a3e1.jsonl.gz"
       }
     }
   ],
@@ -1409,6 +1409,22 @@
       "summary": "Ask for the proof-campaign replays' pins (verification pending)",
       "body": "The acceptance replays of the brief in-the-loop-proof-campaign-fast-follow that need real builds start here: a setup, verification/setups/proof-campaign-replays, of three cases guided-java-pr-calibration-10 could only set up by turning something off, or not at all. Gradle #39630: the same two tasks, from a profile that no longer turns dependency verification off and names the Ivy repository of its nightly baseline. gRPC #13083: from a profile that no longer edits settings.gradle and names r8's repository. Jackson Dataformats Binary #905: with rebuild rows for jackson-bom, jackson-core and jackson-databind at 3.4.0-SNAPSHOT on their branch 3.x, the inputs that setup found gone from every repository.\n\nJob 20261203-224500-proof-campaign-repla-pin-7ce32fb5 (batch proof-campaign-replays-pin) pins the six revisions and the tools, fetches the three Jackson repositories' branch 3.x (github.com/FasterXML, a source this machine allows) and chooses each rebuild's revision by the rule. The lock and the tasks follow once it has run. Nothing was fetched, cloned or built inline; setup.py check and expand wrote the request and the specs.",
       "log_sha256": "006cf92b73b5676a565cc849fe540d82d4f5cad6337113b1769f63932930eb15"
+    },
+    {
+      "change_id": "vzynxqywmtootqttnxttqtqyvwsvnsns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "38ec1595cabbe9f0b3bdaba1a164e38a5d6be94e26bf3bfa02787082bffccc87"
+    },
+    {
+      "change_id": "smnqmxkntlmtkmkwymyzxmwsvlywsnxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the replays' inputs and ask for their three tasks (verification pending)",
+      "body": "The pin job 20261203-224500-proof-campaign-repla-pin-7ce32fb5 passed, and the input lock of verification/setups/proof-campaign-replays is composed from what it wrote: 21 entries, pinned, no problem. For Jackson Dataformats Binary #905 it brought branch 3.x of jackson-bom, jackson-core and jackson-databind up to date in this machine's mirrors and chose each rebuild's revision by the one rule, at the commit time of the case's fix (2026-11-30T02:01:10Z), each stating 3.4.0-SNAPSHOT with no commit passed over: jackson-bom 5a9cbc103e9c (committed 2026-11-24T21:30:30Z), jackson-core f4922d00649a (2026-11-30T01:34:19Z), jackson-databind de3cb9eb66e9 (2026-11-29T20:45:50Z). None of the three commits is signed, which the lock records.\n\nThree tasks are asked for (batch proof-campaign-replays). gradle-39630 landed-tests at builds, operation 9abbf4cc3b3b: the two architecture-test tasks with Gradle's own dependency verification on, its baseline from the Ivy repository at services.gradle.org; job 20261203-224500-proof-campaign-repla-gradle-39630-landed-e0b3f60b. grpc-java-13083 landed-tests at tests-run, operation 47858fbcef1b: settings.gradle as the pin has it, r8's repository named and nothing pinned yet, so its first receipt is expected withheld as unverifiable with the digests to pin; job 20261203-224500-proof-campaign-repla-grpc-java-13083-land-bbba41f5. jackson-dataformats-binary-905 rebuilt-inputs at builds, operation 35900996701d: the three inputs built in order and kept as one tree; job 20261203-224500-proof-campaign-repla-jackson-dataformats-bde50a52. The case's landed-tests task waits for that tree and is written by setup.py tasks once the receipt is ready.",
+      "log_sha256": "38ec1595cabbe9f0b3bdaba1a164e38a5d6be94e26bf3bfa02787082bffccc87"
     }
   ],
   "logs": {
@@ -1544,6 +1560,12 @@
       "gzip_bytes": 440791,
       "url": null
     },
+    "38ec1595cabbe9f0b3bdaba1a164e38a5d6be94e26bf3bfa02787082bffccc87": {
+      "bytes": 58352278,
+      "lines": 21448,
+      "gzip_bytes": 10237982,
+      "url": null
+    },
     "50dfb2b874e3e694c87b1b14e283ae50750255c9bde8dc03451b228976868f69": {
       "bytes": 50562943,
       "lines": 18040,
@@ -1652,6 +1674,12 @@
       "gzip_bytes": 2843996,
       "url": null
     },
+    "906d23825995d4d36e9d965fe7d8abbb52530d5b1a32751565d5dd1b4a03a3e1": {
+      "bytes": 1907489,
+      "lines": 540,
+      "gzip_bytes": 289936,
+      "url": null
+    },
     "91a47a419919ea28008007501350a2a4d59ef8bffd8ff2e63ea853f1b722c03d": {
       "bytes": 41638057,
       "lines": 14882,
@@ -1722,12 +1750,6 @@
       "bytes": 2569370,
       "lines": 472,
       "gzip_bytes": 614291,
-      "url": null
-    },
-    "b51fab26948f82f17f21d7ed4d8b744d0d5e34db8322a3d6a4013195e7c9b95b": {
-      "bytes": 1639156,
-      "lines": 456,
-      "gzip_bytes": 254887,
       "url": null
     },
     "b5b27e313666d1d8685361bb22cc1a6cbf45cc3dc178adddff64ded8a8d768c9": {

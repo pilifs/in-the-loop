@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-224500-proof-campaign-repla-gradle-39630-landed-e0b3f60b",
+  "title": "gradle-39630: landed-tests on the prepared inputs",
+  "description": "A task of the setup proof-campaign-replays (request verification/setups/proof-campaign-replays/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9abbf4cc3b3b53b80b16306cb270e414c3b3056c80e69cde56583ff6ff729a7c.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "proof-campaign-replays"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "gradle-39630",
+  "batch": {
+    "id": "proof-campaign-replays",
+    "row": "gradle-39630-landed-tests",
+    "work": "e0b3f60bf51d884706960c923ec31a77450cddc53be104f7ef0c35058227be73"
+  },
+  "submitted": {
+    "by": "the domain agent of in-the-loop-proof-campaign-fast-follow (Claude Fable 5.2)",
+    "at": "2026-12-03T22:45:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "9abbf4cc3b3b53b80b16306cb270e414c3b3056c80e69cde56583ff6ff729a7c"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "10G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json fix verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json parent verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-campaign-replays/cases/gradle-39630.json transplant verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-fix.json",
+    "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-fix.json",
+    "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-parent.json",
+    "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/artifacts-parent.json",
+    "verification/setups/proof-campaign-replays/out/gradle-39630/landed-tests/tests-transplant.json"
+  ]
+}
