@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T11:30:28.683Z",
-  "duration_seconds": 1533782,
+  "ended": "2026-12-03T11:38:01.279Z",
+  "duration_seconds": 1534235,
   "stats": {
-    "turns": 2553,
-    "api_calls": 10634,
-    "tool_calls": 9229,
+    "turns": 2555,
+    "api_calls": 10639,
+    "tool_calls": 9233,
     "tool_errors": 104,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 26602,
-      "output_tokens": 4177858,
-      "cache_read_input_tokens": 3544500491,
-      "cache_creation_input_tokens": 14426343
+      "input_tokens": 26616,
+      "output_tokens": 4179401,
+      "cache_read_input_tokens": 3546985489,
+      "cache_creation_input_tokens": 14432438
     }
   },
   "tools": {
-    "Bash": 8835,
+    "Bash": 8839,
     "SendMessage": 183,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-03T11:30:28.683Z",
-      "turns": 149,
-      "api_calls": 580,
+      "ended": "2026-12-03T11:38:01.279Z",
+      "turns": 151,
+      "api_calls": 585,
       "usage": {
-        "input_tokens": 1460,
-        "output_tokens": 164358,
-        "cache_read_input_tokens": 170619312,
-        "cache_creation_input_tokens": 466851
+        "input_tokens": 1474,
+        "output_tokens": 165901,
+        "cache_read_input_tokens": 173104310,
+        "cache_creation_input_tokens": 472946
       },
-      "peak_context_tokens": 494449
+      "peak_context_tokens": 500546
     }
   ],
   "log": {
-    "sha256": "afc1ab0f83acf1745841cafb676d415ecfeba5b6899391f855b58b20d48854da",
-    "bytes": 159807542,
-    "lines": 94980,
-    "gzip_bytes": 24536282,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/afc1ab0f83acf1745841cafb676d415ecfeba5b6899391f855b58b20d48854da.jsonl.gz"
+    "sha256": "3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1",
+    "bytes": 159936983,
+    "lines": 95036,
+    "gzip_bytes": 24561678,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -25567,43 +25567,51 @@
     },
     {
       "change_id": "vxyulplwloowvlvouwslslkxsrktrysk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bc6643f75db79a8cdd0d96abd0506628b50709b7",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-105835-resolve-readiness-cace8dac3e38-micronaut: passed: 1 passed step(s) in 15m14s, peak 11.9 GiB (estimated 45m00s, 12.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "8725151818efde763a479c969068b03ddafdad44533cb828505c5f6e9b10279b"
     },
     {
       "change_id": "slruummvkypokytxquzovolqlqvwlsrp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7fa5d32664f2758c4288352b85dd16dde8f9ea1e",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-093000-verification-intake-micronaut-core-14581-b5265a90: passed: 3 passed step(s) in 11m15s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "afacd23deb541bfc017b86c0a3fdb6e175fb55ba9e31259466eb467b00812ea5"
     },
     {
       "change_id": "rotqzsxxkztozpyvxuzpwkonuqzkoqlz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "598662a4f13c844038c483d1ed175593832fa0a8",
+      "immutable": true,
       "summary": "Record the watcher's fifth stop of the fast-follow-10 setup",
       "body": "D005: eight of nine cases were ready and Micronaut Core #14581's resolution was resubmitted from a commit holding its current case file; the watcher stopped the run to wait on it. The resolution passed at 11.9 GiB and the case's landed tests passed, so all nine buildable cases are ready.",
       "log_sha256": "afc1ab0f83acf1745841cafb676d415ecfeba5b6899391f855b58b20d48854da"
     },
     {
       "change_id": "vmrpuyslquwytznnklkltmzswzstwvpw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f884142f45604741e44632ffaf7fc7c7a4a5e07b",
+      "immutable": true,
       "summary": "Record Spring Boot and Caffeine ready, and ask again for Micronaut Core's resolution with the memory it needs (verification pending)",
       "body": "Of the fast-follow ten's three re-asked tasks, Spring Boot #52368 is ready at builds (receipt 97b9de7146fe; the five metadata jars kept at both pins) and Caffeine #2010 at tests-run (receipt 24eb54c71d47; 103 tests at each pin). Micronaut Core #14581's project-name setting worked, and its landed specs ran and passed at both pins, but resolution 20261203-101753-resolve-cace8dac3e38-micronaut-core-1458 was killed at its 9.0 GiB limit. The watcher's retry ran from 0789f59ebc37, which holds an older case spec, so it failed on :inject-java:test again. The resolution is asked again as 20261203-105835-resolve-readiness-cace8dac3e38-micronaut (4 CPUs, 12G estimate, 16G cap) from this commit, which holds the spec the operation describes.\n\nJudgments J17 (Spring Boot's builds level is enough), J18 (Caffeine's tests-run is enough) and J19 (the Micronaut resubmission and why) are recorded with setup.py judge, and the setup record is rewritten with setup.py record into the setup page (asked 9, ready 8, withheld 1). Verified by reading the receipts and the resolutions' build logs. No library code changed.",
       "log_sha256": "afc1ab0f83acf1745841cafb676d415ecfeba5b6899391f855b58b20d48854da"
     },
     {
       "change_id": "qkysvxppwwrkkvtkrxqkluylowxwlrwy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fe09f9ea8e1977485967f96587cec619c6080bf4",
+      "immutable": true,
       "summary": "Merge the single-agent run verification-intake-fast-follow-10-setup into the line",
       "body": "The single-agent run verification-intake-fast-follow-10-setup (session 06d957fc-057d-4595-85e2-44443f9ee727) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "afc1ab0f83acf1745841cafb676d415ecfeba5b6899391f855b58b20d48854da"
+    },
+    {
+      "change_id": "mrxtwynkznprqnntxmzzywtrulmxxlks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on verification-intake-fast-follow-10-setup",
+      "body": "The watcher's verdicts on the single-agent run verification-intake-fast-follow-10-setup (llm-dlc/decisions/single-verification-intake-fast-follow-10-setup.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1"
     }
   ],
   "logs": {
@@ -28118,6 +28126,12 @@
       "lines": 29401,
       "gzip_bytes": 9364139,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3f0dc3e4c10762b6ab93c22b90cff9054ac880ff1a7e8f7768f2aa57a7e7d29d.jsonl.gz"
+    },
+    "3f1d63c381720daf972e7afccdddd8e7cc7b6b0246e6182692356f5b966c11b1": {
+      "bytes": 159936983,
+      "lines": 95036,
+      "gzip_bytes": 24561678,
+      "url": null
     },
     "3f29c12bd353ccf3b743a553722ddd9c122904508c2e3a9cd0f5616131f538d0": {
       "bytes": 50975526,
