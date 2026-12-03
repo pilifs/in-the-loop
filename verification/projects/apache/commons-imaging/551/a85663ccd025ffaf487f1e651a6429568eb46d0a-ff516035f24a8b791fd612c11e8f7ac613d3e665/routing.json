@@ -1,0 +1,92 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-imaging/pull/551",
+  "revisions": {
+    "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+    "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+  },
+  "trees": {
+    "parent": "bfb155c2284cfa395eae36d725031b5de7abd63f",
+    "fix": "625fab1b918a77dc42facb0deda919de90630284"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-6228bf3b8855",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/imaging/common/Allocator.java",
+          "blob": "fe51c90c725ee367582c727d7f6f6233fdecd214",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-imaging",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "67fd5066a99aad1daf27056f170d46b38d450dc9"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/imaging/common/Allocator.java",
+          "blob": "097a843681113118dad56e3bac5decd4a71a0932",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-imaging",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "67fd5066a99aad1daf27056f170d46b38d450dc9"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-3ff066a3b9a9",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-imaging:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/imaging/common/AllocatorTest.java",
+          "blob": "fa2f2bfc571a2aec7a1057eb3bdb7e070071e7df",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "commons-imaging",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "67fd5066a99aad1daf27056f170d46b38d450dc9",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit.",
+  "inventorySource": "GitHub Git trees"
+}
