@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-03T01:50:59.221Z",
-  "duration_seconds": 762008,
+  "ended": "2026-12-03T02:08:10.509Z",
+  "duration_seconds": 763040,
   "stats": {
     "turns": 66,
-    "api_calls": 10816,
-    "tool_calls": 26115,
-    "tool_errors": 536,
-    "compactions": 45,
+    "api_calls": 10871,
+    "tool_calls": 26233,
+    "tool_errors": 538,
+    "compactions": 46,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 14783639,
-      "output_tokens": 6376229,
-      "cache_read_input_tokens": 2993594752,
+      "input_tokens": 14862570,
+      "output_tokens": 6402947,
+      "cache_read_input_tokens": 3005501568,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 14053,
-    "exec": 10356,
-    "apply_patch": 1406,
-    "wait": 134,
+    "Bash": 14111,
+    "exec": 10399,
+    "apply_patch": 1412,
+    "wait": 145,
     "sleep": 119,
     "send_message": 35,
     "send_message_to_user_async": 8,
@@ -1537,24 +1537,38 @@
     {
       "index": 45,
       "started": "2026-12-02T23:48:45.146Z",
-      "ended": "2026-12-03T01:50:59.221Z",
+      "ended": "2026-12-03T01:59:08.987Z",
       "turns": 2,
-      "api_calls": 227,
+      "api_calls": 243,
       "usage": {
-        "input_tokens": 633140,
-        "output_tokens": 155219,
-        "cache_read_input_tokens": 77792384,
+        "input_tokens": 636998,
+        "output_tokens": 169653,
+        "cache_read_input_tokens": 86487168,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 537201
+      "peak_context_tokens": 550220
+    },
+    {
+      "index": 46,
+      "started": "2026-12-03T01:59:08.993Z",
+      "ended": "2026-12-03T02:08:10.509Z",
+      "turns": 0,
+      "api_calls": 39,
+      "usage": {
+        "input_tokens": 75073,
+        "output_tokens": 12284,
+        "cache_read_input_tokens": 3212032,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 100352
     }
   ],
   "log": {
-    "sha256": "d3a3675ae1a6fbe7fe4eb707eb989964159c4ba232dbe5645c18087117eecb86",
-    "bytes": 176993048,
-    "lines": 84973,
-    "gzip_bytes": 32326966,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/d3a3675ae1a6fbe7fe4eb707eb989964159c4ba232dbe5645c18087117eecb86.jsonl.gz"
+    "sha256": "d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0",
+    "bytes": 178095251,
+    "lines": 85379,
+    "gzip_bytes": 32564111,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6330,20 +6344,20 @@
       "log_sha256": "f98ab9c25bae8546e40b66f3f401e15fa15751918c251ea56751569fd85b517b"
     },
     {
-      "change_id": "otslzqstqytqprnuuskmtukokxpwnswz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "d3a3675ae1a6fbe7fe4eb707eb989964159c4ba232dbe5645c18087117eecb86"
-    },
-    {
       "change_id": "muqwzluwqkkknytyxvqmpuwoltsywyok",
       "commit_id": null,
       "immutable": false,
       "summary": "Register bounded Kafka session accounting (verification pending)",
       "body": "The original Kafka #24425 comparison has a separate protocol assessment. One group, one optional peer and two logical actors model generation-aware membership and independently maintained partition counts. A departure notification can complete or fail with at most one retry. The registration freezes six invariants, thirteen reachable-state observations, an independent count of 84 states in 28 cohorts, and six ordinary partition snapshots to compare against each original JVM. Atomic generation matching and the retry rule are assumptions of the model.\n\nThe publisher independently reads TLC’s sealed output and state dump, checks complete exploration and the registered controls, and can qualify specific scalar readbacks against original JVM receipts. It counts a model result separately from Java questions and both formal product sides. A stale collector cannot replace a published model receipt.\n\nJob 20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f checks the protocol with the pinned TLC JAR. It supersedes the initial registration 20261203-013629-pr-intake-routing-se-kafka-24425-83a6f296 after correcting the module import and freezing the projection reader. All 84 affected Python suites and the tier lint passed. SANY parsed the original model and its Naturals dependency. Dry-run resubmission preserved the final job ID and an unrun model left the original Kafka obligations open.",
       "log_sha256": "d3a3675ae1a6fbe7fe4eb707eb989964159c4ba232dbe5645c18087117eecb86"
+    },
+    {
+      "change_id": "rxwzzsuysrmnkxwnnssotyqsutwvzysm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the bounded Kafka model and its JVM readbacks",
+      "body": "TLC generated 140 states and exhausted 84 distinct states for the registered two-actor session protocol. Six invariants held, all thirteen required observations were reachable and all 28 independently predicted subgroup counts matched. Six ordinary partition snapshots on each original Kafka revision agreed with the model. The four Java questions about replacement, accounting during replacement, exceptional notification and generation-bound record ownership remain open.\n\nThe first attempt 20261203-013629-pr-intake-routing-se-kafka-24425-83a6f296 stopped before TLC because its registration digest differed from the source. Keep its collector receipt alongside the successful 1.2-second job 20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f. The ten-position report now counts the Kafka model separately from the paired Guava cold-start proof and reports measured build and check time.\n\nAll 88 affected Python suites and the cost lint passed. The settled evaluator reproduced all six publication files byte-for-byte. Reopening both collectors verified 34 original outputs and the failed-attempt receipt. All 69 historical registrations and reviews matched the starting commit. Duplicate delivery counted one model, withholding the original snapshots kept correspondence open, and stale publication preserved the newer review.",
+      "log_sha256": "d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0"
     }
   ],
   "logs": {
@@ -7707,6 +7721,12 @@
       "bytes": 168466133,
       "lines": 81451,
       "gzip_bytes": 30638645,
+      "url": null
+    },
+    "d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0": {
+      "bytes": 178095251,
+      "lines": 85379,
+      "gzip_bytes": 32564111,
       "url": null
     },
     "d49cc1a78b9ce072ca4698670945a0dd221f450199298c0f68d1886f9124ce84": {

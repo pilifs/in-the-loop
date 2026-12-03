@@ -132,12 +132,48 @@ def cold_assessment(pin, members, view):
     if (q["pairedFormal"] != bool(check.get("pairedFormal")) or
             current["strictProductProofs"]["paired"] != int(q["pairedFormal"])):
         raise ValueError("the current product-proof total differs from the paired qualification")
+    executed = job_receipt(view, check["job"]) if check.get("job") else None
+    steps = [{"name": s["name"], "wallSeconds": s["wallSeconds"], "status": s["status"]}
+             for s in executed.receipt["steps"]] if executed else []
     return {"review": link(directory / "review.md"), "previousReview": link(original / "review.md"),
             "case": member["case"], "registration": link(directory / check["registration"]),
             "manifest": link(directory / "cold-target.manifest.json"), "inspection": check,
             "historicalVerdict": next(q["verdict"] for q in load(original / "review.json")["claims"] if q["id"] == "bounded-chains"),
             "currentVerdict": q["verdict"], "currentPopulations": current["populations"],
-            "currentStrictProductProofs": current["strictProductProofs"]}
+            "currentStrictProductProofs": current["strictProductProofs"], "measuredSteps": steps}
+
+
+def protocol_assessment(pin, old_member, view):
+    pair = project_pr.lookup(ROOT, pin["url"], pin["after"], "protocol-1")
+    directory = ROOT / project_pr.folder(pair)
+    review = project_review.publish(ROOT, pair, view)
+    original = ROOT / old_member["case"]
+    previous = load(original / "review.json")
+    model = review["protocolModel"]
+    if (review["revisions"] != previous["revisions"] or review["routing"] != previous["routing"]
+            or {q["id"]: q["verdict"] for q in review["claims"]} != {q["id"]: q["verdict"] for q in previous["claims"]}
+            or model["implementationSides"] or review["metrics"]["pairedProductProofs"]):
+        raise ValueError("the protocol result changed an implementation claim, subject or comparison")
+    totals = project_assessment.rollup(ROOT, [{"case": str(directory.relative_to(ROOT)), "position": 1, "url": pair["url"]}])
+    if totals["protocolModelVerdicts"] != {model["status"]: 1} or any(totals["strictProductProofs"].values()):
+        raise ValueError("the model needs a separate denominator from the Java questions and strict proofs")
+    populations = {}
+    if model["status"] == "established":
+        from project_protocol import scalar_states
+        saved = load(directory / "model-readbacks.json")["stateCountControl"]
+        states = scalar_states((directory / model["states"]).read_text())
+        measured = Counter((s["phase"], s["attempts"], s["peer"], s["ignored"]) for s in states)
+        expected = {(r["phase"], r["attempts"], peer, ignored): r["withPeer" if peer else "alone"]
+                    for r in saved["perPeerAndUnknownFlag"] for peer in (False, True) for ignored in (False, True)}
+        if measured != expected or sum(measured.values()) != saved["expectedDistinct"] or len(states) != model["distinct"]:
+            raise ValueError("TLC's graph differs from the independently registered phase and attempt counts")
+        populations = {"matchedCohorts": len(measured), **saved}
+    return {"case": str(directory.relative_to(ROOT)), "review": link(directory / "review.md"), "stateCountControl": populations,
+            "registration": link(directory / model["registration"]), "manifest": link(directory / "protocol.manifest.json"),
+            "previousReview": link(original / "review.md"), "previousMonitorReceipt": link(original / previous["bytecodeInspection"]["receipt"]),
+            "openImplementationQuestions": {q["id"]: q["firstOperation"] for q in review["claims"]
+                                            if q["population"] == "original" and q["verdict"] == "open"},
+            "model": model, "modelVerdicts": totals["protocolModelVerdicts"], "strictProductProofs": totals["strictProductProofs"]}
 
 
 def main():
@@ -308,6 +344,23 @@ def main():
     cross = next(q for q in crosswalk if q["case"] == members[5]["case"] and q["id"] == "bounded-chains")
     cross["reassessment"] = {"review": cold["review"], "currentVerdict": cold["currentVerdict"],
                              "pairedFormal": bool(cold["inspection"].get("pairedFormal"))}
+    protocol = result["kafkaProtocolReassessment"] = protocol_assessment(pins[3], members[3], view)
+    costs["protocolModelJobs"] = protocol["model"]["attempts"]
+    selected = list(members)
+    for position, reassessment in ((3, protocol), (5, cold)):
+        selected[position] = {**members[position], "case": reassessment["case"]}
+    current = project_assessment.rollup(ROOT, selected)
+    result["currentAssessmentRollup"] = {"members": selected, **{k: current[k] for k in
+        ("received", "classified", "scopedOutOfRuntimeProof", "unresolvedOrBlocked", "primaryOutcomes",
+         "populations", "strictProductProofs", "protocolModelVerdicts")}}
+    if (current["received"] != 10 or current["populations"] != cold["currentPopulations"]
+            or current["strictProductProofs"] != cold["currentStrictProductProofs"]
+            or current["protocolModelVerdicts"] != protocol["modelVerdicts"]):
+        raise ValueError("the two latest assessments changed another population or double-counted a model or proof")
+    for q in crosswalk:
+        if q["case"] == members[3]["case"] and q["id"] in protocol["model"]["parentQuestions"]:
+            q["protocolModel"] = {"review": protocol["review"], "modelVerdict": protocol["model"]["status"],
+                                  "implementationVerdict": q["verdict"]}
     if packaged_test.get("receipt"):
         measurements = load(packaging_dir / packaged_test["receipt"])
         result["tika"]["packagingReassessment"]["observed"] = {
@@ -349,6 +402,12 @@ def main():
             check["casesPerMethod"] = expected_counts
             check["inspectedMethods"] = len(receipt["methods"])
     if args.require_settled:
+        model = protocol["model"]
+        if (model["status"] != "established" or not model.get("states") or model["remaining"] != 0
+                or model.get("originalReadbacks", {}).get("status") != "matched"
+                or len(model["originalReadbacks"]["readbacks"]) != 6
+                or set(protocol["openImplementationQuestions"]) != {"q1", "q4", "q5", "q6"}):
+            raise SystemExit("The bounded protocol graph, original snapshot comparison or wider Kafka obligations need review.")
         retry = cold["inspection"]
         if (not retry.get("receipt") or set(retry.get("targetResults", {})) != {"parent", "fix"}
                 or not retry.get("controlsReceipt") or (not retry["pairedFormal"] and not retry.get("firstOperation"))):
@@ -388,7 +447,9 @@ def main():
             raise SystemExit("The startup-conditioned target still needs its original receipt or first checker stop.")
     write(HERE/"results.json",result)
     render(result)
-    print(json.dumps({"originals":len(members),"historical":totals["populations"],"fresh":costs["freshCallerStates"],
+    print(json.dumps({"originals":len(members),"historical":totals["populations"],"current":current["populations"],
+                      "strictProductProofs":current["strictProductProofs"],"protocolModels":current["protocolModelVerdicts"],
+                      "fresh":costs["freshCallerStates"],
                       "matched":sum(r["freshMatched"] for r in summary),"tika":tr.get("primaryOutcome"),
                       "inspections":{i["id"]:i["status"] for i in inspections},
                       "controls":bool(controls["latest"]),"positiveCalibration":bool(positive["latest"])}))
@@ -400,7 +461,16 @@ def render(data):
     def href(path):
         return os.path.relpath((HERE/path).resolve(),repo)
     costs = data["operatingCost"]
-    lines=["# PR intake classification and evidence routing","","## Product behavior","",
+    lines = ["# PR intake classification and evidence routing", ""]
+    cold = data["guavaColdStartReassessment"]
+    protocol = data["kafkaProtocolReassessment"]
+    if cold["inspection"].get("pairedFormal") and protocol["model"]["status"] == "established":
+        lines += ["On both revisions of Guava #8921, `getRootCause` returns the identical terminal exception for "
+                  "acyclic cause chains of depth 0–8 from cold startup on Temurin 17.0.10+7. "
+                  f"The Kafka #24425 protocol model preserves session ownership and partition counts in all "
+                  f"{protocol['model']['distinct']} reachable states. Four questions about the Java implementation remain open. "
+                  f"[Guava proof]({href(cold['review'])}) · [Kafka model]({href(protocol['review'])})", ""]
+    lines += ["## Product behavior","",
            "The watcher classifies the original Git trees before admitting work. An explained source disposition can publish with zero behavioral claims. A module that attaches a Maven test JAR can route its test classes and resources to a focused consumer check. Admission checks the role-specific JDK and artifact identity.","",
            "A reassessment can recover a missing caller or plan from the selected commit and requalify each claim on its own subject. A blocked input keeps its first stop while the other positions proceed. The review distinguishes finite observations, artifact checks, method eligibility and strict proofs on each side.","",
            "A new case-owned caller can now test a narrower question on the original deployments. The publisher checks both side predictions against an independent control. A strict retry can also bind an original initializer to two matching JVM captures. Its receipt and counts retain the startup premise.","",
@@ -458,6 +528,32 @@ def render(data):
     lines += [f"The linked callers used {costs['linkedCallerAttempts']} job attempts and "
               f"{costs['linkedCallerWallSeconds']:.1f} seconds of measured execution time. "
               "These observations have their own question and control counts in the result index.", ""]
+    model = protocol["model"]
+    base = ROOT / protocol["case"]
+    lines += ["## Kafka session ownership and accounting model", "", model["domain"], "",
+              f"The earlier monitor checker stopped at the callback entry. The protocol assessment checks the registered "
+              f"atomic transitions. [Earlier monitor receipt]({href(protocol['previousMonitorReceipt'])}) · "
+              f"[Model registration]({href(protocol['registration'])})", ""]
+    if model["status"] == "established":
+        lines += [f"TLC checked {len(model['invariants'])} invariants across {model['distinct']} distinct states "
+                  f"({model['generated']} generated, zero left on the queue). All {len(model['stateChecks'])} registered state checks "
+                  "were reached, including a refresh during delivery and a retry after a failed notification. "
+                  f"[Complete state dump]({os.path.relpath(base / model['states'], repo)}) · "
+                  f"[TLC output]({os.path.relpath(base / model['output'], repo)})", ""]
+        lines += [f"The state counts also matched all {protocol['stateCountControl']['matchedCohorts']} independently registered "
+                  "combinations of peer presence, unknown read, notification phase and attempt number. "
+                  f"[Expected populations]({os.path.relpath(base / 'model-readbacks.json', repo)})", ""]
+    if (readbacks := model.get("originalReadbacks", {})).get("status") == "matched":
+        lines += [f"On each original revision, {len(readbacks['readbacks'])} ordinary partition-count snapshots matched the model. "
+                  "These cover a last departure, a departure with a distinct peer and an unknown connection. "
+                  f"[Original JVM observations]({os.path.relpath(base / readbacks['receipt'], repo)})", ""]
+    finished = [a for a in model["attempts"] if a.get("wallSeconds") is not None]
+    if finished:
+        lines += [f"The {len(finished)} recorded job attempts took {sum(a['wallSeconds'] for a in finished):.1f} seconds of measured execution time.", ""]
+    for attempt in model["attempts"]:
+        if attempt.get("firstBlocker") and attempt.get("receipt"):
+            lines += [attempt["firstBlocker"] + f" [First attempt]({os.path.relpath(base / attempt['receipt'], repo)})", ""]
+    lines += [model["limitation"] + f" [Kafka model review]({href(protocol['review'])})", ""]
     for check in data["accounting"]["additionalInspections"]:
         if check["method"] != "strict bytecode after observed initialization" or not check.get("receipt"):
             continue
@@ -475,7 +571,6 @@ def render(data):
                   "landed proof stay in the historical totals. "
                   f"[First capture]({os.path.relpath(base / check['capture'], repo)}) · "
                   f"[Original parent stop]({os.path.relpath(base / check['priorReceipt'], repo)})", ""]
-    cold = data["guavaColdStartReassessment"]
     check = cold["inspection"]
     base = ROOT / cold["case"]
     lines += ["## Guava identity from cold application startup", "",
@@ -496,6 +591,9 @@ def render(data):
                       "The current ten-comparison rollup counts one paired strict product proof. "
                       "All six supplemental questions now have a result on their registered domains. The four original Kafka "
                       "questions and ten general obligations remain open.", ""]
+            for step in cold["measuredSteps"]:
+                lines.append(f"- {step['name']} · {step['wallSeconds']:.1f} seconds.")
+            lines.append("")
         else:
             for side, stops in check["firstOperation"].items():
                 lines += [f"The {side} target remains open. " + ". ".join(stops.values()) + ".", ""]
@@ -544,11 +642,13 @@ def render(data):
               "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess packaging-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json --reuse-from 56010b5ded8a0a1531f3b3bdf0ace37b2c22f144",
               "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess parser-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json",
               "python3 llm-dlc/tools/brief_queue.py prove https://github.com/google/guava/pull/8921 --revision 9d7e29c251d8ad9ae0401a5b21f795409661c99c --reassess cold-start-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b",
+              "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/kafka/pull/24425 --revision 23d53d245fbabf46a820258f6c0245e5a047c08d --reassess protocol-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b",
               "python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled","```","",
               f"[Ordered pins]({href('pins.json')}) · [Frozen decisions]({href('generation.json')}) · [Supplemental job registration]({href('register.py')}) · [Crosswalk, costs and receipts]({href('results.json')})",""]
     manifests = {str(Path(q["registration"]).parents[1]/"jobs.manifest.json") for q in data["linkedCallerEvidence"]}
     manifests.add(parser["manifest"])
     manifests.add(cold["manifest"])
+    manifests.add(protocol["manifest"])
     startup_case = next((r["case"] for r in data["accounting"]["additionalInspections"]
                          if r["method"] == "strict bytecode after observed initialization"), None)
     if startup_case:

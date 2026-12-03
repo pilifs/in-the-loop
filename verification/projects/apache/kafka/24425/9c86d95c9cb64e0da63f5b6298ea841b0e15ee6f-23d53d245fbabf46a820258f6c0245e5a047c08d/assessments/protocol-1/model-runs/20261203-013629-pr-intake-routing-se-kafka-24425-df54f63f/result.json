@@ -1,0 +1,141 @@
+{
+  "job": "20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "assessment": "protocol-1",
+  "registrationSha256": "102905f478d3f658c73d8a92be5e31fdc61b135a49c9e3201bcac9af99f9e8e8",
+  "toolSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "jdkReleaseSha256": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc",
+  "arguments": [
+    "-workers",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "metadata",
+    "-dump",
+    "reachable.txt",
+    "-config",
+    "SessionAccounting.cfg",
+    "SessionAccounting.tla"
+  ],
+  "exitCode": 0,
+  "exploration": {
+    "status": "established",
+    "generated": 140,
+    "distinct": 84,
+    "remaining": 0,
+    "stateChecks": {
+      "inside-alone": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "initial",
+          "total": 2,
+          "emptyEvents": 0
+        }
+      },
+      "complete-alone": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "none",
+          "total": 0,
+          "emptyEvents": 1
+        }
+      },
+      "inside-with-peer": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "initial",
+          "total": 5,
+          "emptyEvents": 0
+        }
+      },
+      "complete-with-peer": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "none",
+          "total": 3,
+          "emptyEvents": 0
+        }
+      },
+      "unknown-before": {
+        "matchingStates": 1,
+        "values": {
+          "owner": "initial",
+          "total": 5,
+          "emptyEvents": 0
+        }
+      },
+      "unknown-after": {
+        "matchingStates": 1,
+        "values": {
+          "owner": "initial",
+          "total": 5,
+          "emptyEvents": 0
+        }
+      },
+      "refresh-during-delivery": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "next",
+          "total": 8,
+          "emptyEvents": 0
+        }
+      },
+      "complete-with-next-owner": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "next",
+          "total": 5
+        }
+      },
+      "failed-before-refresh": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "initial",
+          "total": 2,
+          "emptyEvents": 0
+        }
+      },
+      "retry-before-refresh": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "initial",
+          "total": 2,
+          "emptyEvents": 0
+        }
+      },
+      "retry-sees-new-owner": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "next",
+          "total": 8,
+          "emptyEvents": 0
+        }
+      },
+      "completed-retry": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "none",
+          "total": 0,
+          "emptyEvents": 1
+        }
+      },
+      "two-failures": {
+        "matchingStates": 2,
+        "values": {
+          "owner": "initial",
+          "total": 5,
+          "emptyEvents": 0
+        }
+      }
+    },
+    "invariants": [
+      "TypeOK",
+      "Accounting",
+      "NewOwnerRetained",
+      "FailedLeaveRetainsOwner",
+      "GenuineLeaveCompletes",
+      "EmptyNotification"
+    ]
+  }
+}

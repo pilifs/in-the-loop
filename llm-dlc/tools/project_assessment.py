@@ -260,6 +260,10 @@ def render(review):
                 lines.append(f"[Original JVM readbacks]({agreement['receipt']})")
             if agreement.get("firstOperation"):
                 lines.append("First stop — " + agreement["firstOperation"])
+        for attempt in model["attempts"]:
+            if attempt.get("firstBlocker"):
+                source = f" [Collector receipt]({attempt['receipt']})" if attempt.get("receipt") else ""
+                lines += ["", f"Job `{attempt['job']}` · {attempt['firstBlocker']}{source}"]
     if inspection := review.get("bytecodeInspection"):
         lines += ["", f"**{inspection['method'].capitalize()} — {inspection['status']}.** {inspection['statement']}",
                   "", inspection["domain"], "", f"Independent control — {inspection['control']['statement']}"]

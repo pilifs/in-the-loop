@@ -1,5 +1,7 @@
 # PR intake classification and evidence routing
 
+On both revisions of Guava #8921, `getRootCause` returns the identical terminal exception for acyclic cause chains of depth 0–8 from cold startup on Temurin 17.0.10+7. The Kafka #24425 protocol model preserves session ownership and partition counts in all 84 reachable states. Four questions about the Java implementation remain open. [Guava proof](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/review.md) · [Kafka model](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/review.md)
+
 ## Product behavior
 
 The watcher classifies the original Git trees before admitting work. An explained source disposition can publish with zero behavioral claims. A module that attaches a Maven test JAR can route its test classes and resources to a focused consumer check. Admission checks the role-specific JDK and artifact identity.
@@ -79,6 +81,24 @@ Each child ran on the same two deployments as its wider question. Its registrati
 
 The linked callers used 2 job attempts and 7.4 seconds of measured execution time. These observations have their own question and control counts in the result index.
 
+## Kafka session ownership and accounting model
+
+One group, one member with two partitions and at most one replacement with five. An optional distinct member holds three partitions. Two logical actors interleave atomic transitions under sequential consistency. One old-generation departure may be attempted twice. An unknown-connection read can occur once. The model checks safety and allows terminal states.
+
+The earlier monitor checker stopped at the callback entry. The protocol assessment checks the registered atomic transitions. [Earlier monitor receipt](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/inspections/20261202-220400-pr-intake-routing-by-disconnect-monitor-a-b6928ef2/result.json) · [Model registration](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/protocol-question.json)
+
+TLC checked 6 invariants across 84 distinct states (140 generated, zero left on the queue). All 13 registered state checks were reached, including a refresh during delivery and a retry after a failed notification. [Complete state dump](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs/20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f/states.txt) · [TLC output](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs/20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f/tlc-output.txt)
+
+The state counts also matched all 28 independently registered combinations of peer presence, unknown read, notification phase and attempt number. [Expected populations](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-readbacks.json)
+
+On each original revision, 6 ordinary partition-count snapshots matched the model. These cover a last departure, a departure with a distinct peer and an unknown connection. [Original JVM observations](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/runs/20261202-230329-pr-kafka-24425-e4bbc-kafka-24425-9ed275f6/observations.json)
+
+The 2 recorded job attempts took 1.4 seconds of measured execution time.
+
+The submitted registration digest differed from the job source before TLC started. [First attempt](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs/20261203-013629-pr-intake-routing-se-kafka-24425-83a6f296/collector-receipt.json)
+
+The atomic generation test and retry rule are model assumptions. Correspondence to Kafka during a replacement or exceptional notification and a generation-bound record lease remain open. [Kafka model review](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/review.md)
+
 ## Guava parent identity after observed initialization
 
 The native checker established terminal identity at depths 0–8 on parent 17.0.10+7 under the recorded initializer state. A second JVM capture matched the state and original class bytes, and all 9 independent original-JVM controls passed. [Strict target receipt](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/result.json)
@@ -97,6 +117,9 @@ The reassessment reruns the frozen parent and landed tasks on Temurin 17.0.10+7.
 The native checker qualifies an absent class by reading the selected module index under a clean bootstrap search. An independent JVM checks an application-only class, the bootstrap definition of String and the image-wide absence of the requested name. [Image and model controls](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/controls.json)
 
 Both revisions establish the same terminal-reference predicate from cold application startup. The current ten-comparison rollup counts one paired strict product proof. All six supplemental questions now have a result on their registered domains. The four original Kafka questions and ten general obligations remain open.
+
+- build jvmcontract · 193.3 seconds.
+- Check the stock image and run both original cold targets with their independent controls · 6.2 seconds.
 
 ## Held-out mixed change and controls
 
@@ -138,6 +161,7 @@ python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake
 python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess packaging-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json --reuse-from 56010b5ded8a0a1531f3b3bdf0ace37b2c22f144
 python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess parser-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json
 python3 llm-dlc/tools/brief_queue.py prove https://github.com/google/guava/pull/8921 --revision 9d7e29c251d8ad9ae0401a5b21f795409661c99c --reassess cold-start-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b
+python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/kafka/pull/24425 --revision 23d53d245fbabf46a820258f6c0245e5a047c08d --reassess protocol-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b
 python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled
 ```
 
@@ -145,6 +169,7 @@ python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled
 
 Submit a recorded caller or startup check with `python3 jobs/pipeline.py submit --manifest FILE`. The job identity is stable on repeated submission.
 
+- [Check generation-aware session accounting in a bounded protocol model](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/protocol.manifest.json)
 - [Read the original share-session cache from a second thread inside a genuine departure callback and again after it returns](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/jobs.manifest.json)
 - [Review https://github.com/apache/tika/pull/3543 on the pinned landed change](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/job.manifest.json)
 - [Check both cold Guava targets with a bootstrap lookup bound to the original JDK image](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/cold-target.manifest.json)

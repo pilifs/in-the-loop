@@ -147,6 +147,8 @@ def attach(root, pair, review, view):
         check["firstOperation"] = "awaiting submission of the registered model"
         return
     selection = load(batch)["rows"][req["row"]]
+    review["metrics"]["proofAdmissions"] += 1
+    review["metrics"]["protocolModelAdmissions"] = 1
     jobs = {j["id"]: j for j in view["jobs"]}
     for job in dict.fromkeys(h["job"] for h in selection["history"]):
         entry = jobs.get(job, {})
@@ -175,6 +177,11 @@ def attach(root, pair, review, view):
         summary = out / "result.json"
         if summary.relative_to(root).as_posix() not in source.outputs:
             attempt["firstBlocker"] = (record.get("attention") or ["collect the model execution record"])[0]
+            if any("ValueError: the submitted protocol question changed" in step.get("tail", []) for step in record["steps"]):
+                attempt["firstBlocker"] = "The submitted registration digest differed from the job source before TLC started."
+            saved = out / "collector-receipt.json"
+            immutable.publish(saved, source.raw)
+            attempt["receipt"] = saved.relative_to(directory).as_posix()
             continue
         data = load(summary)
         attempt["receipt"] = summary.relative_to(directory).as_posix()
@@ -206,5 +213,6 @@ def attach(root, pair, review, view):
             if actual["status"] == "established" and req.get("ordinaryControls"):
                 check["originalReadbacks"] = original_readbacks(root, directory, req, check, source, view)
     current = next((a for a in check["attempts"] if a["job"] == selection["current"]), {})
+    review["metrics"]["protocolModelAttempts"] = sum("status" in a for a in check["attempts"])
     if current.get("firstBlocker"):
         check["firstOperation"] = current["firstBlocker"]
