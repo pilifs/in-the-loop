@@ -1,0 +1,543 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290",
+  "title": "Run-lessons replay: Tika #3543's caller on a class path taken from the receipt, tika-core and both parser modules",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2m58s, peak 2.4 GiB (estimated 30m00s, 6.0 GiB); 20 output file(s) changed",
+  "attention": [
+    "step 1 (build both sides, then observe on the class path from the receipt) was held back 13m42s by its 4-CPU quota in 2m58s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290.json",
+    "sha256": "eb7c76a5a83bf2de9ba4e24e34f83bb62e56c35568504f33f02c11693240fba8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290",
+      "title": "Run-lessons replay: Tika #3543's caller on a class path taken from the receipt, tika-core and both parser modules",
+      "description": "The callers replay of the brief in-the-loop-run-lessons-fast-follow for Tika #3543. On 2026-12-02 all six of this pull request's caller observations threw NoClassDefFoundError: the class path the run wrote by hand left out a dependency whose exact jar was in the sealed bundle. Here, on the bundle of readiness 0903d737ca8c (the setup run-lessons-replays-callers, whose step keeps the jar and the runtime scope of every changed module, tika-core among them: the landing changed it by its MIME registry alone), the task's own two steps build the jars again at the fix and at the parent. Then the review's caller is compiled as it is and run on a class path laid from the document `jobs/classpath.py write` made from that one receipt: tika-core, then the two changed parser modules, which take tika-core as `provided`, each with its resolved runtime scope. No jar is listed by hand. Each history (registry, detector, control) prints what it observed at each side, to be read against the review's registered returns.",
+      "purpose": "test",
+      "labels": {
+        "kind": [
+          "other"
+        ],
+        "finding": [
+          "VF-097"
+        ],
+        "brief": [
+          "in-the-loop-run-lessons-fast-follow"
+        ],
+        "setup": [
+          "run-lessons-replays-callers"
+        ]
+      },
+      "links": {
+        "paths": [
+          "jobs/classpath.py",
+          "verification/setups/run-lessons-replays-callers/classpaths/tika-3543.json",
+          "verification/setups/run-lessons-replays-callers/observe.sh",
+          "verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/public/caller/PublicCaller.java"
+        ]
+      },
+      "expected": "Both builds pass, the class path is laid with every entry bound to the receipt, and six observations are printed (two sides, three histories), none throwing.",
+      "case": "tika-3543",
+      "submitted": {
+        "at": "2026-12-03T16:45:11+00:00",
+        "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+        "run": "single-in-the-loop-run-lessons-fast-follow"
+      },
+      "needs": [
+        {
+          "readiness": "0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc"
+        }
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "build both sides, then observe on the class path from the receipt",
+          "phase": "test",
+          "run": "set -e; CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json fix verification/setups/run-lessons-replays-callers/out/tika-3543/observation; CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json parent verification/setups/run-lessons-replays-callers/out/tika-3543/observation; CASE_JARS_TO=/tmp/jars bash verification/setups/run-lessons-replays-callers/observe.sh verification/setups/run-lessons-replays-callers/classpaths/tika-3543.json verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/public \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" registry detector control"
+        }
+      ],
+      "stopOnFailure": true,
+      "outputs": [
+        "verification/setups/run-lessons-replays-callers/out/tika-3543/observation"
+      ]
+    }
+  },
+  "sourceCommit": "89e964d341aa425adcc5ddedf1e7a855115126dd",
+  "startedAt": "2026-12-03T16:49:45+00:00",
+  "finishedAt": "2026-12-03T16:52:57+00:00",
+  "wallSeconds": 192.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3526532,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2534703104,
+    "wallSeconds": 178.7,
+    "cpuSeconds": 499.2,
+    "memoryOfEstimate": 0.39,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "build both sides, then observe on the class path from the receipt",
+      "run": "set -e; CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json fix verification/setups/run-lessons-replays-callers/out/tika-3543/observation; CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/run-lessons-replays-callers/cases/tika-3543.json parent verification/setups/run-lessons-replays-callers/out/tika-3543/observation; CASE_JARS_TO=/tmp/jars bash verification/setups/run-lessons-replays-callers/observe.sh verification/setups/run-lessons-replays-callers/classpaths/tika-3543.json verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/public \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" registry detector control",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 178.709,
+      "cpuSeconds": 499.233,
+      "cpuThrottledSeconds": 822.743,
+      "peakMemoryBytes": 2534703104,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-build-both-sides-then-observe.log",
+        "lines": 8605,
+        "bytes": 923203,
+        "sha256": "572e1e681b17d9688d73d44160b5c9d16d66dfaa7d67d12008d2cba235fbcddf",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Apache Tika langdetect (built-in charsoup) ......... SUCCESS [  0.375 s]",
+        "[INFO] Apache Tika standard parser integration tests ...... SUCCESS [ 30.448 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:03 min",
+        "[INFO] Finished at: 2026-12-03T16:52:53Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"tika-3543\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {",
+        "binding control on tika-parser-microsoft-module-4.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/tika/detect/microsoft/ooxml/OPCPackageDetector$CloseShieldZipFileZipEntrySource.class changed it is not bound",
+        "9 jar(s) kept; changed classes found: 6",
+        "class path fix: 41 entries from receipt 0903d737ca8c, 41 bound by archive; no exception",
+        "class path parent: 41 entries from receipt 0903d737ca8c, 41 bound by archive; no exception",
+        "SLF4J(W): No SLF4J providers were found.",
+        "SLF4J(W): Defaulting to no-operation (NOP) logger implementation",
+        "SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.",
+        "observed tika-3543 fix registry: model/3mf|application/zip|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2",
+        "SLF4J(W): No SLF4J providers were found.",
+        "SLF4J(W): Defaulting to no-operation (NOP) logger implementation",
+        "SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.",
+        "2026-12-03T16:52:55.541651976Z main ERROR Log4j API could not find a logging provider.",
+        "observed tika-3543 fix detector: model/3mf|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2",
+        "SLF4J(W): No SLF4J providers were found.",
+        "SLF4J(W): Defaulting to no-operation (NOP) logger implementation",
+        "SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.",
+        "observed tika-3543 fix control: application/zip|true|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2",
+        "SLF4J(W): No SLF4J providers were found.",
+        "SLF4J(W): Defaulting to no-operation (NOP) logger implementation",
+        "SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.",
+        "observed tika-3543 parent registry: application/vnd.ms-package.3dmanufacturing-3dmodel+xml|application/zip|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86",
+        "SLF4J(W): No SLF4J providers were found.",
+        "SLF4J(W): Defaulting to no-operation (NOP) logger implementation",
+        "SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.",
+        "2026-12-03T16:52:56.995078957Z main ERROR Log4j API could not find a logging provider.",
+        "observed tika-3543 parent detector: application/vnd.ms-package.3dmanufacturing-3dmodel+xml|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86",
+        "SLF4J(W): No SLF4J providers were found.",
+        "SLF4J(W): Defaulting to no-operation (NOP) logger implementation",
+        "SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.",
+        "observed tika-3543 parent control: application/zip|true|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/artifacts-fix.json",
+      "change": "added",
+      "bytes": 1184066,
+      "sha256": "a693afc67da9a442311037db9dfcba3c0d9914d56e8adbb7722a7a06ef452d4c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/artifacts-parent.json",
+      "change": "added",
+      "bytes": 1184069,
+      "sha256": "96369fd409611aec0ecb0fa92fb48eff78e93226da27a2467cd12b6990d179a2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-fix/tika-core.txt",
+      "change": "added",
+      "bytes": 434,
+      "sha256": "997034c396bd2833e2eee866a9aba6d4a2944d2929edd3b1320ceb63e88f4b2e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-fix/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-microsoft-module.txt",
+      "change": "added",
+      "bytes": 3879,
+      "sha256": "2134dc37be76c36533e01ae622f73f406c837929706eb127f2d15201a9400add",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-fix/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-pkg-module.txt",
+      "change": "added",
+      "bytes": 769,
+      "sha256": "3845b6f61b7ee04f33cce8cbcd8aedde0ee5c240b8d60c7d6a55f514bef11415",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-parent/tika-core.txt",
+      "change": "added",
+      "bytes": 434,
+      "sha256": "997034c396bd2833e2eee866a9aba6d4a2944d2929edd3b1320ceb63e88f4b2e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-parent/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-microsoft-module.txt",
+      "change": "added",
+      "bytes": 3894,
+      "sha256": "182809b6f47d8ef7dc6c883da7e29b7cdfc562be2aa6bbe8f2db03b049228d6f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-parent/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-pkg-module.txt",
+      "change": "added",
+      "bytes": 772,
+      "sha256": "3e9fc6b3120de4c0dff552095e9ab921e3297575487c07234ec32c156077ad37",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/fix/tika-core_target_surefire-reports/TEST-org.apache.tika.mime.MimeTypesReaderTest.xml",
+      "change": "added",
+      "bytes": 19617,
+      "sha256": "28d20428d2f1b0ba722f4e367fe6ed903bf23901c7e559067c4660fd4a29d913",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/fix/tika-core_target_surefire-reports/TEST-org.apache.tika.utils.XmlSecurityContractTest.xml",
+      "change": "added",
+      "bytes": 21349,
+      "sha256": "4c1ad14a472c9ca3890445e5d34ebab11657bd4b922615e98fc7bc025c00297c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/fix/tika-parsers_tika-parsers-standard_tika-parsers-standard-integration-tests_target_surefire-reports/TEST-org.apache.tika.detect.TestContainerAwareDetector.xml",
+      "change": "added",
+      "bytes": 80531,
+      "sha256": "afaedf4ae7e44df1248ef6c27c96559205e955c95093cc94754a5dcd9b4bfc4d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/fix/tika-parsers_tika-parsers-standard_tika-parsers-standard-integration-tests_target_surefire-reports/TEST-org.apache.tika.parser.pkg.ZipParserTest.xml",
+      "change": "added",
+      "bytes": 65729,
+      "sha256": "ee02829e18186d5bde810cb049358f46af8100ae5ede5fcb1de61103b475bbbc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/fix/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-pkg-module_target_surefire-reports/TEST-org.apache.tika.parser.pkg.ZipParserTest.xml",
+      "change": "added",
+      "bytes": 23215,
+      "sha256": "c4f514cdec8e44f0076039ee8b6a3e670961c9439a840ced83de20f653e31499",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/parent/tika-core_target_surefire-reports/TEST-org.apache.tika.mime.MimeTypesReaderTest.xml",
+      "change": "added",
+      "bytes": 19546,
+      "sha256": "b290408f47c3ac52ecdb447acb1b60319f1abe25292746d3b35abc2c220961a4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/parent/tika-core_target_surefire-reports/TEST-org.apache.tika.utils.XmlSecurityContractTest.xml",
+      "change": "added",
+      "bytes": 21401,
+      "sha256": "7e2de7162fcfe6cec97132bec6aa3cbdbdc3fcb969d62dfdef4dbbc6f05c8cfb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/parent/tika-parsers_tika-parsers-standard_tika-parsers-standard-integration-tests_target_surefire-reports/TEST-org.apache.tika.detect.TestContainerAwareDetector.xml",
+      "change": "added",
+      "bytes": 101797,
+      "sha256": "1c9b438678b64361fcf5bdefa1ea1ce04b41f2cc2b9593dd21792074790fd1b4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/parent/tika-parsers_tika-parsers-standard_tika-parsers-standard-integration-tests_target_surefire-reports/TEST-org.apache.tika.parser.pkg.ZipParserTest.xml",
+      "change": "added",
+      "bytes": 66082,
+      "sha256": "ab27a25dad83cdc4215813d845c1a3aaab2c5d49c561fafd3fde18a3fb600f19",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/parent/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-pkg-module_target_surefire-reports/TEST-org.apache.tika.parser.pkg.ZipParserTest.xml",
+      "change": "added",
+      "bytes": 23281,
+      "sha256": "8cf6a605d2b621226e19de248398ad51d5a758d04e252dd899ec1daaa0a82e3c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/tests-fix.json",
+      "change": "added",
+      "bytes": 1297,
+      "sha256": "186012e882e6901c0204e190cc5ee7e9ed02d5692f4d6851f52d4b133b0124fb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/tests-parent.json",
+      "change": "added",
+      "bytes": 1344,
+      "sha256": "10b8510d22fc6f2412a6e36488bfccd4118f2d1f11b39d2ae899d3ee95189951",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T16:53:51+00:00",
+    "applied": [
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/artifacts-fix.json",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/artifacts-parent.json",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-fix/tika-core.txt",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-fix/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-microsoft-module.txt",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-fix/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-pkg-module.txt",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-parent/tika-core.txt",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-parent/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-microsoft-module.txt",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/classpath-parent/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-pkg-module.txt",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/fix/tika-core_target_surefire-reports/TEST-org.apache.tika.mime.MimeTypesReaderTest.xml",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/fix/tika-core_target_surefire-reports/TEST-org.apache.tika.utils.XmlSecurityContractTest.xml",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/fix/tika-parsers_tika-parsers-standard_tika-parsers-standard-integration-tests_target_surefire-reports/TEST-org.apache.tika.detect.TestContainerAwareDetector.xml",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/fix/tika-parsers_tika-parsers-standard_tika-parsers-standard-integration-tests_target_surefire-reports/TEST-org.apache.tika.parser.pkg.ZipParserTest.xml",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/fix/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-pkg-module_target_surefire-reports/TEST-org.apache.tika.parser.pkg.ZipParserTest.xml",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/parent/tika-core_target_surefire-reports/TEST-org.apache.tika.mime.MimeTypesReaderTest.xml",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/parent/tika-core_target_surefire-reports/TEST-org.apache.tika.utils.XmlSecurityContractTest.xml",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/parent/tika-parsers_tika-parsers-standard_tika-parsers-standard-integration-tests_target_surefire-reports/TEST-org.apache.tika.detect.TestContainerAwareDetector.xml",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/parent/tika-parsers_tika-parsers-standard_tika-parsers-standard-integration-tests_target_surefire-reports/TEST-org.apache.tika.parser.pkg.ZipParserTest.xml",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/reports/parent/tika-parsers_tika-parsers-standard_tika-parsers-standard-modules_tika-parser-pkg-module_target_surefire-reports/TEST-org.apache.tika.parser.pkg.ZipParserTest.xml",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/tests-fix.json",
+      "verification/setups/run-lessons-replays-callers/out/tika-3543/observation/tests-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "82317b60d444111fa2444ebf8f60076c79641ff9f717723c89ead097b344e4f0",
+    "changesDiff": {
+      "bytes": 2848454,
+      "kept": "changes.diff.gz",
+      "how": "gzipped"
+    },
+    "disk": {
+      "resultBytes": 1789952,
+      "retainedBytes": 31514624
+    }
+  },
+  "attempt": {
+    "id": "20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290.001.000608",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290/001-000608",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "0903d737ca8cd4a3e9bacaa42d6fbe152211a7b77db96e37ac979f432ffcccdc",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290/001-000608/readiness/0903d737ca8cd4a3",
+      "env": "RLC_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290/001-000608/readiness/0903d737ca8cd4a3/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290/001-000608/readiness/0903d737ca8cd4a3/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290/001-000608/readiness/0903d737ca8cd4a3/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "9ddbd8dc5055a8076db15ead04f6d7f8f3b3be951d55762da8c535b518d32ada",
+      "receiptAt": "2026-12-03T16:41:47+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/tika.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-163439-resolve-0903d737ca8c-tika-3543-build-the",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.1,
+  "declared": [
+    {
+      "path": "verification/setups/run-lessons-replays-callers/out/tika-3543/observation",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 20
+      },
+      "producer": "20261203-164511-run-lessons-replay-tika-3543-s-caller-on-5a2e8b774290.001.000608"
+    }
+  ],
+  "changesDiff": "changes.diff.gz",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 274.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 192.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 178.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 499.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 178.7
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T165257Z-6432745ca9450a4b",
+      "outputs": "20261203T165257Z-71398724e008618a",
+      "diff": "20261203T165257Z-7747679f0fcf55bb"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 816928649216,
+    "peakBytes": 3823611904,
+    "endBytes": 2703839232,
+    "retainedBytes": 31490048,
+    "samples": 14,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
