@@ -660,6 +660,11 @@ python3 jobs/classpath.py write RECEIPT --module MODULE [--side fix] [--out FILE
 python3 jobs/classpath.py lay FILE --jars DIR --m2 "$ITL_READINESS_M2" --to DIR        # in a job: each entry laid, held to the receipt
 ```
 
+In a job, `lay` runs in the step that built the jars: each step of a job on a bundle has a `/tmp` of its own, so
+jars a build step kept there (`CASE_JARS_TO=/tmp/jars`) are gone for a later step
+([`observe.sh`](../verification/setups/run-lessons-replays-callers/observe.sh) is a step that builds, lays and runs
+a review's caller).
+
 `write` gives, for each side, the module's own jar, its siblings and its dependencies in the build's order, each
 with its digest and, for a dependency, its place in the bundle. **A runtime scope leaves out what the build
 expects its host to bring**: a sibling a module depends on as `provided` (Maven) or `compileOnly` (Gradle) is no

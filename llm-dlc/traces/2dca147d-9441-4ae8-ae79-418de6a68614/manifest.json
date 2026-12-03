@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T16:33:36.408Z",
-  "duration_seconds": 102485,
+  "ended": "2026-12-03T16:35:37.992Z",
+  "duration_seconds": 102607,
   "stats": {
     "turns": 74,
-    "api_calls": 1821,
-    "tool_calls": 1925,
+    "api_calls": 1829,
+    "tool_calls": 1933,
     "tool_errors": 25,
     "compactions": 12,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 3718,
-      "output_tokens": 2617322,
-      "cache_read_input_tokens": 579470016,
-      "cache_creation_input_tokens": 6360101
+      "input_tokens": 3734,
+      "output_tokens": 2624904,
+      "cache_read_input_tokens": 583792969,
+      "cache_creation_input_tokens": 6371109
     }
   },
   "tools": {
-    "Bash": 1644,
+    "Bash": 1651,
     "Read": 151,
-    "Write": 72,
+    "Write": 73,
     "Edit": 28,
     "Agent": 19,
     "ToolSearch": 6,
@@ -88,6 +88,7 @@
     "~/.cache/in-the-loop/run-lessons/commit-2.sh",
     "~/.cache/in-the-loop/run-lessons/commit-3.sh",
     "~/.cache/in-the-loop/run-lessons/fill_results.py",
+    "~/.cache/in-the-loop/run-lessons/replays/tika_job.py",
     "~/.cache/in-the-loop/run-lessons/results-draft.md",
     "~/.cache/in-the-loop/vf097-lessons/commit-1.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-12.sh",
@@ -295,24 +296,24 @@
     {
       "index": 12,
       "started": "2026-12-03T15:22:00.652Z",
-      "ended": "2026-12-03T16:33:36.408Z",
+      "ended": "2026-12-03T16:35:37.992Z",
       "turns": 4,
-      "api_calls": 202,
+      "api_calls": 210,
       "usage": {
-        "input_tokens": 410,
-        "output_tokens": 208635,
-        "cache_read_input_tokens": 64676999,
-        "cache_creation_input_tokens": 524678
+        "input_tokens": 426,
+        "output_tokens": 216217,
+        "cache_read_input_tokens": 68999952,
+        "cache_creation_input_tokens": 535686
       },
-      "peak_context_tokens": 536517
+      "peak_context_tokens": 547525
     }
   ],
   "log": {
-    "sha256": "ee772c47b1c0bee1dd3d4e2218fc046bf28f5b25b3c9e602ab3d0b83746b4804",
-    "bytes": 52538026,
-    "lines": 19014,
-    "gzip_bytes": 9193431,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/ee772c47b1c0bee1dd3d4e2218fc046bf28f5b25b3c9e602ab3d0b83746b4804.jsonl.gz"
+    "sha256": "22bbd5e8319ef1d72c9ca5df2c52b5a9827220c0681a6cc44e7c0b8b0f8c0e06",
+    "bytes": 52675342,
+    "lines": 19093,
+    "gzip_bytes": 9208292,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/22bbd5e8319ef1d72c9ca5df2c52b5a9827220c0681a6cc44e7c0b8b0f8c0e06.jsonl.gz"
   },
   "subagents": [
     {
@@ -1221,6 +1222,14 @@
       "summary": "Record the replays' first results and VF-097's items (verification pending)",
       "body": "The four real builds of the run-lessons replays are ready and their jobs passed, each from its build profile with nothing set by hand (verification/setups/run-lessons-replays/setup-record.md: four asked, four ready, none withheld, no judgment call, no setting flagged as missing from a profile). Caffeine #2010 (readiness ef2123d5ad53, 206 tests executed; job ...caffeine-2010-landed-c37bd677 passed in 9m02s): downloadCaffeine ran with Error Prone on and was answered with the prepared file twice a side. Spring Boot #52368 (7bcaf9135cdc; 6m45s), Micronaut Core #14581 (69df2a0db8d3; 14m34s at a peak of 10.4 GiB) and Tika #3543 (470f5f21582e; 4m44s).\n\nverification/findings.md: VF-097 says for items 15, 17, 19 and 20 what was fixed, with the commit and the replay, corrects item 19's cause, and says what items 16 and 18, which are the user's to decide, would each take; VF-069 gains the wait on a held batch. The results page llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief-results.md has what was built with its tests, the replays' receipts before and after, the queue at handoff (30 Proof Workflow entries read with the dry run alone: 14 done, 15 the rule settles, run 44's three among them, and JUnit #6307's original open), and what waits for the user.\n\nThe caller replay's small setup has its lock, and its one task is asked for: job 20261203-200000-run-lessons-replays-tika-3543-landed-tes-635e48db waits for the resolution of operation 0903d737ca8c, Tika #3543 expanded by the step that keeps a resource-changed module. Three jobs are still out: that one, the stand-in replays (20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169) and Caffeine's caller observation (20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff). The script inventory has the new observe.sh, which the commit before added without its row.\n\nVerified: python3 lib/tools/test_costs.py run --changed (20 test files; jobs/test_script_inventory.py failed until the inventory was rendered, and passes), and python3 llm-dlc/tools/retired.py check (0 problems).",
       "log_sha256": "ee772c47b1c0bee1dd3d4e2218fc046bf28f5b25b3c9e602ab3d0b83746b4804"
+    },
+    {
+      "change_id": "uosmtzypmkuxltpylpspzmstkqqyqrty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Observe Caffeine's caller in the step that builds it (verification pending)",
+      "body": "The stand-in replays of the brief in-the-loop-run-lessons-fast-follow passed: job 20261203-161544-run-lessons-replays-on-stand-ins-a-setti-47ee3d597169, seven steps in 38.8 s, every step's promise of tests kept (the watcher's commit b73dc96cbcbe holds its result).\n\nCaffeine #2010's caller observation failed at its third step, before any caller ran (job 20261203-162435-run-lessons-replay-caffeine-2010-s-calle-6e3789af73ff): 'the job built no fix/jcache-3.3.0-SNAPSHOT.jar under /tmp/jars'. Both builds had passed. A step of a job on a bundle has a /tmp of its own, so the jars the two build steps kept there were gone for the step that lays the class path. Nothing of the class path tool is at fault; the job was written wrongly. Job 20261203-163519-run-lessons-replay-caffeine-2010-s-calle-2f6025df55b4 supersedes it with the builds and both observations in one step. jobs/README.md and observe.sh say where lay belongs in a job.\n\nVerified here: bash -n on the script, and the job file is as submit wrote it. The observation itself is what the job is for.",
+      "log_sha256": "22bbd5e8319ef1d72c9ca5df2c52b5a9827220c0681a6cc44e7c0b8b0f8c0e06"
     }
   ],
   "logs": {
@@ -1282,6 +1291,12 @@
       "bytes": 50787547,
       "lines": 18190,
       "gzip_bytes": 8998495,
+      "url": null
+    },
+    "22bbd5e8319ef1d72c9ca5df2c52b5a9827220c0681a6cc44e7c0b8b0f8c0e06": {
+      "bytes": 52675342,
+      "lines": 19093,
+      "gzip_bytes": 9208292,
       "url": null
     },
     "2aa871fa5eab55b7ece911ae3471500c90880c2125d1aca87b1b836efa9d04cf": {

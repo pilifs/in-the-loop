@@ -3,8 +3,9 @@
 #
 #   observe.sh DOCUMENT CALLER-DIR JAVA-HOME HISTORY...
 #
-# For a step of a job on the bundle the document's receipt names, after the task's own steps have built the jars
-# again (CASE_JARS_TO). It lays each entry of the document, held to the receipt, compiles the caller of an earlier
+# For a job on the bundle the document's receipt names, in the same step as the task's own two builds of the jars
+# (CASE_JARS_TO): each step of such a job has a /tmp of its own, and jars kept there by one step are gone for the
+# next. It lays each entry of the document, held to the receipt, compiles the caller of an earlier
 # review as it is (CALLER-DIR: its PublicCaller.java, and the fixtures folder beside it where it has one), and runs
 # each history at each side on that class path alone. One line a side and history; a history that throws ends the
 # step, which is what all six of Tika #3543's observations did on a list written by hand.
