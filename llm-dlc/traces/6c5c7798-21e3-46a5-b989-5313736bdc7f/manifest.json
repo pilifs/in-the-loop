@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T19:13:14.026Z",
-  "duration_seconds": 1561547,
+  "ended": "2026-12-03T19:30:58.130Z",
+  "duration_seconds": 1562611,
   "stats": {
-    "turns": 2634,
-    "api_calls": 10913,
-    "tool_calls": 9453,
+    "turns": 2635,
+    "api_calls": 10916,
+    "tool_calls": 9457,
     "tool_errors": 105,
     "compactions": 24,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 27322,
-      "output_tokens": 4280016,
-      "cache_read_input_tokens": 3634920817,
-      "cache_creation_input_tokens": 14764301
+      "input_tokens": 27330,
+      "output_tokens": 4281735,
+      "cache_read_input_tokens": 3635806457,
+      "cache_creation_input_tokens": 14766379
     }
   },
   "tools": {
-    "Bash": 9054,
+    "Bash": 9058,
     "SendMessage": 184,
     "Edit": 62,
     "ToolSearch": 32,
@@ -432,24 +432,24 @@
     {
       "index": 24,
       "started": "2026-12-03T14:37:57.372Z",
-      "ended": "2026-12-03T19:13:14.026Z",
-      "turns": 53,
-      "api_calls": 183,
+      "ended": "2026-12-03T19:30:58.130Z",
+      "turns": 54,
+      "api_calls": 186,
       "usage": {
-        "input_tokens": 470,
-        "output_tokens": 67427,
-        "cache_read_input_tokens": 39957757,
-        "cache_creation_input_tokens": 265996
+        "input_tokens": 478,
+        "output_tokens": 69146,
+        "cache_read_input_tokens": 40843397,
+        "cache_creation_input_tokens": 268074
       },
-      "peak_context_tokens": 294597
+      "peak_context_tokens": 296675
     }
   ],
   "log": {
-    "sha256": "59e71e3a799258ff3d3b4eb4eab43bb539ff94742000f29f6717395a590e16a3",
-    "bytes": 164542865,
-    "lines": 97623,
-    "gzip_bytes": 25358344,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/59e71e3a799258ff3d3b4eb4eab43bb539ff94742000f29f6717395a590e16a3.jsonl.gz"
+    "sha256": "d76703d18e7f006644fdd3b9f3e1dbf5dfb4541d0b01df0fab16a8afedf084b7",
+    "bytes": 164577937,
+    "lines": 97648,
+    "gzip_bytes": 25361997,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/d76703d18e7f006644fdd3b9f3e1dbf5dfb4541d0b01df0fab16a8afedf084b7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -26518,20 +26518,20 @@
       "log_sha256": "88b7d20c07d2f2fa7981c9dc0a1a58f1687c001da5541212369a3a4f024490a7"
     },
     {
-      "change_id": "smkoskvwlzpkqxpysvutkkkkulotpwyu",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "59e71e3a799258ff3d3b4eb4eab43bb539ff94742000f29f6717395a590e16a3"
-    },
-    {
       "change_id": "kuzvwwuyxswqpqzrkxuuruyxvozzvvry",
       "commit_id": null,
       "immutable": false,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-190532-resolve-476504afab56-gradle-39630-build: failed: 1 failed step(s) in 20m05s, peak 12.2 GiB (estimated 1h30m, 10.0 GiB); 1 output file(s) changed Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "59e71e3a799258ff3d3b4eb4eab43bb539ff94742000f29f6717395a590e16a3"
+    },
+    {
+      "change_id": "lxwnpwkylwokvsvqupluwkwqrmylxkoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's fifth stop of the guided Java PR calibration setup",
+      "body": "D005: the setup agent rebuilt the lock and resubmitted the three withheld tasks, then ended its turn on them. All three were withheld again: gRPC Java #13083 because r8-8.1.44.pom on storage.googleapis.com/r8-releases has no checksum beside it (unverifiable); Jackson Dataformats Binary #905 because the javac fallback over pinned sources lacks Jackson's own 3.x classes (2,097 errors); Gradle #39630 because the build asks for the nightly distribution gradle:gradle:9.9.0-20261024023353, which no named repository holds.",
+      "log_sha256": "d76703d18e7f006644fdd3b9f3e1dbf5dfb4541d0b01df0fab16a8afedf084b7"
     }
   ],
   "logs": {
@@ -34998,6 +34998,12 @@
       "lines": 41068,
       "gzip_bytes": 11941991,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d766e61cce6cb0bdb6f345f7d90127262e7ea1730ce4a6e72b4be5d911a23d13.jsonl.gz"
+    },
+    "d76703d18e7f006644fdd3b9f3e1dbf5dfb4541d0b01df0fab16a8afedf084b7": {
+      "bytes": 164577937,
+      "lines": 97648,
+      "gzip_bytes": 25361997,
+      "url": null
     },
     "d7677823d3d50a685367fcad53e81d156820adfea6c0ad0dcd377127eb6578e5": {
       "bytes": 157975543,
