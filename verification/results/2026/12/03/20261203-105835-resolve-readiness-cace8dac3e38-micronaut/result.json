@@ -1,0 +1,324 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-105835-resolve-readiness-cace8dac3e38-micronaut",
+  "title": "Resolve readiness cace8dac3e38: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 15m14s, peak 11.9 GiB (estimated 45m00s, 12.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) was held back 7m42s by its 4-CPU quota in 15m14s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-105835-resolve-readiness-cace8dac3e38-micronaut.json",
+    "sha256": "0c5839893c0bd589324aa7181fe7b7fbe4f9c1b0a565986e946fa2bdfec44c76",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-105835-resolve-readiness-cace8dac3e38-micronaut",
+      "title": "Resolve readiness cace8dac3e38: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-093000-verification-intake-micronaut-core-14581-b5265a90.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261203-093000-verification-intake-micronaut-core-14581-b5265a90"
+        ],
+        "paths": [
+          "verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "micronaut-core-14581",
+      "submitted": {
+        "at": "2026-12-03T10:58:35+00:00",
+        "session": "06d957fc-057d-4595-85e2-44443f9ee727",
+        "by": "the watcher of the verification-intake-fast-follow-10-setup run",
+        "run": "single-verification-intake-fast-follow-10-setup"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4.0,
+        "memory": "12G",
+        "duration": "45m",
+        "memoryLimit": "16G",
+        "disk": "8G",
+        "notes": "The first resolution (20261203-101753-…) ran the current case spec: its landed Spock specs ran and passed at both pins until the job was killed at its 9.0 GiB limit (Gradle daemon -Xmx4g by the project's gradle.properties, plus inject-java's maxParallelForks=4 test JVMs at -Xmx2048m each). The watcher's resubmission (20261203-104441-…) ran at 0789f59ebc37, a commit without the current case spec, so it tried :inject-java:test again and failed in 5m. This one runs at a commit that holds the spec the operation describes; 12G estimate and 16G cap as the watcher chose."
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json --receipt verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ],
+      "supersedes": "20261203-104441-resolve-readiness-cace8dac3e38-micronaut"
+    }
+  },
+  "sourceCommit": "3052e5e06bb22a61d131d9dd8644e470f02d2acb",
+  "startedAt": "2026-12-03T11:00:28+00:00",
+  "finishedAt": "2026-12-03T11:15:54+00:00",
+  "wallSeconds": 926.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1059867,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 17179869184,
+    "timeoutSeconds": 10800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 12884901888,
+    "durationSeconds": 2700.0,
+    "notes": "The first resolution (20261203-101753-…) ran the current case spec: its landed Spock specs ran and passed at both pins until the job was killed at its 9.0 GiB limit (Gradle daemon -Xmx4g by the project's gradle.properties, plus inject-java's maxParallelForks=4 test JVMs at -Xmx2048m each). The watcher's resubmission (20261203-104441-…) ran at 0789f59ebc37, a commit without the current case spec, so it tried :inject-java:test again and failed in 5m. This one runs at a commit that holds the spec the operation describes; 12G estimate and 16G cap as the watcher chose."
+  },
+  "usage": {
+    "peakMemoryBytes": 12776267776,
+    "wallSeconds": 914.7,
+    "cpuSeconds": 2607.7,
+    "memoryOfEstimate": 0.99,
+    "durationOfEstimate": 0.34
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json --receipt verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 10800.0,
+      "cancelled": false,
+      "wallSeconds": 914.693,
+      "cpuSeconds": 2607.668,
+      "cpuThrottledSeconds": 462.092,
+      "peakMemoryBytes": 12776267776,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 151,
+        "sha256": "e173a255cd2142631a1aad4a9b540c78842d65f156d9bc6a526322a29c6da95a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness cace8dac3e38: ready after 1 fetch run(s) and 1 round(s), 1003 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "change": "added",
+      "bytes": 1919179,
+      "sha256": "3c478e3f8a55c7f6a15b4c84a9897239c085cff5d863bcb3584c12978f438acf",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T11:16:52+00:00",
+    "applied": [
+      "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "11115de2ae78d71bf94b0bd95981fd5b2b30f2cdebad742b55db4623e56d510f",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 1986560
+    }
+  },
+  "attempt": {
+    "id": "20261203-105835-resolve-readiness-cace8dac3e38-micronaut.001.08e1a4",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-105835-resolve-readiness-cace8dac3e38-micronaut/001-08e1a4",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 10.5,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-105835-resolve-readiness-cace8dac3e38-micronaut.001.08e1a4"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 113.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 926.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 10.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 914.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2607.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 914.7
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 1003,
+          "bytes": 485287602,
+          "seconds": 1.586,
+          "reused": 1003,
+          "reusedBytes": 485287602,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 1744,
+            "outside": 731
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/micronaut/build/shared/settings/io.micronaut.build.shared.settings.gradle.plugin/8.1.3/io.micronaut.build.shared.settings.gradle.plugin-8.1.3.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micronaut/build/shared/settings/io.micronaut.build.shared.settings.gradle.plugin/8.1.3/io.micronaut.build.shared.settings.gradle.plugin-8.1.3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/graalvm/buildtools/native/org.graalvm.buildtools.native.gradle.plugin/0.11.5/org.graalvm.buildtools.native.gradle.plugin-0.11.5.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/graalvm/buildtools/native/org.graalvm.buildtools.native.gradle.plugin/0.11.5/org.graalvm.buildtools.native.gradle.plugin-0.11.5.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.13/com.google.devtools.ksp.gradle.plugin-2.3.13.jar",
+              "to": "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.13/com.google.devtools.ksp.gradle.plugin-2.3.13.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "e32d7a78a6f20534576ff14381c980e335b2e47084df74d706e424f195ece54b",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T111554Z-2174760dbff35a1c",
+      "outputs": "20261203T111554Z-2611371664a485c6",
+      "diff": "20261203T111554Z-280091f672629981"
+    }
+  },
+  "disk": {
+    "reservationBytes": 8589934592,
+    "freeAtStartBytes": 839114911744,
+    "peakBytes": 9783336960,
+    "endBytes": 9043415040,
+    "retainedBytes": 1974272,
+    "samples": 58,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}

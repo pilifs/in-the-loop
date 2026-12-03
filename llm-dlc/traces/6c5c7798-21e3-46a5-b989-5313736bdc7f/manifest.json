@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T10:54:45.320Z",
-  "duration_seconds": 1531639,
+  "ended": "2026-12-03T11:05:57.351Z",
+  "duration_seconds": 1532311,
   "stats": {
-    "turns": 2548,
-    "api_calls": 10618,
-    "tool_calls": 9215,
+    "turns": 2551,
+    "api_calls": 10629,
+    "tool_calls": 9224,
     "tool_errors": 104,
     "compactions": 23,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 26560,
-      "output_tokens": 4172764,
-      "cache_read_input_tokens": 3536678229,
-      "cache_creation_input_tokens": 14414942
+      "input_tokens": 26588,
+      "output_tokens": 4175918,
+      "cache_read_input_tokens": 3542035502,
+      "cache_creation_input_tokens": 14423932
     }
   },
   "tools": {
-    "Bash": 8821,
+    "Bash": 8830,
     "SendMessage": 183,
     "Edit": 60,
     "ToolSearch": 32,
@@ -416,24 +416,24 @@
     {
       "index": 23,
       "started": "2026-12-02T04:56:42.496Z",
-      "ended": "2026-12-03T10:54:45.320Z",
-      "turns": 144,
-      "api_calls": 564,
+      "ended": "2026-12-03T11:05:57.351Z",
+      "turns": 147,
+      "api_calls": 575,
       "usage": {
-        "input_tokens": 1418,
-        "output_tokens": 159264,
-        "cache_read_input_tokens": 162797050,
-        "cache_creation_input_tokens": 455450
+        "input_tokens": 1446,
+        "output_tokens": 162418,
+        "cache_read_input_tokens": 168154323,
+        "cache_creation_input_tokens": 464440
       },
-      "peak_context_tokens": 482837
+      "peak_context_tokens": 492038
     }
   ],
   "log": {
-    "sha256": "0976ee4099f7f47d27d57950676af619c77909a5bd688b707d541e82cd8dd4d7",
-    "bytes": 159553658,
-    "lines": 94838,
-    "gzip_bytes": 24497084,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0976ee4099f7f47d27d57950676af619c77909a5bd688b707d541e82cd8dd4d7.jsonl.gz"
+    "sha256": "8725151818efde763a479c969068b03ddafdad44533cb828505c5f6e9b10279b",
+    "bytes": 159758665,
+    "lines": 94939,
+    "gzip_bytes": 24531487,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8725151818efde763a479c969068b03ddafdad44533cb828505c5f6e9b10279b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -25487,83 +25487,91 @@
     },
     {
       "change_id": "smzyypwsylqqwqmlyuyrzyroyvunzzpq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "975c45071ab16567c11fe3ca2010c0afdde18959",
+      "immutable": true,
       "summary": "Queue the resolution of 3 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "d6dfc37b4e21a16a6005c53a85705cf3ee8ff81ee017b54b3b75b9344ef0e2b7"
     },
     {
       "change_id": "spnxoqkzszqwoupmmvuvkrxxqvzupwwu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c472062c170ba80cca04a71f99c4c51e3d1265fd",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-101753-resolve-24eb54c71d47-caffeine-2010-build: passed: 1 passed step(s) in 11m41s, peak 8.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "0a580d86f4900d3382fbcedf41b8111eb11f89c0c060b33f0b31360ebc76095c"
     },
     {
       "change_id": "owtyrnnsutqvxpkszyrmzwkuzzqvrqyu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8b70180563e4cf1a834a4ae92f48885dd447b2be",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-101753-resolve-97b9de7146fe-spring-boot-52368-b: passed: 1 passed step(s) in 15m04s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "9c2283d3247a66723f6dd3dc05fea2b9add4b7e1450aac1cffced01d91831424"
     },
     {
       "change_id": "kwlxplwllptnxukrokpnzozplzosxrqm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fa22b72842358a47ca721b6fe653b3ec25ae1b6e",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db: passed: 3 passed step(s) in 6m10s, peak 6.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "683aedb98eb8a61522993d98e3c3ae3d7e54749008c33b6fe2bd85db7605c2f6"
     },
     {
       "change_id": "oqqnxosnvvnlxksnkrpwumlpkkstxupp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8ff0f32b083804887d6d23a00471a9242ed0cc40",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-093000-verification-intake-spring-boot-52368-la-a37fc2e8: passed: 3 passed step(s) in 6m11s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261203-101753-resolve-cace8dac3e38-micronaut-core-1458: out-of-memory: 1 out-of-memory step(s) in 21m47s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "64777fd3042c69ae8c4150bb3b333f6022147120dfd5b06fb1807b16962bed8e"
     },
     {
       "change_id": "szqytoxotnusyzyuvqorzoyxvtymzwnu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0789f59ebc37f9269960f6709c27261115c62c91",
+      "immutable": true,
       "summary": "Resubmit Micronaut Core #14581's resolution with more memory (verification pending)",
       "body": "The resolution job 20261203-101753-resolve-cace8dac3e38-micronaut-core-1458 of the verification-intake-fast-follow-10 setup was killed at its 9.0 GiB memory limit after 21m47s. Resubmitted as 20261203-104441-resolve-readiness-cace8dac3e38-micronaut with 4 CPUs, a 12G estimate and a 16G cap; the setup's micronaut-core-14581 landed-tests job waits on its receipt.",
       "log_sha256": "88e85650a1cbde7a2970324d19aa6da3050d9daa9b16b3052e37d62e6627cee7"
     },
     {
       "change_id": "kvoqlmuqrkslwmxmzskzpptmqkqlztnn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0b6993c8ca1d1ae272c984523358e5b547ffe921",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-104441-resolve-readiness-cace8dac3e38-micronaut: failed: 1 failed step(s) in 5m23s, peak 4.8 GiB (estimated 45m00s, 12.0 GiB); 1 output file(s) changed Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "13e67a70d9277c76b9acf36f29a2653aae50c1fb64e6b4d41ae83c9b72603eef"
     },
     {
       "change_id": "olrxtzynpmulywzmtxxrqnzsvsnurmxm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4a4fd4a967096c05ce15ae8e37117f79cea845af",
+      "immutable": true,
       "summary": "Record the watcher's fourth stop of the fast-follow-10 setup",
       "body": "D004: the three withheld cases were resubmitted with a setting each; the watcher stopped the run to wait on them. Caffeine #2010 and Spring Boot #52368 came back ready; Micronaut Core #14581's resolution ran out of memory, was resubmitted with a 16G cap, and then ran no test (its two Groovy specs selected nothing), which the setup agent takes up next.",
       "log_sha256": "0976ee4099f7f47d27d57950676af619c77909a5bd688b707d541e82cd8dd4d7"
     },
     {
       "change_id": "szknpzmtmqwpvxxulqxprwnzmxvsulkq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ac06c269c34a8527fc32c4a840f9d2c579a47ae0",
+      "immutable": true,
       "summary": "Ask again for the fast-follow ten's three withheld tasks and record the six ready (verification pending)",
       "body": "The nine landed-tests tasks of the setup request verification/setups/verification-intake-fast-follow-10/request.json came back: commons-codec-455, tika-3473, junit-framework-6322, netty-17610, gson-3157 and logging-log4j2-4260 are ready at tests-run by their receipts (588d6661a380, d297b983d0ae, c7aad4d7c9dc, 60357916f68e, 487076c1b3a7, 5e62306436a1), each with an offline run that passed, landed tests seen to run, and no warning. Three were withheld at the consumer stage (undiagnosed); the offline logs say why, and each case is asked again with one setting of its own (the template's set, with why): spring-boot-52368 leaves out buildSrc's TestKit tests (-x :buildSrc:test), which 'jar.dependsOn check' ran first and which fail offline; micronaut-core-14581 names its Gradle projects as useStandardizedProjectNames makes them (:micronaut-X) and links each folder X to micronaut-X in the step's tree so the template finds the jars; caffeine-2010 turns Error Prone off with the project's own -Plint=false and leaves out downloadCaffeine, which fetches a jar from repo1.maven.org outside Gradle's resolution.\n\nNothing pinned changed (expand asks for tasks, not a pin). New jobs: spring-boot-52368 20261203-093000-verification-intake-spring-boot-52368-la-a37fc2e8 (operation 97b9de7146fe), micronaut-core-14581 20261203-093000-verification-intake-micronaut-core-14581-b5265a90 (cace8dac3e38), caffeine-2010 20261203-093000-verification-intake-caffeine-2010-landed-6af3a7db (24eb54c71d47), each superseding the withheld one; batch verification-intake-fast-follow-10. Judgment calls J12-J16 (J13 replaces J9, J16 replaces J12), and setup.py record wrote the setup record into llm-dlc/loops/verification-intake-fast-follow-10-brief-setup.md (6 ready, 3 not resolved yet). Verified with setup.py check, expand and tasks; the causes were read in the resolutions' offline logs and in the pins' build files from the local mirrors.",
       "log_sha256": "0976ee4099f7f47d27d57950676af619c77909a5bd688b707d541e82cd8dd4d7"
     },
     {
       "change_id": "symtvoqozzxusolzwrklsynoqluksvvr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "41914697198a40824d4d2394a8948e2f6be9301f",
+      "immutable": true,
       "summary": "Merge the single-agent run verification-intake-fast-follow-10-setup into the line",
       "body": "The single-agent run verification-intake-fast-follow-10-setup (session 06d957fc-057d-4595-85e2-44443f9ee727) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "0976ee4099f7f47d27d57950676af619c77909a5bd688b707d541e82cd8dd4d7"
+    },
+    {
+      "change_id": "vxyulplwloowvlvouwslslkxsrktrysk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261203-105835-resolve-readiness-cace8dac3e38-micronaut: passed: 1 passed step(s) in 15m14s, peak 11.9 GiB (estimated 45m00s, 12.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the verification-intake-fast-follow-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "8725151818efde763a479c969068b03ddafdad44533cb828505c5f6e9b10279b"
     }
   ],
   "logs": {
@@ -30728,6 +30736,12 @@
       "lines": 86069,
       "gzip_bytes": 22242275,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/85f77ebb868e425acffd02a59135626c412f39985c7b0f1ae41b6b566a3932d5.jsonl.gz"
+    },
+    "8725151818efde763a479c969068b03ddafdad44533cb828505c5f6e9b10279b": {
+      "bytes": 159758665,
+      "lines": 94939,
+      "gzip_bytes": 24531487,
+      "url": null
     },
     "8741962a9d1b9f947fb0f636d5fccf312b2007d8f29d85c0de9b9c9d23b8490c": {
       "bytes": 4117081,

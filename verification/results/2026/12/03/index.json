@@ -3,6 +3,38 @@
   "shard": "2026/12/03",
   "results": [
     {
+      "id": "20261203-105835-resolve-readiness-cace8dac3e38-micronaut",
+      "title": "Resolve readiness cace8dac3e38: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 15m14s, peak 11.9 GiB (estimated 45m00s, 12.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back 7m42s by its 4-CPU quota in 15m14s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "micronaut-core-14581",
+      "links": {
+        "jobs": [
+          "20261203-093000-verification-intake-micronaut-core-14581-b5265a90"
+        ],
+        "paths": [
+          "verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json"
+        ]
+      },
+      "sourceCommit": "3052e5e06bb22a61d131d9dd8644e470f02d2acb",
+      "finishedAt": "2026-12-03T11:15:54+00:00",
+      "wallSeconds": 914.7,
+      "peakMemoryBytes": 12776267776,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 12884901888,
+        "durationSeconds": 2700.0,
+        "notes": "The first resolution (20261203-101753-…) ran the current case spec: its landed Spock specs ran and passed at both pins until the job was killed at its 9.0 GiB limit (Gradle daemon -Xmx4g by the project's gradle.properties, plus inject-java's maxParallelForks=4 test JVMs at -Xmx2048m each). The watcher's resubmission (20261203-104441-…) ran at 0789f59ebc37, a commit without the current case spec, so it tried :inject-java:test again and failed in 5m. This one runs at a commit that holds the spec the operation describes; 12G estimate and 16G cap as the watcher chose."
+      },
+      "host": "vm-1",
+      "result": "2026/12/03/20261203-105835-resolve-readiness-cace8dac3e38-micronaut/result.json"
+    },
+    {
       "id": "20261203-104441-resolve-readiness-cace8dac3e38-micronaut",
       "title": "Resolve readiness cace8dac3e38: micronaut-core-14581: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
       "status": "failed",
