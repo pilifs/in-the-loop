@@ -1,0 +1,147 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/lucene/pull/16982",
+  "revisions": {
+    "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+    "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+  },
+  "job": "20261203-021609-pr-lucene-16982-da3f-review-eec2b6a6",
+  "planSha256": "44769fbc6e34a55b891b239a33b8c24beb6111ea6edd25d0eb20aab823afc815",
+  "handoffSha256": "12329f2d935d82a51157ce3700992f3ecc5f402de65d7e5bce2530c6001dfdca",
+  "rows": [
+    {
+      "claim": "adjacent",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "histories=2560",
+        "files": {
+          "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+        }
+      }
+    },
+    {
+      "claim": "gap",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "histories=1280",
+        "files": {
+          "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+        }
+      }
+    },
+    {
+      "claim": "sparse",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+      }
+    },
+    {
+      "claim": "control",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+      }
+    },
+    {
+      "claim": "adjacent",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "histories=2560",
+        "files": {
+          "windows.txt": "f1e601ae80560b26dd3ae2a546778754c0b792c7d9902bfafa43cc7dd49e7b61"
+        }
+      }
+    },
+    {
+      "claim": "gap",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "histories=1280",
+        "files": {
+          "windows.txt": "a179da0391603ae795aba76053b4d529de53058810a4c8d4df67229807371924"
+        }
+      }
+    },
+    {
+      "claim": "sparse",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "-1:[0]:2:2|2:[3]:END:END|gets=1"
+      }
+    },
+    {
+      "claim": "control",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "direct=[1, 3]|bulk=-1:[1, 3]:END:END|gets=1"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "adjacent",
+      "gap",
+      "sparse",
+      "control"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "artifacts": {
+            "parent": {
+              "lucene-core-12.0.0-SNAPSHOT.jar": "555aa2333e4a68d6a551b553fc61ee5617af7bba988c48697d0a22ea5c236513"
+            },
+            "fix": {
+              "lucene-core-12.0.0-SNAPSHOT.jar": "2bed2180cac778aa828ead959909c1e1671db331f52f5702d773dd8634a1c053"
+            }
+          }
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37",
+        "jobReceiptSha256": "c0550b9b0aef4ecae163eeb487a1f6f00c4703a9022f2c7cee9594a6e6593831",
+        "revisions": {
+          "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+          "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "classpath": {
+    "pins": {
+      "parent": [
+        {
+          "file": "parent/lucene-core-12.0.0-SNAPSHOT.jar",
+          "sha256": "555aa2333e4a68d6a551b553fc61ee5617af7bba988c48697d0a22ea5c236513"
+        }
+      ],
+      "fix": [
+        {
+          "file": "fix/lucene-core-12.0.0-SNAPSHOT.jar",
+          "sha256": "2bed2180cac778aa828ead959909c1e1671db331f52f5702d773dd8634a1c053"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "25.0.5"
+}
