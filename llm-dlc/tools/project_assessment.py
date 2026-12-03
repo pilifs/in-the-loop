@@ -253,7 +253,7 @@ def render(review):
                 lines.append(f"- {side} · " + ". ".join(stops.values()) + ".")
         links = f"[Registered question]({inspection['registration']})"
         if inspection.get("receipt"):
-            label = "Target result" if inspection["method"] == "strict bytecode after observed initialization" else "Class-file result"
+            label = "Target result" if inspection["method"].startswith("strict ") else "Class-file result"
             links += f" · [{label}]({inspection['receipt']})"
         if inspection.get("capture"):
             links += f" · [First JVM capture]({inspection['capture']})"
@@ -262,6 +262,16 @@ def render(review):
         if inspection.get("priorReceipt"):
             links += f" · [Original cold-start stop]({inspection['priorReceipt']})"
         lines += ["", links]
+        if "targetResults" in inspection:
+            lines += ["", "| Cold application startup | Original target | Current strict result | JVM control inputs |",
+                      "|---|---|---|---:|"]
+            for side, outcome in inspection["targetResults"].items():
+                lines.append(f"| {side} | [Earlier receipt]({inspection['priorReceipts'][side]}) | "
+                             f"[{outcome['status']}]({outcome['receipt']}) | {outcome['observations']} |")
+            controls = f"[Image, original JVM and checker controls]({inspection['controlsReceipt']})"
+            if inspection.get("lookupReceipt"):
+                controls += f" · [Original lookup inside Guava]({inspection['lookupReceipt']})"
+            lines += ["", controls]
         for attempt in inspection.get("attempts", []):
             if attempt.get("firstBlocker"):
                 lines += ["", f"Job `{attempt['job']}` · {attempt['firstBlocker']}"]

@@ -12,19 +12,19 @@
     "codex-auto-review"
   ],
   "started": "2026-12-03T01:00:41.594Z",
-  "ended": "2026-12-03T01:14:51.313Z",
-  "duration_seconds": 850,
+  "ended": "2026-12-03T01:30:35.598Z",
+  "duration_seconds": 1794,
   "stats": {
-    "turns": 1,
-    "api_calls": 2,
+    "turns": 3,
+    "api_calls": 6,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 50317,
+    "peak_context_tokens": 75048,
     "usage": {
-      "input_tokens": 50511,
-      "output_tokens": 300,
-      "cache_read_input_tokens": 39296,
+      "input_tokens": 75884,
+      "output_tokens": 736,
+      "cache_read_input_tokens": 286464,
       "cache_creation_input_tokens": 0
     }
   },
@@ -34,35 +34,27 @@
     {
       "index": 0,
       "started": "2026-12-03T01:00:41.594Z",
-      "ended": "2026-12-03T01:14:51.313Z",
-      "turns": 1,
-      "api_calls": 2,
+      "ended": "2026-12-03T01:30:35.598Z",
+      "turns": 3,
+      "api_calls": 6,
       "usage": {
-        "input_tokens": 50511,
-        "output_tokens": 300,
-        "cache_read_input_tokens": 39296,
+        "input_tokens": 75884,
+        "output_tokens": 736,
+        "cache_read_input_tokens": 286464,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 50317
+      "peak_context_tokens": 75048
     }
   ],
   "log": {
-    "sha256": "720c10f1c273efdde1ade30579ca417af617f199976c4d61640c45bce58aa0f1",
-    "bytes": 331462,
-    "lines": 33,
-    "gzip_bytes": 79543,
-    "path": "llm-dlc/traces/01a2396a-f8e6-74e0-a7c8-3d6615816e55/logs/720c10f1c273efdde1ade30579ca417af617f199976c4d61640c45bce58aa0f1.jsonl.gz"
+    "sha256": "4ba88c9a555d9bfe269eba09393446f65dc0828c3240bc68706ed6dfa606c239",
+    "bytes": 508723,
+    "lines": 79,
+    "gzip_bytes": 110955,
+    "path": "llm-dlc/traces/01a2396a-f8e6-74e0-a7c8-3d6615816e55/logs/4ba88c9a555d9bfe269eba09393446f65dc0828c3240bc68706ed6dfa606c239.jsonl.gz"
   },
   "subagents": [],
   "commits": [
-    {
-      "change_id": "myvtlltzxyvrkqomtoswyyvokpzrvszy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "720c10f1c273efdde1ade30579ca417af617f199976c4d61640c45bce58aa0f1"
-    },
     {
       "change_id": "mpvqsuooqpqvoovntmtvxvnzskruutql",
       "commit_id": null,
@@ -70,9 +62,31 @@
       "summary": "Bind cold bootstrap lookup misses to the JDK (verification pending)",
       "body": "The strict native checker can follow a non-initializing lookup through the stock Linux Temurin 17.0.10+7 bootstrap loader. It checks the original Java wrapper, JNI library and VM, searches the complete module index for the concrete binary name, and sends a class-only exception through the real application handler on a miss. The proof statement identifies the lookup and clean launch, and the cache key for three-argument reflection includes the qualified image index.\n\nGuava #8921 now has an independent cold-start assessment through the regular watcher. Job 20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d reruns the unchanged parent and landed targets with their existing domain, original callers, exact JDK, nine JVM control inputs on each side and first receipts. Its separate controls check a missing application-only class, a present bootstrap class, initializing lookup and exception details. The first JVM observations and module index independently matched registration before submission.\n\nCargo check, the affected default Rust suite and all 41 selected Python test files passed. The JBMC process resource-limit test passed on automatic retry. The inventory lint passed, and repeated submission selected the same job. The registered proof job covers the new image-specific branch.",
       "log_sha256": "720c10f1c273efdde1ade30579ca417af617f199976c4d61640c45bce58aa0f1"
+    },
+    {
+      "change_id": "oquluslmswztozrqxulrslrtuulkprqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "4ba88c9a555d9bfe269eba09393446f65dc0828c3240bc68706ed6dfa606c239"
+    },
+    {
+      "change_id": "tlyxuvvowxzwzwolykuwmsouutunzxwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify the paired Guava proof from cold application startup",
+      "body": "The original parent and landed targets both establish terminal exception identity for acyclic chains of depth zero through eight on stock Temurin 17.0.10+7. Each ran its unchanged nine-input JVM oracle and the strict native checker. The parent consumed a verified bootstrap absence in its initializer. Landed needed no such lookup. Neither imported a recorded initializer state.\n\nThe publisher checks both frozen target keys, original caller bytes, ordered JARs, model and independent lookup controls, checker library tree, bounds and cold assumptions before counting the paired property. The first parent stop, the earlier landed proof and the conditional startup result remain on their original generations. With the new assessment selected, six of six supplemental obligations are established and the ten-comparison rollup has one paired strict product proof. Four original Kafka questions and ten general obligations remain open.\n\nJob 20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d passed its first attempt in 6.2 seconds of job-step wall time. All 31 output files matched collector commit e222a893cd11. Withholding the independent lookup left only the parent open. Duplicate delivery counted the pair once, the study republished byte for byte and 69 historical plan and review files remained unchanged. All 90 affected Python suites passed.",
+      "log_sha256": "4ba88c9a555d9bfe269eba09393446f65dc0828c3240bc68706ed6dfa606c239"
     }
   ],
   "logs": {
+    "4ba88c9a555d9bfe269eba09393446f65dc0828c3240bc68706ed6dfa606c239": {
+      "bytes": 508723,
+      "lines": 79,
+      "gzip_bytes": 110955,
+      "url": null
+    },
     "720c10f1c273efdde1ade30579ca417af617f199976c4d61640c45bce58aa0f1": {
       "bytes": 331462,
       "lines": 33,

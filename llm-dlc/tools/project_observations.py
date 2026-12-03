@@ -301,6 +301,8 @@ def attach_inspection(root, pair, review, view):
                                            "control", "parentQuestions", "limitation")}
     review["bytecodeInspection"] = inspection
     inspection.update(status="open", registration=registration.name, attempts=[])
+    if request["method"] == "strict bounded bytecode from cold startup":
+        review["metrics"].update(proofAdmissions=1, proofAttempts=len({h["job"] for h in selection["history"]}))
     for job in dict.fromkeys(h["job"] for h in selection["history"]):
         state = jobs.get(job, {})
         attempt = {"job": job, "state": state.get("state", "unknown")}
@@ -319,7 +321,7 @@ def attach_inspection(root, pair, review, view):
                        wallSeconds=(receipt.get("usage") or {}).get("wallSeconds"))
         if receipt["status"] != "passed" or (receipt.get("fulfillment") or {}).get("state") != "fulfilled":
             attempt["firstBlocker"] = next(iter(receipt.get("attention", [])), "the inspection job did not fulfill its outputs")
-            if request["method"] == "strict bytecode after observed initialization":
+            if request["method"] in ("strict bytecode after observed initialization", "strict bounded bytecode from cold startup"):
                 from project_startup_qualification import retain
                 stopped = retain(directory, root, source, job) / "result.json"
                 if stopped.relative_to(root).as_posix() in source.outputs:
@@ -344,6 +346,9 @@ def attach_inspection(root, pair, review, view):
         if request["method"] == "strict bytecode after observed initialization":
             from project_startup_qualification import qualify as qualify_startup
             verified = qualify_startup(root, directory, request, data, source, review)
+        elif request["method"] == "strict bounded bytecode from cold startup":
+            from project_cold_qualification import qualify as qualify_cold
+            verified = qualify_cold(root, directory, request, data, source, review, view)
         elif request["method"] == "monitor eligibility":
             checks = data.get("sides", {})
             if (data.get("status") != "unsupported" or set(checks) != set(request["sides"])
@@ -386,6 +391,9 @@ def attach_inspection(root, pair, review, view):
         if job == selection["current"]:
             inspection.update(status=data["status"], receipt=attempt["receipt"], job=job, sha256=digest(raw))
             inspection.update(verified)
+            if "targetResults" in verified:
+                from project_cold_qualification import apply_result
+                apply_result(review, inspection)
             if data["status"] == "unsupported":
                 inspection["firstOperation"] = {side: row["firstOperation"] for side, row in data["sides"].items()}
         if not any(q.get("priorVerdict") for q in review["claims"]):

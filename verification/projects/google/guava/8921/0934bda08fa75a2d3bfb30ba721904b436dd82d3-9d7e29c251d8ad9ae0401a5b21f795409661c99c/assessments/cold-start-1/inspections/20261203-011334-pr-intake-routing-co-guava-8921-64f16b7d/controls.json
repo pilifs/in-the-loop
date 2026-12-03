@@ -1,0 +1,637 @@
+{
+  "image": {
+    "indexSha256": "7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f",
+    "libjava.so": "6f467f06df31b7c5fedb3400187c4f767fe2e3a12d626f11523ce89120803bad",
+    "server/libjvm.so": "426debe4d1e614a6ff0dab237fcec5a5a1416889437fb867195d71ead2b81ff5"
+  },
+  "jvm": {
+    "candidateModules": "0",
+    "candidateLookup": "java.lang.ClassNotFoundException",
+    "plainStartup": "true",
+    "stringModule": "java.base",
+    "classSha256": "ec0a16aaee9ddf614ee97018ddc9941666817fb6be7e627c4e04df2266419aa7",
+    "applicationVisible": "true",
+    "applicationOnlyMiss": "true",
+    "presentString": "true",
+    "initializingLookup": "true",
+    "hasDiagnostic": "true"
+  },
+  "checker": {
+    "applicationOnlyMiss": {
+      "target": "study.BootstrapControl#applicationOnlyMiss()",
+      "exitCode": 0,
+      "outcomes": [
+        {
+          "wire_version": 1,
+          "verdict": "verified",
+          "target": "study.BootstrapControl#applicationOnlyMiss()",
+          "domain": "",
+          "assume": null,
+          "assert": "result",
+          "throws": [],
+          "throws_checked": [],
+          "counterexample": null,
+          "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.1 s; loops unwound 16 times with unwinding assertions",
+          "problem": null,
+          "statement": "/tmp/tmp3sqqhugd/applicationOnlyMiss/harness/PropertyHarness.java",
+          "findings": [],
+          "output": "✓ study.BootstrapControl#applicationOnlyMiss() satisfies `result` on every input (jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.1 s; loops unwound 16 times with unwinding assertions)\n",
+          "work": "/tmp/tmp3sqqhugd/applicationOnlyMiss",
+          "search": {
+            "engine": "native",
+            "checker": "jvmcontract's own checker (CaDiCaL)",
+            "seconds": 0.08084406,
+            "properties": 1,
+            "unwind": 16,
+            "max_array_length": 8,
+            "stage": null,
+            "native": {
+              "paths": 1,
+              "merges": 0,
+              "solver_calls": 0,
+              "solving_seconds": 0.0,
+              "gates_evaluated": 0,
+              "evaluating_seconds": 0.0,
+              "divisions": 0,
+              "divisions_built": 0,
+              "multiplications": 0,
+              "multiplications_built": 0,
+              "variables": 1,
+              "clauses": 1,
+              "seconds": 0.080078274,
+              "loading_seconds": 0.000613012,
+              "decoding_seconds": 2.5838e-05,
+              "encoding_seconds": 1.022e-06,
+              "witness_seconds": 0.0,
+              "assumed": [
+                "Class.forName(study.BootstrapControl, false, null) searches the stock bootstrap loader on Temurin 17.0.10+7 Linux with no security manager, boot append, patched modules, instrumentation or supplementary class definitions. The complete module index 7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f has no class of that name."
+              ]
+            },
+            "gap_mode": "strict",
+            "deadline_seconds": 600.0,
+            "runs": [
+              {
+                "checker": "native",
+                "purpose": "proof",
+                "stage": null,
+                "budget_seconds": 600.0,
+                "seconds": 0.08,
+                "ended": "verified",
+                "ending": "verified",
+                "phases": {
+                  "loading": 0.001,
+                  "lowering": 0.0,
+                  "symbolic": 0.079,
+                  "encoding": 0.0,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 1,
+                  "clauses": 1
+                }
+              }
+            ],
+            "phases": {
+              "seconds": 0.09,
+              "setup": 0.001,
+              "harness": 0.0,
+              "gaps": 0.0,
+              "contracts": 0.0,
+              "runs": 0.08,
+              "replay": 0.0,
+              "jvm": 0.0,
+              "other": 0.009
+            }
+          },
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [],
+              "shared_arrays": false,
+              "text": ""
+            },
+            "assumptions": [
+              {
+                "kind": "initialization",
+                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                "basis": "engine"
+              },
+              {
+                "kind": "library",
+                "text": "Class.forName(study.BootstrapControl, false, null) searches the stock bootstrap loader on Temurin 17.0.10+7 Linux with no security manager, boot append, patched modules, instrumentation or supplementary class definitions. The complete module index 7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f has no class of that name.",
+                "basis": "engine",
+                "id": "bootstrap-class-absence:study.BootstrapControl:7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f"
+              }
+            ],
+            "observations": {
+              "result": "the result and the parameters, against result",
+              "exceptions": "none may be thrown"
+            },
+            "bounds": {
+              "unwind": 16,
+              "max_array_length": null,
+              "complete": true
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+              "classes": 40,
+              "jdk": "17.0.10"
+            },
+            "checker": {
+              "engine": "native",
+              "name": "jvmcontract's own checker (CaDiCaL)",
+              "solver": "CaDiCaL 1.9.5 (bundled)",
+              "fallback": null,
+              "sat": {
+                "solver": "CaDiCaL",
+                "version": "1.9.5",
+                "source": "bundled by the Rust crate cadical 0.1.16",
+                "configuration": [
+                  "CaDiCaL's default options",
+                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                  "the run's deadline through CaDiCaL's terminate callback",
+                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                ]
+              }
+            },
+            "gap_mode": "strict",
+            "confirmation": null,
+            "vacuity": {
+              "status": "non-vacuous",
+              "basis": "harness",
+              "text": "Nothing skips an input in the domain before the calls, so the verdict is about every one of them."
+            }
+          }
+        }
+      ]
+    },
+    "presentString": {
+      "target": "study.BootstrapControl#presentString()",
+      "exitCode": 1,
+      "outcomes": [
+        {
+          "wire_version": 1,
+          "verdict": "unverifiable",
+          "target": "study.BootstrapControl#presentString()",
+          "domain": "",
+          "assume": null,
+          "assert": "result",
+          "throws": [],
+          "throws_checked": [],
+          "counterexample": null,
+          "proof": null,
+          "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at study.BootstrapControl.presentString:19). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "statement": "/tmp/tmp3sqqhugd/presentString/harness/PropertyHarness.java",
+          "findings": [
+            {
+              "rule_id": "unverifiable",
+              "message": "study.BootstrapControl#presentString() cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at study.BootstrapControl.presentString:19). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+              "uri": null,
+              "line": 19
+            }
+          ],
+          "output": "✗ study.BootstrapControl#presentString() cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at study.BootstrapControl.presentString:19). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
+          "work": "/tmp/tmp3sqqhugd/presentString",
+          "search": {
+            "engine": "native",
+            "checker": "jvmcontract's own checker (CaDiCaL)",
+            "seconds": 0.002690831,
+            "properties": 1,
+            "unwind": 16,
+            "max_array_length": 8,
+            "stage": null,
+            "native": {
+              "paths": 1,
+              "merges": 0,
+              "solver_calls": 0,
+              "solving_seconds": 0.0,
+              "gates_evaluated": 0,
+              "evaluating_seconds": 0.0,
+              "divisions": 0,
+              "divisions_built": 0,
+              "multiplications": 0,
+              "multiplications_built": 0,
+              "variables": 1,
+              "clauses": 1,
+              "seconds": 0.002147559,
+              "loading_seconds": 0.000189874,
+              "decoding_seconds": 3.7881e-05,
+              "encoding_seconds": 0.0,
+              "witness_seconds": 0.0
+            },
+            "gap_mode": "strict",
+            "gaps": [
+              {
+                "id": "jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10",
+                "kind": "jdk-static-method",
+                "call": "java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader)",
+                "sites": [
+                  "study.BootstrapControl.presentString:19"
+                ],
+                "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+                "treatment": "refused"
+              }
+            ],
+            "deadline_seconds": 600.0,
+            "runs": [
+              {
+                "checker": "native",
+                "purpose": "proof",
+                "stage": null,
+                "budget_seconds": 600.0,
+                "seconds": 0.002,
+                "ended": "no-verdict",
+                "ending": "no-verdict",
+                "phases": {
+                  "loading": 0.0,
+                  "lowering": 0.0,
+                  "symbolic": 0.002,
+                  "encoding": 0.0,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 1,
+                  "clauses": 1
+                }
+              }
+            ],
+            "phases": {
+              "seconds": 0.01,
+              "setup": 0.001,
+              "harness": 0.0,
+              "gaps": 0.0,
+              "contracts": 0.0,
+              "runs": 0.002,
+              "replay": 0.0,
+              "jvm": 0.0,
+              "other": 0.007
+            }
+          },
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [],
+              "shared_arrays": false,
+              "text": ""
+            },
+            "assumptions": [
+              {
+                "kind": "initialization",
+                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                "basis": "engine"
+              }
+            ],
+            "observations": {
+              "result": "the result and the parameters, against result",
+              "exceptions": "none may be thrown"
+            },
+            "bounds": {
+              "unwind": 16,
+              "max_array_length": null,
+              "complete": false
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+              "classes": 40,
+              "jdk": "17.0.10"
+            },
+            "checker": {
+              "engine": "native",
+              "name": "jvmcontract's own checker (CaDiCaL)",
+              "solver": "CaDiCaL 1.9.5 (bundled)",
+              "fallback": null,
+              "sat": {
+                "solver": "CaDiCaL",
+                "version": "1.9.5",
+                "source": "bundled by the Rust crate cadical 0.1.16",
+                "configuration": [
+                  "CaDiCaL's default options",
+                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                  "the run's deadline through CaDiCaL's terminate callback",
+                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                ]
+              }
+            },
+            "gap_mode": "strict",
+            "confirmation": null
+          }
+        }
+      ]
+    },
+    "initializingLookup": {
+      "target": "study.BootstrapControl#initializingLookup()",
+      "exitCode": 1,
+      "outcomes": [
+        {
+          "wire_version": 1,
+          "verdict": "unverifiable",
+          "target": "study.BootstrapControl#initializingLookup()",
+          "domain": "",
+          "assume": null,
+          "assert": "result",
+          "throws": [],
+          "throws_checked": [],
+          "counterexample": null,
+          "proof": null,
+          "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at study.BootstrapControl.initializingLookup:24). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "statement": "/tmp/tmp3sqqhugd/initializingLookup/harness/PropertyHarness.java",
+          "findings": [
+            {
+              "rule_id": "unverifiable",
+              "message": "study.BootstrapControl#initializingLookup() cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at study.BootstrapControl.initializingLookup:24). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+              "uri": null,
+              "line": 24
+            }
+          ],
+          "output": "✗ study.BootstrapControl#initializingLookup() cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10 (java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) at study.BootstrapControl.initializingLookup:24). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
+          "work": "/tmp/tmp3sqqhugd/initializingLookup",
+          "search": {
+            "engine": "native",
+            "checker": "jvmcontract's own checker (CaDiCaL)",
+            "seconds": 0.004208698,
+            "properties": 1,
+            "unwind": 16,
+            "max_array_length": 8,
+            "stage": null,
+            "native": {
+              "paths": 1,
+              "merges": 0,
+              "solver_calls": 0,
+              "solving_seconds": 0.0,
+              "gates_evaluated": 0,
+              "evaluating_seconds": 0.0,
+              "divisions": 0,
+              "divisions_built": 0,
+              "multiplications": 0,
+              "multiplications_built": 0,
+              "variables": 1,
+              "clauses": 1,
+              "seconds": 0.003657651,
+              "loading_seconds": 0.000170337,
+              "decoding_seconds": 2.4727e-05,
+              "encoding_seconds": 0.0,
+              "witness_seconds": 0.0
+            },
+            "gap_mode": "strict",
+            "gaps": [
+              {
+                "id": "jdk-static-method:java.lang.Class.forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;@jdk-17.0.10",
+                "kind": "jdk-static-method",
+                "call": "java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader)",
+                "sites": [
+                  "study.BootstrapControl.initializingLookup:24"
+                ],
+                "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+                "treatment": "refused"
+              }
+            ],
+            "deadline_seconds": 600.0,
+            "runs": [
+              {
+                "checker": "native",
+                "purpose": "proof",
+                "stage": null,
+                "budget_seconds": 600.0,
+                "seconds": 0.004,
+                "ended": "no-verdict",
+                "ending": "no-verdict",
+                "phases": {
+                  "loading": 0.0,
+                  "lowering": 0.0,
+                  "symbolic": 0.003,
+                  "encoding": 0.0,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 1,
+                  "clauses": 1
+                }
+              }
+            ],
+            "phases": {
+              "seconds": 0.013,
+              "setup": 0.001,
+              "harness": 0.0,
+              "gaps": 0.0,
+              "contracts": 0.0,
+              "runs": 0.004,
+              "replay": 0.0,
+              "jvm": 0.0,
+              "other": 0.008
+            }
+          },
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [],
+              "shared_arrays": false,
+              "text": ""
+            },
+            "assumptions": [
+              {
+                "kind": "initialization",
+                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                "basis": "engine"
+              }
+            ],
+            "observations": {
+              "result": "the result and the parameters, against result",
+              "exceptions": "none may be thrown"
+            },
+            "bounds": {
+              "unwind": 16,
+              "max_array_length": null,
+              "complete": false
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+              "classes": 40,
+              "jdk": "17.0.10"
+            },
+            "checker": {
+              "engine": "native",
+              "name": "jvmcontract's own checker (CaDiCaL)",
+              "solver": "CaDiCaL 1.9.5 (bundled)",
+              "fallback": null,
+              "sat": {
+                "solver": "CaDiCaL",
+                "version": "1.9.5",
+                "source": "bundled by the Rust crate cadical 0.1.16",
+                "configuration": [
+                  "CaDiCaL's default options",
+                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                  "the run's deadline through CaDiCaL's terminate callback",
+                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                ]
+              }
+            },
+            "gap_mode": "strict",
+            "confirmation": null
+          }
+        }
+      ]
+    },
+    "hasDiagnostic": {
+      "target": "study.BootstrapControl#hasDiagnostic()",
+      "exitCode": 1,
+      "outcomes": [
+        {
+          "wire_version": 1,
+          "verdict": "unverifiable",
+          "target": "study.BootstrapControl#hasDiagnostic()",
+          "domain": "",
+          "assume": null,
+          "assert": "result",
+          "throws": [],
+          "throws_checked": [],
+          "counterexample": null,
+          "proof": null,
+          "problem": "outside the fragment: java.lang.ClassNotFoundException.getMessage reads exception details supplied by a JDK model; the JDK's message and cause are unqualified",
+          "statement": "/tmp/tmp3sqqhugd/hasDiagnostic/harness/PropertyHarness.java",
+          "findings": [
+            {
+              "rule_id": "unverifiable",
+              "message": "study.BootstrapControl#hasDiagnostic() cannot be verified: outside the fragment: java.lang.ClassNotFoundException.getMessage reads exception details supplied by a JDK model; the JDK's message and cause are unqualified",
+              "uri": null,
+              "line": 33
+            }
+          ],
+          "output": "✗ study.BootstrapControl#hasDiagnostic() cannot be verified: outside the fragment: java.lang.ClassNotFoundException.getMessage reads exception details supplied by a JDK model; the JDK's message and cause are unqualified\n",
+          "work": "/tmp/tmp3sqqhugd/hasDiagnostic",
+          "search": {
+            "engine": "native",
+            "checker": "jvmcontract's own checker (CaDiCaL)",
+            "seconds": 0.075207565,
+            "properties": 1,
+            "unwind": 16,
+            "max_array_length": 8,
+            "stage": null,
+            "native": {
+              "paths": 1,
+              "merges": 0,
+              "solver_calls": 0,
+              "solving_seconds": 0.0,
+              "gates_evaluated": 0,
+              "evaluating_seconds": 0.0,
+              "divisions": 0,
+              "divisions_built": 0,
+              "multiplications": 0,
+              "multiplications_built": 0,
+              "variables": 1,
+              "clauses": 1,
+              "seconds": 0.074458379,
+              "loading_seconds": 0.000618992,
+              "decoding_seconds": 2.7671e-05,
+              "encoding_seconds": 0.0,
+              "witness_seconds": 0.0,
+              "assumed": [
+                "Class.forName(study.BootstrapControl, false, null) searches the stock bootstrap loader on Temurin 17.0.10+7 Linux with no security manager, boot append, patched modules, instrumentation or supplementary class definitions. The complete module index 7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f has no class of that name."
+              ]
+            },
+            "gap_mode": "strict",
+            "deadline_seconds": 600.0,
+            "runs": [
+              {
+                "checker": "native",
+                "purpose": "proof",
+                "stage": null,
+                "budget_seconds": 600.0,
+                "seconds": 0.074,
+                "ended": "no-verdict",
+                "ending": "no-verdict",
+                "phases": {
+                  "loading": 0.001,
+                  "lowering": 0.0,
+                  "symbolic": 0.074,
+                  "encoding": 0.0,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 1,
+                  "clauses": 1
+                }
+              }
+            ],
+            "phases": {
+              "seconds": 0.083,
+              "setup": 0.001,
+              "harness": 0.0,
+              "gaps": 0.0,
+              "contracts": 0.0,
+              "runs": 0.074,
+              "replay": 0.0,
+              "jvm": 0.0,
+              "other": 0.008
+            }
+          },
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [],
+              "shared_arrays": false,
+              "text": ""
+            },
+            "assumptions": [
+              {
+                "kind": "initialization",
+                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                "basis": "engine"
+              },
+              {
+                "kind": "library",
+                "text": "Class.forName(study.BootstrapControl, false, null) searches the stock bootstrap loader on Temurin 17.0.10+7 Linux with no security manager, boot append, patched modules, instrumentation or supplementary class definitions. The complete module index 7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f has no class of that name.",
+                "basis": "engine",
+                "id": "bootstrap-class-absence:study.BootstrapControl:7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f"
+              }
+            ],
+            "observations": {
+              "result": "the result and the parameters, against result",
+              "exceptions": "none may be thrown"
+            },
+            "bounds": {
+              "unwind": 16,
+              "max_array_length": null,
+              "complete": false
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+              "classes": 40,
+              "jdk": "17.0.10"
+            },
+            "checker": {
+              "engine": "native",
+              "name": "jvmcontract's own checker (CaDiCaL)",
+              "solver": "CaDiCaL 1.9.5 (bundled)",
+              "fallback": null,
+              "sat": {
+                "solver": "CaDiCaL",
+                "version": "1.9.5",
+                "source": "bundled by the Rust crate cadical 0.1.16",
+                "configuration": [
+                  "CaDiCaL's default options",
+                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                  "the run's deadline through CaDiCaL's terminate callback",
+                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                ]
+              }
+            },
+            "gap_mode": "strict",
+            "confirmation": null
+          }
+        }
+      ]
+    }
+  }
+}

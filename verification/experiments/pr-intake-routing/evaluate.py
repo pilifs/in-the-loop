@@ -118,6 +118,28 @@ def parser_assessment(pin, packaging, view):
     return parser
 
 
+def cold_assessment(pin, members, view):
+    pair = project_pr.lookup(ROOT, pin["url"], pin["after"], "cold-start-1")
+    directory = ROOT / project_pr.folder(pair)
+    review = project_review.publish(ROOT, pair, view)
+    check = review["bytecodeInspection"]
+    original = ROOT / members[5]["case"]
+    if review["routing"] != load(original / "routing.json") or review["revisions"] != {"parent": pin["before"], "fix": pin["after"]}:
+        raise ValueError("the cold proof selects different Guava revisions or subjects")
+    member = {**members[5], "case": str(directory.relative_to(ROOT))}
+    current = project_assessment.rollup(ROOT, [*members[:5], member, *members[6:]])
+    q = next(q for q in review["claims"] if q["id"] == "bounded-chains")
+    if (q["pairedFormal"] != bool(check.get("pairedFormal")) or
+            current["strictProductProofs"]["paired"] != int(q["pairedFormal"])):
+        raise ValueError("the current product-proof total differs from the paired qualification")
+    return {"review": link(directory / "review.md"), "previousReview": link(original / "review.md"),
+            "case": member["case"], "registration": link(directory / check["registration"]),
+            "manifest": link(directory / "cold-target.manifest.json"), "inspection": check,
+            "historicalVerdict": next(q["verdict"] for q in load(original / "review.json")["claims"] if q["id"] == "bounded-chains"),
+            "currentVerdict": q["verdict"], "currentPopulations": current["populations"],
+            "currentStrictProductProofs": current["strictProductProofs"]}
+
+
 def main():
     flags = argparse.ArgumentParser(description=__doc__)
     flags.add_argument("--require-settled",action="store_true")
@@ -281,6 +303,11 @@ def main():
         "firstStop": link(packaging_dir / packaged_review["firstPublicationStop"]["receipt"]),
         "inspection": packaged_test}
     result["tika"]["parserReassessment"] = parser_assessment(ti, packaging_dir, view)
+    cold = result["guavaColdStartReassessment"] = cold_assessment(pins[5], members, view)
+    costs["coldTargetAttempts"] = cold["inspection"]["attempts"]
+    cross = next(q for q in crosswalk if q["case"] == members[5]["case"] and q["id"] == "bounded-chains")
+    cross["reassessment"] = {"review": cold["review"], "currentVerdict": cold["currentVerdict"],
+                             "pairedFormal": bool(cold["inspection"].get("pairedFormal"))}
     if packaged_test.get("receipt"):
         measurements = load(packaging_dir / packaged_test["receipt"])
         result["tika"]["packagingReassessment"]["observed"] = {
@@ -322,6 +349,10 @@ def main():
             check["casesPerMethod"] = expected_counts
             check["inspectedMethods"] = len(receipt["methods"])
     if args.require_settled:
+        retry = cold["inspection"]
+        if (not retry.get("receipt") or set(retry.get("targetResults", {})) != {"parent", "fix"}
+                or not retry.get("controlsReceipt") or (not retry["pairedFormal"] and not retry.get("firstOperation"))):
+            raise SystemExit("The cold targets still need their receipts and independent controls or first checker stop.")
         parser = result["tika"]["parserReassessment"]
         def questions_for(index, filename):
             subject, = (s for s in index["subjects"] if any(Path(p).name == filename for p in s["paths"]))
@@ -413,7 +444,7 @@ def render(data):
     lines += ["The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. "
               "The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.","",
               "Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. "
-              "The original strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The cold-start parent check stops at the three-argument Class.forName in Throwables.getJla.",""]
+              "The original strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The November parent check stopped at the three-argument Class.forName in Throwables.getJla.",""]
     lines += ["## New observations inside the original calls", "",
               "Each child ran on the same two deployments as its wider question. Its registration identifies the inputs, expected values, falsifier and independent control.", ""]
     for q in data["accounting"].get("linkedCallerQuestions", []):
@@ -444,6 +475,30 @@ def render(data):
                   "landed proof stay in the historical totals. "
                   f"[First capture]({os.path.relpath(base / check['capture'], repo)}) · "
                   f"[Original parent stop]({os.path.relpath(base / check['priorReceipt'], repo)})", ""]
+    cold = data["guavaColdStartReassessment"]
+    check = cold["inspection"]
+    base = ROOT / cold["case"]
+    lines += ["## Guava identity from cold application startup", "",
+              "The reassessment reruns the frozen parent and landed tasks on Temurin 17.0.10+7. Both start at the original "
+              "caller with zero through eight enclosing exceptions. The JVM driver and oracle are unchanged. "
+              f"[Registration and falsifier]({href(cold['registration'])}) · [Per-PR review]({href(cold['review'])})", ""]
+    if check.get("targetResults"):
+        lines += ["| Revision | Earlier cold target | New strict result | Original JVM inputs |", "|---|---|---|---:|"]
+        for side, row in check["targetResults"].items():
+            lines.append(f"| {side} | [Earlier receipt]({os.path.relpath(base / check['priorReceipts'][side], repo)}) | "
+                         f"[{row['status']}]({os.path.relpath(base / row['receipt'], repo)}) | {row['observations']} |")
+        lines += ["", "The native checker qualifies an absent class by reading the selected module index under a clean "
+                  "bootstrap search. An independent JVM checks an application-only class, the bootstrap definition of String "
+                  "and the image-wide absence of the requested name. "
+                  f"[Image and model controls]({os.path.relpath(base / check['controlsReceipt'], repo)})", ""]
+        if check["pairedFormal"]:
+            lines += ["Both revisions establish the same terminal-reference predicate from cold application startup. "
+                      "The current ten-comparison rollup counts one paired strict product proof. "
+                      "All six supplemental questions now have a result on their registered domains. The four original Kafka "
+                      "questions and ten general obligations remain open.", ""]
+        else:
+            for side, stops in check["firstOperation"].items():
+                lines += [f"The {side} target remains open. " + ". ".join(stops.values()) + ".", ""]
     t=data["tika"]
     lines += ["## Held-out mixed change and controls","",f"Tika #3543 has primary status **{t['primary']}** for its original registry and detector questions. Its first caller reads the packaged MIME registry, calls OPCPackageDetector on the original 3MF fixture, and checks an independent ZIP control. "
               f"[Tika review]({href(t['review'])})","",
@@ -488,10 +543,12 @@ def render(data):
               "python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated --output verification/experiments/pr-intake-routing/packaging-generation.json",
               "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess packaging-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json --reuse-from 56010b5ded8a0a1531f3b3bdf0ace37b2c22f144",
               "python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess parser-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json",
+              "python3 llm-dlc/tools/brief_queue.py prove https://github.com/google/guava/pull/8921 --revision 9d7e29c251d8ad9ae0401a5b21f795409661c99c --reassess cold-start-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b",
               "python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled","```","",
               f"[Ordered pins]({href('pins.json')}) · [Frozen decisions]({href('generation.json')}) · [Supplemental job registration]({href('register.py')}) · [Crosswalk, costs and receipts]({href('results.json')})",""]
     manifests = {str(Path(q["registration"]).parents[1]/"jobs.manifest.json") for q in data["linkedCallerEvidence"]}
     manifests.add(parser["manifest"])
+    manifests.add(cold["manifest"])
     startup_case = next((r["case"] for r in data["accounting"]["additionalInspections"]
                          if r["method"] == "strict bytecode after observed initialization"), None)
     if startup_case:

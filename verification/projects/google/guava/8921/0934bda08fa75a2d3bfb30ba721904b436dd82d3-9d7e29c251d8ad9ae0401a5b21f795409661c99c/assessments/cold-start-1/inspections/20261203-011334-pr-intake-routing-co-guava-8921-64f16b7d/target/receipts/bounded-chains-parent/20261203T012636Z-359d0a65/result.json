@@ -1,0 +1,528 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "f79a07e82ecf4822",
+    "format": 1,
+    "example": "pr-guava-8921-fd76eebe95e8",
+    "statement": {
+      "approach": "target",
+      "task": "bounded-chains-parent",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "PublicCaller#terminalIsRoot(I)Z",
+      "revisions": [
+        "parent"
+      ],
+      "expected": "established",
+      "gaps": "strict",
+      "claim": {
+        "task": "bounded-chains-parent",
+        "kind": "prove",
+        "relation": "calibration",
+        "target": "PublicCaller#terminalIsRoot(I)Z",
+        "file": "claims/bounded-chains.json",
+        "sha256": "aee1a96e12d2055f2b1904b13085feb1e297266df7c1f78396ac55398fc9bd88",
+        "property": "bounded-chains",
+        "claimKind": "property",
+        "statement": "The public root-cause API returns the identical terminal throwable for bounded acyclic chains.",
+        "assume": "links >= 0 && links <= 8",
+        "assert": "result",
+        "throws": [],
+        "nullable": [],
+        "mayAlias": [],
+        "observations": [
+          "result",
+          "exception"
+        ],
+        "assumptions": [],
+        "allowedChange": null,
+        "bounds": {
+          "unwind": 32,
+          "maxArrayLength": 96
+        },
+        "explicitBounds": {
+          "unwind": 32,
+          "maxArrayLength": 96
+        },
+        "defaultBounds": [],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": "strict",
+        "parent": null,
+        "controls": [
+          {
+            "id": "chain-driver",
+            "kind": "driver",
+            "path": "controls/ChainControl.java",
+            "sha256": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea"
+          },
+          {
+            "id": "terminal-identity",
+            "kind": "oracle",
+            "path": "controls/chain_oracle.py",
+            "sha256": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
+          }
+        ],
+        "key": "c29b2c2380294466"
+      }
+    },
+    "scope": {
+      "maxArrayLength": 96
+    },
+    "inputs": {
+      "patch": null,
+      "before": null,
+      "after": {
+        "sha256": "d08b56b9b622ef6111f21e0c26b84d24086adc3e727ccf1141c752059983313a",
+        "files": 1
+      },
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "bounded-chains-parent",
+      "sidecar": "77a8275cf19831bac7d33391edab07feb73375cd6f9c7cc10bd6d932848da9e4",
+      "revisions": {
+        "parent": "ab0e6151dcb8c4db659a09e9caf2e39cbbf27dd1"
+      },
+      "dependencies": [
+        {
+          "revision": "parent",
+          "position": 0,
+          "role": "driver",
+          "sha256": "a6de734f5c70502c0946dff5197e7e64b8d8eb10f03324ac8ec85ab66789b33c"
+        },
+        {
+          "revision": "parent",
+          "position": 1,
+          "role": "original",
+          "sha256": "68ede93a7fa1fd548a3b8aaedab2d85dec8152c2856afd130dfd73f5e12573bf"
+        },
+        {
+          "revision": "parent",
+          "position": 2,
+          "role": "dependency",
+          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"17.0.10\" 2024-01-16"
+      ],
+      "files": {
+        "claims/bounded-chains.json": "aee1a96e12d2055f2b1904b13085feb1e297266df7c1f78396ac55398fc9bd88",
+        "controls/ChainControl.java": "0e32a665e2b31c9c4a76934b0d8ea22583280cfc959f9c24c4b37b8989e536ea",
+        "controls/chain_oracle.py": "b5b249d8c3bf343343cb34822e2944935ca66752c8e4f67c95f82ac09bd4efc9"
+      },
+      "claimKey": "c29b2c2380294466"
+    }
+  },
+  "attempt": {
+    "id": "20261203T012636Z-359d0a65",
+    "claim": "f79a07e82ecf4822",
+    "startedAt": "2026-12-03T01:26:36+00:00",
+    "seconds": 1.1,
+    "engine": "native",
+    "options": [
+      "prove",
+      "PublicCaller#terminalIsRoot(int)",
+      "--classes",
+      "prepare/parent/parent.jar",
+      "--classpath",
+      "prepare/parent/libraries/guava-parent.jar",
+      "--assume",
+      "links >= 0 && links <= 8",
+      "--assert",
+      "result",
+      "--engine",
+      "native",
+      "--gaps",
+      "strict",
+      "--unwind",
+      "32",
+      "--max-array-length",
+      "96",
+      "--timeout",
+      "60",
+      "--work",
+      "verifier/work",
+      "--report",
+      "verifier/report",
+      "--json"
+    ],
+    "tools": {
+      "java": "openjdk version \"17.0.10\" 2024-01-16",
+      "jvmcontract": "3df813ec719d2b9658690edf27b33e28ee7effc65952cc0b26db0825a4002291"
+    },
+    "bytecode": {
+      "before": null,
+      "after": {
+        "sha256": "24744873ade34c598389aa1653bea6820a066ea787e59d12750d785a98c60d62",
+        "files": 1
+      }
+    },
+    "pipeline": {
+      "jobId": "20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d",
+      "sourceCommit": "55b1fde66c95e08e6d3e2bde9400d075cbc4a3e5",
+      "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/001-2dc862/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 0,
+      "reason": null
+    },
+    "stages": [
+      {
+        "name": "jvm-control parent on JDK 17",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.966,
+        "stdout": "records/control-parent-jdk17.stdout",
+        "stderr": "records/control-parent-jdk17.stderr"
+      },
+      {
+        "name": "verifier parent on JDK 17",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.122,
+        "stdout": "records/verifier.stdout",
+        "stderr": "records/verifier.stderr"
+      }
+    ],
+    "workspace": null,
+    "exploration": {
+      "unwind": 32,
+      "maxArrayLength": 96,
+      "complete": true
+    }
+  },
+  "conclusion": {
+    "claim": "f79a07e82ecf4822",
+    "attempt": "20261203T012636Z-359d0a65",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+      {
+        "kind": "property",
+        "name": "property-1",
+        "statement": "result",
+        "status": "established",
+        "evidence": {
+          "harness": null,
+          "assert": "result",
+          "assume": "links >= 0 && links <= 8",
+          "verdict": "verified",
+          "domain": "links: int",
+          "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 0.1 s; loops unwound 32 times with unwinding assertions",
+          "problem": null,
+          "vacuous": null,
+          "counterexample": null,
+          "statement": null,
+          "search": {
+            "engine": "native",
+            "checker": "jvmcontract's own checker (CaDiCaL)",
+            "seconds": 0.09,
+            "properties": 1,
+            "unwind": 32,
+            "maxArrayLength": 96,
+            "stage": null,
+            "deadlineSeconds": 60.0,
+            "runs": [
+              {
+                "checker": "native",
+                "purpose": "proof",
+                "stage": null,
+                "budgetSeconds": 60.0,
+                "seconds": 0.087,
+                "ended": "verified",
+                "ending": "verified",
+                "phases": {
+                  "loading": 0.001,
+                  "lowering": 0.0,
+                  "symbolic": 0.086,
+                  "encoding": 0.0,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 578,
+                  "clauses": 1899
+                }
+              },
+              {
+                "checker": "native",
+                "purpose": "probe",
+                "stage": null,
+                "budgetSeconds": 59.91,
+                "seconds": 0.006,
+                "ended": "violation",
+                "ending": "counterexample",
+                "phases": {
+                  "loading": 0.0,
+                  "lowering": 0.0,
+                  "symbolic": 0.005,
+                  "encoding": 0.0,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 160,
+                  "clauses": 442
+                }
+              }
+            ],
+            "native": {
+              "paths": 11,
+              "merges": 0,
+              "solverCalls": 10,
+              "solvingSeconds": 0.000125092,
+              "gatesEvaluated": 304,
+              "evaluatingSeconds": 9.328e-06,
+              "divisions": 0,
+              "divisionsBuilt": 0,
+              "multiplications": 0,
+              "multiplicationsBuilt": 0,
+              "variables": 578,
+              "clauses": 1899,
+              "seconds": 0.087329962,
+              "loadingSeconds": 0.001030209,
+              "decodingSeconds": 6.2388e-05,
+              "encodingSeconds": 0.000422187,
+              "witnessSeconds": 0.0
+            },
+            "modelsAssume": [
+              "Class.forName(sun.misc.SharedSecrets, false, null) searches the stock bootstrap loader on Temurin 17.0.10+7 Linux with no security manager, boot append, patched modules, instrumentation or supplementary class definitions. The complete module index 7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f has no class of that name."
+            ],
+            "gapMode": "strict"
+          },
+          "replay": null,
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [
+                {
+                  "name": "links",
+                  "type": "int",
+                  "kind": "primitive",
+                  "null": false
+                }
+              ],
+              "sharedArrays": false,
+              "text": "links: int"
+            },
+            "assumptions": [
+              {
+                "kind": "precondition",
+                "text": "links >= 0 && links <= 8",
+                "basis": "stated"
+              },
+              {
+                "kind": "initialization",
+                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                "basis": "engine"
+              },
+              {
+                "kind": "library",
+                "text": "Class.forName(sun.misc.SharedSecrets, false, null) searches the stock bootstrap loader on Temurin 17.0.10+7 Linux with no security manager, boot append, patched modules, instrumentation or supplementary class definitions. The complete module index 7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f has no class of that name.",
+                "basis": "engine",
+                "id": "bootstrap-class-absence:sun.misc.SharedSecrets:7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f"
+              }
+            ],
+            "observations": {
+              "result": "the result and the parameters, against result",
+              "exceptions": "none may be thrown"
+            },
+            "bounds": {
+              "unwind": 32,
+              "maxArrayLength": null,
+              "complete": true
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+              "classes": 40,
+              "jdk": "17.0.10"
+            },
+            "checker": {
+              "engine": "native",
+              "name": "jvmcontract's own checker (CaDiCaL)",
+              "solver": "CaDiCaL 1.9.5 (bundled)",
+              "fallback": null,
+              "sat": {
+                "solver": "CaDiCaL",
+                "version": "1.9.5",
+                "source": "bundled by the Rust crate cadical 0.1.16",
+                "configuration": [
+                  "CaDiCaL's default options",
+                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                  "the run's deadline through CaDiCaL's terminate callback",
+                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                ]
+              }
+            },
+            "gapMode": "strict",
+            "confirmation": null,
+            "vacuity": {
+              "status": "non-vacuous",
+              "basis": "probe",
+              "text": "Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).",
+              "witness": "terminalIsRoot(links=4)"
+            }
+          }
+        }
+      }
+    ],
+    "label": "✓ Verified",
+    "obligationKeys": {
+      "property": "properties"
+    }
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": null,
+    "after": {
+      "file": "target.json",
+      "startLine": 12,
+      "code": "\"parent\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/verifier-output.txt",
+    "statement": null,
+    "counterexamples": [],
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over links: int in 0.1 s; loops unwound 32 times with unwinding assertions",
+    "problem": null,
+    "domain": "links: int",
+    "replay": null,
+    "property": {
+      "assert": "result",
+      "assume": "links >= 0 && links <= 8"
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "links",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "sharedArrays": false,
+        "text": "links: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "links >= 0 && links <= 8",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "Class.forName(sun.misc.SharedSecrets, false, null) searches the stock bootstrap loader on Temurin 17.0.10+7 Linux with no security manager, boot append, patched modules, instrumentation or supplementary class definitions. The complete module index 7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f has no class of that name.",
+          "basis": "engine",
+          "id": "bootstrap-class-absence:sun.misc.SharedSecrets:7c27184f05ceec8e6ad8e8fad406c0ec2e5d943ef404c4d11af1ea13706bcc9f"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "maxArrayLength": null,
+        "complete": true
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "17.0.10"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+          ]
+        }
+      },
+      "gapMode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "probe",
+        "text": "Some input in the domain reaches the calls: the tool's own checker found terminalIsRoot(links=4).",
+        "witness": "terminalIsRoot(links=4)"
+      }
+    }
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "ca7ea0a48f12ef0f08e8ec083fac0cac525f521be41060cdf1457bffd56c9cce",
+        "bytes": 21988
+      },
+      {
+        "path": "records/verifier-output.txt",
+        "sha256": "e5dff7564fb65831b7e01e8d3d30fe839fd4c3b5db58ba394a6055990d39d361",
+        "bytes": 293
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "059c9779b09e67dc7c58cf52176fabf9c4df7e8f5e0e07cb5a79e2cbe81bf1f9",
+        "bytes": 1967
+      },
+      {
+        "path": "records/control-parent-jdk17.stdout",
+        "sha256": "1a4ff65c60bfeb7fea7e6f6f9c2357e9699ed83908f56c3f367c1352410b0b1b",
+        "bytes": 2268
+      },
+      {
+        "path": "records/control-parent-jdk17.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "b7762855623fe2fc1981e93fab4a100bdb877a2c9640164c09e72552843009b2",
+        "bytes": 6331
+      },
+      {
+        "path": "records/verifier.stdout",
+        "sha256": "e1fe203f060aaa39222639b13de1f9a40763bdee9711f995c949b270dca8ebf3",
+        "bytes": 6224
+      },
+      {
+        "path": "records/verifier.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/verifier.json",
+        "sha256": "4b197890fb8e94b812e6e0da25ff70a6371507195f07896e02123702368f63ed",
+        "bytes": 15022
+      }
+    ]
+  }
+}

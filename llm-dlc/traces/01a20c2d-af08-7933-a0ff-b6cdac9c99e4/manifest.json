@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-03T01:22:00.888Z",
-  "duration_seconds": 760270,
+  "ended": "2026-12-03T01:39:33.779Z",
+  "duration_seconds": 761323,
   "stats": {
     "turns": 66,
-    "api_calls": 10749,
-    "tool_calls": 25954,
+    "api_calls": 10786,
+    "tool_calls": 26045,
     "tool_errors": 536,
     "compactions": 45,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 14751405,
-      "output_tokens": 6323671,
-      "cache_read_input_tokens": 2960084352,
+      "input_tokens": 14771107,
+      "output_tokens": 6355642,
+      "cache_read_input_tokens": 2977918464,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 13974,
-    "exec": 10289,
-    "apply_patch": 1391,
+    "Bash": 14020,
+    "exec": 10326,
+    "apply_patch": 1399,
     "wait": 134,
     "sleep": 119,
     "send_message": 35,
@@ -444,6 +444,7 @@
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_observations.py",
     "llm-dlc/tools/project_pr.py",
+    "llm-dlc/tools/project_protocol.py",
     "llm-dlc/tools/project_remote_source.py",
     "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/project_routing.py",
@@ -454,6 +455,7 @@
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_project_pr.py",
+    "llm-dlc/tools/test_project_protocol.py",
     "llm-dlc/tools/test_project_routing.py",
     "llm-dlc/tools/test_proof_line.py",
     "llm-dlc/tools/trace_publication.py",
@@ -489,6 +491,7 @@
     "verification/experiments/pr-intake-routing/evaluate.py",
     "verification/experiments/pr-intake-routing/inspect_bytecode.py",
     "verification/experiments/pr-intake-routing/observe.py",
+    "verification/experiments/pr-intake-routing/protocol_model.py",
     "verification/experiments/pr-intake-routing/register.py",
     "verification/experiments/pr-intake-routing/startup_target.py",
     "verification/experiments/proof-assembly-line/replay.py",
@@ -572,6 +575,8 @@
     "verification/product-behaviour/transfer_controls.py",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/hints.md",
     "verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public/caller/PublicCaller.java",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/SessionAccounting.cfg",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/SessionAccounting.tla",
     "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/public/caller/PublicCaller.java",
     "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/public/comparison.json",
     "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/evidence-notes.md",
@@ -1532,24 +1537,24 @@
     {
       "index": 45,
       "started": "2026-12-02T23:48:45.146Z",
-      "ended": "2026-12-03T01:22:00.888Z",
+      "ended": "2026-12-03T01:39:33.779Z",
       "turns": 2,
-      "api_calls": 160,
+      "api_calls": 197,
       "usage": {
-        "input_tokens": 600906,
-        "output_tokens": 102661,
-        "cache_read_input_tokens": 44281984,
+        "input_tokens": 620608,
+        "output_tokens": 134632,
+        "cache_read_input_tokens": 62116096,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 457117
+      "peak_context_tokens": 505977
     }
   ],
   "log": {
-    "sha256": "e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab",
-    "bytes": 176227526,
-    "lines": 84417,
-    "gzip_bytes": 32206163,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab.jsonl.gz"
+    "sha256": "f98ab9c25bae8546e40b66f3f401e15fa15751918c251ea56751569fd85b517b",
+    "bytes": 176674241,
+    "lines": 84737,
+    "gzip_bytes": 32278989,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/f98ab9c25bae8546e40b66f3f401e15fa15751918c251ea56751569fd85b517b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6309,20 +6314,28 @@
       "log_sha256": "7a7249ed091ea7efa2052285a89109895a3f7c49cba0761477dd948ece1a133b"
     },
     {
-      "change_id": "myvtlltzxyvrkqomtoswyyvokpzrvszy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab"
-    },
-    {
       "change_id": "mpvqsuooqpqvoovntmtvxvnzskruutql",
       "commit_id": null,
       "immutable": false,
       "summary": "Bind cold bootstrap lookup misses to the JDK (verification pending)",
       "body": "The strict native checker can follow a non-initializing lookup through the stock Linux Temurin 17.0.10+7 bootstrap loader. It checks the original Java wrapper, JNI library and VM, searches the complete module index for the concrete binary name, and sends a class-only exception through the real application handler on a miss. The proof statement identifies the lookup and clean launch, and the cache key for three-argument reflection includes the qualified image index.\n\nGuava #8921 now has an independent cold-start assessment through the regular watcher. Job 20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d reruns the unchanged parent and landed targets with their existing domain, original callers, exact JDK, nine JVM control inputs on each side and first receipts. Its separate controls check a missing application-only class, a present bootstrap class, initializing lookup and exception details. The first JVM observations and module index independently matched registration before submission.\n\nCargo check, the affected default Rust suite and all 41 selected Python test files passed. The JBMC process resource-limit test passed on automatic retry. The inventory lint passed, and repeated submission selected the same job. The registered proof job covers the new image-specific branch.",
       "log_sha256": "e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab"
+    },
+    {
+      "change_id": "oquluslmswztozrqxulrslrtuulkprqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "f98ab9c25bae8546e40b66f3f401e15fa15751918c251ea56751569fd85b517b"
+    },
+    {
+      "change_id": "tlyxuvvowxzwzwolykuwmsouutunzxwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify the paired Guava proof from cold application startup",
+      "body": "The original parent and landed targets both establish terminal exception identity for acyclic chains of depth zero through eight on stock Temurin 17.0.10+7. Each ran its unchanged nine-input JVM oracle and the strict native checker. The parent consumed a verified bootstrap absence in its initializer. Landed needed no such lookup. Neither imported a recorded initializer state.\n\nThe publisher checks both frozen target keys, original caller bytes, ordered JARs, model and independent lookup controls, checker library tree, bounds and cold assumptions before counting the paired property. The first parent stop, the earlier landed proof and the conditional startup result remain on their original generations. With the new assessment selected, six of six supplemental obligations are established and the ten-comparison rollup has one paired strict product proof. Four original Kafka questions and ten general obligations remain open.\n\nJob 20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d passed its first attempt in 6.2 seconds of job-step wall time. All 31 output files matched collector commit e222a893cd11. Withholding the independent lookup left only the parent open. Duplicate delivery counted the pair once, the study republished byte for byte and 69 historical plan and review files remained unchanged. All 90 affected Python suites passed.",
+      "log_sha256": "f98ab9c25bae8546e40b66f3f401e15fa15751918c251ea56751569fd85b517b"
     }
   ],
   "logs": {
@@ -7999,6 +8012,12 @@
       "lines": 35713,
       "gzip_bytes": 12342094,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/f8d05167bb08cb9d446781eb22b14323252adb4adcd7b6394f4ed7b47c8a6ce8.jsonl.gz"
+    },
+    "f98ab9c25bae8546e40b66f3f401e15fa15751918c251ea56751569fd85b517b": {
+      "bytes": 176674241,
+      "lines": 84737,
+      "gzip_bytes": 32278989,
+      "url": null
     },
     "f99281e578a0292235651034280345bb5f11253b4769914ba0af5a906956135d": {
       "bytes": 69623051,

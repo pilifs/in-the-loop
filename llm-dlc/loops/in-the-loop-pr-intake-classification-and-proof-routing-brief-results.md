@@ -51,7 +51,7 @@ The monitor explorer checked the original disconnect callback on both Kafka revi
 
 The FarmHash samples use valid public inputs. The VarHandle reader was selected on the recorded JVM. The Android artifact ran on a JVM. Its caller records insertion order and builder reuse; Android-device execution and memory savings remain unmeasured.
 
-Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. The original strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The cold-start parent check stops at the three-argument Class.forName in Throwables.getJla.
+Guava #8921 independently separates lookup timing from terminal identity. On the exact 17.0.10+7 JVM, the lookup moves from the first root-cause call to the first lazy-stack call. The original strict receipt establishes identity on landed code for zero through eight enclosing exceptions. The November parent check stopped at the three-argument Class.forName in Throwables.getJla.
 
 ## New observations inside the original calls
 
@@ -84,6 +84,19 @@ The linked callers used 2 job attempts and 7.4 seconds of measured execution tim
 The native checker established terminal identity at depths 0–8 on parent 17.0.10+7 under the recorded initializer state. A second JVM capture matched the state and original class bytes, and all 9 independent original-JVM controls passed. [Strict target receipt](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/target/20261202T232958Z-eef753a2/result.json)
 
 This target has an explicit initializer-state premise. The original cold-start parent stop and landed proof stay in the historical totals. [First capture](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/inspections/20261202-232002-pr-intake-routing-pa-guava-8921-9f406885/capture.json) · [Original parent stop](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json)
+
+## Guava identity from cold application startup
+
+The reassessment reruns the frozen parent and landed tasks on Temurin 17.0.10+7. Both start at the original caller with zero through eight enclosing exceptions. The JVM driver and oracle are unchanged. [Registration and falsifier](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/bytecode-question.json) · [Per-PR review](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/review.md)
+
+| Revision | Earlier cold target | New strict result | Original JVM inputs |
+|---|---|---|---:|
+| parent | [Earlier receipt](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-parent/20261201T195449Z-2ddfcd83/result.json) | [established](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-parent/20261203T012636Z-359d0a65/result.json) | 9 |
+| fix | [Earlier receipt](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/runs/20261201-180000-java-pr-intake-2026-guava-8921-99e9fe3b/receipts/bounded-chains-fix/20261201T195452Z-067a8559/result.json) | [established](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/target/receipts/bounded-chains-fix/20261203T012638Z-d9b537f4/result.json) | 9 |
+
+The native checker qualifies an absent class by reading the selected module index under a clean bootstrap search. An independent JVM checks an application-only class, the bootstrap definition of String and the image-wide absence of the requested name. [Image and model controls](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/inspections/20261203-011334-pr-intake-routing-co-guava-8921-64f16b7d/controls.json)
+
+Both revisions establish the same terminal-reference predicate from cold application startup. The current ten-comparison rollup counts one paired strict product proof. All six supplemental questions now have a result on their registered domains. The four original Kafka questions and ten general obligations remain open.
 
 ## Held-out mixed change and controls
 
@@ -124,6 +137,7 @@ python3 llm-dlc/tools/brief_queue.py prove llm-dlc/loops/java-pr-intake-2026-11-
 python3 llm-dlc/tools/brief_queue.py classify verification/experiments/pr-intake-routing/pins.json --isolated --output verification/experiments/pr-intake-routing/packaging-generation.json
 python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess packaging-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json --reuse-from 56010b5ded8a0a1531f3b3bdf0ace37b2c22f144
 python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/tika/pull/3543 --revision 5992a150a7fe4f7ee7c04420c70fa4d379095799 --reassess parser-1 --routing-index verification/experiments/pr-intake-routing/packaging-generation.json
+python3 llm-dlc/tools/brief_queue.py prove https://github.com/google/guava/pull/8921 --revision 9d7e29c251d8ad9ae0401a5b21f795409661c99c --reassess cold-start-1 --routing-index verification/experiments/pr-intake-routing/generation.json --reuse-from 3689459c9cf0cb66ce599ec590be3684b799155b
 python3 verification/experiments/pr-intake-routing/evaluate.py --require-settled
 ```
 
@@ -133,5 +147,6 @@ Submit a recorded caller or startup check with `python3 jobs/pipeline.py submit 
 
 - [Read the original share-session cache from a second thread inside a genuine departure callback and again after it returns](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/routing-1/callers/genuine-leave/jobs.manifest.json)
 - [Review https://github.com/apache/tika/pull/3543 on the pinned landed change](../../verification/projects/apache/tika/3543/339693b6cf22ddcc868294d0f597b946c967b67c-5992a150a7fe4f7ee7c04420c70fa4d379095799/assessments/parser-1/job.manifest.json)
+- [Check both cold Guava targets with a bootstrap lookup bound to the original JDK image](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/cold-target.manifest.json)
 - [Identify the caught bootstrap lookup exception at Guava’s original getJla call on the exact observation JDK](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/callers/bootstrap-lookup/jobs.manifest.json)
 - [Check Guava parent terminal identity with observed JVM initialization](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/startup-target.manifest.json)

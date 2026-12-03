@@ -34,6 +34,21 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 
 class Routes(unittest.TestCase):
+    def test_cold_lookup_binds_only_the_registered_absence_to_the_original_basis(self):
+        from project_cold_qualification import lookup_basis
+        prior = [{"kind": "precondition", "basis": "stated", "text": "links <= 8"}]
+        ident = "bootstrap-class-absence:example.Missing:" + "3" * 64
+        fact = {"id": ident, "basis": "engine", "kind": "library", "text": "clean bootstrap lookup"}
+        represented = {"assumptions": [fact, *prior]}
+        self.assertTrue(lookup_basis(represented, prior, ident))
+        self.assertTrue(lookup_basis({"assumptions": prior}, prior, None))
+        self.assertFalse(lookup_basis(represented, prior, None))
+        self.assertFalse(lookup_basis(represented, prior, ident.replace("Missing", "Different")))
+        for extras in ([fact, fact], [{**fact, "basis": "stated"}], [], [fact, {"id": "observed-initializer:Example"}]):
+            with self.subTest(extras=extras):
+                self.assertFalse(lookup_basis({"assumptions": prior + extras}, prior, ident))
+        self.assertFalse(lookup_basis({"assumptions": [fact]}, prior, ident))
+
     def test_subject_index_keeps_same_kind_artifacts_and_superseded_bindings_distinct(self):
         import project_assessment
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))

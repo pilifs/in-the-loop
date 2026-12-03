@@ -144,6 +144,8 @@ A strict target can retry the same predicate under a recorded initializer state.
 
 The native checker can follow a cold application initializer through a non-initializing bootstrap class lookup on a qualified Temurin image. It checks the concrete binary name against the complete module index and throws a class-only `ClassNotFoundException` on a miss. The checker records the name, image identity and launch assumptions. The proof cache binds the qualified image to reachable three-argument lookups. [Bootstrap lookup](lib/src/bmc/runtime.rs) · [Runtime image](lib/src/jimage.rs)
 
+A cold-target reassessment compares each new frozen target key, original artifact, caller, control and bound with its earlier receipt. The publisher checks the newly executed operation against its independently observed JVM and the checker’s statement. A paired conclusion requires both strict side receipts under the registered relation. The original assessment keeps its earlier verdict. [Cold-target qualification](llm-dlc/tools/project_cold_qualification.py)
+
 The test-cost writer projects the source tree, the frozen historical measurements and exact tier decisions, and the immutable test attempts under `verification/test-costs/`. A Proof Workflow workspace named `proof-line-…` writes its working projection under `verification/.state/`. The landing writer refreshes the public `lib/tests/costs.json` after integrating source edits. Both the Rust and Python tier readers accept the workspace projection. [Test costs](lib/README.md#tests)
 
 | Question | First record to read |

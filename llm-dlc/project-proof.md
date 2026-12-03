@@ -97,6 +97,8 @@ A reassessment may register a narrower class-file question in `bytecode-question
 
 For a strict retry after observed initialization, the registration also identifies the original target receipt, the initializer and a linked observation of its actual operation on the original JVM. The publisher checks the first capture against a second capture in the target receipt. It verifies the caller bytes, JDK, dependency order, claim, bounds and original JVM control values. The rollup counts a qualified result under `strictProductProofsAfterObservedStartup` with the side on which it ran.
 
+Guava’s `cold-start-1` assessment reruns both original targets with cold application classes. Its public review links each new target to the earlier receipt and lists its independent JVM inputs. A bootstrap miss also needs the exact image binding in the checker statement and the qualified lookup on the original Guava path. Withholding that observation leaves the dependent parent open. The ordinary rollup counts the paired property when both revisions qualify. [Registration and controls](../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/bytecode-question.json)
+
 For a generated URL-list brief, its `.routing.json` sibling covers each input position in order.
 The watcher verifies the handoff before queuing setup. An all-source aggregate can finish at that boundary.
 The setup launch carries the frozen index into its task planner. A setup request records that file through `routingIndex.path` and `routingIndex.sha256`.
