@@ -1,0 +1,279 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-170600-guided-java-pr-calib-released-jackson-dat-cd83099c",
+  "title": "Match released inputs for jackson-dataformats-binary-905 of the setup guided-java-pr-calibration-10",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1.4s, peak 49.1 MiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (match) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-170600-guided-java-pr-calib-released-jackson-dat-cd83099c.json",
+    "sha256": "985da2f48660d41dab3fcd9ba8be652b280e7b588c20b8cfebbbebde3a40ebe6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-170600-guided-java-pr-calib-released-jackson-dat-cd83099c",
+      "title": "Match released inputs for jackson-dataformats-binary-905 of the setup guided-java-pr-calibration-10",
+      "description": "A released-input job of the setup request verification/setups/guided-java-pr-calibration-10/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "guided-java-pr-calibration-10"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "jackson-dataformats-binary-905",
+      "batch": {
+        "id": "guided-java-pr-calibration-10-pin",
+        "row": "released-jackson-dataformats-binary-905",
+        "work": "cd83099c6500faa8f08f85d23f45360b6f1022e8563115a73e03b7225b7a35b5"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T17:06:00+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261203-170600-guided-java-pr-calib-pin-fb3acfe2"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "90m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/guided-java-pr-calibration-10/request.json --case jackson-dataformats-binary-905 --run --out verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905.json --inputs a861a28560c95229b8a90ef64c0bbff88ad0c6485c3f7f49fc6eb3653c4bb253"
+        }
+      ],
+      "outputs": [
+        "verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905.json"
+      ]
+    }
+  },
+  "sourceCommit": "236675820f78c0c83fe08ccefd456dd36db1ff71",
+  "startedAt": "2026-12-03T19:39:33+00:00",
+  "finishedAt": "2026-12-03T19:39:46+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1254016,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "1d1841ca091345e8164fcae216e45f5d9f70aa35",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 21600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 5400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 51441664,
+    "wallSeconds": 1.4,
+    "cpuSeconds": 0.2,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/guided-java-pr-calibration-10/request.json --case jackson-dataformats-binary-905 --run --out verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905.json --inputs a861a28560c95229b8a90ef64c0bbff88ad0c6485c3f7f49fc6eb3653c4bb253",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 21600.0,
+      "cancelled": false,
+      "wallSeconds": 1.403,
+      "cpuSeconds": 0.228,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 51441664,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 1,
+        "bytes": 161,
+        "sha256": "cf33056aa82500bc5b414158bd0ed447b13b07debced57374a90e4b6f4f9dab8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "no-match: tools.jackson.dataformat:jackson-dataformat-avro:3.4.0 unreadable (0 of 4); tools.jackson.dataformat:jackson-dataformat-avro:3.4.1 unreadable (0 of 4)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905.json",
+      "change": "added",
+      "bytes": 2087,
+      "sha256": "bb23e20f3bbb54a859376eea7edde29fe1b7f001bbf9a0f89cae3a71259d1b58",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T19:42:25+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "919c14e7cbb0aa3f56f491cf470b6a673f0148db3564ce827f3bab5f768b1bd8",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 65536
+    }
+  },
+  "attempt": {
+    "id": "20261203-170600-guided-java-pr-calib-released-jackson-dat-cd83099c.001.0bc39d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-released-jackson-dat-cd83099c/001-0bc39d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.6,
+  "declared": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/released-jackson-dataformats-binary-905.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-released-jackson-dat-cd83099c.001.0bc39d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "match",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 9213.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 1.4
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T193946Z-46206209de5d283c",
+      "outputs": "20261203T193946Z-4832218852eb162f",
+      "diff": "20261203T193946Z-5010535767075e61",
+      "workdir": "20261203T194014Z-610923e37bd898a5"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-released-jackson-dat-cd83099c/001-0bc39d/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 798007132160,
+    "peakBytes": 2711588864,
+    "endBytes": 2711588864,
+    "retainedBytes": 2711588864,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
