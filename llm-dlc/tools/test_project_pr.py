@@ -413,6 +413,21 @@ class ProjectComparison(unittest.TestCase):
             with self.assertRaisesRegex(project_pr.Problem, "registration does not match"):
                 project_review.earlier_stops(root, directory, change_plan, execution, A)
 
+    def test_run_names_fit_every_run_and_keep_the_spellings_that_fitted(self):
+        def name(url):
+            return project_pr.run_name({"url": url, "before": A, "after": E})
+        for url in ("https://github.com/spring-projects/spring-framework/pull/37234",
+                    "https://github.com/spring-projects/spring-framework/pull/12345678"):
+            for run in ("-generate", "-brief-setup", "-setup"):
+                self.assertTrue(queue.single_run.NAME.fullmatch(name(url) + run), name(url) + run)
+        self.assertTrue(name("https://github.com/spring-projects/spring-framework/pull/37234")
+                        .startswith("pr-spring-framewo-37234-"))
+        for url, start in (("https://github.com/micronaut-projects/micronaut-core/pull/14581", "pr-micronaut-core-14581-"),
+                           ("https://github.com/apache/incubator-xtable/pull/906", "pr-incubator-xtabl-906-"),
+                           ("https://github.com/junit-team/junit-framework/pull/6307", "pr-junit-framework-6307-"),
+                           ("https://github.com/apache/tika/pull/3543", "pr-tika-3543-")):
+            self.assertTrue(name(url).startswith(start), name(url))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -183,9 +183,14 @@ def assessment_key(value):
 
 
 def run_name(record):
+    """The entry's name. Its longest run is NAME-brief-setup, and a run's name has at most 48 characters
+    (single_run.NAME), so NAME has at most 36: the repository's part gives way to a long PR number. A name that
+    fitted before keeps its spelling."""
     owner, repo, number = identity(record["url"])
     key = hashlib.sha256(folder(record).as_posix().encode()).hexdigest()[:12]
-    return f"pr-{re.sub('[^a-z0-9-]', '-', repo)[:15]}-{number[:8]}-{key}"
+    number = number[:8]
+    room = min(15, 36 - len(f"pr--{number}-{key}"))
+    return f"pr-{re.sub('[^a-z0-9-]', '-', repo)[:room]}-{number}-{key}"
 
 
 def setup_request(root, record):
