@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-075621-resolve-cccf3b06a58e-jackson-core-1619-t",
+  "title": "Resolve readiness cccf3b06a58e: jackson-core-1619: the changed module from its exact pinned sources, at the fix and at the parent (tools.jackson:jackson-base:3.1.5-SNAPSHOT has gone)",
+  "description": "Makes the operation in verification/readiness/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-000000-vf097-replays-jackson-core-1619-ex-c85a27ca"
+    ],
+    "paths": [
+      "verification/readiness/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "jackson-core-1619",
+  "submitted": {
+    "at": "2026-12-03T07:56:21+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-vf097-lessons run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "5750d8fe826802ecedb8cbd3fbbaa0b9300fc240"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json --receipt verification/readiness/receipts/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

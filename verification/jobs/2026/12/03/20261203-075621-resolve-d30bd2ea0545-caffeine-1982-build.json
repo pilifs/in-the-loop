@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-075621-resolve-d30bd2ea0545-caffeine-1982-build",
+  "title": "Resolve readiness d30bd2ea0545: caffeine-1982: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261203-000000-vf097-replays-jdks-caffeine-1982-landed-560a48d5.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261203-000000-vf097-replays-jdks-caffeine-1982-landed-560a48d5"
+    ],
+    "paths": [
+      "verification/readiness/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "caffeine-1982",
+  "submitted": {
+    "at": "2026-12-03T07:56:21+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-vf097-lessons run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "41588984b807a956d2bb5895771634ab70b8875b"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json --receipt verification/readiness/receipts/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/d30bd2ea0545dbcbb8125ab429d1d024c429e4518854172ee0270c0c5adc7d8d.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
