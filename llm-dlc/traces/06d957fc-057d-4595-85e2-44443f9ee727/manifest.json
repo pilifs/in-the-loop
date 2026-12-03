@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-03T09:10:16.319Z",
-  "ended": "2026-12-03T10:59:34.380Z",
-  "duration_seconds": 6558,
+  "ended": "2026-12-03T11:33:47.168Z",
+  "duration_seconds": 8611,
   "stats": {
-    "turns": 21,
-    "api_calls": 188,
-    "tool_calls": 197,
+    "turns": 26,
+    "api_calls": 211,
+    "tool_calls": 220,
     "tool_errors": 2,
-    "compactions": 4,
+    "compactions": 5,
     "peak_context_tokens": 182026,
     "usage": {
-      "input_tokens": 382,
-      "output_tokens": 110984,
-      "cache_read_input_tokens": 18518412,
-      "cache_creation_input_tokens": 568076
+      "input_tokens": 430,
+      "output_tokens": 122577,
+      "cache_read_input_tokens": 20199466,
+      "cache_creation_input_tokens": 652372
     }
   },
   "tools": {
-    "Bash": 185,
-    "Read": 8,
-    "Edit": 3,
+    "Bash": 206,
+    "Read": 9,
+    "Edit": 4,
     "Write": 1
   },
   "files_touched": [
@@ -97,24 +97,38 @@
     {
       "index": 4,
       "started": "2026-12-03T10:20:06.308Z",
-      "ended": "2026-12-03T10:59:34.380Z",
+      "ended": "2026-12-03T11:02:00.598Z",
       "turns": 5,
-      "api_calls": 31,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 18079,
-        "cache_read_input_tokens": 2681488,
-        "cache_creation_input_tokens": 101630
+        "input_tokens": 68,
+        "output_tokens": 19592,
+        "cache_read_input_tokens": 2914227,
+        "cache_creation_input_tokens": 104412
       },
-      "peak_context_tokens": 115394
+      "peak_context_tokens": 118176
+    },
+    {
+      "index": 5,
+      "started": "2026-12-03T11:02:46.192Z",
+      "ended": "2026-12-03T11:33:47.168Z",
+      "turns": 5,
+      "api_calls": 21,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 10080,
+        "cache_read_input_tokens": 1448315,
+        "cache_creation_input_tokens": 81514
+      },
+      "peak_context_tokens": 95278
     }
   ],
   "log": {
-    "sha256": "12ca5695ff756cc031745f91b7465beed133a2f703fc72357194472e1c60c76c",
-    "bytes": 5835499,
-    "lines": 1937,
-    "gzip_bytes": 1162440,
-    "path": "llm-dlc/traces/06d957fc-057d-4595-85e2-44443f9ee727/logs/12ca5695ff756cc031745f91b7465beed133a2f703fc72357194472e1c60c76c.jsonl.gz"
+    "sha256": "6e003ba2d97a29a1d79cf13401b14fba87fa0abcfa72cef1aed1751d711a0358",
+    "bytes": 6726647,
+    "lines": 2201,
+    "gzip_bytes": 1356922,
+    "path": "llm-dlc/traces/06d957fc-057d-4595-85e2-44443f9ee727/logs/6e003ba2d97a29a1d79cf13401b14fba87fa0abcfa72cef1aed1751d711a0358.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -152,11 +166,19 @@
     },
     {
       "change_id": "vmrpuyslquwytznnklkltmzswzstwvpw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f884142f45604741e44632ffaf7fc7c7a4a5e07b",
+      "immutable": true,
       "summary": "Record Spring Boot and Caffeine ready, and ask again for Micronaut Core's resolution with the memory it needs (verification pending)",
       "body": "Of the fast-follow ten's three re-asked tasks, Spring Boot #52368 is ready at builds (receipt 97b9de7146fe; the five metadata jars kept at both pins) and Caffeine #2010 at tests-run (receipt 24eb54c71d47; 103 tests at each pin). Micronaut Core #14581's project-name setting worked, and its landed specs ran and passed at both pins, but resolution 20261203-101753-resolve-cace8dac3e38-micronaut-core-1458 was killed at its 9.0 GiB limit. The watcher's retry ran from 0789f59ebc37, which holds an older case spec, so it failed on :inject-java:test again. The resolution is asked again as 20261203-105835-resolve-readiness-cace8dac3e38-micronaut (4 CPUs, 12G estimate, 16G cap) from this commit, which holds the spec the operation describes.\n\nJudgments J17 (Spring Boot's builds level is enough), J18 (Caffeine's tests-run is enough) and J19 (the Micronaut resubmission and why) are recorded with setup.py judge, and the setup record is rewritten with setup.py record into the setup page (asked 9, ready 8, withheld 1). Verified by reading the receipts and the resolutions' build logs. No library code changed.",
       "log_sha256": "12ca5695ff756cc031745f91b7465beed133a2f703fc72357194472e1c60c76c"
+    },
+    {
+      "change_id": "omnusotzoqktuqyoxnkpymrxunmmyzmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record Micronaut Core ready at tests-run: the fast-follow ten's setup is complete",
+      "body": "Micronaut Core #14581's resolution (20261203-105835-resolve-readiness-cace8dac3e38-micronaut) ran from 3052e5e06b with the current case spec and passed in one round. Offline, the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec ran 25 tests at the fix and 23 at the parent, with no failures, and the six processor-path jars were kept at both pins (receipt cace8dac3e38). Its peak memory was 11.9 GiB, which confirms that the earlier withholds were caused by the 9 GiB cap. Judgment J20 records that this level is enough, and the setup record, rewritten by jobs/setup.py record, now says 9 asked, 9 ready and 0 withheld. JUnit #6307 is pinned with no build task (J11). Verified from the receipt, the job's result and its build log; check is run by this commit.",
+      "log_sha256": "6e003ba2d97a29a1d79cf13401b14fba87fa0abcfa72cef1aed1751d711a0358"
     }
   ],
   "logs": {
@@ -164,6 +186,12 @@
       "bytes": 5835499,
       "lines": 1937,
       "gzip_bytes": 1162440,
+      "url": null
+    },
+    "6e003ba2d97a29a1d79cf13401b14fba87fa0abcfa72cef1aed1751d711a0358": {
+      "bytes": 6726647,
+      "lines": 2201,
+      "gzip_bytes": 1356922,
       "url": null
     },
     "77405a6d77c05b1f978aa234dddbc63fb3b8193b03b421a484546223fd46d0b1": {

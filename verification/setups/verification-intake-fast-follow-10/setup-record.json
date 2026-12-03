@@ -458,6 +458,135 @@
       }
     },
     {
+      "case": "micronaut-core-14581",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a",
+      "operation": "verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "job": {
+        "id": "20261203-093000-verification-intake-micronaut-core-14581-b5265a90",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1003,
+        "bytes": 485287602,
+        "seconds": 1.586,
+        "reused": 1003,
+        "reusedBytes": 485287602,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1744,
+          "outside": 731
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/micronaut/build/shared/settings/io.micronaut.build.shared.settings.gradle.plugin/8.1.3/io.micronaut.build.shared.settings.gradle.plugin-8.1.3.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/micronaut/build/shared/settings/io.micronaut.build.shared.settings.gradle.plugin/8.1.3/io.micronaut.build.shared.settings.gradle.plugin-8.1.3.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/graalvm/buildtools/native/org.graalvm.buildtools.native.gradle.plugin/0.11.5/org.graalvm.buildtools.native.gradle.plugin-0.11.5.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/graalvm/buildtools/native/org.graalvm.buildtools.native.gradle.plugin/0.11.5/org.graalvm.buildtools.native.gradle.plugin-0.11.5.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.13/com.google.devtools.ksp.gradle.plugin-2.3.13.jar",
+            "to": "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.13/com.google.devtools.ksp.gradle.plugin-2.3.13.jar",
+            "code": 303
+          }
+        ]
+      },
+      "testsExecuted": 48,
+      "lock": [
+        "revision:micronaut-core@d9ef39aeed1a3c93a04a664b705a77eaedc52057",
+        "revision:micronaut-core@e63b92c178b05bc16a590bf53d94937ab1c5e91b",
+        "tool:gradle-9.9.2",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "e32d7a78a6f20534576ff14381c980e335b2e47084df74d706e424f195ece54b",
+      "template": {
+        "profile": [
+          "this-case"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "this-case"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 6,
+            "levels": {
+              "archive": 6,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "micronaut-core-processor-5.3.0-SNAPSHOT.jar",
+            "entry": "io/micronaut/inject/configuration/ConfigurationMetadataBuilder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 23
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": true,
+            "jvms": 0
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "this-case"
+          ],
+          "binding": {
+            "bound": true,
+            "archives": 6,
+            "levels": {
+              "archive": 6,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "micronaut-core-processor-5.3.0-SNAPSHOT.jar",
+            "entry": "io/micronaut/inject/configuration/ConfigurationMetadataBuilder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
       "case": "junit-framework-6322",
       "task": "landed-tests",
       "level": "tests-run",
@@ -1159,23 +1288,7 @@
       }
     }
   ],
-  "withheld": [
-    {
-      "case": "micronaut-core-14581",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a",
-      "operation": "verification/readiness/cace8dac3e38a6d828a22ebb52a74e8b7c1b4ba4747fb956bc80a5bf9dc9596a.json",
-      "job": {
-        "id": "20261203-093000-verification-intake-micronaut-core-14581-b5265a90",
-        "state": "blocked",
-        "status": null
-      },
-      "stage": "consumer",
-      "outcome": "undiagnosed",
-      "why": "step fix exited 1 offline and named nothing it lacks: ses ran no test\", \"why\": \"ran-nothing\"}, \"profile\": []}, \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"io.micronaut.inject.configuration.ConfigurationMetadataSpec\", \"io.micronaut.inject.configuration.ConfigurationJsonSchemaSpec\"], \"reports\": 0, \"revision\": \"e63b92c178b05bc16a590bf53d94937ab1c5e91b\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} 0 jar(s) kept; changed classes found: 0"
-    }
-  ],
+  "withheld": [],
   "judgments": [
     {
       "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
@@ -1343,6 +1456,15 @@
       "rely": "may",
       "at": "2026-12-03T10:59:02+00:00",
       "n": 19
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5)",
+      "what": "Micronaut Core #14581's receipt cace8dac3e38 at tests-run is enough for this setup.",
+      "why": "Resolution 20261203-105835-resolve-readiness-cace8dac3e38-micronaut ran at 3052e5e06b, which holds the current case spec (Gradle project names, J13), and passed in one round with nothing fetched new. Offline, :micronaut-inject-java:test ran the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec: 25 tests at the fix and 23 at the parent, 0 failures, 0 skipped. The six micronaut jars (inject-java, core-processor, inject, aop, core, core-reactive) were kept at both pins, so the domain agent has the pinned processor path the brief asks for. The job's peak memory was 11.9 GiB, which confirms that the earlier withholds were the 9 GiB cap, not the setup. The receipt's describes.spec still names the digest 62bac872 of an older spec while the run read ffcc2db6: nothing checks that digest (J19), and that gap is for the owner of jobs/. Readiness here covers building and running the PR's own specs: the brief's byte-for-byte reproducibility comparison over discovery and declaration orders is the domain agent's to construct on these jars.",
+      "case": "micronaut-core-14581",
+      "rely": "may",
+      "at": "2026-12-03T11:33:12+00:00",
+      "n": 20
     }
   ],
   "rely": {
@@ -1357,6 +1479,10 @@
       "spring-boot-52368 landed-tests: the job's build of the fix is bound to the build its resolution proved: 5 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "spring-boot-52368 landed-tests: the job's build of the parent is bound to the build its resolution proved: 5 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "spring-boot-52368 landed-tests: it starts from the build profile of spring-projects/spring-boot (this-case); each side's record says which of its settings applied to that tree.",
+      "micronaut-core-14581 landed-tests: ready at `tests-run` by receipt `cace8dac3e38`: the task ran through with no network on the base and the bundle the receipt names, and 48 test(s) executed.",
+      "micronaut-core-14581 landed-tests: the job's build of the fix is bound to the build its resolution proved: 6 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "micronaut-core-14581 landed-tests: the job's build of the parent is bound to the build its resolution proved: 6 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "micronaut-core-14581 landed-tests: it starts from the build profile of micronaut-projects/micronaut-core (this-case); each side's record says which of its settings applied to that tree.",
       "junit-framework-6322 landed-tests: ready at `tests-run` by receipt `c7aad4d7c9dc`: the task ran through with no network on the base and the bundle the receipt names, and 45 test(s) executed.",
       "junit-framework-6322 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 24.0.2+12, 25.0.5+8-LTS. None was offered as another version.",
       "junit-framework-6322 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.16.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
@@ -1408,12 +1534,12 @@
       "Six cases are ready at tests-run by their receipts, and that level is what the brief's setup needs for each: commons-codec-455 (588d6661a380), tika-3473 (d297b983d0ae), junit-framework-6322 (c7aad4d7c9dc), netty-17610 (60357916f68e), gson-3157 (487076c1b3a7), logging-log4j2-4260 (5e62306436a1). (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): Each receipt is ready with an offline run that passed, the landed test classes seen to run, both pins built and their jars kept, no warnings and no unlisted source. Readiness is setup only: it gives the domain agent built jars and a passing landed test at each pin; every claim of the brief (the Codec parent counterexample and landed bounded proof, Tika's registry origin, JUnit's descriptor source, Netty's forced history, Gson's live views and its open cost claim, Log4j's selected versioned bytes and the base-runtime run on the pinned JDK 8) is the domain agent's to make on those inputs. Log4j has the JDK 8 and 21 pinned for its base and versioned runtimes.)",
       "spring-boot-52368: Spring Boot #52368's receipt 97b9de7146fe at the level builds is enough for this setup. (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): The landing changed no test class and the case names none, so the template asked for builds, and the offline run built and kept the five jars the brief's metadata question reads at both pins: spring-boot-mongodb, spring-boot-data-mongodb, spring-boot-hazelcast, spring-boot-r2dbc and spring-boot-configuration-metadata. The brief asks for packaged META-INF/spring-configuration-metadata.json as a consumer reads it, not for a test run. buildSrc's own tests are skipped by J16, which is all that setting changes.)",
       "caffeine-2010: Caffeine #2010's receipt 24eb54c71d47 at tests-run is enough for this setup. (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): Offline, CacheProxyTest ran 103 tests with 0 failures at the fix and at the parent (the parent side ran tests too), and 6 changed classes were found in the kept jars, with no warnings and no unlisted sources. The case's own setting J14 turns off Error Prone and skips downloadCaffeine. It changes no class or test, and its condition stands: no Error Prone or NullAway result from this build.)",
-      "micronaut-core-14581: Micronaut Core #14581's resolution (operation cace8dac3e38) is asked again as 20261203-105835-resolve-readiness-cace8dac3e38-micronaut, at a commit that holds the case spec the operation describes, with 4 CPUs, a 12G estimate and a 16G cap. (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): The first resolution ran the current spec: :micronaut-inject-java:test ran the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec, passing at both pins, until the job was killed at its 9.0 GiB limit. The Gradle daemon has -Xmx4g by the project's gradle.properties, and inject-java forks up to four test JVMs at -Xmx2048m. The project-name setting J13 therefore worked. The watcher's resubmission ran at 0789f59ebc37, which holds an older spec (sha256 7139d791…, folder names), so it tried :inject-java:test again and failed in 5m. Its withholding says nothing about the current spec. The operation records the spec's digest under describes, but nothing compares the file the step reads against it. That gap is for the owner.)"
+      "micronaut-core-14581: Micronaut Core #14581's resolution (operation cace8dac3e38) is asked again as 20261203-105835-resolve-readiness-cace8dac3e38-micronaut, at a commit that holds the case spec the operation describes, with 4 CPUs, a 12G estimate and a 16G cap. (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): The first resolution ran the current spec: :micronaut-inject-java:test ran the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec, passing at both pins, until the job was killed at its 9.0 GiB limit. The Gradle daemon has -Xmx4g by the project's gradle.properties, and inject-java forks up to four test JVMs at -Xmx2048m. The project-name setting J13 therefore worked. The watcher's resubmission ran at 0789f59ebc37, which holds an older spec (sha256 7139d791…, folder names), so it tried :inject-java:test again and failed in 5m. Its withholding says nothing about the current spec. The operation records the spec's digest under describes, but nothing compares the file the step reads against it. That gap is for the owner.)",
+      "micronaut-core-14581: Micronaut Core #14581's receipt cace8dac3e38 at tests-run is enough for this setup. (the setup agent of llm-dlc/loops/verification-intake-fast-follow-10-brief.md (Claude Opus 5.5): Resolution 20261203-105835-resolve-readiness-cace8dac3e38-micronaut ran at 3052e5e06b, which holds the current case spec (Gradle project names, J13), and passed in one round with nothing fetched new. Offline, :micronaut-inject-java:test ran the landed ConfigurationMetadataSpec and ConfigurationJsonSchemaSpec: 25 tests at the fix and 23 at the parent, 0 failures, 0 skipped. The six micronaut jars (inject-java, core-processor, inject, aop, core, core-reactive) were kept at both pins, so the domain agent has the pinned processor path the brief asks for. The job's peak memory was 11.9 GiB, which confirms that the earlier withholds were the 9 GiB cap, not the setup. The receipt's describes.spec still names the digest 62bac872 of an older spec while the run read ffcc2db6: nothing checks that digest (J19), and that gap is for the owner of jobs/. Readiness here covers building and running the PR's own specs: the brief's byte-for-byte reproducibility comparison over discovery and declaration orders is the domain agent's to construct on these jars.)"
     ],
     "mayNot": [
       "tika-3473 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
       "spring-boot-52368 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
-      "micronaut-core-14581 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, undiagnosed).",
       "junit-framework-6322 landed-tests: the job's build of the fix is not the build its resolution proved: junit-jupiter-api-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); junit-jupiter-engine-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); junit-platform-commons-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); junit-platform-engine-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).",
       "junit-framework-6322 landed-tests: the job's build of the parent is not the build its resolution proved: junit-jupiter-api-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); junit-jupiter-engine-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); junit-platform-commons-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); junit-platform-engine-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).",
       "netty-17610 landed-tests: the job's build of the fix is not the build its resolution proved: netty-common-4.2.19.Final-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/io.netty.versions.properties).",
