@@ -1,0 +1,702 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd",
+  "title": "commons-numbers-225: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m22s, peak 1.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd.json",
+    "sha256": "057ef891f3d87203e170e21f2867a889b4f46242f94fe10bbe43b45cfd03d490",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd",
+      "title": "commons-numbers-225: landed-tests on the prepared inputs",
+      "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "guided-java-pr-calibration-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "commons-numbers-225",
+      "batch": {
+        "id": "guided-java-pr-calibration-10",
+        "row": "commons-numbers-225-landed-tests",
+        "work": "66205ddd88412e3137a5e6b25c525815474a99edb02cbedd0762ec6c139ff5d8"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T17:06:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json fix verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json parent verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json transplant verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "65502696602b4d1bef014ccc8b8ec450293b06aa",
+  "startedAt": "2026-12-03T17:41:33+00:00",
+  "finishedAt": "2026-12-03T17:44:10+00:00",
+  "wallSeconds": 157.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4163825,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "493c83fb7f18157a06e5d24103a8e1556d93afa1",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1083965440,
+    "wallSeconds": 142.5,
+    "cpuSeconds": 136.5,
+    "memoryOfEstimate": 0.25,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json fix verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 47.42,
+      "cpuSeconds": 45.275,
+      "cpuThrottledSeconds": 5.619,
+      "peakMemoryBytes": 1083965440,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 186,
+        "bytes": 16925,
+        "sha256": "c87f4f0febdf15c42b80ef5e735bf66b563d9763b2bc2ca894af9cd913971b9e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-fix-txorpuk0/tree/commons",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-numbers-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-numbers-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeAggregateBom (build-sbom-cyclonedx) @ commons-numbers-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-numbers-core ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-numbers-core ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-fi",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-fix-txorpuk0/tree/commons-numbers-c",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-fix-txorpu",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-numbers-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-numbers-core ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-fix-txorpuk0/tree",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Commons Numbers 1.4-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Commons Numbers ............................. SUCCESS [ 30.969 s]",
+        "[INFO] Apache Commons Numbers Core ........................ SUCCESS [ 12.762 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  44.935 s",
+        "[INFO] Finished at: 2026-12-03T17:42:34Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-numbers-225\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13",
+        "binding control on commons-numbers-core-1.4-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/numbers/core/DD.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.numbers.core.DDTest"
+          ],
+          "executed": 17933,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 2,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json parent verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 47.732,
+      "cpuSeconds": 45.233,
+      "cpuThrottledSeconds": 6.616,
+      "peakMemoryBytes": 1032544256,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 186,
+        "bytes": 17035,
+        "sha256": "c1fda6575c48e4b293032450c61b9beb36f0f88165f742cbcff076c16e205076",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-parent-93p8k91e/tree/comm",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-numbers-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-numbers-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeAggregateBom (build-sbom-cyclonedx) @ commons-numbers-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-numbers-core ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-numbers-core ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-pa",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-parent-93p8k91e/tree/commons-number",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-parent-93p",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-numbers-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ commons-numbers-core ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-parent-93p8k91e/t",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Commons Numbers 1.4-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Commons Numbers ............................. SUCCESS [ 30.918 s]",
+        "[INFO] Apache Commons Numbers Core ........................ SUCCESS [ 13.563 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  45.696 s",
+        "[INFO] Finished at: 2026-12-03T17:43:22Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-numbers-225\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13",
+        "binding control on commons-numbers-core-1.4-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/numbers/core/DD.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/commons-numbers-225.json transplant verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 47.38,
+      "cpuSeconds": 45.967,
+      "cpuThrottledSeconds": 6.855,
+      "peakMemoryBytes": 1020837888,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 196,
+        "bytes": 17568,
+        "sha256": "750ad7bb1320b445d5365c14f46178e3fa3ac192f93f0aad5496ea08b811f6dc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ commons-numbers-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-transplant-s3sk3ofn/tree/",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:test-jar (default) @ commons-numbers-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-transplant-s3sk3ofn/tree/",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-numbers-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-numbers-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeAggregateBom (build-sbom-cyclonedx) @ commons-numbers-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.4:createSPDX (build-sbom-spdx) @ commons-numbers-core ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-numbers-core ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-tr",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-transplant-s3sk3ofn/tree/commons-nu",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/work/verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/.build-commons-numbers-225-transplant",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-numbers-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Commons Numbers 1.4-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Commons Numbers ............................. SUCCESS [ 30.744 s]",
+        "[INFO] Apache Commons Numbers Core ........................ SUCCESS [ 13.511 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  45.148 s",
+        "[INFO] Finished at: 2026-12-03T17:44:10Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-numbers-225\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 694,
+      "sha256": "09b057bc70e316707729cca9054745061f8c1449701d58959bcf1706a5a8857f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 5144,
+      "sha256": "162ccc22082227c8ab277172cfbb62c146e641b7d1eacbad85bc2c4c721dd09b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 744,
+      "sha256": "67229658df12b7d30197b77f4c747db148ad3dba09932b2c43b645b82ad36c1f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 5147,
+      "sha256": "3ecebd6f56601ff64abbf1057666388822d404982f2f5ab048720d31cee1d15b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 755,
+      "sha256": "8a19195c5b3745de7c4bce0b1c806b18494c5b8b17ffe49704c43c3a8e307de7",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T17:45:12+00:00",
+    "applied": [
+      "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c2dc755dfdd3b030b082298827c3d524557fc6ac9b80bf1d5aa46d345aadb11b",
+    "disk": {
+      "resultBytes": 118784,
+      "retainedBytes": 32243712
+    }
+  },
+  "attempt": {
+    "id": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd.001.7ea14b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "173466772ccb6cec490fc8b6fd6264c105a3ecd38c6949a06e657f73328a0109",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/readiness/173466772ccb6cec",
+      "env": "GJC10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/readiness/173466772ccb6cec/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/readiness/173466772ccb6cec/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd/001-7ea14b/readiness/173466772ccb6cec/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "53e9424af64e8f32fc786f2178856a11af29ceb8834f40c400080cd7b30e7f3f",
+      "receiptAt": "2026-12-03T17:41:21+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-173555-resolve-173466772ccb-commons-numbers-225",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.4,
+  "declared": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd.001.7ea14b"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd.001.7ea14b"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd.001.7ea14b"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd.001.7ea14b"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/commons-numbers-225/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-commons-numbers-225-66205ddd.001.7ea14b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2133.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 157.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 142.5,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 136.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 142.5
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T174410Z-707299984233b55d",
+      "outputs": "20261203T174410Z-728959b9e16f0616",
+      "diff": "20261203T174410Z-74878881e063b2c5"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 809740460032,
+    "peakBytes": 2941743104,
+    "endBytes": 2730962944,
+    "retainedBytes": 32210944,
+    "samples": 11,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
