@@ -1,0 +1,106 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-collections/pull/731",
+  "revisions": {
+    "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+    "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+  },
+  "trees": {
+    "parent": "b8445f43ba1850946f0595e7caf3f5b987eed06c",
+    "fix": "29631eebd587fdffa3846146693ef6898ef682b5"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-723e8c871630",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMap.java",
+          "blob": "fc37a632aa2e149e346a6b7c908fdd21955be5c3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMap.java",
+          "blob": "f23558692184a60ab3cb5b8c7b621a7487e78d80",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-76beb519ebb5",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-collections4:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMapTest.java",
+          "blob": "d83b47108a2232cecbaaf5a07c5a280c8ed791e1",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202",
+            "testArchive": "tests"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMapTest.java",
+          "blob": "1935f6afc710f9b96fdb5375b48e561c35edcf54",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit.",
+  "inventorySource": "GitHub Git trees"
+}
