@@ -1,0 +1,391 @@
+case=avro-3822 step=fix revision=326950f40c1172f7564c757b0e51c39883721083 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-11.0.33-10=11.0.33+10, jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: lang/java/idl; landed test classes at this pin: org.apache.avro.idl.TestIdlUtils
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -pl lang/java/idl -am --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.avro.idl.TestIdlUtils,org.apache.avro.idl.TestIdlUtils$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Cache configuration is not available at configured path /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/.mvn/maven-build-cache-config.xml, cache is enabled with defaults
+[INFO] Using XX hash algorithm for cache
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Apache Avro Toplevel                                               [pom]
+[INFO] Apache Avro Java                                                   [pom]
+[INFO] Apache Avro                                                     [bundle]
+[INFO] Apache Avro IDL                                                 [bundle]
+[INFO] 
+[INFO] -------------------< org.apache.avro:avro-toplevel >--------------------
+[INFO] Building Apache Avro Toplevel 1.13.0-SNAPSHOT                      [1/4]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Ensure ToolChain for JDK 11 is available) @ avro-toplevel ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem]
+[INFO] Selected JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Ensure ToolChain for JDK 17 is available) @ avro-toplevel ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Selected JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Build using JDK 21) @ avro-toplevel ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem]
+[INFO] Not using an external toolchain as the current JDK 'JDK[/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem]' has been selected.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (default-cli) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-banned-dependencies) @ avro-toplevel ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ avro-toplevel ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- apache-rat:0.18:check (default) @ avro-toplevel ---
+[WARNING]  Parameter 'excludes' is deprecated: Deprecated for removal since 0.17: Use <inputExclude> instead.
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ avro-toplevel ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] --------------------< org.apache.avro:avro-parent >---------------------
+[INFO] Building Apache Avro Java 1.13.0-SNAPSHOT                          [2/4]
+[INFO]   from lang/java/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Ensure ToolChain for JDK 11 is available) @ avro-parent ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem]
+[INFO] Selected JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Ensure ToolChain for JDK 17 is available) @ avro-parent ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Selected JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Build using JDK 21) @ avro-parent ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem]
+[INFO] Not using an external toolchain as the current JDK 'JDK[/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem]' has been selected.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (default-cli) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-banned-dependencies) @ avro-parent ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ avro-parent ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- spotless:3.9.0:check (spotless-check) @ avro-parent ---
+[INFO] Spotless check skipped
+[INFO] 
+[INFO] --- bundle:6.1.0:manifest (bundle-manifest) @ avro-parent ---
+[WARNING] Ignoring project type pom - supportedProjectTypes = [bundle]
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-check) @ avro-parent ---
+[INFO] 
+[INFO] --- cyclonedx:2.9.2:makeBom (default) @ avro-parent ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ avro-parent ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ------------------------< org.apache.avro:avro >------------------------
+[INFO] Building Apache Avro 1.13.0-SNAPSHOT                               [3/4]
+[INFO]   from lang/java/avro/pom.xml
+[INFO] -------------------------------[ bundle ]-------------------------------
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Ensure ToolChain for JDK 11 is available) @ avro ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem]
+[INFO] Selected JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Ensure ToolChain for JDK 17 is available) @ avro ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Selected JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Build using JDK 21) @ avro ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem]
+[INFO] Not using an external toolchain as the current JDK 'JDK[/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem]' has been selected.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (default-cli) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-banned-dependencies) @ avro ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ avro ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ avro ---
+[INFO] Copying 1 resource from ../../../share/schemas to target/classes
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ avro ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 187 source files with javac [forked debug release 11] to target/classes
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/Schema.java:[2228,31] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter types
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/ParseContext.java:[294,34] [deprecation] getNameValidator() in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/ParseContext.java:[298,14] [deprecation] setNameValidator(NameValidator) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/ParseContext.java:[307,14] [deprecation] setNameValidator(NameValidator) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/JsonSchemaFormatter.java:[31,17] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/JsonSchemaParser.java:[61,26] [deprecation] getValidateDefaults() in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/JsonSchemaParser.java:[63,12] [deprecation] setValidateDefaults(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/JsonSchemaParser.java:[70,12] [deprecation] setValidateDefaults(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/Protocol.java:[146,13] [deprecation] fieldsToJson(Set<String>,String,JsonGenerator) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/Protocol.java:[229,14] [deprecation] toJson(Set<String>,String,JsonGenerator) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/Protocol.java:[235,13] [deprecation] toJson(Set<String>,String,JsonGenerator) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/Protocol.java:[451,12] [deprecation] toJson(Set<String>,String,JsonGenerator) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/SchemaCompatibility.java:[69,16] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/SchemaCompatibility.java:[69,39] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/SchemaValidationException.java:[35,47] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/SchemaValidationException.java:[35,93] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/file/XZCodec.java:[62,37] [deprecation] XZCompressorOutputStream(OutputStream,int) in XZCompressorOutputStream has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/io/JsonEncoder.java:[105,11] [deprecation] DefaultPrettyPrinter(String) in DefaultPrettyPrinter has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/ReflectData.java:[952,27] [deprecation] createRecord(List<Field>) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/reflect/ReflectData.java:[533,4] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/specific/SpecificData.java:[593,4] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/util/UtfTextUtils.java:[233,4] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/util/UtfTextUtils.java:[236,4] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/util/UtfTextUtils.java:[239,4] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/main/java/org/apache/avro/util/UtfTextUtils.java:[242,4] [fallthrough] possible fall-through into case
+[INFO] 
+[INFO] --- spotless:3.9.0:check (spotless-check) @ avro ---
+[INFO] Spotless check skipped
+[INFO] 
+[INFO] --- bundle:6.1.0:manifest (bundle-manifest) @ avro ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ avro ---
+[INFO] Copying 14 resources from src/test/resources to target/test-classes
+[INFO] Copying 50 resources from ../../../share to target/test-classes/share
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ avro ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 128 source files with javac [forked debug release 11] to target/test-classes
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestCircularReferences.java:[333,42] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestDataFileReader.java:[67,34] [try] auto-closeable resource reader is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java:[193,51] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestLogicalType.java:[201,51] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchema.java:[252,60] [deprecation] toString(Collection<Schema>,boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchema.java:[425,28] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaBuilder.java:[884,12] [deprecation] setNameValidator(NameValidator) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemas.java:[195,32] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemas.java:[196,27] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[117,52] [deprecation] createRecord(List<Field>) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[184,21] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[184,44] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[203,31] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[203,61] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[221,25] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[221,52] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[378,14] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaCompatibility.java:[378,37] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaValidation.java:[283,63] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaValidation.java:[287,48] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/TestSchemaValidation.java:[287,80] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/file/codec/CustomCodec.java:[84,64] [cast] redundant cast to ByteBuffer
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/file/codec/CustomCodec.java:[85,64] [cast] redundant cast to ByteBuffer
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/generic/TestGenericLogicalTypes.java:[286,44] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter data
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/io/TestBlockingIO.java:[91,27] [deprecation] getCurrentName() in JsonParser has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/io/TestBlockingIO.java:[149,27] [deprecation] getCurrentName() in JsonParser has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/io/TestBlockingIO.java:[313,24] [deprecation] getCurrentName() in JsonParser has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/io/TestValidatingIO.java:[240,6] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestNonStringMapKeys.java:[224,14] [deprecation] toString(boolean) in Schema has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[178,16] [overrides] Class R1 overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[221,16] [overrides] Class R2 overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[244,16] [overrides] Class R3 overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[264,16] [overrides] Class R4 overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[298,16] [overrides] Class R7 overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[309,16] [overrides] Class R8 overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[321,16] [overrides] Class R9 overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[346,16] [overrides] Class R9_1 overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[412,16] [overrides] Class R10 overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[441,16] [overrides] Class R11 overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[789,16] [overrides] Class AvroEncRecord overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflect.java:[1368,16] [overrides] Class NullableBytesTest overrides equals, but neither it nor any superclass overrides hashCode method
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/src/test/java/org/apache/avro/reflect/TestReflectData.java:[138,38] [deprecation] toString(boolean) in Schema has been deprecated
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ avro ---
+[INFO] Toolchain in maven-surefire-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=155383234510139
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-check) @ avro ---
+[INFO] 
+[INFO] --- surefire:3.5.6:test (test-with-custom-coders) @ avro ---
+[INFO] Toolchain in maven-surefire-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=155383267202594
+[INFO] 
+[INFO] --- surefire:3.5.6:test (test-without-fast-reader) @ avro ---
+[INFO] Toolchain in maven-surefire-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=155383278797975
+[INFO] 
+[INFO] --- bundle:6.1.0:bundle (default-bundle) @ avro ---
+[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/target/avro-1.13.0-SNAPSHOT.jar
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- cyclonedx:2.9.2:makeBom (default) @ avro ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ avro ---
+[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/target/avro-1.13.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ avro ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/avro/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ----------------------< org.apache.avro:avro-idl >----------------------
+[INFO] Building Apache Avro IDL 1.13.0-SNAPSHOT                           [4/4]
+[INFO]   from lang/java/idl/pom.xml
+[INFO] -------------------------------[ bundle ]-------------------------------
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Ensure ToolChain for JDK 11 is available) @ avro-idl ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem]
+[INFO] Selected JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Ensure ToolChain for JDK 17 is available) @ avro-idl ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Selected JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] 
+[INFO] --- toolchains:3.3.0:select-jdk-toolchain (Build using JDK 21) @ avro-idl ---
+[INFO] Found matching JDK toolchain: JDK[/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem]
+[INFO] Not using an external toolchain as the current JDK 'JDK[/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem]' has been selected.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ avro-idl ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ avro-idl ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (default-cli) @ avro-idl ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce) @ avro-idl ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-banned-dependencies) @ avro-idl ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- antlr4:4.13.2:antlr4 (antlr) @ avro-idl ---
+[INFO] ANTLR 4: Processing source directory /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/idl/../../../share/idl_grammar
+[INFO] Processing grammar: org/apache/avro/idl/Idl.g4
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ avro-idl ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ avro-idl ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ avro-idl ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [forked debug release 11] to target/classes
+[INFO] 
+[INFO] --- spotless:3.9.0:check (spotless-check) @ avro-idl ---
+[INFO] Spotless check skipped
+[INFO] 
+[INFO] --- bundle:6.1.0:manifest (bundle-manifest) @ avro-idl ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/idl/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (prepare-test-jar) @ avro-idl ---
+[WARNING]  Parameter 'finalName' is read-only, must not be used in configuration
+[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/idl/target/test-classes/putOnClassPath-test-resource.jar
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ avro-idl ---
+[INFO] Copying 3 resources from src/test/resources to target/test-classes
+[INFO] Copying 52 resources from src/test/idl to target/test-classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ avro-idl ---
+[INFO] Toolchain in maven-compiler-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 6 source files with javac [forked debug release 11] to target/test-classes
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/idl/src/test/java/org/apache/avro/idl/IdlSchemaFormatterFactoryTest.java:[42,21] [try] auto-closeable resource stream is never referenced in body of corresponding try statement
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ avro-idl ---
+[INFO] Toolchain in maven-surefire-plugin: JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Tests will run in random order. To reproduce ordering use flag -Dsurefire.runOrder.random.seed=155390459310746
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/idl/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/preload.log
+[INFO] Running org.apache.avro.idl.TestIdlUtils
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.464 s -- in org.apache.avro.idl.TestIdlUtils
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-check) @ avro-idl ---
+[INFO] 
+[INFO] --- bundle:6.1.0:bundle (default-bundle) @ avro-idl ---
+[INFO] Building bundle: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/idl/target/avro-idl-1.13.0-SNAPSHOT.jar
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/idl/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- cyclonedx:2.9.2:makeBom (default) @ avro-idl ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ avro-idl ---
+[INFO] Set Build-Jdk-Spec based on toolchain in maven-jar-plugin JDK[/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem]
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/idl/target/avro-idl-1.13.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ avro-idl ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-avro-3822-landed-tes-23d2ec2f/001-745660/work/verification/setups/vf097-replays/out/avro-3822/landed-tests/.build-avro-3822-fix-i_n38x4v/tree/lang/java/idl/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Apache Avro Toplevel 1.13.0-SNAPSHOT:
+[INFO] 
+[INFO] Apache Avro Toplevel ............................... SUCCESS [  6.552 s]
+[INFO] Apache Avro Java ................................... SUCCESS [  5.245 s]
+[INFO] Apache Avro ........................................ SUCCESS [ 16.199 s]
+[INFO] Apache Avro IDL .................................... SUCCESS [  7.791 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  43.939 s
+[INFO] Finished at: 2026-12-03T07:40:41Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "avro-3822", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.avro.idl.TestIdlUtils"], "reports": 1, "revision": "326950f40c1172f7564c757b0e51c39883721083", "skipped": 0, "step": "fix", "tests": 22}
+binding control on avro-idl-1.13.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/avro/idl/IdlUtils$1.class changed it is not bound
+1 jar(s) kept; changed classes found: 6

@@ -1,0 +1,240 @@
+--- /dev/null
++++ b/verification/setups/vf097-replays/out/avro-3822/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "avro-3822", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.avro.idl.TestIdlUtils"], "reports": 1, "revision": "326950f40c1172f7564c757b0e51c39883721083", "skipped": 0, "step": "fix", "tests": 22}
+--- /dev/null
++++ b/verification/setups/vf097-replays/out/avro-3822/landed-tests/artifacts-fix.json
+@@ -0,0 +1,111 @@
++{
++ "bindingControl": {
++  "archive": "avro-idl-1.13.0-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "org/apache/avro/idl/IdlUtils$1.class"
++   ],
++   "removed": []
++  },
++  "entry": "org/apache/avro/idl/IdlUtils$1.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "avro-3822",
++ "changedSources": [
++  "org/apache/avro/idl/IdlUtils"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 126644,
++   "changedClasses": {
++    "org/apache/avro/idl/IdlUtils$1.class": "4288143339c9121915840c1682155bf4b3d1d67a3fe30a3fbde4178b80f40216",
++    "org/apache/avro/idl/IdlUtils$2.class": "4ae35f6038b207ec7047e7f687ec12d8df9c8d45adf33677223c235643746bb7",
++    "org/apache/avro/idl/IdlUtils$3.class": "27dd1d1d86f19a5f7fdce0173fca2deb6f257cdc42a0863ade40a53848a6b046",
++    "org/apache/avro/idl/IdlUtils$4.class": "26483dca40255fa72e181ab2fc1c57f8fbb28237d2290e197d90b02bed4dfefe",
++    "org/apache/avro/idl/IdlUtils$FieldIndent.class": "8cec1656e0d70ee60546c242912f850d5c2feda612a5da280b1e0f9977b7d2f0",
++    "org/apache/avro/idl/IdlUtils.class": "183bc9a31b41f6423d7c0b2c9ff0b19b444d9148523099604493f5e2fc2d408a"
++   },
++   "entries": {
++    "count": 67,
++    "sha256": "aa73afff98d45f57ec93730c036aaf0215a880c15df13627941de2559e7ad1b8"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/DEPENDENCIES": "f504cca29222775d7f41692eb61342244efeef60db5f4a168fcb1f2107cce9cf",
++    "META-INF/LICENSE": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
++    "META-INF/MANIFEST.MF": "8753f2d4a29730fc6ba2becf46b893667fdde972499a24b5706fdfd49573998b",
++    "META-INF/NOTICE": "dcc079eb3909c0b94b8112b75fa539d162133b74846c130451c52cbe7077687f",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.avro/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.avro/avro-idl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.avro/avro-idl/pom.properties": "bc84786b97b71d081e32896a03bb834f3dd83270706286af0cb0b718077b8810",
++    "META-INF/maven/org.apache.avro/avro-idl/pom.xml": "dcef901c6dbb7b06824f0c525bfc4dc3bcf13314659bf53746a07d18b942c8bd",
++    "META-INF/services/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/services/org.apache.avro.FormattedSchemaParser": "ea50ce6888be421bc3248282deebcc655b266335347996354c06e9cbb90335c3",
++    "META-INF/services/org.apache.avro.SchemaFormatterFactory": "468a306ab2a2b5c14958f6545233e43f9bae70137476abe0d79edb69cef4aedf",
++    "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/avro/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/avro/idl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/avro/idl/IdlBaseListener.class": "58cde9551cce4d8ec80fbfb6617bbd9c0fd5e9e39fe2d15acab008b0879d0637",
++    "org/apache/avro/idl/IdlFile.class": "26c0f6a12715c28d11b750ccb122eb7ba540641410ae30531be915671c435aca",
++    "org/apache/avro/idl/IdlLexer.class": "9162f02ae8015643c4b70c09ca57da7599fac2a6ab8724d5fcd93ffc29323976",
++    "org/apache/avro/idl/IdlListener.class": "ef59404045fe38abb448ae8cfb7d4faad3acc7670886b5683d89c2ac71e3c059",
++    "org/apache/avro/idl/IdlParser$ArrayTypeContext.class": "b46a683b0cd8f32b7b8ee9a16bea100108b9164263e4a3755796c80a6ce8f1e1",
++    "org/apache/avro/idl/IdlParser$EnumDeclarationContext.class": "9c03f8a67a0a6deaa51bd41afdbfecff5ef6daa95e5ebbcd897b38765a29b80c",
++    "org/apache/avro/idl/IdlParser$EnumDefaultContext.class": "6caaf8b3b9f03196d7af00e37e96be204a688216a213496305ff226e8d0116e8",
++    "org/apache/avro/idl/IdlParser$EnumSymbolContext.class": "2461382924d28b76da353c03e7f8a574e19b6fedd0c1b523e985e1480aa2b374",
++    "org/apache/avro/idl/IdlParser$FieldDeclarationContext.class": "c0c86f0221dedb70544cd3a2008a14f6dbb1b5500ffd5c333d58161969170e28",
++    "org/apache/avro/idl/IdlParser$FixedDeclarationContext.class": "8ed01db0690c392f3a15e8e9254e049cb1b32b314de4d2e3c70060d65e57a812",
++    "org/apache/avro/idl/IdlParser$FormalParameterContext.class": "2d1061dbf8129b1f7e5dcc85ea5ae1aacb48c6c4508a7dbb115b7341902cc864",
++    "org/apache/avro/idl/IdlParser$FullTypeContext.class": "5d4ce51c0b13c8502b2a61e5f4a40be8396a3280c4a8e86b54c9d9cc6792b295",
++    "org/apache/avro/idl/IdlParser$IdentifierContext.class": "80af7f09a5a709f33d72fba62d0981bc17ec9178043fa72058bb81ec72d6639d",
++    "org/apache/avro/idl/IdlParser$IdlFileContext.class": "83bf5f792709c05f450bda77b714899594d8de9fec48f22b7ecf22060d09418a",
++    "org/apache/avro/idl/IdlParser$ImportStatementContext.class": "56206608d39d07c61c580917aa82eb5d952b1ef2dfc4abe070599ba2d541f012",
++    "org/apache/avro/idl/IdlParser$JsonArrayContext.class": "348d7eb618c661603c65a4f06f01da12d7c9b07869b3731a8e59d78ab22009f4",
++    "org/apache/avro/idl/IdlParser$JsonLiteralContext.class": "c9b5be8046f6ae033d8d222a681d514d4c123174faec2b830aae2faedbf1933e",
++    "org/apache/avro/idl/IdlParser$JsonObjectContext.class": "3cdba89dc8c03c41e8c5a2273c8d182baaf85562eb1cbc5b29a666a126f7828d",
++    "org/apache/avro/idl/IdlParser$JsonPairContext.class": "bf173d6ca6354101f53bee1120b468367f6922cc519efc257703e3b1179c3afd",
++    "org/apache/avro/idl/IdlParser$JsonValueContext.class": "67775bc1bdfcf676d5346abc781779a5634fc503c82b6fbf0c10c06c32bf4c95",
++    "org/apache/avro/idl/IdlParser$MainSchemaDeclarationContext.class": "e59da163301d63f3a7f03184e5d08ac539d69e428c55ac54f966c79239e23d84",
++    "org/apache/avro/idl/IdlParser$MapTypeContext.class": "1a742f9e8bcb4979c481f562af726e9d28d285b1b2ebce298c958644a0ca5bd3",
++    "org/apache/avro/idl/IdlParser$MessageDeclarationContext.class": "b12630a58e1b0fc2db0f0b92dcc70414d83665e8c62c838d1bad3b91765fbbe7",
++    "org/apache/avro/idl/IdlParser$NamedSchemaDeclarationContext.class": "84b2bfca583ce58314c1ed94f2a0835b992b1f3686f7d1816a5e4a353bef7cb7",
++    "org/apache/avro/idl/IdlParser$NamespaceDeclarationContext.class": "5a3a1deb2b54ca6b3f5fe4e3287dba8a319250ea16625688031803e500b9bfb6",
++    "org/apache/avro/idl/IdlParser$NullableTypeContext.class": "00341cbf6b5162038b8aca2c42871c1c2020fdd141f2884d95c23bda670a31f2",
++    "org/apache/avro/idl/IdlParser$PlainTypeContext.class": "0b2b62b73a30bb76928d21fbeaabd75262074c0bf6afaef4b4a959b3608f273a",
++    "org/apache/avro/idl/IdlParser$PrimitiveTypeContext.class": "bf5ca2ed3035a1359447e3add58c6b82d3bd00a1f072717e0ac11269545302c1",
++    "org/apache/avro/idl/IdlParser$ProtocolDeclarationBodyContext.class": "ff0e781dcd46999acd0497f7d5873ece7266ca83381595d7f4909aa7e52ff2f9",
++    "org/apache/avro/idl/IdlParser$ProtocolDeclarationContext.class": "c3e8683351d5fd9b90d9f1657b3c0c5b99d59d8d8f445628a7fb026a72015357",
++    "org/apache/avro/idl/IdlParser$RecordBodyContext.class": "23984a758d1256c99374945d942ce58802e230cfa3c67e58c4c70a4c13c71d32",
++    "org/apache/avro/idl/IdlParser$RecordDeclarationContext.class": "51ff0080d4121c0e84cf85042b00fc737296465190b78ddd5762ade14117cf0b",
++    "org/apache/avro/idl/IdlParser$ResultTypeContext.class": "72964c47991059c7469dc6fcd3cfbf4caf445cece29afed7333cf16ce71817e6",
++    "org/apache/avro/idl/IdlParser$SchemaPropertyContext.class": "c606d24ea9f276b07985817c7f4e81e3d66c0ff0ee9b98863b41f6376e98ba0a",
++    "org/apache/avro/idl/IdlParser$UnionTypeContext.class": "563fcd1d4dfa39e5ad66ea46807b856fcb290cdbe38374f4f1ea276100ce8c37",
++    "org/apache/avro/idl/IdlParser$VariableDeclarationContext.class": "60afce353b0645f3ac7822b261b666210fc133f15a4e09049fa8903717a501a9",
++    "org/apache/avro/idl/IdlParser.class": "5a8bee682c5758a3549772332517272532dbb7911fef6f1f8583bbece4af09f6",
++    "org/apache/avro/idl/IdlReader$1.class": "205880c029a1c9f72ab8303d787ef205357aceb5b916fa1a72820f2b5305cc5a",
++    "org/apache/avro/idl/IdlReader$IdlParserListener.class": "a7a45888c7ad964f00dd30a2a940bfb1436501b8642ace20be5713db063d913e",
++    "org/apache/avro/idl/IdlReader$SchemaProperties.class": "a431c883aab01bc28d838b59ae5c5759a1cf177c11795a43f2c0ae4f726f225d",
++    "org/apache/avro/idl/IdlReader.class": "b57efa83ef3082a602e873b185ef5b36733ab457d70ab669b7be07ee9453ad1b",
++    "org/apache/avro/idl/IdlSchemaFormatter.class": "fc559c2e3dba4ade38d2b2c05b1a36601c73a1adc4d777a2b5d9914f5d46d85b",
++    "org/apache/avro/idl/IdlSchemaFormatterFactory.class": "43ba44fe3179cf2298cc150eb391b808c987125c99de6e3ee6a8f23dc7391787",
++    "org/apache/avro/idl/IdlSchemaParser.class": "9afad89981e027e8a26a33e438db8e03f31c1df7f2d5039f243c7ab7c93f1e63",
++    "org/apache/avro/idl/IdlUtils$1.class": "4288143339c9121915840c1682155bf4b3d1d67a3fe30a3fbde4178b80f40216",
++    "org/apache/avro/idl/IdlUtils$2.class": "4ae35f6038b207ec7047e7f687ec12d8df9c8d45adf33677223c235643746bb7",
++    "org/apache/avro/idl/IdlUtils$3.class": "27dd1d1d86f19a5f7fdce0173fca2deb6f257cdc42a0863ade40a53848a6b046",
++    "org/apache/avro/idl/IdlUtils$4.class": "26483dca40255fa72e181ab2fc1c57f8fbb28237d2290e197d90b02bed4dfefe",
++    "org/apache/avro/idl/IdlUtils$FieldIndent.class": "8cec1656e0d70ee60546c242912f850d5c2feda612a5da280b1e0f9977b7d2f0",
++    "org/apache/avro/idl/IdlUtils.class": "183bc9a31b41f6423d7c0b2c9ff0b19b444d9148523099604493f5e2fc2d408a"
++   },
++   "name": "avro-idl-1.13.0-SNAPSHOT.jar",
++   "sha256": "578ed4a89b4d5af33e0fc7e3224a4b25d821eb20d6d036aeb7a912e4097577ce"
++  }
++ ],
++ "revision": "326950f40c1172f7564c757b0e51c39883721083",
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/vf097-replays/out/avro-3822/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "avro-3822", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "notAtThisPin": ["org.apache.avro.idl.TestIdlUtils"], "parentSide": {"mode": "build-only", "said": "the parent holds none of the landed test classes", "why": "absent"}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "87212a6d47247a30dff247d16386d722c56d4390", "skipped": 0, "step": "parent", "tests": 0}
+--- /dev/null
++++ b/verification/setups/vf097-replays/out/avro-3822/landed-tests/artifacts-parent.json
+@@ -0,0 +1,111 @@
++{
++ "bindingControl": {
++  "archive": "avro-idl-1.13.0-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "org/apache/avro/idl/IdlUtils$1.class"
++   ],
++   "removed": []
++  },
++  "entry": "org/apache/avro/idl/IdlUtils$1.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "avro-3822",
++ "changedSources": [
++  "org/apache/avro/idl/IdlUtils"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 126612,
++   "changedClasses": {
++    "org/apache/avro/idl/IdlUtils$1.class": "4288143339c9121915840c1682155bf4b3d1d67a3fe30a3fbde4178b80f40216",
++    "org/apache/avro/idl/IdlUtils$2.class": "4434f00f64c123f3395b786590bd5cb54d694538ee5e7b87e3cf9e73669685c3",
++    "org/apache/avro/idl/IdlUtils$3.class": "27dd1d1d86f19a5f7fdce0173fca2deb6f257cdc42a0863ade40a53848a6b046",
++    "org/apache/avro/idl/IdlUtils$4.class": "f93f1738bcaeffb63cdf77e8d55686ff756ee4232a27ae7ac1baa60ea2e4bc31",
++    "org/apache/avro/idl/IdlUtils$FieldIndent.class": "ff07135a50f50ad12d0dcea00c86455e830660a52b7efdc449f32428db3ab303",
++    "org/apache/avro/idl/IdlUtils.class": "a50830ce0856be67f04b04fe626b69fd311d3ce3a553d4bc3fe4effb029123f4"
++   },
++   "entries": {
++    "count": 67,
++    "sha256": "311a7942d631e79064e5d3e5a6fc10b8299f9171d0c0777803af09cda17b6bc7"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/DEPENDENCIES": "f504cca29222775d7f41692eb61342244efeef60db5f4a168fcb1f2107cce9cf",
++    "META-INF/LICENSE": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
++    "META-INF/MANIFEST.MF": "8753f2d4a29730fc6ba2becf46b893667fdde972499a24b5706fdfd49573998b",
++    "META-INF/NOTICE": "dcc079eb3909c0b94b8112b75fa539d162133b74846c130451c52cbe7077687f",
++    "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.avro/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.avro/avro-idl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/maven/org.apache.avro/avro-idl/pom.properties": "bc84786b97b71d081e32896a03bb834f3dd83270706286af0cb0b718077b8810",
++    "META-INF/maven/org.apache.avro/avro-idl/pom.xml": "dcef901c6dbb7b06824f0c525bfc4dc3bcf13314659bf53746a07d18b942c8bd",
++    "META-INF/services/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/services/org.apache.avro.FormattedSchemaParser": "ea50ce6888be421bc3248282deebcc655b266335347996354c06e9cbb90335c3",
++    "META-INF/services/org.apache.avro.SchemaFormatterFactory": "468a306ab2a2b5c14958f6545233e43f9bae70137476abe0d79edb69cef4aedf",
++    "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/avro/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/avro/idl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/avro/idl/IdlBaseListener.class": "58cde9551cce4d8ec80fbfb6617bbd9c0fd5e9e39fe2d15acab008b0879d0637",
++    "org/apache/avro/idl/IdlFile.class": "26c0f6a12715c28d11b750ccb122eb7ba540641410ae30531be915671c435aca",
++    "org/apache/avro/idl/IdlLexer.class": "9162f02ae8015643c4b70c09ca57da7599fac2a6ab8724d5fcd93ffc29323976",
++    "org/apache/avro/idl/IdlListener.class": "ef59404045fe38abb448ae8cfb7d4faad3acc7670886b5683d89c2ac71e3c059",
++    "org/apache/avro/idl/IdlParser$ArrayTypeContext.class": "b46a683b0cd8f32b7b8ee9a16bea100108b9164263e4a3755796c80a6ce8f1e1",
++    "org/apache/avro/idl/IdlParser$EnumDeclarationContext.class": "9c03f8a67a0a6deaa51bd41afdbfecff5ef6daa95e5ebbcd897b38765a29b80c",
++    "org/apache/avro/idl/IdlParser$EnumDefaultContext.class": "6caaf8b3b9f03196d7af00e37e96be204a688216a213496305ff226e8d0116e8",
++    "org/apache/avro/idl/IdlParser$EnumSymbolContext.class": "2461382924d28b76da353c03e7f8a574e19b6fedd0c1b523e985e1480aa2b374",
++    "org/apache/avro/idl/IdlParser$FieldDeclarationContext.class": "c0c86f0221dedb70544cd3a2008a14f6dbb1b5500ffd5c333d58161969170e28",
++    "org/apache/avro/idl/IdlParser$FixedDeclarationContext.class": "8ed01db0690c392f3a15e8e9254e049cb1b32b314de4d2e3c70060d65e57a812",
++    "org/apache/avro/idl/IdlParser$FormalParameterContext.class": "2d1061dbf8129b1f7e5dcc85ea5ae1aacb48c6c4508a7dbb115b7341902cc864",
++    "org/apache/avro/idl/IdlParser$FullTypeContext.class": "5d4ce51c0b13c8502b2a61e5f4a40be8396a3280c4a8e86b54c9d9cc6792b295",
++    "org/apache/avro/idl/IdlParser$IdentifierContext.class": "80af7f09a5a709f33d72fba62d0981bc17ec9178043fa72058bb81ec72d6639d",
++    "org/apache/avro/idl/IdlParser$IdlFileContext.class": "83bf5f792709c05f450bda77b714899594d8de9fec48f22b7ecf22060d09418a",
++    "org/apache/avro/idl/IdlParser$ImportStatementContext.class": "56206608d39d07c61c580917aa82eb5d952b1ef2dfc4abe070599ba2d541f012",
++    "org/apache/avro/idl/IdlParser$JsonArrayContext.class": "348d7eb618c661603c65a4f06f01da12d7c9b07869b3731a8e59d78ab22009f4",
++    "org/apache/avro/idl/IdlParser$JsonLiteralContext.class": "c9b5be8046f6ae033d8d222a681d514d4c123174faec2b830aae2faedbf1933e",
++    "org/apache/avro/idl/IdlParser$JsonObjectContext.class": "3cdba89dc8c03c41e8c5a2273c8d182baaf85562eb1cbc5b29a666a126f7828d",
++    "org/apache/avro/idl/IdlParser$JsonPairContext.class": "bf173d6ca6354101f53bee1120b468367f6922cc519efc257703e3b1179c3afd",
++    "org/apache/avro/idl/IdlParser$JsonValueContext.class": "67775bc1bdfcf676d5346abc781779a5634fc503c82b6fbf0c10c06c32bf4c95",
++    "org/apache/avro/idl/IdlParser$MainSchemaDeclarationContext.class": "e59da163301d63f3a7f03184e5d08ac539d69e428c55ac54f966c79239e23d84",
++    "org/apache/avro/idl/IdlParser$MapTypeContext.class": "1a742f9e8bcb4979c481f562af726e9d28d285b1b2ebce298c958644a0ca5bd3",
++    "org/apache/avro/idl/IdlParser$MessageDeclarationContext.class": "b12630a58e1b0fc2db0f0b92dcc70414d83665e8c62c838d1bad3b91765fbbe7",
++    "org/apache/avro/idl/IdlParser$NamedSchemaDeclarationContext.class": "84b2bfca583ce58314c1ed94f2a0835b992b1f3686f7d1816a5e4a353bef7cb7",
++    "org/apache/avro/idl/IdlParser$NamespaceDeclarationContext.class": "5a3a1deb2b54ca6b3f5fe4e3287dba8a319250ea16625688031803e500b9bfb6",
++    "org/apache/avro/idl/IdlParser$NullableTypeContext.class": "00341cbf6b5162038b8aca2c42871c1c2020fdd141f2884d95c23bda670a31f2",
++    "org/apache/avro/idl/IdlParser$PlainTypeContext.class": "0b2b62b73a30bb76928d21fbeaabd75262074c0bf6afaef4b4a959b3608f273a",
++    "org/apache/avro/idl/IdlParser$PrimitiveTypeContext.class": "bf5ca2ed3035a1359447e3add58c6b82d3bd00a1f072717e0ac11269545302c1",
++    "org/apache/avro/idl/IdlParser$ProtocolDeclarationBodyContext.class": "ff0e781dcd46999acd0497f7d5873ece7266ca83381595d7f4909aa7e52ff2f9",
++    "org/apache/avro/idl/IdlParser$ProtocolDeclarationContext.class": "c3e8683351d5fd9b90d9f1657b3c0c5b99d59d8d8f445628a7fb026a72015357",
++    "org/apache/avro/idl/IdlParser$RecordBodyContext.class": "23984a758d1256c99374945d942ce58802e230cfa3c67e58c4c70a4c13c71d32",
++    "org/apache/avro/idl/IdlParser$RecordDeclarationContext.class": "51ff0080d4121c0e84cf85042b00fc737296465190b78ddd5762ade14117cf0b",
++    "org/apache/avro/idl/IdlParser$ResultTypeContext.class": "72964c47991059c7469dc6fcd3cfbf4caf445cece29afed7333cf16ce71817e6",
++    "org/apache/avro/idl/IdlParser$SchemaPropertyContext.class": "c606d24ea9f276b07985817c7f4e81e3d66c0ff0ee9b98863b41f6376e98ba0a",
++    "org/apache/avro/idl/IdlParser$UnionTypeContext.class": "563fcd1d4dfa39e5ad66ea46807b856fcb290cdbe38374f4f1ea276100ce8c37",
++    "org/apache/avro/idl/IdlParser$VariableDeclarationContext.class": "60afce353b0645f3ac7822b261b666210fc133f15a4e09049fa8903717a501a9",
++    "org/apache/avro/idl/IdlParser.class": "5a8bee682c5758a3549772332517272532dbb7911fef6f1f8583bbece4af09f6",
++    "org/apache/avro/idl/IdlReader$1.class": "205880c029a1c9f72ab8303d787ef205357aceb5b916fa1a72820f2b5305cc5a",
++    "org/apache/avro/idl/IdlReader$IdlParserListener.class": "a7a45888c7ad964f00dd30a2a940bfb1436501b8642ace20be5713db063d913e",
++    "org/apache/avro/idl/IdlReader$SchemaProperties.class": "a431c883aab01bc28d838b59ae5c5759a1cf177c11795a43f2c0ae4f726f225d",
++    "org/apache/avro/idl/IdlReader.class": "b57efa83ef3082a602e873b185ef5b36733ab457d70ab669b7be07ee9453ad1b",
++    "org/apache/avro/idl/IdlSchemaFormatter.class": "fc559c2e3dba4ade38d2b2c05b1a36601c73a1adc4d777a2b5d9914f5d46d85b",
++    "org/apache/avro/idl/IdlSchemaFormatterFactory.class": "43ba44fe3179cf2298cc150eb391b808c987125c99de6e3ee6a8f23dc7391787",
++    "org/apache/avro/idl/IdlSchemaParser.class": "9afad89981e027e8a26a33e438db8e03f31c1df7f2d5039f243c7ab7c93f1e63",
++    "org/apache/avro/idl/IdlUtils$1.class": "4288143339c9121915840c1682155bf4b3d1d67a3fe30a3fbde4178b80f40216",
++    "org/apache/avro/idl/IdlUtils$2.class": "4434f00f64c123f3395b786590bd5cb54d694538ee5e7b87e3cf9e73669685c3",
++    "org/apache/avro/idl/IdlUtils$3.class": "27dd1d1d86f19a5f7fdce0173fca2deb6f257cdc42a0863ade40a53848a6b046",
++    "org/apache/avro/idl/IdlUtils$4.class": "f93f1738bcaeffb63cdf77e8d55686ff756ee4232a27ae7ac1baa60ea2e4bc31",
++    "org/apache/avro/idl/IdlUtils$FieldIndent.class": "ff07135a50f50ad12d0dcea00c86455e830660a52b7efdc449f32428db3ab303",
++    "org/apache/avro/idl/IdlUtils.class": "a50830ce0856be67f04b04fe626b69fd311d3ce3a553d4bc3fe4effb029123f4"
++   },
++   "name": "avro-idl-1.13.0-SNAPSHOT.jar",
++   "sha256": "f3f7400e285870c8b7536797f798bd8b9885f0459dfa13f0f5f0b0e400ed8f78"
++  }
++ ],
++ "revision": "87212a6d47247a30dff247d16386d722c56d4390",
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/vf097-replays/out/avro-3822/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "avro-3822", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": ["org.apache.avro.idl.TestIdlUtils.enumDefaultIsWrittenToIdl", "org.apache.avro.idl.TestIdlUtils.enumDefaultSurvivesWriteThenParse", "org.apache.avro.idl.TestIdlUtils.idlFileWithEnumDefaultIsWrittenBackUnchanged", "org.apache.avro.idl.TestIdlUtils.validateBytesToJson"], "failures": 4, "landedClasses": ["org.apache.avro.idl.TestIdlUtils"], "reports": 1, "revision": "87212a6d47247a30dff247d16386d722c56d4390", "skipped": 0, "step": "transplant", "tests": 22, "verdict": "fails"}

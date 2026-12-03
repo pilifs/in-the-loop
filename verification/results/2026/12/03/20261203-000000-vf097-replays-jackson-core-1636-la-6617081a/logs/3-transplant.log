@@ -1,0 +1,372 @@
+transplanted src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java
+transplanted src/test/java/tools/jackson/core/unittest/jsonptr/PointerFromContextTest.java
+case=jackson-core-1636 step=transplant revision=a599dc31b38fb1d7764661df2b36459244e96c64 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: tools.jackson.core.unittest.jsonptr.JsonPointerStartsWithTest tools.jackson.core.unittest.jsonptr.PointerFromContextTest
+profile setting package-version-template: applied
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -Dmaven.test.failure.ignore=true --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=tools.jackson.core.unittest.jsonptr.JsonPointerStartsWithTest,tools.jackson.core.unittest.jsonptr.JsonPointerStartsWithTest$*,tools.jackson.core.unittest.jsonptr.PointerFromContextTest,tools.jackson.core.unittest.jsonptr.PointerFromContextTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] ------------------< tools.jackson.core:jackson-core >-------------------
+[INFO] Building Jackson-core 3.3.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.2:regex-property (regex-property) @ jackson-core ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-properties) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ jackson-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (process-packageVersion) @ jackson-core ---
+[INFO] Replacement run on 1 file.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-generated-sources) @ jackson-core ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/target/generated-sources added.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-resource (add-resource) @ jackson-core ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ jackson-core ---
+[INFO] Copying 6 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ jackson-core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 139 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/classes
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [null] on 1 JDK modules [java.base]
+[WARNING] system modules path not set in conjunction with -source 17
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/main/java/tools/jackson/core/json/JsonFactory.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/main/java/tools/jackson/core/json/JsonFactory.java uses unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/main/java/tools/jackson/core/json/JsonFactory.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-core ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jackson-core ---
+[INFO] Copying 6 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ jackson-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 265 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/test-classes
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] system modules path not set in conjunction with -source 17
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/json/InputStreamInitTest.java:[44,31] _optimizedStreamFromURL(java.net.URL) in tools.jackson.core.TokenStreamFactory has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/read/NextNameWithMatcherTest.java:[26,13] Locale(java.lang.String,java.lang.String) in java.util.Locale has been deprecated
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/sym/PropertyNameMatchersTest.java:[95,31] Locale(java.lang.String,java.lang.String) in java.util.Locale has been deprecated
+[INFO] 4 warnings 
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[24,23] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[25,39] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: class tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[31,24] cannot find symbol
+  symbol:   method startsWith(<nulltype>)
+  location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[47,27] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[70,28] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[78,27] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[79,27] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[82,28] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[84,28] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[99,25] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable valid of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[100,30] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable invalidEsc of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[109,28] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable indexPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[110,29] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable indexPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[112,27] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable propPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[113,28] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable propPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[120,24] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[130,29] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable emptyProp of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[131,34] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable emptyPropChild of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[132,34] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable emptyPropChild of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[135,40] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: class tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[137,29] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable emptyProp of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[148,24] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable full of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[149,24] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable head of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[150,25] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable head of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[153,24] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable tail of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[154,25] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable tail of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[157,28] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable appended of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[158,24] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable full of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[161,25] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable built of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[162,25] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable built of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[163,25] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable built of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[165,26] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable built of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[184,27] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[185,27] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[186,27] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[187,27] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[188,28] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[190,70] cannot find symbol
+  symbol:   method startsWith(tools.jackson.core.JsonPointer)
+  location: class tools.jackson.core.JsonPointer
+[INFO] 38 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  29.547 s
+[INFO] Finished at: 2026-12-03T07:43:25Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:testCompile (default-testCompile) on project jackson-core: Compilation failure: Compilation failure: 
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[24,23] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[25,39] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: class tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[31,24] cannot find symbol
+[ERROR]   symbol:   method startsWith(<nulltype>)
+[ERROR]   location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[47,27] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[70,28] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[78,27] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[79,27] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[82,28] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[84,28] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable fullPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[99,25] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable valid of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[100,30] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable invalidEsc of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[109,28] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable indexPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[110,29] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable indexPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[112,27] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable propPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[113,28] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable propPtr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[120,24] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[130,29] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable emptyProp of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[131,34] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable emptyPropChild of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[132,34] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable emptyPropChild of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[135,40] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: class tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[137,29] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable emptyProp of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[148,24] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable full of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[149,24] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable head of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[150,25] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable head of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[153,24] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable tail of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[154,25] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable tail of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[157,28] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable appended of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[158,24] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable full of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[161,25] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable built of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[162,25] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable built of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[163,25] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable built of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[165,26] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable built of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[184,27] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[185,27] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[186,27] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[187,27] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[188,28] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: variable ptr of type tools.jackson.core.JsonPointer
+[ERROR] /home/filip/code/in-the-loop/verification/.state/attempts/20261203-000000-vf097-replays-jackson-core-1636-la-6617081a/001-08c8ea/work/verification/setups/vf097-replays/out/jackson-core-1636/landed-tests/.build-jackson-core-1636-transplant-aej4vq_u/tree/src/test/java/tools/jackson/core/unittest/jsonptr/JsonPointerStartsWithTest.java:[190,70] cannot find symbol
+[ERROR]   symbol:   method startsWith(tools.jackson.core.JsonPointer)
+[ERROR]   location: class tools.jackson.core.JsonPointer
+[ERROR] -> [Help 1]
+org.apache.maven.lifecycle.LifecycleExecutionException: Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:testCompile (default-testCompile) on project jackson-core: Compilation failure
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:342)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1373)
+    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:734)
+    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:215)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[ERROR] 
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+build-exit=1
+{"buildExit": 1, "case": "jackson-core-1636", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [{"applied": true, "id": "package-version-template"}]}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.core.unittest.jsonptr.JsonPointerStartsWithTest", "tools.jackson.core.unittest.jsonptr.PointerFromContextTest"], "reports": 0, "revision": "a599dc31b38fb1d7764661df2b36459244e96c64", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}
