@@ -1,0 +1,326 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f",
+  "title": "Check generation-aware session accounting in a bounded protocol model",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.2s, peak 85.6 MiB (estimated 1m00s, 1.0 GiB); 3 output file(s) changed; signals: tlc:no-error×1; tlc states 84",
+  "attention": [
+    "step 1 (Exhaust the registered session model and retain every reachable state) was held back 0.7s by its 1-CPU quota in 1.2s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f.json",
+    "sha256": "b2d764e4d33f2aca760b5c2e38018709d24e41e9ab3a9675cd98008fa1b7fbe4",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f",
+      "title": "Check generation-aware session accounting in a bounded protocol model",
+      "description": "One group, one member with two partitions and at most one replacement with five. An optional distinct member holds three partitions. Two logical actors interleave atomic transitions under sequential consistency. One old-generation departure may be attempted twice. An unknown-connection read can occur once. The model checks safety and allows terminal states. The model verdict is recorded separately from Kafka implementation evidence.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "tlc:protocol"
+        ]
+      },
+      "case": "pr-kafka-24425-525396fa8e20",
+      "batch": {
+        "id": "pr-intake-routing-session-model",
+        "row": "kafka-24425",
+        "work": "df54f63f6e67e9d1f8387e189b55eae2a87c7b4c7aa743b81e25505e6ed80fd3"
+      },
+      "submitted": {
+        "at": "2026-12-03T01:36:29+00:00"
+      },
+      "requires": [
+        "java",
+        "tlc"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "1m",
+        "timeout": "4m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Exhaust the registered session model and retain every reachable state",
+          "phase": "proof",
+          "run": "python3 verification/experiments/pr-intake-routing/protocol_model.py verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1 102905f478d3f658c73d8a92be5e31fdc61b135a49c9e3201bcac9af99f9e8e8"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs"
+      ],
+      "supersedes": "20261203-013629-pr-intake-routing-se-kafka-24425-83a6f296"
+    }
+  },
+  "sourceCommit": "22627ccc8a59c8f482e0e6ec2c514c97b3bfd201",
+  "startedAt": "2026-12-03T01:51:56+00:00",
+  "finishedAt": "2026-12-03T01:52:09+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3488431,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 240.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 89780224,
+    "wallSeconds": 1.2,
+    "cpuSeconds": 0.9,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Exhaust the registered session model and retain every reachable state",
+      "run": "python3 verification/experiments/pr-intake-routing/protocol_model.py verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1 102905f478d3f658c73d8a92be5e31fdc61b135a49c9e3201bcac9af99f9e8e8",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 240.0,
+      "cancelled": false,
+      "wallSeconds": 1.204,
+      "cpuSeconds": 0.898,
+      "cpuThrottledSeconds": 0.663,
+      "peakMemoryBytes": 89780224,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-exhaust-the-registered-session.log",
+        "lines": 18,
+        "bytes": 1127,
+        "sha256": "9ea47312c9b6a2ac15097ff51b74fed48978a0fb1bb6f7d0278ee9f66f99152d",
+        "truncated": false
+      },
+      "signalCounts": {
+        "tlc:no-error": 1,
+        "tlc:states": 1
+      },
+      "signals": [
+        {
+          "tool": "tlc",
+          "kind": "no-error",
+          "line": 10,
+          "text": "Model checking completed. No error has been found.",
+          "groups": []
+        },
+        {
+          "tool": "tlc",
+          "kind": "states",
+          "line": 14,
+          "text": "140 states generated, 84 distinct states found, 0 states left on queue.",
+          "groups": [
+            "84"
+          ]
+        }
+      ],
+      "tail": [
+        "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+        "Running breadth-first search Model-Checking with fp 0 and seed -8424593662445264323 with 1 worker on 1 cores with 341MB heap and 64MB offheap memory [pid: 4] (Linux 7.0.0-43-generic amd64, Eclipse Adoptium 17.0.21 x86_64, MSBDiskFPSet, DiskStateQueue).",
+        "Parsing file /tmp/tmp9808w58y/SessionAccounting.tla",
+        "Parsing file /tmp/Naturals.tla",
+        "Semantic processing of module Naturals",
+        "Semantic processing of module SessionAccounting",
+        "Starting... (2026-12-03 01:52:08)",
+        "Computing initial states...",
+        "Finished computing initial states: 2 distinct states generated at 2026-12-03 01:52:08.",
+        "Model checking completed. No error has been found.",
+        "  Estimates of the probability that TLC did not check all reachable states",
+        "  because two distinct states had the same fingerprint:",
+        "  calculated (optimistic):  val = 2.6E-16",
+        "140 states generated, 84 distinct states found, 0 states left on queue.",
+        "The depth of the complete state graph search is 7.",
+        "The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 4 and the 95th percentile is 3).",
+        "Finished in 00s at (2026-12-03 01:52:08)",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs/20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f/result.json",
+      "change": "added",
+      "bytes": 3209,
+      "sha256": "cdfb824a3f29abfd83c2d0fe04ed3cd865c91f81ba13a87074eed88d1f02374b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs/20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f/states.txt",
+      "change": "added",
+      "bytes": 14873,
+      "sha256": "b07b7d62362daa193050cd3be5674baccc70ffd72c5195c11c490c962b07b39f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs/20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f/tlc-output.txt",
+      "change": "added",
+      "bytes": 1126,
+      "sha256": "6eb6de5f615d2e9b3f232ceee7931766bc1cc6c494db8b797d73dea5b091c5ee",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T01:53:17+00:00",
+    "applied": [
+      "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs/20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f/result.json",
+      "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs/20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f/states.txt",
+      "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs/20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f/tlc-output.txt"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0fb827cea9f1585b2ed165292153686d575a82a993a56110a52d8c32baff2c67"
+  },
+  "attempt": {
+    "id": "20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f.001.a98797",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f/001-a98797",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.0,
+  "declared": [
+    {
+      "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/model-runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f.001.a98797"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 927.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.2
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "established",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 1,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T015209Z-060857003e25fc80",
+      "outputs": "20261203T015209Z-087650cd389ca703",
+      "diff": "20261203T015209Z-1082361d15884732"
+    }
+  }
+}
