@@ -1,0 +1,55 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37003",
+  "revisions": {
+    "parent": "29602e95b6e5ee6b948e65141c036ed1d2613dda",
+    "fix": "0de56c41df6c1ac3c179457004e1c6dc6165963d"
+  },
+  "trees": {
+    "parent": "2225458214b28b73f9145253c35bd45b02514303",
+    "fix": "9dd6500a49342e608f22c753db5acc5fc7780cb2"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/mvc/method/annotation/ExceptionHandlerExceptionResolverTests.java",
+          "blob": "38af2470ce5d5023160b2ddff08d4d0ca5cf6e0d",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/mvc/method/annotation/ExceptionHandlerExceptionResolverTests.java",
+          "blob": "73c492a1d1235d5b0591b6335e1bfa38832c8ed9",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "changedDocumentation": [
+        "-\t//TODO",
+        "-"
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "scope",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit.",
+  "inventorySource": "GitHub Git trees"
+}
