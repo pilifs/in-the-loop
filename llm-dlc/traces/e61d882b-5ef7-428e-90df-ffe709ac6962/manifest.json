@@ -23530,6 +23530,14 @@
       "summary": "Record VF-102: a second pin job forgets the unlisted sources the first fetched from",
       "body": "The guided Java PR calibration setup's first pin job cloned xerial, grpc and gradle from outside the machine's list and named them in pins.json; its second pin job, for the build tools only, wrote pins.json again without them, so pipeline.py sources and sync.py check stopped proposing and warning about three sources no person has answered. Entry 47's Netty and Micronaut were lost the same way. Seen by comparing pins.json at 38ac826d76ff and d907e0afb1a9; the finding says what would fix it and lists the five sources waiting for the user.",
       "log_sha256": "191fe28d36ac86de3b76d111e8ccda61e8ab8f380c9dfedc1b3783c2f787bed1"
+    },
+    {
+      "change_id": "nyzztvkwvkyylwlmwtpupzsumzkmkqzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-173555-resolve-224fd81ec6d0-jackson-dataformats: failed: 1 failed step(s) in 14.2s, peak 299.7 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "191fe28d36ac86de3b76d111e8ccda61e8ab8f380c9dfedc1b3783c2f787bed1"
     }
   ],
   "logs": {

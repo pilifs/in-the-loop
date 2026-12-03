@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-03T17:38:31.157Z",
-  "duration_seconds": 1555864,
+  "ended": "2026-12-03T17:39:19.551Z",
+  "duration_seconds": 1555913,
   "stats": {
     "turns": 2619,
-    "api_calls": 10860,
-    "tool_calls": 9407,
+    "api_calls": 10862,
+    "tool_calls": 9409,
     "tool_errors": 105,
     "compactions": 24,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 27186,
-      "output_tokens": 4259583,
-      "cache_read_input_tokens": 3620312872,
-      "cache_creation_input_tokens": 14723608
+      "input_tokens": 27190,
+      "output_tokens": 4260565,
+      "cache_read_input_tokens": 3620822599,
+      "cache_creation_input_tokens": 14726450
     }
   },
   "tools": {
-    "Bash": 9009,
+    "Bash": 9011,
     "SendMessage": 184,
     "Edit": 61,
     "ToolSearch": 32,
@@ -432,24 +432,24 @@
     {
       "index": 24,
       "started": "2026-12-03T14:37:57.372Z",
-      "ended": "2026-12-03T17:38:31.157Z",
+      "ended": "2026-12-03T17:39:19.551Z",
       "turns": 38,
-      "api_calls": 130,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 334,
-        "output_tokens": 46994,
-        "cache_read_input_tokens": 25349812,
-        "cache_creation_input_tokens": 225303
+        "input_tokens": 338,
+        "output_tokens": 47976,
+        "cache_read_input_tokens": 25859539,
+        "cache_creation_input_tokens": 228145
       },
-      "peak_context_tokens": 253904
+      "peak_context_tokens": 256746
     }
   ],
   "log": {
-    "sha256": "b5ff5b3273a0fa35601dc1ebf44c0bc7922f0faa0333fe4b0eebe28e8703f077",
-    "bytes": 163835087,
-    "lines": 97146,
-    "gzip_bytes": 25254779,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b5ff5b3273a0fa35601dc1ebf44c0bc7922f0faa0333fe4b0eebe28e8703f077.jsonl.gz"
+    "sha256": "e24cc5841b6f8d5d04f235263c1ba639bb67285ed7a74572af6112dee1b2792d",
+    "bytes": 163875610,
+    "lines": 97173,
+    "gzip_bytes": 25260605,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e24cc5841b6f8d5d04f235263c1ba639bb67285ed7a74572af6112dee1b2792d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -26332,6 +26332,22 @@
       "summary": "Record VF-102: a second pin job forgets the unlisted sources the first fetched from",
       "body": "The guided Java PR calibration setup's first pin job cloned xerial, grpc and gradle from outside the machine's list and named them in pins.json; its second pin job, for the build tools only, wrote pins.json again without them, so pipeline.py sources and sync.py check stopped proposing and warning about three sources no person has answered. Entry 47's Netty and Micronaut were lost the same way. Seen by comparing pins.json at 38ac826d76ff and d907e0afb1a9; the finding says what would fix it and lists the five sources waiting for the user.",
       "log_sha256": "b5ff5b3273a0fa35601dc1ebf44c0bc7922f0faa0333fe4b0eebe28e8703f077"
+    },
+    {
+      "change_id": "wryxpuqsukzmrtvozmkrnryoyxrorxsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "e24cc5841b6f8d5d04f235263c1ba639bb67285ed7a74572af6112dee1b2792d"
+    },
+    {
+      "change_id": "nyzztvkwvkyylwlmwtpupzsumzkmkqzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261203-173555-resolve-224fd81ec6d0-jackson-dataformats: failed: 1 failed step(s) in 14.2s, peak 299.7 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the guided-java-pr-calibration-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "e24cc5841b6f8d5d04f235263c1ba639bb67285ed7a74572af6112dee1b2792d"
     }
   ],
   "logs": {
@@ -35164,6 +35180,12 @@
       "lines": 44976,
       "gzip_bytes": 12983298,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e23538e84f026b20b067beb4acaca5e27a6e3af4aa7f9152a742a00727825172.jsonl.gz"
+    },
+    "e24cc5841b6f8d5d04f235263c1ba639bb67285ed7a74572af6112dee1b2792d": {
+      "bytes": 163875610,
+      "lines": 97173,
+      "gzip_bytes": 25260605,
+      "url": null
     },
     "e295f607b01fe9ee3a820653c06af582e714704f2f43ff9cd31aa44b97c28c42": {
       "bytes": 49113654,
