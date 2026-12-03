@@ -17,6 +17,7 @@ Commands:
   run       run pending jobs under the configured budget, taking the jobs committed meanwhile as well, until
             none is left; --watch keeps it going after that
   nudge     say that the queue changed: a runner looks at once, and so does a loop waiting for work
+  drain     stop the admission of new jobs for the repository; running ones finish (admit: the inverse)
   wait      block until a job has finished and waits to be collected, or no runner is left
   collect   move finished results into verification/results/, apply their outputs to the working copy
   report    a digest of collected results for a batch read, as Markdown or JSON
@@ -99,6 +100,8 @@ scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
+# What is free where the runner writes, and what a job's folders hold while it runs (the free-disk floor, VF-099).
+disk = records.load("jobs_disk", Path(__file__).resolve().parent / "disk.py")
 
 
 def job_spool(job):
@@ -140,6 +143,17 @@ DEFAULTS = {
         # the same, the kernel's OOM killer takes a job's process before anything else's (those keep 0). An agent's
         # inline tests and probes take 500 (lib/tools/test_costs.py): after the jobs, before the agents.
         "job_oom_score_adj": 1000,
+        # The free disk the machine keeps, at admission only (VF-097 item 1 and VF-099, 2026-12-03): a job would be
+        # held when the free space where the runner writes, less what the running jobs have reserved and not yet
+        # taken, less the job's own reservation, is under disk_floor; once one was held, admission stays held until
+        # free less reserved is back at disk_recover, so that a wave does not flap at the floor. disk_mode says what
+        # is done about it: "report" admits the job all the same and logs that it would have been deferred (the
+        # trial VF-099 asks for before anything is enforced), "enforce" defers it, "off" measures nothing. 64G and
+        # 96G are VF-099's calibration points for the proof VM. No running job is ever stopped for disk.
+        "disk_floor": "64G",
+        "disk_recover": "96G",
+        "disk_mode": "report",
+        "disk_sample_seconds": 15,    # how often a running job's folders are measured, on a thread of its own
         "state_dir": f"{HERE}/.state",
         "keep_workdirs": "failed",    # always | failed | never
         "log_max_bytes": "2M",        # longer logs are kept in full locally and as head and tail in the result
@@ -166,8 +180,16 @@ DEFAULTS = {
         "readiness_dir": "~/.cache/in-the-loop/readiness",   # bundles and receipts (jobs/readiness.py), for every checkout
         "after_collect": [],          # commands run at the repo root after outputs are applied
     },
-    "defaults": {"cpus": 1, "memory": "2G", "duration": "10m"},
+    # disk: what a job that names none (`resources.disk`) is taken to write at its peak, for the free-disk floor.
+    "defaults": {"cpus": 1, "memory": "2G", "duration": "10m", "disk": "2G"},
 }
+
+DISK_MODES = ("off", "report", "enforce")
+DISK_ADMISSIONS = "disk-admissions.jsonl"    # in the state: one line for each admission the floor reported or deferred
+DISK_ADMISSION_SCHEMA = "itl-disk-admission/v1"
+DRAIN_SCHEMA = "itl-job-drain/v1"
+DRAIN_SHARED = "verification-drain.json"     # in the store every workspace of the repository shares, beside the runner's lock
+DRAIN_LOCAL = "drain.json"                   # in the state, where there is no such store (a plain git checkout)
 
 STATUS_ORDER = ["error", "out-of-memory", "timeout", "failed", "cancelled", "passed"]
 STOPPED = "the runner was stopped"      # why a step was not started: its job is cancelled, and runs again
@@ -480,7 +502,8 @@ def load_config(args=None):
             config = merge(config, tomllib.loads(f.read_text()))
             read.append(str(f))
     runner = dict(config["runner"])
-    for flag in ["workers", "cpus", "memory", "job_memory_max", "memory_floor", "isolation", "max_timeout", "state_dir"]:
+    for flag in ["workers", "cpus", "memory", "job_memory_max", "memory_floor", "disk_floor", "disk_recover", "disk_mode", "isolation",
+                 "max_timeout", "state_dir"]:
         value = getattr(args, flag, None) if args else None
         if value is not None:
             runner[flag] = value
@@ -488,6 +511,12 @@ def load_config(args=None):
     runner["job_memory_max"] = parse_bytes(runner["job_memory_max"])
     runner["build_memory"] = parse_bytes(runner["build_memory"])
     runner["memory_floor"] = parse_bytes(str(runner["memory_floor"]))
+    runner["disk_floor"] = parse_bytes(str(runner["disk_floor"]))
+    # The recovery target is never under the floor: a target under it would release admission while still short.
+    runner["disk_recover"] = max(parse_bytes(str(runner["disk_recover"])), runner["disk_floor"])
+    runner["disk_sample_seconds"] = float(runner["disk_sample_seconds"])
+    if runner["disk_mode"] not in DISK_MODES:
+        sys.exit(f"disk_mode is {runner['disk_mode']!r}: one of {', '.join(DISK_MODES)}")
     runner["job_oom_score_adj"] = max(-1000, min(1000, int(runner["job_oom_score_adj"])))
     runner["log_max_bytes"] = parse_bytes(runner["log_max_bytes"])
     runner["max_timeout"] = parse_seconds(runner["max_timeout"])
@@ -800,7 +829,7 @@ def job_problems(job):
     if "id" in job and not ID_PATTERN.match(str(job["id"])):
         problems.append(f"id {job['id']!r} is not YYYYMMDD-HHMMSS-slug")
     resources = job.get("resources") or {}
-    for key in ["memory", "memoryLimit"]:
+    for key in ["memory", "memoryLimit", "disk"]:
         if key in resources:
             try:
                 parse_bytes(resources[key])
@@ -849,6 +878,9 @@ def plan(job, config):
     duration = parse_seconds(resources.get("duration", defaults["duration"]))
     timeout = parse_seconds(resources["timeout"]) if "timeout" in resources else max(4 * duration, 300)
     timeout = min(timeout, runner["max_timeout"])
+    # What the job is taken to write at its peak (its work directory, its logs, what a resolution stages): its own
+    # word, else the default. It is a reservation for the free-disk floor, not a cap: nothing stops a job at it.
+    reserved = parse_bytes(resources.get("disk", defaults.get("disk", DEFAULTS["defaults"]["disk"])))
     reasons = []
     if estimate > runner["job_memory_max"] or limit > runner["job_memory_max"]:
         reasons.append(f"needs {fmt_bytes(max(estimate, limit))}, and this runner allows {fmt_bytes(runner['job_memory_max'])} per job")
@@ -866,7 +898,7 @@ def plan(job, config):
     if any(step_network(job, s) == "none" for s in job.get("steps") or []) and not offline()["enforced"]:
         reasons.append(f"a step of it is to run with no network, and this machine cannot take the network away ({offline().get('why')})")
     return {"cpus": cpus, "memoryEstimate": estimate, "memoryLimit": limit, "durationEstimate": duration,
-            "timeout": timeout, "cannotRun": reasons}
+            "timeout": timeout, "diskReservation": reserved, "cannotRun": reasons}
 
 
 def mem_available():
@@ -880,6 +912,71 @@ def mem_available():
         if line.startswith("MemAvailable:"):
             return int(line.split()[1]) * 1024
     return None
+
+
+def disk_free(runner):
+    """The free space where this runner writes: its state directory (every attempt's export and logs, the staged
+    results) and its readiness store (the bundles, a resolution's staging and views). They are often one
+    filesystem, which is then asked once; where they are two, the smaller figure decides. None when neither can
+    be asked."""
+    seen, least = set(), None
+    for folder in (runner["state_dir"], runner["readiness_dir"]):
+        device = disk.device(folder)
+        if device in seen:
+            continue
+        seen.add(device)
+        there = disk.free(folder)
+        if there is not None and (least is None or there < least):
+            least = there
+    return least
+
+
+def job_disk_folders(runner, job, attempt_folder):
+    """The folders whose size is a job's disk use while it runs: its attempt's (the export its steps run in, the
+    logs, the views laid for it), and for a resolution job what its resolver writes in the readiness store for the
+    keys it resolves (jobs/readiness.py: STORE/work/KEY16-* and STORE/staging/KEY16-*, whose last part nobody
+    knows before the resolver makes it, so they are looked for at each sample)."""
+    folders = [Path(attempt_folder)]
+    if workload_name(job) == "resolution":
+        store = Path(runner["readiness_dir"])
+        for key in (job.get("labels") or {}).get("readiness") or []:
+            for part in ("work", "staging"):
+                folders += sorted((store / part).glob(f"{str(key)[:16]}-*"))
+    return folders
+
+
+# Stopping admission: one mark for the repository, which every runner of it reads (VF-097 item 1, 2026-12-03).
+
+
+def drain_file(state_dir) -> Path:
+    """Where the mark that stops admission is: in the store every workspace of the repository shares, beside the
+    runner's lock, so that it holds for the one runner of the repository whichever workspace it was started in;
+    in the state directory where there is no such store (a plain git checkout)."""
+    store = repo_store()
+    return store / DRAIN_SHARED if store is not None else Path(state_dir) / DRAIN_LOCAL
+
+
+def drain_mark(state_dir) -> dict | None:
+    """The mark as `drain` wrote it (since when, by whom, why), or None when admission is not stopped. A mark that
+    is there and cannot be read stops admission all the same: someone asked for a stop, and starting jobs because
+    the request is illegible would be the wrong way to fail."""
+    path = drain_file(state_dir)
+    try:
+        said = json.loads(path.read_text())
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        said = None
+    if not isinstance(said, dict):
+        said = {"reason": "the mark cannot be read"}
+    return {"schema": DRAIN_SCHEMA, "at": said.get("at"), "by": said.get("by") or {}, "reason": said.get("reason"),
+            "root": said.get("root"), "file": str(path)}
+
+
+def drain_why(mark) -> str:
+    """What a job that would start is told while admission is stopped."""
+    return (f"admission is stopped: draining since {mark.get('at') or 'a time its mark does not give'}"
+            + (f" ({mark['reason']})" if mark.get("reason") else "") + "; `python3 jobs/pipeline.py admit` resumes it")
 
 
 # The environment a job ran in
@@ -1216,6 +1313,10 @@ class Runner:
         self.broken = set()    # ids whose run the pipeline itself failed around: released, and not taken again by this runner
         self.stopping = False
         self.told_elsewhere = set()
+        # The free-disk floor (disk_look): since when admission is held for disk and by which job, what was said of
+        # each job, and how many admissions were reported or deferred, for `status`.
+        self.disk_held, self.disk_told, self.disk_counts = None, {}, {"reported": 0, "deferred": 0}
+        self.drain_seen = (None, None)    # the drain mark as last read, and what its file was then (draining)
         self.wrapper = self.state / "step-wrapper.sh"
         self.wrapper.write_text(WRAPPER)
 
@@ -1304,6 +1405,8 @@ class Runner:
         leave). Written when it changes; gone when the runner ends."""
         document = {"pid": os.getpid(), "jobs": {**{i: {"state": "deferred", "why": why} for i, why in getattr(self, "held", {}).items()},
                                                  **decisions}}
+        if self.runner.get("disk_mode", "off") != "off":   # what the free-disk floor did since this runner started, for `status`
+            document["disk"] = {"mode": self.runner["disk_mode"], **self.disk_counts, "heldSince": (self.disk_held or {}).get("since")}
         if document != getattr(self, "said", None):
             self.said = document
             write_json(self.state / "scheduling.json", {"schema": "itl-job-scheduling/v1", "at": iso(now()), **document})
@@ -1323,6 +1426,87 @@ class Runner:
             return (f"only {fmt_bytes(available)} available on the machine" +
                     (f", which keeps {fmt_bytes(floor)} free" if floor else ""))
         return None
+
+    # The machine's disk, at admission only (VF-097 item 1, VF-099): nothing running is ever stopped for it.
+
+    def disk_outstanding(self) -> int:
+        """What the running jobs have reserved and not yet taken: each one's reservation less what its folders
+        held at their last sample (never under 0: a job over its reservation owes nothing back). The free space
+        the machine reports already lacks what they have written; this is what they are still expected to write.
+        Read from the samples each job's own thread takes, so that admission never walks a work directory."""
+        owed = 0
+        for entry in self.running.values():
+            peak = entry.get("diskPeak")
+            owed += max(0, (entry.get("disk") or {}).get("reservation", 0) - (peak.last if peak is not None else 0))
+        return owed
+
+    def disk_look(self, job_id, reservation):
+        """What the free-disk floor says of a job that would start now: the figures, and `held` with the reason when
+        it holds the job back. None when nothing is measured (disk_mode is off, or the free space cannot be
+        asked). A job is held when the free space, less what the running jobs still have reserved, less its own
+        reservation, would be under the floor. Once one was held, every job is until free less reserved is back
+        at the recovery target: without that, a wave of jobs is let in one at a time as each megabyte comes back,
+        and sits at the floor. What is done with the answer is the caller's: in report mode the job starts all
+        the same."""
+        r = self.runner
+        if r["disk_mode"] == "off":
+            return None
+        free = disk_free(r)
+        if free is None:
+            return None
+        owed, running = self.disk_outstanding(), len(self.running)
+        room = free - owed
+        if self.disk_held and room >= r["disk_recover"]:
+            self.disk_held = None
+        short = room - reservation < r["disk_floor"]
+        look = {"freeBytes": free, "outstandingBytes": owed, "reservationBytes": reservation, "floorBytes": r["disk_floor"],
+                "recoverBytes": r["disk_recover"], "running": running, "heldSince": None, "held": False}
+        if not self.disk_held and not short:
+            return look
+        if not self.disk_held:
+            self.disk_held = {"since": iso(now()), "job": job_id}
+        figures = f"{fmt_bytes(free)} free, {fmt_bytes(owed)} reserved by {running} running job(s), its own {fmt_bytes(reservation)}"
+        said = (f"{figures}, under the {fmt_bytes(r['disk_floor'])} floor" if short else
+                f"{figures}: over the {fmt_bytes(r['disk_floor'])} floor, but admission is held for disk since {self.disk_held['since']} "
+                f"(by {self.disk_held['job']})")
+        return {**look, "held": True, "heldSince": self.disk_held["since"], "said": said,
+                "why": f"disk: {said}; admission resumes once {fmt_bytes(r['disk_recover'])} is free again less what is reserved (the recovery target)"}
+
+    DISK_COUNTED = {"would-defer": "reported", "deferred": "deferred"}    # the two counts `status` gives
+
+    def disk_log(self, job_id, look, decision):
+        """One line for an admission the floor reported or deferred, once for each job and decision: on the
+        runner's output for whoever watches it, and in STATE/disk-admissions.jsonl for whoever calibrates the floor
+        from a wave (VF-099 asks for a trial in report-only mode before anything is enforced)."""
+        if self.disk_told.get(job_id) == decision:
+            return
+        self.disk_told[job_id] = decision
+        if decision in self.DISK_COUNTED:
+            self.disk_counts[self.DISK_COUNTED[decision]] += 1
+        print(f"{job_id}: disk: " + (f"would have been deferred (report only): {look['said']}" if decision == "would-defer" else
+                                     f"deferred: {look['said']}" if decision == "deferred" else
+                                     f"admitted: it was deferred for disk, and the room is back ({fmt_bytes(look['freeBytes'])} free, "
+                                     f"{fmt_bytes(look['outstandingBytes'])} reserved by {look['running']} running job(s))"), flush=True)
+        line = {"schema": DISK_ADMISSION_SCHEMA, "at": iso(now()), "job": job_id, "mode": self.runner["disk_mode"],
+                **{k: look.get(k) for k in ("freeBytes", "outstandingBytes", "reservationBytes", "floorBytes", "recoverBytes", "running", "heldSince")},
+                "decision": decision, "pid": os.getpid()}
+        try:
+            with open(self.state / DISK_ADMISSIONS, "a") as f:
+                f.write(json.dumps(line) + "\n")
+        except OSError as e:   # a report that cannot be written (the disk is full) never keeps a job from its turn
+            print(f"note  {DISK_ADMISSIONS}: not written ({e})", flush=True)
+
+    def draining(self):
+        """The drain mark, or None: read when its file changed, so that a pass of the runner costs one stat."""
+        path = drain_file(self.state)
+        try:
+            st = path.stat()
+            stamp = (st.st_mtime_ns, st.st_size, st.st_ino)
+        except OSError:
+            stamp = None
+        if stamp != self.drain_seen[0]:
+            self.drain_seen = (stamp, drain_mark(self.state) if stamp else None)
+        return self.drain_seen[1]
 
     # The machine's memory comes first: a job goes before an agent, a watcher or a terminal.
 
@@ -1362,14 +1546,17 @@ class Runner:
             result["attention"].append(f"{why}, {n} times now. Regroup: resubmit it with a higher --memory "
                                        f"estimate (so fewer jobs run beside it), run fewer workers, or split it")
 
-    def start(self, job, path, source, job_plan, memory):
+    def start(self, job, path, source, job_plan, memory, disk_look=None):
         job_id = job["id"]
         resources = assembly_capacity.demand(job_plan["cpus"], memory, download=int(any(
             step_network(job, s) == "fetch" for s in job.get("steps", []))), spool=job_spool(job))
         if not self.claim(job_id, resources):
             return False
         entry = {"plan": job_plan, "cpus": job_plan["cpus"], "memory": memory, "steps": [], "job": job,
-                 "started": time.monotonic()}
+                 "started": time.monotonic(),
+                 # Its reservation for the free-disk floor, and whether the floor would have held it back (report mode).
+                 "disk": {"reservation": job_plan.get("diskReservation", 0), "wouldDefer": bool(disk_look and disk_look["held"]),
+                          "freeAtStart": disk_look["freeBytes"] if disk_look else None}}
         self.running[job_id] = entry
         thread = threading.Thread(target=self.execute, args=(job, path, source, job_plan, entry), daemon=True)
         entry["thread"] = thread
@@ -1393,6 +1580,8 @@ class Runner:
             with self.lock:
                 self.running.pop(job_id, None)
                 self.broken.add(job_id)
+            if entry.get("diskPeak") is not None:   # its thread would sample the folders for as long as the runner lives
+                entry["diskPeak"].stop()
             self.release(job_id)
 
     def _execute(self, job, path, source, job_plan, entry):
@@ -1409,6 +1598,14 @@ class Runner:
         attempt.save(spec=job, path=path)
         entry["attempt"] = attempt
         run_dir, work = attempt.run_dir, attempt.work_dir
+        # What the job's folders hold, sampled on a thread of its own from here to the job's end: the peak a
+        # reservation is compared with afterwards, and what admission subtracts from the reservation meanwhile.
+        peak, measured = None, entry.setdefault("disk", {"reservation": job_plan.get("diskReservation", 0), "wouldDefer": False, "freeAtStart": None})
+        if self.runner["disk_mode"] != "off":
+            if measured.get("freeAtStart") is None:
+                measured["freeAtStart"] = disk_free(self.runner)
+            peak = entry["diskPeak"] = disk.Peak(lambda: job_disk_folders(self.runner, job, attempt.folder),
+                                                 self.runner["disk_sample_seconds"]).start()
         clock = time.monotonic()
         result = {
             "$schema": "../../schema/result.schema.json",
@@ -1487,6 +1684,7 @@ class Runner:
         # is not an original, and another's goes with `keep_workdirs = "never"` once what it held beyond the commit
         # is sealed (or nothing captures here). Any other stays in the attempt's folder, for `prune`.
         keep = self.runner["keep_workdirs"]
+        seen = peak.stop() if peak is not None else None    # the last sample: what the folders hold at the job's end, before any release
         if not work.exists():
             pass
         elif result["status"] == "passed" and keep != "always":
@@ -1496,6 +1694,13 @@ class Runner:
                                                                 ", and nothing captures originals here"))
         else:
             result["workdir"] = str(work)
+        if seen is not None:
+            # Beside the reservation it was admitted with: what it took at its peak and at its end, and what its
+            # attempt's folder still holds on this machine now that the work directory was released or kept.
+            result["disk"] = {"reservationBytes": measured["reservation"], "freeAtStartBytes": measured.get("freeAtStart"),
+                              "peakBytes": seen["peakBytes"], "endBytes": seen["endBytes"], "retainedBytes": disk.used(attempt.folder),
+                              "samples": seen["samples"], "sampleSeconds": seen["seconds"], "wouldDefer": bool(measured.get("wouldDefer")),
+                              "covers": ["attempt"] + (["readiness-store"] if workload_name(job) == "resolution" else [])}
         if on_line:
             batch.immutable.publish(out / "result.json", (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode())
             with batch.assembly_records.collector_lock(self.state):
@@ -2000,6 +2205,94 @@ def cmd_nudge(args):
     return 0
 
 
+def asked_by(args) -> dict:
+    """Who runs a command that changes what the runner does, for its mark: the process, the machine's user, and the
+    session and the run it works in when it is an agent's (as `submitted_by` reads them for a job)."""
+    try:
+        import pwd
+        user = pwd.getpwuid(os.getuid()).pw_name
+    except (ImportError, KeyError, OSError):
+        user = os.environ.get("USER")
+    by = {"pid": os.getpid(), "host": socket.gethostname(), "user": user}
+    if session := os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID"):
+        by["session"] = session
+    if run := submitting_run(os.environ.get("VERIFY_CGROUP_FILE") or "/proc/self/cgroup"):
+        by["run"] = run
+    if getattr(args, "by", None):
+        by["who"] = args.by
+    return by
+
+
+def admission_report(state) -> dict:
+    """What a drain or an admit finds: the runner at work (here or in another workspace) and the jobs it has claimed."""
+    pid = runner_pid(state)
+    other = None if pid else runner_elsewhere()
+    try:
+        running = sorted(path.name for path in (state / "claims").iterdir()) if pid else list((other or {}).get("running") or [])
+    except OSError:
+        running = []
+    return {"runner": {"pid": pid, "atWork": bool(pid), "elsewhere": other}, "running": running}
+
+
+def cmd_drain(args):
+    """Stop the admission of new jobs for this repository, and let the running ones finish (VF-097 item 1: until
+    2026-12-03 the pipeline had no pause, hold or drain, and stopping an agent left the jobs it had committed, so
+    the one lever on a wave that filled the disk was to keep a runner from starting). It writes one mark, which
+    every runner of the repository reads at each pass, in whichever workspace it runs: a job that would start is
+    deferred with the mark's reason, nothing running is cancelled, and results are collected as always. `admit`
+    removes the mark. Asked twice, it leaves the first mark as it is: since when admission is stopped stays true.
+    Any agent may run it, and the mark records who."""
+    state = load_config(args)["runner"]["state_dir"]
+    path, before = drain_file(state), drain_mark(state)
+    mark = before
+    if before is None:
+        document = {"schema": DRAIN_SCHEMA, "at": iso(now()), "by": asked_by(args), "reason": args.reason, "root": str(ROOT)}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial = path.with_name(f"{path.name}.{os.getpid()}.partial")
+        partial.write_text(json.dumps(document, indent=2) + "\n")
+        os.replace(partial, path)      # whole or not there: a runner never reads half a mark
+        mark = drain_mark(state)
+    found = admission_report(state)
+    if args.json:
+        print(json.dumps({"schema": DRAIN_SCHEMA, "draining": True, "changed": before is None, "mark": mark, **found}, indent=2))
+        return 0
+    pid, other, running = found["runner"]["pid"], found["runner"]["elsewhere"], found["running"]
+    print((f"admission is stopped for this repository since {mark['at']}" if before is None else
+           f"admission was stopped already, since {mark['at']}" + (f" ({mark['reason']})" if mark.get("reason") else "") + ": the mark is left as it is")
+          + f" ({path})")
+    print((f"the runner (pid {pid}) starts nothing more" if pid else
+           f"the runner of {other['root']} (pid {other['pid']}) starts nothing more" if other else
+           "no runner is at work: the next one starts nothing until `admit`")
+          + (f"; {len(running)} running job(s) go on to their end: {' '.join(running)}" if running else "; nothing is running"))
+    print("resume with: python3 jobs/pipeline.py admit")
+    return 0
+
+
+def cmd_admit(args):
+    """The inverse of `drain`: remove the mark, so that the runner admits jobs again, and nudge it. Says what it
+    found; with no mark there, that nothing was stopped."""
+    state = load_config(args)["runner"]["state_dir"]
+    path, before = drain_file(state), drain_mark(state)
+    if before is not None:
+        path.unlink(missing_ok=True)
+        try:        # the runner reads the mark at each pass; the nudge has it read the queue as well, for what was committed meanwhile
+            state.mkdir(parents=True, exist_ok=True)
+            (state / NUDGE).write_text(iso(now()) + "\n")
+        except OSError:
+            pass
+    found = admission_report(state)
+    if args.json:
+        print(json.dumps({"schema": DRAIN_SCHEMA, "draining": False, "changed": before is not None, "mark": before, **found}, indent=2))
+        return 0
+    pid, other = found["runner"]["pid"], found["runner"]["elsewhere"]
+    print((f"admission resumed: it was stopped since {before['at']}" + (f" ({before['reason']})" if before.get("reason") else "")
+           if before is not None else "admission was not stopped: nothing to resume")
+          + (f"; the runner (pid {pid}) admits jobs again now" if pid else
+             f"; the runner of {other['root']} (pid {other['pid']}) admits jobs again at its next pass" if other else
+             "; no runner is at work"))
+    return 0
+
+
 def cmd_wait(args):
     """Block until there is something to do about a run under way: a job has finished and waits to be collected
     (exit 0, naming them), or no runner is at work and nothing waits (exit 0). Exit 3 when neither happened in
@@ -2499,8 +2792,13 @@ def cmd_run(args):
     print(f"runner: {r['workers']} worker(s), {r['cpus']:g} CPUs, {fmt_bytes(r['memory'])} "
           f"(at most {fmt_bytes(r['job_memory_max'])} a job), isolation {isolation}, keeping {fmt_bytes(r['memory_floor'])} "
           f"of the machine free, jobs at oom_score_adj {r['job_oom_score_adj']}, state {runner.state}", flush=True)
+    print("disk: " + ("not measured (disk_mode is off)" if r["disk_mode"] == "off" else
+                      f"a floor of {fmt_bytes(r['disk_floor'])} free at admission, held until {fmt_bytes(r['disk_recover'])} is free again, "
+                      + ("enforced" if r["disk_mode"] == "enforce" else "report only: a job it would defer starts all the same, and is logged")
+                      + f"; {fmt_bytes(disk_free(r))} free now"), flush=True)
     wanted = set(args.ids) if args.ids else None
     told = set()
+    drained = None      # the drain mark this runner last said something about
     # The queue is read at the start, at once after a nudge, and every poll_seconds for a change nobody announced:
     # a job committed while another runs starts beside it, within the budget, and does not wait for this run to end.
     last_scan, queue, blocked, nudged, last_look = None, [], None, nudge_time(runner.state), False
@@ -2515,6 +2813,11 @@ def cmd_run(args):
             with runner.lock:
                 queue = runner.pending(revs, wanted, args.min_priority)
             last_scan = time.monotonic()
+        # A drain stops admission and nothing else: what runs goes on to its end and is collected as always.
+        drain = runner.draining()
+        if (drain or {}).get("at") != (drained or {}).get("at") or bool(drain) != bool(drained):
+            print(f"{drain_why(drain)}. Running jobs finish; nothing new starts" if drain else "admission resumed: the drain was lifted", flush=True)
+            drained = drain
         decisions, known, stuck = {}, None, []
         for job, path, source in list(queue):
             job_id = job["id"]
@@ -2546,6 +2849,11 @@ def cmd_run(args):
                 decisions[job_id] = {"state": state, "why": why}
                 stuck.append(job_id)
                 continue   # it holds nobody up: the jobs after it are looked at
+            if drain:
+                # It would start, and admission is stopped (`drain`): held where it is, with the reason, until `admit`.
+                decisions[job_id] = {"state": "deferred", "why": drain_why(drain)}
+                stuck.append(job_id)
+                continue
             with runner.lock, assembly_capacity.locked(runner.state):
                 memory = runner.reservation(job, job_plan, source)
                 why = runner.fits(job_plan["cpus"], memory)
@@ -2553,6 +2861,12 @@ def cmd_run(args):
                     request = assembly_capacity.demand(job_plan["cpus"], memory, download=int(any(
                         step_network(job, s) == "fetch" for s in job["steps"])), spool=job_spool(job))
                     why = assembly_capacity.reason(runner.state, assembly_capacity.read(runner.state), request)
+                # The free-disk floor, asked last and only of a job that would start now: in report mode it is logged
+                # and started all the same; enforced, it waits as a job does that has no room in memory.
+                look = runner.disk_look(job_id, job_plan["diskReservation"]) if why is None else None
+                if look and look["held"] and r["disk_mode"] == "enforce":
+                    why = look["why"]
+                    runner.disk_log(job_id, look, "deferred")
                 if why and assembly_capacity.read(runner.state):
                     decisions[job_id] = {"state": "deferred", "why": why}
                     stuck.append(job_id)
@@ -2567,8 +2881,12 @@ def cmd_run(args):
                 if why and why != blocked and not runner.running:
                     print(f"{job_id}: waiting: {why}", flush=True)
                 blocked = why
-                if why is None and runner.start(job, path, source, job_plan, memory):
+                if why is None and runner.start(job, path, source, job_plan, memory, look):
                     last_look = False
+                    if look and look["held"]:
+                        runner.disk_log(job_id, look, "would-defer")
+                    elif look and runner.disk_told.get(job_id) == "deferred":
+                        runner.disk_log(job_id, look, "admitted-after-recovery")
                     print(f"{job_id}: started at {source[:12]} ({job_plan['cpus']:g} CPU, limit {fmt_bytes(job_plan['memoryLimit'])}, "
                           f"timeout {fmt_seconds(job_plan['timeout'])})", flush=True)
                     queue.remove((job, path, source))
@@ -2686,13 +3004,15 @@ def lifecycle_view(config, revs, full=()):
     runner_away = {k: there[k] for k in ("pid", "root", "running")} if there and there["pid"] and not pid else None
     away = set((runner_away or {}).get("running") or ())
     staged_away = (there or {}).get("finished") or {}
-    decided = {}
+    decided, disk_said = {}, None
     if pid:
         try:
             said = json.loads((state / "scheduling.json").read_text())
             decided = said.get("jobs", {}) if said.get("pid") == pid else {}
+            disk_said = said.get("disk") if said.get("pid") == pid else None
         except (OSError, ValueError):
             pass
+    drain = drain_mark(state)
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
     known = scheduling.Known(specs, Statuses(state), set(claims) | away)
@@ -2769,6 +3089,9 @@ def lifecycle_view(config, revs, full=()):
             verdict, why = scheduling.decide(job, problems, p["cannotRun"] if p else [], needs)
             if verdict == "queued" and job_id in decided:   # what only a runner at work knows: no room, a priority it leaves
                 verdict, why = decided[job_id].get("state", verdict), decided[job_id].get("why")
+            elif verdict == "queued" and drain:
+                # No runner here says so (one at work defers it, above), and it will not start all the same: the reason is the drain's.
+                why = drain_why(drain)
             elif verdict == "queued" and runner_away:
                 why = f"the runner of {runner_away['root']} (pid {runner_away['pid']}) is at work and has not claimed it: it starts it when it next reads the queue and has room"
             row.update(state=verdict, why=why, needs=needs,
@@ -2867,6 +3190,11 @@ def lifecycle_view(config, revs, full=()):
                                  "has claimed are seen: runner.elsewhere)"]},
         # `elsewhere`: the runner of another workspace of this repository, when this one has none (a repository has one).
         "runner": {"pid": pid, "atWork": bool(pid), "elsewhere": runner_away},
+        # Admission stopped for the whole repository (`drain`; `admit` resumes it), or null: running jobs finish, none starts.
+        "drain": drain,
+        # The free-disk floor as this checkout's settings give it, what is free now, and what the runner at work did
+        # about it since it started (null counts when none is at work here).
+        "disk": disk_view(config, disk_said),
         "idle": idle,
         "totals": {"unit": "jobs", "of": len(rows), "byState": {s: counts[s] for s in lifecycle.STATES if s in counts},
                    # Preparation apart from what was asked: a resolve job answers no question of a case's.
@@ -2888,6 +3216,19 @@ def lifecycle_view(config, revs, full=()):
     }
 
 
+def disk_view(config, said):
+    """The free-disk floor for a view: the mode and the two figures of this checkout's settings, what is free now
+    where the runner writes, and from the runner at work how many admissions it reported or deferred since it
+    started and since when it holds admission (`said`: the `disk` of its scheduling.json, None with no runner)."""
+    r = config["runner"]
+    if r["disk_mode"] == "off":
+        return {"mode": "off"}
+    said = said if isinstance(said, dict) else {}
+    return {"mode": r["disk_mode"], "freeBytes": disk_free(r), "floorBytes": r["disk_floor"], "recoverBytes": r["disk_recover"],
+            "reported": said.get("reported"), "deferred": said.get("deferred"), "heldSince": said.get("heldSince"),
+            "admissions": str(Path(r["state_dir"]) / DISK_ADMISSIONS)}
+
+
 def view_of(args):
     config = load_config(args)
     try:
@@ -2904,6 +3245,7 @@ def view_of(args):
                                        "archive": "not read"}},
                 "runner": {"pid": runner_pid(config["runner"]["state_dir"]), "atWork": bool(runner_pid(config["runner"]["state_dir"])),
                            "elsewhere": runner_elsewhere()},
+                "drain": drain_mark(config["runner"]["state_dir"]), "disk": disk_view(config, None),
                 "idle": None, "totals": {"unit": "jobs", "of": 0, "byState": {}}, "priorities": {"uncommittedChanges": False},
                 "lastCollect": None, "readiness": [], "jobs": []}
     return lifecycle_view(config, revs, full=set(getattr(args, "ids", None) or []))
@@ -3030,12 +3372,25 @@ def cmd_status(args):
     not_committed = rows.pop("not committed")
     unknown = [f"{name}: {said}" for name, said in view["snapshot"]["views"].items() if said.startswith("unavailable")]
     transfers = transfer_cases()
+    drain, floor = view.get("drain"), view.get("disk") or {"mode": "off"}
     if args.json:
         print(json.dumps({**rows, "not committed": not_committed, **({"unknown": unknown} if unknown else {}),
-                          **({"transfers": transfers} if transfers else {})}, indent=2))
+                          **({"transfers": transfers} if transfers else {}), **({"draining": drain} if drain else {})}, indent=2))
         return 0
     if unknown:
         print("NOT READ, so what follows is not the whole queue: " + "; ".join(unknown))
+    if drain:
+        by = drain.get("by") or {}
+        print(f"draining since {drain.get('at') or '?'}" + (f" ({drain['reason']})" if drain.get("reason") else "")
+              + (f", asked by {by.get('who') or by.get('user')}" if by.get("who") or by.get("user") else "")
+              + ": running jobs finish and no new job starts; `python3 jobs/pipeline.py admit` resumes admission")
+    if floor["mode"] != "off":
+        counted = floor["deferred"] if floor["mode"] == "enforce" else floor["reported"]
+        print(f"disk: {fmt_bytes(floor['freeBytes'])} free, floor {fmt_bytes(floor['floorBytes'])}, recovery target {fmt_bytes(floor['recoverBytes'])}, "
+              f"mode {floor['mode']}; " + ("no runner is at work here to count admissions" if counted is None else
+                                           f"{counted} admission(s) " + ("deferred" if floor["mode"] == "enforce" else "that would have been deferred")
+                                           + " since the runner started")
+              + (f"; admission is held for disk since {floor['heldSince']}" if floor.get("heldSince") and floor["mode"] == "enforce" else ""))
     if transfers:
         print(f"{len(transfers)} transfer case(s) need judgment (`python3 llm-dlc/tools/transfers.py attention` says what would settle each): "
               + "; ".join(f"{c['kind']}: {c['subject']}" for c in transfers[:5]) + (" ..." if len(transfers) > 5 else ""))
@@ -3241,26 +3596,82 @@ def staged_attempt(state_dir: Path, job_id: str):
     return (staged.get("attempt") or {}).get("id") or (staged.get("originals") or {}).get("attempt") or "unnumbered"
 
 
-def verified(states: dict, occurrences: dict, job_id: str, number: int | None) -> str | None:
+NEVER_CAPTURED = "outputs-never-captured"   # the rule a prune names when it releases such an attempt
+
+
+class Settled:
+    """What `prune` asks of the repository about a job whose attempt has an outputs original that was never there
+    to capture: whether the job's result is committed, and which later job supersedes it. Asked only when such an
+    attempt comes up, and each question once: an ordinary prune starts no git process for it."""
+
+    def __init__(self):
+        self._rev, self._known, self._committed = None, None, {}
+
+    def committed(self, job_id) -> str | None:
+        """The latest commit (its first 12 characters) when its tree holds the job's result.json, else None: a
+        result that a collect wrote into the working copy and no commit holds yet is not committed."""
+        if job_id not in self._committed:
+            at = None
+            try:
+                if self._rev is None:
+                    self._rev = default_rev()
+                folder = layout.find_result(ROOT, job_id)
+                rel = (folder / "result.json").relative_to(ROOT).as_posix() if folder else None
+                listed = git("ls-tree", "-r", "--name-only", self._rev, "--", rel, check=False) if rel else None
+                if listed is not None and listed.returncode == 0 and rel in listed.stdout.split("\n"):
+                    at = self._rev[:12]
+            except (RuntimeError, OSError, ValueError):
+                at = None           # what cannot be asked is not known to be committed
+            self._committed[job_id] = at
+        return self._committed[job_id]
+
+    def superseder(self, job_id) -> str | None:
+        """A committed job that supersedes this one, directly or through another (the first of them), else None.
+        The jobs are the queue's: those of the latest commit here and of every other workspace's (queue_revs)."""
+        if self._known is None:
+            try:
+                specs = {job.get("id") or Path(path).stem: job for job, path, _ in queued_jobs(queue_revs(), lambda _job_id: False, [])}
+            except (RuntimeError, OSError, ValueError):
+                specs = {}
+            self._known = scheduling.Known(specs, {})
+        line = self._known.line(job_id)
+        return line[1] if len(line) > 1 else None
+
+
+def verified(states: dict, occurrences: dict, job_id: str, number: int | None, never_captured=None) -> str | None:
     """Why these sealed originals do not let their source go, or None when every one is this job's, this attempt's
-    and read back from the store."""
+    and read back from the store. `never_captured()` answers for an outputs original the archive recorded as
+    `missing_input` (the declared outputs never appeared, so there was nothing to seal and nothing will ever be
+    verified): None when the attempt may go all the same, else why it stays. Without it such an original pins the
+    attempt, as it did for every caller until 2026-12-03 (VF-097 item 2)."""
     for name, occurrence in sorted(occurrences.items()):
         known = states.get(occurrence)
         if known is None:
             return f"the archive here does not know its {name} original ({occurrence})"
         if known["job"] != job_id or (known["attempt"] is not None and number is not None and known["attempt"] != number):
             return f"its {name} original ({occurrence}) is recorded for another job or attempt"
+        if known["state"] == "missing_input" and name == "outputs" and never_captured is not None:
+            refused = never_captured()
+            if refused:
+                return refused
+            continue    # nothing of it was ever there: the other originals decide
         if known["state"] != "remote_verified":
             return f"its {name} original is {known['state'] if known['state'] != 'locally_sealed' else 'sealed here'}, not yet verified in the store"
     return None
 
 
-def attempt_refusal(attempt, receipt, staged, states, unarchived=False) -> str | None:
+def attempt_refusal(attempt, receipt, staged, states, unarchived=False, settled=None, rule=None) -> str | None:
     """Why an attempt's work directory stays, or None when `prune` may remove it: the job's result is collected,
     the collected receipt is of this attempt or of a later one, the original sealed from *this* attempt's work
     directory is verified in the store with the attempt's other originals, and the folder is still what was
     sealed. The latest original of the job's work directory being verified says nothing of a later attempt whose
-    capture failed, which is what was asked until 2026-11-27."""
+    capture failed, which is what was asked until 2026-11-27.
+
+    One original need not be verified (VF-097 item 2, 2026-12-03): the outputs of a job that never wrote them. The
+    archive records such an original as `missing_input`, which no transfer ever changes, so the attempt stayed for
+    ever: seven failures of about 2.1 GB each were deleted by hand on 2026-12-01. With `settled` (`Settled`), it
+    goes when the job's result is committed and a later job supersedes it, every other rule here holding as
+    before; `rule` (a list) then takes the words for that, and the refusal says which of the two is missing."""
     record = attempt.record
     if attempt.state() == "running":
         return "its runner is at work"
@@ -3284,13 +3695,25 @@ def attempt_refusal(attempt, receipt, staged, states, unarchived=False) -> str |
         return "no original of its work directory was sealed"
     if of_receipt.get("id") == attempt.id and ((receipt.get("originals") or {}).get("occurrences") or {}).get("workdir") not in (None, occurrences["workdir"]):
         return "the collected receipt names another original of the work directory"
-    refused = verified(states, occurrences, attempt.job, attempt.number)
+    released = []
+
+    def never_captured():
+        at, later = settled.committed(attempt.job), settled.superseder(attempt.job)
+        if at and later:
+            released.append(f"{NEVER_CAPTURED}: result committed at {at}, superseded by {later}")
+            return None
+        lacking = ([] if at else ["its job's result is in no commit yet"]) + ([] if later else ["no later job supersedes it"])
+        return f"its outputs original is missing_input (the outputs were never there to capture), and {' and '.join(lacking)}: kept"
+
+    refused = verified(states, occurrences, attempt.job, attempt.number, never_captured if settled is not None else None)
     if refused:
         return refused
     was = (capture.get("fingerprints") or {}).get("work")
     now_ = attempts.fingerprint(attempt.work_dir)
     if not was or not now_ or was["sha256"] != now_["sha256"]:
         return "its work directory is not what was sealed: it changed since"
+    if rule is not None:
+        rule.extend(released)
     return None
 
 
@@ -3313,15 +3736,21 @@ def legacy_refusal(state_dir: Path, job_id: str, receipt, staged, states) -> str
     return verified(states, {"workdir": occurrence}, job_id, originals_.get("attempt"))
 
 
-def prune_workdirs(state_dir: Path, archive=None, dry_run: bool = False, unarchived: bool = False, kept: list | None = None) -> list[tuple[str, int]]:
+def prune_workdirs(state_dir: Path, archive=None, dry_run: bool = False, unarchived: bool = False, kept: list | None = None,
+                   settled=None, rules: dict | None = None) -> list[tuple[str, int]]:
     """Remove the work directories kept for jobs that did not pass once they are of no more use here. One goes only
     when the job's result is collected and the original sealed from that very attempt's work directory is verified
     in the store, so that `artifacts.py fetch` restores it (`attempt_refusal`, `legacy_refusal`). (attempt or job
     id, bytes) for each, removed unless DRY_RUN; `kept` takes (id, why) for each that stays. Without an archive
     nothing sealed is known to be verified, and only what was never an original goes. A failed setup batch kept
-    ~2 GB a job (about 80 GB for one 49-job batch on 2026-11-27)."""
+    ~2 GB a job (about 80 GB for one 49-job batch on 2026-11-27).
+
+    `rules` takes, by attempt id, the rule an attempt went by when it is not the ordinary one: an outputs original
+    that was never there to capture, for a job whose result is committed and which a later job supersedes
+    (`attempt_refusal`). `settled` answers those two questions; by default the repository does (`Settled`)."""
     state_dir = Path(state_dir)
     archive = archive if archive is not None else open_archive()
+    settled = settled if settled is not None else Settled()
     gone, receipts = [], {}
 
     def receipt_of(job_id):
@@ -3340,15 +3769,19 @@ def prune_workdirs(state_dir: Path, archive=None, dry_run: bool = False, unarchi
             continue
         receipt = receipt_of(attempt.job)
         occurrences = ((attempt.record.get("capture") or {}).get("occurrences") or {}).values()
-        why = attempt_refusal(attempt, receipt, staged_attempt(state_dir, attempt.job), states_of(occurrences), unarchived)
+        rule = []
+        why = attempt_refusal(attempt, receipt, staged_attempt(state_dir, attempt.job), states_of(occurrences), unarchived, settled, rule)
         if why:
             if kept is not None:
                 kept.append((attempt.id, why))
             continue
         size = (attempts.fingerprint(attempt.work_dir) or {}).get("bytes", 0)
+        if rule and rules is not None:
+            rules[attempt.id] = rule[0]
         if not dry_run:
             attempt.release("work", "pruned: its job's result is collected, and "
-                            + ("its originals are verified in the store" if attempt.record.get("status") != "passed"
+                            + (f"its outputs were never there to capture ({rule[0]}); its other originals are verified in the store" if rule else
+                               "its originals are verified in the store" if attempt.record.get("status") != "passed"
                                and (attempt.record.get("capture") or {}).get("state") != "off" else "it holds no original"))
         gone.append((attempt.id, size))
     work = state_dir / "work"
@@ -3370,22 +3803,24 @@ def prune_workdirs(state_dir: Path, archive=None, dry_run: bool = False, unarchi
 
 def cmd_prune(args):
     config = load_config(args)
-    kept = []
-    gone = prune_workdirs(config["runner"]["state_dir"], dry_run=args.dry_run, unarchived=args.unarchived, kept=kept)
+    kept, rules = [], {}
+    gone = prune_workdirs(config["runner"]["state_dir"], dry_run=args.dry_run, unarchived=args.unarchived, kept=kept, rules=rules)
     total = sum(n for _, n in gone)
     if args.json:
         print(json.dumps({"schema": "itl-job-prune/v1", "dryRun": args.dry_run, "bytes": total,
-                          "removed": [{"id": name, "bytes": n} for name, n in gone],
+                          # why: the rule a removal went by when it is not the ordinary one (null: collected, and verified in the store)
+                          "removed": [{"id": name, "bytes": n, "why": rules.get(name)} for name, n in gone],
                           "kept": [{"id": name, "why": why} for name, why in kept]}, indent=2))
         return 0
     for name, n in gone:
-        print(f"{'would remove' if args.dry_run else 'removed'} {name}: {n / 2**30:.1f} GiB")
+        print(f"{'would remove' if args.dry_run else 'removed'} {name}: {n / 2**30:.1f} GiB" + (f"  ({rules[name]})" if name in rules else ""))
     if args.why:
         for name, why in kept:
             print(f"kept {name}: {why}")
     print(f"{len(gone)} kept work director{'y' if len(gone) == 1 else 'ies'}, {total / 2**30:.1f} GiB"
           + (" (dry run)" if args.dry_run else " freed")
           + (f"; {len(kept)} stay" + ("" if args.why else " (--why says why each)") if kept else "")
+          + (f"; {len(rules)} of them by the rule for outputs that were never there to capture" if rules else "")
           + ("" if gone else ": none is both collected and verified in the store yet"))
     return 0
 
@@ -3641,6 +4076,17 @@ def collect_locked(args, config):
         if "$schema" in result:
             result["$schema"] = schema_ref(dest / "result.json", "result.schema.json", result.get("schema") == RESULT_SCHEMA_V2)
         write_json(dest / "result.json", result)
+        if config["runner"]["disk_mode"] != "off":
+            # Where the job's disk use ends (VF-099: measured through collection): what its result takes in the
+            # checkout, and what its attempt still holds on this machine. Written once more with the two figures,
+            # before anything seals the collected result; a collect stopped in between leaves a result without them.
+            try:
+                result["collected"]["disk"] = {"resultBytes": disk.used(dest),
+                                               "retainedBytes": retained_after_prune(config, result)}
+                write_json(dest / "result.json", result)
+            except Exception as e:  # noqa: BLE001  a measurement never fails a collect
+                result["collected"].pop("disk", None)
+                print(f"({job_id}: its disk use was not measured: {e})", file=sys.stderr)
         batch.assembly_records.notify(ROOT, record, result)
         note_collected(config["runner"]["state_dir"], job_id)    # in the tree from here on, and owed a commit
         if capture:
@@ -3710,17 +4156,46 @@ def collect_locked(args, config):
     try:  # earlier failures' kept work directories whose originals have since been read back from the store
         # Not where the runner is told to keep every one (keep_workdirs = "always"): that is said for a reason, and
         # a collect is not the one to undo it. `pipeline.py prune` is a person's own word, and still removes them.
-        pruned = [] if config["runner"]["keep_workdirs"] == "always" else prune_workdirs(config["runner"]["state_dir"])
+        never = {}
+        pruned = [] if config["runner"]["keep_workdirs"] == "always" else prune_workdirs(config["runner"]["state_dir"], rules=never)
     except Exception as e:  # never fails a collect
         pruned = []
         print(f"(kept work directories not pruned: {e})", file=sys.stderr)
     if pruned:
         say(f"\nremoved {len(pruned)} kept work director{'y' if len(pruned) == 1 else 'ies'} of failed jobs, "
-            f"{sum(n for _, n in pruned) / 2**30:.1f} GiB: collected, and their originals remote_verified")
+            f"{sum(n for _, n in pruned) / 2**30:.1f} GiB: collected, and their originals remote_verified"
+            + (f" ({len(never)} of them with outputs that were never there to capture: result committed, and superseded)" if never else ""))
     if args.json:
         report["pruned"] = {"workDirectories": len(pruned), "bytes": sum(n for _, n in pruned)}
         print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
+
+
+def retained_after_prune(config, result) -> int | None:
+    """What the collected attempt's folder holds on this machine once this collect is done: what it holds now,
+    less its work directory when the prune that ends the collect removes it. The collected result is written and
+    sealed before that prune and is not rewritten after it, so the prune's own rule is asked here, just before
+    (`attempt_refusal`, with this result as the receipt the prune will find): an original the store verifies in
+    the moment between the two is the one case where the figure is too high. None when the attempt's folder is
+    not on this machine (a result staged by another one)."""
+    state_dir = config["runner"]["state_dir"]
+    named = (result.get("attempt") or {}).get("folder")
+    if not named or not Path(named).is_dir():
+        return None
+    held = disk.used(named)
+    attempt = attempts.find(state_dir, (result.get("attempt") or {}).get("id") or "")
+    if attempt is None or not attempt.work_dir.is_dir() or config["runner"]["keep_workdirs"] == "always":
+        return held
+    occurrences = list(((attempt.record.get("capture") or {}).get("occurrences") or {}).values())
+    archive = open_archive() if occurrences else None
+    try:
+        states = archive.occurrence_states(occurrences) if archive is not None else {}
+    except Exception:  # noqa: BLE001
+        states = {}
+    finally:
+        if archive is not None and hasattr(archive, "close"):
+            archive.close()
+    return held - disk.used(attempt.work_dir) if attempt_refusal(attempt, result, None, states) is None else held
 
 
 COLLECTED_MARK = ".collected"  # in a staged result: its collected form is written and sealed, and it only waits to go
@@ -4054,7 +4529,7 @@ def cmd_submit(args):
         job["priority"] = args.priority
     resources = job.setdefault("resources", {})
     for flag, key in [("cpus", "cpus"), ("memory", "memory"), ("duration", "duration"), ("memory_limit", "memoryLimit"),
-                      ("timeout", "timeout"), ("estimate_notes", "notes")]:
+                      ("timeout", "timeout"), ("disk", "disk"), ("estimate_notes", "notes")]:
         value = getattr(args, flag)
         if value is not None:
             resources[key] = float(value) if key == "cpus" else value
@@ -4225,7 +4700,7 @@ def cmd_resubmit(args):
         job["revision"] = args.revision
     resources = job.setdefault("resources", {})
     for flag, key in [("cpus", "cpus"), ("memory", "memory"), ("duration", "duration"), ("memory_limit", "memoryLimit"),
-                      ("timeout", "timeout"), ("estimate_notes", "notes")]:
+                      ("timeout", "timeout"), ("disk", "disk"), ("estimate_notes", "notes")]:
         value = getattr(args, flag)
         if value is not None:
             resources[key] = float(value) if key == "cpus" else value
@@ -4277,6 +4752,10 @@ def main(argv=None):
         p.add_argument("--job-memory-max", help="the most any one job may have, such as 4G")
         p.add_argument("--memory-floor", help="what the machine keeps free: no job starts that would go under it, and "
                        "under it the newest job is stopped, such as 8G (0: none)")
+        p.add_argument("--disk-floor", help="the free disk the machine keeps at admission, such as 64G")
+        p.add_argument("--disk-recover", help="once a job was held for disk, admission stays held until this much is free again, such as 96G")
+        p.add_argument("--disk-mode", choices=DISK_MODES, help="what the disk floor does: report (log what it would defer, start it all "
+                       "the same), enforce (defer it), off (measure nothing)")
         p.add_argument("--isolation", choices=["auto", "systemd", "none"])
         p.add_argument("--max-timeout", help="no job runs longer, such as 6h")
         p.add_argument("--state-dir", help="where runs, logs and work directories live (default verification/.state)")
@@ -4300,6 +4779,19 @@ def main(argv=None):
     p.add_argument("--state-dir")
     p.add_argument("--where", action="store_true", help="print the file a nudge touches, and touch nothing")
     p.set_defaults(func=cmd_nudge)
+
+    p = sub.add_parser("drain", help="stop the admission of new jobs for this repository and let the running ones finish "
+                                     "(nothing is cancelled); `admit` resumes it")
+    p.add_argument("--state-dir")
+    p.add_argument("--reason", help="why admission is stopped: kept in the mark, and given to every job it holds back")
+    p.add_argument("--by", help="who asks: an agent or a person (the mark records the process, the user and the session too)")
+    p.add_argument("--json", action="store_true", help="say it as data (itl-job-drain/v1): the mark, the runner, the jobs still running")
+    p.set_defaults(func=cmd_drain)
+
+    p = sub.add_parser("admit", help="resume the admission that `drain` stopped, and nudge the runner")
+    p.add_argument("--state-dir")
+    p.add_argument("--json", action="store_true", help="say it as data (itl-job-drain/v1)")
+    p.set_defaults(func=cmd_admit)
 
     p = sub.add_parser("wait", help="block until a job has finished and waits to be collected, or no runner is at work")
     p.add_argument("--state-dir")
@@ -4399,6 +4891,8 @@ def main(argv=None):
         p.add_argument("--memory", help="rough peak memory, such as 2G (default 2G)")
         p.add_argument("--duration", help="rough wall time, such as 10m (default 10m)")
         p.add_argument("--memory-limit", help="hard cap (default 1.5x the estimate, within the runner's per-job maximum)")
+        p.add_argument("--disk", help="rough peak disk the job writes, such as 4G (default 2G): its reservation for the runner's "
+                       "free-disk floor, not a cap")
         p.add_argument("--timeout", help="hard stop (default 4x the duration, at least 5m)")
         p.add_argument("--estimate-notes", help="what the estimate rests on")
 

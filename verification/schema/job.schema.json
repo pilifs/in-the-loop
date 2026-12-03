@@ -67,6 +67,7 @@
         "duration": {"description": "Rough wall time, such as 90s, 10m or 1h30m. Default 10m.", "type": "string"},
         "memoryLimit": {"description": "Hard cap. Default 1.5 times the estimate, within the runner's per-job maximum.", "type": "string"},
         "timeout": {"description": "Hard stop. Default 4 times the duration, at least 5m, within the runner's maximum.", "type": "string"},
+        "disk": {"description": "Rough peak disk the job writes (its work directory, its logs, what a resolution stages), such as 4G. Default 2G. The runner reserves it against its free-disk floor at admission; it is not a cap, and a runner of before 2026-12-03 does not know the word.", "type": "string"},
         "notes": {"description": "What the estimate rests on: an earlier run, a state count, a guess.", "type": "string"}
       }
     },

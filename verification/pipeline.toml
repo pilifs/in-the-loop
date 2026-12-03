@@ -30,6 +30,15 @@ memory_floor = "8G"
 # Every process of a job starts with this oom_score_adj, first in the kernel's kill order (test runs and probes: 500;
 # the rest of the machine: 0). See llm-dlc/operating-notes.md, "The kill order when memory runs out".
 job_oom_score_adj = 1000
+# The free disk the machine keeps, at admission only: a job would be held when the free space where the runner writes,
+# less what the running jobs have reserved and not yet taken, less its own reservation (resources.disk), is under
+# disk_floor, and admission then stays held until free less reserved is back at disk_recover. disk_mode: "report"
+# starts the job all the same and logs that it would have been deferred (the trial before anything is enforced),
+# "enforce" defers it, "off" measures nothing. 64G and 96G are the proof VM's calibration points (VF-099).
+disk_floor = "64G"
+disk_recover = "96G"
+disk_mode = "report"
+disk_sample_seconds = 15
 state_dir = "verification/.state"
 # Work directories (an export of the job's commit) are kept for jobs that did not pass: always | failed | never.
 keep_workdirs = "failed"
@@ -46,3 +55,4 @@ after_collect = ["python3 examples/tools/build.py --index-only"]
 cpus = 1
 memory = "2G"
 duration = "10m"
+disk = "2G"

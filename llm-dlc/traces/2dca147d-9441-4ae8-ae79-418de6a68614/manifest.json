@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-03T07:20:46.492Z",
-  "duration_seconds": 69315,
+  "ended": "2026-12-03T07:21:17.000Z",
+  "duration_seconds": 69346,
   "stats": {
-    "turns": 51,
-    "api_calls": 1381,
-    "tool_calls": 1481,
+    "turns": 52,
+    "api_calls": 1384,
+    "tool_calls": 1483,
     "tool_errors": 16,
     "compactions": 10,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 2804,
-      "output_tokens": 2073347,
-      "cache_read_input_tokens": 434534140,
-      "cache_creation_input_tokens": 5003328
+      "input_tokens": 2812,
+      "output_tokens": 2073944,
+      "cache_read_input_tokens": 435227575,
+      "cache_creation_input_tokens": 5005010
     }
   },
   "tools": {
-    "Bash": 1228,
+    "Bash": 1230,
     "Read": 145,
     "Write": 58,
     "Edit": 25,
@@ -254,24 +254,24 @@
     {
       "index": 10,
       "started": "2026-12-03T07:03:40.233Z",
-      "ended": "2026-12-03T07:20:46.492Z",
-      "turns": 5,
-      "api_calls": 70,
+      "ended": "2026-12-03T07:21:17.000Z",
+      "turns": 6,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 142,
-        "output_tokens": 61303,
-        "cache_read_input_tokens": 10647078,
-        "cache_creation_input_tokens": 215339
+        "input_tokens": 150,
+        "output_tokens": 61900,
+        "cache_read_input_tokens": 11340513,
+        "cache_creation_input_tokens": 217021
       },
-      "peak_context_tokens": 230577
+      "peak_context_tokens": 232259
     }
   ],
   "log": {
-    "sha256": "e7a76c00ba012a196d681b409c7c544e3dad8de992cf68cfc2552afcee5f13d4",
-    "bytes": 40823730,
-    "lines": 14382,
-    "gzip_bytes": 7313190,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/e7a76c00ba012a196d681b409c7c544e3dad8de992cf68cfc2552afcee5f13d4.jsonl.gz"
+    "sha256": "d67da1f6006154dbe68348e9ef12eddef99cf1e84763299936f45d6eb51370ac",
+    "bytes": 40849296,
+    "lines": 14402,
+    "gzip_bytes": 7315589,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/d67da1f6006154dbe68348e9ef12eddef99cf1e84763299936f45d6eb51370ac.jsonl.gz"
   },
   "subagents": [
     {
@@ -903,20 +903,28 @@
       "log_sha256": "3659958a70ef5cd8200e6184bfdfaf8c29049523b7182583ab023994d263c27d"
     },
     {
-      "change_id": "plxlnlskturpxozzquvzyrtrrksnpmys",
-      "commit_id": null,
-      "immutable": false,
-      "summary": null,
-      "body": "",
-      "log_sha256": "e7a76c00ba012a196d681b409c7c544e3dad8de992cf68cfc2552afcee5f13d4"
-    },
-    {
       "change_id": "vnpxttmznxvtmlvkxroypnluqrztrtov",
       "commit_id": null,
       "immutable": false,
       "summary": "Give setup a task template, build profiles and JDKs by checksum",
       "body": "VF-097 items 5 and 9 to 13: the third section of the brief in-the-loop-vf097-runner-and-setup-lessons (the third of its four commits; the shared pages are in the fourth). Three setups of merged pull requests each wrote a case_task.sh and a make_request.py of their own and found the same things out from withheld logs. A case now says \"template\": \"landed-tests\", and python3 jobs/setup.py expand writes its tools, its task and its spec.\n\njobs/template.py reads the mirror at the pins (the build tool, each pin's wrapper distribution, the JDKs its toolchain names), the repository's build profile, and this machine's JDKs by their release files; it fetches nothing. jobs/profiles/OWNER/REPO.json is the reviewable profile a project's next setup starts from: each setting with its reason, the revisions it was seen at and the judgment that introduced it, and a condition where it holds only for some pins. Ten profiles carry what the three setups learned (Lucene's .gradle/tmp and generated properties, Log4j 2's -Dxml.skip=true and its java9 modules, JUnit's flags, Jackson's version template and snapshot repository, the toolchains of Avro, Guava, Kafka and Spring, and Guava's source layout, guava/src and guava-tests/test, which a profile states as two patterns where a project does not keep Maven's).\n\njobs/case_task.py is the task's step, and records what it decides in tests-STEP.json, which the setup record repeats. The checkout is a fetch of the pin by its id at depth 1 into a repository of the step's own, the one that works in the sandbox (git clone --shared failed for 45 of 47 tasks). The landed test classes are the changed test files that exist at the fix. The parent side is build-only by itself where the parent has none of them or its copies run no test (jackson-core #1636, Avro #3822), and a landing that changed no test class is a task at the level builds unless the case names a class to run. Byte Buddy's agent is loaded at the start of every test JVM whose class path holds it, without touching the build's argLine (jackson-databind #6241): for Maven by a small agent of the step's own given to every JVM, for Gradle by an init script. A JDK is checked to be the release the spec names before anything is built on it, and offered to Maven as the version it is. The Gradle home is the step's own and kept. Each kept archive is recorded with its entries, with a control on the archive itself: packed again it must be bound by its entries, and with one class changed it must not be.\n\nJDKs. A JDK the build or a claim names is this machine's when it holds that release and is otherwise a tool of the kind jdk-distribution, named by its release (Temurin 17.0.10+7, or the latest of a feature version by the publisher's index) and pinned by the publisher's checksum like a Gradle distribution; a resolution fetches it, and setup.py hold-jdks holds a fetched one as a folder, which the next expand finds, so that the role gate of a project's proof reads it as it reads any JDK. A JDK is offered as another version only where the case names the alias with a judgment call on record that a domain agent may not rely on the build's toolchain. The pin job also says when a mirror lacks objects of a pin's tree (a partial or shallow clone), before a task is asked for.\n\nA SNAPSHOT parent that has gone. setup.py fallback takes one step of a ladder a call for a template task withheld because a SNAPSHOT is gone from every repository: first the task exact-sources, which compiles the changed module from its exact pinned sources, resources and version template with javac against the dependencies its own POM states, and says what that is not; only where that is withheld too, the released inputs beside the pin's own version, under the user's standing decision of 2026-11-26. Each step records its judgment call with the condition the claims then carry.\n\nAn independent reading of the template against the three setups' case_task.sh and make_request.py, before any of it ran, found what the port had lost, and each is fixed here with a test: Kafka's two flags that keep its build to the task's memory (now in its profile), the JDK 25 Caffeine's own build logic is compiled on (the template now reads the toolchain of buildSrc and of an included build) and the 11 its tests start on (its profile), a build-only case that still promised tests, test resources laid on the parent as text and not byte for byte, a job's Gradle home and distribution left among its outputs, an expansion run again that kept the repositories of the one before, and a JDK that hold-jdks refused left unpacked.\n\nVerified: jobs/test_case_task.py (13 tests: the decisions as functions, and whole steps on a made-up project with a bare mirror no branch reaches, a stand-in Maven and this machine's JDK, where the preload agent hands a made-up byte-buddy-agent the instrumentation in a JVM started from a manifest-only jar as Surefire starts one) and jobs/test_template.py (14: the profiles on file, a case expanded from a made-up mirror, a JDK pinned from a repository on loopback and held, a partial clone, the ladder, the record) pass, with jobs/test_setup.py (26) and jobs/test_delayed_setup.py (9) unchanged and the run of the tests of everything the brief changed. No build of a real project has run through the template yet: that is the replay setup verification/setups/vf097-replays, as jobs, in a later commit.",
       "log_sha256": "e7a76c00ba012a196d681b409c7c544e3dad8de992cf68cfc2552afcee5f13d4"
+    },
+    {
+      "change_id": "twzyvmzxummxupolvwrkpzvlkslnzoku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": null,
+      "body": "",
+      "log_sha256": "d67da1f6006154dbe68348e9ef12eddef99cf1e84763299936f45d6eb51370ac"
+    },
+    {
+      "change_id": "skmupmzrqzymxvmnvunvvmtxzynrzsxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold admission on free disk, drain the queue, prune lost attempts",
+      "body": "VF-097 items 1 and 2: the first section of the brief in-the-loop-vf097-runner-and-setup-lessons, and the last of its four commits. It also holds the pages all four share (ARCHITECTURE.md, jobs/README.md, llm-dlc/operating-notes.md) and the test-cost inventory with the rows of every test the four added.\n\nA free-disk floor in admission. The runner held jobs on a memory floor and admitted them whatever the free disk: one setup wave took free space from 122 to 86 GB in under an hour. Before it admits a job, the runner now measures the free space where jobs write and subtracts what the running jobs have reserved and not yet used (a job's resources.disk, 2 GiB by default); below the floor it defers, and after that until free space is back above the recovery target. The settings are the runner's: disk_floor 64G and disk_recover 96G, this VM's calibration from VF-099, and disk_mode, which is report here: the runner admits as before and logs each admission it would have deferred (verification/.state/disk-admissions.jsonl), and enforce is a person's switch. Each result records the most its attempt held on disk (disk, sampled by jobs/disk.py), which collection keeps, so the reservations can be calibrated from what jobs take.\n\nA lever for committed jobs. pipeline.py had no pause, hold or drain, and stopping an agent left the jobs it had committed. python3 jobs/pipeline.py drain [--reason TEXT] stops the admission of new jobs for the whole repository and lets the running ones finish and be collected; admit is its inverse and nudges the runner. The mark is in the store every workspace shares, says who asked, when and why, and is in view and status with each waiting job's reason; the one that keeps a run's queue starts no runner while it is there.\n\nprune and never-captured failures. prune could not release a failed attempt whose outputs original was missing_input: ten folders stayed for it, seven of them about 15 GB. It now releases such an attempt when its result is committed and a later job of the same work superseded it and settled, and only then; everything else stays pinned as before. prune --dry-run lists each one with its bytes and the rule that releases it.\n\nVerified: jobs/test_disk_admission.py (19 tests in throwaway repositories, with a stand-in for the machine's free disk: a job deferred below the floor and admitted above the recovery target, the report mode's log, outstanding reservations, a result's peak, drain and admit with a job that keeps running) and verification/test_pipeline.py's three new prune tests pass, with llm-dlc/tools/test_queue_keeping.py (11) and the run of the tests of everything the brief changed. test_costs.py lint agrees with the inventory.",
+      "log_sha256": "d67da1f6006154dbe68348e9ef12eddef99cf1e84763299936f45d6eb51370ac"
     }
   ],
   "logs": {
@@ -1146,6 +1154,12 @@
       "bytes": 8100549,
       "lines": 2671,
       "gzip_bytes": 1444283,
+      "url": null
+    },
+    "d67da1f6006154dbe68348e9ef12eddef99cf1e84763299936f45d6eb51370ac": {
+      "bytes": 40849296,
+      "lines": 14402,
+      "gzip_bytes": 7315589,
       "url": null
     },
     "e7a76c00ba012a196d681b409c7c544e3dad8de992cf68cfc2552afcee5f13d4": {

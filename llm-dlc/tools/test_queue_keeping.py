@@ -165,6 +165,15 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIsNone(queue_keeping.start_runner(self.run, queue_keeping.queue(self.root)))
         self.assertEqual(self.run.read()["nudged"], [])  # forgotten once nothing waits
 
+    def test_no_runner_is_started_while_admission_is_stopped_and_one_is_once_it_is_lifted(self):
+        """`pipeline.py drain` (VF-097 item 1): a runner started under it would admit nothing and end, at every look."""
+        self.waiting(f"{self.JOB} queued")
+        status = queue_keeping.queue(self.root)
+        draining = {**status, "drain": {"at": "2026-12-03T10:00:00+00:00", "reason": "the disk is filling"}}
+        self.assertIsNone(queue_keeping.start_runner(self.run, draining))
+        self.assertEqual((self.run.read().get("runner"), (self.state / "ran").exists(), (self.state / "nudges").exists()), (None, False, False))
+        self.assertEqual(queue_keeping.start_runner(self.run, {**status, "drain": None})["jobs"], [self.JOB])
+
     def test_the_queue_is_read_as_data_and_a_queue_nobody_could_read_is_unknown_not_empty(self):
         self.waiting(f"{self.JOB} queued", f"{self.OTHER} blocked")
         view = queue_keeping.queue(self.root)
