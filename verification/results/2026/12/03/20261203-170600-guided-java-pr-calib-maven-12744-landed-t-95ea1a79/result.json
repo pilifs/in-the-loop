@@ -1,0 +1,702 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79",
+  "title": "maven-12744: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m58s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/03/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79.json",
+    "sha256": "7f83e7924fdda12c7d8e3886040438eab4ff12e9902c5c63cfe59a86e847639a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79",
+      "title": "maven-12744: landed-tests on the prepared inputs",
+      "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "guided-java-pr-calibration-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "maven-12744",
+      "batch": {
+        "id": "guided-java-pr-calibration-10",
+        "row": "maven-12744-landed-tests",
+        "work": "95ea1a7946ace75eea1a6a38ff109e79ba0dfcb6c75b4bf38c14e2c9d06a1448"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+        "at": "2026-12-03T17:06:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json fix verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json parent verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json transplant verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-fix.json",
+        "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-parent.json",
+        "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "65502696602b4d1bef014ccc8b8ec450293b06aa",
+  "startedAt": "2026-12-03T17:51:22+00:00",
+  "finishedAt": "2026-12-03T17:55:34+00:00",
+  "wallSeconds": 252.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4163825,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6fa161f3fe45d11234d2cc41797cb397ad6480c22332fc3cd72c746e058449cf",
+      "commit": "493c83fb7f18157a06e5d24103a8e1556d93afa1",
+      "formatLevel": 3
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1464823808,
+    "wallSeconds": 238.6,
+    "cpuSeconds": 292.2,
+    "memoryOfEstimate": 0.34,
+    "durationOfEstimate": 0.13
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json fix verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 86.07,
+      "cpuSeconds": 106.743,
+      "cpuThrottledSeconds": 6.872,
+      "peakMemoryBytes": 1464823808,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 3391,
+        "bytes": 607806,
+        "sha256": "8eeac722d27481f51293554ece164dbc0b81dcea5d88707f461ff94dd702e33e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Maven 4 API :: Settings ............................ SUCCESS [  0.467 s]",
+        "[INFO] Maven 4 API :: Toolchain ........................... SUCCESS [  0.189 s]",
+        "[INFO] Maven 4 API :: Repository Metadata ................. SUCCESS [  0.118 s]",
+        "[INFO] Maven 4 API :: Core ................................ SUCCESS [  0.995 s]",
+        "[INFO] Maven 4 API :: SPI ................................. SUCCESS [  0.180 s]",
+        "[INFO] Maven 4 API :: CLI ................................. SUCCESS [  0.273 s]",
+        "[INFO] Maven 4 Implementation Modules ..................... SUCCESS [  0.026 s]",
+        "[INFO] Maven 4 XML Implementation ......................... SUCCESS [  1.233 s]",
+        "[INFO] Maven 4 Model Support .............................. SUCCESS [ 23.193 s]",
+        "[INFO] Maven 4 Dependency Injection ....................... SUCCESS [  0.415 s]",
+        "[INFO] Maven 4 JLine integration .......................... SUCCESS [  0.896 s]",
+        "[INFO] Maven 4 Logging .................................... SUCCESS [  0.393 s]",
+        "[INFO] Maven 4 API Implementation ......................... SUCCESS [  3.507 s]",
+        "[INFO] Maven 3 Compatibility Modules ...................... SUCCESS [  0.012 s]",
+        "[INFO] Maven Artifact ..................................... SUCCESS [  0.342 s]",
+        "[INFO] Maven Model ........................................ SUCCESS [  0.600 s]",
+        "[INFO] Maven Builder Support (deprecated) ................. SUCCESS [  0.148 s]",
+        "[INFO] Maven Model Builder (deprecated) ................... SUCCESS [  1.168 s]",
+        "[INFO] Maven 3 Plugin API ................................. SUCCESS [  0.307 s]",
+        "[INFO] Maven Repository Metadata Model .................... SUCCESS [  0.179 s]",
+        "[INFO] Maven Settings ..................................... SUCCESS [  3.924 s]",
+        "[INFO] Maven Toolchain Model .............................. SUCCESS [  0.127 s]",
+        "[INFO] Maven Toolchain Builder (deprecated) ............... SUCCESS [  0.178 s]",
+        "[INFO] Maven 4 Core ....................................... SUCCESS [  9.757 s]",
+        "[INFO] Maven Settings Builder (deprecated) ................ SUCCESS [  0.415 s]",
+        "[INFO] Maven Artifact Resolver Provider (deprecated) ...... SUCCESS [  0.424 s]",
+        "[INFO] Maven 2 Compat (deprecated) ........................ SUCCESS [  1.382 s]",
+        "[INFO] Maven 4 CLI ........................................ SUCCESS [  5.774 s]",
+        "[INFO] Maven Embedder (deprecated) ........................ SUCCESS [  0.650 s]",
+        "[INFO] Apache Maven Distribution .......................... SUCCESS [  3.565 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:22 min",
+        "[INFO] Finished at: 2026-12-03T17:53:00Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"maven-12744\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id ",
+        "binding control on maven-core-4.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/maven/internal/transformation/impl/DefaultConsumerPomBuilder.class changed it is not bound",
+        "32 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.maven.internal.transformation.impl.ConsumerPomBuilderTest"
+          ],
+          "executed": 25,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json parent verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 82.018,
+      "cpuSeconds": 101.724,
+      "cpuThrottledSeconds": 7.262,
+      "peakMemoryBytes": 1439039488,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 3391,
+        "bytes": 611111,
+        "sha256": "0a9a359bc836f331de110a533486643fb89b06ea7a95e761846e707283aa02d6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Maven 4 API :: Settings ............................ SUCCESS [  0.414 s]",
+        "[INFO] Maven 4 API :: Toolchain ........................... SUCCESS [  0.198 s]",
+        "[INFO] Maven 4 API :: Repository Metadata ................. SUCCESS [  0.120 s]",
+        "[INFO] Maven 4 API :: Core ................................ SUCCESS [  1.118 s]",
+        "[INFO] Maven 4 API :: SPI ................................. SUCCESS [  0.189 s]",
+        "[INFO] Maven 4 API :: CLI ................................. SUCCESS [  0.232 s]",
+        "[INFO] Maven 4 Implementation Modules ..................... SUCCESS [  0.026 s]",
+        "[INFO] Maven 4 XML Implementation ......................... SUCCESS [  1.121 s]",
+        "[INFO] Maven 4 Model Support .............................. SUCCESS [ 21.207 s]",
+        "[INFO] Maven 4 Dependency Injection ....................... SUCCESS [  0.266 s]",
+        "[INFO] Maven 4 JLine integration .......................... SUCCESS [  0.848 s]",
+        "[INFO] Maven 4 Logging .................................... SUCCESS [  0.367 s]",
+        "[INFO] Maven 4 API Implementation ......................... SUCCESS [  3.453 s]",
+        "[INFO] Maven 3 Compatibility Modules ...................... SUCCESS [  0.036 s]",
+        "[INFO] Maven Artifact ..................................... SUCCESS [  0.332 s]",
+        "[INFO] Maven Model ........................................ SUCCESS [  0.599 s]",
+        "[INFO] Maven Builder Support (deprecated) ................. SUCCESS [  0.105 s]",
+        "[INFO] Maven Model Builder (deprecated) ................... SUCCESS [  1.104 s]",
+        "[INFO] Maven 3 Plugin API ................................. SUCCESS [  0.355 s]",
+        "[INFO] Maven Repository Metadata Model .................... SUCCESS [  0.185 s]",
+        "[INFO] Maven Settings ..................................... SUCCESS [  3.770 s]",
+        "[INFO] Maven Toolchain Model .............................. SUCCESS [  0.143 s]",
+        "[INFO] Maven Toolchain Builder (deprecated) ............... SUCCESS [  0.184 s]",
+        "[INFO] Maven 4 Core ....................................... SUCCESS [  8.913 s]",
+        "[INFO] Maven Settings Builder (deprecated) ................ SUCCESS [  0.412 s]",
+        "[INFO] Maven Artifact Resolver Provider (deprecated) ...... SUCCESS [  0.414 s]",
+        "[INFO] Maven 2 Compat (deprecated) ........................ SUCCESS [  1.378 s]",
+        "[INFO] Maven 4 CLI ........................................ SUCCESS [  5.320 s]",
+        "[INFO] Maven Embedder (deprecated) ........................ SUCCESS [  0.610 s]",
+        "[INFO] Apache Maven Distribution .......................... SUCCESS [  3.484 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:18 min",
+        "[INFO] Finished at: 2026-12-03T17:54:22Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"maven-12744\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id ",
+        "binding control on maven-core-4.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/maven/internal/transformation/impl/DefaultConsumerPomBuilder.class changed it is not bound",
+        "32 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/maven-12744.json transplant verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 70.479,
+      "cpuSeconds": 83.78,
+      "cpuThrottledSeconds": 5.194,
+      "peakMemoryBytes": 1162878976,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 2705,
+        "bytes": 469049,
+        "sha256": "ffc38d2784f0149df197a2aabb0db22409de6606d45646947b45020faf505bfc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "Caused by: org.apache.maven.plugin.compiler.CompilationFailureException: Compilation failure",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.executeReal (AbstractCompilerMojo.java:1319)",
+        "    at org.apache.maven.plugin.compiler.AbstractCompilerMojo.execute (AbstractCompilerMojo.java:708)",
+        "    at org.apache.maven.plugin.compiler.TestCompilerMojo.execute (TestCompilerMojo.java:208)",
+        "    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)",
+        "    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)",
+        "    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)",
+        "    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)",
+        "    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)",
+        "    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)",
+        "    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[ERROR] ",
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "[ERROR] ",
+        "[ERROR] For more information about the errors and possible solutions, please read the following articles:",
+        "[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+        "[ERROR] ",
+        "[ERROR] After correcting the problems, you can resume the build with the command",
+        "[ERROR]   mvn <args> -rf :maven-core",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"maven-12744\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\":"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 3012,
+      "sha256": "32e7285e701feeeeaedf1f7f2d0da3710c2b9b42616819fe6d2a48d4afdd333f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 453497,
+      "sha256": "33b3d5bb40828591a1227a8ee4036e5057c2562665514888374ce8889d3bee8d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 3059,
+      "sha256": "8624e77949d42e040ffa791f781585cb5380abd13eb3d0381e53fe1f4a02979d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 453500,
+      "sha256": "581aa4e9e6c4349fa60b4b147132826d0952d48d8ec01be0426e19d3c0438a0f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 679,
+      "sha256": "c29b4daa76b05e307b8de93ab966622f98c96efa2e56c6379df875c6b4b83896",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-03T17:57:01+00:00",
+    "applied": [
+      "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-fix.json",
+      "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-parent.json",
+      "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "1e5caf94ad1d5544d6bb9f2dc21d2e9500dfa586a1a0fd15e97f4b9485b79315",
+    "disk": {
+      "resultBytes": 2662400,
+      "retainedBytes": 29601792
+    }
+  },
+  "attempt": {
+    "id": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79.001.9e71a3",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79/001-9e71a3",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "73631777f43572a777072f0ee816d99b6dbb82a521b4200af297f0968f15d35d",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79/001-9e71a3/readiness/73631777f43572a7",
+      "env": "GJC10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79/001-9e71a3/readiness/73631777f43572a7/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79/001-9e71a3/readiness/73631777f43572a7/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79/001-9e71a3/readiness/73631777f43572a7/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "12e7d67a898c2e983b27a9588e9bfe0a12c1ad9a10257c3b732223d48f4beacd",
+      "receiptAt": "2026-12-03T17:51:03+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/maven.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-173555-resolve-73631777f435-maven-12744-build-t",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.5,
+  "declared": [
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79.001.9e71a3"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79.001.9e71a3"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79.001.9e71a3"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79.001.9e71a3"
+    },
+    {
+      "path": "verification/setups/guided-java-pr-calibration-10/out/maven-12744/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261203-170600-guided-java-pr-calib-maven-12744-landed-t-95ea1a79.001.9e71a3"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2722.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 252.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 238.6,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 292.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 238.6
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261203T175534Z-74690595908adb8d",
+      "outputs": "20261203T175534Z-785516450b04d23c",
+      "diff": "20261203T175534Z-822461b34b01589f"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 808622215168,
+    "peakBytes": 3016298496,
+    "endBytes": 2722123776,
+    "retainedBytes": 29569024,
+    "samples": 18,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
