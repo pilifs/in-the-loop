@@ -1,0 +1,684 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-codec/pull/455",
+  "kind": "landed",
+  "summary": "Strict quoted-printable output for every non-null array of at most two octets.",
+  "revisions": {
+    "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e",
+    "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed"
+  },
+  "compare": "https://github.com/apache/commons-codec/compare/7ab7a26bde60a0de8ab8b67a51844247ad321fed...1b087286f8b755a8c9776670d424f693b2e21e4e",
+  "submittedHead": "e21f24cd61b3d658e63b9b8b1f62e698bdb3697c",
+  "targetTip": "e6015e6235e089f2b38f1878055cf9a8a6fc9b93",
+  "previousReport": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "uniform",
+      "role": "Intent",
+      "subjectId": "subject-9e72d8efff47",
+      "domain": "Enumerate the empty input, 256 one-byte inputs and 65,536 two-byte inputs exactly once on each original revision.",
+      "statement": "Every strict result agrees byte-for-byte with the independent encoder.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "tried=65793|matched=65793|firstMismatch=-1"
+        },
+        "fix": {
+          "return": "tried=65793|matched=65793|firstMismatch=-1"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "uniform",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "unexpected difference",
+          "observation": {
+            "return": "tried=65793|matched=0|firstMismatch=0"
+          },
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json"
+        },
+        "fix": {
+          "claim": "uniform",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "tried=65793|matched=65793|firstMismatch=-1"
+          },
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json"
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "role": "Variation",
+      "subjectId": "subject-9e72d8efff47",
+      "domain": "Pass an empty non-null byte array to the strict public method with the default printable set.",
+      "statement": "The empty witness returns null on the parent and an empty array on landed.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "null"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "empty",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null"
+          },
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json"
+        },
+        "fix": {
+          "claim": "empty",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[]"
+          },
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "role": "Control",
+      "subjectId": "subject-9e72d8efff47",
+      "domain": "Encode a-space in lenient mode and abc in strict mode.",
+      "statement": "Lenient trailing space and the three-byte strict path preserve their literal ASCII bytes.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "expected": {
+        "parent": {
+          "return": "[97, 32]|[97, 98, 99]"
+        },
+        "fix": {
+          "return": "[97, 32]|[97, 98, 99]"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "control",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[97, 32]|[97, 98, 99]"
+          },
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json"
+        },
+        "fix": {
+          "claim": "control",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[97, 32]|[97, 98, 99]"
+          },
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json"
+        }
+      }
+    },
+    {
+      "id": "formal",
+      "role": "Formal obligation",
+      "subjectId": "subject-9e72d8efff47",
+      "domain": "Integer input index from 0 through 65,792 bijectively maps to the same arrays as uniform.",
+      "statement": "The strict checker establishes the same byte-sequence property from original method entry.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "control",
+      "blocker": "Qualify both original checker receipts against the independent full-domain JVM observations.",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "formal",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json",
+          "conclusion": "refuted by original JVM",
+          "witnesses": [
+            [
+              "0"
+            ],
+            [
+              "10"
+            ],
+            [
+              "62"
+            ],
+            [
+              "25121"
+            ],
+            [
+              "65792"
+            ]
+          ],
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "10"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "62"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "25121"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "65792"
+              ],
+              "value": false
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation"
+        },
+        "fix": {
+          "claim": "formal",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json",
+          "conclusion": "matched on every replayed input",
+          "witnesses": [],
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "10"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "62"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "25121"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "65792"
+              ],
+              "value": true
+            }
+          ],
+          "formalConclusion": "open",
+          "checkerBlocker": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261203-125200-verification-intake-commons-codec-455-79c68804",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "5d944da7668a99df2b05640c23c771cf7edac7b4",
+      "finishedAt": "2026-12-03T13:14:22+00:00",
+      "receiptSha256": "a61a3d9a746694ba545bef942aaa6a94cb43730319eb57c3ea98a8c455035d3f",
+      "specification": "../../../../../../../jobs/2026/12/03/20261203-125200-verification-intake-commons-codec-455-79c68804.json",
+      "wallSeconds": 78.3,
+      "evidence": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/verification-intake-fast-follow-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b.json",
+        "job": "20261203-093000-verification-intake-commons-codec-455-la-71fbd946",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "control"
+    ],
+    "unexpectedDifferences": [
+      "uniform"
+    ],
+    "contradictedProperties": [
+      "formal"
+    ],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1480.4929,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "598c6ffc03f3adcbafe82383139d84771b29f7b30fc6d5f214d9fd5d06975b5f",
+  "assessment": "strict-hex-1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "492836bb1a8ae4679e4126e95dcf559e43a0ed46880093a594c5cdc1f3863ae6"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-codec/pull/455",
+    "revisions": {
+      "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+      "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
+    },
+    "trees": {
+      "parent": "8b6774a38360865acbef80f5df8b4de693b00ca3",
+      "fix": "eb58eede8838ea8f7ad626367344164219513b68"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-9e72d8efff47",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/codec/net/QuotedPrintableCodec.java",
+            "blob": "a44153a338f17bced199cfb5680398971e2fcdb1",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-codec",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "5c8ac57394c903d718b2ca41f2afdb84e52b7b84"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/codec/net/QuotedPrintableCodec.java",
+            "blob": "f0eb2d7f0a98289519276601161594d41b70c313",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-codec",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "5c8ac57394c903d718b2ca41f2afdb84e52b7b84"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-13d7c265c931",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/codec/net/QuotedPrintableCodecTest.java",
+            "blob": "4fa113fc165284768109ca56ba0eb24f8ee0ccd3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-codec",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "5c8ac57394c903d718b2ca41f2afdb84e52b7b84"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/codec/net/QuotedPrintableCodecTest.java",
+            "blob": "599aa895497af145ad637527d69417b1e7ae68cd",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-codec",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "5c8ac57394c903d718b2ca41f2afdb84e52b7b84"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "uniform",
+      "domain": "Enumerate the empty input, 256 one-byte inputs and 65,536 two-byte inputs exactly once on each original revision.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Every strict result agrees byte-for-byte with the independent encoder.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "tried=65793|matched=65793|firstMismatch=-1"
+        },
+        "fix": {
+          "return": "tried=65793|matched=65793|firstMismatch=-1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "unexpected difference",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json",
+          "observed": {
+            "return": "tried=65793|matched=0|firstMismatch=0"
+          },
+          "finiteVerdict": "refuted"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json",
+          "observed": {
+            "return": "tried=65793|matched=65793|firstMismatch=-1"
+          },
+          "finiteVerdict": "established"
+        }
+      },
+      "verdict": "refuted",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "empty",
+      "domain": "Pass an empty non-null byte array to the strict public method with the default printable set.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The empty witness returns null on the parent and an empty array on landed.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "null"
+        },
+        "fix": {
+          "return": "[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json",
+          "observed": {
+            "return": "null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json",
+          "observed": {
+            "return": "[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "control",
+      "domain": "Encode a-space in lenient mode and abc in strict mode.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Lenient trailing space and the three-byte strict path preserve their literal ASCII bytes.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "A different registered return field on either revision or failure of the independently observed control control.",
+      "control": "control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[97, 32]|[97, 98, 99]"
+        },
+        "fix": {
+          "return": "[97, 32]|[97, 98, 99]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json",
+          "observed": {
+            "return": "[97, 32]|[97, 98, 99]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json",
+          "observed": {
+            "return": "[97, 32]|[97, 98, 99]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "formal",
+      "domain": "Integer input index from 0 through 65,792 bijectively maps to the same arrays as uniform.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "The strict checker establishes the same byte-sequence property from original method entry.",
+      "basis": "The public contract and the printable ranges define an independent uppercase hexadecimal encoder. Strict trailing space and tab are escaped.",
+      "falsifier": "An in-domain outcome contrary to the registered statement.",
+      "control": "control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "refuted by original JVM",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json"
+        },
+        "fix": {
+          "outcome": "matched on every replayed input",
+          "receipt": "runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation"
+    }
+  ],
+  "primaryOutcome": "refuted",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "uniform",
+      "empty",
+      "control",
+      "formal"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-codec-1.23.1-SNAPSHOT.jar": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+            },
+            "fix": {
+              "commons-codec-1.23.1-SNAPSHOT.jar": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b",
+        "jobReceiptSha256": "7fdfcfd07ca7ff02c6182b7480d2b2619f196874a2587cca34a71914db564e30",
+        "revisions": {
+          "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+          "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-codec-1.23.1-SNAPSHOT.jar": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2"
+            },
+            "fix": {
+              "commons-codec-1.23.1-SNAPSHOT.jar": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b",
+        "jobReceiptSha256": "7fdfcfd07ca7ff02c6182b7480d2b2619f196874a2587cca34a71914db564e30",
+        "revisions": {
+          "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+          "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Both checker attempts use the same original caller, selected JDK, input mapping and bounds. The finite oracle and first strict receipts stay in the prior assessment."
+}

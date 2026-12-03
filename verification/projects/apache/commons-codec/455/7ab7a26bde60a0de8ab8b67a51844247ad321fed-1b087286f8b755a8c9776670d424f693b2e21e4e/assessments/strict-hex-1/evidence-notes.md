@@ -1,0 +1,5 @@
+# Short-input contract
+
+On both original revisions the caller checked one empty input, 256 one-byte inputs and 65,536 two-byte inputs. Every strict response on the parent disagreed with the independent byte oracle. The empty array returned null. All 65,793 landed responses and both unchanged controls matched. [Exhaustive observations](runs/20261203-125200-verification-intake-commons-codec-455-79c68804/observations.json)
+
+The strict retry used the same compiled caller, JDK, input index, assertion and bounds. Executing the selected JDK's uppercase conversion moved the landed checker past its first stop in Utils.hexChar. It now withholds a symbolic candidate that depends on the JVM assertion setting. The parent checker reports the same requirement. The independent JVM witness refutes the parent property, and the landed finite enumeration covers the full registered input set. A landed strict bytecode proof remains open. [Parent checker](runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-parent.json) · [Landed checker](runs/20261203-125200-verification-intake-commons-codec-455-79c68804/native-fix.json) · [First assessment](../../review.md)
