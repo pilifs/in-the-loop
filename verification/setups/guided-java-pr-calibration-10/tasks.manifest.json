@@ -243,6 +243,46 @@
       }
     },
     {
+      "row": "jackson-dataformats-binary-905-exact-sources",
+      "override": {
+        "title": "jackson-dataformats-binary-905: exact-sources on the prepared inputs",
+        "case": "jackson-dataformats-binary-905",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "source-fix",
+            "run": "mkdir -p verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources\" && python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json source-fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "source-parent",
+            "run": "mkdir -p verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources\" && python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json source-parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources/artifacts-fix.json",
+          "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "arrow-java-1459-landed-tests",
       "override": {
         "title": "arrow-java-1459: landed-tests on the prepared inputs",
@@ -304,11 +344,11 @@
       "override": {
         "title": "grpc-java-13083: landed-tests on the prepared inputs",
         "case": "grpc-java-13083",
-        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/afaf376f17a076cee73620ac436b48e38efdf8a5c499619ba77e80c63b9912bd.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/36f0613541f7ebce4657000e529843dd0c4258ad5617439fa1dd60e2ca790796.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "afaf376f17a076cee73620ac436b48e38efdf8a5c499619ba77e80c63b9912bd"
+            "readiness": "36f0613541f7ebce4657000e529843dd0c4258ad5617439fa1dd60e2ca790796"
           }
         ],
         "environment": {
@@ -467,11 +507,11 @@
       "override": {
         "title": "gradle-39630: landed-tests on the prepared inputs",
         "case": "gradle-39630",
-        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "build",
         "needs": [
           {
-            "readiness": "627198827963322356240d9f2f9532f28e00b4b40fbc35dc5d268a1772ee446d"
+            "readiness": "476504afab56ed2a8a27ffd87bc959c019c4be318fa024e17e31a71f7847c6a7"
           }
         ],
         "environment": {
@@ -503,8 +543,8 @@
         ],
         "resources": {
           "cpus": 4,
-          "memory": "6G",
-          "duration": "60m"
+          "memory": "10G",
+          "duration": "90m"
         },
         "requires": [],
         "stopOnFailure": false,

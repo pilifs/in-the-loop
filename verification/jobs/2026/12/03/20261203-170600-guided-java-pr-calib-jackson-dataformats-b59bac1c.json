@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261203-170600-guided-java-pr-calib-jackson-dataformats-b59bac1c",
+  "title": "jackson-dataformats-binary-905: exact-sources on the prepared inputs",
+  "description": "A task of the setup guided-java-pr-calibration-10 (request verification/setups/guided-java-pr-calibration-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "guided-java-pr-calibration-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "jackson-dataformats-binary-905",
+  "batch": {
+    "id": "guided-java-pr-calibration-10",
+    "row": "jackson-dataformats-binary-905-exact-sources",
+    "work": "b59bac1ced09b9042485a0ccb21ce740e98d335a17e185a66a23847da2f0f8c5"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/guided-java-pr-calibration-10-brief.md (Claude Opus 5.5)",
+    "at": "2026-12-03T17:06:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "b628117db151f63414d7e8e721924df6ad09b9063727ca6bc64cdef41ac115ed"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "source-fix",
+      "run": "mkdir -p verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources\" && python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json source-fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "source-parent",
+      "run": "mkdir -p verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources\" && python3 jobs/case_task.py verification/setups/guided-java-pr-calibration-10/cases/jackson-dataformats-binary-905.json source-parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources/artifacts-fix.json",
+    "verification/setups/guided-java-pr-calibration-10/out/jackson-dataformats-binary-905/exact-sources/artifacts-parent.json"
+  ]
+}
