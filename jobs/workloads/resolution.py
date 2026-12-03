@@ -37,6 +37,15 @@ def step_env(runner, job, result, work, env) -> None:
         env["ITL_FETCH_QUEUE"] = os.environ["ITL_FETCH_QUEUE"]
 
 
+def also_wrote(job, work) -> list:
+    """The long lists of entries its receipt names (jobs/archives.py, `membersRecord`), which the resolver writes out
+    beside the receipts when there are any: most resolutions keep no archive long enough to have one."""
+    folder = f"{core.readiness.FOLDER}/entries"
+    held = work / folder
+    return [{"path": folder, "required": False, "consumer": "the lists of entries the receipt names by digest"}] \
+        if held.is_dir() and any(held.iterdir()) else []
+
+
 def keys(job) -> list:
     return list((job.get("labels") or {}).get("readiness") or [])
 

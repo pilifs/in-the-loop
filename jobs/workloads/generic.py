@@ -50,6 +50,13 @@ def step_env(runner, job, result, work, env) -> None:
     """Adds to the environment every step of the job gets."""
 
 
+def also_wrote(job, work) -> list:
+    """Outputs the job did not declare and its workload knows it may write: each {"path", "required": False,
+    "consumer"}, and only the ones that are there. They are kept as a declared output is; one that is not there is
+    not missing, which is why the job does not declare it."""
+    return []
+
+
 def scan(log_path):
     """(signals, counts, lines) of a step's log: the lines this workload knows how to read."""
     return core.scan_log(log_path, SIGNALS)

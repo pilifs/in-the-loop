@@ -6,7 +6,7 @@ dependency graph, and cannot finish at all where the tool names one artifact a f
 A door lets the tool ask as it would online, while the machine decides what it reaches. The tool runs in a network
 namespace with loopback alone, where the door listens on one port. Every repository of the build is pointed there
 (a Maven `settings.xml` with a mirror of everything, a Gradle init script: jobs/readiness.py lays them), and the
-door answers each path in Maven's layout from, in order:
+door answers each path from, in order:
 
   staged    what a resolution fetched and verified, and a bundle then publishes;
   held      what the task's prepared inputs already hold (the view of its base: a Maven-layout folder, or the file
@@ -27,6 +27,11 @@ not serve is written down by path, which is what a resolution then asks its repo
 
 `enter` is the first thing started in the task's sandbox; it execs CMD, so the task is what it was.
 
+A path is a repository's own. In Maven's layout it is the same in every repository of the build, and the first that
+has it answers. An Ivy repository lays its files by a pattern of its own, so its paths mean nothing elsewhere: a
+build's Ivy repository is pointed at the door under a folder that names it, `.itl-ivy/SCHEME/HOST/...` (`IVY`), and
+such a path is asked of that repository alone (`ivy_address`), when the operation names it.
+
 Standard library only, and nothing of the resolver's: what an open door asks upstream is a function it is given.
 """
 from __future__ import annotations
@@ -36,6 +41,7 @@ import hashlib
 import http.server
 import json
 import os
+import re
 import socket
 import sys
 import threading
@@ -49,17 +55,39 @@ ABOUT = ".itl-door"          # a path no repository has: the door says what it i
 CHECKSUMS = {".sha1": "sha1", ".md5": "md5", ".sha256": "sha256", ".sha512": "sha512"}
 LAYOUTS = ("maven", "gradle-files")
 REFUSED = 125                # the exit of `enter` when it could not listen: nothing was run
+IVY = ".itl-ivy"             # the folder of a door's paths under which an Ivy repository's own paths are: IVY/SCHEME/HOST[:PORT]/PATH
+SIGNATURES = (".asc",)       # a detached signature beside a file: the build that asked for it checks it against its own keys
 
 
 def clean(raw: str) -> str | None:
     """A request's path as a repository's own: relative, with no query, and no part that leads out of a folder."""
-    path = unquote(urlsplit(raw).path).lstrip("/")
+    # (The path as it was sent, without what follows `?` or `#`: read as an address, `//folder/file` would name a host.)
+    path = raw.split("?", 1)[0].split("#", 1)[0]
+    if re.match(r"[A-Za-z][A-Za-z0-9+.\-]*://", path):      # a request line with a whole address: its path
+        path = urlsplit(path).path
+    # A repository's own pattern may begin with a `/` its address already ends with (Gradle joins an Ivy
+    # repository's address and its pattern so): a run of them is one, as it is to the server that would be asked.
+    path = re.sub(r"/{2,}", "/", unquote(path)).lstrip("/")
     parts = path.split("/")
     # A `%` left after one decoding is a second encoding (`%252e%252e` for `..`), which a repository's own server
     # might decode once more: no path of a repository needs one.
     if not path or "\\" in path or "\0" in path or "%" in path or any(part in ("", ".", "..") for part in parts):
         return None
     return path
+
+
+def ivy_address(path: str) -> str | None:
+    """The address an Ivy repository's path at the door stands for (`IVY/SCHEME/HOST[:PORT]/PATH`), or None for a
+    path that is not one."""
+    parts = path.split("/", 3)
+    if len(parts) < 4 or parts[0] != IVY or parts[1] not in ("https", "http") or not parts[2] or not parts[3]:
+        return None
+    return f"{parts[1]}://{parts[2]}/{parts[3]}"
+
+
+def signature(path: str) -> bool:
+    """Whether a path is a detached signature's: a file a repository serves beside another, for the build to check."""
+    return path.endswith(SIGNATURES)
 
 
 def mutable(path: str) -> bool:
@@ -88,9 +116,18 @@ def held_file(held: dict, path: str) -> Path | None:
     return max(found, key=lambda p: p.stat().st_mtime) if found else None
 
 
+def owns(held: dict, path: str) -> bool:
+    """Whether a prepared tree answers alone for a path: a tree that says it `owns` what it holds (an input rebuilt
+    for the case, laid in Maven's layout) answers for every file of a folder it has, and what it lacks there no
+    repository is asked for. A rebuilt snapshot has no index of builds beside it; asked upstream, a repository that
+    still serves some build of that version would hand the tool another input than the one the case names."""
+    return bool(held.get("owns")) and held["layout"] == "maven" and "/" in path and (Path(held["path"]) / path).parent.is_dir()
+
+
 class Door:
     """What answers a build tool's requests. `staged`: folders in Maven's layout of verified files (a resolution's
-    staging, a bundle). `held`: what the prepared inputs hold, as {"layout", "path"}. `upstream`: None for a closed
+    staging, a bundle). `held`: what the prepared inputs hold, as {"layout", "path"} (with "owns": a tree that
+    answers alone for the folders it has, `owns`). `upstream`: None for a closed
     door; else a function of a path that returns {"status": "served", "file", ...}, {"status": "absent"},
     {"status": "unverifiable", "file", ...} or {"status": OUTCOME, "why", "asked"} for a path it may not or could
     not fetch. `log`: a file that gets one line of JSON for each path, the first time it is asked for."""
@@ -139,6 +176,10 @@ class Door:
     def _find(self, path: str) -> dict:
         # What a resolution staged before what the base holds: where a view lays the staged files among the base's
         # (one Maven-layout folder), a staged file is said to be staged.
+        for held in self.held:
+            if owns(held, path):
+                found = held_file(held, path)
+                return {"status": 200, "from": "held", "file": found} if found else {"status": 404, "from": "nowhere", "owned": True}
         for root in self.staged:
             if (root / path).is_file():
                 return {"status": 200, "from": "staged", "file": root / path}
@@ -160,7 +201,7 @@ class Door:
             return {"status": 200, "from": "unverified", "file": Path(said["file"]), "source": said.get("source"), "unverifiable": True, "why": said.get("why")}
         if said["status"] == "absent":
             return {"status": 404, "from": "nowhere"}
-        code = {"unauthorized-source": 403, "repository-unavailable": 503}.get(said["status"], 502)
+        code = {"unauthorized-source": 403, "unnamed-repository": 403, "repository-unavailable": 503}.get(said["status"], 502)
         return {"status": code, "from": "upstream", "outcome": said["status"], "why": said.get("why"), "asked": said.get("asked")}
 
     def digest(self, file: Path, kind: str) -> str:

@@ -224,6 +224,61 @@ class DelayedSetup(unittest.TestCase):
         self.assertIn(f"{first}: waiting: readiness {key[:12]} has no receipt here yet", self.log)
         self.assertIn(f"resolution job {resolver} for readiness {key[:12]} has not finished", self.log)
 
+    @cost("tool")
+    def test_a_long_list_of_entries_goes_out_with_the_resolution_s_outputs_and_the_receipt_names_it(self):
+        """XTable #906's task kept a bundle of 582,962 entries, and its receipt listed each: 196 MB, in no commit
+        (VF-103). A task whose inventory lists a long archive leaves a receipt that names the list by its digest;
+        the list is in the runner's store and among the job's outputs (which the private archive keeps), and a
+        collect applies it beside the receipts, where a reader finds it. A resolution with no long archive writes
+        no such folder, and nothing calls one missing."""
+        import archives
+        listed = {f"shaded/p{n % 31}/C{n}.class": hashlib.sha256(str(n).encode()).hexdigest() for n in range(archives.INLINE_ENTRIES + 25)}
+        (self.repo.dir / "inventory.json").write_text(json.dumps({"jars": [
+            {"name": "bundle.jar", "sha256": "5" * 64, "members": listed},
+            {"name": "module.jar", "sha256": "6" * 64, "members": {"g/Tool.class": "7" * 64}}]}))
+        (self.repo.dir / "build.sh").write_text(BUILD + 'cp inventory.json "$ITL_READINESS_OUT/inventory.json"\n')
+        key = self.operation(outputs=[{"path": "built.txt"}, {"path": "inventory.json", "archives": True}])
+        plain = self.operation("plain.json", describes={"project": "made-up", "revision": "0123abcd", "module": "app", "task": "build with no inventory"})
+        first = self.consumer("Build the module and keep its bundle", "T01")
+        second = self.consumer("Build the module and keep nothing", "T02", "plain.json")
+        self.repo.commit("two tasks, one of which keeps a bundle")
+        said = json.loads(self.repo.pipeline("resolve", "--json", env=self.env).stdout)
+        resolvers = {row["key"]: row["job"] for row in said["written"]}
+        self.repo.commit("admit the resolutions")
+        self.start()
+        self.until(lambda: all(self.states()[j]["state"] == "finished" for j in (*resolvers.values(), first, second)), "the tasks did not finish")
+        self.stop()
+        digest = archives.entries_of(listed)["sha256"]
+        resolved = self.staged(resolvers[key])
+        self.assertEqual(resolved["status"], "passed", resolved.get("attention"))
+        outputs = self.repo.dir / "verification/.state/results" / resolvers[key] / "outputs/verification/readiness"
+        receipt = json.loads((outputs / "receipts" / f"{key}.json").read_text())
+        bundle, module = receipt["offline"]["outputs"][1]["archives"]
+        self.assertEqual((bundle["entries"], bundle["membersRecord"]["sha256"], "members" in bundle),
+                         ({"count": len(listed), "sha256": digest}, digest, False))
+        self.assertEqual(module["members"], {"g/Tool.class": "7" * 64})
+        self.assertLess((outputs / "receipts" / f"{key}.json").stat().st_size, 64 << 10)
+        # The list: in the runner's store, and among the job's outputs, where it is the list its name says.
+        self.assertEqual(archives.read_list([self.store.entries], digest), listed)
+        self.assertEqual(archives.read_list([outputs / "entries"], digest), listed)
+        self.assertIn(f"verification/readiness/entries/{digest}.json.gz", [o["path"] for o in resolved["outputs"]])
+        self.assertEqual([(d["path"], d["state"]) for d in resolved["declared"]],
+                         [(f"verification/readiness/receipts/{key}.json", "added"), ("verification/readiness/entries", "added")])
+        # The resolution that kept no long archive wrote no such folder, and nothing says one is missing.
+        other = self.staged(resolvers[plain])
+        self.assertEqual(([d["path"] for d in other["declared"]], [a for a in other["attention"] if "was not produced" in a]),
+                         ([f"verification/readiness/receipts/{plain}.json"], []))
+        # Collected, the list is applied beside the receipts, and the receipt's reader finds it there.
+        self.repo.pipeline("collect", env=self.env)
+        self.assertTrue((self.repo.dir / "verification/readiness/entries" / f"{digest}.json.gz").is_file())
+        shutil.rmtree(self.store.entries)                                    # another machine's store: the checkout's copy answers
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = readiness.main(["entries", str(self.repo.dir / "verification/readiness/receipts" / f"{key}.json"),
+                                   "--root", str(self.repo.dir), "--store", str(self.store.root), "--json"])
+        read = json.loads(out.getvalue())
+        self.assertEqual((code, read["missing"], read["read"]["entries"]), (0, [], len(listed) + 1))
+
     def test_a_withheld_readiness_blocks_its_consumer_by_name_until_it_is_resolved_again(self):
         shutil.rmtree(self.repository / "g/stage-one")           # the BOM is withheld from every authorised source
         key = self.operation()

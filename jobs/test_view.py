@@ -550,6 +550,52 @@ class HeldWork(View):
         self.assertEqual(repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "600", check=False).returncode, 0)
 
 
+class TheReasonUnderItsName(View):
+    """A reader of the view asked a blocked job's row for its `reason` and got None, while `status` named the
+    withheld readiness on the job's line (the campaigns of 2026-12-03): the row said it under `why` alone, and for a
+    job that is running here, or finished and not collected, it said nothing where `status` did. Every row carries
+    its reason as `reason`, the words `status` prints, from the one place that decides the state."""
+
+    batch, withheld = HeldWork.batch, HeldWork.withheld       # the fixtures, without that class's tests
+
+    @cost("tool")
+    def test_a_blocked_job_s_reason_is_in_the_view_in_the_words_status_prints(self):
+        repo = self.repo()
+        self.withheld(repo)
+        rows = self.batch(repo, [{"row": "withheld", "override": {"needs": [{"readiness": KEY}], "environment": {"network": "none"}}}])
+        blocked = rows["withheld"]["current"]
+        runs = repo.submit2("Runs and is not collected", "build", "--run", "true")
+        behind = repo.submit2("Waits for the blocked one", "build", "--needs", blocked, "--run", "true")
+        repo.commit("jobs")
+        repo.pipeline("run", "--rev", "HEAD")
+        view, _ = self.view(repo)
+        jobs = {job["id"]: job for job in view["jobs"]}
+        said = "readiness 0d0d0d0d0d0d was withheld at the fetch stage (absent): g:parent:1.0-SNAPSHOT: no such file"
+        self.assertEqual((jobs[blocked]["state"], jobs[blocked]["reason"]), ("blocked", said))
+        self.assertEqual(jobs[behind]["state"], "blocked")
+        self.assertIn(said, jobs[behind]["reason"])                       # the first cause, through the job it waits for
+        # (A receipt in the checkout that no commit should take is named by `status` with the command that settles it: VF-103.)
+        heavy = repo.dir / "verification/readiness/receipts" / f"{'9a' * 32}.json"
+        heavy.parent.mkdir(parents=True, exist_ok=True)
+        with open(heavy, "wb") as large:
+            large.truncate((16 << 20) + 1)
+        status = repo.pipeline("status", "--rev", "HEAD").stdout
+        self.assertIn("1 readiness receipt(s) here are over 16 MiB, which no commit should take", status)
+        self.assertIn("9a9a9a9a9a9a (16,777,217 bytes). `python3 jobs/readiness.py slim` says what it would do", status)
+        for job_id in (blocked, behind):
+            line = next(row for row in status.splitlines() if job_id in row)
+            self.assertTrue(line.endswith("; cannot run here: blocked: " + jobs[job_id]["reason"]), line)
+        # Finished here and not collected: `status` lists it under that heading, and the row says so too.
+        self.assertEqual(jobs[runs]["state"], "finished")
+        self.assertIn("not collected", jobs[runs]["reason"])
+        # Every row has the key, and the two names never disagree; only a collected result needs no reason.
+        for job in view["jobs"]:
+            self.assertEqual(job["reason"], job.get("why"), job["id"])
+            self.assertEqual(job["reason"] is None, job["state"] == "collected", job["id"])
+        batch = json.loads(repo.pipeline("batch", "replays", "--json").stdout)
+        self.assertEqual([row["reason"] for row in batch["rows"]], [said])
+
+
 class ARunnersCode(View):
     """VF-097 items 17 and 20: the runner at work ran the line before the run's, said nothing of which, and went on
     running it after the run landed."""

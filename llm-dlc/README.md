@@ -100,9 +100,12 @@ llm-dlc/
   tools/single_run.py               the watcher's tools for a single agent's run (/orchestrate-run): start, wait,
                                     answer, the continue message, stop, land, a brief's setup phase and its notes;
                                     test_single_run.py tests it and feature-loop.sh's `single-agent` loop
-  tools/run_common.py               what the tools of a run share: a run's state, the clock, what a turn cost, jj as they
-                                    call it, the commits a run made, and the refusal to start a run from inside one;
+  tools/run_common.py               what the tools of a run share: a run's state, the clock, jj as they call it, the
+                                    commits a run made, and the refusal to start a run from inside one;
                                     test_run_common.py tests it
+  tools/session_costs.py            what a turn cost, with one meaning for every client: each turn's own cost and its
+                                    session's running total, recorded once for the session and once for the run
+                                    (`run DIR`, `log LOOP_LOG`); test_session_costs.py tests it
   tools/landing.py                  a workspace's commits brought to the default line (moved forward, or merged with the
                                     generated files regenerated), an idle workspace moved onto the line, and a merge
                                     tried without being made; test_landing.py tests it on real jj repositories
@@ -440,6 +443,12 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   thread's log gets a `compacted` line: `agent_client.py` reads the log as the turn goes and tells the loop of
   each one as Claude Code would (`compact_boundary`, with the size of the context it replaced), so a run's
   compaction with no commit is put to its watcher under either client.
+- **What a turn cost means the same under either client.** Claude Code ends a turn with its session's running
+  total, and the Codex binding with the turn's own cost, priced from the thread's log (`turn_cost_usd`). The loop
+  records each turn once ([`tools/session_costs.py`](tools/session_costs.py)): its own cost and the session's
+  total, for the session (`agent-sessions/costs/SESSION.jsonl`, where the total before a turn comes from when a
+  later run continues the session) and for the run (`single-NAME/turns.jsonl`). The loop's `turn done` line gives
+  both figures, and a run's `spent` is the sum of its own turns, never a session's total.
 - **Permissions.** A Codex turn runs in the workspace-write sandbox with requests to leave it reviewed
   automatically (`sandbox_mode`, `approval_policy = "on-request"`, `approvals_reviewer = "auto_review"`: what
   `--approve-for-me` sets), the counterpart of the `--permission-mode auto` the loops give Claude Code: `sync.py

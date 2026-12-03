@@ -57,6 +57,12 @@ The request's keys, each as `problems` holds it to:
     cases[].released                   {"candidates": [{"coordinates", "sources", "jar"}], "revision": the side matched (fix), "against": the
                                        side its changed files are taken from (parent), "files": the files to match, where the request
                                        names them itself: the evidence then says so, and says how many the revision changed}
+    cases[].rebuild[]                  the case's unreleased inputs, rebuilt from their own repositories in this order: {"source": a source
+                                       of the request (a Maven project), "branch": the branch its history is read on, "version": the
+                                       version the case asks for, "provides": ["group:artifact", ...] it must install, "flags", "why"}.
+                                       The pin job chooses each revision by one rule (jobs/template.py, REBUILD_RULE) and the lock records
+                                       it; `expand` writes the task `rebuilt-inputs` (jobs/rebuild.py); the case's other tasks then read
+                                       the tree its resolution kept, at their door, and every record says the input is a reconstruction
     replacements[]                     {"dead", "standIn", "evidence"}: a proposal, which a person adds
     pinNetwork, pinResources           "fetch" lets the pin job's step ask an allowed source (a mirror to clone, a publisher's checksum);
                                        the pin jobs' estimate
@@ -285,6 +291,19 @@ def problems(request) -> list[str]:
                          "artifacts of the release's modules), \"jar\": the JAR a task would use, or the JARs}}")
         elif released is not None and not (isinstance(released.get("files", []), list) and all(inside(f) for f in released.get("files", []))):
             found.append(f"case {name}: `released.files` names files of the repository, each by its path in it")
+        rebuild = case.get("rebuild")
+        if rebuild is not None:
+            fits = isinstance(rebuild, list) and rebuild and all(
+                isinstance(r, dict) and r.get("source") in names and r.get("source") != case.get("source") and isinstance(r.get("branch"), str)
+                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", r["branch"]) and isinstance(r.get("version"), str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", r["version"])
+                and isinstance(r.get("why"), str) and r["why"].strip() and set(r) <= {"source", "branch", "version", "provides", "flags", "why"}
+                and all(isinstance(v, list) and all(isinstance(x, str) for x in v) for k, v in r.items() if k in ("provides", "flags")) for r in rebuild)
+            if not fits or len({r.get("source") for r in rebuild if isinstance(r, dict)}) != len(rebuild):
+                found.append(f"case {name}: `rebuild` lists the unreleased inputs to rebuild, in order, each once: {{\"source\": another source of the request, "
+                             "\"branch\": the branch its history is read on, \"version\": the version the case asks for, \"why\", and optionally "
+                             "\"provides\": [\"group:artifact\"], \"flags\"}")
+            elif not (isinstance(revisions, dict) and revisions.get("fix")):
+                found.append(f"case {name}: a rebuild's revision is chosen at the commit time of the case's `fix`, which it does not name")
     for proposal in request.get("replacements") or []:
         if not (isinstance(proposal, dict) and proposal.get("dead") and proposal.get("standIn") and proposal.get("evidence")):
             found.append("a proposed replacement is {\"dead\": the repository that is gone, \"standIn\", \"evidence\"}: a person adds it, with `pipeline.py sources replace`")
@@ -760,11 +779,58 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
     return entry
 
 
+def iso_of(seconds: int) -> str:
+    return dt.datetime.fromtimestamp(seconds, dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def track(source: dict, branch: str, problems_: list[str], allow, local) -> str | None:
+    """Bring one branch of a source's mirror up to its repository's, and say where it is in the mirror afterwards.
+    A rule that reads a branch's history reads the mirror's: a mirror cloned for an earlier batch ends where that
+    batch found it, which may be before the commit the rule would choose. Where the source may not be asked (no
+    `url`, a source this machine does not allow, no network), the mirror is read as it is, and the entry says where
+    the branch stood."""
+    import fcntl
+    mirror = Path(source["mirror"]).expanduser()
+    ref = f"refs/heads/{branch}"
+    url = source.get("url")
+    if url:
+        address = url if "://" in url else Path(url).expanduser().resolve().as_uri()
+        try:
+            readiness.authorise(address, allow, local=local)
+            with (mirror.parent / ("." + mirror.name + ".pin.lock")).open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                subprocess.run(["git", "-c", "http.followRedirects=false", "-C", str(mirror), "fetch", "--quiet", url, f"+{ref}:{ref}"],
+                               capture_output=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+        except readiness.Withheld:
+            pass        # read as it is: whether the rule finds a commit there is said by the rule
+    at = git(mirror, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False)
+    return at.stdout.decode().strip() if at.returncode == 0 else None
+
+
+def chosen_revision(mirror: Path, branch: str, at: int, version: str, limit: int = 500) -> dict | None:
+    """The revision of an unreleased input to rebuild, by the one rule (jobs/template.py, REBUILD_RULE): the last
+    commit on the branch at or before `at` (seconds, a committer's time) whose root POM states `version`. `walked`
+    says how many commits at or before that time were passed over because they state another version (a release
+    commit, the first of the next line). None when the last `limit` commits before that time hold none."""
+    import rebuild
+    listed = git(mirror, "rev-list", f"--before={at}", "-n", str(limit), f"refs/heads/{branch}", check=False)
+    if listed.returncode != 0:
+        return None
+    for walked, commit in enumerate(listed.stdout.decode().split()):
+        pom = git(mirror, "show", f"{commit}:pom.xml", check=False)
+        if pom.returncode == 0 and rebuild.stated_version(pom.stdout.decode(errors="replace")) == version:
+            when = int(git(mirror, "show", "-s", "--format=%ct", commit).stdout.decode().strip())
+            return {"commit": commit, "commitTime": iso_of(when), "walked": walked}
+    return None
+
+
 def inputs_digest(request: dict) -> str:
     """The digest of what a request asks to have pinned: its sources, keys, tools, each case's revisions and
     released candidates. A request that changes in one of them is pinned again, by another job; one that gains a
     task is not."""
-    cases = [{k: case.get(k) for k in ("case", "source", "revisions", "pullRequest", "released")} for case in request["cases"]]
+    # (`rebuild` only where a case has one: a key every case gained would make every lock on file one of other inputs.)
+    cases = [{**{k: case.get(k) for k in ("case", "source", "revisions", "pullRequest", "released")}, **({"rebuild": case["rebuild"]} if case.get("rebuild") else {})}
+             for case in request["cases"]]
     return sha256(json.dumps({"sources": request["sources"], "keys": request.get("keys"), "tools": request.get("tools") or [], "cases": cases},
                              sort_keys=True).encode())
 
@@ -785,6 +851,39 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
         of = tool.get("wrapperOf")
         if of:
             wanted.setdefault(of["source"], {}).setdefault(of["revision"], [])
+    def revision(source: dict, mirror: Path, commit: str, cases: list[dict]) -> dict:
+        """The lock's entry for one revision of a source, appended to `entries`: whether the mirror holds it whole, its
+        tree, what its own wrapper would download, and its signature."""
+        entry = {"id": f"revision:{source['name']}@{commit}", "kind": "revision", "source": source["name"], "commit": commit, "cases": cases}
+        entries.append(entry)
+        if git(mirror, "cat-file", "-e", f"{commit}^{{commit}}", check=False).returncode != 0:
+            entry["inMirror"] = False
+            found.append(f"revision {commit} of {source['name']} ({', '.join(c['case'] + ' ' + c['as'] for c in cases) or 'a wrapper'}) is not in the mirror {source['mirror']}")
+            return entry
+        entry["inMirror"] = True
+        entry["tree"] = git(mirror, "rev-parse", f"{commit}^{{tree}}").stdout.decode().strip()
+        lacking = complete(mirror, commit)
+        if lacking:
+            # Said here, before a task is asked for: a task on this pin would be withheld at its checkout.
+            entry["missingObjects"] = lacking
+            found.append(f"revision {commit} of {source['name']}: the mirror {source['mirror']} lacks {lacking} object(s) of its tree (a partial or "
+                         "shallow clone), so no offline step can check it out: name a full mirror for the source (a `mirror` that is not there yet "
+                         "is cloned whole by the pin job from the source's `url`)")
+        wrapper = wrapper_of(mirror, commit)
+        if wrapper:
+            # What the revision's own wrapper would download, and whether anything of the request pins that file: a
+            # wrapper nobody pinned is said in the record, since a task that lets it run takes what it is given.
+            by = next((t["id"] for t in request.get("tools") or [] if (t.get("wrapperOf") or {}).get("source") == source["name"]
+                       and (t.get("wrapperOf") or {}).get("revision") == commit or t.get("url") == wrapper["url"]), None)
+            by = by or next((t["id"] for t in request.get("tools") or [] if t.get("wrapperOf")
+                             and (wrapper_of(mirror, t["wrapperOf"]["revision"]) or {}).get("url") == wrapper["url"]), None)
+            entry["wrapper"] = {"distributionUrl": wrapper["url"], "buildPins": "sha256" in wrapper, "pinnedAs": f"tool:{by}" if by else None}
+        payload, signature = signed_object(git(mirror, "cat-file", "commit", commit).stdout, "commit")
+        entry["signature"] = {"state": "missing"} if signature is None else verify(payload, signature, keys, scratch / "sig" / commit[:12])
+        if entry["signature"]["state"] == "failed":
+            found.append(f"revision {commit} of {source['name']}: its signature does not verify ({entry['signature'].get('why')})")
+        return entry
+
     for source in request["sources"]:
         commits = wanted.get(source["name"], {})
         entries.append(obtain(source, list(commits), found, allow, local))
@@ -800,34 +899,7 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
                 continue
             commits.setdefault(head.stdout.decode().strip(), []).append({"case": case["case"], "as": "head", "from": f"refs/pull/{number}/head"})
         for commit, cases in commits.items():
-            entry = {"id": f"revision:{source['name']}@{commit}", "kind": "revision", "source": source["name"], "commit": commit, "cases": cases}
-            entries.append(entry)
-            if git(mirror, "cat-file", "-e", f"{commit}^{{commit}}", check=False).returncode != 0:
-                entry["inMirror"] = False
-                found.append(f"revision {commit} of {source['name']} ({', '.join(c['case'] + ' ' + c['as'] for c in cases) or 'a wrapper'}) is not in the mirror {source['mirror']}")
-                continue
-            entry["inMirror"] = True
-            entry["tree"] = git(mirror, "rev-parse", f"{commit}^{{tree}}").stdout.decode().strip()
-            lacking = complete(mirror, commit)
-            if lacking:
-                # Said here, before a task is asked for: a task on this pin would be withheld at its checkout.
-                entry["missingObjects"] = lacking
-                found.append(f"revision {commit} of {source['name']}: the mirror {source['mirror']} lacks {lacking} object(s) of its tree (a partial or "
-                             "shallow clone), so no offline step can check it out: name a full mirror for the source (a `mirror` that is not there yet "
-                             "is cloned whole by the pin job from the source's `url`)")
-            wrapper = wrapper_of(mirror, commit)
-            if wrapper:
-                # What the revision's own wrapper would download, and whether anything of the request pins that file: a
-                # wrapper nobody pinned is said in the record, since a task that lets it run takes what it is given.
-                by = next((t["id"] for t in request.get("tools") or [] if (t.get("wrapperOf") or {}).get("source") == source["name"]
-                           and (t.get("wrapperOf") or {}).get("revision") == commit or t.get("url") == wrapper["url"]), None)
-                by = by or next((t["id"] for t in request.get("tools") or [] if t.get("wrapperOf")
-                                 and (wrapper_of(mirror, t["wrapperOf"]["revision"]) or {}).get("url") == wrapper["url"]), None)
-                entry["wrapper"] = {"distributionUrl": wrapper["url"], "buildPins": "sha256" in wrapper, "pinnedAs": f"tool:{by}" if by else None}
-            payload, signature = signed_object(git(mirror, "cat-file", "commit", commit).stdout, "commit")
-            entry["signature"] = {"state": "missing"} if signature is None else verify(payload, signature, keys, scratch / "sig" / commit[:12])
-            if entry["signature"]["state"] == "failed":
-                found.append(f"revision {commit} of {source['name']}: its signature does not verify ({entry['signature'].get('why')})")
+            revision(source, mirror, commit, cases)
         for tag in source.get("tags") or []:
             entry = {"id": f"tag:{source['name']}@{tag}", "kind": "tag", "source": source["name"], "tag": tag}
             entries.append(entry)
@@ -847,6 +919,34 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
                 found.append(f"tag {tag} of {source['name']}: its signature does not verify ({entry['signature'].get('why')})")
     for tool in request.get("tools") or []:
         entries.append(pin_tool(tool, request, scratch, found, allow, local))
+    # The unreleased inputs a case has rebuilt: the revision of each, chosen here by the one rule and pinned as a
+    # revision of the case like any other (its tree, its signature), with how it was chosen.
+    for case in request["cases"]:
+        for row in case.get("rebuild") or []:
+            source, consumer = source_of(request, row["source"]), Path(source_of(request, case["source"])["mirror"]).expanduser()
+            mirror, fix = Path(source["mirror"]).expanduser(), (case.get("revisions") or {}).get("fix")
+            at = git(consumer, "show", "-s", "--format=%ct", f"{fix}^{{commit}}", check=False) if fix and (consumer / "HEAD").is_file() else None
+            if at is None or at.returncode != 0 or not (mirror / "HEAD").is_file():
+                found.append(f"case {case['case']}: the revision of {row['source']} to rebuild cannot be chosen: " + (
+                    f"the mirror {source['mirror']} is not there" if not (mirror / "HEAD").is_file() else f"the case's fix {fix} is not in its mirror"))
+                continue
+            when = int(at.stdout.decode().strip())
+            head = track(source, row["branch"], found, allow, local)
+            choice = chosen_revision(mirror, row["branch"], when, row["version"])
+            if choice is None:
+                found.append(f"case {case['case']}: no commit of {row['source']} on {row['branch']} at or before {iso_of(when)} (the commit time of the "
+                             f"case's fix) states the version {row['version']} in its root POM"
+                             + (f"; the branch is at {head[:12]} in the mirror" if head else f"; the mirror has no branch {row['branch']}"))
+                continue
+            names_it = {"case": case["case"], "as": f"rebuild:{row['source']}"}
+            entry = next((e for e in entries if e["id"] == f"revision:{row['source']}@{choice['commit']}"), None)
+            if entry is None:
+                entry = revision(source, mirror, choice["commit"], [names_it])
+            else:
+                entry["cases"].append(names_it)
+            entry.setdefault("chosen", []).append({"for": case["case"], "rule": template.REBUILD_RULE, "branch": row["branch"], "branchHead": head,
+                                                   "version": row["version"], "at": iso_of(when), "atCommit": fix,
+                                                   "commitTime": choice["commitTime"], "walked": choice["walked"]})
     unlisted = [e["unlisted"] for e in entries if e.get("unlisted")]
     warnings = [f"{e['name']}: cloned or fetched from {e['unlisted']['first']}, outside the sources this machine allows; "
                 f"{e['unlisted']['folder']} is proposed for the list (`pipeline.py sources`)" for e in entries if e.get("unlisted")]
@@ -1125,9 +1225,28 @@ def as_written(job_id: str, path: str, data: bytes | None, result_json: bytes | 
     except ValueError:
         recorded = None
     if recorded and recorded != sha256(data):
-        raise Problem(f"{path} is not what the job {job_id} wrote: its result records another digest. A job's output is never edited: "
-                      "put the request right and have the job run again")
+        # A receipt its resolution wrote with every entry of a long archive listed is brought to the form that names
+        # the list by its digest (`readiness.py slim`, VF-103): another file, which says which original it was made
+        # from. It is taken when this machine's store vouches that it is the form of exactly the bytes the job wrote.
+        held = readiness.held_to_original(data, recorded, entry_store())
+        if held is True:
+            return data
+        raise Problem(f"{path} is not what the job {job_id} wrote: " + (f"{held}" if held else "its result records another digest. A job's output "
+                      "is never edited: put the request right and have the job run again"))
     return data
+
+
+def entry_store() -> "readiness.Store":
+    """This machine's readiness store: where a long list of an archive's entries is (its `entries/`), and a receipt's
+    original (`originals/`)."""
+    named = os.environ.get("ITL_READINESS_STORE")
+    if not named:
+        try:
+            import pipeline as runner
+            named = runner.load_config()["runner"]["readiness_dir"]
+        except Exception:  # noqa: BLE001  (a checkout with no runner settings has the default store)
+            named = "~/.cache/in-the-loop/readiness"
+    return readiness.Store(Path(named))
 
 
 def from_diff(diff: bytes | None, path: str, result_json: bytes | None) -> bytes | None:
@@ -1338,13 +1457,39 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
                 # entry and run on something else.
                 raise Problem(f"case {case['case']}: the request's `operation.pinned` gives {entry['as']} another {kind} than the lock's entry "
                               f"{entry['id']}: take it out of the request, or pin again")
+    rebuilt = {}
+    if case.get("rebuild"):
+        chosen = rebuild_choices(case, lock)
+        if task["name"] == template.REBUILD:
+            # The task that rebuilds them reads each input's mirror, at the revision the lock chose for this case.
+            for row in case["rebuild"]:
+                used.append(chosen[row["source"]]["id"])
+                read(source_of(request, row["source"])["mirror"], None)
+            rebuilt = {"chosen": [{"source": row["source"], "commit": chosen[row["source"]]["commit"],
+                                   **{k: v for k, v in rebuild_how(chosen[row["source"]], case["case"]).items() if k in ("commitTime", "at", "atCommit", "branch", "walked")}}
+                                  for row in case["rebuild"]]}
+        else:
+            # Every other task of the case reads the tree that task's resolution kept: one of its `reads`, by its
+            # digest, and at its door a tree that answers alone for the folders it has. Until that resolution is
+            # ready there is no tree to name, and the task waits (`Waiting`).
+            tree = rebuilt_tree(request, case, lock)
+            if not isinstance(shared.get("door"), dict):
+                raise Problem(f"case {case['case']}: a task that reads rebuilt inputs resolves at a door (`operation.door`), which is where the tree is served")
+            read(tree["kept"], tree["sha256"])
+            shared = {**shared, "door": {**shared["door"], "held": [*(shared["door"].get("held") or []), {"layout": "maven", "read": tree["kept"], "owns": True}]}}
+            rebuilt = {"rebuilt": {"receipt": tree["key"], "tree": tree["sha256"], "files": tree["files"], "rule": template.REBUILD_RULE,
+                                   "inputs": [{"source": row["source"], "commit": chosen[row["source"]]["commit"], "version": row["version"],
+                                               **({"commitTime": rebuild_how(chosen[row["source"]], case["case"]).get("commitTime")}
+                                                  if rebuild_how(chosen[row["source"]], case["case"]).get("commitTime") else {})} for row in case["rebuild"]],
+                                   "is": "a reconstruction: both sides are built against this one tree, which is what the inputs' own repositories build at "
+                                         "the chosen revisions, not what their project published"}}
     missing = [i for i in used if i not in by_id or by_id[i].get("inMirror") is False]
     if missing:
         raise Problem(f"case {case['case']}: the lock does not hold {', '.join(missing)}: pin again")
     describes = {"batch": request["batch"], "case": case["case"], "project": source.get("url") or source["name"],
                  **({"pullRequest": case["pullRequest"]} if case.get("pullRequest") else {}), "revisions": revisions, "task": task["name"],
                  **({"jdk": case["jdk"]} if case.get("jdk") else {}), **({"tool": case["tool"]} if case.get("tool") else {}),
-                 **(shared.get("describes") or {}), **(task.get("describes") or {})}
+                 **(shared.get("describes") or {}), **(task.get("describes") or {}), **rebuilt}
     operation = {**{k: v for k, v in shared.items() if k not in ("describes", "reads", "pinned")},
                  "schema": readiness.OPERATION, "title": task.get("title") or f"{case['case']}: {task['name']} ({task['level']})",
                  "consumer": case["case"], "describes": describes, "level": task["level"],
@@ -1361,6 +1506,59 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
     if wrong:
         raise Problem(f"case {case['case']}, task {task['name']}: its operation is not one:\n  " + "\n  ".join(wrong))
     return operation
+
+
+class Waiting(Problem):
+    """A task that cannot be asked for yet: what it reads is made by another task of its case, which is not ready."""
+
+
+def rebuild_choices(case: dict, lock: dict) -> dict:
+    """The lock's entry for each input a case has rebuilt: the revision the pin job chose for it."""
+    import rebuild
+    chosen = {row["source"]: rebuild.chosen(lock, case["case"], row["source"]) for row in case["rebuild"]}
+    lacking = [name for name, entry in chosen.items() if entry is None or not entry.get("inMirror")]
+    if lacking:
+        raise Problem(f"case {case['case']}: the lock names no revision chosen for the rebuild of {', '.join(lacking)}: pin again (`setup.py pin`), "
+                      "which chooses each by the rule and records it")
+    return chosen
+
+
+def rebuild_how(entry: dict, case: str) -> dict:
+    return next((c for c in entry.get("chosen") or [] if c.get("for") == case), {})
+
+
+def rebuilt_tree(request: dict, case: dict, lock: dict) -> dict:
+    """The tree of a case's rebuilt inputs, as the receipt of its task `rebuilt-inputs` names it: the operation's
+    key, the tree's digest, and where this machine keeps it. Raises `Waiting` until that task is ready."""
+    task = next((t for t in case.get("tasks") or [] if t.get("name") == template.REBUILD), None)
+    if task is None:
+        raise Problem(f"case {case['case']}: it names inputs to rebuild and has no task {template.REBUILD}: write it (`setup.py expand`, or a task of that "
+                      f"name whose step is {template.REBUILD_SCRIPT})")
+    key = readiness.key(operation_of(request, case, task, lock))
+    receipt = receipt_of(key, None, {"jobs": []})
+    tree = next((row.get("tree") for row in ((receipt or {}).get("offline") or {}).get("outputs") or [] if isinstance(row.get("tree"), dict)), None)
+    if not receipt or receipt.get("state") != "ready" or not (tree or {}).get("kept"):
+        state = "not resolved yet" if not receipt else f"withheld at the {receipt.get('stage')} stage ({receipt.get('outcome')}): {str(receipt.get('why'))[:300]}" \
+            if receipt.get("state") != "ready" else "ready, and its receipt names no kept tree"
+        raise Waiting(f"its rebuilt inputs are not ready: the task {template.REBUILD} (operation {key[:12]}) is {state}")
+    if not Path(tree["kept"]).expanduser().is_dir():
+        raise Waiting(f"its rebuilt inputs are not on this machine: the receipt {key[:12]} names the tree {tree['sha256'][:12]} at {tree['kept']}, which is "
+                      f"not there. Resolve the task {template.REBUILD} here again")
+    return {"key": key, "sha256": tree["sha256"], "kept": tree["kept"], "files": tree.get("files")}
+
+
+def waiting_tasks(request: dict, lock: dict) -> list[dict]:
+    """The tasks that are not planned yet because another task of their case makes what they read, each with why."""
+    out = []
+    for case in request["cases"]:
+        for task in case.get("tasks") or [] if case.get("rebuild") else []:
+            if task.get("name") == template.REBUILD:
+                continue
+            try:
+                operation_of(request, case, task, lock)
+            except Waiting as e:
+                out.append({"case": case["case"], "task": task["name"], "why": str(e)})
+    return out
 
 
 def routed_tasks(request):
@@ -1420,7 +1618,10 @@ def planned(request: dict, lock: dict) -> list[dict]:
         for task in case.get("tasks") or []:
             if routing_stop(routes, case, task):
                 continue
-            operation = operation_of(request, case, task, lock)
+            try:
+                operation = operation_of(request, case, task, lock)
+            except Waiting:
+                continue        # asked for once the task that makes what it reads is ready (`waiting_tasks` says which, and why)
             out.append({"case": case["case"], "task": task["name"], "row": f"{case['case']}-{task['name']}", "level": task["level"],
                         "operation": operation, "key": readiness.key(operation), "spec": task})
     return out
@@ -1486,6 +1687,7 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
         return None
     out = f"{folder}/out/{item['case']}/{item['task']}"
     said, may, may_not = {"profile": (describes.get("profile") or {}).get("settings") or [], "fromJob": False}, [], []
+    conditions = []      # what a review that uses this setup must say of it, beside the record: `conditions_of`
 
     def written(name: str) -> dict | None:
         raw, _ = output_of(consumer if consumer.get("id") else None, f"{out}/{name}")
@@ -1529,6 +1731,20 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
                     f"{module}: {scope['entries']} entries" + (f", with the sibling jar(s) {', '.join(scope['siblings'])}" if scope.get("siblings") else "")
                     for module, scope in sorted(decisions["runtime"].items()))
                     + f". A caller's class path is made from the receipt (`python3 jobs/classpath.py write {item['key'][:12]} --module MODULE`), not by hand.")
+            off = decisions.get("verificationOff")
+            if off:
+                said[side]["verificationOff"] = off
+                conditions.append({"kind": "verification-off", "side": side, "by": off.get("by") or [],
+                                   "what": f"the project's own verification of its inputs was turned off ({' '.join(off.get('flags') or [])})"})
+                may_not.append(f"at the {side}, the project's own verification of its inputs was turned off ({' '.join(off.get('flags') or [])}; setting "
+                               f"{', '.join(off.get('by') or [])}): the build did not check its dependencies' checksums or signatures, and no claim may say it did.")
+            edits = decisions.get("preparation") or {}
+            if edits.get("modified"):
+                said[side]["preparation"] = edits
+                conditions.append({"kind": "build-edited", "side": side, "by": edits.get("by") or [],
+                                   "what": f"the build ran on a tree that differs from the pin: {', '.join(edits['modified'])} changed before the build"})
+                may_not.append(f"at the {side}, the build ran on a tree that differs from the pin: {', '.join(edits['modified'])} changed before the build "
+                               f"(setting {', '.join(edits.get('by') or [])}). No claim may rest on this build about what those files decide.")
             if decisions.get("specNotTheOperations"):
                 may_not.append(f"at the {side}: {decisions['specNotTheOperations']}")
             parent = decisions.get("parentSide") or {}
@@ -1551,7 +1767,9 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
         proved = next((row.get("archives") for row in ((receipt or {}).get("offline") or {}).get("outputs") or [] if row.get("path") == f"artifacts-{side}.json"), None)
         if built and proved is not None:
             try:
-                bound = archives.bind({row["name"]: row for row in proved}, archives.rows_of(built))
+                # (A long list of entries is named by its digest in the receipt; where the two builds differ, the
+                # entries that do are named from the list in this machine's store, or the reason says it is not here.)
+                bound = archives.bind({row["name"]: row for row in proved}, archives.rows_of(built), records=readiness.list_folders(entry_store(), ROOT))
             except ValueError as e:
                 bound = {"bound": False, "archives": 0, "levels": {}, "unbound": [{"name": "?", "why": str(e)}]}
             said.setdefault(side, {})["binding"] = {"bound": bound["bound"], "archives": bound["archives"], "levels": bound["levels"],
@@ -1575,7 +1793,21 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
                    + ("each side's record says which of its settings applied to that tree." if said["fromJob"] else "which of its settings apply to a tree is decided by the step."))
     if "this-case" in said["profile"]:
         may.append("it is given a setting of its own by the request (`this-case`), beside what the repository's profile holds.")
-    return {"said": said, "may": may, "mayNot": may_not}
+    return {"said": said, "may": may, "mayNot": may_not, "conditions": conditions}
+
+
+def rebuilt_conditions(item: dict) -> tuple[list[dict], list[str]]:
+    """What a task that reads rebuilt inputs must say wherever it is used: the conditions of the record's row, and
+    the lines a domain agent may not rely on more than."""
+    rebuilt = (item["operation"].get("describes") or {}).get("rebuilt")
+    if not rebuilt:
+        return [], []
+    inputs = ", ".join(f"{i['source']} at {i['commit'][:12]} ({i['version']})" for i in rebuilt.get("inputs") or [])
+    what = (f"an unreleased input is a reconstruction: {inputs}, rebuilt from the input's own repository at the revision chosen by the rule "
+            f"({rebuilt.get('rule')}), and laid as the tree {str(rebuilt.get('tree'))[:12]}")
+    return ([{"kind": "reconstructed-input", "side": "both", "by": [f"receipt {str(rebuilt.get('receipt'))[:12]}"], "what": what}],
+            [f"{what}. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the "
+             "exact bytes of those inputs rests on the reconstruction, and says so."])
 
 
 def unprofiled(request: dict, view: dict | None = None, lock: dict | None = None) -> list[dict]:
@@ -1702,6 +1934,20 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                     ready[-1]["template"] = decided["said"]
                     may += [f"{item['case']} {item['task']}: {line}" for line in decided["may"]]
                     may_not += [f"{item['case']} {item['task']}: {line}" for line in decided["mayNot"]]
+                # What a review that uses this task must say of the setup, in the review itself: its own verification
+                # turned off, its build files edited, an input that is a reconstruction (jobs/README.md).
+                conditions, lines = rebuilt_conditions(item)
+                conditions = [*((decided or {}).get("conditions") or []), *conditions]
+                may_not += [f"{item['case']} {item['task']}: {line}" for line in lines]
+                if conditions:
+                    ready[-1]["conditions"] = conditions
+                kept = next((row["tree"] for row in ((receipt.get("offline") or {}).get("outputs") or []) if isinstance(row.get("tree"), dict)), None)
+                if kept:
+                    ready[-1]["tree"] = kept
+                    chosen = (item["operation"].get("describes") or {}).get("chosen") or []
+                    may.append(f"{item['case']} {item['task']}: its inputs were rebuilt ("
+                               + ", ".join(f"{c['source']} at {c['commit'][:12]}" + (f", committed {c['commitTime']}" if c.get("commitTime") else "") for c in chosen)
+                               + f") and kept as the tree {kept['sha256'][:12]} ({kept.get('files')} file(s)), which the case's other tasks read at their door.")
                 for warning in receipt.get("warnings") or []:
                     may_not.append(f"{item['case']} {item['task']}: {warning}")
             elif receipt:
@@ -1712,6 +1958,9 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                 state = (entry or {}).get("state") or ("not asked for yet: its job is not submitted" if not consumer.get("id") else "not resolved yet")
                 withheld.append({**where, "stage": None, "outcome": None, "why": f"{state}" + (f": {entry['why']}" if (entry or {}).get("why") else "")})
                 may_not.append(f"{item['case']} {item['task']}: no readiness yet ({state}).")
+        for row in waiting_tasks(request, lock):
+            withheld.append({"case": row["case"], "task": row["task"], "stage": None, "outcome": None, "why": row["why"]})
+            may_not.append(f"{row['case']} {row['task']}: no readiness yet ({row['why']}).")
         for entry in lock["entries"]:
             if entry["kind"] == "released-input":
                 chosen = entry["evidence"].get("chosen") or {}
@@ -1927,7 +2176,8 @@ def cmd_lock(args) -> int:
 
 def cmd_tasks(args) -> int:
     request = load(args.request)
-    plan = planned(request, read_lock(request, rel(args.request), queue_view()))
+    lock = read_lock(request, rel(args.request), queue_view())
+    plan, waiting = planned(request, lock), waiting_tasks(request, lock)
     if not plan:
         raise Problem("the request names no task to make ready")
     for item in plan:
@@ -1938,6 +2188,8 @@ def cmd_tasks(args) -> int:
     write_json(target, tasks_manifest(request, rel(args.request), plan))
     print(json.dumps({"manifest": rel(target), "batch": request["batch"],
                       "tasks": [{"row": i["row"], "level": i["level"], "key": i["key"], "operation": f"{readiness.FOLDER}/{i['key']}.json"} for i in plan],
+                      **({"waiting": waiting, "then": f"python3 jobs/setup.py tasks {rel(args.request)}   (again, once the rebuilt inputs are ready: it then writes the tasks that read them)"}
+                         if waiting else {}),
                       "next": [f"python3 jobs/pipeline.py submit --manifest {rel(target)}", f"commit {readiness.FOLDER}, the manifest, the jobs and the batch's map, "
                                "with (verification pending): whoever keeps the queue admits a resolution job for each operation",
                                f"python3 jobs/pipeline.py wait --batch {request['batch']}   (as a background task)", f"python3 jobs/setup.py record {rel(args.request)}",
@@ -1982,12 +2234,14 @@ def _expand(args) -> int:
             if tool["id"] not in tools:
                 tools[tool["id"]] = tool
                 added.append(tool["id"])
-        others = [t for t in case.get("tasks") or [] if t.get("name") != template.TASK]
-        cases.append({**case, **made["case"], "tasks": [made["task"], *others]})
-        spec = ROOT / made["specPath"]
-        if not spec.is_file() or json.loads(spec.read_text()) != made["spec"]:
-            write_json(spec, made["spec"])
-            wrote.append(made["specPath"])
+        ours = {template.TASK, *(t["name"] for t in made.get("tasks") or [])}
+        others = [t for t in case.get("tasks") or [] if t.get("name") not in ours]
+        cases.append({**case, **made["case"], "tasks": [made["task"], *(made.get("tasks") or []), *others]})
+        for spec_path, document in {made["specPath"]: made["spec"], **(made.get("specs") or {})}.items():
+            spec = ROOT / spec_path
+            if not spec.is_file() or json.loads(spec.read_text()) != document:
+                write_json(spec, document)
+                wrote.append(spec_path)
     changed = {**request, "tools": list(tools.values()), "cases": cases}
     wrong = problems(changed)
     if wrong:

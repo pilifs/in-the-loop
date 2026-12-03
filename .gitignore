@@ -41,6 +41,10 @@ llm-dlc/traces/*/logs/
 !lib/models/classes/
 !lib/models/classes/**/*.class
 
+# The long lists of entries a readiness receipt names by digest (jobs/README.md): a resolution job writes them out
+# beside its receipt, a collect applies them here, and the machine's store and the private archive keep them
+verification/readiness/entries/
+
 # The verification pipeline's local state and machine overrides (verification/README.md)
 verification/.state/
 verification/pipeline.local.toml

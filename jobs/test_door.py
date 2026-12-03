@@ -173,8 +173,11 @@ class Paths(unittest.TestCase):
         self.assertEqual(door.clean("/g/a/1.0/a-1.0.pom?x=1"), "g/a/1.0/a-1.0.pom")
         self.assertEqual(door.clean("/g/a%20b/1.0/a.pom"), "g/a b/1.0/a.pom")
         # A second encoding too (%252e%252e is `..` to a server that decodes twice): no path of a repository needs a `%`.
-        for raw in ("/", "/g/../../etc/passwd", "/g//a", "/g/./a", "/g/%2e%2e/a", "/g\\a", "/g/%252e%252e/a", "/g/a%2520b/a.pom", "/g/%25/a"):
+        for raw in ("/", "/g/../../etc/passwd", "/g/a/", "/g/./a", "/g/%2e%2e/a", "/g\\a", "/g/%252e%252e/a", "/g/a%2520b/a.pom", "/g/%25/a"):
             self.assertIsNone(door.clean(raw), raw)
+        # A run of slashes is one, as it is to the server that would be asked: a pattern of the build's that begins
+        # with one is joined so to an address that ends with one. And `//folder/file` names no host.
+        self.assertEqual([door.clean(raw) for raw in ("/g//a", "//dists/tool-bin.zip", "http://127.0.0.1:1/g/a.pom")], ["g/a", "dists/tool-bin.zip", "g/a.pom"])
         # What a repository may answer differently tomorrow is asked each time and never kept for another resolution.
         self.assertEqual([door.mutable(p) for p in ("g/a/1.0/a-1.0.pom", "g/a/maven-metadata.xml", "g/a/1.0-SNAPSHOT/a-1.0-SNAPSHOT.jar",
                                                     "g/a/1.0-SNAPSHOT/maven-metadata.xml")], [False, True, True, True])

@@ -494,6 +494,45 @@ def settled(settings: list[dict], tree: Path, given: set | frozenset = frozenset
     return values, said
 
 
+# What turns a build's own verification of its inputs off, as a flag of its tool: Gradle's dependency verification
+# (checksums and signatures of every dependency, gradle/verification-metadata.xml) and Maven's checksum policy.
+VERIFICATION_OFF = re.compile(r"--dependency-verification=(off|lenient)$|-Dorg\.gradle\.dependency\.verification=(off|lenient)$|--lax-checksums$|-c$")
+
+
+def verification_off(settings: list[dict], said: list[dict]) -> dict | None:
+    """The flags among the applied settings that turn the project's own verification of its inputs off, and the
+    settings that set them: a fact about the build that ran, which the setup record and the review that uses the
+    setup repeat (guided-java-pr-calibration-10 J11 ran Gradle's build so, and only its setup record said it)."""
+    applied = {row["id"] for row in said if row.get("applied")}
+    flags, by = [], []
+    for setting in settings:
+        if setting.get("id") not in applied:
+            continue
+        given = [*((setting.get("set") or {}).get("gradleFlags") or []), *((setting.get("set") or {}).get("mavenFlags") or [])]
+        # (`--dependency-verification off`, in two words, is the same flag.)
+        joined = [f"{a}={b}" if a == "--dependency-verification" else a for a, b in zip(given, [*given[1:], ""])]
+        found = [flag for flag in joined if isinstance(flag, str) and VERIFICATION_OFF.match(flag)]
+        if found:
+            flags += found
+            by.append(setting["id"])
+    return {"flags": flags, "by": by} if flags else None
+
+
+def tree_state(tree: Path) -> dict:
+    """The files of a checked-out tree that are not as its commit has them, by path: what `git status` says."""
+    lines = [line for line in git(tree, "status", "--porcelain", "--untracked-files=all", "-z").split("\0") if line]
+    return {line[3:]: line[:2] for line in lines}
+
+
+def edits_since(tree: Path, before: dict) -> dict:
+    """What a profile's preparation changed in the tree: the files of the commit it modified or deleted, and the
+    files it created. A build that ran on a tree whose own files differ from the pin's is a fact the record and the
+    review state (gRPC #13083 was built with a line of its settings.gradle deleted: J13)."""
+    after = tree_state(tree)
+    changed = sorted(path for path, state in after.items() if before.get(path) != state)
+    return {"modified": [p for p in changed if after[p] != "??"], "created": [p for p in changed if after[p] == "??"]}
+
+
 # ------------------------------------------------------------------------------------------------- the JDKs
 
 def release_of(home: Path) -> dict:
@@ -921,10 +960,17 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     for row in profile:
         print(f"profile setting {row['id']}: " + ("applied" if row["applied"] else f"not applied ({row['why']})"))
     env = {**os.environ, **{k: str(v) for k, v in (values.get("env") or {}).items()}, "JAVA_HOME": str(java_home), "PATH": f"{java_home}/bin:{os.environ.get('PATH', '')}"}
+    before = tree_state(tree) if values.get("prepare") else {}
     for argv in values.get("prepare") or []:      # what the project's own wrapper script does before a build, which the step does in its place
         done = run([a.replace("{java}", str(java_home / "bin/java")) for a in argv], cwd=root, env=env)
         if done.returncode:
             raise Stop(f"a step of the profile's preparation failed: {' '.join(argv)[:200]}")
+    edits = edits_since(tree, before) if values.get("prepare") else None
+    if edits and edits["modified"]:
+        print(f"the preparation changed files of the pin itself: {' '.join(edits['modified'])}")
+    unverified = verification_off(spec.get("settings") or [], profile)
+    if unverified:
+        print(f"the project's own verification of its inputs is turned off by {' '.join(unverified['flags'])} (setting {', '.join(unverified['by'])})")
     preload_log = work / "preload.log"
     env["ITL_PRELOAD_LOG"] = str(preload_log)
     laid, serving, asked = lay_prepared(prepared, view, root, java_home, scratch, work, env)
@@ -1077,6 +1123,10 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                             **({"notAtThisPin": absent} if absent else {}),
                             **({"gradleHome": "the step's own, " + ("kept from run to run" if scratch != work else "removed with the step")} if tool == "gradle" else {}),
                             **({"prepared": laid} if laid else {}),
+                            **({"preparation": {**edits, "by": [s["id"] for s in spec.get("settings") or [] if (s.get("set") or {}).get("prepare")
+                                                                 and any(row["id"] == s["id"] and row["applied"] for row in profile)]}}
+                               if edits and (edits["modified"] or edits["created"]) else {}),
+                            **({"verificationOff": unverified} if unverified else {}),
                             **({"specNotTheOperations": spec["notTheOperations"]} if spec.get("notTheOperations") else {}),
                             **({"withoutPrepared": spec["withoutPrepared"]} if spec.get("withoutPrepared") else {}),
                             **({"runtime": {m: {"entries": len(scope["entries"]), "siblings": sorted(r["jar"] for r in scope["entries"] if r.get("jar"))}

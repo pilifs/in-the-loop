@@ -276,12 +276,14 @@ def code_files(root=None):
     return sorted(set(found))
 
 
-def code_digest(root=None):
-    """One digest of the code a checkout's runner would run (names and bytes), or None where it cannot be read."""
+def code_digest(root=None, files=None):
+    """One digest of the code a checkout's runner would run (names and bytes), or None where it cannot be read. FILES:
+    another long-lived command's code in that checkout, digested the same way (the brief queue's `next` hands over
+    by it after a landing, llm-dlc/tools/brief_queue.py)."""
     root = Path(root or CODE)
     h = hashlib.sha256()
     try:
-        for path in code_files(root):
+        for path in (code_files(root) if files is None else files):
             data = path.read_bytes()
             h.update(f"{path.relative_to(root).as_posix()}\0{len(data)}\0".encode() + data)
     except OSError:
@@ -2102,7 +2104,10 @@ class Runner:
         # A job that ran every step to its exit and has no such file is missing it; one that was stopped, or
         # skipped a step, never got to where it would have been written.
         reached = not any(s["status"] in ("skipped", "cancelled", "timeout", "out-of-memory") for s in result["steps"])
-        for output in job_outputs(job):
+        # With what its workload knows it may write beside what it declared, where that is there (a resolution's long
+        # lists of entries): kept like a declared output, and never a missing one.
+        wrote = getattr(workload_of(job), "also_wrote", lambda job, work: [])(job, work)
+        for output in job_outputs(job) + [o for o in wrote if o["path"] not in {d["path"] for d in job_outputs(job)}]:
             spec = output["path"]
             base = work / spec
             files = [base] if base.is_file() else sorted(p for p in base.rglob("*") if p.is_file()) if base.is_dir() else []
@@ -3466,6 +3471,13 @@ def lifecycle_view(config, revs, full=()):
                     row.update(state="held", why=f"it waits for {other['id']}, which is held: {other['why']}", heldFor={"kind": "prerequisite", "job": other["id"]})
                     changed = True
                     break
+    # Every row carries the reason for its state as `reason`, the words `status` prints on the job's line, and for a
+    # job that is running here or finished and not collected, which only `status` said (`where_running`, `where_staged`).
+    # A reader who asked a blocked row for its `reason` got None: the row said it under `why` alone (2026-12-03).
+    for row in rows:
+        if row.get("why") is None:
+            row["why"] = unsaid_reason(row)
+        row["reason"] = row.get("why")
     counts = {}
     for row in rows:
         counts[row["state"]] = counts.get(row["state"], 0) + 1
@@ -3576,6 +3588,27 @@ def submitted_note(job_id, submitted):
     return note
 
 
+def where_running(claim: dict) -> str:
+    """Where a claimed job runs, as `status` says it on the job's line."""
+    return (f"in the runner of {claim['root']}, pid {claim.get('pid')}" if claim.get("where") else
+            f"since {claim.get('at')}, pid {claim.get('pid')}")
+
+
+def where_staged(result: dict) -> str:
+    """Where a finished job's result waits when that is another workspace, as `status` says it after the result's status."""
+    return f", staged in {result['root']}: its collect brings it" if result.get("where") == "staged-elsewhere" else ""
+
+
+def unsaid_reason(row: dict) -> str | None:
+    """The reason for a row's state where the view's own decision gave none: a job running under this workspace's
+    runner, and one that finished and is not collected. None for a collected result, whose state needs none."""
+    if row.get("state") == "running" and row.get("claim"):
+        return f"running {where_running(row['claim'])}"
+    if row.get("state") == "finished" and row.get("result"):
+        return f"finished ({row['result'].get('status')}) and not collected{where_staged(row['result']) or ': a collect records its result'}"
+    return None
+
+
 def legacy_rows(view):
     """`status --json` as it was before the view: lines of text by heading. Kept for whoever still reads it; a row
     of a job that will not start as things are carries "; cannot run here:", as an unrunnable one always did."""
@@ -3597,11 +3630,9 @@ def legacy_rows(view):
         elif state == "finished" and job.get("path") is None:
             rows["finished, not collected"].append(f"{job['id']}  (job file no longer in {rev[:12]})")
         elif state == "finished":
-            there = f", staged in {job['result']['root']}: its collect brings it" if job["result"].get("where") == "staged-elsewhere" else ""
-            rows["finished, not collected"].append(f"{line}  [{job['result']['status']}{there}]")
+            rows["finished, not collected"].append(f"{line}  [{job['result']['status']}{where_staged(job['result'])}]")
         elif state == "running":
-            rows["running"].append(f"{line}  (in the runner of {job['claim']['root']}, pid {job['claim'].get('pid')})" if job["claim"].get("where") else
-                                   f"{line}  (since {job['claim'].get('at')}, pid {job['claim'].get('pid')})")
+            rows["running"].append(f"{line}  ({where_running(job['claim'])})")
         else:
             p = job.get("plan")
             fit = {"unschedulable": "; cannot run here: ", "invalid": "; cannot run here: not a valid job: ",
@@ -3698,6 +3729,14 @@ def cmd_status(args):
                                            f"{counted} admission(s) " + ("deferred" if floor["mode"] == "enforce" else "that would have been deferred")
                                            + " since the runner started")
               + (f"; admission is held for disk since {floor['heldSince']}" if floor.get("heldSince") and floor["mode"] == "enforce" else ""))
+    heavy = readiness.oversized(ROOT)
+    if heavy:
+        # A receipt its resolution wrote with every entry of a long archive listed (before 2026-12-04, or by a runner
+        # of such a line): no commit takes it, and landed over, jj records it as a change to the receipt (VF-103).
+        print(f"{len(heavy)} readiness receipt(s) here are over {readiness.RECEIPT_MAX_BYTES >> 20} MiB, which no commit should take "
+              "(one that lists every entry of a long archive): " + ", ".join(f"{h.name[:12]} ({h.stat().st_size:,} bytes)" for h in heavy)
+              + ". `python3 jobs/readiness.py slim` says what it would do with each, and `slim --apply` brings it to the form that names "
+                "its lists by digest, the original kept whole in the store first: do it before a line that holds the receipt lands here")
     if transfers:
         print(f"{len(transfers)} transfer case(s) need judgment (`python3 llm-dlc/tools/transfers.py attention` says what would settle each): "
               + "; ".join(f"{c['kind']}: {c['subject']}" for c in transfers[:5]) + (" ..." if len(transfers) > 5 else ""))
