@@ -53,7 +53,8 @@
         {"if": {"properties": {"kind": {"const": "tag"}}}, "then": {"required": ["source", "tag", "inMirror"], "properties": {"signature": {"$ref": "#/$defs/signature"}}}},
         {"if": {"properties": {"kind": {"enum": ["jdk", "tree"]}}}, "then": {"required": ["path"], "properties": {
           "tree": {"description": "The digest of the folder as readiness.read_digest makes it: an operation's `reads` carries it, and the folder is read against it before each run.", "$ref": "#/$defs/tree"}}}},
-        {"if": {"properties": {"kind": {"enum": ["gradle-distribution", "maven-distribution", "jdk-distribution", "file"]}}}, "then": {"required": ["url"], "properties": {
+        {"if": {"properties": {"kind": {"enum": ["gradle-distribution", "maven-distribution", "jdk-distribution", "file"]}}}, "then": {"anyOf": [{"required": ["url"]}, {"required": ["unresolved"]}], "properties": {
+          "unresolved": {"description": "Why the file's address is not known, for a tool named by something that had to be asked (the latest release of a JDK's version, a revision's Gradle wrapper): the lock is then blocked, and `problems` says the same.", "type": "string"},
           "sha256": {"$ref": "#/$defs/sha256"}, "sha512": {"type": "string", "pattern": "^[0-9a-f]{128}$"},
           "pinnedBy": {"description": "Who says the digest, each in words: the build's own wrapper properties, the request, the publisher's checksum (kept, or asked for), the file this machine holds.", "type": "array", "items": {"type": "string"}, "minItems": 1},
           "as": {"description": "Where a task finds the file, relative to its view: an operation that uses the entry carries it under `pinned`, with this digest.", "type": "string"},

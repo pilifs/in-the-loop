@@ -109,6 +109,39 @@ class OnFile(unittest.TestCase):
         self.assertIn("a JDK may be named by its release instead",
                       "\n".join(setup.problems(test_setup.request(tools=[{"id": "j", "kind": "jdk-distribution", "vendor": "temurin", "version": "17"}]))))
 
+    def test_the_latest_release_of_a_jdks_version_is_the_one_its_publishers_repository_sends_a_request_for_it_on_to(self):
+        """The publisher's API refused this machine's fetcher (HTTP 403, 2026-12-03); its repository of releases, a
+        source the machine allows, names the latest by where it sends the request on."""
+        tool = {"id": "jdk-temurin-26", "kind": "jdk-distribution", "vendor": "temurin", "feature": 26}
+        asked = []
+
+        def led_to(address):
+            def download(url, dest, allow, timeout=120, ends=None):
+                asked.append(url)
+                if isinstance(address, Exception):
+                    raise address
+                ends[:] = [address]
+                return 0
+            return unittest.mock.patch.object(readiness, "download", download)
+        base = "https://github.com/adoptium/temurin26-binaries/releases/"
+        with led_to(base + "tag/jdk-26.0.1%2B8"):
+            named = setup.jdk_release(tool, Path("/nonexistent"), [])
+        self.assertEqual(asked, [base + "latest"])
+        self.assertEqual((named["version"], named["feature"], named["url"]),
+                         ("26.0.1+8", 26, base + "download/jdk-26.0.1%2B8/OpenJDK26U-jdk_x64_linux_hotspot_26.0.1_8.tar.gz"))
+        self.assertEqual(named["resolvedBy"], "the publisher's latest release of JDK 26 (jdk-26.0.1+8), which " + base + "latest led to")
+        self.assertNotIn("sha256", named)      # its checksum is asked for beside the file, as for a release named exactly
+        with led_to(base + "tag/jdk-26+35"):      # the first release of a version has no update number
+            self.assertEqual(setup.jdk_release(tool, Path("/nonexistent"), [])["url"], base + "download/jdk-26%2B35/OpenJDK26U-jdk_x64_linux_hotspot_26_35.tar.gz")
+        # What is no release of that version is a problem of the pin, never a guess: an early-access build, another
+        # version's release, a page that is no release's, a publisher that could not be asked.
+        for address, said in ((base + "tag/jdk-26+20-ea-beta", "names no release of JDK 26: it led to"), (base + "tag/jdk-25.0.5%2B8", "names no release of JDK 26"),
+                              (base, "names no release of JDK 26"), (readiness.Withheld("fetch", "repository-unavailable", "HTTP 403"), "could not be asked for at " + base + "latest (repository-unavailable: HTTP 403)")):
+            with led_to(address):
+                self.assertIn(said, setup.jdk_release(tool, Path("/nonexistent"), [])["problem"])
+        with led_to("https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u472-b08"):
+            self.assertEqual(setup.jdk_release({**tool, "feature": 8}, Path("/nonexistent"), [])["version"], "1.8.0_472-b08")
+
     def test_a_jdk_8_is_asked_for_by_its_publishers_own_naming_of_it(self):
         want = "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u512-b07/OpenJDK8U-jdk_x64_linux_hotspot_8u512b07.tar.gz"
         for said in ("1.8.0_512-b07", "8u512-b07"):
@@ -343,6 +376,13 @@ class ACaseOfTheTemplate(test_setup.Fixture):
             self.publish("latest/28.json", b"[]", checksum=False)
             none = self.pin(self.request(tools=[{**by_feature, "id": "jdk-temurin-28", "feature": 28}]))
             self.assertIn("names no release of JDK 28", none["problems"][0])
+            # A tool whose address could not be learned is an entry that says so, and the lock made of it is a lock,
+            # blocked: the first setup's lock could not be written at all for want of the entry's address.
+            unknown = self.entry(none, "tool:jdk-temurin-28")
+            self.assertEqual((sorted(unknown), "names no release of JDK 28" in unknown["unresolved"]), (["id", "kind", "unresolved"], True))
+            self.assertEqual(setup.lock_problems({"schema": setup.LOCK, "batch": "made-up", "state": "blocked", "problems": none["problems"], "entries": none["entries"]}), [])
+            self.assertNotEqual(setup.lock_problems({"schema": setup.LOCK, "batch": "made-up", "state": "blocked", "problems": none["problems"],
+                                                     "entries": [{"id": "tool:x", "kind": "jdk-distribution"}]}), [])      # neither an address nor why there is none
         # Held as a folder once a resolution has fetched it: the file the runner's pool keeps, against the lock's digest.
         path = self.dir / "request.json"
         path.write_text(json.dumps(self.request(tools=[by_release, {"id": "toolchain-3", "kind": "jdk", "path": str(self.toolchain)}])))

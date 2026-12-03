@@ -563,9 +563,13 @@ def hexadecimal(text: str, kind: str) -> bool:
     return bool(re.fullmatch(r"[0-9a-f]{%d}" % (128 if kind == "sha512" else 64), text))
 
 
-# Where Eclipse Temurin's JDKs are published, and where its publisher says which release is the latest of a version.
+# Where Eclipse Temurin's JDKs are published, and where its publisher says which release is the latest of a version:
+# the same repository's "latest release", which sends the request on to the release's own page, named by its tag
+# (.../releases/tag/jdk-26.0.1%2B8). The publisher's API (api.adoptium.net/v3/assets/latest/...) says the same as
+# data, and refused this fetcher with HTTP 403 when the first setup asked it (2026-12-03); the releases are at a
+# source the machine already allows, so nothing more is asked of anyone.
 TEMURIN = "https://github.com/adoptium/temurin{feature}-binaries/releases/download/jdk-{quoted}/OpenJDK{feature}U-jdk_x64_linux_hotspot_{flat}.tar.gz"
-TEMURIN_LATEST = "https://api.adoptium.net/v3/assets/latest/{feature}/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse"
+TEMURIN_LATEST = "https://github.com/adoptium/temurin{feature}-binaries/releases/latest"
 # A JDK 8 is named otherwise, by its release file (1.8.0_512-b07) and by its publisher (8u512-b07, jdk8u512-b07).
 TEMURIN_8 = "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u{update}-b{build}/OpenJDK8U-jdk_x64_linux_hotspot_8u{update}b{build}.tar.gz"
 
@@ -574,8 +578,10 @@ def jdk_release(tool: dict, scratch: Path, allow) -> dict:
     """Which file a `jdk-distribution` is: the address of the release a tool names, and who says so. A release named
     exactly (`version`: 17.0.10+7) has its address by Adoptium's own naming, and its checksum is asked for beside
     it. One named by its feature version alone (`feature`: 27, what a build's toolchain names) is the latest release
-    of that version, which the publisher's own index says, with the file's address and its checksum (`latest`: where
-    that index is asked, for a test's stand-in). Linux on x86-64, which is what the runners are.
+    of that version: the one the publisher's repository of that version sends a request for its latest release on
+    to, named by its tag, and then pinned like one named exactly. A tool may name an index instead that answers with
+    the file's address and its checksum as data (`latest`, with {feature}; Adoptium's API has that form). Linux on
+    x86-64, which is what the runners are.
 
     Until 2026-12-03 no setup fetched a JDK: one offered Temurin 25 as the 27 Guava's build selects, one withheld two
     Caffeine cases for want of a 26, and one ran Guava #8921 on 17.0.21+9 where its claims name 17.0.10+7, which a
@@ -592,7 +598,21 @@ def jdk_release(tool: dict, scratch: Path, allow) -> dict:
         feature = int(re.match(r"\d+", version).group(0))
         return {**out, "version": version, "feature": feature,
                 "url": TEMURIN.format(feature=feature, quoted=quote(version, safe=""), flat=version.replace("+", "_")), "resolvedBy": "the publisher's naming of its releases"}
-    asked = (tool.get("latest") or TEMURIN_LATEST).format(feature=tool["feature"])
+    if not tool.get("latest"):
+        asked, ends = TEMURIN_LATEST.format(feature=tool["feature"]), []
+        try:
+            readiness.download(asked, scratch / "jdk-latest.page", allow, ends=ends)
+        except readiness.Withheld as e:
+            return {"problem": f"the latest release of JDK {tool['feature']} could not be asked for at {readiness.shown(asked)} ({e.outcome}: {str(e.why)[:200]})"}
+        from urllib.parse import unquote
+        tag = unquote(ends[0].split("?")[0].rstrip("/").rsplit("/", 1)[-1]) if ends and "/releases/tag/" in ends[0] else ""
+        version = re.sub(r"^jdk-?", "", tag)
+        named = re.match(r"8u|\d+", version)
+        if not tag.startswith("jdk") or not named or int(named.group(0).rstrip("u")) != int(tool["feature"]) or re.search(r"ea|beta|rc", version, re.I):
+            return {"problem": f"{readiness.shown(asked)} names no release of JDK {tool['feature']}" + (f": it led to {readiness.shown(ends[0])}" if ends else "")}
+        return {**jdk_release({**tool, "version": version}, scratch, allow),
+                "resolvedBy": f"the publisher's latest release of JDK {tool['feature']} ({tag}), which {readiness.shown(asked)} led to"}
+    asked = tool["latest"].format(feature=tool["feature"])
     try:
         readiness.download(asked, scratch / "jdk-latest.json", allow)
         row = json.loads((scratch / "jdk-latest.json").read_text())[0]
@@ -637,6 +657,7 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
         wrapper = wrapper_of(Path(source_of(request, of["source"])["mirror"]).expanduser(), of["revision"])
         if wrapper is None:
             problems_.append(f"tool {tool['id']}: revision {of['revision']} of {of['source']} has no gradle/wrapper/gradle-wrapper.properties")
+            entry["unresolved"] = f"revision {of['revision']} of {of['source']} has no Gradle wrapper to name the distribution"
             return entry
         url = url or wrapper["url"]
         entry["wrapperOf"] = {**of, "distributionUrl": wrapper["url"], "buildPins": "sha256" in wrapper}
@@ -646,6 +667,7 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
         named = jdk_release(tool, scratch, allow)
         if named.get("problem"):
             problems_.append(f"tool {tool['id']}: {named['problem']}")
+            entry["unresolved"] = named["problem"]      # no address to pin: the lock is blocked, and says why here too
             return entry
         url = url or named["url"]
         entry.update({k: named[k] for k in ("vendor", "version", "feature", "platform", "resolvedBy") if named.get(k)})

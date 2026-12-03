@@ -466,6 +466,29 @@ class WhatIsWithheld(NestedBuild):
             self.assertEqual((refused.exception.outcome, refused.exception.asked), ("unauthorized-source", None))
             self.assertIn("sends on to https://repo.example.invalid/maven2/g/a/1/a-1.pom, outside it", refused.exception.why)
             self.assertEqual(sorted(p.name for p in self.dir.iterdir() if "sent-on" in p.name), [])      # no file, and no part of one
+        # A mirror here may send on to another address of this machine, and the caller can learn where the answer
+        # came from: a publisher's "latest release" names the release by where it sends the request on.
+        class Moves(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/releases/latest":
+                    self.send_response(302)
+                    self.send_header("Location", "/releases/tag/jdk-9.0.1%2B5")
+                    self.end_headers()
+                else:
+                    self.send_response(200)
+                    self.send_header("Content-Length", "4")
+                    self.end_headers()
+                    self.wfile.write(b"page")
+
+            def log_message(self, *args):
+                pass
+        moves = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Moves)
+        threading.Thread(target=moves.serve_forever, daemon=True).start()
+        self.addCleanup(moves.server_close)
+        self.addCleanup(moves.shutdown)
+        ends = []
+        readiness.download(f"http://127.0.0.1:{moves.server_address[1]}/releases/latest", self.dir / "latest.page", [], ends=ends)
+        self.assertEqual((ends, (self.dir / "latest.page").read_bytes()), ([f"http://127.0.0.1:{moves.server_address[1]}/releases/tag/jdk-9.0.1%2B5"], b"page"))
         # And the other way: an address outside that redirects into this machine is not followed there.
         with self.assertRaises(readiness.Withheld):
             readiness.authorise("http://127.0.0.1:8081/internal", ["https://repo.example.org/"], local_ok=False)

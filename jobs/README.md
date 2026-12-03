@@ -531,8 +531,12 @@ edited. Its entries:
 - **a JDK or another folder,** by the digest of its tree;
 - **a JDK this machine does not hold** (`jdk-distribution`), named by its release (`{"vendor": "temurin",
   "version": "17.0.10+7"}`, or `{"feature": 27}` for the latest release of a version) and pinned like any
-  distribution: by the checksum its publisher states (beside the file, as `FILE.sha256.txt`, or in the publisher's
-  index of its latest release, which also says where the file is). A resolution fetches it into the task's view,
+  distribution: by the checksum its publisher states beside the file (`FILE.sha256.txt`). The latest release of a
+  version is the one the publisher's own repository of that version names: a request for its latest release is
+  sent on to the release's page, and the tag in that address is the release (`.../releases/tag/jdk-26.0.1%2B8`), so
+  nothing is asked of a source the machine does not already allow. An early-access build, or another version's
+  release, is a problem of the pin and never taken. A pin that cannot learn a tool's address writes an entry that
+  says why (`unresolved`), and the lock is blocked with that reason. A resolution fetches it into the task's view,
   and the step that unpacks it checks its `release` file against the release the lock names. `hold-jdks` unpacks a
   fetched one under `~/.cache/in-the-loop/jdks/`, where the next `expand` finds it as one of the machine's JDKs,
   so that a later stage reads it as it reads any JDK: a folder pinned by its tree, with its `release`;

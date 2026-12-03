@@ -870,10 +870,12 @@ def _retry_after(headers) -> float:
     return min(float(said), 120.0) if said.isdigit() else 5.0
 
 
-def download(url: str, dest: Path, allow: list[str], timeout: float = 120) -> int:
+def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends: list | None = None) -> int:
     """One file from an authorised source, with no proxy, in its turn (`turn`). Raises Withheld with
     `unauthorized-source`, `absent` (the source answers and does not have it) or `repository-unavailable`. A
-    repository that says "not now" (429, 503) is asked once more, after the time it names; a second refusal ends it."""
+    repository that says "not now" (429, 503) is asked once more, after the time it names; a second refusal ends it.
+    `ends`: a list that is given the address the answer came from, which is another than `url` where the source
+    sent the request on (a publisher's "latest" names its release so)."""
     authorise(url, allow, note=True)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(f".{dest.name}.part")
@@ -884,6 +886,8 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120) -> in
                     with build_opener(ProxyHandler({}), _EveryHop(allow, from_local=not outside(url))).open(url, timeout=timeout) as response, open(tmp, "wb") as out:
                         shutil.copyfileobj(response, out)
                         said, got = str(response.headers.get("Content-Length") or "").strip(), out.tell()
+                        if ends is not None:
+                            ends[:] = [response.geturl()]
                     if said.isdigit() and int(said) != got:
                         # The client reads a body in pieces and takes a connection that closed early for its end: said here.
                         raise Withheld("fetch", "repository-unavailable", f"{url}: the answer was cut short ({got:,} of {int(said):,} bytes)")

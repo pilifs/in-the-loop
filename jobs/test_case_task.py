@@ -9,6 +9,7 @@ own JDK for the agent that preloads Byte Buddy's, with a made-up `byte-buddy-age
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -60,6 +61,35 @@ with zipfile.ZipFile("target/app-1.0.jar", "w") as jar:
 if "dependency:build-classpath" in args:
     Path("target/itl-runtime-classpath.txt").write_text(str(Path.home() / ".m2/repository/g/dep/1/dep-1.jar") + "\n")
 sys.exit(1 if any("FAILS" in p.read_text() for p in Path("src/main/java").rglob("*.java")) else 0)
+'''
+# A stand-in for Gradle, as the launcher of a made-up distribution: it "runs" each class of --tests the way the
+# Maven stand-in does, packs the jar when :jar is asked for, and ends in failure when a test failed, as Gradle does.
+GRADLE = r'''#!/usr/bin/env python3
+import json, os, sys, zipfile
+from pathlib import Path
+args = sys.argv[1:]
+home = Path(os.environ["GRADLE_USER_HOME"])
+with open(os.environ["STANDIN_LOG"], "a") as log:
+    log.write(json.dumps({"args": args, "cwd": os.getcwd(), "home": str(home), "homeSeenBefore": (home / "seen").is_file(), "launcher": sys.argv[0],
+                          "jdks": sorted(k for k in os.environ if k.startswith("JDK") and k[3:].isdigit() or k.startswith("JAVA") and k.endswith("_HOME") and k != "JAVA_HOME")}) + "\n")
+(home / "seen").write_text("a lookup\n")
+failed = False
+Path("build/test-results/test").mkdir(parents=True, exist_ok=True)
+for name in [args[i + 1] for i, a in enumerate(args) if a == "--tests"]:
+    source = Path("src/test/java") / (name.replace(".", "/") + ".java")
+    count = source.read_text().count("@Test") if source.is_file() else 0
+    if count:
+        failing = "<failure/>" if "FAILS" in source.read_text() else ""
+        failed = failed or bool(failing)
+        Path(f"build/test-results/test/TEST-{name}.xml").write_text(
+            f'<testsuite tests="{count}" failures="{1 if failing else 0}" errors="0" skipped="0">' + f'<testcase classname="{name}" name="t">{failing}</testcase>' * count + "</testsuite>")
+if ":jar" in args:      # with --continue a task that failed does not stop the others
+    Path("build/libs").mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile("build/libs/app-1.0.jar", "w") as jar:
+        jar.writestr(zipfile.ZipInfo("g/A.class", (2026, 12, 3, 0, 0, 0)), Path("src/main/java/g/A.java").read_bytes())
+    with zipfile.ZipFile("build/libs/app-1.0-test.jar", "w") as jar:
+        jar.writestr(zipfile.ZipInfo("g/ATest.class", (2026, 12, 3, 0, 0, 0)), b"a test's class")
+sys.exit(1 if failed else 0)
 '''
 POM = """<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
 <parent><groupId>g</groupId><artifactId>gone-parent</artifactId><version>1.0.5-SNAPSHOT</version></parent>
@@ -311,6 +341,69 @@ class AStep(unittest.TestCase):
         # In a resolution, the compiled agent stays in the scratch folder for the next round.
         self.step(self.spec("resource"), "fix", out="resolved")
         self.assertTrue((self.scratch / "itl-preload/itl-preload.jar").is_file())
+
+    @cost("tool")
+    def test_a_gradle_build_runs_from_the_views_distribution_with_a_home_of_its_own_that_a_resolution_keeps_and_a_job_does_not(self):
+        """VF-097 items 3 and 4 in the step, and what the three setups' scripts did for a Gradle case: the pinned
+        distribution unpacked from the view, a home of the step's own, every task asked for though one fails."""
+        work = self.dir / "work"
+        wrapper = {"gradle/wrapper/gradle-wrapper.properties": "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.9-bin.zip\n"}
+        self.git("checkout", "-q", self.parent)
+        self.lay(work, {**wrapper, "src/test/java/g/ATest.java": "class ATest { @Test void one() {} } // FAILS at the parent\n"})
+        parent = self.commit("a Gradle parent whose own copy of the landed class fails")
+        self.git("checkout", "-q", self.pins["full"])
+        self.lay(work, wrapper)
+        fix = self.commit("its fix")
+        for pin in (parent, fix):
+            subprocess.run(["git", "-C", str(self.mirror), "fetch", "-q", str(work), pin], check=True, capture_output=True)
+        view = self.dir / "view"
+        (view / "downloads").mkdir(parents=True)
+        with zipfile.ZipFile(view / "downloads/gradle-9.9.9-bin.zip", "w") as packed:
+            packed.writestr("gradle-9.9.9/bin/gradle", GRADLE)
+        init = self.dir / "door.init.gradle"
+        init.write_text("// the view's init script\n")
+        self.pins["gradle"] = fix
+
+        def spec(**more):
+            path = self.spec("gradle", tool="gradle", **more)
+            path.write_text(json.dumps({**json.loads(path.read_text()), "revisions": {"fix": fix, "parent": parent}}))
+            return path
+        resolving = {"ITL_READINESS_VIEW": str(view), "ITL_READINESS_GRADLE_INIT": str(init), "ITL_READINESS_DOOR": "http://127.0.0.1:9/"}
+        # In a resolution: asked through the door (no --offline), from the distribution the view pins, unpacked once.
+        ran, call, record = self.step(spec(), "fix", **resolving)
+        self.assertEqual((ran.returncode, record["tests"], record["buildExit"]), (0, 4, 0), ran.stdout + ran.stderr)
+        args = call["args"]
+        self.assertEqual((call["launcher"], call["home"], call["homeSeenBefore"]),
+                         (str(self.scratch / "gradle-dist-9.9.9/gradle-9.9.9/bin/gradle"), str(self.scratch / "gradle-home-app-1-fix"), False))
+        self.assertNotIn("--offline", args)
+        self.assertEqual(args[args.index("-I") + 1], str(init))
+        self.assertTrue(args[len(args) - 1 - args[::-1].index("-I") + 1].endswith("/preload.init.gradle"))      # the agent preload, for each test task
+        for flag in ("--continue", "--no-daemon", "-Porg.gradle.java.installations.auto-detect=false", "-Porg.gradle.java.installations.auto-download=false",
+                     f"-Porg.gradle.java.installations.paths={os.path.expanduser(self.jdk['path'])}"):
+            self.assertIn(flag, args)
+        self.assertEqual(args[args.index(":test"):], [":test", "--tests", "g.ATest", "--tests", "g.EmptyTest", "--tests", "g.NewTest", ":jar"])
+        self.assertEqual(call["jdks"], [f"JAVA{self.jdk['feature']}_HOME", f"JDK{self.jdk['feature']}"])
+        self.assertEqual(record["decisions"]["gradleHome"], "the step's own, kept from run to run")
+        # The jar is kept; the jar of the tests' own classes is not one of the build's archives.
+        self.assertEqual([j["name"] for j in json.loads((self.dir / "out/artifacts-fix.json").read_text())["jars"]], ["app-1.0.jar"])
+        # The next round finds the same home (the resolver has cleared its failed lookups, not the home) and unpacks nothing again.
+        ran, call, _ = self.step(spec(), "fix", **resolving)
+        self.assertEqual((ran.returncode, call["homeSeenBefore"]), (0, True), ran.stdout)
+        # With no door the build is told it is offline.
+        _, call, _ = self.step(spec(), "fix", ITL_READINESS_VIEW=str(view))
+        self.assertIn("--offline", call["args"])
+        # In the job that runs on the bundle: a home that goes with the step, and nothing of it among the outputs.
+        ran, call, record = self.step(spec(), "fix", out="job", ITL_READINESS_VIEW=str(view), ITL_READINESS_SCRATCH="")
+        self.assertEqual((ran.returncode, record["decisions"]["gradleHome"], call["homeSeenBefore"]), (0, "the step's own, removed with the step", False), ran.stdout)
+        self.assertRegex(call["home"], re.escape(str(self.dir / "job")) + r"/\.build-app-1-fix-[^/]+/gradle-home-app-1-fix$")
+        self.assertEqual(sorted(p.name for p in (self.dir / "job").iterdir()), ["artifacts", "artifacts-fix.json", "reports", "tests-fix.json"])
+        # A parent whose own copy fails: Gradle ends in failure, and the step with it, unless the case allows failures
+        # there; then the tests that ran and the jar that was built all the same decide.
+        ran, _, record = self.step(spec(), "parent", **resolving)
+        self.assertEqual((ran.returncode, record["buildExit"], record["failing"], record["decisions"]["parentSide"]), (1, 1, ["g.ATest.t"], {"mode": "tests", "ran": 1}), ran.stdout)
+        ran, _, record = self.step(spec(parentFailures="allowed"), "parent", **resolving)
+        self.assertEqual((ran.returncode, record["buildExit"], record["failing"]), (0, 1, ["g.ATest.t"]), ran.stdout)
+        self.assertTrue(json.loads((self.dir / "out/artifacts-parent.json").read_text())["jars"][0]["changedClasses"])
 
     @cost("tool")
     def test_a_jdk_that_is_not_the_release_the_spec_names_is_not_used_in_its_place(self):

@@ -87,7 +87,7 @@ Submitted on 2026-12-03, in the commit that first held this page, and waiting fo
 | Job | What it is |
 |---|---|
 | `20261203-000000-vf097-replays-pin-pin-2fa7f020` | the pin job of `vf097-replays` (batch `vf097-replays-pin`) |
-| `20261203-000000-vf097-replays-jdks-p-pin-ea4b9035` | the pin job of `vf097-replays-jdks` (batch `vf097-replays-jdks-pin`): it asks the publisher's index for the latest Temurin 26 and 27, and for the checksum beside 17.0.10+7 |
+| `20261203-000000-vf097-replays-jdks-p-pin-ea4b9035` | the pin job of `vf097-replays-jdks` (batch `vf097-replays-jdks-pin`): **blocked**. It pinned Temurin 17.0.10+7 by the checksum beside its file, and the publisher's API answered HTTP 403 when asked for the latest 26 and 27. Fixed in the commit after (the publisher's repository of releases is asked instead) and asked for again as `20261203-072954-pin-the-inputs-of-the-setup-vf097-replay` |
 | `20261203-072159-vf-097-items-1-and-2-replayed-the-free-d-2072b24e639f` | items 1 and 2: `jobs/test_disk_admission.py` (19 tests) and the three prune tests of `verification/test_pipeline.py`, each on a throwaway repository with a stand-in for the machine's free disk. This machine has 821 GiB free, so its real queue cannot reach the 64 GiB floor; the wave of the replays' own resolutions gives the real figures (free space, reservations, each job's peak) |
 
 What follows, each step a command of `/run-setup` and nothing by hand: when a pin has settled, `setup.py lock`, `expand` again (it should change nothing), `tasks`, the tasks' manifest submitted, and `record` once the tasks have settled; `setup.py fallback` for jackson-core #1619 when its `landed-tests` is withheld for the SNAPSHOT that has gone; `setup.py hold-jdks` for the JDK batch. Then this table's *After* column, and VF-097.
@@ -102,7 +102,7 @@ What follows, each step a command of `/run-setup` and nothing by hand: when a pi
 
 ## For the user
 
-- **`https://api.adoptium.net/` is not on the allowed list, and the JDK batch's pin job asks it** which release is the latest Temurin 26 and 27 (the files themselves are under `https://github.com/adoptium/`, which you allowed on 2026-12-02). It is fetched under the warn rule and proposed; `python3 jobs/pipeline.py sources` shows it once the job has run. Allowing it is yours (`sources allow`); nothing was added.
+- **No source waits for you.** The first pin of the JDK batch asked `https://api.adoptium.net/` (not on the allowed list, so under the warn rule) for the latest Temurin 26 and 27, and was answered HTTP 403. Setup now asks the publisher's repository of releases under `https://github.com/adoptium/`, which you allowed on 2026-12-02, so no new source is needed; `python3 jobs/pipeline.py sources` may still show the one request of that first pin as a proposal, which you can leave or decline.
 - **Enforcing the floor is yours.** `disk_mode = "report"` in `verification/pipeline.toml`; `enforce` makes the runner defer. The log to calibrate from is `verification/.state/disk-admissions.jsonl`.
 - **`drain` and `admit` are public commands** for a person or a watcher. No real drain was made here: the replay is on throwaway repositories.
 - **Two warnings of `sync.py check`**, as before this run: the allow-list proposal `ebd90916` (a long token of letters and digits in a session log, proposed in an earlier run) waits for `sync.py allow approve`, and this session's log has the same kind of finding, which the proposal covers.
